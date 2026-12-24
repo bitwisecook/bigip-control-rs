@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/response-page</code> in a transaction. A setter sets a field,
@@ -22,11 +21,10 @@ public final class PolicyResponsePageEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyResponsePageEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyResponsePageEdit(Draft tx, Named<PolicyResponsePage> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,140 +41,210 @@ public final class PolicyResponsePageEdit extends Edit {
     /**
      * Sets: Type. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyResponsePageEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Response type.
      *
-     * @param value the value. Null is refused: call <code>clearAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAction(String value) {
-        change("action", value, "clearAction");
+    public PolicyResponsePageEdit setAction(PolicyResponsePage.Action value) {
+        change("action", value);
+        return this;
     }
 
-    /** Clears <code>action</code>: the field takes its default. */
-    public void clearAction() {
+    /**
+     * Clears <code>action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearAction() {
         clearField("action");
+        return this;
     }
 
     /**
      * Sets: Response headers.
      *
-     * @param value the value. Null is refused: call <code>clearHeader</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeader(String value) {
-        change("header", value, "clearHeader");
+    public PolicyResponsePageEdit setHeader(String value) {
+        change("header", value);
+        return this;
     }
 
-    /** Clears <code>header</code>: the field takes its default. */
-    public void clearHeader() {
+    /**
+     * Clears <code>header</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearHeader() {
         clearField("header");
+        return this;
     }
 
     /**
      * Sets: Response body.
      *
-     * @param value the value. Null is refused: call <code>clearContent</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setContent(String value) {
-        change("content", value, "clearContent");
+    public PolicyResponsePageEdit setContent(String value) {
+        change("content", value);
+        return this;
     }
 
-    /** Clears <code>content</code>: the field takes its default. */
-    public void clearContent() {
+    /**
+     * Clears <code>content</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearContent() {
         clearField("content");
+        return this;
     }
 
     /**
      * Sets: Redirect URL.
      *
-     * @param value the value. Null is refused: call <code>clearRedirectUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRedirectUrl(String value) {
-        change("redirect-url", value, "clearRedirectUrl");
+    public PolicyResponsePageEdit setRedirectUrl(String value) {
+        change("redirect-url", value);
+        return this;
     }
 
-    /** Clears <code>redirect-url</code>: the field takes its default. */
-    public void clearRedirectUrl() {
+    /**
+     * Clears <code>redirect-url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearRedirectUrl() {
         clearField("redirect-url");
+        return this;
     }
 
     /**
      * Sets: AJAX blocking behaviour.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAjaxEnabled(boolean value) {
-        change("ajax-enabled", Value.of(value));
+    public PolicyResponsePageEdit setAjaxEnabled(boolean value) {
+        change("ajax-enabled", value);
+        return this;
     }
 
-    /** Clears <code>ajax-enabled</code>: the field takes its default. */
-    public void clearAjaxEnabled() {
+    /**
+     * Clears <code>ajax-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearAjaxEnabled() {
         clearField("ajax-enabled");
+        return this;
     }
 
     /**
      * Sets: AJAX response.
      *
-     * @param value the value. Null is refused: call <code>clearAjaxAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAjaxAction(String value) {
-        change("ajax-action", value, "clearAjaxAction");
+    public PolicyResponsePageEdit setAjaxAction(PolicyResponsePage.AjaxAction value) {
+        change("ajax-action", value);
+        return this;
     }
 
-    /** Clears <code>ajax-action</code>: the field takes its default. */
-    public void clearAjaxAction() {
+    /**
+     * Clears <code>ajax-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearAjaxAction() {
         clearField("ajax-action");
+        return this;
     }
 
     /**
      * Sets: AJAX popup message.
      *
-     * @param value the value. Null is refused: call <code>clearAjaxPopupMessage</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAjaxPopupMessage(String value) {
-        change("ajax-popup-message", value, "clearAjaxPopupMessage");
+    public PolicyResponsePageEdit setAjaxPopupMessage(String value) {
+        change("ajax-popup-message", value);
+        return this;
     }
 
-    /** Clears <code>ajax-popup-message</code>: the field takes its default. */
-    public void clearAjaxPopupMessage() {
+    /**
+     * Clears <code>ajax-popup-message</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearAjaxPopupMessage() {
         clearField("ajax-popup-message");
+        return this;
     }
 
     /**
      * Sets: AJAX custom response.
      *
-     * @param value the value. Null is refused: call <code>clearAjaxCustomContent</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAjaxCustomContent(String value) {
-        change("ajax-custom-content", value, "clearAjaxCustomContent");
+    public PolicyResponsePageEdit setAjaxCustomContent(String value) {
+        change("ajax-custom-content", value);
+        return this;
     }
 
-    /** Clears <code>ajax-custom-content</code>: the field takes its default. */
-    public void clearAjaxCustomContent() {
+    /**
+     * Clears <code>ajax-custom-content</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearAjaxCustomContent() {
         clearField("ajax-custom-content");
+        return this;
     }
 
     /**
      * Sets: AJAX redirect URL.
      *
-     * @param value the value. Null is refused: call <code>clearAjaxRedirectUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAjaxRedirectUrl(String value) {
-        change("ajax-redirect-url", value, "clearAjaxRedirectUrl");
+    public PolicyResponsePageEdit setAjaxRedirectUrl(String value) {
+        change("ajax-redirect-url", value);
+        return this;
     }
 
-    /** Clears <code>ajax-redirect-url</code>: the field takes its default. */
-    public void clearAjaxRedirectUrl() {
+    /**
+     * Clears <code>ajax-redirect-url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyResponsePageEdit clearAjaxRedirectUrl() {
         clearField("ajax-redirect-url");
+        return this;
     }
 }

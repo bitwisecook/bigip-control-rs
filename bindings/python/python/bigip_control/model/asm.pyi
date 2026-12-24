@@ -30,20 +30,62 @@ class Asm(Object):
 class ActionItems(Object):
     """asm/action-items.
 
-    Kind ``asm/action-items``. Access: refer.
+    Kind ``asm/action-items``. Access: read.
     """
+
+    @property
+    def created_date_time(self) -> str | None:
+        """created-date-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def severity(self) -> str | None:
+        """severity."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class AdvancedSettings(Object):
     """asm/advanced-settings.
 
-    Kind ``asm/advanced-settings``. Access: refer.
+    Kind ``asm/advanced-settings``. Access: read.
     """
+
+    @property
+    def format(self) -> str | None:
+        """format."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def max_value(self) -> int | None:
+        """max-value."""
+    @property
+    def min_value(self) -> int | None:
+        """min-value."""
+    @property
+    def units(self) -> str | None:
+        """units."""
 
 class AttackTypes(Object):
     """asm/attack-types.
 
-    Kind ``asm/attack-types``. Access: refer.
+    Kind ``asm/attack-types``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class Certificates(Object):
     """asm/certificates.
@@ -90,8 +132,15 @@ class EventsRequests(Object):
 class FileContentDetectionFormats(Object):
     """asm/file-content-detection-formats.
 
-    Kind ``asm/file-content-detection-formats``. Access: refer.
+    Kind ``asm/file-content-detection-formats``. Access: read.
     """
+
+    @property
+    def format_type(self) -> str | None:
+        """format-type."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class FileTransferDownloads(Object):
     """asm/file-transfer/downloads.
@@ -114,8 +163,21 @@ class HttpMethod(Object):
 class HttpMethods(Object):
     """asm/http-methods.
 
-    Kind ``asm/http-methods``. Access: refer.
+    Kind ``asm/http-methods``. Access: read.
     """
+
+    @property
+    def default_act_as(self) -> str | None:
+        """default-act-as."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def method_name(self) -> str | None:
+        """method-name."""
 
 class HttpclassAsm(Object):
     """asm/httpclass-asm.
@@ -126,8 +188,15 @@ class HttpclassAsm(Object):
 class IncidentTypes(Object):
     """asm/incident-types.
 
-    Kind ``asm/incident-types``. Access: refer.
+    Kind ``asm/incident-types``. Access: read.
     """
+
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class MonitorsBruteForceLoginPages(Object):
     """asm/monitors/brute-force-login-pages.
@@ -144,14 +213,37 @@ class MonitorsPolicyBuilderCentralConfigurationAddresses(Object):
 class OwaspPolicyScore(Object):
     """asm/owasp/policy-score.
 
-    Kind ``asm/owasp/policy-score``. Access: refer.
+    Kind ``asm/owasp/policy-score``. Access: read.
     """
+
+    @property
+    def error_message(self) -> str | None:
+        """error-message."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def policy_id(self) -> str | None:
+        """policy-id."""
+    @property
+    def policy_score(self) -> int | None:
+        """policy-score."""
+    @property
+    def signature_staging_enabled(self) -> bool | None:
+        """signature-staging-enabled."""
 
 class OwaspPolicySetting(Object):
     """asm/owasp/policy-setting.
 
-    Kind ``asm/owasp/policy-setting``. Access: refer.
+    Kind ``asm/owasp/policy-setting``. Access: read.
     """
+
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def policy_id(self) -> str | None:
+        """policy-id."""
 
 class PoliciesActionItem(Object):
     """asm/policies/action-items.
@@ -1184,8 +1276,12 @@ class PolicyEdit(Edit):
 class PolicyBuildingDisallowedFiletypes(Object):
     """asm/policy-building/disallowed-filetypes.
 
-    Kind ``asm/policy-building/disallowed-filetypes``. Access: refer.
+    Kind ``asm/policy-building/disallowed-filetypes``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class PolicyDiffs(Object):
     """asm/policy-diffs.
@@ -1202,8 +1298,27 @@ class PolicyGroups(Object):
 class PolicyTemplates(Object):
     """asm/policy-templates.
 
-    Kind ``asm/policy-templates``. Access: refer.
+    Kind ``asm/policy-templates``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_deprecated(self) -> bool | None:
+        """is-deprecated."""
+    @property
+    def policy_type(self) -> str | None:
+        """policy-type."""
+    @property
+    def template_type(self) -> str | None:
+        """template-type."""
+    @property
+    def title(self) -> str | None:
+        """title."""
 
 class PolicyAccessProfileLocationIn(Word):
     """The words of ``PolicyAccessProfile.location_in``."""
@@ -4548,8 +4663,24 @@ class PredefinedPolicy(Object):
 class Refinements(Object):
     """asm/refinements.
 
-    Kind ``asm/refinements``. Access: refer.
+    Kind ``asm/refinements``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def group_name(self) -> str | None:
+        """group-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def title(self) -> str | None:
+        """title."""
 
 class ResponseCode(Object):
     """asm/response-code.
@@ -4560,8 +4691,12 @@ class ResponseCode(Object):
 class ResponseCodes(Object):
     """asm/response-codes.
 
-    Kind ``asm/response-codes``. Access: refer.
+    Kind ``asm/response-codes``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class SavedFilters(Object):
     """asm/saved-filters.
@@ -4572,14 +4707,55 @@ class SavedFilters(Object):
 class Sections(Object):
     """asm/sections.
 
-    Kind ``asm/sections``. Access: refer.
+    Kind ``asm/sections``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inheritance_exceptions(self) -> str | None:
+        """inheritance-exceptions."""
+    @property
+    def is_inheritable(self) -> bool | None:
+        """is-inheritable."""
+    @property
+    def section_type(self) -> str | None:
+        """section-type."""
 
 class ServerTechnologies(Object):
     """asm/server-technologies.
 
-    Kind ``asm/server-technologies``. Access: refer.
+    Kind ``asm/server-technologies``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def has_deception_responses(self) -> bool | None:
+        """has-deception-responses."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_learnable(self) -> bool | None:
+        """is-learnable."""
+    @property
+    def logo_file_name(self) -> str | None:
+        """logo-file-name."""
+    @property
+    def server_technology_display_name(self) -> str | None:
+        """server-technology-display-name."""
+    @property
+    def server_technology_name(self) -> str | None:
+        """server-technology-name."""
 
 class SignatureSetsType(Word):
     """The words of ``SignatureSets.type``."""
@@ -4735,20 +4911,89 @@ class SignatureSetsEdit(Edit):
 class SignatureStatuses(Object):
     """asm/signature-statuses.
 
-    Kind ``asm/signature-statuses``. Access: refer.
+    Kind ``asm/signature-statuses``. Access: read.
     """
+
+    @property
+    def bot_sigs_added(self) -> int | None:
+        """bot-sigs-added."""
+    @property
+    def bot_sigs_deleted(self) -> int | None:
+        """bot-sigs-deleted."""
+    @property
+    def bot_sigs_updated(self) -> int | None:
+        """bot-sigs-updated."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def load_time(self) -> str | None:
+        """load-time."""
+    @property
+    def readme(self) -> str | None:
+        """readme."""
+    @property
+    def server_technologies_added(self) -> int | None:
+        """server-technologies-added."""
+    @property
+    def server_technologies_deleted(self) -> int | None:
+        """server-technologies-deleted."""
+    @property
+    def server_technologies_updated(self) -> int | None:
+        """server-technologies-updated."""
+    @property
+    def sigs_added(self) -> int | None:
+        """sigs-added."""
+    @property
+    def sigs_deleted(self) -> int | None:
+        """sigs-deleted."""
+    @property
+    def sigs_total(self) -> int | None:
+        """sigs-total."""
+    @property
+    def sigs_updated(self) -> int | None:
+        """sigs-updated."""
+    @property
+    def sigs_updated_major(self) -> int | None:
+        """sigs-updated-major."""
+    @property
+    def sigs_updated_minor(self) -> int | None:
+        """sigs-updated-minor."""
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+    @property
+    def timestamp(self) -> str | None:
+        """timestamp."""
 
 class SignatureSystemGroups(Object):
     """asm/signature-system-groups.
 
-    Kind ``asm/signature-system-groups``. Access: refer.
+    Kind ``asm/signature-system-groups``. Access: read.
     """
+
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def display_order(self) -> int | None:
+        """display-order."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class SignatureSystems(Object):
     """asm/signature-systems.
 
-    Kind ``asm/signature-systems``. Access: refer.
+    Kind ``asm/signature-systems``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class SignaturesSignatureType(Word):
     """The words of ``Signatures.signature_type``."""
@@ -4874,20 +5119,74 @@ class SignaturesEdit(Edit):
 class SubViolationsEvasions(Object):
     """asm/sub-violations/evasions.
 
-    Kind ``asm/sub-violations/evasions``. Access: refer.
+    Kind ``asm/sub-violations/evasions``. Access: read.
     """
+
+    @property
+    def allow_microservice_override(self) -> bool | None:
+        """allow-microservice-override."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def full_description(self) -> str | None:
+        """full-description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
 
 class SubViolationsHttpProtocols(Object):
     """asm/sub-violations/http-protocols.
 
-    Kind ``asm/sub-violations/http-protocols``. Access: refer.
+    Kind ``asm/sub-violations/http-protocols``. Access: read.
     """
+
+    @property
+    def allow_microservice_override(self) -> bool | None:
+        """allow-microservice-override."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def full_description(self) -> str | None:
+        """full-description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
 
 class SubViolationsWebServicesSecurities(Object):
     """asm/sub-violations/web-services-securities.
 
-    Kind ``asm/sub-violations/web-services-securities``. Access: refer.
+    Kind ``asm/sub-violations/web-services-securities``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def full_description(self) -> str | None:
+        """full-description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
 
 class Tags(Object):
     """asm/tags.
@@ -4904,8 +5203,24 @@ class TasksApiProtectionProfileConfig(Object):
 class TasksApplyPolicy(Object):
     """asm/tasks/apply-policy.
 
-    Kind ``asm/tasks/apply-policy``. Access: refer.
+    Kind ``asm/tasks/apply-policy``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class TasksApplyServerTechnologies(Object):
     """asm/tasks/apply-server-technologies.
@@ -4934,8 +5249,30 @@ class TasksAssociateXmlValidationFilesToXmlProfile(Object):
 class TasksBulk(Object):
     """asm/tasks/bulk.
 
-    Kind ``asm/tasks/bulk``. Access: refer.
+    Kind ``asm/tasks/bulk``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
+    @property
+    def timeout_seconds(self) -> int | None:
+        """timeout-seconds."""
+    @property
+    def transaction(self) -> bool | None:
+        """transaction."""
 
 class TasksCheckSignatures(Object):
     """asm/tasks/check-signatures.
@@ -5096,14 +5433,58 @@ class ThreatCampaigns(Object):
 class Violations(Object):
     """asm/violations.
 
-    Kind ``asm/violations``. Access: refer.
+    Kind ``asm/violations``. Access: read.
     """
+
+    @property
+    def allow_session_tracking(self) -> bool | None:
+        """allow-session-tracking."""
+    @property
+    def allow_violation_access(self) -> bool | None:
+        """allow-violation-access."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def examples(self) -> str | None:
+        """examples."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def severity(self) -> str | None:
+        """severity."""
+    @property
+    def title(self) -> str | None:
+        """title."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class VirtualServerProfiles(Object):
     """asm/virtual-server-profiles.
 
-    Kind ``asm/virtual-server-profiles``. Access: refer.
+    Kind ``asm/virtual-server-profiles``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def profile_name(self) -> str | None:
+        """profile-name."""
+    @property
+    def profile_type(self) -> str | None:
+        """profile-type."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class WebappLanguage(Object):
     """asm/webapp-language.

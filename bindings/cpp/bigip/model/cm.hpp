@@ -254,6 +254,10 @@ class DeviceObject : public ::bigip::model::Object {
     ::std::optional<::std::string> unicast_address() const { return text_("unicast-address"); }
     /** version. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** alternate-ip. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> alternate_ip() const { return text_("alternate-ip"); }
+    /** mgmt-unicast-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mgmt_unicast_mode() const { return text_("mgmt-unicast-mode"); }
 };
 
 /**

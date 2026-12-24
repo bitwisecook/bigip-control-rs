@@ -102,12 +102,22 @@ class AppiqConfig(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ApplicationAplScriptLinks(ObjectLinks):
+    """The state of each link of a ``sys/application/apl-script``."""
+
+    @property
+    def signing_key(self) -> Link[FileSslKey]:
+        """signing-key."""
+
 class ApplicationAplScript(Object):
     """sys/application/apl-script.
 
     Kind ``sys/application/apl-script``. Access: read.
     """
 
+    @property
+    def links(self) -> ApplicationAplScriptLinks:
+        """Each link of the object with its state."""
     @property
     def apl_checksum(self) -> str | None:
         """apl-checksum."""
@@ -133,7 +143,7 @@ class ApplicationAplScript(Object):
     def signing_action(self) -> str | None:
         """signing-action. Default: ``none``."""
     @property
-    def signing_key(self) -> str | None:
+    def signing_key(self) -> FileSslKey | None:
         """signing-key."""
     @property
     def total_signing_status(self) -> str | None:
@@ -141,6 +151,9 @@ class ApplicationAplScript(Object):
     @property
     def verification_status(self) -> str | None:
         """verification-status. Default: ``none``. The device sets it."""
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class ApplicationCustomStat(Object):
     """sys/application/custom-stat.
@@ -204,12 +217,22 @@ class ApplicationService(Object):
     def state(self) -> str | None:
         """state."""
 
+class ApplicationTemplateLinks(ObjectLinks):
+    """The state of each link of a ``sys/application/template``."""
+
+    @property
+    def signing_key(self) -> Link[FileSslKey]:
+        """signing-key."""
+
 class ApplicationTemplate(Object):
     """sys/application/template.
 
     Kind ``sys/application/template``. Access: read.
     """
 
+    @property
+    def links(self) -> ApplicationTemplateLinks:
+        """Each link of the object with its state."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -238,7 +261,7 @@ class ApplicationTemplate(Object):
     def signing_action(self) -> str | None:
         """signing-action. Default: ``none``."""
     @property
-    def signing_key(self) -> str | None:
+    def signing_key(self) -> FileSslKey | None:
         """signing-key."""
     @property
     def tmpl_checksum(self) -> str | None:
@@ -262,8 +285,18 @@ class ApplicationTemplate(Object):
 class ApplicationTemplateAction(Object):
     """sys/application/template/actions.
 
-    Kind ``sys/application/template/actions``. Access: refer.
+    Kind ``sys/application/template/actions``. Access: read.
     """
+
+    @property
+    def html_help(self) -> str | None:
+        """html-help."""
+    @property
+    def implementation(self) -> str | None:
+        """implementation."""
+    @property
+    def presentation(self) -> str | None:
+        """presentation."""
 
 class AutoscaleGroup(Object):
     """sys/autoscale-group.
@@ -428,6 +461,9 @@ class CryptoCaBundleManagerLinks(ObjectLinks):
     """The state of each link of a ``sys/crypto/ca-bundle-manager``."""
 
     @property
+    def trusted_ca_bundle(self) -> Link[FileSslCert]:
+        """trusted-ca-bundle."""
+    @property
     def exclude_bundle(self) -> tuple[Link[FileSslCert], ...]:
         """exclude-bundle."""
     @property
@@ -465,7 +501,7 @@ class CryptoCaBundleManager(Object):
     def time_out(self) -> int | None:
         """time-out. Default: ``8``."""
     @property
-    def trusted_ca_bundle(self) -> str | None:
+    def trusted_ca_bundle(self) -> FileSslCert | None:
         """trusted-ca-bundle."""
     @property
     def update_interval(self) -> int | None:
@@ -540,6 +576,9 @@ class CryptoCert(Object):
     @property
     def cert_validators(self) -> str | None:
         """cert-validators."""
+    @property
+    def fingerprint(self) -> str | None:
+        """fingerprint."""
 
 class CryptoCertOrderManager(Object):
     """sys/crypto/cert-order-manager.
@@ -1163,6 +1202,9 @@ class DiagsIhealth(Object):
     @property
     def user(self) -> str | None:
         """user."""
+    @property
+    def no_ihealth(self) -> str | None:
+        """no-ihealth."""
 
 class DiagsIhealthRequest(Object):
     """sys/diags/ihealth-request.
@@ -1444,6 +1486,15 @@ class EcmConfig(Object):
     @property
     def user_name(self) -> str | None:
         """user-name."""
+    @property
+    def nodes_dyn_disc(self) -> str | None:
+        """nodes-dyn-disc."""
+    @property
+    def nodes_dyn_disc_upd(self) -> str | None:
+        """nodes-dyn-disc-upd."""
+    @property
+    def tenant_id(self) -> str | None:
+        """tenant-id."""
 
 class EcmRegister(Object):
     """sys/ecm/register.
@@ -2791,6 +2842,24 @@ class GlobalSettings(Object):
     @property
     def username_prompt(self) -> str | None:
         """username-prompt."""
+    @property
+    def gui_audit(self) -> str | None:
+        """gui-audit."""
+    @property
+    def gui_expired_cert_alert(self) -> str | None:
+        """gui-expired-cert-alert."""
+    @property
+    def ssh_max_session_limit(self) -> int | None:
+        """ssh-max-session-limit."""
+    @property
+    def ssh_max_session_limit_per_user(self) -> int | None:
+        """ssh-max-session-limit-per-user."""
+    @property
+    def ssh_root_session_limit(self) -> str | None:
+        """ssh-root-session-limit."""
+    @property
+    def ssh_session_limit(self) -> str | None:
+        """ssh-session-limit."""
 
 class HaGroup(Object):
     """sys/ha-group.
@@ -2943,6 +3012,30 @@ class Httpd(Object):
     @property
     def ssl_verify_depth(self) -> int | None:
         """ssl-verify-depth."""
+    @property
+    def api_ratelimit(self) -> int | None:
+        """api-ratelimit."""
+    @property
+    def api_ratelimit_errcode(self) -> int | None:
+        """api-ratelimit-errcode."""
+    @property
+    def api_requestlimit(self) -> int | None:
+        """api-requestlimit."""
+    @property
+    def max_connections_per_client(self) -> int | None:
+        """max-connections-per-client."""
+    @property
+    def max_workers(self) -> int | None:
+        """max-workers."""
+    @property
+    def mpm_type(self) -> str | None:
+        """mpm-type."""
+    @property
+    def request_timeout(self) -> int | None:
+        """request-timeout."""
+    @property
+    def ssl_ocsp_use_request_nonce(self) -> str | None:
+        """ssl-ocsp-use-request-nonce."""
 
 class HypervisorInfo(Object):
     """sys/hypervisor-info.
@@ -3673,6 +3766,9 @@ class ManagementOvsdb(Object):
     @property
     def tunnel_maintenance_mode(self) -> str | None:
         """tunnel-maintenance-mode. Default: ``active``."""
+    @property
+    def bfd_disabled(self) -> bool | None:
+        """bfd-disabled."""
 
 class ManagementProxyConfig(Object):
     """sys/management-proxy-config.
@@ -5011,10 +5107,12 @@ __all__ = [
     "AppServiceEdit",
     "AppiqConfig",
     "ApplicationAplScript",
+    "ApplicationAplScriptLinks",
     "ApplicationCustomStat",
     "ApplicationService",
     "ApplicationTemplate",
     "ApplicationTemplateAction",
+    "ApplicationTemplateLinks",
     "AutoscaleGroup",
     "Availability",
     "ClassificationSignature",

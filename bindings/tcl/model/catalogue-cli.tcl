@@ -91,7 +91,7 @@
             script_checksum {script-checksum text 1 clear_script_checksum {} {}}
             script_signature {script-signature text 1 clear_script_signature {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
-            signing_key {signing-key text 1 clear_signing_key {} {}}
+            signing_key {signing-key link 1 clear_signing_key {} {}}
         }
     }
     TransactionObject {

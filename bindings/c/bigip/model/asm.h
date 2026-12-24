@@ -30,7 +30,7 @@ typedef struct bigip_asm {
 /**
  * asm/action-items.
  *
- * Kind `asm/action-items`. Access: refer.
+ * Kind `asm/action-items`. Access: read.
  */
 typedef struct bigip_asm_action_items {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -39,7 +39,7 @@ typedef struct bigip_asm_action_items {
 /**
  * asm/advanced-settings.
  *
- * Kind `asm/advanced-settings`. Access: refer.
+ * Kind `asm/advanced-settings`. Access: read.
  */
 typedef struct bigip_asm_advanced_settings {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -48,7 +48,7 @@ typedef struct bigip_asm_advanced_settings {
 /**
  * asm/attack-types.
  *
- * Kind `asm/attack-types`. Access: refer.
+ * Kind `asm/attack-types`. Access: read.
  */
 typedef struct bigip_asm_attack_types {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -120,7 +120,7 @@ typedef struct bigip_asm_events_requests {
 /**
  * asm/file-content-detection-formats.
  *
- * Kind `asm/file-content-detection-formats`. Access: refer.
+ * Kind `asm/file-content-detection-formats`. Access: read.
  */
 typedef struct bigip_asm_file_content_detection_formats {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -156,7 +156,7 @@ typedef struct bigip_asm_http_method {
 /**
  * asm/http-methods.
  *
- * Kind `asm/http-methods`. Access: refer.
+ * Kind `asm/http-methods`. Access: read.
  */
 typedef struct bigip_asm_http_methods {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -174,7 +174,7 @@ typedef struct bigip_asm_httpclass_asm {
 /**
  * asm/incident-types.
  *
- * Kind `asm/incident-types`. Access: refer.
+ * Kind `asm/incident-types`. Access: read.
  */
 typedef struct bigip_asm_incident_types {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -201,7 +201,7 @@ typedef struct bigip_asm_monitors_policy_builder_central_configuration_addresses
 /**
  * asm/owasp/policy-score.
  *
- * Kind `asm/owasp/policy-score`. Access: refer.
+ * Kind `asm/owasp/policy-score`. Access: read.
  */
 typedef struct bigip_asm_owasp_policy_score {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -210,7 +210,7 @@ typedef struct bigip_asm_owasp_policy_score {
 /**
  * asm/owasp/policy-setting.
  *
- * Kind `asm/owasp/policy-setting`. Access: refer.
+ * Kind `asm/owasp/policy-setting`. Access: read.
  */
 typedef struct bigip_asm_owasp_policy_setting {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -484,7 +484,7 @@ typedef struct bigip_asm_policy_edit {
 /**
  * asm/policy-building/disallowed-filetypes.
  *
- * Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
+ * Kind `asm/policy-building/disallowed-filetypes`. Access: read.
  */
 typedef struct bigip_asm_policy_building_disallowed_filetypes {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -511,7 +511,7 @@ typedef struct bigip_asm_policy_groups {
 /**
  * asm/policy-templates.
  *
- * Kind `asm/policy-templates`. Access: refer.
+ * Kind `asm/policy-templates`. Access: read.
  */
 typedef struct bigip_asm_policy_templates {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -893,7 +893,7 @@ typedef struct bigip_asm_predefined_policy {
 /**
  * asm/refinements.
  *
- * Kind `asm/refinements`. Access: refer.
+ * Kind `asm/refinements`. Access: read.
  */
 typedef struct bigip_asm_refinements {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -911,7 +911,7 @@ typedef struct bigip_asm_response_code {
 /**
  * asm/response-codes.
  *
- * Kind `asm/response-codes`. Access: refer.
+ * Kind `asm/response-codes`. Access: read.
  */
 typedef struct bigip_asm_response_codes {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -929,7 +929,7 @@ typedef struct bigip_asm_saved_filters {
 /**
  * asm/sections.
  *
- * Kind `asm/sections`. Access: refer.
+ * Kind `asm/sections`. Access: read.
  */
 typedef struct bigip_asm_sections {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -938,7 +938,7 @@ typedef struct bigip_asm_sections {
 /**
  * asm/server-technologies.
  *
- * Kind `asm/server-technologies`. Access: refer.
+ * Kind `asm/server-technologies`. Access: read.
  */
 typedef struct bigip_asm_server_technologies {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -960,7 +960,7 @@ typedef struct bigip_asm_signature_sets_edit {
 /**
  * asm/signature-statuses.
  *
- * Kind `asm/signature-statuses`. Access: refer.
+ * Kind `asm/signature-statuses`. Access: read.
  */
 typedef struct bigip_asm_signature_statuses {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -969,7 +969,7 @@ typedef struct bigip_asm_signature_statuses {
 /**
  * asm/signature-system-groups.
  *
- * Kind `asm/signature-system-groups`. Access: refer.
+ * Kind `asm/signature-system-groups`. Access: read.
  */
 typedef struct bigip_asm_signature_system_groups {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -978,7 +978,7 @@ typedef struct bigip_asm_signature_system_groups {
 /**
  * asm/signature-systems.
  *
- * Kind `asm/signature-systems`. Access: refer.
+ * Kind `asm/signature-systems`. Access: read.
  */
 typedef struct bigip_asm_signature_systems {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1000,7 +1000,7 @@ typedef struct bigip_asm_signatures_edit {
 /**
  * asm/sub-violations/evasions.
  *
- * Kind `asm/sub-violations/evasions`. Access: refer.
+ * Kind `asm/sub-violations/evasions`. Access: read.
  */
 typedef struct bigip_asm_sub_violations_evasions {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1009,7 +1009,7 @@ typedef struct bigip_asm_sub_violations_evasions {
 /**
  * asm/sub-violations/http-protocols.
  *
- * Kind `asm/sub-violations/http-protocols`. Access: refer.
+ * Kind `asm/sub-violations/http-protocols`. Access: read.
  */
 typedef struct bigip_asm_sub_violations_http_protocols {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1018,7 +1018,7 @@ typedef struct bigip_asm_sub_violations_http_protocols {
 /**
  * asm/sub-violations/web-services-securities.
  *
- * Kind `asm/sub-violations/web-services-securities`. Access: refer.
+ * Kind `asm/sub-violations/web-services-securities`. Access: read.
  */
 typedef struct bigip_asm_sub_violations_web_services_securities {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1045,7 +1045,7 @@ typedef struct bigip_asm_tasks_api_protection_profile_config {
 /**
  * asm/tasks/apply-policy.
  *
- * Kind `asm/tasks/apply-policy`. Access: refer.
+ * Kind `asm/tasks/apply-policy`. Access: read.
  */
 typedef struct bigip_asm_tasks_apply_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1090,7 +1090,7 @@ typedef struct bigip_asm_tasks_associate_xml_validation_files_to_xml_profile {
 /**
  * asm/tasks/bulk.
  *
- * Kind `asm/tasks/bulk`. Access: refer.
+ * Kind `asm/tasks/bulk`. Access: read.
  */
 typedef struct bigip_asm_tasks_bulk {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1333,7 +1333,7 @@ typedef struct bigip_asm_threat_campaigns {
 /**
  * asm/violations.
  *
- * Kind `asm/violations`. Access: refer.
+ * Kind `asm/violations`. Access: read.
  */
 typedef struct bigip_asm_violations {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1342,7 +1342,7 @@ typedef struct bigip_asm_violations {
 /**
  * asm/virtual-server-profiles.
  *
- * Kind `asm/virtual-server-profiles`. Access: refer.
+ * Kind `asm/virtual-server-profiles`. Access: read.
  */
 typedef struct bigip_asm_virtual_server_profiles {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1372,36 +1372,101 @@ static inline bool bigip_asm_of(const bigip_observation *observation, bigip_asm 
 
 /** The kind `asm/action-items`. */
 #define BIGIP_ASM_ACTION_ITEMS_KIND "asm/action-items"
-/** The access to `asm/action-items`: `refer`. */
-#define BIGIP_ASM_ACTION_ITEMS_ACCESS "refer"
+/** The access to `asm/action-items`: `read`. */
+#define BIGIP_ASM_ACTION_ITEMS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/action-items`. */
 static inline bool bigip_asm_action_items_of(const bigip_observation *observation,
                                              bigip_asm_action_items *object) {
     return bigip_model_of(observation, "asm/action-items", &object->observation);
+}
+/** created-date-time. */
+static inline bigip_got bigip_asm_action_items_get_created_date_time(bigip_asm_action_items object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "created-date-time", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_action_items_get_id(bigip_asm_action_items object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** message. */
+static inline bigip_got bigip_asm_action_items_get_message(bigip_asm_action_items object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "message", value);
+}
+/** severity. */
+static inline bigip_got bigip_asm_action_items_get_severity(bigip_asm_action_items object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "severity", value);
+}
+/** type. */
+static inline bigip_got bigip_asm_action_items_get_type(bigip_asm_action_items object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "type", value);
 }
 
 // asm/advanced-settings
 
 /** The kind `asm/advanced-settings`. */
 #define BIGIP_ASM_ADVANCED_SETTINGS_KIND "asm/advanced-settings"
-/** The access to `asm/advanced-settings`: `refer`. */
-#define BIGIP_ASM_ADVANCED_SETTINGS_ACCESS "refer"
+/** The access to `asm/advanced-settings`: `read`. */
+#define BIGIP_ASM_ADVANCED_SETTINGS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/advanced-settings`. */
 static inline bool bigip_asm_advanced_settings_of(const bigip_observation *observation,
                                                   bigip_asm_advanced_settings *object) {
     return bigip_model_of(observation, "asm/advanced-settings", &object->observation);
+}
+/** format. */
+static inline bigip_got bigip_asm_advanced_settings_get_format(bigip_asm_advanced_settings object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "format", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_advanced_settings_get_id(bigip_asm_advanced_settings object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-user-defined. */
+static inline bigip_got
+bigip_asm_advanced_settings_get_is_user_defined(bigip_asm_advanced_settings object, bool *value) {
+    return bigip_model_flag(object.observation, "is-user-defined", value);
+}
+/** max-value. */
+static inline bigip_got
+bigip_asm_advanced_settings_get_max_value(bigip_asm_advanced_settings object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-value", value);
+}
+/** min-value. */
+static inline bigip_got
+bigip_asm_advanced_settings_get_min_value(bigip_asm_advanced_settings object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min-value", value);
+}
+/** units. */
+static inline bigip_got bigip_asm_advanced_settings_get_units(bigip_asm_advanced_settings object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "units", value);
 }
 
 // asm/attack-types
 
 /** The kind `asm/attack-types`. */
 #define BIGIP_ASM_ATTACK_TYPES_KIND "asm/attack-types"
-/** The access to `asm/attack-types`: `refer`. */
-#define BIGIP_ASM_ATTACK_TYPES_ACCESS "refer"
+/** The access to `asm/attack-types`: `read`. */
+#define BIGIP_ASM_ATTACK_TYPES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/attack-types`. */
 static inline bool bigip_asm_attack_types_of(const bigip_observation *observation,
                                              bigip_asm_attack_types *object) {
     return bigip_model_of(observation, "asm/attack-types", &object->observation);
+}
+/** description. */
+static inline bigip_got bigip_asm_attack_types_get_description(bigip_asm_attack_types object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_attack_types_get_id(bigip_asm_attack_types object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/certificates
@@ -1494,13 +1559,24 @@ static inline bool bigip_asm_events_requests_of(const bigip_observation *observa
 
 /** The kind `asm/file-content-detection-formats`. */
 #define BIGIP_ASM_FILE_CONTENT_DETECTION_FORMATS_KIND "asm/file-content-detection-formats"
-/** The access to `asm/file-content-detection-formats`: `refer`. */
-#define BIGIP_ASM_FILE_CONTENT_DETECTION_FORMATS_ACCESS "refer"
+/** The access to `asm/file-content-detection-formats`: `read`. */
+#define BIGIP_ASM_FILE_CONTENT_DETECTION_FORMATS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/file-content-detection-formats`. */
 static inline bool
 bigip_asm_file_content_detection_formats_of(const bigip_observation *observation,
                                             bigip_asm_file_content_detection_formats *object) {
     return bigip_model_of(observation, "asm/file-content-detection-formats", &object->observation);
+}
+/** format-type. */
+static inline bigip_got bigip_asm_file_content_detection_formats_get_format_type(
+    bigip_asm_file_content_detection_formats object, const char **value) {
+    return bigip_model_text(object.observation, "format-type", value);
+}
+/** id. */
+static inline bigip_got
+bigip_asm_file_content_detection_formats_get_id(bigip_asm_file_content_detection_formats object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/file-transfer/downloads
@@ -1543,12 +1619,32 @@ static inline bool bigip_asm_http_method_of(const bigip_observation *observation
 
 /** The kind `asm/http-methods`. */
 #define BIGIP_ASM_HTTP_METHODS_KIND "asm/http-methods"
-/** The access to `asm/http-methods`: `refer`. */
-#define BIGIP_ASM_HTTP_METHODS_ACCESS "refer"
+/** The access to `asm/http-methods`: `read`. */
+#define BIGIP_ASM_HTTP_METHODS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/http-methods`. */
 static inline bool bigip_asm_http_methods_of(const bigip_observation *observation,
                                              bigip_asm_http_methods *object) {
     return bigip_model_of(observation, "asm/http-methods", &object->observation);
+}
+/** default-act-as. */
+static inline bigip_got bigip_asm_http_methods_get_default_act_as(bigip_asm_http_methods object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "default-act-as", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_http_methods_get_id(bigip_asm_http_methods object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-user-defined. */
+static inline bigip_got bigip_asm_http_methods_get_is_user_defined(bigip_asm_http_methods object,
+                                                                   bool *value) {
+    return bigip_model_flag(object.observation, "is-user-defined", value);
+}
+/** method-name. */
+static inline bigip_got bigip_asm_http_methods_get_method_name(bigip_asm_http_methods object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "method-name", value);
 }
 
 // asm/httpclass-asm
@@ -1567,12 +1663,22 @@ static inline bool bigip_asm_httpclass_asm_of(const bigip_observation *observati
 
 /** The kind `asm/incident-types`. */
 #define BIGIP_ASM_INCIDENT_TYPES_KIND "asm/incident-types"
-/** The access to `asm/incident-types`: `refer`. */
-#define BIGIP_ASM_INCIDENT_TYPES_ACCESS "refer"
+/** The access to `asm/incident-types`: `read`. */
+#define BIGIP_ASM_INCIDENT_TYPES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/incident-types`. */
 static inline bool bigip_asm_incident_types_of(const bigip_observation *observation,
                                                bigip_asm_incident_types *object) {
     return bigip_model_of(observation, "asm/incident-types", &object->observation);
+}
+/** display-name. */
+static inline bigip_got bigip_asm_incident_types_get_display_name(bigip_asm_incident_types object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "display-name", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_incident_types_get_id(bigip_asm_incident_types object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/monitors/brute-force-login-pages
@@ -1610,24 +1716,65 @@ static inline bool bigip_asm_monitors_policy_builder_central_configuration_addre
 
 /** The kind `asm/owasp/policy-score`. */
 #define BIGIP_ASM_OWASP_POLICY_SCORE_KIND "asm/owasp/policy-score"
-/** The access to `asm/owasp/policy-score`: `refer`. */
-#define BIGIP_ASM_OWASP_POLICY_SCORE_ACCESS "refer"
+/** The access to `asm/owasp/policy-score`: `read`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/owasp/policy-score`. */
 static inline bool bigip_asm_owasp_policy_score_of(const bigip_observation *observation,
                                                    bigip_asm_owasp_policy_score *object) {
     return bigip_model_of(observation, "asm/owasp/policy-score", &object->observation);
+}
+/** error-message. */
+static inline bigip_got
+bigip_asm_owasp_policy_score_get_error_message(bigip_asm_owasp_policy_score object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "error-message", value);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_asm_owasp_policy_score_get_last_update_micros(bigip_asm_owasp_policy_score object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** policy-id. */
+static inline bigip_got
+bigip_asm_owasp_policy_score_get_policy_id(bigip_asm_owasp_policy_score object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "policy-id", value);
+}
+/** policy-score. */
+static inline bigip_got
+bigip_asm_owasp_policy_score_get_policy_score(bigip_asm_owasp_policy_score object, int64_t *value) {
+    return bigip_model_integer(object.observation, "policy-score", value);
+}
+/** signature-staging-enabled. */
+static inline bigip_got
+bigip_asm_owasp_policy_score_get_signature_staging_enabled(bigip_asm_owasp_policy_score object,
+                                                           bool *value) {
+    return bigip_model_flag(object.observation, "signature-staging-enabled", value);
 }
 
 // asm/owasp/policy-setting
 
 /** The kind `asm/owasp/policy-setting`. */
 #define BIGIP_ASM_OWASP_POLICY_SETTING_KIND "asm/owasp/policy-setting"
-/** The access to `asm/owasp/policy-setting`: `refer`. */
-#define BIGIP_ASM_OWASP_POLICY_SETTING_ACCESS "refer"
+/** The access to `asm/owasp/policy-setting`: `read`. */
+#define BIGIP_ASM_OWASP_POLICY_SETTING_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/owasp/policy-setting`. */
 static inline bool bigip_asm_owasp_policy_setting_of(const bigip_observation *observation,
                                                      bigip_asm_owasp_policy_setting *object) {
     return bigip_model_of(observation, "asm/owasp/policy-setting", &object->observation);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_asm_owasp_policy_setting_get_last_update_micros(bigip_asm_owasp_policy_setting object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** policy-id. */
+static inline bigip_got
+bigip_asm_owasp_policy_setting_get_policy_id(bigip_asm_owasp_policy_setting object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "policy-id", value);
 }
 
 // asm/policies/action-items
@@ -3755,14 +3902,19 @@ bigip_asm_policy_edit_sections(bigip_asm_policy_edit edit, const char *name) {
 /** The kind `asm/policy-building/disallowed-filetypes`. */
 #define BIGIP_ASM_POLICY_BUILDING_DISALLOWED_FILETYPES_KIND                                        \
     "asm/policy-building/disallowed-filetypes"
-/** The access to `asm/policy-building/disallowed-filetypes`: `refer`. */
-#define BIGIP_ASM_POLICY_BUILDING_DISALLOWED_FILETYPES_ACCESS "refer"
+/** The access to `asm/policy-building/disallowed-filetypes`: `read`. */
+#define BIGIP_ASM_POLICY_BUILDING_DISALLOWED_FILETYPES_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `asm/policy-building/disallowed-filetypes`. */
 static inline bool bigip_asm_policy_building_disallowed_filetypes_of(
     const bigip_observation *observation, bigip_asm_policy_building_disallowed_filetypes *object) {
     return bigip_model_of(observation, "asm/policy-building/disallowed-filetypes",
                           &object->observation);
+}
+/** id. */
+static inline bigip_got bigip_asm_policy_building_disallowed_filetypes_get_id(
+    bigip_asm_policy_building_disallowed_filetypes object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/policy-diffs
@@ -3793,12 +3945,43 @@ static inline bool bigip_asm_policy_groups_of(const bigip_observation *observati
 
 /** The kind `asm/policy-templates`. */
 #define BIGIP_ASM_POLICY_TEMPLATES_KIND "asm/policy-templates"
-/** The access to `asm/policy-templates`: `refer`. */
-#define BIGIP_ASM_POLICY_TEMPLATES_ACCESS "refer"
+/** The access to `asm/policy-templates`: `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/policy-templates`. */
 static inline bool bigip_asm_policy_templates_of(const bigip_observation *observation,
                                                  bigip_asm_policy_templates *object) {
     return bigip_model_of(observation, "asm/policy-templates", &object->observation);
+}
+/** description. */
+static inline bigip_got
+bigip_asm_policy_templates_get_description(bigip_asm_policy_templates object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_policy_templates_get_id(bigip_asm_policy_templates object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-deprecated. */
+static inline bigip_got
+bigip_asm_policy_templates_get_is_deprecated(bigip_asm_policy_templates object, bool *value) {
+    return bigip_model_flag(object.observation, "is-deprecated", value);
+}
+/** policy-type. */
+static inline bigip_got
+bigip_asm_policy_templates_get_policy_type(bigip_asm_policy_templates object, const char **value) {
+    return bigip_model_text(object.observation, "policy-type", value);
+}
+/** template-type. */
+static inline bigip_got
+bigip_asm_policy_templates_get_template_type(bigip_asm_policy_templates object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "template-type", value);
+}
+/** title. */
+static inline bigip_got bigip_asm_policy_templates_get_title(bigip_asm_policy_templates object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "title", value);
 }
 
 // asm/policy/access-profile
@@ -9080,12 +9263,37 @@ static inline bool bigip_asm_predefined_policy_of(const bigip_observation *obser
 
 /** The kind `asm/refinements`. */
 #define BIGIP_ASM_REFINEMENTS_KIND "asm/refinements"
-/** The access to `asm/refinements`: `refer`. */
-#define BIGIP_ASM_REFINEMENTS_ACCESS "refer"
+/** The access to `asm/refinements`: `read`. */
+#define BIGIP_ASM_REFINEMENTS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/refinements`. */
 static inline bool bigip_asm_refinements_of(const bigip_observation *observation,
                                             bigip_asm_refinements *object) {
     return bigip_model_of(observation, "asm/refinements", &object->observation);
+}
+/** description. */
+static inline bigip_got bigip_asm_refinements_get_description(bigip_asm_refinements object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** examples. */
+static inline bigip_got bigip_asm_refinements_get_examples(bigip_asm_refinements object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "examples", value);
+}
+/** group-name. */
+static inline bigip_got bigip_asm_refinements_get_group_name(bigip_asm_refinements object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "group-name", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_refinements_get_id(bigip_asm_refinements object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** title. */
+static inline bigip_got bigip_asm_refinements_get_title(bigip_asm_refinements object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "title", value);
 }
 
 // asm/response-code
@@ -9104,12 +9312,17 @@ static inline bool bigip_asm_response_code_of(const bigip_observation *observati
 
 /** The kind `asm/response-codes`. */
 #define BIGIP_ASM_RESPONSE_CODES_KIND "asm/response-codes"
-/** The access to `asm/response-codes`: `refer`. */
-#define BIGIP_ASM_RESPONSE_CODES_ACCESS "refer"
+/** The access to `asm/response-codes`: `read`. */
+#define BIGIP_ASM_RESPONSE_CODES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/response-codes`. */
 static inline bool bigip_asm_response_codes_of(const bigip_observation *observation,
                                                bigip_asm_response_codes *object) {
     return bigip_model_of(observation, "asm/response-codes", &object->observation);
+}
+/** id. */
+static inline bigip_got bigip_asm_response_codes_get_id(bigip_asm_response_codes object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/saved-filters
@@ -9128,24 +9341,92 @@ static inline bool bigip_asm_saved_filters_of(const bigip_observation *observati
 
 /** The kind `asm/sections`. */
 #define BIGIP_ASM_SECTIONS_KIND "asm/sections"
-/** The access to `asm/sections`: `refer`. */
-#define BIGIP_ASM_SECTIONS_ACCESS "refer"
+/** The access to `asm/sections`: `read`. */
+#define BIGIP_ASM_SECTIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/sections`. */
 static inline bool bigip_asm_sections_of(const bigip_observation *observation,
                                          bigip_asm_sections *object) {
     return bigip_model_of(observation, "asm/sections", &object->observation);
+}
+/** description. */
+static inline bigip_got bigip_asm_sections_get_description(bigip_asm_sections object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** display-name. */
+static inline bigip_got bigip_asm_sections_get_display_name(bigip_asm_sections object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "display-name", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_sections_get_id(bigip_asm_sections object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** inheritance-exceptions. */
+static inline bigip_got bigip_asm_sections_get_inheritance_exceptions(bigip_asm_sections object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "inheritance-exceptions", value);
+}
+/** is-inheritable. */
+static inline bigip_got bigip_asm_sections_get_is_inheritable(bigip_asm_sections object,
+                                                              bool *value) {
+    return bigip_model_flag(object.observation, "is-inheritable", value);
+}
+/** section-type. */
+static inline bigip_got bigip_asm_sections_get_section_type(bigip_asm_sections object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "section-type", value);
 }
 
 // asm/server-technologies
 
 /** The kind `asm/server-technologies`. */
 #define BIGIP_ASM_SERVER_TECHNOLOGIES_KIND "asm/server-technologies"
-/** The access to `asm/server-technologies`: `refer`. */
-#define BIGIP_ASM_SERVER_TECHNOLOGIES_ACCESS "refer"
+/** The access to `asm/server-technologies`: `read`. */
+#define BIGIP_ASM_SERVER_TECHNOLOGIES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/server-technologies`. */
 static inline bool bigip_asm_server_technologies_of(const bigip_observation *observation,
                                                     bigip_asm_server_technologies *object) {
     return bigip_model_of(observation, "asm/server-technologies", &object->observation);
+}
+/** description. */
+static inline bigip_got
+bigip_asm_server_technologies_get_description(bigip_asm_server_technologies object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** has-deception-responses. */
+static inline bigip_got
+bigip_asm_server_technologies_get_has_deception_responses(bigip_asm_server_technologies object,
+                                                          bool *value) {
+    return bigip_model_flag(object.observation, "has-deception-responses", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_server_technologies_get_id(bigip_asm_server_technologies object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-learnable. */
+static inline bigip_got
+bigip_asm_server_technologies_get_is_learnable(bigip_asm_server_technologies object, bool *value) {
+    return bigip_model_flag(object.observation, "is-learnable", value);
+}
+/** logo-file-name. */
+static inline bigip_got
+bigip_asm_server_technologies_get_logo_file_name(bigip_asm_server_technologies object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "logo-file-name", value);
+}
+/** server-technology-display-name. */
+static inline bigip_got bigip_asm_server_technologies_get_server_technology_display_name(
+    bigip_asm_server_technologies object, const char **value) {
+    return bigip_model_text(object.observation, "server-technology-display-name", value);
+}
+/** server-technology-name. */
+static inline bigip_got
+bigip_asm_server_technologies_get_server_technology_name(bigip_asm_server_technologies object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "server-technology-name", value);
 }
 
 // asm/signature-sets
@@ -9418,36 +9699,159 @@ bigip_asm_signature_sets_clear_signatures(bigip_asm_signature_sets_edit edit, bi
 
 /** The kind `asm/signature-statuses`. */
 #define BIGIP_ASM_SIGNATURE_STATUSES_KIND "asm/signature-statuses"
-/** The access to `asm/signature-statuses`: `refer`. */
-#define BIGIP_ASM_SIGNATURE_STATUSES_ACCESS "refer"
+/** The access to `asm/signature-statuses`: `read`. */
+#define BIGIP_ASM_SIGNATURE_STATUSES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/signature-statuses`. */
 static inline bool bigip_asm_signature_statuses_of(const bigip_observation *observation,
                                                    bigip_asm_signature_statuses *object) {
     return bigip_model_of(observation, "asm/signature-statuses", &object->observation);
+}
+/** bot-sigs-added. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_bot_sigs_added(bigip_asm_signature_statuses object,
+                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "bot-sigs-added", value);
+}
+/** bot-sigs-deleted. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_bot_sigs_deleted(bigip_asm_signature_statuses object,
+                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "bot-sigs-deleted", value);
+}
+/** bot-sigs-updated. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_bot_sigs_updated(bigip_asm_signature_statuses object,
+                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "bot-sigs-updated", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_signature_statuses_get_id(bigip_asm_signature_statuses object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-user-defined. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_is_user_defined(bigip_asm_signature_statuses object, bool *value) {
+    return bigip_model_flag(object.observation, "is-user-defined", value);
+}
+/** load-time. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_load_time(bigip_asm_signature_statuses object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "load-time", value);
+}
+/** readme. */
+static inline bigip_got bigip_asm_signature_statuses_get_readme(bigip_asm_signature_statuses object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "readme", value);
+}
+/** server-technologies-added. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_server_technologies_added(bigip_asm_signature_statuses object,
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "server-technologies-added", value);
+}
+/** server-technologies-deleted. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_server_technologies_deleted(bigip_asm_signature_statuses object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "server-technologies-deleted", value);
+}
+/** server-technologies-updated. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_server_technologies_updated(bigip_asm_signature_statuses object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "server-technologies-updated", value);
+}
+/** sigs-added. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_sigs_added(bigip_asm_signature_statuses object, int64_t *value) {
+    return bigip_model_integer(object.observation, "sigs-added", value);
+}
+/** sigs-deleted. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_sigs_deleted(bigip_asm_signature_statuses object, int64_t *value) {
+    return bigip_model_integer(object.observation, "sigs-deleted", value);
+}
+/** sigs-total. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_sigs_total(bigip_asm_signature_statuses object, int64_t *value) {
+    return bigip_model_integer(object.observation, "sigs-total", value);
+}
+/** sigs-updated. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_sigs_updated(bigip_asm_signature_statuses object, int64_t *value) {
+    return bigip_model_integer(object.observation, "sigs-updated", value);
+}
+/** sigs-updated-major. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_sigs_updated_major(bigip_asm_signature_statuses object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "sigs-updated-major", value);
+}
+/** sigs-updated-minor. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_sigs_updated_minor(bigip_asm_signature_statuses object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "sigs-updated-minor", value);
+}
+/** tag. */
+static inline bigip_got bigip_asm_signature_statuses_get_tag(bigip_asm_signature_statuses object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "tag", value);
+}
+/** timestamp. */
+static inline bigip_got
+bigip_asm_signature_statuses_get_timestamp(bigip_asm_signature_statuses object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "timestamp", value);
 }
 
 // asm/signature-system-groups
 
 /** The kind `asm/signature-system-groups`. */
 #define BIGIP_ASM_SIGNATURE_SYSTEM_GROUPS_KIND "asm/signature-system-groups"
-/** The access to `asm/signature-system-groups`: `refer`. */
-#define BIGIP_ASM_SIGNATURE_SYSTEM_GROUPS_ACCESS "refer"
+/** The access to `asm/signature-system-groups`: `read`. */
+#define BIGIP_ASM_SIGNATURE_SYSTEM_GROUPS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/signature-system-groups`. */
 static inline bool bigip_asm_signature_system_groups_of(const bigip_observation *observation,
                                                         bigip_asm_signature_system_groups *object) {
     return bigip_model_of(observation, "asm/signature-system-groups", &object->observation);
+}
+/** display-name. */
+static inline bigip_got
+bigip_asm_signature_system_groups_get_display_name(bigip_asm_signature_system_groups object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "display-name", value);
+}
+/** display-order. */
+static inline bigip_got
+bigip_asm_signature_system_groups_get_display_order(bigip_asm_signature_system_groups object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "display-order", value);
+}
+/** id. */
+static inline bigip_got
+bigip_asm_signature_system_groups_get_id(bigip_asm_signature_system_groups object,
+                                         const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/signature-systems
 
 /** The kind `asm/signature-systems`. */
 #define BIGIP_ASM_SIGNATURE_SYSTEMS_KIND "asm/signature-systems"
-/** The access to `asm/signature-systems`: `refer`. */
-#define BIGIP_ASM_SIGNATURE_SYSTEMS_ACCESS "refer"
+/** The access to `asm/signature-systems`: `read`. */
+#define BIGIP_ASM_SIGNATURE_SYSTEMS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/signature-systems`. */
 static inline bool bigip_asm_signature_systems_of(const bigip_observation *observation,
                                                   bigip_asm_signature_systems *object) {
     return bigip_model_of(observation, "asm/signature-systems", &object->observation);
+}
+/** id. */
+static inline bigip_got bigip_asm_signature_systems_get_id(bigip_asm_signature_systems object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "id", value);
 }
 
 // asm/signatures
@@ -9618,25 +10022,93 @@ static inline bigip_result bigip_asm_signatures_clear_rule(bigip_asm_signatures_
 
 /** The kind `asm/sub-violations/evasions`. */
 #define BIGIP_ASM_SUB_VIOLATIONS_EVASIONS_KIND "asm/sub-violations/evasions"
-/** The access to `asm/sub-violations/evasions`: `refer`. */
-#define BIGIP_ASM_SUB_VIOLATIONS_EVASIONS_ACCESS "refer"
+/** The access to `asm/sub-violations/evasions`: `read`. */
+#define BIGIP_ASM_SUB_VIOLATIONS_EVASIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/sub-violations/evasions`. */
 static inline bool bigip_asm_sub_violations_evasions_of(const bigip_observation *observation,
                                                         bigip_asm_sub_violations_evasions *object) {
     return bigip_model_of(observation, "asm/sub-violations/evasions", &object->observation);
+}
+/** allow-microservice-override. */
+static inline bigip_got bigip_asm_sub_violations_evasions_get_allow_microservice_override(
+    bigip_asm_sub_violations_evasions object, bool *value) {
+    return bigip_model_flag(object.observation, "allow-microservice-override", value);
+}
+/** description. */
+static inline bigip_got
+bigip_asm_sub_violations_evasions_get_description(bigip_asm_sub_violations_evasions object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** examples. */
+static inline bigip_got
+bigip_asm_sub_violations_evasions_get_examples(bigip_asm_sub_violations_evasions object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "examples", value);
+}
+/** full-description. */
+static inline bigip_got
+bigip_asm_sub_violations_evasions_get_full_description(bigip_asm_sub_violations_evasions object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "full-description", value);
+}
+/** id. */
+static inline bigip_got
+bigip_asm_sub_violations_evasions_get_id(bigip_asm_sub_violations_evasions object,
+                                         const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** risk. */
+static inline bigip_got
+bigip_asm_sub_violations_evasions_get_risk(bigip_asm_sub_violations_evasions object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "risk", value);
 }
 
 // asm/sub-violations/http-protocols
 
 /** The kind `asm/sub-violations/http-protocols`. */
 #define BIGIP_ASM_SUB_VIOLATIONS_HTTP_PROTOCOLS_KIND "asm/sub-violations/http-protocols"
-/** The access to `asm/sub-violations/http-protocols`: `refer`. */
-#define BIGIP_ASM_SUB_VIOLATIONS_HTTP_PROTOCOLS_ACCESS "refer"
+/** The access to `asm/sub-violations/http-protocols`: `read`. */
+#define BIGIP_ASM_SUB_VIOLATIONS_HTTP_PROTOCOLS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/sub-violations/http-protocols`. */
 static inline bool
 bigip_asm_sub_violations_http_protocols_of(const bigip_observation *observation,
                                            bigip_asm_sub_violations_http_protocols *object) {
     return bigip_model_of(observation, "asm/sub-violations/http-protocols", &object->observation);
+}
+/** allow-microservice-override. */
+static inline bigip_got bigip_asm_sub_violations_http_protocols_get_allow_microservice_override(
+    bigip_asm_sub_violations_http_protocols object, bool *value) {
+    return bigip_model_flag(object.observation, "allow-microservice-override", value);
+}
+/** description. */
+static inline bigip_got bigip_asm_sub_violations_http_protocols_get_description(
+    bigip_asm_sub_violations_http_protocols object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** examples. */
+static inline bigip_got
+bigip_asm_sub_violations_http_protocols_get_examples(bigip_asm_sub_violations_http_protocols object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "examples", value);
+}
+/** full-description. */
+static inline bigip_got bigip_asm_sub_violations_http_protocols_get_full_description(
+    bigip_asm_sub_violations_http_protocols object, const char **value) {
+    return bigip_model_text(object.observation, "full-description", value);
+}
+/** id. */
+static inline bigip_got
+bigip_asm_sub_violations_http_protocols_get_id(bigip_asm_sub_violations_http_protocols object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** risk. */
+static inline bigip_got
+bigip_asm_sub_violations_http_protocols_get_risk(bigip_asm_sub_violations_http_protocols object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "risk", value);
 }
 
 // asm/sub-violations/web-services-securities
@@ -9644,8 +10116,8 @@ bigip_asm_sub_violations_http_protocols_of(const bigip_observation *observation,
 /** The kind `asm/sub-violations/web-services-securities`. */
 #define BIGIP_ASM_SUB_VIOLATIONS_WEB_SERVICES_SECURITIES_KIND                                      \
     "asm/sub-violations/web-services-securities"
-/** The access to `asm/sub-violations/web-services-securities`: `refer`. */
-#define BIGIP_ASM_SUB_VIOLATIONS_WEB_SERVICES_SECURITIES_ACCESS "refer"
+/** The access to `asm/sub-violations/web-services-securities`: `read`. */
+#define BIGIP_ASM_SUB_VIOLATIONS_WEB_SERVICES_SECURITIES_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `asm/sub-violations/web-services-securities`. */
 static inline bool bigip_asm_sub_violations_web_services_securities_of(
@@ -9653,6 +10125,31 @@ static inline bool bigip_asm_sub_violations_web_services_securities_of(
     bigip_asm_sub_violations_web_services_securities *object) {
     return bigip_model_of(observation, "asm/sub-violations/web-services-securities",
                           &object->observation);
+}
+/** description. */
+static inline bigip_got bigip_asm_sub_violations_web_services_securities_get_description(
+    bigip_asm_sub_violations_web_services_securities object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** examples. */
+static inline bigip_got bigip_asm_sub_violations_web_services_securities_get_examples(
+    bigip_asm_sub_violations_web_services_securities object, const char **value) {
+    return bigip_model_text(object.observation, "examples", value);
+}
+/** full-description. */
+static inline bigip_got bigip_asm_sub_violations_web_services_securities_get_full_description(
+    bigip_asm_sub_violations_web_services_securities object, const char **value) {
+    return bigip_model_text(object.observation, "full-description", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_sub_violations_web_services_securities_get_id(
+    bigip_asm_sub_violations_web_services_securities object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** risk. */
+static inline bigip_got bigip_asm_sub_violations_web_services_securities_get_risk(
+    bigip_asm_sub_violations_web_services_securities object, const char **value) {
+    return bigip_model_text(object.observation, "risk", value);
 }
 
 // asm/tags
@@ -9684,12 +10181,39 @@ static inline bool bigip_asm_tasks_api_protection_profile_config_of(
 
 /** The kind `asm/tasks/apply-policy`. */
 #define BIGIP_ASM_TASKS_APPLY_POLICY_KIND "asm/tasks/apply-policy"
-/** The access to `asm/tasks/apply-policy`: `refer`. */
-#define BIGIP_ASM_TASKS_APPLY_POLICY_ACCESS "refer"
+/** The access to `asm/tasks/apply-policy`: `read`. */
+#define BIGIP_ASM_TASKS_APPLY_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/tasks/apply-policy`. */
 static inline bool bigip_asm_tasks_apply_policy_of(const bigip_observation *observation,
                                                    bigip_asm_tasks_apply_policy *object) {
     return bigip_model_of(observation, "asm/tasks/apply-policy", &object->observation);
+}
+/** end-time. */
+static inline bigip_got
+bigip_asm_tasks_apply_policy_get_end_time(bigip_asm_tasks_apply_policy object, const char **value) {
+    return bigip_model_text(object.observation, "end-time", value);
+}
+/** execution-start-time. */
+static inline bigip_got
+bigip_asm_tasks_apply_policy_get_execution_start_time(bigip_asm_tasks_apply_policy object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "execution-start-time", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_tasks_apply_policy_get_id(bigip_asm_tasks_apply_policy object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** start-time. */
+static inline bigip_got
+bigip_asm_tasks_apply_policy_get_start_time(bigip_asm_tasks_apply_policy object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "start-time", value);
+}
+/** status. */
+static inline bigip_got bigip_asm_tasks_apply_policy_get_status(bigip_asm_tasks_apply_policy object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "status", value);
 }
 
 // asm/tasks/apply-server-technologies
@@ -9757,12 +10281,47 @@ static inline bool bigip_asm_tasks_associate_xml_validation_files_to_xml_profile
 
 /** The kind `asm/tasks/bulk`. */
 #define BIGIP_ASM_TASKS_BULK_KIND "asm/tasks/bulk"
-/** The access to `asm/tasks/bulk`: `refer`. */
-#define BIGIP_ASM_TASKS_BULK_ACCESS "refer"
+/** The access to `asm/tasks/bulk`: `read`. */
+#define BIGIP_ASM_TASKS_BULK_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/tasks/bulk`. */
 static inline bool bigip_asm_tasks_bulk_of(const bigip_observation *observation,
                                            bigip_asm_tasks_bulk *object) {
     return bigip_model_of(observation, "asm/tasks/bulk", &object->observation);
+}
+/** end-time. */
+static inline bigip_got bigip_asm_tasks_bulk_get_end_time(bigip_asm_tasks_bulk object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "end-time", value);
+}
+/** execution-start-time. */
+static inline bigip_got bigip_asm_tasks_bulk_get_execution_start_time(bigip_asm_tasks_bulk object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "execution-start-time", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_tasks_bulk_get_id(bigip_asm_tasks_bulk object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** start-time. */
+static inline bigip_got bigip_asm_tasks_bulk_get_start_time(bigip_asm_tasks_bulk object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "start-time", value);
+}
+/** status. */
+static inline bigip_got bigip_asm_tasks_bulk_get_status(bigip_asm_tasks_bulk object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "status", value);
+}
+/** timeout-seconds. */
+static inline bigip_got bigip_asm_tasks_bulk_get_timeout_seconds(bigip_asm_tasks_bulk object,
+                                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "timeout-seconds", value);
+}
+/** transaction. */
+static inline bigip_got bigip_asm_tasks_bulk_get_transaction(bigip_asm_tasks_bulk object,
+                                                             bool *value) {
+    return bigip_model_flag(object.observation, "transaction", value);
 }
 
 // asm/tasks/check-signatures
@@ -10104,24 +10663,98 @@ static inline bool bigip_asm_threat_campaigns_of(const bigip_observation *observ
 
 /** The kind `asm/violations`. */
 #define BIGIP_ASM_VIOLATIONS_KIND "asm/violations"
-/** The access to `asm/violations`: `refer`. */
-#define BIGIP_ASM_VIOLATIONS_ACCESS "refer"
+/** The access to `asm/violations`: `read`. */
+#define BIGIP_ASM_VIOLATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/violations`. */
 static inline bool bigip_asm_violations_of(const bigip_observation *observation,
                                            bigip_asm_violations *object) {
     return bigip_model_of(observation, "asm/violations", &object->observation);
+}
+/** allow-session-tracking. */
+static inline bigip_got bigip_asm_violations_get_allow_session_tracking(bigip_asm_violations object,
+                                                                        bool *value) {
+    return bigip_model_flag(object.observation, "allow-session-tracking", value);
+}
+/** allow-violation-access. */
+static inline bigip_got bigip_asm_violations_get_allow_violation_access(bigip_asm_violations object,
+                                                                        bool *value) {
+    return bigip_model_flag(object.observation, "allow-violation-access", value);
+}
+/** description. */
+static inline bigip_got bigip_asm_violations_get_description(bigip_asm_violations object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** examples. */
+static inline bigip_got bigip_asm_violations_get_examples(bigip_asm_violations object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "examples", value);
+}
+/** id. */
+static inline bigip_got bigip_asm_violations_get_id(bigip_asm_violations object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-user-defined. */
+static inline bigip_got bigip_asm_violations_get_is_user_defined(bigip_asm_violations object,
+                                                                 bool *value) {
+    return bigip_model_flag(object.observation, "is-user-defined", value);
+}
+/** risk. */
+static inline bigip_got bigip_asm_violations_get_risk(bigip_asm_violations object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "risk", value);
+}
+/** severity. */
+static inline bigip_got bigip_asm_violations_get_severity(bigip_asm_violations object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "severity", value);
+}
+/** title. */
+static inline bigip_got bigip_asm_violations_get_title(bigip_asm_violations object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "title", value);
+}
+/** type. */
+static inline bigip_got bigip_asm_violations_get_type(bigip_asm_violations object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "type", value);
 }
 
 // asm/virtual-server-profiles
 
 /** The kind `asm/virtual-server-profiles`. */
 #define BIGIP_ASM_VIRTUAL_SERVER_PROFILES_KIND "asm/virtual-server-profiles"
-/** The access to `asm/virtual-server-profiles`: `refer`. */
-#define BIGIP_ASM_VIRTUAL_SERVER_PROFILES_ACCESS "refer"
+/** The access to `asm/virtual-server-profiles`: `read`. */
+#define BIGIP_ASM_VIRTUAL_SERVER_PROFILES_ACCESS "read"
 /** True, and the object, if the observation has the kind `asm/virtual-server-profiles`. */
 static inline bool bigip_asm_virtual_server_profiles_of(const bigip_observation *observation,
                                                         bigip_asm_virtual_server_profiles *object) {
     return bigip_model_of(observation, "asm/virtual-server-profiles", &object->observation);
+}
+/** id. */
+static inline bigip_got
+bigip_asm_virtual_server_profiles_get_id(bigip_asm_virtual_server_profiles object,
+                                         const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** profile-name. */
+static inline bigip_got
+bigip_asm_virtual_server_profiles_get_profile_name(bigip_asm_virtual_server_profiles object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "profile-name", value);
+}
+/** profile-type. */
+static inline bigip_got
+bigip_asm_virtual_server_profiles_get_profile_type(bigip_asm_virtual_server_profiles object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "profile-type", value);
+}
+/** virtual-server-name. */
+static inline bigip_got
+bigip_asm_virtual_server_profiles_get_virtual_server_name(bigip_asm_virtual_server_profiles object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "virtual-server-name", value);
 }
 
 // asm/webapp-language

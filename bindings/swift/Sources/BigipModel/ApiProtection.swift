@@ -48,17 +48,79 @@ extension ApiProtection {
 
     /// api-protection/profile/apiprotection.
     ///
-    /// Kind `api-protection/profile/apiprotection`. Access: refer.
+    /// Kind `api-protection/profile/apiprotection`. Access: read.
     public struct ProfileApiprotection: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// black-white-lists.
+        public var blackWhiteLists: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionBlackWhiteList> {
+            get throws(BigipErrors.BigipError) { try _parts("black-white-lists") }
+        }
+
+        /// create-security-policy.
+        public var createSecurityPolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-security-policy") }
+        }
+
+        /// dns-mode.
+        public var dnsMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dns-mode") }
+        }
+
+        /// last-generated-path-id.
+        public var lastGeneratedPathId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-generated-path-id") }
+        }
+
+        /// max-concurrent-subsessions.
+        public var maxConcurrentSubsessions: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-concurrent-subsessions") }
+        }
+
+        /// paths.
+        public var paths: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionPath> {
+            get throws(BigipErrors.BigipError) { try _parts("paths") }
+        }
+
+        /// rate-limiting-configs.
+        public var rateLimitingConfigs:
+            BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionRateLimitingConfig>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("rate-limiting-configs") }
+        }
+
+        /// rate-limiting-keys.
+        public var rateLimitingKeys: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionRateLimitingKey> {
+            get throws(BigipErrors.BigipError) { try _parts("rate-limiting-keys") }
+        }
+
+        /// responses.
+        public var responses: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionResponse> {
+            get throws(BigipErrors.BigipError) { try _parts("responses") }
+        }
+
+        /// security-policy-created.
+        public var securityPolicyCreated: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("security-policy-created") }
+        }
+
+        /// servers.
+        public var servers: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionServer> {
+            get throws(BigipErrors.BigipError) { try _parts("servers") }
+        }
+
+        /// use-pool.
+        public var usePool: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("use-pool") }
         }
     }
 

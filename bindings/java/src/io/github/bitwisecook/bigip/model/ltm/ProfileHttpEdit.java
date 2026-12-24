@@ -584,4 +584,25 @@ public final class ProfileHttpEdit extends Edit {
         clearField("xff-alternative-names");
         return this;
     }
+
+    /**
+     * Sets: oneconnect-status-reuse.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileHttpEdit setOneconnectStatusReuse(String value) {
+        change("oneconnect-status-reuse", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>oneconnect-status-reuse</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearOneconnectStatusReuse() {
+        clearField("oneconnect-status-reuse");
+        return this;
+    }
 }

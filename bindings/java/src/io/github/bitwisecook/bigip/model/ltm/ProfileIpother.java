@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/ipother.
@@ -89,5 +90,38 @@ public final class ProfileIpother extends TypedObject implements Named<ProfileIp
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
+    }
+
+    /**
+     * ip-ttl-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ipTtlMode() {
+        return readText("ip-ttl-mode");
+    }
+
+    /**
+     * ip-ttl-v4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ipTtlV4() {
+        return readInteger("ip-ttl-v4");
+    }
+
+    /**
+     * ip-ttl-v6.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ipTtlV6() {
+        return readInteger("ip-ttl-v6");
     }
 }

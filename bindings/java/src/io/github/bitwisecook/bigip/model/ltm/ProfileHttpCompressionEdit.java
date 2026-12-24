@@ -233,7 +233,7 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setDefaultsFrom(String value) {
+    public ProfileHttpCompressionEdit setDefaultsFrom(Named<ProfileHttpCompression> value) {
         change("defaults-from", value);
         return this;
     }

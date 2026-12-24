@@ -30,7 +30,7 @@ typedef struct bigip_api_protection {
 /**
  * api-protection/profile/apiprotection.
  *
- * Kind `api-protection/profile/apiprotection`. Access: refer.
+ * Kind `api-protection/profile/apiprotection`. Access: read.
  */
 typedef struct bigip_api_protection_profile_apiprotection {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -160,14 +160,138 @@ static inline bool bigip_api_protection_of(const bigip_observation *observation,
 
 /** The kind `api-protection/profile/apiprotection`. */
 #define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_KIND "api-protection/profile/apiprotection"
-/** The access to `api-protection/profile/apiprotection`: `refer`. */
-#define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_ACCESS "refer"
+/** The access to `api-protection/profile/apiprotection`: `read`. */
+#define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_ACCESS "read"
 /** True, and the object, if the observation has the kind `api-protection/profile/apiprotection`. */
 static inline bool
 bigip_api_protection_profile_apiprotection_of(const bigip_observation *observation,
                                               bigip_api_protection_profile_apiprotection *object) {
     return bigip_model_of(observation, "api-protection/profile/apiprotection",
                           &object->observation);
+}
+/** black-white-lists. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_black_white_lists(
+    bigip_api_protection_profile_apiprotection object, const char *name,
+    bigip_api_protection_profile_apiprotection_black_white_list *part) {
+    return bigip_model_part(object.observation,
+                            "api-protection/profile/apiprotection/black-white-lists", name,
+                            &part->observation);
+}
+/** The next part of `black-white-lists` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_api_protection_profile_apiprotection_next_black_white_lists(
+    bigip_api_protection_profile_apiprotection object, size_t *cursor, const char **name,
+    bigip_api_protection_profile_apiprotection_black_white_list *part) {
+    return bigip_model_next_part(object.observation,
+                                 "api-protection/profile/apiprotection/black-white-lists", cursor,
+                                 name, &part->observation);
+}
+/** create-security-policy. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_create_security_policy(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "create-security-policy", value);
+}
+/** dns-mode. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_mode(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "dns-mode", value);
+}
+/** last-generated-path-id. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_last_generated_path_id(
+    bigip_api_protection_profile_apiprotection object, int64_t *value) {
+    return bigip_model_integer(object.observation, "last-generated-path-id", value);
+}
+/** max-concurrent-subsessions. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_max_concurrent_subsessions(
+    bigip_api_protection_profile_apiprotection object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-concurrent-subsessions", value);
+}
+/** paths. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_paths(
+    bigip_api_protection_profile_apiprotection object, const char *name,
+    bigip_api_protection_profile_apiprotection_path *part) {
+    return bigip_model_part(object.observation, "api-protection/profile/apiprotection/paths", name,
+                            &part->observation);
+}
+/** The next part of `paths` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_api_protection_profile_apiprotection_next_paths(
+    bigip_api_protection_profile_apiprotection object, size_t *cursor, const char **name,
+    bigip_api_protection_profile_apiprotection_path *part) {
+    return bigip_model_next_part(object.observation, "api-protection/profile/apiprotection/paths",
+                                 cursor, name, &part->observation);
+}
+/** rate-limiting-configs. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_rate_limiting_configs(
+    bigip_api_protection_profile_apiprotection object, const char *name,
+    bigip_api_protection_profile_apiprotection_rate_limiting_config *part) {
+    return bigip_model_part(object.observation,
+                            "api-protection/profile/apiprotection/rate-limiting-configs", name,
+                            &part->observation);
+}
+/** The next part of `rate-limiting-configs` from a cursor that starts at 0, or false after the
+ * last. */
+static inline bool bigip_api_protection_profile_apiprotection_next_rate_limiting_configs(
+    bigip_api_protection_profile_apiprotection object, size_t *cursor, const char **name,
+    bigip_api_protection_profile_apiprotection_rate_limiting_config *part) {
+    return bigip_model_next_part(object.observation,
+                                 "api-protection/profile/apiprotection/rate-limiting-configs",
+                                 cursor, name, &part->observation);
+}
+/** rate-limiting-keys. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_rate_limiting_keys(
+    bigip_api_protection_profile_apiprotection object, const char *name,
+    bigip_api_protection_profile_apiprotection_rate_limiting_key *part) {
+    return bigip_model_part(object.observation,
+                            "api-protection/profile/apiprotection/rate-limiting-keys", name,
+                            &part->observation);
+}
+/** The next part of `rate-limiting-keys` from a cursor that starts at 0, or false after the last.
+ */
+static inline bool bigip_api_protection_profile_apiprotection_next_rate_limiting_keys(
+    bigip_api_protection_profile_apiprotection object, size_t *cursor, const char **name,
+    bigip_api_protection_profile_apiprotection_rate_limiting_key *part) {
+    return bigip_model_next_part(object.observation,
+                                 "api-protection/profile/apiprotection/rate-limiting-keys", cursor,
+                                 name, &part->observation);
+}
+/** responses. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_responses(
+    bigip_api_protection_profile_apiprotection object, const char *name,
+    bigip_api_protection_profile_apiprotection_response *part) {
+    return bigip_model_part(object.observation, "api-protection/profile/apiprotection/responses",
+                            name, &part->observation);
+}
+/** The next part of `responses` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_api_protection_profile_apiprotection_next_responses(
+    bigip_api_protection_profile_apiprotection object, size_t *cursor, const char **name,
+    bigip_api_protection_profile_apiprotection_response *part) {
+    return bigip_model_next_part(object.observation,
+                                 "api-protection/profile/apiprotection/responses", cursor, name,
+                                 &part->observation);
+}
+/** security-policy-created. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_security_policy_created(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "security-policy-created", value);
+}
+/** servers. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_servers(
+    bigip_api_protection_profile_apiprotection object, const char *name,
+    bigip_api_protection_profile_apiprotection_server *part) {
+    return bigip_model_part(object.observation, "api-protection/profile/apiprotection/servers",
+                            name, &part->observation);
+}
+/** The next part of `servers` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_api_protection_profile_apiprotection_next_servers(
+    bigip_api_protection_profile_apiprotection object, size_t *cursor, const char **name,
+    bigip_api_protection_profile_apiprotection_server *part) {
+    return bigip_model_next_part(object.observation, "api-protection/profile/apiprotection/servers",
+                                 cursor, name, &part->observation);
+}
+/** use-pool. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_use_pool(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "use-pool", value);
 }
 
 // api-protection/profile/apiprotection/black-white-lists

@@ -686,6 +686,11 @@ export const {
     ["useEcm", "use-ecm", "text"],
     ["useHsl", "use-hsl", "text"],
     ["useOffbox", "use-offbox", "text"],
+    ["enableBigiqConfiguration", "enable-bigiq-configuration", "text"],
+    ["offboxProtocol", "offbox-protocol", "text"],
+    ["offboxTcpPort", "offbox-tcp-port", "integer"],
+    ["tenantId", "tenant-id", "text"],
+    ["triggerConfigurationUpdate", "trigger-configuration-update", "text"],
   ]],
   ["GtmWideipReport", "analytics/gtm-wideip/report", "read", [
     ["device", "device", "text"],

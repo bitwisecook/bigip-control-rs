@@ -399,4 +399,26 @@ public final class Interface extends TypedObject implements Named<Interface> {
     public Optional<String> vendorRevision() {
         return readText("vendor-revision");
     }
+
+    /**
+     * lacp-port-priority.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lacpPortPriority() {
+        return readInteger("lacp-port-priority");
+    }
+
+    /**
+     * link-traps-enabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> linkTrapsEnabled() {
+        return readText("link-traps-enabled");
+    }
 }

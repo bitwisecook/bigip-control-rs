@@ -209,7 +209,9 @@ export class ProfileIsession extends $kinds.KindObject<
   /** deduplication. Default: `enabled`. */
   get deduplication(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileIsession | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** deflate-compression-level. Default: `1`. */
   get deflateCompressionLevel(): number | null;
   /** description. */

@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * asm/http-methods.
  *
- * <p>Kind <code>asm/http-methods</code>. Access: refer.
+ * <p>Kind <code>asm/http-methods</code>. Access: read.
  */
 public final class HttpMethods extends TypedObject implements Named<HttpMethods> {
     /** The kind. */
     public static final String KIND = "asm/http-methods";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,49 @@ public final class HttpMethods extends TypedObject implements Named<HttpMethods>
      */
     public HttpMethods(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * default-act-as.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> defaultActAs() {
+        return readText("default-act-as");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-user-defined.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isUserDefined() {
+        return readFlag("is-user-defined");
+    }
+
+    /**
+     * method-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> methodName() {
+        return readText("method-name");
     }
 }

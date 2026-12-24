@@ -4231,6 +4231,34 @@ bigip_analytics_global_settings_get_use_offbox(bigip_analytics_global_settings o
                                                const char **value) {
     return bigip_model_text(object.observation, "use-offbox", value);
 }
+/** enable-bigiq-configuration. */
+static inline bigip_got bigip_analytics_global_settings_get_enable_bigiq_configuration(
+    bigip_analytics_global_settings object, const char **value) {
+    return bigip_model_text(object.observation, "enable-bigiq-configuration", value);
+}
+/** offbox-protocol. */
+static inline bigip_got
+bigip_analytics_global_settings_get_offbox_protocol(bigip_analytics_global_settings object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "offbox-protocol", value);
+}
+/** offbox-tcp-port. */
+static inline bigip_got
+bigip_analytics_global_settings_get_offbox_tcp_port(bigip_analytics_global_settings object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "offbox-tcp-port", value);
+}
+/** tenant-id. */
+static inline bigip_got
+bigip_analytics_global_settings_get_tenant_id(bigip_analytics_global_settings object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "tenant-id", value);
+}
+/** trigger-configuration-update. */
+static inline bigip_got bigip_analytics_global_settings_get_trigger_configuration_update(
+    bigip_analytics_global_settings object, const char **value) {
+    return bigip_model_text(object.observation, "trigger-configuration-update", value);
+}
 
 // analytics/gtm-wideip/report
 

@@ -452,8 +452,13 @@ extension Sys {
         }
 
         /// signing-key.
-        public var signingKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("signing-key") }
+        public var signingKey: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try signingKeyLink?.target }
+        }
+
+        /// The link of `signingKey`, with the name of its target. It does not follow the link.
+        public var signingKeyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("signing-key") }
         }
 
         /// total-signing-status. Default: `init`. The device sets it.
@@ -464,6 +469,11 @@ extension Sys {
         /// verification-status. Default: `none`. The device sets it.
         public var verificationStatus: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("verification-status") }
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
         }
     }
 
@@ -640,8 +650,13 @@ extension Sys {
         }
 
         /// signing-key.
-        public var signingKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("signing-key") }
+        public var signingKey: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try signingKeyLink?.target }
+        }
+
+        /// The link of `signingKey`, with the name of its target. It does not follow the link.
+        public var signingKeyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("signing-key") }
         }
 
         /// tmpl-checksum.
@@ -677,17 +692,32 @@ extension Sys {
 
     /// sys/application/template/actions.
     ///
-    /// Kind `sys/application/template/actions`. Access: refer.
+    /// Kind `sys/application/template/actions`. Access: read.
     public struct ApplicationTemplateAction: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "sys/application/template/actions"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// html-help.
+        public var htmlHelp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("html-help") }
+        }
+
+        /// implementation.
+        public var implementation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("implementation") }
+        }
+
+        /// presentation.
+        public var presentation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("presentation") }
         }
     }
 
@@ -1081,8 +1111,13 @@ extension Sys {
         }
 
         /// trusted-ca-bundle.
-        public var trustedCaBundle: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("trusted-ca-bundle") }
+        public var trustedCaBundle: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try trustedCaBundleLink?.target }
+        }
+
+        /// The link of `trustedCaBundle`, with the name of its target. It does not follow the link.
+        public var trustedCaBundleLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("trusted-ca-bundle") }
         }
 
         /// update-interval. Default: `0`.
@@ -1209,6 +1244,11 @@ extension Sys {
         /// cert-validators.
         public var certValidators: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("cert-validators") }
+        }
+
+        /// fingerprint.
+        public var fingerprint: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("fingerprint") }
         }
     }
 
@@ -2372,6 +2412,11 @@ extension Sys {
         public var user: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("user") }
         }
+
+        /// no-ihealth.
+        public var noIhealth: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("no-ihealth") }
+        }
     }
 
     /// sys/diags/ihealth-request.
@@ -2904,6 +2949,21 @@ extension Sys {
         /// user-name.
         public var userName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("user-name") }
+        }
+
+        /// nodes-dyn-disc.
+        public var nodesDynDisc: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("nodes-dyn-disc") }
+        }
+
+        /// nodes-dyn-disc-upd.
+        public var nodesDynDiscUpd: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("nodes-dyn-disc-upd") }
+        }
+
+        /// tenant-id.
+        public var tenantId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tenant-id") }
         }
     }
 
@@ -5195,6 +5255,36 @@ extension Sys {
         public var usernamePrompt: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username-prompt") }
         }
+
+        /// gui-audit.
+        public var guiAudit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("gui-audit") }
+        }
+
+        /// gui-expired-cert-alert.
+        public var guiExpiredCertAlert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("gui-expired-cert-alert") }
+        }
+
+        /// ssh-max-session-limit.
+        public var sshMaxSessionLimit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ssh-max-session-limit") }
+        }
+
+        /// ssh-max-session-limit-per-user.
+        public var sshMaxSessionLimitPerUser: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ssh-max-session-limit-per-user") }
+        }
+
+        /// ssh-root-session-limit.
+        public var sshRootSessionLimit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ssh-root-session-limit") }
+        }
+
+        /// ssh-session-limit.
+        public var sshSessionLimit: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ssh-session-limit") }
+        }
     }
 
     /// sys/ha-group.
@@ -5474,6 +5564,46 @@ extension Sys {
         /// ssl-verify-depth.
         public var sslVerifyDepth: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ssl-verify-depth") }
+        }
+
+        /// api-ratelimit.
+        public var apiRatelimit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("api-ratelimit") }
+        }
+
+        /// api-ratelimit-errcode.
+        public var apiRatelimitErrcode: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("api-ratelimit-errcode") }
+        }
+
+        /// api-requestlimit.
+        public var apiRequestlimit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("api-requestlimit") }
+        }
+
+        /// max-connections-per-client.
+        public var maxConnectionsPerClient: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-connections-per-client") }
+        }
+
+        /// max-workers.
+        public var maxWorkers: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-workers") }
+        }
+
+        /// mpm-type.
+        public var mpmType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mpm-type") }
+        }
+
+        /// request-timeout.
+        public var requestTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("request-timeout") }
+        }
+
+        /// ssl-ocsp-use-request-nonce.
+        public var sslOcspUseRequestNonce: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ssl-ocsp-use-request-nonce") }
         }
     }
 
@@ -6902,6 +7032,11 @@ extension Sys {
         /// tunnel-maintenance-mode. Default: `active`.
         public var tunnelMaintenanceMode: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tunnel-maintenance-mode") }
+        }
+
+        /// bfd-disabled.
+        public var bfdDisabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bfd-disabled") }
         }
     }
 

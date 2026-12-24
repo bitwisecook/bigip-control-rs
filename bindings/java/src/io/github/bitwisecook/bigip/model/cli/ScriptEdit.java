@@ -254,7 +254,7 @@ public final class ScriptEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ScriptEdit setSigningKey(String value) {
+    public ScriptEdit setSigningKey(Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
         change("signing-key", value);
         return this;
     }

@@ -86,7 +86,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setDefaultsFrom(String value) {
+    public ProfileFastl4Edit setDefaultsFrom(Named<ProfileFastl4> value) {
         change("defaults-from", value);
         return this;
     }
@@ -1043,6 +1043,237 @@ public final class ProfileFastl4Edit extends Edit {
      */
     public ProfileFastl4Edit clearTimeoutRecovery() {
         clearField("timeout-recovery");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-clientpkts-threshold.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaClientpktsThreshold(long value) {
+        change("other-pva-clientpkts-threshold", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-clientpkts-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaClientpktsThreshold() {
+        clearField("other-pva-clientpkts-threshold");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-offload-direction.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaOffloadDirection(String value) {
+        change("other-pva-offload-direction", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-offload-direction</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaOffloadDirection() {
+        clearField("other-pva-offload-direction");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-serverpkts-threshold.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaServerpktsThreshold(long value) {
+        change("other-pva-serverpkts-threshold", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-serverpkts-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaServerpktsThreshold() {
+        clearField("other-pva-serverpkts-threshold");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-whento-offload.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaWhentoOffload(String value) {
+        change("other-pva-whento-offload", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-whento-offload</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaWhentoOffload() {
+        clearField("other-pva-whento-offload");
+        return this;
+    }
+
+    /**
+     * Sets: pva-offload-dynamic-priority.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPvaOffloadDynamicPriority(String value) {
+        change("pva-offload-dynamic-priority", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>pva-offload-dynamic-priority</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaOffloadDynamicPriority() {
+        clearField("pva-offload-dynamic-priority");
+        return this;
+    }
+
+    /**
+     * Sets: pva-offload-initial-priority.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPvaOffloadInitialPriority(String value) {
+        change("pva-offload-initial-priority", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>pva-offload-initial-priority</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaOffloadInitialPriority() {
+        clearField("pva-offload-initial-priority");
+        return this;
+    }
+
+    /**
+     * Sets: reset-on-client-fin.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setResetOnClientFin(String value) {
+        change("reset-on-client-fin", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>reset-on-client-fin</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearResetOnClientFin() {
+        clearField("reset-on-client-fin");
+        return this;
+    }
+
+    /**
+     * Sets: syn-cookie-dsr-flow-reset-by.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setSynCookieDsrFlowResetBy(String value) {
+        change("syn-cookie-dsr-flow-reset-by", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>syn-cookie-dsr-flow-reset-by</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSynCookieDsrFlowResetBy() {
+        clearField("syn-cookie-dsr-flow-reset-by");
+        return this;
+    }
+
+    /**
+     * Sets: syn-cookie-mss.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setSynCookieMss(long value) {
+        change("syn-cookie-mss", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>syn-cookie-mss</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSynCookieMss() {
+        clearField("syn-cookie-mss");
+        return this;
+    }
+
+    /**
+     * Sets: tcp-pva-offload-direction.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpPvaOffloadDirection(String value) {
+        change("tcp-pva-offload-direction", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>tcp-pva-offload-direction</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpPvaOffloadDirection() {
+        clearField("tcp-pva-offload-direction");
+        return this;
+    }
+
+    /**
+     * Sets: tcp-pva-whento-offload.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpPvaWhentoOffload(String value) {
+        change("tcp-pva-whento-offload", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>tcp-pva-whento-offload</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpPvaWhentoOffload() {
+        clearField("tcp-pva-whento-offload");
         return this;
     }
 }

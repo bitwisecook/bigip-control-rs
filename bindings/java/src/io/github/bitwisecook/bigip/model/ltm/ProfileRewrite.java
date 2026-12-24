@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -72,23 +73,45 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileRewrite> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileRewrite>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileRewrite.class);
     }
 
     /**
      * java-ca-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> javaCaFile() {
-        return readText("java-ca-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> javaCaFile() {
+        return javaCaFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaCaFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> javaCaFileLink() {
+        return readLink("java-ca-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -105,12 +128,23 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
     /**
      * java-sign-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> javaSignKey() {
-        return readText("java-sign-key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> javaSignKey() {
+        return javaSignKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaSignKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> javaSignKeyLink() {
+        return readLink("java-sign-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
@@ -138,12 +172,23 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
     /**
      * java-signer.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> javaSigner() {
-        return readText("java-signer");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> javaSigner() {
+        return javaSignerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaSigner}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> javaSignerLink() {
+        return readLink("java-signer", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**

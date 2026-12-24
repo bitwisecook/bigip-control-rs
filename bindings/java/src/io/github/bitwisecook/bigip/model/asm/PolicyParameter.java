@@ -62,8 +62,9 @@ public final class PolicyParameter extends TypedObject implements Named<PolicyPa
     /**
      * Mandatory. Only an explicit parameter has it. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> mandatory() {
         return readFlag("mandatory");

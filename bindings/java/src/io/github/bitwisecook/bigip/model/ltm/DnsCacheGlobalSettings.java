@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
 import java.util.OptionalLong;
 
 /**
@@ -68,5 +69,60 @@ public final class DnsCacheGlobalSettings extends TypedObject
      */
     public OptionalLong resolverEdnsBufferSize() {
         return readInteger("resolver-edns-buffer-size");
+    }
+
+    /**
+     * serve-expired.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> serveExpired() {
+        return readText("serve-expired");
+    }
+
+    /**
+     * serve-expired-client-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong serveExpiredClientTimeout() {
+        return readInteger("serve-expired-client-timeout");
+    }
+
+    /**
+     * serve-expired-reply-ttl.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong serveExpiredReplyTtl() {
+        return readInteger("serve-expired-reply-ttl");
+    }
+
+    /**
+     * serve-expired-ttl.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong serveExpiredTtl() {
+        return readInteger("serve-expired-ttl");
+    }
+
+    /**
+     * serve-expired-ttl-reset.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> serveExpiredTtlReset() {
+        return readText("serve-expired-ttl-reset");
     }
 }

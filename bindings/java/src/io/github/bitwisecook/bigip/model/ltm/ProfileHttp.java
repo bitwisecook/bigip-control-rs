@@ -322,4 +322,15 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
     public Optional<String> xffAlternativeNames() {
         return readText("xff-alternative-names");
     }
+
+    /**
+     * oneconnect-status-reuse.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> oneconnectStatusReuse() {
+        return readText("oneconnect-status-reuse");
+    }
 }

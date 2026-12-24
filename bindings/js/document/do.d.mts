@@ -4854,7 +4854,7 @@ export class SnmpTrapDestination3 extends SnmpTrapDestination {
   get authentication(): SnmpTrapDestination3Authentication;
   get engineId(): string | null;
   get privacy(): SnmpTrapDestination3Privacy | null;
-  get securityName(): SnmpUser;
+  get securityName(): string;
   /** Default: `"2c"`. */
   get version(): "3";
 }

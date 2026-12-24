@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * live-update/bot-signatures/update-files.
  *
- * <p>Kind <code>live-update/bot-signatures/update-files</code>. Access: refer.
+ * <p>Kind <code>live-update/bot-signatures/update-files</code>. Access: read.
  */
 public final class BotSignaturesUpdateFiles extends TypedObject
         implements Named<BotSignaturesUpdateFiles> {
@@ -22,7 +24,7 @@ public final class BotSignaturesUpdateFiles extends TypedObject
     public static final String KIND = "live-update/bot-signatures/update-files";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,82 @@ public final class BotSignaturesUpdateFiles extends TypedObject
      */
     public BotSignaturesUpdateFiles(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * create-date-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> createDateTime() {
+        return readText("create-date-time");
+    }
+
+    /**
+     * filename.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filename() {
+        return readText("filename");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-file-available.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isFileAvailable() {
+        return readFlag("is-file-available");
+    }
+
+    /**
+     * is-file-manually-uploaded.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isFileManuallyUploaded() {
+        return readFlag("is-file-manually-uploaded");
+    }
+
+    /**
+     * is-genesis.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isGenesis() {
+        return readFlag("is-genesis");
+    }
+
+    /**
+     * md5.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> md5() {
+        return readText("md5");
     }
 }

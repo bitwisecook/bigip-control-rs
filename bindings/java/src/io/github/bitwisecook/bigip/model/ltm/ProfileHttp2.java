@@ -190,4 +190,15 @@ public final class ProfileHttp2 extends TypedObject implements Named<ProfileHttp
     public OptionalLong writeSize() {
         return readInteger("write-size");
     }
+
+    /**
+     * include-content-length.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> includeContentLength() {
+        return readText("include-content-length");
+    }
 }

@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/signature-sets</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class SignatureSetsEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public SignatureSetsEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public SignatureSetsEdit(Draft tx, Named<SignatureSets> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,198 +41,296 @@ public final class SignatureSetsEdit extends Edit {
     /**
      * Sets: Name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public SignatureSetsEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>filter-based</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public SignatureSetsEdit setType(SignatureSets.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Default blocking actions: alarm. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDefaultAlarm(boolean value) {
-        change("default-alarm", Value.of(value));
+    public SignatureSetsEdit setDefaultAlarm(boolean value) {
+        change("default-alarm", value);
+        return this;
     }
 
-    /** Clears <code>default-alarm</code>: the field takes its default. */
-    public void clearDefaultAlarm() {
+    /**
+     * Clears <code>default-alarm</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearDefaultAlarm() {
         clearField("default-alarm");
+        return this;
     }
 
     /**
      * Sets: Default blocking actions: block. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDefaultBlock(boolean value) {
-        change("default-block", Value.of(value));
+    public SignatureSetsEdit setDefaultBlock(boolean value) {
+        change("default-block", value);
+        return this;
     }
 
-    /** Clears <code>default-block</code>: the field takes its default. */
-    public void clearDefaultBlock() {
+    /**
+     * Clears <code>default-block</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearDefaultBlock() {
         clearField("default-block");
+        return this;
     }
 
     /**
      * Sets: Default blocking actions: learn. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDefaultLearn(boolean value) {
-        change("default-learn", Value.of(value));
+    public SignatureSetsEdit setDefaultLearn(boolean value) {
+        change("default-learn", value);
+        return this;
     }
 
-    /** Clears <code>default-learn</code>: the field takes its default. */
-    public void clearDefaultLearn() {
+    /**
+     * Clears <code>default-learn</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearDefaultLearn() {
         clearField("default-learn");
+        return this;
     }
 
     /**
      * Sets: Assign to policy by default.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAssignToPolicyByDefault(boolean value) {
-        change("assign-to-policy-by-default", Value.of(value));
+    public SignatureSetsEdit setAssignToPolicyByDefault(boolean value) {
+        change("assign-to-policy-by-default", value);
+        return this;
     }
 
-    /** Clears <code>assign-to-policy-by-default</code>: the field takes its default. */
-    public void clearAssignToPolicyByDefault() {
+    /**
+     * Clears <code>assign-to-policy-by-default</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearAssignToPolicyByDefault() {
         clearField("assign-to-policy-by-default");
+        return this;
     }
 
     /**
      * Sets: Systems. One system on each line. A space in a name is %20. Only a filter-based set has
      * it. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearSystems</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSystems(String value) {
-        change("systems", value, "clearSystems");
+    public SignatureSetsEdit setSystems(String value) {
+        change("systems", value);
+        return this;
     }
 
-    /** Clears <code>systems</code>: the field takes its default. */
-    public void clearSystems() {
+    /**
+     * Clears <code>systems</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearSystems() {
         clearField("systems");
+        return this;
     }
 
     /**
      * Sets: Filter: apply to.
      *
-     * @param value the value. Null is refused: call <code>clearFilterSignatureType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFilterSignatureType(String value) {
-        change("filter-signature-type", value, "clearFilterSignatureType");
+    public SignatureSetsEdit setFilterSignatureType(String value) {
+        change("filter-signature-type", value);
+        return this;
     }
 
-    /** Clears <code>filter-signature-type</code>: the field takes its default. */
-    public void clearFilterSignatureType() {
+    /**
+     * Clears <code>filter-signature-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearFilterSignatureType() {
         clearField("filter-signature-type");
+        return this;
     }
 
     /**
      * Sets: Filter: comparison of the risk.
      *
-     * @param value the value. Null is refused: call <code>clearFilterRisk</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFilterRisk(String value) {
-        change("filter-risk", value, "clearFilterRisk");
+    public SignatureSetsEdit setFilterRisk(String value) {
+        change("filter-risk", value);
+        return this;
     }
 
-    /** Clears <code>filter-risk</code>: the field takes its default. */
-    public void clearFilterRisk() {
+    /**
+     * Clears <code>filter-risk</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearFilterRisk() {
         clearField("filter-risk");
+        return this;
     }
 
     /**
      * Sets: Filter: risk.
      *
-     * @param value the value. Null is refused: call <code>clearFilterRiskValue</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFilterRiskValue(String value) {
-        change("filter-risk-value", value, "clearFilterRiskValue");
+    public SignatureSetsEdit setFilterRiskValue(String value) {
+        change("filter-risk-value", value);
+        return this;
     }
 
-    /** Clears <code>filter-risk-value</code>: the field takes its default. */
-    public void clearFilterRiskValue() {
+    /**
+     * Clears <code>filter-risk-value</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearFilterRiskValue() {
         clearField("filter-risk-value");
+        return this;
     }
 
     /**
      * Sets: Filter: comparison of the accuracy.
      *
-     * @param value the value. Null is refused: call <code>clearFilterAccuracy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFilterAccuracy(String value) {
-        change("filter-accuracy", value, "clearFilterAccuracy");
+    public SignatureSetsEdit setFilterAccuracy(String value) {
+        change("filter-accuracy", value);
+        return this;
     }
 
-    /** Clears <code>filter-accuracy</code>: the field takes its default. */
-    public void clearFilterAccuracy() {
+    /**
+     * Clears <code>filter-accuracy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearFilterAccuracy() {
         clearField("filter-accuracy");
+        return this;
     }
 
     /**
      * Sets: Filter: accuracy.
      *
-     * @param value the value. Null is refused: call <code>clearFilterAccuracyValue</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFilterAccuracyValue(String value) {
-        change("filter-accuracy-value", value, "clearFilterAccuracyValue");
+    public SignatureSetsEdit setFilterAccuracyValue(String value) {
+        change("filter-accuracy-value", value);
+        return this;
     }
 
-    /** Clears <code>filter-accuracy-value</code>: the field takes its default. */
-    public void clearFilterAccuracyValue() {
+    /**
+     * Clears <code>filter-accuracy-value</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearFilterAccuracyValue() {
         clearField("filter-accuracy-value");
+        return this;
     }
 
     /**
      * Sets: Filter: user-defined.
      *
-     * @param value the value. Null is refused: call <code>clearFilterUserDefined</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFilterUserDefined(String value) {
-        change("filter-user-defined", value, "clearFilterUserDefined");
+    public SignatureSetsEdit setFilterUserDefined(String value) {
+        change("filter-user-defined", value);
+        return this;
     }
 
-    /** Clears <code>filter-user-defined</code>: the field takes its default. */
-    public void clearFilterUserDefined() {
+    /**
+     * Clears <code>filter-user-defined</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearFilterUserDefined() {
         clearField("filter-user-defined");
+        return this;
     }
 
     /**
      * Sets: Signatures. The name of one signature on each line. Only a manual set has it. The order
      * has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearSignatures</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSignatures(String value) {
-        change("signatures", value, "clearSignatures");
+    public SignatureSetsEdit setSignatures(String value) {
+        change("signatures", value);
+        return this;
     }
 
-    /** Clears <code>signatures</code>: the field takes its default. */
-    public void clearSignatures() {
+    /**
+     * Clears <code>signatures</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignatureSetsEdit clearSignatures() {
         clearField("signatures");
+        return this;
     }
 }

@@ -11,17 +11,21 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * security/bot-defense/profile.
  *
- * <p>Kind <code>security/bot-defense/profile</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/profile</code>. Access: read.
  */
 public final class BotDefenseProfile extends TypedObject implements Named<BotDefenseProfile> {
     /** The kind. */
     public static final String KIND = "security/bot-defense/profile";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +36,260 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      */
     public BotDefenseProfile(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * allow-browser-access.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> allowBrowserAccess() {
+        return readText("allow-browser-access");
+    }
+
+    /**
+     * anomaly-category-overrides.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileAnomalyCategoryOverride> anomalyCategoryOverrides() {
+        return readParts(
+                "anomaly-category-overrides", BotDefenseProfileAnomalyCategoryOverride.class);
+    }
+
+    /**
+     * anomaly-overrides.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileAnomalyOverride> anomalyOverrides() {
+        return readParts("anomaly-overrides", BotDefenseProfileAnomalyOverride.class);
+    }
+
+    /**
+     * api-access-strict-mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiAccessStrictMitigation() {
+        return readText("api-access-strict-mitigation");
+    }
+
+    /**
+     * browser-mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> browserMitigationAction() {
+        return readText("browser-mitigation-action");
+    }
+
+    /**
+     * class-overrides.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileClassOverride> classOverrides() {
+        return readParts("class-overrides", BotDefenseProfileClassOverride.class);
+    }
+
+    /**
+     * cross-domain-requests.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> crossDomainRequests() {
+        return readText("cross-domain-requests");
+    }
+
+    /**
+     * deviceid-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceidMode() {
+        return readText("deviceid-mode");
+    }
+
+    /**
+     * dos-attack-strict-mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dosAttackStrictMitigation() {
+        return readText("dos-attack-strict-mitigation");
+    }
+
+    /**
+     * enforcement-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enforcementMode() {
+        return readText("enforcement-mode");
+    }
+
+    /**
+     * enforcement-readiness-period.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong enforcementReadinessPeriod() {
+        return readInteger("enforcement-readiness-period");
+    }
+
+    /**
+     * external-domains.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileExternalDomain> externalDomains() {
+        return readParts("external-domains", BotDefenseProfileExternalDomain.class);
+    }
+
+    /**
+     * grace-period.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong gracePeriod() {
+        return readInteger("grace-period");
+    }
+
+    /**
+     * micro-services.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileMicroService> microServices() {
+        return readParts("micro-services", BotDefenseProfileMicroService.class);
+    }
+
+    /**
+     * perform-challenge-in-transparent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> performChallengeInTransparent() {
+        return readText("perform-challenge-in-transparent");
+    }
+
+    /**
+     * signature-category-overrides.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileSignatureCategoryOverride> signatureCategoryOverrides() {
+        return readParts(
+                "signature-category-overrides", BotDefenseProfileSignatureCategoryOverride.class);
+    }
+
+    /**
+     * signature-overrides.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileSignatureOverride> signatureOverrides() {
+        return readParts("signature-overrides", BotDefenseProfileSignatureOverride.class);
+    }
+
+    /**
+     * signature-staging-upon-update.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> signatureStagingUponUpdate() {
+        return readText("signature-staging-upon-update");
+    }
+
+    /**
+     * single-page-application.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> singlePageApplication() {
+        return readText("single-page-application");
+    }
+
+    /**
+     * site-domains.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileSiteDomain> siteDomains() {
+        return readParts("site-domains", BotDefenseProfileSiteDomain.class);
+    }
+
+    /**
+     * staged-signatures.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileStagedSignature> stagedSignatures() {
+        return readParts("staged-signatures", BotDefenseProfileStagedSignature.class);
+    }
+
+    /**
+     * template.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> template() {
+        return readText("template");
+    }
+
+    /**
+     * whitelist.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileWhitelist> whitelist() {
+        return readParts("whitelist", BotDefenseProfileWhitelist.class);
     }
 }

@@ -157,4 +157,15 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
     public OptionalLong rowsBulk() {
         return readInteger("rows-bulk");
     }
+
+    /**
+     * max-iowait-percent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxIowaitPercent() {
+        return readInteger("max-iowait-percent");
+    }
 }

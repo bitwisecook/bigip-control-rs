@@ -255,7 +255,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setDefaultsFrom(String value) {
+    public ProfileTcpEdit setDefaultsFrom(Named<ProfileTcp> value) {
         change("defaults-from", value);
         return this;
     }
@@ -1758,6 +1758,27 @@ public final class ProfileTcpEdit extends Edit {
      */
     public ProfileTcpEdit clearZeroWindowTimeout() {
         clearField("zero-window-timeout");
+        return this;
+    }
+
+    /**
+     * Sets: push-flag.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileTcpEdit setPushFlag(String value) {
+        change("push-flag", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>push-flag</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearPushFlag() {
+        clearField("push-flag");
         return this;
     }
 }

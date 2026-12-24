@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * URL.
@@ -136,6 +137,347 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
         return readFlag("clickjacking-protection");
     }
 
+    /**
+     * Refuse an upload of an executable file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> disallowFileUploadOfExecutables() {
+        return readFlag("disallow-file-upload-of-executables");
+    }
+
+    /**
+     * Body is mandatory.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mandatoryBody() {
+        return readFlag("mandatory-body");
+    }
+
+    /**
+     * Override the methods of the policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> overrideMethods() {
+        return readFlag("override-methods");
+    }
+
+    /**
+     * Wildcard matches a slash. Only a wildcard has it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> wildcardIncludesSlash() {
+        return readFlag("wildcard-includes-slash");
+    }
+
+    /**
+     * HTML5 cross-domain requests: enforcement.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CorsEnforcementMode> corsEnforcementMode() {
+        return readWord("cors-enforcement-mode", CorsEnforcementMode.values());
+    }
+
+    /**
+     * Allow rendering in frames.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RenderingInFrames> renderingInFrames() {
+        return readWord("rendering-in-frames", RenderingInFrames.values());
+    }
+
+    /**
+     * Allow rendering in frames of this URL.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> renderingInFramesOnlyFrom() {
+        return readText("rendering-in-frames-only-from");
+    }
+
+    /**
+     * Overridden methods. One method on each line, with true to allow it, such as DELETE false. The
+     * order has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> methodOverrides() {
+        return readText("method-overrides");
+    }
+
+    /**
+     * Check characters on this URL. Only a wildcard has it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> metacharsCheck() {
+        return readFlag("metachars-check");
+    }
+
+    /**
+     * Overridden characters. One character on each line, with true to allow it, such as 0x3c true.
+     * The order has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> metacharOverrides() {
+        return readText("metachar-overrides");
+    }
+
+    /**
+     * Header-based content profiles. One profile on each line: the header, its value, the type, the
+     * name of the profile or -, and the decoding of Base64. A space in a value is %20. The last
+     * line is the default, such as &#42; &#42; form-data - disabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> contentProfiles() {
+        return readText("content-profiles");
+    }
+
+    /**
+     * Positional parameters. One parameter on each line: the number of the segment of the URL, and
+     * the name. Only a wildcard has it. The order has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> positionalParameters() {
+        return readText("positional-parameters");
+    }
+
+    /**
+     * Check flows to this URL. Only an explicit URL has it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> flowsToThisUrlCheck() {
+        return readFlag("flows-to-this-url-check");
+    }
+
+    /**
+     * Entry point.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isEntryPoint() {
+        return readFlag("is-entry-point");
+    }
+
+    /**
+     * URL is a referrer.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isReferrer() {
+        return readFlag("is-referrer");
+    }
+
+    /**
+     * URL can change the domain cookie.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> canChangeDomainCookie() {
+        return readFlag("can-change-domain-cookie");
+    }
+
+    /**
+     * Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A
+     * space in a value is %20, and a quote is %22. The order has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dynamicFlows() {
+        return readText("dynamic-flows");
+    }
+
+    /**
+     * Access profile.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> accessProfile() {
+        return readText("access-profile");
+    }
+
+    /**
+     * HTML5 cross-domain requests: change of the allowed origins.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CorsAllowOriginsMode> corsAllowOriginsMode() {
+        return readWord("cors-allow-origins-mode", CorsAllowOriginsMode.values());
+    }
+
+    /**
+     * HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the
+     * name, the port and true for its subdomains, such as https one.example 8443 true. The order
+     * has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> corsAllowedOrigins() {
+        return readText("cors-allowed-origins");
+    }
+
+    /**
+     * HTML5 cross-domain requests: replace the allowed methods.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsCheckAllowedMethods() {
+        return readFlag("cors-check-allowed-methods");
+    }
+
+    /**
+     * HTML5 cross-domain requests: allowed methods. One method on each line. The order has no
+     * meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> corsAllowedMethods() {
+        return readText("cors-allowed-methods");
+    }
+
+    /**
+     * HTML5 cross-domain requests: replace the allowed headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsCheckAllowedHeaders() {
+        return readFlag("cors-check-allowed-headers");
+    }
+
+    /**
+     * HTML5 cross-domain requests: allowed headers. One header on each line. The order has no
+     * meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> corsAllowedHeaders() {
+        return readText("cors-allowed-headers");
+    }
+
+    /**
+     * HTML5 cross-domain requests: replace the exposed headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsCheckExposedHeaders() {
+        return readFlag("cors-check-exposed-headers");
+    }
+
+    /**
+     * HTML5 cross-domain requests: exposed headers. One header on each line. The order has no
+     * meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> corsExposedHeaders() {
+        return readText("cors-exposed-headers");
+    }
+
+    /**
+     * HTML5 cross-domain requests: replace the credentials.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsCheckCredentials() {
+        return readFlag("cors-check-credentials");
+    }
+
+    /**
+     * HTML5 cross-domain requests: allow credentials.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsAllowCredentials() {
+        return readFlag("cors-allow-credentials");
+    }
+
+    /**
+     * HTML5 cross-domain requests: replace the maximum age.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsCheckMaximumAge() {
+        return readFlag("cors-check-maximum-age");
+    }
+
+    /**
+     * HTML5 cross-domain requests: maximum age, in seconds.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong corsMaximumAge() {
+        return readInteger("cors-maximum-age");
+    }
+
     /** The words of <code>protocol</code>. */
     public enum Protocol implements Word {
         /** <code>http</code>. */
@@ -169,6 +511,75 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
         private final String text;
 
         Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cors-enforcement-mode</code>. */
+    public enum CorsEnforcementMode implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>remove-all-headers</code>. */
+        REMOVE_ALL_HEADERS("remove-all-headers"),
+        /** <code>replace-headers</code>. */
+        REPLACE_HEADERS("replace-headers"),
+        /** <code>enforce</code>. */
+        ENFORCE("enforce"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CorsEnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>rendering-in-frames</code>. */
+    public enum RenderingInFrames implements Word {
+        /** <code>never</code>. */
+        NEVER("never"),
+        /** <code>only-same</code>. */
+        ONLY_SAME("only-same"),
+        /** <code>only-from</code>. */
+        ONLY_FROM("only-from"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RenderingInFrames(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cors-allow-origins-mode</code>. */
+    public enum CorsAllowOriginsMode implements Word {
+        /** <code>unmodified</code>. */
+        UNMODIFIED("unmodified"),
+        /** <code>replace-with</code>. */
+        REPLACE_WITH("replace-with"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CorsAllowOriginsMode(String text) {
             this.text = text;
         }
 

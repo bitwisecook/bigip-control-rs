@@ -267,4 +267,15 @@ public final class PersistenceCookie extends TypedObject implements Named<Persis
     public Optional<String> timeout() {
         return readText("timeout");
     }
+
+    /**
+     * encrypt-cookie-poolname.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> encryptCookiePoolname() {
+        return readText("encrypt-cookie-poolname");
+    }
 }

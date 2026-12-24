@@ -3304,6 +3304,31 @@ extension Analytics {
         public var useOffbox: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("use-offbox") }
         }
+
+        /// enable-bigiq-configuration.
+        public var enableBigiqConfiguration: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enable-bigiq-configuration") }
+        }
+
+        /// offbox-protocol.
+        public var offboxProtocol: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("offbox-protocol") }
+        }
+
+        /// offbox-tcp-port.
+        public var offboxTcpPort: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("offbox-tcp-port") }
+        }
+
+        /// tenant-id.
+        public var tenantId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tenant-id") }
+        }
+
+        /// trigger-configuration-update.
+        public var triggerConfigurationUpdate: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("trigger-configuration-update") }
+        }
     }
 
     /// analytics/gtm-wideip/report.

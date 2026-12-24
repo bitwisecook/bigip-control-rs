@@ -80,4 +80,15 @@ public final class DiagsIhealth extends TypedObject implements Named<DiagsIhealt
     public Optional<String> user() {
         return readText("user");
     }
+
+    /**
+     * no-ihealth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> noIhealth() {
+        return readText("no-ihealth");
+    }
 }

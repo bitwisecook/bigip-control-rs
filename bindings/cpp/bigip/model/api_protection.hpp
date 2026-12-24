@@ -51,17 +51,43 @@ class ApiProtection : public ::bigip::model::Object {
 /**
  * api-protection/profile/apiprotection.
  *
- * Kind `api-protection/profile/apiprotection`. Access: refer.
+ * Kind `api-protection/profile/apiprotection`. Access: read.
  */
 class ProfileApiprotection : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileApiprotection(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileApiprotection") {}
+    /** black-white-lists. Each part, by name. */
+    ::std::map<::std::string, ProfileApiprotectionBlackWhiteList> black_white_lists() const;
+    /** create-security-policy. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> create_security_policy() const { return text_("create-security-policy"); }
+    /** dns-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dns_mode() const { return text_("dns-mode"); }
+    /** last-generated-path-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> last_generated_path_id() const { return integer_("last-generated-path-id"); }
+    /** max-concurrent-subsessions. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_concurrent_subsessions() const {
+        return integer_("max-concurrent-subsessions");
+    }
+    /** paths. Each part, by name. */
+    ::std::map<::std::string, ProfileApiprotectionPath> paths() const;
+    /** rate-limiting-configs. Each part, by name. */
+    ::std::map<::std::string, ProfileApiprotectionRateLimitingConfig> rate_limiting_configs() const;
+    /** rate-limiting-keys. Each part, by name. */
+    ::std::map<::std::string, ProfileApiprotectionRateLimitingKey> rate_limiting_keys() const;
+    /** responses. Each part, by name. */
+    ::std::map<::std::string, ProfileApiprotectionResponse> responses() const;
+    /** security-policy-created. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> security_policy_created() const { return text_("security-policy-created"); }
+    /** servers. Each part, by name. */
+    ::std::map<::std::string, ProfileApiprotectionServer> servers() const;
+    /** use-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
 
 /**
@@ -254,6 +280,25 @@ class Server : public ::bigip::model::Object {
     explicit Server(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Server") {}
 };
 
+inline ::std::map<::std::string, ProfileApiprotectionBlackWhiteList> ProfileApiprotection::black_white_lists() const {
+    return parts_<ProfileApiprotectionBlackWhiteList>();
+}
+inline ::std::map<::std::string, ProfileApiprotectionPath> ProfileApiprotection::paths() const {
+    return parts_<ProfileApiprotectionPath>();
+}
+inline ::std::map<::std::string, ProfileApiprotectionRateLimitingConfig>
+ProfileApiprotection::rate_limiting_configs() const {
+    return parts_<ProfileApiprotectionRateLimitingConfig>();
+}
+inline ::std::map<::std::string, ProfileApiprotectionRateLimitingKey> ProfileApiprotection::rate_limiting_keys() const {
+    return parts_<ProfileApiprotectionRateLimitingKey>();
+}
+inline ::std::map<::std::string, ProfileApiprotectionResponse> ProfileApiprotection::responses() const {
+    return parts_<ProfileApiprotectionResponse>();
+}
+inline ::std::map<::std::string, ProfileApiprotectionServer> ProfileApiprotection::servers() const {
+    return parts_<ProfileApiprotectionServer>();
+}
 } // namespace bigip::model::api_protection
 
 #endif

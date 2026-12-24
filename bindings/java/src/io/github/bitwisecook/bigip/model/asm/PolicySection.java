@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/section</code>. Access: manage.
  */
-public final class PolicySection extends TypedObject {
+public final class PolicySection extends TypedObject implements Named<PolicySection> {
     /** The kind. */
     public static final String KIND = "asm/policy/section";
 
@@ -26,30 +27,22 @@ public final class PolicySection extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicySection(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicySection> allIn(View view) {
-        return all(view, KIND, PolicySection::new);
+    public PolicySection(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Section. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -58,30 +51,75 @@ public final class PolicySection extends TypedObject {
     /**
      * Inheritance. A parent policy sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> parentInheritanceStatus() {
-        return readText("parent-inheritance-status");
+    public Optional<ParentInheritanceStatus> parentInheritanceStatus() {
+        return readWord("parent-inheritance-status", ParentInheritanceStatus.values());
     }
 
     /**
      * Inheritance in the child policy. A child policy sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> childInheritanceStatus() {
-        return readText("child-inheritance-status");
+    public Optional<ChildInheritanceStatus> childInheritanceStatus() {
+        return readWord("child-inheritance-status", ChildInheritanceStatus.values());
     }
 
     /**
      * Comment. Only a child policy has it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> comment() {
         return readText("comment");
+    }
+
+    /** The words of <code>parent-inheritance-status</code>. */
+    public enum ParentInheritanceStatus implements Word {
+        /** <code>mandatory</code>. */
+        MANDATORY("mandatory"),
+        /** <code>optional</code>. */
+        OPTIONAL("optional"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ParentInheritanceStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>child-inheritance-status</code>. */
+    public enum ChildInheritanceStatus implements Word {
+        /** <code>accepted</code>. */
+        ACCEPTED("accepted"),
+        /** <code>declined</code>. */
+        DECLINED("declined"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ChildInheritanceStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

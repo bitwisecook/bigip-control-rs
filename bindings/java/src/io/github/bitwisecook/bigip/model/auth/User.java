@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * auth/user.
@@ -100,5 +101,16 @@ public final class User extends TypedObject implements Named<User> {
      */
     public Optional<String> shell() {
         return readText("shell");
+    }
+
+    /**
+     * session-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sessionLimit() {
+        return readInteger("session-limit");
     }
 }

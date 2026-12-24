@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * saas/csd/profile.
  *
- * <p>Kind <code>saas/csd/profile</code>. Access: refer.
+ * <p>Kind <code>saas/csd/profile</code>. Access: read.
  */
 public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
     /** The kind. */
     public static final String KIND = "saas/csd/profile";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,159 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      */
     public CsdProfile(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * add-connecting-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> addConnectingIp() {
+        return readText("add-connecting-ip");
+    }
+
+    /**
+     * api-hostname.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiHostname() {
+        return readText("api-hostname");
+    }
+
+    /**
+     * api-proxy-destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiProxyDestination() {
+        return readText("api-proxy-destination");
+    }
+
+    /**
+     * connecting-ip-header.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> connectingIpHeader() {
+        return readText("connecting-ip-header");
+    }
+
+    /**
+     * gui-advanced.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> guiAdvanced() {
+        return readText("gui-advanced");
+    }
+
+    /**
+     * js-inject-exclude-paths-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jsInjectExcludePathsEnable() {
+        return readText("js-inject-exclude-paths-enable");
+    }
+
+    /**
+     * js-inject-include-paths-enable.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jsInjectIncludePathsEnable() {
+        return readText("js-inject-include-paths-enable");
+    }
+
+    /**
+     * js-inject-location.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jsInjectLocation() {
+        return readText("js-inject-location");
+    }
+
+    /**
+     * js-inject-script-attribute.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jsInjectScriptAttribute() {
+        return readText("js-inject-script-attribute");
+    }
+
+    /**
+     * telemetry-hostname.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> telemetryHostname() {
+        return readText("telemetry-hostname");
+    }
+
+    /**
+     * telemetry-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> telemetryPath() {
+        return readText("telemetry-path");
+    }
+
+    /**
+     * telemetry-proxy-destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> telemetryProxyDestination() {
+        return readText("telemetry-proxy-destination");
+    }
+
+    /**
+     * use-proxy-server.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> useProxyServer() {
+        return readText("use-proxy-server");
+    }
+
+    /**
+     * use-sni.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> useSni() {
+        return readText("use-sni");
     }
 }

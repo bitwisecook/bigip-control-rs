@@ -157,4 +157,59 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
     public Optional<String> useOffbox() {
         return readText("use-offbox");
     }
+
+    /**
+     * enable-bigiq-configuration.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enableBigiqConfiguration() {
+        return readText("enable-bigiq-configuration");
+    }
+
+    /**
+     * offbox-protocol.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> offboxProtocol() {
+        return readText("offbox-protocol");
+    }
+
+    /**
+     * offbox-tcp-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong offboxTcpPort() {
+        return readInteger("offbox-tcp-port");
+    }
+
+    /**
+     * tenant-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tenantId() {
+        return readText("tenant-id");
+    }
+
+    /**
+     * trigger-configuration-update.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> triggerConfigurationUpdate() {
+        return readText("trigger-configuration-update");
+    }
 }

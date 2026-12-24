@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * apm/client/image.
  *
- * <p>Kind <code>apm/client/image</code>. Access: refer.
+ * <p>Kind <code>apm/client/image</code>. Access: read.
  */
 public final class ClientImage extends TypedObject implements Named<ClientImage> {
     /** The kind. */
     public static final String KIND = "apm/client/image";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,49 @@ public final class ClientImage extends TypedObject implements Named<ClientImage>
      */
     public ClientImage(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * checksum.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> checksum() {
+        return readText("checksum");
+    }
+
+    /**
+     * config-source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> configSource() {
+        return readText("config-source");
+    }
+
+    /**
+     * file-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fileSize() {
+        return readText("file-size");
+    }
+
+    /**
+     * last-modified.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastModified() {
+        return readText("last-modified");
     }
 }

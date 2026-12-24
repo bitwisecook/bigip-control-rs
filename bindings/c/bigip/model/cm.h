@@ -559,6 +559,16 @@ static inline bigip_got bigip_cm_device_get_unicast_address(bigip_cm_device obje
 static inline bigip_got bigip_cm_device_get_version(bigip_cm_device object, const char **value) {
     return bigip_model_text(object.observation, "version", value);
 }
+/** alternate-ip. */
+static inline bigip_got bigip_cm_device_get_alternate_ip(bigip_cm_device object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "alternate-ip", value);
+}
+/** mgmt-unicast-mode. */
+static inline bigip_got bigip_cm_device_get_mgmt_unicast_mode(bigip_cm_device object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "mgmt-unicast-mode", value);
+}
 
 // cm/device-group
 

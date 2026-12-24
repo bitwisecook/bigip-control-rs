@@ -85,7 +85,7 @@ export const {
     ["scriptChecksum", "script-checksum", "text"],
     ["scriptSignature", "script-signature", "text"],
     ["signingAction", "signing-action", "text"],
-    ["signingKey", "signing-key", "text"],
+    ["signingKey", "signing-key", "link", { to: ["sys/file/ssl-key"] }],
   ]],
   ["TransactionObject", "cli/transaction", "refer", []],
   ["Version", "cli/version", "read", [

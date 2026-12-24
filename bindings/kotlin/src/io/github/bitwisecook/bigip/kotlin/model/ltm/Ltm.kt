@@ -87,6 +87,15 @@ import io.github.bitwisecook.bigip.model.ltm.HtmlRuleTagRemoveAttribute
 import io.github.bitwisecook.bigip.model.ltm.Ifile
 import io.github.bitwisecook.bigip.model.ltm.LsnLogProfile
 import io.github.bitwisecook.bigip.model.ltm.LsnPool
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterProfileRouter
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterProfileSession
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericProtocol
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericRouter
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttProfileRouter
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttProfileSession
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipProfileRouter
+import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipProfileSession
+import io.github.bitwisecook.bigip.model.ltm.MonitorArp
 import io.github.bitwisecook.bigip.model.ltm.MonitorDiameter
 import io.github.bitwisecook.bigip.model.ltm.MonitorDns
 import io.github.bitwisecook.bigip.model.ltm.MonitorExternal
@@ -94,12 +103,14 @@ import io.github.bitwisecook.bigip.model.ltm.MonitorFirepass
 import io.github.bitwisecook.bigip.model.ltm.MonitorFtp
 import io.github.bitwisecook.bigip.model.ltm.MonitorGatewayIcmp
 import io.github.bitwisecook.bigip.model.ltm.MonitorHttp
+import io.github.bitwisecook.bigip.model.ltm.MonitorHttp2
 import io.github.bitwisecook.bigip.model.ltm.MonitorHttps
 import io.github.bitwisecook.bigip.model.ltm.MonitorIcmp
 import io.github.bitwisecook.bigip.model.ltm.MonitorImap
 import io.github.bitwisecook.bigip.model.ltm.MonitorInband
 import io.github.bitwisecook.bigip.model.ltm.MonitorLdap
 import io.github.bitwisecook.bigip.model.ltm.MonitorModuleScore
+import io.github.bitwisecook.bigip.model.ltm.MonitorMqtt
 import io.github.bitwisecook.bigip.model.ltm.MonitorMssql
 import io.github.bitwisecook.bigip.model.ltm.MonitorMysql
 import io.github.bitwisecook.bigip.model.ltm.MonitorNntp
@@ -134,6 +145,7 @@ import io.github.bitwisecook.bigip.model.ltm.PersistenceDestAddr
 import io.github.bitwisecook.bigip.model.ltm.PersistenceGlobalSettings
 import io.github.bitwisecook.bigip.model.ltm.PersistenceHash
 import io.github.bitwisecook.bigip.model.ltm.PersistenceHost
+import io.github.bitwisecook.bigip.model.ltm.PersistenceMcp
 import io.github.bitwisecook.bigip.model.ltm.PersistenceMsrdp
 import io.github.bitwisecook.bigip.model.ltm.PersistencePersistRecords
 import io.github.bitwisecook.bigip.model.ltm.PersistenceSip
@@ -150,6 +162,7 @@ import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
 import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.model.ltm.PoolMemberEdit
+import io.github.bitwisecook.bigip.model.ltm.ProfileAimcp
 import io.github.bitwisecook.bigip.model.ltm.ProfileAnalytics
 import io.github.bitwisecook.bigip.model.ltm.ProfileCertificateAuthority
 import io.github.bitwisecook.bigip.model.ltm.ProfileClassification
@@ -158,40 +171,52 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslCertKeyChain
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslCertKeyChainEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslEdit
+import io.github.bitwisecook.bigip.model.ltm.ProfileConnector
 import io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv4
 import io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv6
 import io.github.bitwisecook.bigip.model.ltm.ProfileDiameter
 import io.github.bitwisecook.bigip.model.ltm.ProfileDns
 import io.github.bitwisecook.bigip.model.ltm.ProfileDnsLogging
+import io.github.bitwisecook.bigip.model.ltm.ProfileDohProxy
+import io.github.bitwisecook.bigip.model.ltm.ProfileDohServer
 import io.github.bitwisecook.bigip.model.ltm.ProfileFasthttp
 import io.github.bitwisecook.bigip.model.ltm.ProfileFastl4
 import io.github.bitwisecook.bigip.model.ltm.ProfileFastl4Edit
 import io.github.bitwisecook.bigip.model.ltm.ProfileFix
 import io.github.bitwisecook.bigip.model.ltm.ProfileFtp
+import io.github.bitwisecook.bigip.model.ltm.ProfileGeoredundancy
 import io.github.bitwisecook.bigip.model.ltm.ProfileGtp
 import io.github.bitwisecook.bigip.model.ltm.ProfileHtml
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp2
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp2Edit
+import io.github.bitwisecook.bigip.model.ltm.ProfileHttp3
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpCompression
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpCompressionEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpProxyConnect
+import io.github.bitwisecook.bigip.model.ltm.ProfileHttprouter
 import io.github.bitwisecook.bigip.model.ltm.ProfileIcap
 import io.github.bitwisecook.bigip.model.ltm.ProfileIlx
+import io.github.bitwisecook.bigip.model.ltm.ProfileImap
 import io.github.bitwisecook.bigip.model.ltm.ProfileIpother
 import io.github.bitwisecook.bigip.model.ltm.ProfileIpsecalg
+import io.github.bitwisecook.bigip.model.ltm.ProfileJson
 import io.github.bitwisecook.bigip.model.ltm.ProfileMapT
 import io.github.bitwisecook.bigip.model.ltm.ProfileMblb
 import io.github.bitwisecook.bigip.model.ltm.ProfileMqtt
+import io.github.bitwisecook.bigip.model.ltm.ProfileMrRatelimit
 import io.github.bitwisecook.bigip.model.ltm.ProfileNetflow
 import io.github.bitwisecook.bigip.model.ltm.ProfileNtlm
+import io.github.bitwisecook.bigip.model.ltm.ProfileOcsp
 import io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams
 import io.github.bitwisecook.bigip.model.ltm.ProfileOneConnect
 import io.github.bitwisecook.bigip.model.ltm.ProfileOneConnectEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfilePcp
+import io.github.bitwisecook.bigip.model.ltm.ProfilePop3
 import io.github.bitwisecook.bigip.model.ltm.ProfilePptp
 import io.github.bitwisecook.bigip.model.ltm.ProfileQoe
+import io.github.bitwisecook.bigip.model.ltm.ProfileQuic
 import io.github.bitwisecook.bigip.model.ltm.ProfileRadius
 import io.github.bitwisecook.bigip.model.ltm.ProfileRamcache
 import io.github.bitwisecook.bigip.model.ltm.ProfileRequestAdapt
@@ -203,18 +228,22 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileSctp
 import io.github.bitwisecook.bigip.model.ltm.ProfileServerLdap
 import io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl
 import io.github.bitwisecook.bigip.model.ltm.ProfileServerSslEdit
+import io.github.bitwisecook.bigip.model.ltm.ProfileService
 import io.github.bitwisecook.bigip.model.ltm.ProfileSip
 import io.github.bitwisecook.bigip.model.ltm.ProfileSmtp
 import io.github.bitwisecook.bigip.model.ltm.ProfileSmtps
 import io.github.bitwisecook.bigip.model.ltm.ProfileSocks
 import io.github.bitwisecook.bigip.model.ltm.ProfileSplitsessionclient
 import io.github.bitwisecook.bigip.model.ltm.ProfileSplitsessionserver
+import io.github.bitwisecook.bigip.model.ltm.ProfileSse
 import io.github.bitwisecook.bigip.model.ltm.ProfileStatistics
 import io.github.bitwisecook.bigip.model.ltm.ProfileStream
 import io.github.bitwisecook.bigip.model.ltm.ProfileStreamEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcp
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcpAnalytics
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcpEdit
+import io.github.bitwisecook.bigip.model.ltm.ProfileTdr
+import io.github.bitwisecook.bigip.model.ltm.ProfileTdrFilter
 import io.github.bitwisecook.bigip.model.ltm.ProfileTftp
 import io.github.bitwisecook.bigip.model.ltm.ProfileTrafficAcceleration
 import io.github.bitwisecook.bigip.model.ltm.ProfileUdp
@@ -598,8 +627,12 @@ val AuthProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** rule. */
-val AuthProfile.rule: String?
+val AuthProfile.rule: Rule?
     get() = rule().orElse(null)
+
+/** The link of [rule], with the name of its target. It does not follow the link. */
+val AuthProfile.ruleLink: Link<Rule>?
+    get() = ruleLink().orElse(null)
 
 /** type. */
 val AuthProfile.type: String?
@@ -1012,8 +1045,12 @@ val ClassificationApplication.applicationId: Long?
     get() = applicationId().orNull()
 
 /** category. */
-val ClassificationApplication.category: String?
+val ClassificationApplication.category: ClassificationCategory?
     get() = category().orElse(null)
+
+/** The link of [category], with the name of its target. It does not follow the link. */
+val ClassificationApplication.categoryLink: Link<ClassificationCategory>?
+    get() = categoryLink().orElse(null)
 
 /** deprecated. Default: `no`. */
 val ClassificationApplication.deprecated: String?
@@ -1464,6 +1501,26 @@ val DnsCacheGlobalSettings.cacheMinimumTtl: Long?
 /** resolver-edns-buffer-size. Default: `4096`. */
 val DnsCacheGlobalSettings.resolverEdnsBufferSize: Long?
     get() = resolverEdnsBufferSize().orNull()
+
+/** serve-expired. */
+val DnsCacheGlobalSettings.serveExpired: String?
+    get() = serveExpired().orElse(null)
+
+/** serve-expired-client-timeout. */
+val DnsCacheGlobalSettings.serveExpiredClientTimeout: Long?
+    get() = serveExpiredClientTimeout().orNull()
+
+/** serve-expired-reply-ttl. */
+val DnsCacheGlobalSettings.serveExpiredReplyTtl: Long?
+    get() = serveExpiredReplyTtl().orNull()
+
+/** serve-expired-ttl. */
+val DnsCacheGlobalSettings.serveExpiredTtl: Long?
+    get() = serveExpiredTtl().orNull()
+
+/** serve-expired-ttl-reset. */
+val DnsCacheGlobalSettings.serveExpiredTtlReset: String?
+    get() = serveExpiredTtlReset().orElse(null)
 
 /** cache. */
 val DnsCacheRecordsKey.cache: String?
@@ -2030,8 +2087,14 @@ val GlobalSettingsConnection.defaultVsSynChallengeThreshold: String?
     get() = defaultVsSynChallengeThreshold().orElse(null)
 
 /** global-flow-eviction-policy. */
-val GlobalSettingsConnection.globalFlowEvictionPolicy: String?
+val GlobalSettingsConnection.globalFlowEvictionPolicy: EvictionPolicy?
     get() = globalFlowEvictionPolicy().orElse(null)
+
+/**
+ * The link of [globalFlowEvictionPolicy], with the name of its target. It does not follow the link.
+ */
+val GlobalSettingsConnection.globalFlowEvictionPolicyLink: Link<EvictionPolicy>?
+    get() = globalFlowEvictionPolicyLink().orElse(null)
 
 /** global-syn-challenge-threshold. */
 val GlobalSettingsConnection.globalSynChallengeThreshold: String?
@@ -2068,6 +2131,10 @@ val GlobalSettingsGeneral.shareSingleMac: String?
 /** snat-packet-forward. */
 val GlobalSettingsGeneral.snatPacketForward: String?
     get() = snatPacketForward().orElse(null)
+
+/** mgmt-auto-last-hop. */
+val GlobalSettingsGeneral.mgmtAutoLastHop: String?
+    get() = mgmtAutoLastHop().orElse(null)
 
 /** accept-ip-options. */
 val GlobalSettingsTrafficControl.acceptIpOptions: String?
@@ -2313,6 +2380,563 @@ val LsnPool.undefined: String?
 val LsnPool.egressInterfaces: Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
     get() = egressInterfaces()
 
+/** associate-clientside-to-poolmember. */
+val MessageRoutingDiameterProfileRouter.associateClientsideToPoolmember: String?
+    get() = associateClientsideToPoolmember().orElse(null)
+
+/** ignore-peer-port. */
+val MessageRoutingDiameterProfileRouter.ignorePeerPort: String?
+    get() = ignorePeerPort().orElse(null)
+
+/** inherited-traffic-group. */
+val MessageRoutingDiameterProfileRouter.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
+
+/** irule-scope-message. */
+val MessageRoutingDiameterProfileRouter.iruleScopeMessage: String?
+    get() = iruleScopeMessage().orElse(null)
+
+/** max-pending-bytes. */
+val MessageRoutingDiameterProfileRouter.maxPendingBytes: Long?
+    get() = maxPendingBytes().orNull()
+
+/** max-pending-messages. */
+val MessageRoutingDiameterProfileRouter.maxPendingMessages: Long?
+    get() = maxPendingMessages().orNull()
+
+/** max-retries. */
+val MessageRoutingDiameterProfileRouter.maxRetries: Long?
+    get() = maxRetries().orNull()
+
+/** mirror. */
+val MessageRoutingDiameterProfileRouter.mirror: String?
+    get() = mirror().orElse(null)
+
+/** mirrored-message-sweeper-interval. */
+val MessageRoutingDiameterProfileRouter.mirroredMessageSweeperInterval: Long?
+    get() = mirroredMessageSweeperInterval().orNull()
+
+/** pending-request-sweeper-interval. */
+val MessageRoutingDiameterProfileRouter.pendingRequestSweeperInterval: Long?
+    get() = pendingRequestSweeperInterval().orNull()
+
+/** per-peer-stats. */
+val MessageRoutingDiameterProfileRouter.perPeerStats: String?
+    get() = perPeerStats().orElse(null)
+
+/** traffic-group. */
+val MessageRoutingDiameterProfileRouter.trafficGroup:
+    io.github.bitwisecook.bigip.model.cm.TrafficGroup?
+    get() = trafficGroup().orElse(null)
+
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val MessageRoutingDiameterProfileRouter.trafficGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
+
+/** transaction-timeout. */
+val MessageRoutingDiameterProfileRouter.transactionTimeout: Long?
+    get() = transactionTimeout().orNull()
+
+/** use-local-connection. */
+val MessageRoutingDiameterProfileRouter.useLocalConnection: String?
+    get() = useLocalConnection().orElse(null)
+
+/** acct-application-id. */
+val MessageRoutingDiameterProfileSession.acctApplicationId: Long?
+    get() = acctApplicationId().orNull()
+
+/** auth-application-id. */
+val MessageRoutingDiameterProfileSession.authApplicationId: Long?
+    get() = authApplicationId().orNull()
+
+/** discard-unroutable. */
+val MessageRoutingDiameterProfileSession.discardUnroutable: String?
+    get() = discardUnroutable().orElse(null)
+
+/** disconnect-peer-action. */
+val MessageRoutingDiameterProfileSession.disconnectPeerAction: String?
+    get() = disconnectPeerAction().orElse(null)
+
+/** dynamic-route-insertion. */
+val MessageRoutingDiameterProfileSession.dynamicRouteInsertion: String?
+    get() = dynamicRouteInsertion().orElse(null)
+
+/** dynamic-route-lookup. */
+val MessageRoutingDiameterProfileSession.dynamicRouteLookup: String?
+    get() = dynamicRouteLookup().orElse(null)
+
+/** dynamic-route-timeout. */
+val MessageRoutingDiameterProfileSession.dynamicRouteTimeout: Long?
+    get() = dynamicRouteTimeout().orNull()
+
+/** egress-critical-message-rate-limit. */
+val MessageRoutingDiameterProfileSession.egressCriticalMessageRateLimit: Long?
+    get() = egressCriticalMessageRateLimit().orNull()
+
+/** egress-major-message-rate-limit. */
+val MessageRoutingDiameterProfileSession.egressMajorMessageRateLimit: Long?
+    get() = egressMajorMessageRateLimit().orNull()
+
+/** firmware-revision. */
+val MessageRoutingDiameterProfileSession.firmwareRevision: Long?
+    get() = firmwareRevision().orNull()
+
+/** handshake-timeout. */
+val MessageRoutingDiameterProfileSession.handshakeTimeout: Long?
+    get() = handshakeTimeout().orNull()
+
+/** host-ip-address. */
+val MessageRoutingDiameterProfileSession.hostIpAddress: String?
+    get() = hostIpAddress().orElse(null)
+
+/** ingress-critical-message-rate-limit. */
+val MessageRoutingDiameterProfileSession.ingressCriticalMessageRateLimit: Long?
+    get() = ingressCriticalMessageRateLimit().orNull()
+
+/** ingress-major-message-rate-limit. */
+val MessageRoutingDiameterProfileSession.ingressMajorMessageRateLimit: Long?
+    get() = ingressMajorMessageRateLimit().orNull()
+
+/** loop-detection. */
+val MessageRoutingDiameterProfileSession.loopDetection: String?
+    get() = loopDetection().orElse(null)
+
+/** max-message-size. */
+val MessageRoutingDiameterProfileSession.maxMessageSize: Long?
+    get() = maxMessageSize().orNull()
+
+/** max-retransmissions. */
+val MessageRoutingDiameterProfileSession.maxRetransmissions: Long?
+    get() = maxRetransmissions().orNull()
+
+/** max-watchdog-failures. */
+val MessageRoutingDiameterProfileSession.maxWatchdogFailures: Long?
+    get() = maxWatchdogFailures().orNull()
+
+/** peer-delay-critical-limit. */
+val MessageRoutingDiameterProfileSession.peerDelayCriticalLimit: Long?
+    get() = peerDelayCriticalLimit().orNull()
+
+/** peer-errors-major-threshold. */
+val MessageRoutingDiameterProfileSession.peerErrorsMajorThreshold: Long?
+    get() = peerErrorsMajorThreshold().orNull()
+
+/** peer-timeouts-major-threshold. */
+val MessageRoutingDiameterProfileSession.peerTimeoutsMajorThreshold: Long?
+    get() = peerTimeoutsMajorThreshold().orNull()
+
+/** persist-avp. */
+val MessageRoutingDiameterProfileSession.persistAvp: String?
+    get() = persistAvp().orElse(null)
+
+/** persist-timeout. */
+val MessageRoutingDiameterProfileSession.persistTimeout: Long?
+    get() = persistTimeout().orNull()
+
+/** persist-type. */
+val MessageRoutingDiameterProfileSession.persistType: String?
+    get() = persistType().orElse(null)
+
+/** reset-on-timeout. */
+val MessageRoutingDiameterProfileSession.resetOnTimeout: String?
+    get() = resetOnTimeout().orElse(null)
+
+/** respond-unroutable. */
+val MessageRoutingDiameterProfileSession.respondUnroutable: String?
+    get() = respondUnroutable().orElse(null)
+
+/** retransmission-action. */
+val MessageRoutingDiameterProfileSession.retransmissionAction: String?
+    get() = retransmissionAction().orElse(null)
+
+/** retransmission-queue-limit-high. */
+val MessageRoutingDiameterProfileSession.retransmissionQueueLimitHigh: Long?
+    get() = retransmissionQueueLimitHigh().orNull()
+
+/** retransmission-queue-limit-low. */
+val MessageRoutingDiameterProfileSession.retransmissionQueueLimitLow: Long?
+    get() = retransmissionQueueLimitLow().orNull()
+
+/** retransmission-queue-max-bytes. */
+val MessageRoutingDiameterProfileSession.retransmissionQueueMaxBytes: Long?
+    get() = retransmissionQueueMaxBytes().orNull()
+
+/** retransmission-queue-max-messages. */
+val MessageRoutingDiameterProfileSession.retransmissionQueueMaxMessages: Long?
+    get() = retransmissionQueueMaxMessages().orNull()
+
+/** retransmission-timeout. */
+val MessageRoutingDiameterProfileSession.retransmissionTimeout: Long?
+    get() = retransmissionTimeout().orNull()
+
+/** route-unconfigured-peers. */
+val MessageRoutingDiameterProfileSession.routeUnconfiguredPeers: String?
+    get() = routeUnconfiguredPeers().orElse(null)
+
+/** vendor-id. */
+val MessageRoutingDiameterProfileSession.vendorId: Long?
+    get() = vendorId().orNull()
+
+/** vendor-specific-acct-application-id. */
+val MessageRoutingDiameterProfileSession.vendorSpecificAcctApplicationId: Long?
+    get() = vendorSpecificAcctApplicationId().orNull()
+
+/** vendor-specific-auth-application-id. */
+val MessageRoutingDiameterProfileSession.vendorSpecificAuthApplicationId: Long?
+    get() = vendorSpecificAuthApplicationId().orNull()
+
+/** vendor-specific-vendor-id. */
+val MessageRoutingDiameterProfileSession.vendorSpecificVendorId: Long?
+    get() = vendorSpecificVendorId().orNull()
+
+/** watchdog-timeout. */
+val MessageRoutingDiameterProfileSession.watchdogTimeout: Long?
+    get() = watchdogTimeout().orNull()
+
+/** cur-pending-req-sweeper-interval. */
+val MessageRoutingGenericProtocol.curPendingReqSweeperInterval: Long?
+    get() = curPendingReqSweeperInterval().orNull()
+
+/** disable-parser. */
+val MessageRoutingGenericProtocol.disableParser: String?
+    get() = disableParser().orElse(null)
+
+/** max-egress-buffer. */
+val MessageRoutingGenericProtocol.maxEgressBuffer: Long?
+    get() = maxEgressBuffer().orNull()
+
+/** max-message-size. */
+val MessageRoutingGenericProtocol.maxMessageSize: Long?
+    get() = maxMessageSize().orNull()
+
+/** no-response. */
+val MessageRoutingGenericProtocol.noResponse: String?
+    get() = noResponse().orElse(null)
+
+/** transaction-timeout. */
+val MessageRoutingGenericProtocol.transactionTimeout: Long?
+    get() = transactionTimeout().orNull()
+
+/** ignore-client-port. */
+val MessageRoutingGenericRouter.ignoreClientPort: String?
+    get() = ignoreClientPort().orElse(null)
+
+/** inherited-traffic-group. */
+val MessageRoutingGenericRouter.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
+
+/** irule-scope-message. */
+val MessageRoutingGenericRouter.iruleScopeMessage: String?
+    get() = iruleScopeMessage().orElse(null)
+
+/** max-payload-pending-bytes. */
+val MessageRoutingGenericRouter.maxPayloadPendingBytes: Long?
+    get() = maxPayloadPendingBytes().orNull()
+
+/** max-pending-bytes. */
+val MessageRoutingGenericRouter.maxPendingBytes: Long?
+    get() = maxPendingBytes().orNull()
+
+/** max-pending-messages. */
+val MessageRoutingGenericRouter.maxPendingMessages: Long?
+    get() = maxPendingMessages().orNull()
+
+/** max-retries. */
+val MessageRoutingGenericRouter.maxRetries: Long?
+    get() = maxRetries().orNull()
+
+/** mirror. */
+val MessageRoutingGenericRouter.mirror: String?
+    get() = mirror().orElse(null)
+
+/** mirrored-message-sweeper-interval. */
+val MessageRoutingGenericRouter.mirroredMessageSweeperInterval: Long?
+    get() = mirroredMessageSweeperInterval().orNull()
+
+/** per-peer-stats. */
+val MessageRoutingGenericRouter.perPeerStats: String?
+    get() = perPeerStats().orElse(null)
+
+/** traffic-group. */
+val MessageRoutingGenericRouter.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
+    get() = trafficGroup().orElse(null)
+
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val MessageRoutingGenericRouter.trafficGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
+
+/** use-local-connection. */
+val MessageRoutingGenericRouter.useLocalConnection: String?
+    get() = useLocalConnection().orElse(null)
+
+/** inherited-traffic-group. */
+val MessageRoutingMqttProfileRouter.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
+
+/** max-payload-pending-bytes. */
+val MessageRoutingMqttProfileRouter.maxPayloadPendingBytes: Long?
+    get() = maxPayloadPendingBytes().orNull()
+
+/** max-pending-bytes. */
+val MessageRoutingMqttProfileRouter.maxPendingBytes: Long?
+    get() = maxPendingBytes().orNull()
+
+/** max-pending-messages. */
+val MessageRoutingMqttProfileRouter.maxPendingMessages: Long?
+    get() = maxPendingMessages().orNull()
+
+/** max-retries. */
+val MessageRoutingMqttProfileRouter.maxRetries: Long?
+    get() = maxRetries().orNull()
+
+/** per-peer-stats. */
+val MessageRoutingMqttProfileRouter.perPeerStats: String?
+    get() = perPeerStats().orElse(null)
+
+/** traffic-group. */
+val MessageRoutingMqttProfileRouter.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
+    get() = trafficGroup().orElse(null)
+
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val MessageRoutingMqttProfileRouter.trafficGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
+
+/** use-local-connection. */
+val MessageRoutingMqttProfileRouter.useLocalConnection: String?
+    get() = useLocalConnection().orElse(null)
+
+/** client-will-handling-mode. */
+val MessageRoutingMqttProfileSession.clientWillHandlingMode: String?
+    get() = clientWillHandlingMode().orElse(null)
+
+/** keepalive-int. */
+val MessageRoutingMqttProfileSession.keepaliveInt: Long?
+    get() = keepaliveInt().orNull()
+
+/** peered-session-mode. */
+val MessageRoutingMqttProfileSession.peeredSessionMode: String?
+    get() = peeredSessionMode().orElse(null)
+
+/** server-will-handling-mode. */
+val MessageRoutingMqttProfileSession.serverWillHandlingMode: String?
+    get() = serverWillHandlingMode().orElse(null)
+
+/** concurrent-sessions-per-subscriber. */
+val MessageRoutingSipProfileRouter.concurrentSessionsPerSubscriber: Long?
+    get() = concurrentSessionsPerSubscriber().orNull()
+
+/** defaults-from. */
+val MessageRoutingSipProfileRouter.defaultsFrom: MessageRoutingSipProfileRouter?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val MessageRoutingSipProfileRouter.defaultsFromLink: Link<MessageRoutingSipProfileRouter>?
+    get() = defaultsFromLink().orElse(null)
+
+/** dialog-establishment-timeout. */
+val MessageRoutingSipProfileRouter.dialogEstablishmentTimeout: Long?
+    get() = dialogEstablishmentTimeout().orNull()
+
+/** inherited-traffic-group. */
+val MessageRoutingSipProfileRouter.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
+
+/** max-global-registrations. */
+val MessageRoutingSipProfileRouter.maxGlobalRegistrations: Long?
+    get() = maxGlobalRegistrations().orNull()
+
+/** max-pending-bytes. */
+val MessageRoutingSipProfileRouter.maxPendingBytes: Long?
+    get() = maxPendingBytes().orNull()
+
+/** max-pending-messages. */
+val MessageRoutingSipProfileRouter.maxPendingMessages: Long?
+    get() = maxPendingMessages().orNull()
+
+/** max-registrations-per-subscriber. */
+val MessageRoutingSipProfileRouter.maxRegistrationsPerSubscriber: Long?
+    get() = maxRegistrationsPerSubscriber().orNull()
+
+/** max-retries. */
+val MessageRoutingSipProfileRouter.maxRetries: Long?
+    get() = maxRetries().orNull()
+
+/** mirror. */
+val MessageRoutingSipProfileRouter.mirror: String?
+    get() = mirror().orElse(null)
+
+/** mirrored-message-sweeper-interval. */
+val MessageRoutingSipProfileRouter.mirroredMessageSweeperInterval: Long?
+    get() = mirroredMessageSweeperInterval().orNull()
+
+/** nonregister-subscriber-callout. */
+val MessageRoutingSipProfileRouter.nonregisterSubscriberCallout: String?
+    get() = nonregisterSubscriberCallout().orElse(null)
+
+/** nonregister-subscriber-listener. */
+val MessageRoutingSipProfileRouter.nonregisterSubscriberListener: String?
+    get() = nonregisterSubscriberListener().orElse(null)
+
+/** operation-mode. */
+val MessageRoutingSipProfileRouter.operationMode: String?
+    get() = operationMode().orElse(null)
+
+/** per-peer-stats. */
+val MessageRoutingSipProfileRouter.perPeerStats: String?
+    get() = perPeerStats().orElse(null)
+
+/** registration-timeout. */
+val MessageRoutingSipProfileRouter.registrationTimeout: Long?
+    get() = registrationTimeout().orNull()
+
+/** traffic-group. */
+val MessageRoutingSipProfileRouter.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
+    get() = trafficGroup().orElse(null)
+
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val MessageRoutingSipProfileRouter.trafficGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
+
+/** use-local-connection. */
+val MessageRoutingSipProfileRouter.useLocalConnection: String?
+    get() = useLocalConnection().orElse(null)
+
+/** allow-unknown-methods. */
+val MessageRoutingSipProfileSession.allowUnknownMethods: String?
+    get() = allowUnknownMethods().orElse(null)
+
+/** defaults-from. */
+val MessageRoutingSipProfileSession.defaultsFrom: MessageRoutingSipProfileSession?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val MessageRoutingSipProfileSession.defaultsFromLink: Link<MessageRoutingSipProfileSession>?
+    get() = defaultsFromLink().orElse(null)
+
+/** do-not-connect-back. */
+val MessageRoutingSipProfileSession.doNotConnectBack: String?
+    get() = doNotConnectBack().orElse(null)
+
+/** enable-sip-firewall. */
+val MessageRoutingSipProfileSession.enableSipFirewall: String?
+    get() = enableSipFirewall().orElse(null)
+
+/** generate-response-on-failure. */
+val MessageRoutingSipProfileSession.generateResponseOnFailure: String?
+    get() = generateResponseOnFailure().orElse(null)
+
+/** honor-route-header. */
+val MessageRoutingSipProfileSession.honorRouteHeader: String?
+    get() = honorRouteHeader().orElse(null)
+
+/** honor-route-mode. */
+val MessageRoutingSipProfileSession.honorRouteMode: String?
+    get() = honorRouteMode().orElse(null)
+
+/** honor-via. */
+val MessageRoutingSipProfileSession.honorVia: String?
+    get() = honorVia().orElse(null)
+
+/** insert-record-route-header. */
+val MessageRoutingSipProfileSession.insertRecordRouteHeader: String?
+    get() = insertRecordRouteHeader().orElse(null)
+
+/** insert-via-header. */
+val MessageRoutingSipProfileSession.insertViaHeader: String?
+    get() = insertViaHeader().orElse(null)
+
+/** loop-detection. */
+val MessageRoutingSipProfileSession.loopDetection: String?
+    get() = loopDetection().orElse(null)
+
+/** loop-detection-mode. */
+val MessageRoutingSipProfileSession.loopDetectionMode: String?
+    get() = loopDetectionMode().orElse(null)
+
+/** maintenance-mode. */
+val MessageRoutingSipProfileSession.maintenanceMode: String?
+    get() = maintenanceMode().orElse(null)
+
+/** max-forwards-check. */
+val MessageRoutingSipProfileSession.maxForwardsCheck: String?
+    get() = maxForwardsCheck().orElse(null)
+
+/** max-msg-header-count. */
+val MessageRoutingSipProfileSession.maxMsgHeaderCount: Long?
+    get() = maxMsgHeaderCount().orNull()
+
+/** max-msg-header-size. */
+val MessageRoutingSipProfileSession.maxMsgHeaderSize: Long?
+    get() = maxMsgHeaderSize().orNull()
+
+/** max-msg-size. */
+val MessageRoutingSipProfileSession.maxMsgSize: Long?
+    get() = maxMsgSize().orNull()
+
+/** passthru-mode. */
+val MessageRoutingSipProfileSession.passthruMode: String?
+    get() = passthruMode().orElse(null)
+
+/** record-route-mode. */
+val MessageRoutingSipProfileSession.recordRouteMode: String?
+    get() = recordRouteMode().orElse(null)
+
+/** service-port. */
+val MessageRoutingSipProfileSession.servicePort: Long?
+    get() = servicePort().orNull()
+
+/** adaptive. */
+val MonitorArp.adaptive: String?
+    get() = adaptive().orElse(null)
+
+/** adaptive-divergence-type. */
+val MonitorArp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
+
+/** adaptive-divergence-value. */
+val MonitorArp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
+
+/** adaptive-limit. */
+val MonitorArp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
+
+/** adaptive-sampling-timespan. */
+val MonitorArp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
+
+/** destination. */
+val MonitorArp.destination: String?
+    get() = destination().orElse(null)
+
+/** interval. */
+val MonitorArp.interval: Long?
+    get() = interval().orNull()
+
+/** manual-resume. */
+val MonitorArp.manualResume: String?
+    get() = manualResume().orElse(null)
+
+/** time-until-up. */
+val MonitorArp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
+
+/** timeout. */
+val MonitorArp.timeout: Long?
+    get() = timeout().orNull()
+
+/** transparent. */
+val MonitorArp.transparent: String?
+    get() = transparent().orElse(null)
+
+/** up-interval. */
+val MonitorArp.upInterval: Long?
+    get() = upInterval().orNull()
+
 /** acct-application-id. */
 val MonitorDiameter.acctApplicationId: String?
     get() = acctApplicationId().orElse(null)
@@ -2392,6 +3016,10 @@ val MonitorDiameter.vendorSpecificAuthApplicationId: String?
 /** vendor-specific-vendor-id. */
 val MonitorDiameter.vendorSpecificVendorId: String?
     get() = vendorSpecificVendorId().orElse(null)
+
+/** mode. */
+val MonitorDiameter.mode: String?
+    get() = mode().orElse(null)
 
 /** accept-rcode. */
 val MonitorDns.acceptRcode: String?
@@ -2562,8 +3190,8 @@ val MonitorFirepass.interval: Long?
     get() = interval().orNull()
 
 /** max-load-average. */
-val MonitorFirepass.maxLoadAverage: String?
-    get() = maxLoadAverage().orElse(null)
+val MonitorFirepass.maxLoadAverage: Long?
+    get() = maxLoadAverage().orNull()
 
 /** tm-partition. */
 val MonitorFirepass.tmPartition: String?
@@ -2824,6 +3452,74 @@ val MonitorHttp.upInterval: Long?
 /** username. */
 val MonitorHttp.username: String?
     get() = username().orElse(null)
+
+/** adaptive. */
+val MonitorHttp2.adaptive: String?
+    get() = adaptive().orElse(null)
+
+/** adaptive-divergence-type. */
+val MonitorHttp2.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
+
+/** adaptive-divergence-value. */
+val MonitorHttp2.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
+
+/** adaptive-limit. */
+val MonitorHttp2.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
+
+/** adaptive-sampling-timespan. */
+val MonitorHttp2.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
+
+/** defaults-from. */
+val MonitorHttp2.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** destination. */
+val MonitorHttp2.destination: String?
+    get() = destination().orElse(null)
+
+/** interval. */
+val MonitorHttp2.interval: Long?
+    get() = interval().orNull()
+
+/** ip-dscp. */
+val MonitorHttp2.ipDscp: Long?
+    get() = ipDscp().orNull()
+
+/** manual-resume. */
+val MonitorHttp2.manualResume: String?
+    get() = manualResume().orElse(null)
+
+/** recv. */
+val MonitorHttp2.recv: String?
+    get() = recv().orElse(null)
+
+/** reverse. */
+val MonitorHttp2.reverse: String?
+    get() = reverse().orElse(null)
+
+/** send. */
+val MonitorHttp2.send: String?
+    get() = send().orElse(null)
+
+/** time-until-up. */
+val MonitorHttp2.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
+
+/** timeout. */
+val MonitorHttp2.timeout: Long?
+    get() = timeout().orNull()
+
+/** transparent. */
+val MonitorHttp2.transparent: String?
+    get() = transparent().orElse(null)
+
+/** up-interval. */
+val MonitorHttp2.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** adaptive. Default: `disabled`. */
 val MonitorHttps.adaptive: String?
@@ -3219,6 +3915,38 @@ val MonitorModuleScore.timeout: Long?
 
 /** up-interval. */
 val MonitorModuleScore.upInterval: Long?
+    get() = upInterval().orNull()
+
+/** debug. */
+val MonitorMqtt.debug: String?
+    get() = debug().orElse(null)
+
+/** destination. */
+val MonitorMqtt.destination: String?
+    get() = destination().orElse(null)
+
+/** interval. */
+val MonitorMqtt.interval: Long?
+    get() = interval().orNull()
+
+/** manual-resume. */
+val MonitorMqtt.manualResume: String?
+    get() = manualResume().orElse(null)
+
+/** mqtt-version. */
+val MonitorMqtt.mqttVersion: String?
+    get() = mqttVersion().orElse(null)
+
+/** time-until-up. */
+val MonitorMqtt.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
+
+/** timeout. */
+val MonitorMqtt.timeout: Long?
+    get() = timeout().orNull()
+
+/** up-interval. */
+val MonitorMqtt.upInterval: Long?
     get() = upInterval().orNull()
 
 /** app-service. */
@@ -5208,6 +5936,10 @@ val PersistenceCookie.secure: String?
 val PersistenceCookie.timeout: String?
     get() = timeout().orElse(null)
 
+/** encrypt-cookie-poolname. */
+val PersistenceCookie.encryptCookiePoolname: String?
+    get() = encryptCookiePoolname().orElse(null)
+
 /** app-service. */
 val PersistenceDestAddr.appService: String?
     get() = appService().orElse(null)
@@ -5391,6 +6123,22 @@ val PersistenceHost.tmPartition: String?
 /** timeout. Default: `180`. */
 val PersistenceHost.timeout: String?
     get() = timeout().orElse(null)
+
+/** app-service. */
+val PersistenceMcp.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val PersistenceMcp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val PersistenceMcp.description: String?
+    get() = description().orElse(null)
+
+/** override-connection-limit. */
+val PersistenceMcp.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** app-service. */
 val PersistenceMsrdp.appService: String?
@@ -5725,8 +6473,12 @@ val Policy.status: String?
     get() = status().orElse(null)
 
 /** strategy. */
-val Policy.strategy: String?
+val Policy.strategy: PolicyStrategy?
     get() = strategy().orElse(null)
+
+/** The link of [strategy], with the name of its target. It does not follow the link. */
+val Policy.strategyLink: Link<PolicyStrategy>?
+    get() = strategyLink().orElse(null)
 
 /** rules. */
 val Policy.rules: Map<String, PolicyRule>
@@ -7454,6 +8206,18 @@ var PoolMemberEdit.fqdnAutopopulate: Boolean
     }
 
 /** app-service. */
+val ProfileAimcp.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileAimcp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileAimcp.description: String?
+    get() = description().orElse(null)
+
+/** app-service. */
 val ProfileAnalytics.appService: String?
     get() = appService().orElse(null)
 
@@ -7642,8 +8406,12 @@ val ProfileClassification.avrStatCollect: String?
     get() = avrStatCollect().orElse(null)
 
 /** defaults-from. */
-val ProfileClassification.defaultsFrom: String?
+val ProfileClassification.defaultsFrom: ProfileClassification?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileClassification.defaultsFromLink: Link<ProfileClassification>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileClassification.description: String?
@@ -7666,8 +8434,12 @@ val ProfileClassification.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** preset. Default: `/Common/ce`. */
-val ProfileClassification.preset: String?
+val ProfileClassification.preset: ClassificationCe?
     get() = preset().orElse(null)
+
+/** The link of [preset], with the name of its target. It does not follow the link. */
+val ProfileClassification.presetLink: Link<ClassificationCe>?
+    get() = presetLink().orElse(null)
 
 /** smtp-server. */
 val ProfileClassification.smtpServer: String?
@@ -8696,6 +9468,26 @@ var ProfileClientSslCertKeyChainEdit.usage: String
     }
 
 /** app-service. */
+val ProfileConnector.appService: String?
+    get() = appService().orElse(null)
+
+/** connect-on-data. */
+val ProfileConnector.connectOnData: String?
+    get() = connectOnData().orElse(null)
+
+/** connection-timeout. */
+val ProfileConnector.connectionTimeout: Long?
+    get() = connectionTimeout().orNull()
+
+/** entry-virtual-server. */
+val ProfileConnector.entryVirtualServer: String?
+    get() = entryVirtualServer().orElse(null)
+
+/** service-down-action. */
+val ProfileConnector.serviceDownAction: String?
+    get() = serviceDownAction().orElse(null)
+
+/** app-service. */
 val ProfileDhcpv4.appService: String?
     get() = appService().orElse(null)
 
@@ -8704,8 +9496,12 @@ val ProfileDhcpv4.defaultLeaseTime: Long?
     get() = defaultLeaseTime().orNull()
 
 /** defaults-from. */
-val ProfileDhcpv4.defaultsFrom: String?
+val ProfileDhcpv4.defaultsFrom: ProfileDhcpv4?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileDhcpv4.defaultsFromLink: Link<ProfileDhcpv4>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileDhcpv4.description: String?
@@ -8739,6 +9535,14 @@ val ProfileDhcpv4.ttlDecValue: String?
 val ProfileDhcpv4.ttlValue: Long?
     get() = ttlValue().orNull()
 
+/** lease-query-max-retry. */
+val ProfileDhcpv4.leaseQueryMaxRetry: Long?
+    get() = leaseQueryMaxRetry().orNull()
+
+/** lease-query-only. */
+val ProfileDhcpv4.leaseQueryOnly: String?
+    get() = leaseQueryOnly().orElse(null)
+
 /** app-service. */
 val ProfileDhcpv6.appService: String?
     get() = appService().orElse(null)
@@ -8748,8 +9552,12 @@ val ProfileDhcpv6.defaultLeaseTime: Long?
     get() = defaultLeaseTime().orNull()
 
 /** defaults-from. */
-val ProfileDhcpv6.defaultsFrom: String?
+val ProfileDhcpv6.defaultsFrom: ProfileDhcpv6?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileDhcpv6.defaultsFromLink: Link<ProfileDhcpv6>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileDhcpv6.description: String?
@@ -8770,6 +9578,14 @@ val ProfileDhcpv6.tmPartition: String?
 /** transaction-timeout. Default: `45`. */
 val ProfileDhcpv6.transactionTimeout: Long?
     get() = transactionTimeout().orNull()
+
+/** lease-query-max-retry. */
+val ProfileDhcpv6.leaseQueryMaxRetry: Long?
+    get() = leaseQueryMaxRetry().orNull()
+
+/** lease-query-only. */
+val ProfileDhcpv6.leaseQueryOnly: String?
+    get() = leaseQueryOnly().orElse(null)
 
 /** app-service. */
 val ProfileDiameter.appService: String?
@@ -8947,6 +9763,14 @@ val ProfileDns.unhandledQueryAction: String?
 val ProfileDns.useLocalBind: String?
     get() = useLocalBind().orElse(null)
 
+/** edns0-client-subnet-insert. */
+val ProfileDns.edns0ClientSubnetInsert: String?
+    get() = edns0ClientSubnetInsert().orElse(null)
+
+/** enable-odoh. */
+val ProfileDns.enableOdoh: String?
+    get() = enableOdoh().orElse(null)
+
 /** app-service. */
 val ProfileDnsLogging.appService: String?
     get() = appService().orElse(null)
@@ -8990,6 +9814,30 @@ val ProfileDnsLogging.logPublisher: String?
 /** tm-partition. */
 val ProfileDnsLogging.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** app-service. */
+val ProfileDohProxy.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileDohProxy.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileDohProxy.description: String?
+    get() = description().orElse(null)
+
+/** app-service. */
+val ProfileDohServer.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileDohServer.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileDohServer.description: String?
+    get() = description().orElse(null)
 
 /** app-service. */
 val ProfileFasthttp.appService: String?
@@ -9108,8 +9956,12 @@ val ProfileFastl4.clientTimeout: Long?
     get() = clientTimeout().orNull()
 
 /** defaults-from. */
-val ProfileFastl4.defaultsFrom: String?
+val ProfileFastl4.defaultsFrom: ProfileFastl4?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileFastl4.defaultsFromLink: Link<ProfileFastl4>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileFastl4.description: String?
@@ -9291,6 +10143,50 @@ val ProfileFastl4.tcpWscaleMode: String?
 val ProfileFastl4.timeoutRecovery: String?
     get() = timeoutRecovery().orElse(null)
 
+/** other-pva-clientpkts-threshold. */
+val ProfileFastl4.otherPvaClientpktsThreshold: Long?
+    get() = otherPvaClientpktsThreshold().orNull()
+
+/** other-pva-offload-direction. */
+val ProfileFastl4.otherPvaOffloadDirection: String?
+    get() = otherPvaOffloadDirection().orElse(null)
+
+/** other-pva-serverpkts-threshold. */
+val ProfileFastl4.otherPvaServerpktsThreshold: Long?
+    get() = otherPvaServerpktsThreshold().orNull()
+
+/** other-pva-whento-offload. */
+val ProfileFastl4.otherPvaWhentoOffload: String?
+    get() = otherPvaWhentoOffload().orElse(null)
+
+/** pva-offload-dynamic-priority. */
+val ProfileFastl4.pvaOffloadDynamicPriority: String?
+    get() = pvaOffloadDynamicPriority().orElse(null)
+
+/** pva-offload-initial-priority. */
+val ProfileFastl4.pvaOffloadInitialPriority: String?
+    get() = pvaOffloadInitialPriority().orElse(null)
+
+/** reset-on-client-fin. */
+val ProfileFastl4.resetOnClientFin: String?
+    get() = resetOnClientFin().orElse(null)
+
+/** syn-cookie-dsr-flow-reset-by. */
+val ProfileFastl4.synCookieDsrFlowResetBy: String?
+    get() = synCookieDsrFlowResetBy().orElse(null)
+
+/** syn-cookie-mss. */
+val ProfileFastl4.synCookieMss: Long?
+    get() = synCookieMss().orNull()
+
+/** tcp-pva-offload-direction. */
+val ProfileFastl4.tcpPvaOffloadDirection: String?
+    get() = tcpPvaOffloadDirection().orElse(null)
+
+/** tcp-pva-whento-offload. */
+val ProfileFastl4.tcpPvaWhentoOffload: String?
+    get() = tcpPvaWhentoOffload().orElse(null)
+
 /**
  * Edits a `ltm/profile/fastl4` in this transaction, in a block or with the edit that it returns. No
  * I/O.
@@ -9315,7 +10211,7 @@ var ProfileFastl4Edit.clientTimeout: Long
     }
 
 /** defaults-from. */
-var ProfileFastl4Edit.defaultsFrom: String
+var ProfileFastl4Edit.defaultsFrom: Named<ProfileFastl4>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
     set(value) {
         setDefaultsFrom(value)
@@ -9644,6 +10540,92 @@ var ProfileFastl4Edit.timeoutRecovery: String
         setTimeoutRecovery(value)
     }
 
+/** other-pva-clientpkts-threshold. */
+var ProfileFastl4Edit.otherPvaClientpktsThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("other-pva-clientpkts-threshold")
+    set(value) {
+        setOtherPvaClientpktsThreshold(value)
+    }
+
+/** other-pva-offload-direction. */
+var ProfileFastl4Edit.otherPvaOffloadDirection: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("other-pva-offload-direction")
+    set(value) {
+        setOtherPvaOffloadDirection(value)
+    }
+
+/** other-pva-serverpkts-threshold. */
+var ProfileFastl4Edit.otherPvaServerpktsThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("other-pva-serverpkts-threshold")
+    set(value) {
+        setOtherPvaServerpktsThreshold(value)
+    }
+
+/** other-pva-whento-offload. */
+var ProfileFastl4Edit.otherPvaWhentoOffload: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("other-pva-whento-offload")
+    set(value) {
+        setOtherPvaWhentoOffload(value)
+    }
+
+/** pva-offload-dynamic-priority. */
+var ProfileFastl4Edit.pvaOffloadDynamicPriority: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("pva-offload-dynamic-priority")
+    set(value) {
+        setPvaOffloadDynamicPriority(value)
+    }
+
+/** pva-offload-initial-priority. */
+var ProfileFastl4Edit.pvaOffloadInitialPriority: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("pva-offload-initial-priority")
+    set(value) {
+        setPvaOffloadInitialPriority(value)
+    }
+
+/** reset-on-client-fin. */
+var ProfileFastl4Edit.resetOnClientFin: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("reset-on-client-fin")
+    set(value) {
+        setResetOnClientFin(value)
+    }
+
+/** syn-cookie-dsr-flow-reset-by. */
+var ProfileFastl4Edit.synCookieDsrFlowResetBy: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("syn-cookie-dsr-flow-reset-by")
+    set(value) {
+        setSynCookieDsrFlowResetBy(value)
+    }
+
+/** syn-cookie-mss. */
+var ProfileFastl4Edit.synCookieMss: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("syn-cookie-mss")
+    set(value) {
+        setSynCookieMss(value)
+    }
+
+/** tcp-pva-offload-direction. */
+var ProfileFastl4Edit.tcpPvaOffloadDirection: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("tcp-pva-offload-direction")
+    set(value) {
+        setTcpPvaOffloadDirection(value)
+    }
+
+/** tcp-pva-whento-offload. */
+var ProfileFastl4Edit.tcpPvaWhentoOffload: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("tcp-pva-whento-offload")
+    set(value) {
+        setTcpPvaWhentoOffload(value)
+    }
+
 /** app-service. */
 val ProfileFix.appService: String?
     get() = appService().orElse(null)
@@ -9739,6 +10721,66 @@ val ProfileFtp.security: String?
 /** translate-extended. Default: `enabled`. */
 val ProfileFtp.translateExtended: String?
     get() = translateExtended().orElse(null)
+
+/** allow-active-mode. */
+val ProfileFtp.allowActiveMode: String?
+    get() = allowActiveMode().orElse(null)
+
+/** enforce-tls-session-reuse. */
+val ProfileFtp.enforceTlsSessionReuse: String?
+    get() = enforceTlsSessionReuse().orElse(null)
+
+/** ftps-mode. */
+val ProfileFtp.ftpsMode: String?
+    get() = ftpsMode().orElse(null)
+
+/** app-service. */
+val ProfileGeoredundancy.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileGeoredundancy.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileGeoredundancy.description: String?
+    get() = description().orElse(null)
+
+/** group-id. */
+val ProfileGeoredundancy.groupId: String?
+    get() = groupId().orElse(null)
+
+/** local-site-id. */
+val ProfileGeoredundancy.localSiteId: String?
+    get() = localSiteId().orElse(null)
+
+/** message-send-max-retries. */
+val ProfileGeoredundancy.messageSendMaxRetries: Long?
+    get() = messageSendMaxRetries().orNull()
+
+/** message-timeout-ms. */
+val ProfileGeoredundancy.messageTimeoutMs: Long?
+    get() = messageTimeoutMs().orNull()
+
+/** metadata-refresh-interval-ms. */
+val ProfileGeoredundancy.metadataRefreshIntervalMs: Long?
+    get() = metadataRefreshIntervalMs().orNull()
+
+/** read-broker-list. */
+val ProfileGeoredundancy.readBrokerList: String?
+    get() = readBrokerList().orElse(null)
+
+/** remote-site-id. */
+val ProfileGeoredundancy.remoteSiteId: String?
+    get() = remoteSiteId().orElse(null)
+
+/** transport-name. */
+val ProfileGeoredundancy.transportName: String?
+    get() = transportName().orElse(null)
+
+/** write-broker-list. */
+val ProfileGeoredundancy.writeBrokerList: String?
+    get() = writeBrokerList().orElse(null)
 
 /** app-service. */
 val ProfileGtp.appService: String?
@@ -9891,6 +10933,10 @@ val ProfileHttp.viaResponse: String?
 /** xff-alternative-names. */
 val ProfileHttp.xffAlternativeNames: String?
     get() = xffAlternativeNames().orElse(null)
+
+/** oneconnect-status-reuse. */
+val ProfileHttp.oneconnectStatusReuse: String?
+    get() = oneconnectStatusReuse().orElse(null)
 
 /**
  * Edits a `ltm/profile/http` in this transaction, in a block or with the edit that it returns. No
@@ -10089,6 +11135,14 @@ var ProfileHttpEdit.xffAlternativeNames: String
         setXffAlternativeNames(value)
     }
 
+/** oneconnect-status-reuse. */
+var ProfileHttpEdit.oneconnectStatusReuse: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("oneconnect-status-reuse")
+    set(value) {
+        setOneconnectStatusReuse(value)
+    }
+
 /** allow-http-10. */
 val ProfileHttpCompression.allowHttp10: String?
     get() = allowHttp10().orElse(null)
@@ -10126,8 +11180,12 @@ val ProfileHttpCompression.cpuSaverLow: Long?
     get() = cpuSaverLow().orNull()
 
 /** defaults-from. */
-val ProfileHttpCompression.defaultsFrom: String?
+val ProfileHttpCompression.defaultsFrom: ProfileHttpCompression?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileHttpCompression.defaultsFromLink: Link<ProfileHttpCompression>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileHttpCompression.description: String?
@@ -10252,7 +11310,7 @@ var ProfileHttpCompressionEdit.cpuSaverLow: Long
     }
 
 /** defaults-from. */
-var ProfileHttpCompressionEdit.defaultsFrom: String
+var ProfileHttpCompressionEdit.defaultsFrom: Named<ProfileHttpCompression>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
     set(value) {
         setDefaultsFrom(value)
@@ -10419,6 +11477,10 @@ val ProfileHttp2.receiveWindow: Long?
 val ProfileHttp2.writeSize: Long?
     get() = writeSize().orNull()
 
+/** include-content-length. */
+val ProfileHttp2.includeContentLength: String?
+    get() = includeContentLength().orElse(null)
+
 /**
  * Edits a `ltm/profile/http2` in this transaction, in a block or with the edit that it returns. No
  * I/O.
@@ -10529,6 +11591,42 @@ var ProfileHttp2Edit.writeSize: Long
         setWriteSize(value)
     }
 
+/** include-content-length. */
+var ProfileHttp2Edit.includeContentLength: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("include-content-length")
+    set(value) {
+        setIncludeContentLength(value)
+    }
+
+/** app-service. */
+val ProfileHttp3.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileHttp3.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileHttp3.description: String?
+    get() = description().orElse(null)
+
+/** header-table-size. */
+val ProfileHttp3.headerTableSize: Long?
+    get() = headerTableSize().orNull()
+
+/** app-service. */
+val ProfileHttprouter.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileHttprouter.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileHttprouter.description: String?
+    get() = description().orElse(null)
+
 /** app-service. */
 val ProfileIcap.appService: String?
     get() = appService().orElse(null)
@@ -10589,6 +11687,22 @@ val ProfileIlx.tmPartition: String?
 val ProfileIlx.plugin: String?
     get() = plugin().orElse(null)
 
+/** activation-mode. */
+val ProfileImap.activationMode: String?
+    get() = activationMode().orElse(null)
+
+/** app-service. */
+val ProfileImap.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileImap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileImap.description: String?
+    get() = description().orElse(null)
+
 /** app-service. */
 val ProfileIpother.appService: String?
     get() = appService().orElse(null)
@@ -10608,6 +11722,18 @@ val ProfileIpother.idleTimeout: String?
 /** tm-partition. */
 val ProfileIpother.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** ip-ttl-mode. */
+val ProfileIpother.ipTtlMode: String?
+    get() = ipTtlMode().orElse(null)
+
+/** ip-ttl-v4. */
+val ProfileIpother.ipTtlV4: Long?
+    get() = ipTtlV4().orNull()
+
+/** ip-ttl-v6. */
+val ProfileIpother.ipTtlV6: Long?
+    get() = ipTtlV6().orNull()
 
 /** app-service. */
 val ProfileIpsecalg.appService: String?
@@ -10644,6 +11770,30 @@ val ProfileIpsecalg.tmPartition: String?
 /** pending-ike-connection-limit. Default: `5`. */
 val ProfileIpsecalg.pendingIkeConnectionLimit: Long?
     get() = pendingIkeConnectionLimit().orNull()
+
+/** app-service. */
+val ProfileJson.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileJson.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileJson.description: String?
+    get() = description().orElse(null)
+
+/** maximum-bytes. */
+val ProfileJson.maximumBytes: Long?
+    get() = maximumBytes().orNull()
+
+/** maximum-entries. */
+val ProfileJson.maximumEntries: Long?
+    get() = maximumEntries().orNull()
+
+/** maximum-non-json-bytes. */
+val ProfileJson.maximumNonJsonBytes: Long?
+    get() = maximumNonJsonBytes().orNull()
 
 /** app-service. */
 val ProfileMapT.appService: String?
@@ -10766,6 +11916,34 @@ val ProfileMqtt.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** app-service. */
+val ProfileMrRatelimit.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileMrRatelimit.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileMrRatelimit.description: String?
+    get() = description().orElse(null)
+
+/** egress-byte-rate-threshold-per-conn. */
+val ProfileMrRatelimit.egressByteRateThresholdPerConn: Long?
+    get() = egressByteRateThresholdPerConn().orNull()
+
+/** egress-msg-rate-threshold-per-conn. */
+val ProfileMrRatelimit.egressMsgRateThresholdPerConn: Long?
+    get() = egressMsgRateThresholdPerConn().orNull()
+
+/** ingress-byte-rate-threshold-per-conn. */
+val ProfileMrRatelimit.ingressByteRateThresholdPerConn: Long?
+    get() = ingressByteRateThresholdPerConn().orNull()
+
+/** ingress-msg-rate-threshold-per-conn. */
+val ProfileMrRatelimit.ingressMsgRateThresholdPerConn: Long?
+    get() = ingressMsgRateThresholdPerConn().orNull()
+
+/** app-service. */
 val ProfileNetflow.appService: String?
     get() = appService().orElse(null)
 
@@ -10784,6 +11962,10 @@ val ProfileNetflow.netflowVersion: String?
 /** tm-partition. */
 val ProfileNetflow.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** sampling-rate. */
+val ProfileNetflow.samplingRate: Long?
+    get() = samplingRate().orNull()
 
 /** app-service. */
 val ProfileNtlm.appService: String?
@@ -10836,6 +12018,22 @@ val ProfileNtlm.keyByUser: String?
 /** key-by-workstation. */
 val ProfileNtlm.keyByWorkstation: String?
     get() = keyByWorkstation().orElse(null)
+
+/** app-service. */
+val ProfileOcsp.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileOcsp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** max-age. */
+val ProfileOcsp.maxAge: Long?
+    get() = maxAge().orNull()
+
+/** nonce. */
+val ProfileOcsp.nonce: String?
+    get() = nonce().orElse(null)
 
 /** app-service. */
 val ProfileOcspStaplingParams.appService: String?
@@ -11112,6 +12310,22 @@ val ProfilePcp.thirdPartyOption: String?
 val ProfilePcp.undefined: String?
     get() = undefined().orElse(null)
 
+/** activation-mode. */
+val ProfilePop3.activationMode: String?
+    get() = activationMode().orElse(null)
+
+/** app-service. */
+val ProfilePop3.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfilePop3.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfilePop3.description: String?
+    get() = description().orElse(null)
+
 /** app-service. */
 val ProfilePptp.appService: String?
     get() = appService().orElse(null)
@@ -11161,6 +12375,30 @@ val ProfileQoe.video: String?
     get() = video().orElse(null)
 
 /** app-service. */
+val ProfileQuic.appService: String?
+    get() = appService().orElse(null)
+
+/** bidi-concurrent-streams-per-connection. */
+val ProfileQuic.bidiConcurrentStreamsPerConnection: Long?
+    get() = bidiConcurrentStreamsPerConnection().orNull()
+
+/** defaults-from. */
+val ProfileQuic.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileQuic.description: String?
+    get() = description().orElse(null)
+
+/** spin-bit. */
+val ProfileQuic.spinBit: String?
+    get() = spinBit().orElse(null)
+
+/** uni-concurrent-streams-per-connection. */
+val ProfileQuic.uniConcurrentStreamsPerConnection: Long?
+    get() = uniConcurrentStreamsPerConnection().orNull()
+
+/** app-service. */
 val ProfileRadius.appService: String?
     get() = appService().orElse(null)
 
@@ -11169,8 +12407,12 @@ val ProfileRadius.clients: String?
     get() = clients().orElse(null)
 
 /** defaults-from. */
-val ProfileRadius.defaultsFrom: String?
+val ProfileRadius.defaultsFrom: ProfileRadius?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileRadius.defaultsFromLink: Link<ProfileRadius>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileRadius.description: String?
@@ -11389,20 +12631,32 @@ val ProfileRewrite.clientCachingType: String?
     get() = clientCachingType().orElse(null)
 
 /** defaults-from. */
-val ProfileRewrite.defaultsFrom: String?
+val ProfileRewrite.defaultsFrom: ProfileRewrite?
     get() = defaultsFrom().orElse(null)
 
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileRewrite.defaultsFromLink: Link<ProfileRewrite>?
+    get() = defaultsFromLink().orElse(null)
+
 /** java-ca-file. */
-val ProfileRewrite.javaCaFile: String?
+val ProfileRewrite.javaCaFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = javaCaFile().orElse(null)
+
+/** The link of [javaCaFile], with the name of its target. It does not follow the link. */
+val ProfileRewrite.javaCaFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = javaCaFileLink().orElse(null)
 
 /** java-crl. */
 val ProfileRewrite.javaCrl: String?
     get() = javaCrl().orElse(null)
 
 /** java-sign-key. */
-val ProfileRewrite.javaSignKey: String?
+val ProfileRewrite.javaSignKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = javaSignKey().orElse(null)
+
+/** The link of [javaSignKey], with the name of its target. It does not follow the link. */
+val ProfileRewrite.javaSignKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = javaSignKeyLink().orElse(null)
 
 /** java-sign-key-passphrase. */
 val ProfileRewrite.javaSignKeyPassphrase: String?
@@ -11413,8 +12667,12 @@ val ProfileRewrite.javaSignKeyPassphraseEncrypted: String?
     get() = javaSignKeyPassphraseEncrypted().orElse(null)
 
 /** java-signer. */
-val ProfileRewrite.javaSigner: String?
+val ProfileRewrite.javaSigner: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = javaSigner().orElse(null)
+
+/** The link of [javaSigner], with the name of its target. It does not follow the link. */
+val ProfileRewrite.javaSignerLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = javaSignerLink().orElse(null)
 
 /** location-specific. Default: `false`. */
 val ProfileRewrite.locationSpecific: String?
@@ -11635,6 +12893,22 @@ val ProfileSctp.transmitChunks: Long?
 /** alternate-addresses. */
 val ProfileSctp.alternateAddresses: Links<VirtualAddress>
     get() = alternateAddresses()
+
+/** rto-initial. */
+val ProfileSctp.rtoInitial: Long?
+    get() = rtoInitial().orNull()
+
+/** rto-max. */
+val ProfileSctp.rtoMax: Long?
+    get() = rtoMax().orNull()
+
+/** rto-min. */
+val ProfileSctp.rtoMin: Long?
+    get() = rtoMin().orNull()
+
+/** sack-timeout. */
+val ProfileSctp.sackTimeout: Long?
+    get() = sackTimeout().orNull()
 
 /** activation-mode. Default: `none`. */
 val ProfileServerLdap.activationMode: String?
@@ -12225,6 +13499,14 @@ var ProfileServerSslEdit.uncleanShutdown: String
         setUncleanShutdown(value)
     }
 
+/** app-service. */
+val ProfileService.appService: String?
+    get() = appService().orElse(null)
+
+/** type. */
+val ProfileService.type: String?
+    get() = type().orElse(null)
+
 /** alg-enable. Default: `disabled`. */
 val ProfileSip.algEnable: String?
     get() = algEnable().orElse(null)
@@ -12386,12 +13668,24 @@ val ProfileSocks.protocolVersions: String?
     get() = protocolVersions().orElse(null)
 
 /** route-domain. */
-val ProfileSocks.routeDomain: String?
+val ProfileSocks.routeDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
     get() = routeDomain().orElse(null)
 
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val ProfileSocks.routeDomainLink: Link<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = routeDomainLink().orElse(null)
+
 /** tunnel-name. */
-val ProfileSocks.tunnelName: String?
+val ProfileSocks.tunnelName: io.github.bitwisecook.bigip.model.net.TunnelsTunnel?
     get() = tunnelName().orElse(null)
+
+/** The link of [tunnelName], with the name of its target. It does not follow the link. */
+val ProfileSocks.tunnelNameLink: Link<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>?
+    get() = tunnelNameLink().orElse(null)
+
+/** ipv6. */
+val ProfileSocks.ipv6: String?
+    get() = ipv6().orElse(null)
 
 /** app-service. */
 val ProfileSplitsessionclient.appService: String?
@@ -12417,6 +13711,18 @@ val ProfileSplitsessionclient.peerIp: String?
 val ProfileSplitsessionclient.peerPort: Long?
     get() = peerPort().orNull()
 
+/** http-header. */
+val ProfileSplitsessionclient.httpHeader: String?
+    get() = httpHeader().orElse(null)
+
+/** local-peer. */
+val ProfileSplitsessionclient.localPeer: String?
+    get() = localPeer().orElse(null)
+
+/** session-lookup-type. */
+val ProfileSplitsessionclient.sessionLookupType: String?
+    get() = sessionLookupType().orElse(null)
+
 /** app-service. */
 val ProfileSplitsessionserver.appService: String?
     get() = appService().orElse(null)
@@ -12440,6 +13746,42 @@ val ProfileSplitsessionserver.listenPort: Long?
 /** tm-partition. */
 val ProfileSplitsessionserver.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** http-header. */
+val ProfileSplitsessionserver.httpHeader: String?
+    get() = httpHeader().orElse(null)
+
+/** local-peer. */
+val ProfileSplitsessionserver.localPeer: String?
+    get() = localPeer().orElse(null)
+
+/** session-lookup-type. */
+val ProfileSplitsessionserver.sessionLookupType: String?
+    get() = sessionLookupType().orElse(null)
+
+/** splitsessionclient. */
+val ProfileSplitsessionserver.splitsessionclient: String?
+    get() = splitsessionclient().orElse(null)
+
+/** app-service. */
+val ProfileSse.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileSse.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileSse.description: String?
+    get() = description().orElse(null)
+
+/** max-buffered-msg-bytes. */
+val ProfileSse.maxBufferedMsgBytes: Long?
+    get() = maxBufferedMsgBytes().orNull()
+
+/** max-field-name-size. */
+val ProfileSse.maxFieldNameSize: Long?
+    get() = maxFieldNameSize().orNull()
 
 /** app-service. */
 val ProfileStatistics.appService: String?
@@ -12723,8 +14065,12 @@ val ProfileTcp.congestionControl: String?
     get() = congestionControl().orElse(null)
 
 /** defaults-from. */
-val ProfileTcp.defaultsFrom: String?
+val ProfileTcp.defaultsFrom: ProfileTcp?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileTcp.defaultsFromLink: Link<ProfileTcp>?
+    get() = defaultsFromLink().orElse(null)
 
 /** deferred-accept. */
 val ProfileTcp.deferredAccept: String?
@@ -13010,6 +14356,10 @@ val ProfileTcp.verifiedAccept: String?
 val ProfileTcp.zeroWindowTimeout: Long?
     get() = zeroWindowTimeout().orNull()
 
+/** push-flag. */
+val ProfileTcp.pushFlag: String?
+    get() = pushFlag().orElse(null)
+
 /**
  * Edits a `ltm/profile/tcp` in this transaction, in a block or with the edit that it returns. No
  * I/O.
@@ -13094,7 +14444,7 @@ var ProfileTcpEdit.congestionControl: String
     }
 
 /** defaults-from. */
-var ProfileTcpEdit.defaultsFrom: String
+var ProfileTcpEdit.defaultsFrom: Named<ProfileTcp>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
     set(value) {
         setDefaultsFrom(value)
@@ -13605,6 +14955,13 @@ var ProfileTcpEdit.zeroWindowTimeout: Long
         setZeroWindowTimeout(value)
     }
 
+/** push-flag. */
+var ProfileTcpEdit.pushFlag: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("push-flag")
+    set(value) {
+        setPushFlag(value)
+    }
+
 /** app-service. */
 val ProfileTcpAnalytics.appService: String?
     get() = appService().orElse(null)
@@ -13672,6 +15029,54 @@ val ProfileTcpAnalytics.externalLoggingPublisher: String?
 /** tm-partition. */
 val ProfileTcpAnalytics.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** app-service. */
+val ProfileTdr.appService: String?
+    get() = appService().orElse(null)
+
+/** defaults-from. */
+val ProfileTdr.defaultsFrom: ProfileTdr?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileTdr.defaultsFromLink: Link<ProfileTdr>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val ProfileTdr.description: String?
+    get() = description().orElse(null)
+
+/** filters. */
+val ProfileTdr.filters: Map<String, ProfileTdrFilter>
+    get() = filters()
+
+/** log-publisher. */
+val ProfileTdr.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val ProfileTdr.logPublisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
+/** app-service. */
+val ProfileTdrFilter.appService: String?
+    get() = appService().orElse(null)
+
+/** description. */
+val ProfileTdrFilter.description: String?
+    get() = description().orElse(null)
+
+/** message-type. */
+val ProfileTdrFilter.messageType: String?
+    get() = messageType().orElse(null)
+
+/** tdr-format. */
+val ProfileTdrFilter.tdrFormat: String?
+    get() = tdrFormat().orElse(null)
+
+/** traffic-direction. */
+val ProfileTdrFilter.trafficDirection: String?
+    get() = trafficDirection().orElse(null)
 
 /** app-service. */
 val ProfileTftp.appService: String?
@@ -13750,8 +15155,12 @@ val ProfileUdp.datagramLoadBalancing: String?
     get() = datagramLoadBalancing().orElse(null)
 
 /** defaults-from. */
-val ProfileUdp.defaultsFrom: String?
+val ProfileUdp.defaultsFrom: ProfileUdp?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileUdp.defaultsFromLink: Link<ProfileUdp>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val ProfileUdp.description: String?
@@ -13796,6 +15205,10 @@ val ProfileUdp.tmPartition: String?
 /** proxy-mss. */
 val ProfileUdp.proxyMss: String?
     get() = proxyMss().orElse(null)
+
+/** send-buffer-size. */
+val ProfileUdp.sendBufferSize: Long?
+    get() = sendBufferSize().orNull()
 
 /**
  * Edits a `ltm/profile/udp` in this transaction, in a block or with the edit that it returns. No
@@ -13843,7 +15256,7 @@ var ProfileUdpEdit.datagramLoadBalancing: String
     }
 
 /** defaults-from. */
-var ProfileUdpEdit.defaultsFrom: String
+var ProfileUdpEdit.defaultsFrom: Named<ProfileUdp>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
     set(value) {
         setDefaultsFrom(value)
@@ -13926,6 +15339,13 @@ var ProfileUdpEdit.proxyMss: String
         setProxyMss(value)
     }
 
+/** send-buffer-size. */
+var ProfileUdpEdit.sendBufferSize: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("send-buffer-size")
+    set(value) {
+        setSendBufferSize(value)
+    }
+
 /** app-service. */
 val ProfileWebAcceleration.appService: String?
     get() = appService().orElse(null)
@@ -13983,8 +15403,12 @@ val ProfileWebAcceleration.cacheUriPinned: String?
     get() = cacheUriPinned().orElse(null)
 
 /** defaults-from. */
-val ProfileWebAcceleration.defaultsFrom: String?
+val ProfileWebAcceleration.defaultsFrom: ProfileWebAcceleration?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileWebAcceleration.defaultsFromLink: Link<ProfileWebAcceleration>?
+    get() = defaultsFromLink().orElse(null)
 
 /** metadata-cache-max-size. Default: `25`. */
 val ProfileWebAcceleration.metadataCacheMaxSize: Long?
@@ -14107,7 +15531,7 @@ var ProfileWebAccelerationEdit.cacheUriPinned: String
     }
 
 /** defaults-from. */
-var ProfileWebAccelerationEdit.defaultsFrom: String
+var ProfileWebAccelerationEdit.defaultsFrom: Named<ProfileWebAcceleration>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
     set(value) {
         setDefaultsFrom(value)
@@ -14155,6 +15579,30 @@ val ProfileWebsocket.masking: String?
 /** tm-partition. */
 val ProfileWebsocket.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** compress-mode. */
+val ProfileWebsocket.compressMode: String?
+    get() = compressMode().orElse(null)
+
+/** compression. */
+val ProfileWebsocket.compression: String?
+    get() = compression().orElse(null)
+
+/** no-delay. */
+val ProfileWebsocket.noDelay: String?
+    get() = noDelay().orElse(null)
+
+/** payload-processing-mode. */
+val ProfileWebsocket.payloadProcessingMode: String?
+    get() = payloadProcessingMode().orElse(null)
+
+/** payload-protocol-profile. */
+val ProfileWebsocket.payloadProtocolProfile: String?
+    get() = payloadProtocolProfile().orElse(null)
+
+/** window-bits. */
+val ProfileWebsocket.windowBits: Long?
+    get() = windowBits().orNull()
 
 /** app-service. */
 val ProfileXml.appService: String?
@@ -15680,8 +17128,12 @@ val VirtualAddress.spanning: String?
     get() = spanning().orElse(null)
 
 /** traffic-group. */
-val VirtualAddress.trafficGroup: String?
+val VirtualAddress.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
     get() = trafficGroup().orElse(null)
+
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val VirtualAddress.trafficGroupLink: Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
 
 /** unit. Default: `1`. */
 val VirtualAddress.unit: Long?

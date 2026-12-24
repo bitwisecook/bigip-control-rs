@@ -202,47 +202,73 @@ class Asm : public ::bigip::model::Object {
 /**
  * asm/action-items.
  *
- * Kind `asm/action-items`. Access: refer.
+ * Kind `asm/action-items`. Access: read.
  */
 class ActionItems : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/action-items";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ActionItems(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ActionItems") {}
+    /** created-date-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> created_date_time() const { return text_("created-date-time"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** message. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** severity. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> severity() const { return text_("severity"); }
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
  * asm/advanced-settings.
  *
- * Kind `asm/advanced-settings`. Access: refer.
+ * Kind `asm/advanced-settings`. Access: read.
  */
 class AdvancedSettings : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/advanced-settings";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit AdvancedSettings(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "AdvancedSettings") {}
+    /** format. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> format() const { return text_("format"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_user_defined() const { return flag_("is-user-defined"); }
+    /** max-value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_value() const { return integer_("max-value"); }
+    /** min-value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> min_value() const { return integer_("min-value"); }
+    /** units. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> units() const { return text_("units"); }
 };
 
 /**
  * asm/attack-types.
  *
- * Kind `asm/attack-types`. Access: refer.
+ * Kind `asm/attack-types`. Access: read.
  */
 class AttackTypes : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/attack-types";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit AttackTypes(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AttackTypes") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -359,17 +385,21 @@ class EventsRequests : public ::bigip::model::Object {
 /**
  * asm/file-content-detection-formats.
  *
- * Kind `asm/file-content-detection-formats`. Access: refer.
+ * Kind `asm/file-content-detection-formats`. Access: read.
  */
 class FileContentDetectionFormats : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/file-content-detection-formats";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit FileContentDetectionFormats(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "FileContentDetectionFormats") {}
+    /** format-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> format_type() const { return text_("format-type"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -422,16 +452,24 @@ class HttpMethod : public ::bigip::model::Object {
 /**
  * asm/http-methods.
  *
- * Kind `asm/http-methods`. Access: refer.
+ * Kind `asm/http-methods`. Access: read.
  */
 class HttpMethods : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/http-methods";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit HttpMethods(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HttpMethods") {}
+    /** default-act-as. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> default_act_as() const { return text_("default-act-as"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_user_defined() const { return flag_("is-user-defined"); }
+    /** method-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> method_name() const { return text_("method-name"); }
 };
 
 /**
@@ -453,17 +491,21 @@ class HttpclassAsm : public ::bigip::model::Object {
 /**
  * asm/incident-types.
  *
- * Kind `asm/incident-types`. Access: refer.
+ * Kind `asm/incident-types`. Access: read.
  */
 class IncidentTypes : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/incident-types";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit IncidentTypes(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "IncidentTypes") {}
+    /** display-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> display_name() const { return text_("display-name"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -501,33 +543,47 @@ class MonitorsPolicyBuilderCentralConfigurationAddresses : public ::bigip::model
 /**
  * asm/owasp/policy-score.
  *
- * Kind `asm/owasp/policy-score`. Access: refer.
+ * Kind `asm/owasp/policy-score`. Access: read.
  */
 class OwaspPolicyScore : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/owasp/policy-score";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit OwaspPolicyScore(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "OwaspPolicyScore") {}
+    /** error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> error_message() const { return text_("error-message"); }
+    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** policy-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> policy_id() const { return text_("policy-id"); }
+    /** policy-score. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> policy_score() const { return integer_("policy-score"); }
+    /** signature-staging-enabled. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> signature_staging_enabled() const { return flag_("signature-staging-enabled"); }
 };
 
 /**
  * asm/owasp/policy-setting.
  *
- * Kind `asm/owasp/policy-setting`. Access: refer.
+ * Kind `asm/owasp/policy-setting`. Access: read.
  */
 class OwaspPolicySetting : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/owasp/policy-setting";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit OwaspPolicySetting(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "OwaspPolicySetting") {}
+    /** last-update-micros. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** policy-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> policy_id() const { return text_("policy-id"); }
 };
 
 /**
@@ -1737,17 +1793,19 @@ class PolicyEdit : public ::bigip::model::Edit {
 /**
  * asm/policy-building/disallowed-filetypes.
  *
- * Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
+ * Kind `asm/policy-building/disallowed-filetypes`. Access: read.
  */
 class PolicyBuildingDisallowedFiletypes : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy-building/disallowed-filetypes";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PolicyBuildingDisallowedFiletypes(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PolicyBuildingDisallowedFiletypes") {}
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -1784,17 +1842,29 @@ class PolicyGroups : public ::bigip::model::Object {
 /**
  * asm/policy-templates.
  *
- * Kind `asm/policy-templates`. Access: refer.
+ * Kind `asm/policy-templates`. Access: read.
  */
 class PolicyTemplates : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy-templates";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PolicyTemplates(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PolicyTemplates") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-deprecated. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_deprecated() const { return flag_("is-deprecated"); }
+    /** policy-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> policy_type() const { return text_("policy-type"); }
+    /** template-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> template_type() const { return text_("template-type"); }
+    /** title. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> title() const { return text_("title"); }
 };
 
 /**
@@ -4658,16 +4728,26 @@ class PredefinedPolicy : public ::bigip::model::Object {
 /**
  * asm/refinements.
  *
- * Kind `asm/refinements`. Access: refer.
+ * Kind `asm/refinements`. Access: read.
  */
 class Refinements : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/refinements";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Refinements(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Refinements") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** examples. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> examples() const { return text_("examples"); }
+    /** group-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> group_name() const { return text_("group-name"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** title. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> title() const { return text_("title"); }
 };
 
 /**
@@ -4689,17 +4769,19 @@ class ResponseCode : public ::bigip::model::Object {
 /**
  * asm/response-codes.
  *
- * Kind `asm/response-codes`. Access: refer.
+ * Kind `asm/response-codes`. Access: read.
  */
 class ResponseCodes : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/response-codes";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ResponseCodes(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ResponseCodes") {}
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -4721,32 +4803,60 @@ class SavedFilters : public ::bigip::model::Object {
 /**
  * asm/sections.
  *
- * Kind `asm/sections`. Access: refer.
+ * Kind `asm/sections`. Access: read.
  */
 class Sections : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sections";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Sections(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Sections") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** display-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> display_name() const { return text_("display-name"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** inheritance-exceptions. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> inheritance_exceptions() const { return text_("inheritance-exceptions"); }
+    /** is-inheritable. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_inheritable() const { return flag_("is-inheritable"); }
+    /** section-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> section_type() const { return text_("section-type"); }
 };
 
 /**
  * asm/server-technologies.
  *
- * Kind `asm/server-technologies`. Access: refer.
+ * Kind `asm/server-technologies`. Access: read.
  */
 class ServerTechnologies : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/server-technologies";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ServerTechnologies(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ServerTechnologies") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** has-deception-responses. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> has_deception_responses() const { return flag_("has-deception-responses"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-learnable. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_learnable() const { return flag_("is-learnable"); }
+    /** logo-file-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> logo_file_name() const { return text_("logo-file-name"); }
+    /** server-technology-display-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> server_technology_display_name() const {
+        return text_("server-technology-display-name");
+    }
+    /** server-technology-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> server_technology_name() const { return text_("server-technology-name"); }
 };
 
 /**
@@ -4881,49 +4991,97 @@ class SignatureSetsEdit : public ::bigip::model::Edit {
 /**
  * asm/signature-statuses.
  *
- * Kind `asm/signature-statuses`. Access: refer.
+ * Kind `asm/signature-statuses`. Access: read.
  */
 class SignatureStatuses : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-statuses";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit SignatureStatuses(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "SignatureStatuses") {}
+    /** bot-sigs-added. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> bot_sigs_added() const { return integer_("bot-sigs-added"); }
+    /** bot-sigs-deleted. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> bot_sigs_deleted() const { return integer_("bot-sigs-deleted"); }
+    /** bot-sigs-updated. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> bot_sigs_updated() const { return integer_("bot-sigs-updated"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_user_defined() const { return flag_("is-user-defined"); }
+    /** load-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> load_time() const { return text_("load-time"); }
+    /** readme. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> readme() const { return text_("readme"); }
+    /** server-technologies-added. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> server_technologies_added() const { return integer_("server-technologies-added"); }
+    /** server-technologies-deleted. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> server_technologies_deleted() const {
+        return integer_("server-technologies-deleted");
+    }
+    /** server-technologies-updated. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> server_technologies_updated() const {
+        return integer_("server-technologies-updated");
+    }
+    /** sigs-added. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sigs_added() const { return integer_("sigs-added"); }
+    /** sigs-deleted. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sigs_deleted() const { return integer_("sigs-deleted"); }
+    /** sigs-total. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sigs_total() const { return integer_("sigs-total"); }
+    /** sigs-updated. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sigs_updated() const { return integer_("sigs-updated"); }
+    /** sigs-updated-major. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sigs_updated_major() const { return integer_("sigs-updated-major"); }
+    /** sigs-updated-minor. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sigs_updated_minor() const { return integer_("sigs-updated-minor"); }
+    /** tag. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tag() const { return text_("tag"); }
+    /** timestamp. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> timestamp() const { return text_("timestamp"); }
 };
 
 /**
  * asm/signature-system-groups.
  *
- * Kind `asm/signature-system-groups`. Access: refer.
+ * Kind `asm/signature-system-groups`. Access: read.
  */
 class SignatureSystemGroups : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-system-groups";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit SignatureSystemGroups(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "SignatureSystemGroups") {}
+    /** display-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> display_name() const { return text_("display-name"); }
+    /** display-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> display_order() const { return integer_("display-order"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
  * asm/signature-systems.
  *
- * Kind `asm/signature-systems`. Access: refer.
+ * Kind `asm/signature-systems`. Access: read.
  */
 class SignatureSystems : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-systems";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit SignatureSystems(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "SignatureSystems") {}
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -5019,49 +5177,83 @@ class SignaturesEdit : public ::bigip::model::Edit {
 /**
  * asm/sub-violations/evasions.
  *
- * Kind `asm/sub-violations/evasions`. Access: refer.
+ * Kind `asm/sub-violations/evasions`. Access: read.
  */
 class SubViolationsEvasions : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sub-violations/evasions";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit SubViolationsEvasions(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "SubViolationsEvasions") {}
+    /** allow-microservice-override. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> allow_microservice_override() const { return flag_("allow-microservice-override"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** examples. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> examples() const { return text_("examples"); }
+    /** full-description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> full_description() const { return text_("full-description"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** risk. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
 };
 
 /**
  * asm/sub-violations/http-protocols.
  *
- * Kind `asm/sub-violations/http-protocols`. Access: refer.
+ * Kind `asm/sub-violations/http-protocols`. Access: read.
  */
 class SubViolationsHttpProtocols : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sub-violations/http-protocols";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit SubViolationsHttpProtocols(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "SubViolationsHttpProtocols") {}
+    /** allow-microservice-override. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> allow_microservice_override() const { return flag_("allow-microservice-override"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** examples. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> examples() const { return text_("examples"); }
+    /** full-description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> full_description() const { return text_("full-description"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** risk. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
 };
 
 /**
  * asm/sub-violations/web-services-securities.
  *
- * Kind `asm/sub-violations/web-services-securities`. Access: refer.
+ * Kind `asm/sub-violations/web-services-securities`. Access: read.
  */
 class SubViolationsWebServicesSecurities : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sub-violations/web-services-securities";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit SubViolationsWebServicesSecurities(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "SubViolationsWebServicesSecurities") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** examples. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> examples() const { return text_("examples"); }
+    /** full-description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> full_description() const { return text_("full-description"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** risk. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
 };
 
 /**
@@ -5098,17 +5290,27 @@ class TasksApiProtectionProfileConfig : public ::bigip::model::Object {
 /**
  * asm/tasks/apply-policy.
  *
- * Kind `asm/tasks/apply-policy`. Access: refer.
+ * Kind `asm/tasks/apply-policy`. Access: read.
  */
 class TasksApplyPolicy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/apply-policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit TasksApplyPolicy(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "TasksApplyPolicy") {}
+    /** end-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
+    /** execution-start-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** start-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /**
@@ -5178,16 +5380,30 @@ class TasksAssociateXmlValidationFilesToXmlProfile : public ::bigip::model::Obje
 /**
  * asm/tasks/bulk.
  *
- * Kind `asm/tasks/bulk`. Access: refer.
+ * Kind `asm/tasks/bulk`. Access: read.
  */
 class TasksBulk : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/bulk";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit TasksBulk(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TasksBulk") {}
+    /** end-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> end_time() const { return text_("end-time"); }
+    /** execution-start-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> execution_start_time() const { return text_("execution-start-time"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** start-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> start_time() const { return text_("start-time"); }
+    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
+    /** timeout-seconds. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> timeout_seconds() const { return integer_("timeout-seconds"); }
+    /** transaction. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> transaction() const { return flag_("transaction"); }
 };
 
 /**
@@ -5609,32 +5825,60 @@ class ThreatCampaigns : public ::bigip::model::Object {
 /**
  * asm/violations.
  *
- * Kind `asm/violations`. Access: refer.
+ * Kind `asm/violations`. Access: read.
  */
 class Violations : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/violations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Violations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Violations") {}
+    /** allow-session-tracking. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> allow_session_tracking() const { return flag_("allow-session-tracking"); }
+    /** allow-violation-access. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> allow_violation_access() const { return flag_("allow-violation-access"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** examples. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> examples() const { return text_("examples"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_user_defined() const { return flag_("is-user-defined"); }
+    /** risk. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** severity. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> severity() const { return text_("severity"); }
+    /** title. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> title() const { return text_("title"); }
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
  * asm/virtual-server-profiles.
  *
- * Kind `asm/virtual-server-profiles`. Access: refer.
+ * Kind `asm/virtual-server-profiles`. Access: read.
  */
 class VirtualServerProfiles : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/virtual-server-profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit VirtualServerProfiles(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "VirtualServerProfiles") {}
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** profile-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> profile_name() const { return text_("profile-name"); }
+    /** profile-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> profile_type() const { return text_("profile-type"); }
+    /** virtual-server-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
 };
 
 /**

@@ -156,4 +156,15 @@ public final class LogProfile extends TypedObject implements Named<LogProfile> {
     public Optional<String> protocolSip() {
         return readText("protocol-sip");
     }
+
+    /**
+     * hidden.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> hidden() {
+        return readText("hidden");
+    }
 }

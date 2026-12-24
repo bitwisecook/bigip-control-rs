@@ -223,4 +223,15 @@ public final class CryptoCert extends TypedObject implements Named<CryptoCert> {
     public Optional<String> certValidators() {
         return readText("cert-validators");
     }
+
+    /**
+     * fingerprint.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fingerprint() {
+        return readText("fingerprint");
+    }
 }

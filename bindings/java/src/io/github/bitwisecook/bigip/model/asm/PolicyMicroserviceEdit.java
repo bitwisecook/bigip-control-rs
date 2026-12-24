@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/microservice</code> in a transaction. A setter sets a field,
@@ -22,11 +21,10 @@ public final class PolicyMicroserviceEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyMicroserviceEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyMicroserviceEdit(Draft tx, Named<PolicyMicroservice> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,116 +41,172 @@ public final class PolicyMicroserviceEdit extends Edit {
     /**
      * Sets: Host name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearHostName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHostName(String value) {
-        change("host-name", value, "clearHostName");
+    public PolicyMicroserviceEdit setHostName(String value) {
+        change("host-name", value);
+        return this;
     }
 
-    /** Clears <code>host-name</code>: the field takes its default. */
-    public void clearHostName() {
+    /**
+     * Clears <code>host-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearHostName() {
         clearField("host-name");
+        return this;
     }
 
     /**
      * Sets: Type of the host name. Default: <code>wildcard</code>. Only a replacement of the object
      * changes it.
      *
-     * @param value the value. Null is refused: call <code>clearHostNameType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHostNameType(String value) {
-        change("host-name-type", value, "clearHostNameType");
+    public PolicyMicroserviceEdit setHostNameType(PolicyMicroservice.HostNameType value) {
+        change("host-name-type", value);
+        return this;
     }
 
-    /** Clears <code>host-name-type</code>: the field takes its default. */
-    public void clearHostNameType() {
+    /**
+     * Clears <code>host-name-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearHostNameType() {
         clearField("host-name-type");
+        return this;
     }
 
     /**
      * Sets: URL. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrl(String value) {
-        change("url", value, "clearUrl");
+    public PolicyMicroserviceEdit setUrl(String value) {
+        change("url", value);
+        return this;
     }
 
-    /** Clears <code>url</code>: the field takes its default. */
-    public void clearUrl() {
+    /**
+     * Clears <code>url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearUrl() {
         clearField("url");
+        return this;
     }
 
     /**
      * Sets: Type of the URL. Default: <code>wildcard</code>. Only a replacement of the object
      * changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUrlType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrlType(String value) {
-        change("url-type", value, "clearUrlType");
+    public PolicyMicroserviceEdit setUrlType(PolicyMicroservice.UrlType value) {
+        change("url-type", value);
+        return this;
     }
 
-    /** Clears <code>url-type</code>: the field takes its default. */
-    public void clearUrlType() {
+    /**
+     * Clears <code>url-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearUrlType() {
         clearField("url-type");
+        return this;
     }
 
     /**
      * Sets: Wildcard matches a slash. Only a wildcard URL has it. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setWildcardIncludesSlash(boolean value) {
-        change("wildcard-includes-slash", Value.of(value));
+    public PolicyMicroserviceEdit setWildcardIncludesSlash(boolean value) {
+        change("wildcard-includes-slash", value);
+        return this;
     }
 
-    /** Clears <code>wildcard-includes-slash</code>: the field takes its default. */
-    public void clearWildcardIncludesSlash() {
+    /**
+     * Clears <code>wildcard-includes-slash</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearWildcardIncludesSlash() {
         clearField("wildcard-includes-slash");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyMicroserviceEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Enforcement mode. Default: <code>policy-default</code>.
      *
-     * @param value the value. Null is refused: call <code>clearEnforcementMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEnforcementMode(String value) {
-        change("enforcement-mode", value, "clearEnforcementMode");
+    public PolicyMicroserviceEdit setEnforcementMode(PolicyMicroservice.EnforcementMode value) {
+        change("enforcement-mode", value);
+        return this;
     }
 
-    /** Clears <code>enforcement-mode</code>: the field takes its default. */
-    public void clearEnforcementMode() {
+    /**
+     * Clears <code>enforcement-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearEnforcementMode() {
         clearField("enforcement-mode");
+        return this;
     }
 
     /**
      * Sets: Overridden violations. One violation on each line: its name, then alarm, block and
      * learn as true or false. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearViolationOverrides</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setViolationOverrides(String value) {
-        change("violation-overrides", value, "clearViolationOverrides");
+    public PolicyMicroserviceEdit setViolationOverrides(String value) {
+        change("violation-overrides", value);
+        return this;
     }
 
-    /** Clears <code>violation-overrides</code>: the field takes its default. */
-    public void clearViolationOverrides() {
+    /**
+     * Clears <code>violation-overrides</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearViolationOverrides() {
         clearField("violation-overrides");
+        return this;
     }
 
     /**
@@ -161,15 +215,22 @@ public final class PolicyMicroserviceEdit extends Edit {
      * needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has
      * no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearEvasionOverrides</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEvasionOverrides(String value) {
-        change("evasion-overrides", value, "clearEvasionOverrides");
+    public PolicyMicroserviceEdit setEvasionOverrides(String value) {
+        change("evasion-overrides", value);
+        return this;
     }
 
-    /** Clears <code>evasion-overrides</code>: the field takes its default. */
-    public void clearEvasionOverrides() {
+    /**
+     * Clears <code>evasion-overrides</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearEvasionOverrides() {
         clearField("evasion-overrides");
+        return this;
     }
 
     /**
@@ -178,14 +239,21 @@ public final class PolicyMicroserviceEdit extends Edit {
      * number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a
      * description is %20. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearHttpProtocolOverrides</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHttpProtocolOverrides(String value) {
-        change("http-protocol-overrides", value, "clearHttpProtocolOverrides");
+    public PolicyMicroserviceEdit setHttpProtocolOverrides(String value) {
+        change("http-protocol-overrides", value);
+        return this;
     }
 
-    /** Clears <code>http-protocol-overrides</code>: the field takes its default. */
-    public void clearHttpProtocolOverrides() {
+    /**
+     * Clears <code>http-protocol-overrides</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMicroserviceEdit clearHttpProtocolOverrides() {
         clearField("http-protocol-overrides");
+        return this;
     }
 }

@@ -338,7 +338,7 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileWebAccelerationEdit setDefaultsFrom(String value) {
+    public ProfileWebAccelerationEdit setDefaultsFrom(Named<ProfileWebAcceleration> value) {
         change("defaults-from", value);
         return this;
     }

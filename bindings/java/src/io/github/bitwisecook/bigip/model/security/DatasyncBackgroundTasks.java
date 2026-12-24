@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * security/datasync/background-tasks.
  *
- * <p>Kind <code>security/datasync/background-tasks</code>. Access: refer.
+ * <p>Kind <code>security/datasync/background-tasks</code>. Access: read.
  */
 public final class DatasyncBackgroundTasks extends TypedObject
         implements Named<DatasyncBackgroundTasks> {
@@ -22,7 +24,7 @@ public final class DatasyncBackgroundTasks extends TypedObject
     public static final String KIND = "security/datasync/background-tasks";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,38 @@ public final class DatasyncBackgroundTasks extends TypedObject
      */
     public DatasyncBackgroundTasks(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * daily-start-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dailyStartTime() {
+        return readText("daily-start-time");
+    }
+
+    /**
+     * daily-start-time-must-be-after.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dailyStartTimeMustBeAfter() {
+        return readText("daily-start-time-must-be-after");
+    }
+
+    /**
+     * daily-start-time-must-be-before.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dailyStartTimeMustBeBefore() {
+        return readText("daily-start-time-must-be-before");
     }
 }

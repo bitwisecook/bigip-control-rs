@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/ip-exception</code> in a transaction. A setter sets a field,
@@ -22,11 +21,10 @@ public final class PolicyIpExceptionEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyIpExceptionEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyIpExceptionEdit(Draft tx, Named<PolicyIpException> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,126 +41,189 @@ public final class PolicyIpExceptionEdit extends Edit {
     /**
      * Sets: IP address. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearAddress</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAddress(String value) {
-        change("address", value, "clearAddress");
+    public PolicyIpExceptionEdit setAddress(String value) {
+        change("address", value);
+        return this;
     }
 
-    /** Clears <code>address</code>: the field takes its default. */
-    public void clearAddress() {
+    /**
+     * Clears <code>address</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearAddress() {
         clearField("address");
+        return this;
     }
 
     /**
      * Sets: Netmask. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearMask</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMask(String value) {
-        change("mask", value, "clearMask");
+    public PolicyIpExceptionEdit setMask(String value) {
+        change("mask", value);
+        return this;
     }
 
-    /** Clears <code>mask</code>: the field takes its default. */
-    public void clearMask() {
+    /**
+     * Clears <code>mask</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearMask() {
         clearField("mask");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyIpExceptionEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Block this IP address. Default: <code>policy-default</code>.
      *
-     * @param value the value. Null is refused: call <code>clearBlockRequests</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setBlockRequests(String value) {
-        change("block-requests", value, "clearBlockRequests");
+    public PolicyIpExceptionEdit setBlockRequests(PolicyIpException.BlockRequests value) {
+        change("block-requests", value);
+        return this;
     }
 
-    /** Clears <code>block-requests</code>: the field takes its default. */
-    public void clearBlockRequests() {
+    /**
+     * Clears <code>block-requests</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearBlockRequests() {
         clearField("block-requests");
+        return this;
     }
 
     /**
      * Sets: Ignore in anomaly detection. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIgnoreAnomalies(boolean value) {
-        change("ignore-anomalies", Value.of(value));
+    public PolicyIpExceptionEdit setIgnoreAnomalies(boolean value) {
+        change("ignore-anomalies", value);
+        return this;
     }
 
-    /** Clears <code>ignore-anomalies</code>: the field takes its default. */
-    public void clearIgnoreAnomalies() {
+    /**
+     * Clears <code>ignore-anomalies</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearIgnoreAnomalies() {
         clearField("ignore-anomalies");
+        return this;
     }
 
     /**
      * Sets: Ignore the IP address intelligence. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIgnoreIpReputation(boolean value) {
-        change("ignore-ip-reputation", Value.of(value));
+    public PolicyIpExceptionEdit setIgnoreIpReputation(boolean value) {
+        change("ignore-ip-reputation", value);
+        return this;
     }
 
-    /** Clears <code>ignore-ip-reputation</code>: the field takes its default. */
-    public void clearIgnoreIpReputation() {
+    /**
+     * Clears <code>ignore-ip-reputation</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearIgnoreIpReputation() {
         clearField("ignore-ip-reputation");
+        return this;
     }
 
     /**
      * Sets: Never learn the traffic. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setNeverLearnRequests(boolean value) {
-        change("never-learn-requests", Value.of(value));
+    public PolicyIpExceptionEdit setNeverLearnRequests(boolean value) {
+        change("never-learn-requests", value);
+        return this;
     }
 
-    /** Clears <code>never-learn-requests</code>: the field takes its default. */
-    public void clearNeverLearnRequests() {
+    /**
+     * Clears <code>never-learn-requests</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearNeverLearnRequests() {
         clearField("never-learn-requests");
+        return this;
     }
 
     /**
      * Sets: Never log the traffic. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setNeverLogRequests(boolean value) {
-        change("never-log-requests", Value.of(value));
+    public PolicyIpExceptionEdit setNeverLogRequests(boolean value) {
+        change("never-log-requests", value);
+        return this;
     }
 
-    /** Clears <code>never-log-requests</code>: the field takes its default. */
-    public void clearNeverLogRequests() {
+    /**
+     * Clears <code>never-log-requests</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearNeverLogRequests() {
         clearField("never-log-requests");
+        return this;
     }
 
     /**
      * Sets: Policy Builder trusted IP address. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setTrustedByPolicyBuilder(boolean value) {
-        change("trusted-by-policy-builder", Value.of(value));
+    public PolicyIpExceptionEdit setTrustedByPolicyBuilder(boolean value) {
+        change("trusted-by-policy-builder", value);
+        return this;
     }
 
-    /** Clears <code>trusted-by-policy-builder</code>: the field takes its default. */
-    public void clearTrustedByPolicyBuilder() {
+    /**
+     * Clears <code>trusted-by-policy-builder</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyIpExceptionEdit clearTrustedByPolicyBuilder() {
         clearField("trusted-by-policy-builder");
+        return this;
     }
 }

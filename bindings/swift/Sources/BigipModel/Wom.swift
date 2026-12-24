@@ -418,8 +418,13 @@ extension Wom {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Wom.ProfileIsession? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Wom.ProfileIsession>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// deflate-compression-level. Default: `1`.

@@ -97,7 +97,7 @@
             compression_codecs {compression-codecs text 1 clear_compression_codecs {} {}}
             data_encryption {data-encryption text 1 clear_data_encryption {} {}}
             deduplication {deduplication text 1 clear_deduplication {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             deflate_compression_level {deflate-compression-level integer 1 clear_deflate_compression_level {} {}}
             description {description text 1 clear_description {} {}}
             mode {mode text 1 clear_mode {} {}}

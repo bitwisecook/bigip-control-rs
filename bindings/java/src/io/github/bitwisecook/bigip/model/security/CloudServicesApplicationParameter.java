@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * security/cloud-services/application/parameters.
  *
- * <p>Kind <code>security/cloud-services/application/parameters</code>. Access: refer.
+ * <p>Kind <code>security/cloud-services/application/parameters</code>. Access: read.
  */
 public final class CloudServicesApplicationParameter extends TypedObject
         implements Named<CloudServicesApplicationParameter> {
@@ -22,7 +24,7 @@ public final class CloudServicesApplicationParameter extends TypedObject
     public static final String KIND = "security/cloud-services/application/parameters";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,27 @@ public final class CloudServicesApplicationParameter extends TypedObject
      */
     public CloudServicesApplicationParameter(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> status() {
+        return readText("status");
+    }
+
+    /**
+     * value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> value() {
+        return readText("value");
     }
 }

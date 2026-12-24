@@ -17,10 +17,46 @@ module BigIP
 
       # api-protection/profile/apiprotection.
       #
-      # Kind <tt>api-protection/profile/apiprotection</tt>. Access: refer.
+      # Kind <tt>api-protection/profile/apiprotection</tt>. Access: read.
       class ProfileApiprotection < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # black-white-lists.
+        def black_white_lists: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionBlackWhiteList]
+
+        # create-security-policy.
+        def create_security_policy: () -> String?
+
+        # dns-mode.
+        def dns_mode: () -> String?
+
+        # last-generated-path-id.
+        def last_generated_path_id: () -> Integer?
+
+        # max-concurrent-subsessions.
+        def max_concurrent_subsessions: () -> Integer?
+
+        # paths.
+        def paths: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionPath]
+
+        # rate-limiting-configs.
+        def rate_limiting_configs: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionRateLimitingConfig]
+
+        # rate-limiting-keys.
+        def rate_limiting_keys: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionRateLimitingKey]
+
+        # responses.
+        def responses: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionResponse]
+
+        # security-policy-created.
+        def security_policy_created: () -> String?
+
+        # servers.
+        def servers: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionServer]
+
+        # use-pool.
+        def use_pool: () -> String?
       end
 
       # api-protection/profile/apiprotection/black-white-lists.

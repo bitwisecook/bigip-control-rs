@@ -190,4 +190,15 @@ public final class ManagementOvsdb extends TypedObject implements Named<Manageme
     public Optional<String> tunnelMaintenanceMode() {
         return readText("tunnel-maintenance-mode");
     }
+
+    /**
+     * bfd-disabled.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> bfdDisabled() {
+        return readFlag("bfd-disabled");
+    }
 }

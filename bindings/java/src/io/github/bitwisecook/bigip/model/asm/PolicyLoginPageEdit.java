@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/login-page</code> in a transaction. A setter sets a field,
@@ -21,11 +21,10 @@ public final class PolicyLoginPageEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyLoginPageEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyLoginPageEdit(Draft tx, Named<PolicyLoginPage> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,226 +42,340 @@ public final class PolicyLoginPageEdit extends Edit {
      * Sets: Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of
      * the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrl(String value) {
-        change("url", value, "clearUrl");
+    public PolicyLoginPageEdit setUrl(String value) {
+        change("url", value);
+        return this;
     }
 
-    /** Clears <code>url</code>: the field takes its default. */
-    public void clearUrl() {
+    /**
+     * Clears <code>url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearUrl() {
         clearField("url");
+        return this;
     }
 
     /**
      * Sets: Authentication type.
      *
-     * @param value the value. Null is refused: call <code>clearAuthenticationType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAuthenticationType(String value) {
-        change("authentication-type", value, "clearAuthenticationType");
+    public PolicyLoginPageEdit setAuthenticationType(PolicyLoginPage.AuthenticationType value) {
+        change("authentication-type", value);
+        return this;
     }
 
-    /** Clears <code>authentication-type</code>: the field takes its default. */
-    public void clearAuthenticationType() {
+    /**
+     * Clears <code>authentication-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearAuthenticationType() {
         clearField("authentication-type");
+        return this;
     }
 
     /**
      * Sets: Username parameter name.
      *
-     * @param value the value. Null is refused: call <code>clearUsernameParameterName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUsernameParameterName(String value) {
-        change("username-parameter-name", value, "clearUsernameParameterName");
+    public PolicyLoginPageEdit setUsernameParameterName(String value) {
+        change("username-parameter-name", value);
+        return this;
     }
 
-    /** Clears <code>username-parameter-name</code>: the field takes its default. */
-    public void clearUsernameParameterName() {
+    /**
+     * Clears <code>username-parameter-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearUsernameParameterName() {
         clearField("username-parameter-name");
+        return this;
     }
 
     /**
      * Sets: Password parameter name.
      *
-     * @param value the value. Null is refused: call <code>clearPasswordParameterName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPasswordParameterName(String value) {
-        change("password-parameter-name", value, "clearPasswordParameterName");
+    public PolicyLoginPageEdit setPasswordParameterName(String value) {
+        change("password-parameter-name", value);
+        return this;
     }
 
-    /** Clears <code>password-parameter-name</code>: the field takes its default. */
-    public void clearPasswordParameterName() {
+    /**
+     * Clears <code>password-parameter-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearPasswordParameterName() {
         clearField("password-parameter-name");
+        return this;
     }
 
     /**
      * Sets: Regular expression of the username. With one group. BIG-IP uses it only with the
      * authentication type request-body.
      *
-     * @param value the value. Null is refused: call <code>clearUsernameRegex</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUsernameRegex(String value) {
-        change("username-regex", value, "clearUsernameRegex");
+    public PolicyLoginPageEdit setUsernameRegex(String value) {
+        change("username-regex", value);
+        return this;
     }
 
-    /** Clears <code>username-regex</code>: the field takes its default. */
-    public void clearUsernameRegex() {
+    /**
+     * Clears <code>username-regex</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearUsernameRegex() {
         clearField("username-regex");
+        return this;
     }
 
     /**
      * Sets: Regular expression of the password. With one group. BIG-IP uses it only with the
      * authentication type request-body.
      *
-     * @param value the value. Null is refused: call <code>clearPasswordRegex</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPasswordRegex(String value) {
-        change("password-regex", value, "clearPasswordRegex");
+    public PolicyLoginPageEdit setPasswordRegex(String value) {
+        change("password-regex", value);
+        return this;
     }
 
-    /** Clears <code>password-regex</code>: the field takes its default. */
-    public void clearPasswordRegex() {
+    /**
+     * Clears <code>password-regex</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearPasswordRegex() {
         clearField("password-regex");
+        return this;
     }
 
     /**
      * Sets: Access validation: text that the response must have.
      *
-     * @param value the value. Null is refused: call <code>clearResponseContains</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResponseContains(String value) {
-        change("response-contains", value, "clearResponseContains");
+    public PolicyLoginPageEdit setResponseContains(String value) {
+        change("response-contains", value);
+        return this;
     }
 
-    /** Clears <code>response-contains</code>: the field takes its default. */
-    public void clearResponseContains() {
+    /**
+     * Clears <code>response-contains</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearResponseContains() {
         clearField("response-contains");
+        return this;
     }
 
     /**
      * Sets: Access validation: text that the response must not have.
      *
-     * @param value the value. Null is refused: call <code>clearResponseOmits</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResponseOmits(String value) {
-        change("response-omits", value, "clearResponseOmits");
+    public PolicyLoginPageEdit setResponseOmits(String value) {
+        change("response-omits", value);
+        return this;
     }
 
-    /** Clears <code>response-omits</code>: the field takes its default. */
-    public void clearResponseOmits() {
+    /**
+     * Clears <code>response-omits</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearResponseOmits() {
         clearField("response-omits");
+        return this;
     }
 
     /**
      * Sets: Access validation: status code that the response must have.
      *
-     * @param value the value. Null is refused: call <code>clearResponseHttpStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResponseHttpStatus(String value) {
-        change("response-http-status", value, "clearResponseHttpStatus");
+    public PolicyLoginPageEdit setResponseHttpStatus(String value) {
+        change("response-http-status", value);
+        return this;
     }
 
-    /** Clears <code>response-http-status</code>: the field takes its default. */
-    public void clearResponseHttpStatus() {
+    /**
+     * Clears <code>response-http-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearResponseHttpStatus() {
         clearField("response-http-status");
+        return this;
     }
 
     /**
      * Sets: Access validation: status codes that the response must not have. One code on each line.
      *
-     * @param value the value. Null is refused: call <code>clearResponseHttpStatusOmits</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResponseHttpStatusOmits(String value) {
-        change("response-http-status-omits", value, "clearResponseHttpStatusOmits");
+    public PolicyLoginPageEdit setResponseHttpStatusOmits(String value) {
+        change("response-http-status-omits", value);
+        return this;
     }
 
-    /** Clears <code>response-http-status-omits</code>: the field takes its default. */
-    public void clearResponseHttpStatusOmits() {
+    /**
+     * Clears <code>response-http-status-omits</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearResponseHttpStatusOmits() {
         clearField("response-http-status-omits");
+        return this;
     }
 
     /**
      * Sets: Access validation: header that the response must have.
      *
-     * @param value the value. Null is refused: call <code>clearHeaderContains</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaderContains(String value) {
-        change("header-contains", value, "clearHeaderContains");
+    public PolicyLoginPageEdit setHeaderContains(String value) {
+        change("header-contains", value);
+        return this;
     }
 
-    /** Clears <code>header-contains</code>: the field takes its default. */
-    public void clearHeaderContains() {
+    /**
+     * Clears <code>header-contains</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearHeaderContains() {
         clearField("header-contains");
+        return this;
     }
 
     /**
      * Sets: Access validation: match of the header that the response must have.
      *
-     * @param value the value. Null is refused: call <code>clearHeaderContainsMatchCondition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaderContainsMatchCondition(String value) {
-        change("header-contains-match-condition", value, "clearHeaderContainsMatchCondition");
+    public PolicyLoginPageEdit setHeaderContainsMatchCondition(
+            PolicyLoginPage.HeaderContainsMatchCondition value) {
+        change("header-contains-match-condition", value);
+        return this;
     }
 
-    /** Clears <code>header-contains-match-condition</code>: the field takes its default. */
-    public void clearHeaderContainsMatchCondition() {
+    /**
+     * Clears <code>header-contains-match-condition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearHeaderContainsMatchCondition() {
         clearField("header-contains-match-condition");
+        return this;
     }
 
     /**
      * Sets: Access validation: header that the response must not have.
      *
-     * @param value the value. Null is refused: call <code>clearHeaderOmits</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaderOmits(String value) {
-        change("header-omits", value, "clearHeaderOmits");
+    public PolicyLoginPageEdit setHeaderOmits(String value) {
+        change("header-omits", value);
+        return this;
     }
 
-    /** Clears <code>header-omits</code>: the field takes its default. */
-    public void clearHeaderOmits() {
+    /**
+     * Clears <code>header-omits</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearHeaderOmits() {
         clearField("header-omits");
+        return this;
     }
 
     /**
      * Sets: Access validation: match of the header that the response must not have.
      *
-     * @param value the value. Null is refused: call <code>clearHeaderOmitsMatchCondition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaderOmitsMatchCondition(String value) {
-        change("header-omits-match-condition", value, "clearHeaderOmitsMatchCondition");
+    public PolicyLoginPageEdit setHeaderOmitsMatchCondition(
+            PolicyLoginPage.HeaderOmitsMatchCondition value) {
+        change("header-omits-match-condition", value);
+        return this;
     }
 
-    /** Clears <code>header-omits-match-condition</code>: the field takes its default. */
-    public void clearHeaderOmitsMatchCondition() {
+    /**
+     * Clears <code>header-omits-match-condition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearHeaderOmitsMatchCondition() {
         clearField("header-omits-match-condition");
+        return this;
     }
 
     /**
      * Sets: Access validation: domain cookie that the response must have.
      *
-     * @param value the value. Null is refused: call <code>clearCookieContains</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCookieContains(String value) {
-        change("cookie-contains", value, "clearCookieContains");
+    public PolicyLoginPageEdit setCookieContains(String value) {
+        change("cookie-contains", value);
+        return this;
     }
 
-    /** Clears <code>cookie-contains</code>: the field takes its default. */
-    public void clearCookieContains() {
+    /**
+     * Clears <code>cookie-contains</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearCookieContains() {
         clearField("cookie-contains");
+        return this;
     }
 
     /**
      * Sets: Access validation: parameter that the page must have.
      *
-     * @param value the value. Null is refused: call <code>clearParameterContains</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setParameterContains(String value) {
-        change("parameter-contains", value, "clearParameterContains");
+    public PolicyLoginPageEdit setParameterContains(String value) {
+        change("parameter-contains", value);
+        return this;
     }
 
-    /** Clears <code>parameter-contains</code>: the field takes its default. */
-    public void clearParameterContains() {
+    /**
+     * Clears <code>parameter-contains</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyLoginPageEdit clearParameterContains() {
         clearField("parameter-contains");
+        return this;
     }
 }

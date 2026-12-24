@@ -300,4 +300,70 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
     public Optional<String> usernamePrompt() {
         return readText("username-prompt");
     }
+
+    /**
+     * gui-audit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> guiAudit() {
+        return readText("gui-audit");
+    }
+
+    /**
+     * gui-expired-cert-alert.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> guiExpiredCertAlert() {
+        return readText("gui-expired-cert-alert");
+    }
+
+    /**
+     * ssh-max-session-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sshMaxSessionLimit() {
+        return readInteger("ssh-max-session-limit");
+    }
+
+    /**
+     * ssh-max-session-limit-per-user.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sshMaxSessionLimitPerUser() {
+        return readInteger("ssh-max-session-limit-per-user");
+    }
+
+    /**
+     * ssh-root-session-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sshRootSessionLimit() {
+        return readText("ssh-root-session-limit");
+    }
+
+    /**
+     * ssh-session-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sshSessionLimit() {
+        return readText("ssh-session-limit");
+    }
 }

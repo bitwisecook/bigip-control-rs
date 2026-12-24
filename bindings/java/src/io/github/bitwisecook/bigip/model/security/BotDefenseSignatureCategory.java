@@ -8,13 +8,16 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
 
 /**
  * security/bot-defense/signature-category.
  *
- * <p>Kind <code>security/bot-defense/signature-category</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/signature-category</code>. Access: read.
  */
 public final class BotDefenseSignatureCategory extends TypedObject
         implements Named<BotDefenseSignatureCategory> {
@@ -22,7 +25,7 @@ public final class BotDefenseSignatureCategory extends TypedObject
     public static final String KIND = "security/bot-defense/signature-category";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,38 @@ public final class BotDefenseSignatureCategory extends TypedObject
      */
     public BotDefenseSignatureCategory(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * tm-class.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseClass> tmClass() {
+        return tmClassLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmClass}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BotDefenseClass>> tmClassLink() {
+        return readLink("tm-class", BotDefenseClass.class);
+    }
+
+    /**
+     * user-defined.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> userDefined() {
+        return readText("user-defined");
     }
 }

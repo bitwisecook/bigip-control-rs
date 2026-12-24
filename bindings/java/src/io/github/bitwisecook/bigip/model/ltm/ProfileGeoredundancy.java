@@ -11,17 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * ltm/profile/georedundancy.
  *
- * <p>Kind <code>ltm/profile/georedundancy</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/georedundancy</code>. Access: read.
  */
 public final class ProfileGeoredundancy extends TypedObject implements Named<ProfileGeoredundancy> {
     /** The kind. */
     public static final String KIND = "ltm/profile/georedundancy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,137 @@ public final class ProfileGeoredundancy extends TypedObject implements Named<Pro
      */
     public ProfileGeoredundancy(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * group-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> groupId() {
+        return readText("group-id");
+    }
+
+    /**
+     * local-site-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> localSiteId() {
+        return readText("local-site-id");
+    }
+
+    /**
+     * message-send-max-retries.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong messageSendMaxRetries() {
+        return readInteger("message-send-max-retries");
+    }
+
+    /**
+     * message-timeout-ms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong messageTimeoutMs() {
+        return readInteger("message-timeout-ms");
+    }
+
+    /**
+     * metadata-refresh-interval-ms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong metadataRefreshIntervalMs() {
+        return readInteger("metadata-refresh-interval-ms");
+    }
+
+    /**
+     * read-broker-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> readBrokerList() {
+        return readText("read-broker-list");
+    }
+
+    /**
+     * remote-site-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> remoteSiteId() {
+        return readText("remote-site-id");
+    }
+
+    /**
+     * transport-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> transportName() {
+        return readText("transport-name");
+    }
+
+    /**
+     * write-broker-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> writeBrokerList() {
+        return readText("write-broker-list");
     }
 }

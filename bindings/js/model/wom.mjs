@@ -94,7 +94,7 @@ export const {
     ["compressionCodecs", "compression-codecs", "text"],
     ["dataEncryption", "data-encryption", "text"],
     ["deduplication", "deduplication", "text"],
-    ["defaultsFrom", "defaults-from", "text"],
+    ["defaultsFrom", "defaults-from", "link", { to: ["wom/profile/isession"] }],
     ["deflateCompressionLevel", "deflate-compression-level", "integer"],
     ["description", "description", "text"],
     ["mode", "mode", "text"],

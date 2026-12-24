@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/webhook</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class PolicyWebhookEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyWebhookEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyWebhookEdit(Draft tx, Named<PolicyWebhook> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,70 +41,105 @@ public final class PolicyWebhookEdit extends Edit {
     /**
      * Sets: Name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyWebhookEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebhookEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Trigger event.
      *
-     * @param value the value. Null is refused: call <code>clearTriggerEvent</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTriggerEvent(String value) {
-        change("trigger-event", value, "clearTriggerEvent");
+    public PolicyWebhookEdit setTriggerEvent(PolicyWebhook.TriggerEvent value) {
+        change("trigger-event", value);
+        return this;
     }
 
-    /** Clears <code>trigger-event</code>: the field takes its default. */
-    public void clearTriggerEvent() {
+    /**
+     * Clears <code>trigger-event</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebhookEdit clearTriggerEvent() {
         clearField("trigger-event");
+        return this;
     }
 
     /**
      * Sets: URL.
      *
-     * @param value the value. Null is refused: call <code>clearUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrl(String value) {
-        change("url", value, "clearUrl");
+    public PolicyWebhookEdit setUrl(String value) {
+        change("url", value);
+        return this;
     }
 
-    /** Clears <code>url</code>: the field takes its default. */
-    public void clearUrl() {
+    /**
+     * Clears <code>url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebhookEdit clearUrl() {
         clearField("url");
+        return this;
     }
 
     /**
      * Sets: Content type.
      *
-     * @param value the value. Null is refused: call <code>clearContentType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setContentType(String value) {
-        change("content-type", value, "clearContentType");
+    public PolicyWebhookEdit setContentType(String value) {
+        change("content-type", value);
+        return this;
     }
 
-    /** Clears <code>content-type</code>: the field takes its default. */
-    public void clearContentType() {
+    /**
+     * Clears <code>content-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebhookEdit clearContentType() {
         clearField("content-type");
+        return this;
     }
 
     /**
      * Sets: Body.
      *
-     * @param value the value. Null is refused: call <code>clearBody</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setBody(String value) {
-        change("body", value, "clearBody");
+    public PolicyWebhookEdit setBody(String value) {
+        change("body", value);
+        return this;
     }
 
-    /** Clears <code>body</code>: the field takes its default. */
-    public void clearBody() {
+    /**
+     * Clears <code>body</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyWebhookEdit clearBody() {
         clearField("body");
+        return this;
     }
 }

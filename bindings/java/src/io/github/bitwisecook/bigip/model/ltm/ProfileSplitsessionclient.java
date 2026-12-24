@@ -103,4 +103,37 @@ public final class ProfileSplitsessionclient extends TypedObject
     public OptionalLong peerPort() {
         return readInteger("peer-port");
     }
+
+    /**
+     * http-header.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> httpHeader() {
+        return readText("http-header");
+    }
+
+    /**
+     * local-peer.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> localPeer() {
+        return readText("local-peer");
+    }
+
+    /**
+     * session-lookup-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sessionLookupType() {
+        return readText("session-lookup-type");
+    }
 }

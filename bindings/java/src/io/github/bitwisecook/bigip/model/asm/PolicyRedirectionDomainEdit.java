@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/redirection-domain</code> in a transaction. A setter sets a
@@ -22,11 +21,10 @@ public final class PolicyRedirectionDomainEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyRedirectionDomainEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyRedirectionDomainEdit(Draft tx, Named<PolicyRedirectionDomain> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,42 +41,63 @@ public final class PolicyRedirectionDomainEdit extends Edit {
     /**
      * Sets: Domain name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyRedirectionDomainEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyRedirectionDomainEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyRedirectionDomainEdit setType(PolicyRedirectionDomain.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyRedirectionDomainEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Include subdomains. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIncludeSubdomains(boolean value) {
-        change("include-subdomains", Value.of(value));
+    public PolicyRedirectionDomainEdit setIncludeSubdomains(boolean value) {
+        change("include-subdomains", value);
+        return this;
     }
 
-    /** Clears <code>include-subdomains</code>: the field takes its default. */
-    public void clearIncludeSubdomains() {
+    /**
+     * Clears <code>include-subdomains</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyRedirectionDomainEdit clearIncludeSubdomains() {
         clearField("include-subdomains");
+        return this;
     }
 }

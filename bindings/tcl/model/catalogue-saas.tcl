@@ -13,8 +13,31 @@
         }
     }
     ApAiProfile {
-        kind saas/ap-ai/profile access refer
+        kind saas/ap-ai/profile access read
         fields {
+            account_protection {account-protection text 1 clear_account_protection {} {}}
+            add_connecting_ip {add-connecting-ip text 1 clear_add_connecting_ip {} {}}
+            ai_header_name {ai-header-name text 1 clear_ai_header_name {} {}}
+            ap_header_name {ap-header-name text 1 clear_ap_header_name {} {}}
+            authentication_intelligence {authentication-intelligence text 1 clear_authentication_intelligence {} {}}
+            block_response_body {block-response-body text 1 clear_block_response_body {} {}}
+            block_response_code {block-response-code integer 1 clear_block_response_code {} {}}
+            block_response_content_type {block-response-content-type text 1 clear_block_response_content_type {} {}}
+            connecting_ip_header {connecting-ip-header text 1 clear_connecting_ip_header {} {}}
+            decrypt_cookie {decrypt-cookie text 1 clear_decrypt_cookie {} {}}
+            gui_advanced {gui-advanced text 1 clear_gui_advanced {} {}}
+            hostname {hostname text 1 clear_hostname {} {}}
+            js_inject_exclude_paths_enable {js-inject-exclude-paths-enable text 1 clear_js_inject_exclude_paths_enable {} {}}
+            js_inject_include_paths_enable {js-inject-include-paths-enable text 1 clear_js_inject_include_paths_enable {} {}}
+            js_inject_location {js-inject-location text 1 clear_js_inject_location {} {}}
+            js_inject_script_attribute {js-inject-script-attribute text 1 clear_js_inject_script_attribute {} {}}
+            protected_endpoints {protected-endpoints parts 1 clear_protected_endpoints ::bigip::model::saas::ApAiProfileProtectedEndpoint {}}
+            proxy_destination {proxy-destination text 1 clear_proxy_destination {} {}}
+            recommendation_cookie_name {recommendation-cookie-name text 1 clear_recommendation_cookie_name {} {}}
+            redirect_response_code {redirect-response-code integer 1 clear_redirect_response_code {} {}}
+            telemetry_path {telemetry-path text 1 clear_telemetry_path {} {}}
+            use_proxy_server {use-proxy-server text 1 clear_use_proxy_server {} {}}
+            use_sni {use-sni text 1 clear_use_sni {} {}}
         }
     }
     ApAiProfileProtectedEndpoint {
@@ -23,13 +46,70 @@
         }
     }
     AtiProfile {
-        kind saas/ati/profile access refer
+        kind saas/ati/profile access read
         fields {
+            api_svc_add_connecting_ip {api-svc-add-connecting-ip text 1 clear_api_svc_add_connecting_ip {} {}}
+            api_svc_connecting_ip_header {api-svc-connecting-ip-header text 1 clear_api_svc_connecting_ip_header {} {}}
+            api_svc_hostname {api-svc-hostname text 1 clear_api_svc_hostname {} {}}
+            api_svc_telemetry_path {api-svc-telemetry-path text 1 clear_api_svc_telemetry_path {} {}}
+            api_svc_use_sni {api-svc-use-sni text 1 clear_api_svc_use_sni {} {}}
+            bas_enable {bas-enable text 1 clear_bas_enable {} {}}
+            bas_hostname {bas-hostname text 1 clear_bas_hostname {} {}}
+            bas_proxy_destination {bas-proxy-destination text 1 clear_bas_proxy_destination {} {}}
+            bas_telemetry_path {bas-telemetry-path text 1 clear_bas_telemetry_path {} {}}
+            gui_advanced {gui-advanced text 1 clear_gui_advanced {} {}}
+            js_inject_exclude_paths_enable {js-inject-exclude-paths-enable text 1 clear_js_inject_exclude_paths_enable {} {}}
+            js_inject_include_paths_enable {js-inject-include-paths-enable text 1 clear_js_inject_include_paths_enable {} {}}
+            js_inject_location {js-inject-location text 1 clear_js_inject_location {} {}}
+            js_inject_script_attribute {js-inject-script-attribute text 1 clear_js_inject_script_attribute {} {}}
+            proxy_destination {proxy-destination text 1 clear_proxy_destination {} {}}
+            use_proxy_server {use-proxy-server text 1 clear_use_proxy_server {} {}}
         }
     }
     BdProfile {
-        kind saas/bd/profile access refer
+        kind saas/bd/profile access read
         fields {
+            api_hostname {api-hostname text 1 clear_api_hostname {} {}}
+            bigip_handles_js_injections {bigip-handles-js-injections text 1 clear_bigip_handles_js_injections {} {}}
+            block_response_body {block-response-body text 1 clear_block_response_body {} {}}
+            block_response_code {block-response-code integer 1 clear_block_response_code {} {}}
+            block_response_content_type {block-response-content-type text 1 clear_block_response_content_type {} {}}
+            block_responses {block-responses parts 1 clear_block_responses ::bigip::model::saas::BdProfileBlockResponse {}}
+            cors_support {cors-support text 1 clear_cors_support {} {}}
+            deployment_environment {deployment-environment text 1 clear_deployment_environment {} {}}
+            exclude_js_injection_from_specific_url {exclude-js-injection-from-specific-url text 1 clear_exclude_js_injection_from_specific_url {} {}}
+            include_post_body {include-post-body text 1 clear_include_post_body {} {}}
+            inject_js_in_specific_url {inject-js-in-specific-url text 1 clear_inject_js_in_specific_url {} {}}
+            inject_telemetry_js_in_body_tag {inject-telemetry-js-in-body-tag text 1 clear_inject_telemetry_js_in_body_tag {} {}}
+            js_mode {js-mode text 1 clear_js_mode {} {}}
+            location_for_shape_js_injection {location-for-shape-js-injection text 1 clear_location_for_shape_js_injection {} {}}
+            log_level {log-level text 1 clear_log_level {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
+            mitigation_handler {mitigation-handler text 1 clear_mitigation_handler {} {}}
+            mobile_api_hostname {mobile-api-hostname text 1 clear_mobile_api_hostname {} {}}
+            mobile_applications_in_scope {mobile-applications-in-scope text 1 clear_mobile_applications_in_scope {} {}}
+            mobile_block_response_body {mobile-block-response-body text 1 clear_mobile_block_response_body {} {}}
+            mobile_block_response_code {mobile-block-response-code integer 1 clear_mobile_block_response_code {} {}}
+            mobile_block_response_content_type {mobile-block-response-content-type text 1 clear_mobile_block_response_content_type {} {}}
+            mobile_include_post_body {mobile-include-post-body text 1 clear_mobile_include_post_body {} {}}
+            mobile_mitigation_handler {mobile-mitigation-handler text 1 clear_mobile_mitigation_handler {} {}}
+            mobile_protected_endpoints {mobile-protected-endpoints parts 1 clear_mobile_protected_endpoints ::bigip::model::saas::BdProfileMobileProtectedEndpoint {}}
+            mobile_sdk_config_fetch_url_android {mobile-sdk-config-fetch-url-android text 1 clear_mobile_sdk_config_fetch_url_android {} {}}
+            mobile_sdk_config_fetch_url_ios {mobile-sdk-config-fetch-url-ios text 1 clear_mobile_sdk_config_fetch_url_ios {} {}}
+            protected_endpoints {protected-endpoints parts 1 clear_protected_endpoints ::bigip::model::saas::BdProfileProtectedEndpoint {}}
+            redirect_response_code {redirect-response-code integer 1 clear_redirect_response_code {} {}}
+            redirect_responses {redirect-responses parts 1 clear_redirect_responses ::bigip::model::saas::BdProfileRedirectResponse {}}
+            report_transaction_result {report-transaction-result text 1 clear_report_transaction_result {} {}}
+            service_level {service-level text 1 clear_service_level {} {}}
+            shape_api_response_timeout {shape-api-response-timeout integer 1 clear_shape_api_response_timeout {} {}}
+            shape_js_url_or_path {shape-js-url-or-path text 1 clear_shape_js_url_or_path {} {}}
+            source_of_client_ip_address {source-of-client-ip-address text 1 clear_source_of_client_ip_address {} {}}
+            telemetry_header_prefix {telemetry-header-prefix text 1 clear_telemetry_header_prefix {} {}}
+            telemetry_request_body_size {telemetry-request-body-size integer 1 clear_telemetry_request_body_size {} {}}
+            tls_fingerprint {tls-fingerprint text 1 clear_tls_fingerprint {} {}}
+            use_proxy {use-proxy text 1 clear_use_proxy {} {}}
+            use_sni {use-sni text 1 clear_use_sni {} {}}
+            web_applications_in_scope {web-applications-in-scope text 1 clear_web_applications_in_scope {} {}}
         }
     }
     BdProfileBlockResponse {
@@ -53,8 +133,22 @@
         }
     }
     CsdProfile {
-        kind saas/csd/profile access refer
+        kind saas/csd/profile access read
         fields {
+            add_connecting_ip {add-connecting-ip text 1 clear_add_connecting_ip {} {}}
+            api_hostname {api-hostname text 1 clear_api_hostname {} {}}
+            api_proxy_destination {api-proxy-destination text 1 clear_api_proxy_destination {} {}}
+            connecting_ip_header {connecting-ip-header text 1 clear_connecting_ip_header {} {}}
+            gui_advanced {gui-advanced text 1 clear_gui_advanced {} {}}
+            js_inject_exclude_paths_enable {js-inject-exclude-paths-enable text 1 clear_js_inject_exclude_paths_enable {} {}}
+            js_inject_include_paths_enable {js-inject-include-paths-enable text 1 clear_js_inject_include_paths_enable {} {}}
+            js_inject_location {js-inject-location text 1 clear_js_inject_location {} {}}
+            js_inject_script_attribute {js-inject-script-attribute text 1 clear_js_inject_script_attribute {} {}}
+            telemetry_hostname {telemetry-hostname text 1 clear_telemetry_hostname {} {}}
+            telemetry_path {telemetry-path text 1 clear_telemetry_path {} {}}
+            telemetry_proxy_destination {telemetry-proxy-destination text 1 clear_telemetry_proxy_destination {} {}}
+            use_proxy_server {use-proxy-server text 1 clear_use_proxy_server {} {}}
+            use_sni {use-sni text 1 clear_use_sni {} {}}
         }
     }
 }

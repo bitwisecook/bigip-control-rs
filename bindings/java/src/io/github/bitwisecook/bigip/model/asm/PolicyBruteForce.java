@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>asm/policy/brute-force</code>. Access: manage.
  */
-public final class PolicyBruteForce extends TypedObject {
+public final class PolicyBruteForce extends TypedObject implements Named<PolicyBruteForce> {
     /** The kind. */
     public static final String KIND = "asm/policy/brute-force";
 
@@ -27,31 +28,23 @@ public final class PolicyBruteForce extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyBruteForce(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyBruteForce> allIn(View view) {
-        return all(view, KIND, PolicyBruteForce::new);
+    public PolicyBruteForce(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Login page. The name of a URL of the policy, such as https:/login, or default. Only a
      * replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> url() {
         return readText("url");
@@ -60,8 +53,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Protect all login pages. Only the entry default has it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> forAllLoginPages() {
         return readFlag("for-all-login-pages");
@@ -70,8 +64,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Username: on.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sameUserEnabled() {
         return readFlag("same-user-enabled");
@@ -80,18 +75,20 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Username: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sameUserAction() {
-        return readText("same-user-action");
+    public Optional<SameUserAction> sameUserAction() {
+        return readWord("same-user-action", SameUserAction.values());
     }
 
     /**
      * Username: threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sameUserThreshold() {
         return readInteger("same-user-threshold");
@@ -100,8 +97,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Device ID: on.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sameDeviceIdEnabled() {
         return readFlag("same-device-id-enabled");
@@ -110,18 +108,20 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Device ID: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sameDeviceIdAction() {
-        return readText("same-device-id-action");
+    public Optional<SameDeviceIdAction> sameDeviceIdAction() {
+        return readWord("same-device-id-action", SameDeviceIdAction.values());
     }
 
     /**
      * Device ID: threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sameDeviceIdThreshold() {
         return readInteger("same-device-id-threshold");
@@ -130,8 +130,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * IP address: on.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sameIpEnabled() {
         return readFlag("same-ip-enabled");
@@ -140,18 +141,20 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * IP address: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sameIpAction() {
-        return readText("same-ip-action");
+    public Optional<SameIpAction> sameIpAction() {
+        return readWord("same-ip-action", SameIpAction.values());
     }
 
     /**
      * IP address: threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sameIpThreshold() {
         return readInteger("same-ip-threshold");
@@ -160,8 +163,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Client-side integrity bypass: on.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> clientSideIntegrityBypassEnabled() {
         return readFlag("client-side-integrity-bypass-enabled");
@@ -170,8 +174,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Client-side integrity bypass: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> clientSideIntegrityBypassAction() {
         return readText("client-side-integrity-bypass-action");
@@ -180,8 +185,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Client-side integrity bypass: threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong clientSideIntegrityBypassThreshold() {
         return readInteger("client-side-integrity-bypass-threshold");
@@ -190,8 +196,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * CAPTCHA bypass: on.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> captchaBypassEnabled() {
         return readFlag("captcha-bypass-enabled");
@@ -200,18 +207,20 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * CAPTCHA bypass: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> captchaBypassAction() {
-        return readText("captcha-bypass-action");
+    public Optional<CaptchaBypassAction> captchaBypassAction() {
+        return readWord("captcha-bypass-action", CaptchaBypassAction.values());
     }
 
     /**
      * CAPTCHA bypass: threshold.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong captchaBypassThreshold() {
         return readInteger("captcha-bypass-threshold");
@@ -220,8 +229,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Leaked credentials: on.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> leakedCredentialsEnabled() {
         return readFlag("leaked-credentials-enabled");
@@ -230,28 +240,31 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Leaked credentials: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> leakedCredentialsAction() {
-        return readText("leaked-credentials-action");
+    public Optional<LeakedCredentialsAction> leakedCredentialsAction() {
+        return readWord("leaked-credentials-action", LeakedCredentialsAction.values());
     }
 
     /**
      * Distributed attack: action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> distributedAttackAction() {
-        return readText("distributed-attack-action");
+    public Optional<DistributedAttackAction> distributedAttackAction() {
+        return readWord("distributed-attack-action", DistributedAttackAction.values());
     }
 
     /**
      * Distributed attack: detect a distributed attack.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> detectDistributedAttack() {
         return readFlag("detect-distributed-attack");
@@ -260,8 +273,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Distributed attack: failed logins that show an attack.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong failedLoginAttemptsRate() {
         return readInteger("failed-login-attempts-rate");
@@ -270,8 +284,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Distributed attack: detect credential stuffing.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> detectCredentialStuffing() {
         return readFlag("detect-credential-stuffing");
@@ -280,8 +295,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Distributed attack: matches that show credential stuffing.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong credentialStuffingMatches() {
         return readInteger("credential-stuffing-matches");
@@ -290,8 +306,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Measurement period, in seconds.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong measurementPeriod() {
         return readInteger("measurement-period");
@@ -300,8 +317,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Detection period of a source, in seconds.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sourceBasedDetectionPeriod() {
         return readInteger("source-based-detection-period");
@@ -310,8 +328,9 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Time until a login is possible again, in seconds.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong reEnableLoginAfter() {
         return readInteger("re-enable-login-after");
@@ -320,10 +339,165 @@ public final class PolicyBruteForce extends TypedObject {
     /**
      * Duration of the prevention, in seconds. The service gives this number as text.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> preventionDuration() {
         return readText("prevention-duration");
+    }
+
+    /** The words of <code>same-user-action</code>. */
+    public enum SameUserAction implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>alarm-and-captcha</code>. */
+        ALARM_AND_CAPTCHA("alarm-and-captcha"),
+        /** <code>alarm-and-client-side-integrity</code>. */
+        ALARM_AND_CLIENT_SIDE_INTEGRITY("alarm-and-client-side-integrity"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SameUserAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>same-device-id-action</code>. */
+    public enum SameDeviceIdAction implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>alarm-and-blocking-page</code>. */
+        ALARM_AND_BLOCKING_PAGE("alarm-and-blocking-page"),
+        /** <code>alarm-and-captcha</code>. */
+        ALARM_AND_CAPTCHA("alarm-and-captcha"),
+        /** <code>alarm-and-client-side-integrity</code>. */
+        ALARM_AND_CLIENT_SIDE_INTEGRITY("alarm-and-client-side-integrity"),
+        /** <code>alarm-and-drop</code>. */
+        ALARM_AND_DROP("alarm-and-drop"),
+        /** <code>alarm-and-honeypot-page</code>. */
+        ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SameDeviceIdAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>same-ip-action</code>. */
+    public enum SameIpAction implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>alarm-and-blocking-page</code>. */
+        ALARM_AND_BLOCKING_PAGE("alarm-and-blocking-page"),
+        /** <code>alarm-and-captcha</code>. */
+        ALARM_AND_CAPTCHA("alarm-and-captcha"),
+        /** <code>alarm-and-client-side-integrity</code>. */
+        ALARM_AND_CLIENT_SIDE_INTEGRITY("alarm-and-client-side-integrity"),
+        /** <code>alarm-and-drop</code>. */
+        ALARM_AND_DROP("alarm-and-drop"),
+        /** <code>alarm-and-honeypot-page</code>. */
+        ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SameIpAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>captcha-bypass-action</code>. */
+    public enum CaptchaBypassAction implements Word {
+        /** <code>alarm-and-blocking-page</code>. */
+        ALARM_AND_BLOCKING_PAGE("alarm-and-blocking-page"),
+        /** <code>alarm-and-drop</code>. */
+        ALARM_AND_DROP("alarm-and-drop"),
+        /** <code>alarm-and-honeypot-page</code>. */
+        ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CaptchaBypassAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>leaked-credentials-action</code>. */
+    public enum LeakedCredentialsAction implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>alarm-and-blocking-page</code>. */
+        ALARM_AND_BLOCKING_PAGE("alarm-and-blocking-page"),
+        /** <code>alarm-and-honeypot-page</code>. */
+        ALARM_AND_HONEYPOT_PAGE("alarm-and-honeypot-page"),
+        /** <code>alarm-and-leaked-credentials-response-page</code>. */
+        ALARM_AND_LEAKED_CREDENTIALS_RESPONSE_PAGE("alarm-and-leaked-credentials-response-page"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LeakedCredentialsAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>distributed-attack-action</code>. */
+    public enum DistributedAttackAction implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>alarm-and-captcha</code>. */
+        ALARM_AND_CAPTCHA("alarm-and-captcha"),
+        /** <code>alarm-and-client-side-integrity</code>. */
+        ALARM_AND_CLIENT_SIDE_INTEGRITY("alarm-and-client-side-integrity"),
+        /** <code>alarm-and-client-side-integrity-captcha</code>. */
+        ALARM_AND_CLIENT_SIDE_INTEGRITY_CAPTCHA("alarm-and-client-side-integrity-captcha"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DistributedAttackAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

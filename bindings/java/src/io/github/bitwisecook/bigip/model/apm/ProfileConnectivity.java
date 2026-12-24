@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -62,12 +63,24 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
     /**
      * citrix-client-bundle. Default: <code>default-citrix-client-bundle</code>.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> citrixClientBundle() {
-        return readText("citrix-client-bundle");
+    public Optional<ResourceRemoteDesktopCitrixClientBundle> citrixClientBundle() {
+        return citrixClientBundleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #citrixClientBundle}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ResourceRemoteDesktopCitrixClientBundle>> citrixClientBundleLink() {
+        return readLink("citrix-client-bundle", ResourceRemoteDesktopCitrixClientBundle.class);
     }
 
     /**
@@ -288,5 +301,38 @@ public final class ProfileConnectivity extends TypedObject implements Named<Prof
      */
     public Optional<String> clientPolicy() {
         return readText("client-policy");
+    }
+
+    /**
+     * allow-tls-fallback.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> allowTlsFallback() {
+        return readText("allow-tls-fallback");
+    }
+
+    /**
+     * apm-clients-log-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apmClientsLogLevel() {
+        return readText("apm-clients-log-level");
+    }
+
+    /**
+     * vpn-profile-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> vpnProfileType() {
+        return readText("vpn-profile-type");
     }
 }

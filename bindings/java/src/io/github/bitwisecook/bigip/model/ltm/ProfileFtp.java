@@ -168,4 +168,37 @@ public final class ProfileFtp extends TypedObject implements Named<ProfileFtp> {
     public Optional<String> translateExtended() {
         return readText("translate-extended");
     }
+
+    /**
+     * allow-active-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> allowActiveMode() {
+        return readText("allow-active-mode");
+    }
+
+    /**
+     * enforce-tls-session-reuse.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enforceTlsSessionReuse() {
+        return readText("enforce-tls-session-reuse");
+    }
+
+    /**
+     * ftps-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ftpsMode() {
+        return readText("ftps-mode");
+    }
 }

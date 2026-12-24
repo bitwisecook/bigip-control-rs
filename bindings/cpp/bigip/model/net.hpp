@@ -468,6 +468,8 @@ class DagGlobals : public ::bigip::model::Object {
     ::std::optional<::std::string> icmp_hash() const { return text_("icmp-hash"); }
     /** round-robin-mode. Default: `global`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> round_robin_mode() const { return text_("round-robin-mode"); }
+    /** icmp-monitor-priority. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> icmp_monitor_priority() const { return text_("icmp-monitor-priority"); }
 };
 
 /**
@@ -509,6 +511,16 @@ class DnsResolver : public ::bigip::model::Object {
     ::std::optional<::std::string> use_tcp() const { return text_("use-tcp"); }
     /** use-udp. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> use_udp() const { return text_("use-udp"); }
+    /** nameserver-min-rtt. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> nameserver_min_rtt() const { return integer_("nameserver-min-rtt"); }
+    /** nameserver-ttl. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> nameserver_ttl() const { return integer_("nameserver-ttl"); }
+    /** outbound-msg-retry. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> outbound_msg_retry() const { return integer_("outbound-msg-retry"); }
+    /** prefetch. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> prefetch() const { return text_("prefetch"); }
+    /** qname-minimisation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> qname_minimisation() const { return text_("qname-minimisation"); }
 };
 
 /**
@@ -712,6 +724,10 @@ class Interface : public ::bigip::model::Object {
     ::std::optional<::std::string> vendor_partnum() const { return text_("vendor-partnum"); }
     /** vendor-revision. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> vendor_revision() const { return text_("vendor-revision"); }
+    /** lacp-port-priority. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> lacp_port_priority() const { return integer_("lacp-port-priority"); }
+    /** link-traps-enabled. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> link_traps_enabled() const { return text_("link-traps-enabled"); }
 };
 
 /**
@@ -888,6 +904,30 @@ class IpsecIkePeer : public ::bigip::model::Object {
     ::std::optional<::std::string> verify_cert() const { return text_("verify-cert"); }
     /** version. Default: `v1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** ip4-dhcp. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip4_dhcp() const { return text_("ip4-dhcp"); }
+    /** ip4-dns. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip4_dns() const { return text_("ip4-dns"); }
+    /** ip6-dhcp. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip6_dhcp() const { return text_("ip6-dhcp"); }
+    /** ip6-dns. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip6_dns() const { return text_("ip6-dns"); }
+    /** is-access-ipsec. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> is_access_ipsec() const { return text_("is-access-ipsec"); }
+    /** local-port. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> local_port() const { return integer_("local-port"); }
+    /** ocsp-ha-reauth. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ocsp_ha_reauth() const { return integer_("ocsp-ha-reauth"); }
+    /** ocsp-jitter-percent. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ocsp_jitter_percent() const { return integer_("ocsp-jitter-percent"); }
+    /** ocsp-lifetime. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ocsp_lifetime() const { return integer_("ocsp-lifetime"); }
+    /** ocsp-reauth-fail-open. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ocsp_reauth_fail_open() const { return text_("ocsp-reauth-fail-open"); }
+    /** peer-dynamic-ip. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> peer_dynamic_ip() const { return text_("peer-dynamic-ip"); }
+    /** remote-port. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> remote_port() const { return integer_("remote-port"); }
 };
 
 /**
@@ -962,6 +1002,8 @@ class IpsecIpsecPolicy : public ::bigip::model::Object {
     ::std::optional<::std::string> tunnel_local_address() const { return text_("tunnel-local-address"); }
     /** tunnel-remote-address. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tunnel_remote_address() const { return text_("tunnel-remote-address"); }
+    /** is-access-ipsec. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> is_access_ipsec() const { return text_("is-access-ipsec"); }
 };
 
 /**
@@ -1070,6 +1112,8 @@ class IpsecTrafficSelector : public ::bigip::model::Object {
     ::std::optional<::std::string> source_address() const { return text_("source-address"); }
     /** source-port. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> source_port() const { return integer_("source-port"); }
+    /** is-access-ipsec. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> is_access_ipsec() const { return text_("is-access-ipsec"); }
 };
 
 /**
@@ -2187,17 +2231,29 @@ class RoutingPrefixListEntry : public ::bigip::model::Object {
 /**
  * net/routing/profile/bgp.
  *
- * Kind `net/routing/profile/bgp`. Access: refer.
+ * Kind `net/routing/profile/bgp`. Access: read.
  */
 class RoutingProfileBgp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/profile/bgp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit RoutingProfileBgp(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "RoutingProfileBgp") {}
+    /** adj-out. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> adj_out() const { return text_("adj-out"); }
+    /** aggregate-nexthop-check. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> aggregate_nexthop_check() const { return text_("aggregate-nexthop-check"); }
+    /** as-local-count. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> as_local_count() const { return integer_("as-local-count"); }
+    /** bgp-multiple-instance. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> bgp_multiple_instance() const { return text_("bgp-multiple-instance"); }
+    /** extended-asn-cap. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> extended_asn_cap() const { return text_("extended-asn-cap"); }
+    /** router-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> router_id() const { return text_("router-id"); }
 };
 
 /**
@@ -3284,6 +3340,14 @@ class Vlan : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> tag() const { return integer_("tag"); }
     /** interfaces. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> interfaces() const { return text_("interfaces"); }
+    /** dag-adjustment. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dag_adjustment() const { return text_("dag-adjustment"); }
+    /** fwd-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fwd_mode() const { return text_("fwd-mode"); }
+    /** ipv6-prefix-len. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ipv6_prefix_len() const { return integer_("ipv6-prefix-len"); }
+    /** nti. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> nti() const { return integer_("nti"); }
 };
 
 /**

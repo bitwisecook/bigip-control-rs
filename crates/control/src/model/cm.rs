@@ -398,7 +398,16 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn cert(&self) -> Result<Option<Cert<'v>>, Error> {
+        self.0.link("cert")
+    }
+
+    /// The full path of the target of [`cert`](Self::cert), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn cert_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert")
     }
 
@@ -494,7 +503,16 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn key(&self) -> Result<Option<KeyObject<'v>>, Error> {
+        self.0.link("key")
+    }
+
+    /// The full path of the target of [`key`](Self::key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key")
     }
 
@@ -632,6 +650,22 @@ impl<'v> DeviceObject<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
+    }
+
+    /// alternate-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn alternate_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("alternate-ip")
+    }
+
+    /// mgmt-unicast-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mgmt_unicast_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mgmt-unicast-mode")
     }
 }
 
@@ -1104,7 +1138,16 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ca_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn ca_cert(&self) -> Result<Option<Cert<'v>>, Error> {
+        self.0.link("ca-cert")
+    }
+
+    /// The full path of the target of [`ca_cert`](Self::ca_cert), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ca_cert_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-cert")
     }
 
@@ -1112,7 +1155,16 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ca_cert_bundle(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn ca_cert_bundle(&self) -> Result<Option<Cert<'v>>, Error> {
+        self.0.link("ca-cert-bundle")
+    }
+
+    /// The full path of the target of [`ca_cert_bundle`](Self::ca_cert_bundle), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ca_cert_bundle_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-cert-bundle")
     }
 
@@ -1128,7 +1180,16 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ca_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn ca_key(&self) -> Result<Option<KeyObject<'v>>, Error> {
+        self.0.link("ca-key")
+    }
+
+    /// The full path of the target of [`ca_key`](Self::ca_key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ca_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-key")
     }
 
@@ -1232,7 +1293,16 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn trust_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn trust_group(&self) -> Result<Option<DeviceGroup<'v>>, Error> {
+        self.0.link("trust-group")
+    }
+
+    /// The full path of the target of [`trust_group`](Self::trust_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn trust_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("trust-group")
     }
 

@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * asm/sub-violations/web-services-securities.
  *
- * <p>Kind <code>asm/sub-violations/web-services-securities</code>. Access: refer.
+ * <p>Kind <code>asm/sub-violations/web-services-securities</code>. Access: read.
  */
 public final class SubViolationsWebServicesSecurities extends TypedObject
         implements Named<SubViolationsWebServicesSecurities> {
@@ -22,7 +24,7 @@ public final class SubViolationsWebServicesSecurities extends TypedObject
     public static final String KIND = "asm/sub-violations/web-services-securities";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,60 @@ public final class SubViolationsWebServicesSecurities extends TypedObject
      */
     public SubViolationsWebServicesSecurities(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * examples.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> examples() {
+        return readText("examples");
+    }
+
+    /**
+     * full-description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fullDescription() {
+        return readText("full-description");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * risk.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> risk() {
+        return readText("risk");
     }
 }

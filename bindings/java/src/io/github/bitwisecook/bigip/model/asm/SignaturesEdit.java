@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/signatures</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class SignaturesEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public SignaturesEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public SignaturesEdit(Draft tx, Named<Signatures> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,112 +41,168 @@ public final class SignaturesEdit extends Edit {
     /**
      * Sets: Name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public SignaturesEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Apply to.
      *
-     * @param value the value. Null is refused: call <code>clearSignatureType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSignatureType(String value) {
-        change("signature-type", value, "clearSignatureType");
+    public SignaturesEdit setSignatureType(Signatures.SignatureType value) {
+        change("signature-type", value);
+        return this;
     }
 
-    /** Clears <code>signature-type</code>: the field takes its default. */
-    public void clearSignatureType() {
+    /**
+     * Clears <code>signature-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearSignatureType() {
         clearField("signature-type");
+        return this;
     }
 
     /**
      * Sets: Attack type.
      *
-     * @param value the value. Null is refused: call <code>clearAttackType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAttackType(String value) {
-        change("attack-type", value, "clearAttackType");
+    public SignaturesEdit setAttackType(String value) {
+        change("attack-type", value);
+        return this;
     }
 
-    /** Clears <code>attack-type</code>: the field takes its default. */
-    public void clearAttackType() {
+    /**
+     * Clears <code>attack-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearAttackType() {
         clearField("attack-type");
+        return this;
     }
 
     /**
      * Sets: Systems. One system on each line. A space in a name is %20. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearSystems</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSystems(String value) {
-        change("systems", value, "clearSystems");
+    public SignaturesEdit setSystems(String value) {
+        change("systems", value);
+        return this;
     }
 
-    /** Clears <code>systems</code>: the field takes its default. */
-    public void clearSystems() {
+    /**
+     * Clears <code>systems</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearSystems() {
         clearField("systems");
+        return this;
     }
 
     /**
      * Sets: Accuracy.
      *
-     * @param value the value. Null is refused: call <code>clearAccuracy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAccuracy(String value) {
-        change("accuracy", value, "clearAccuracy");
+    public SignaturesEdit setAccuracy(Signatures.Accuracy value) {
+        change("accuracy", value);
+        return this;
     }
 
-    /** Clears <code>accuracy</code>: the field takes its default. */
-    public void clearAccuracy() {
+    /**
+     * Clears <code>accuracy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearAccuracy() {
         clearField("accuracy");
+        return this;
     }
 
     /**
      * Sets: Risk.
      *
-     * @param value the value. Null is refused: call <code>clearRisk</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRisk(String value) {
-        change("risk", value, "clearRisk");
+    public SignaturesEdit setRisk(Signatures.Risk value) {
+        change("risk", value);
+        return this;
     }
 
-    /** Clears <code>risk</code>: the field takes its default. */
-    public void clearRisk() {
+    /**
+     * Clears <code>risk</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearRisk() {
         clearField("risk");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public SignaturesEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Rule.
      *
-     * @param value the value. Null is refused: call <code>clearRule</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRule(String value) {
-        change("rule", value, "clearRule");
+    public SignaturesEdit setRule(String value) {
+        change("rule", value);
+        return this;
     }
 
-    /** Clears <code>rule</code>: the field takes its default. */
-    public void clearRule() {
+    /**
+     * Clears <code>rule</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SignaturesEdit clearRule() {
         clearField("rule");
+        return this;
     }
 }

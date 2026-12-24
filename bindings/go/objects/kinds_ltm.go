@@ -406,8 +406,11 @@ func (o LTMAuthProfile) IdleTimeout() (int64, error) { return integer(o.node, "i
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMAuthProfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// Rule returns rule. rule.
-func (o LTMAuthProfile) Rule() (string, error) { return text(o.node, "rule") }
+// RuleLink returns the link of [LTMAuthProfile.Rule] with its state.
+func (o LTMAuthProfile) RuleLink() Link[LTMRule] { return linkOf[LTMRule](o.node, "rule") }
+
+// Rule follows the link rule. rule.
+func (o LTMAuthProfile) Rule() (LTMRule, error) { return o.RuleLink().Get() }
 
 // Type returns type. type.
 func (o LTMAuthProfile) Type() (string, error) { return text(o.node, "type") }
@@ -996,8 +999,15 @@ func (o LTMClassificationApplication) ApplicationID() (int64, error) {
 	return integer(o.node, "application-id")
 }
 
-// Category returns category. category.
-func (o LTMClassificationApplication) Category() (string, error) { return text(o.node, "category") }
+// CategoryLink returns the link of [LTMClassificationApplication.Category] with its state.
+func (o LTMClassificationApplication) CategoryLink() Link[LTMClassificationCategory] {
+	return linkOf[LTMClassificationCategory](o.node, "category")
+}
+
+// Category follows the link category. category.
+func (o LTMClassificationApplication) Category() (LTMClassificationCategory, error) {
+	return o.CategoryLink().Get()
+}
 
 // Deprecated returns deprecated. deprecated. Default: no.
 func (o LTMClassificationApplication) Deprecated() (string, error) { return text(o.node, "deprecated") }
@@ -1936,6 +1946,31 @@ func (o LTMDNSCacheGlobalSettings) ResolverEdnsBufferSize() (int64, error) {
 	return integer(o.node, "resolver-edns-buffer-size")
 }
 
+// ServeExpired returns serve-expired. serve-expired.
+func (o LTMDNSCacheGlobalSettings) ServeExpired() (string, error) {
+	return text(o.node, "serve-expired")
+}
+
+// ServeExpiredClientTimeout returns serve-expired-client-timeout. serve-expired-client-timeout.
+func (o LTMDNSCacheGlobalSettings) ServeExpiredClientTimeout() (int64, error) {
+	return integer(o.node, "serve-expired-client-timeout")
+}
+
+// ServeExpiredReplyTTL returns serve-expired-reply-ttl. serve-expired-reply-ttl.
+func (o LTMDNSCacheGlobalSettings) ServeExpiredReplyTTL() (int64, error) {
+	return integer(o.node, "serve-expired-reply-ttl")
+}
+
+// ServeExpiredTTL returns serve-expired-ttl. serve-expired-ttl.
+func (o LTMDNSCacheGlobalSettings) ServeExpiredTTL() (int64, error) {
+	return integer(o.node, "serve-expired-ttl")
+}
+
+// ServeExpiredTTLReset returns serve-expired-ttl-reset. serve-expired-ttl-reset.
+func (o LTMDNSCacheGlobalSettings) ServeExpiredTTLReset() (string, error) {
+	return text(o.node, "serve-expired-ttl-reset")
+}
+
 // LTMDNSCacheRecordsAll is an object of the kind ltm/dns/cache/records/all.
 //
 // ltm/dns/cache/records/all.
@@ -2777,9 +2812,14 @@ func (o LTMGlobalSettingsConnection) DefaultVsSYNChallengeThreshold() (string, e
 	return text(o.node, "default-vs-syn-challenge-threshold")
 }
 
-// GlobalFlowEvictionPolicy returns global-flow-eviction-policy. global-flow-eviction-policy.
-func (o LTMGlobalSettingsConnection) GlobalFlowEvictionPolicy() (string, error) {
-	return text(o.node, "global-flow-eviction-policy")
+// GlobalFlowEvictionPolicyLink returns the link of [LTMGlobalSettingsConnection.GlobalFlowEvictionPolicy] with its state.
+func (o LTMGlobalSettingsConnection) GlobalFlowEvictionPolicyLink() Link[LTMEvictionPolicy] {
+	return linkOf[LTMEvictionPolicy](o.node, "global-flow-eviction-policy")
+}
+
+// GlobalFlowEvictionPolicy follows the link global-flow-eviction-policy. global-flow-eviction-policy.
+func (o LTMGlobalSettingsConnection) GlobalFlowEvictionPolicy() (LTMEvictionPolicy, error) {
+	return o.GlobalFlowEvictionPolicyLink().Get()
 }
 
 // GlobalSYNChallengeThreshold returns global-syn-challenge-threshold. global-syn-challenge-threshold.
@@ -2843,6 +2883,11 @@ func (o LTMGlobalSettingsGeneral) ShareSingleMAC() (string, error) {
 // SNATPacketForward returns snat-packet-forward. snat-packet-forward.
 func (o LTMGlobalSettingsGeneral) SNATPacketForward() (string, error) {
 	return text(o.node, "snat-packet-forward")
+}
+
+// MgmtAutoLastHop returns mgmt-auto-last-hop. mgmt-auto-last-hop.
+func (o LTMGlobalSettingsGeneral) MgmtAutoLastHop() (string, error) {
+	return text(o.node, "mgmt-auto-last-hop")
 }
 
 // LTMGlobalSettingsRule is an object of the kind ltm/global-settings/rule.
@@ -3416,7 +3461,7 @@ func (o LTMMessageRoutingDiameterPmbrStatsSession) Ref() Ref[LTMMessageRoutingDi
 //
 // ltm/message-routing/diameter/profile/router.
 //
-// Kind ltm/message-routing/diameter/profile/router. Access: refer.
+// Kind ltm/message-routing/diameter/profile/router. Access: read.
 type LTMMessageRoutingDiameterProfileRouter struct{ node }
 
 // KindLTMMessageRoutingDiameterProfileRouter is the kind of [LTMMessageRoutingDiameterProfileRouter], for a load.
@@ -3432,11 +3477,86 @@ func (o LTMMessageRoutingDiameterProfileRouter) Ref() Ref[LTMMessageRoutingDiame
 	return Ref[LTMMessageRoutingDiameterProfileRouter]{o.NativeKey()}
 }
 
+// AssociateClientsideToPoolmember returns associate-clientside-to-poolmember. associate-clientside-to-poolmember.
+func (o LTMMessageRoutingDiameterProfileRouter) AssociateClientsideToPoolmember() (string, error) {
+	return text(o.node, "associate-clientside-to-poolmember")
+}
+
+// IgnorePeerPort returns ignore-peer-port. ignore-peer-port.
+func (o LTMMessageRoutingDiameterProfileRouter) IgnorePeerPort() (string, error) {
+	return text(o.node, "ignore-peer-port")
+}
+
+// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
+func (o LTMMessageRoutingDiameterProfileRouter) InheritedTrafficGroup() (string, error) {
+	return text(o.node, "inherited-traffic-group")
+}
+
+// IruleScopeMessage returns irule-scope-message. irule-scope-message.
+func (o LTMMessageRoutingDiameterProfileRouter) IruleScopeMessage() (string, error) {
+	return text(o.node, "irule-scope-message")
+}
+
+// MaxPendingBytes returns max-pending-bytes. max-pending-bytes.
+func (o LTMMessageRoutingDiameterProfileRouter) MaxPendingBytes() (int64, error) {
+	return integer(o.node, "max-pending-bytes")
+}
+
+// MaxPendingMessages returns max-pending-messages. max-pending-messages.
+func (o LTMMessageRoutingDiameterProfileRouter) MaxPendingMessages() (int64, error) {
+	return integer(o.node, "max-pending-messages")
+}
+
+// MaxRetries returns max-retries. max-retries.
+func (o LTMMessageRoutingDiameterProfileRouter) MaxRetries() (int64, error) {
+	return integer(o.node, "max-retries")
+}
+
+// Mirror returns mirror. mirror.
+func (o LTMMessageRoutingDiameterProfileRouter) Mirror() (string, error) {
+	return text(o.node, "mirror")
+}
+
+// MirroredMessageSweeperInterval returns mirrored-message-sweeper-interval. mirrored-message-sweeper-interval.
+func (o LTMMessageRoutingDiameterProfileRouter) MirroredMessageSweeperInterval() (int64, error) {
+	return integer(o.node, "mirrored-message-sweeper-interval")
+}
+
+// PendingRequestSweeperInterval returns pending-request-sweeper-interval. pending-request-sweeper-interval.
+func (o LTMMessageRoutingDiameterProfileRouter) PendingRequestSweeperInterval() (int64, error) {
+	return integer(o.node, "pending-request-sweeper-interval")
+}
+
+// PerPeerStats returns per-peer-stats. per-peer-stats.
+func (o LTMMessageRoutingDiameterProfileRouter) PerPeerStats() (string, error) {
+	return text(o.node, "per-peer-stats")
+}
+
+// TrafficGroupLink returns the link of [LTMMessageRoutingDiameterProfileRouter.TrafficGroup] with its state.
+func (o LTMMessageRoutingDiameterProfileRouter) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o LTMMessageRoutingDiameterProfileRouter) TrafficGroup() (CmTrafficGroup, error) {
+	return o.TrafficGroupLink().Get()
+}
+
+// TransactionTimeout returns transaction-timeout. transaction-timeout.
+func (o LTMMessageRoutingDiameterProfileRouter) TransactionTimeout() (int64, error) {
+	return integer(o.node, "transaction-timeout")
+}
+
+// UseLocalConnection returns use-local-connection. use-local-connection.
+func (o LTMMessageRoutingDiameterProfileRouter) UseLocalConnection() (string, error) {
+	return text(o.node, "use-local-connection")
+}
+
 // LTMMessageRoutingDiameterProfileSession is an object of the kind ltm/message-routing/diameter/profile/session.
 //
 // ltm/message-routing/diameter/profile/session.
 //
-// Kind ltm/message-routing/diameter/profile/session. Access: refer.
+// Kind ltm/message-routing/diameter/profile/session. Access: read.
 type LTMMessageRoutingDiameterProfileSession struct{ node }
 
 // KindLTMMessageRoutingDiameterProfileSession is the kind of [LTMMessageRoutingDiameterProfileSession], for a load.
@@ -3450,6 +3570,196 @@ func (LTMMessageRoutingDiameterProfileSession) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMessageRoutingDiameterProfileSession) Ref() Ref[LTMMessageRoutingDiameterProfileSession] {
 	return Ref[LTMMessageRoutingDiameterProfileSession]{o.NativeKey()}
+}
+
+// AcctApplicationID returns acct-application-id. acct-application-id.
+func (o LTMMessageRoutingDiameterProfileSession) AcctApplicationID() (int64, error) {
+	return integer(o.node, "acct-application-id")
+}
+
+// AuthApplicationID returns auth-application-id. auth-application-id.
+func (o LTMMessageRoutingDiameterProfileSession) AuthApplicationID() (int64, error) {
+	return integer(o.node, "auth-application-id")
+}
+
+// DiscardUnroutable returns discard-unroutable. discard-unroutable.
+func (o LTMMessageRoutingDiameterProfileSession) DiscardUnroutable() (string, error) {
+	return text(o.node, "discard-unroutable")
+}
+
+// DisconnectPeerAction returns disconnect-peer-action. disconnect-peer-action.
+func (o LTMMessageRoutingDiameterProfileSession) DisconnectPeerAction() (string, error) {
+	return text(o.node, "disconnect-peer-action")
+}
+
+// DynamicRouteInsertion returns dynamic-route-insertion. dynamic-route-insertion.
+func (o LTMMessageRoutingDiameterProfileSession) DynamicRouteInsertion() (string, error) {
+	return text(o.node, "dynamic-route-insertion")
+}
+
+// DynamicRouteLookup returns dynamic-route-lookup. dynamic-route-lookup.
+func (o LTMMessageRoutingDiameterProfileSession) DynamicRouteLookup() (string, error) {
+	return text(o.node, "dynamic-route-lookup")
+}
+
+// DynamicRouteTimeout returns dynamic-route-timeout. dynamic-route-timeout.
+func (o LTMMessageRoutingDiameterProfileSession) DynamicRouteTimeout() (int64, error) {
+	return integer(o.node, "dynamic-route-timeout")
+}
+
+// EgressCriticalMessageRateLimit returns egress-critical-message-rate-limit. egress-critical-message-rate-limit.
+func (o LTMMessageRoutingDiameterProfileSession) EgressCriticalMessageRateLimit() (int64, error) {
+	return integer(o.node, "egress-critical-message-rate-limit")
+}
+
+// EgressMajorMessageRateLimit returns egress-major-message-rate-limit. egress-major-message-rate-limit.
+func (o LTMMessageRoutingDiameterProfileSession) EgressMajorMessageRateLimit() (int64, error) {
+	return integer(o.node, "egress-major-message-rate-limit")
+}
+
+// FirmwareRevision returns firmware-revision. firmware-revision.
+func (o LTMMessageRoutingDiameterProfileSession) FirmwareRevision() (int64, error) {
+	return integer(o.node, "firmware-revision")
+}
+
+// HandshakeTimeout returns handshake-timeout. handshake-timeout.
+func (o LTMMessageRoutingDiameterProfileSession) HandshakeTimeout() (int64, error) {
+	return integer(o.node, "handshake-timeout")
+}
+
+// HostIPAddress returns host-ip-address. host-ip-address.
+func (o LTMMessageRoutingDiameterProfileSession) HostIPAddress() (string, error) {
+	return text(o.node, "host-ip-address")
+}
+
+// IngressCriticalMessageRateLimit returns ingress-critical-message-rate-limit. ingress-critical-message-rate-limit.
+func (o LTMMessageRoutingDiameterProfileSession) IngressCriticalMessageRateLimit() (int64, error) {
+	return integer(o.node, "ingress-critical-message-rate-limit")
+}
+
+// IngressMajorMessageRateLimit returns ingress-major-message-rate-limit. ingress-major-message-rate-limit.
+func (o LTMMessageRoutingDiameterProfileSession) IngressMajorMessageRateLimit() (int64, error) {
+	return integer(o.node, "ingress-major-message-rate-limit")
+}
+
+// LoopDetection returns loop-detection. loop-detection.
+func (o LTMMessageRoutingDiameterProfileSession) LoopDetection() (string, error) {
+	return text(o.node, "loop-detection")
+}
+
+// MaxMessageSize returns max-message-size. max-message-size.
+func (o LTMMessageRoutingDiameterProfileSession) MaxMessageSize() (int64, error) {
+	return integer(o.node, "max-message-size")
+}
+
+// MaxRetransmissions returns max-retransmissions. max-retransmissions.
+func (o LTMMessageRoutingDiameterProfileSession) MaxRetransmissions() (int64, error) {
+	return integer(o.node, "max-retransmissions")
+}
+
+// MaxWatchdogFailures returns max-watchdog-failures. max-watchdog-failures.
+func (o LTMMessageRoutingDiameterProfileSession) MaxWatchdogFailures() (int64, error) {
+	return integer(o.node, "max-watchdog-failures")
+}
+
+// PeerDelayCriticalLimit returns peer-delay-critical-limit. peer-delay-critical-limit.
+func (o LTMMessageRoutingDiameterProfileSession) PeerDelayCriticalLimit() (int64, error) {
+	return integer(o.node, "peer-delay-critical-limit")
+}
+
+// PeerErrorsMajorThreshold returns peer-errors-major-threshold. peer-errors-major-threshold.
+func (o LTMMessageRoutingDiameterProfileSession) PeerErrorsMajorThreshold() (int64, error) {
+	return integer(o.node, "peer-errors-major-threshold")
+}
+
+// PeerTimeoutsMajorThreshold returns peer-timeouts-major-threshold. peer-timeouts-major-threshold.
+func (o LTMMessageRoutingDiameterProfileSession) PeerTimeoutsMajorThreshold() (int64, error) {
+	return integer(o.node, "peer-timeouts-major-threshold")
+}
+
+// PersistAvp returns persist-avp. persist-avp.
+func (o LTMMessageRoutingDiameterProfileSession) PersistAvp() (string, error) {
+	return text(o.node, "persist-avp")
+}
+
+// PersistTimeout returns persist-timeout. persist-timeout.
+func (o LTMMessageRoutingDiameterProfileSession) PersistTimeout() (int64, error) {
+	return integer(o.node, "persist-timeout")
+}
+
+// PersistType returns persist-type. persist-type.
+func (o LTMMessageRoutingDiameterProfileSession) PersistType() (string, error) {
+	return text(o.node, "persist-type")
+}
+
+// ResetOnTimeout returns reset-on-timeout. reset-on-timeout.
+func (o LTMMessageRoutingDiameterProfileSession) ResetOnTimeout() (string, error) {
+	return text(o.node, "reset-on-timeout")
+}
+
+// RespondUnroutable returns respond-unroutable. respond-unroutable.
+func (o LTMMessageRoutingDiameterProfileSession) RespondUnroutable() (string, error) {
+	return text(o.node, "respond-unroutable")
+}
+
+// RetransmissionAction returns retransmission-action. retransmission-action.
+func (o LTMMessageRoutingDiameterProfileSession) RetransmissionAction() (string, error) {
+	return text(o.node, "retransmission-action")
+}
+
+// RetransmissionQueueLimitHigh returns retransmission-queue-limit-high. retransmission-queue-limit-high.
+func (o LTMMessageRoutingDiameterProfileSession) RetransmissionQueueLimitHigh() (int64, error) {
+	return integer(o.node, "retransmission-queue-limit-high")
+}
+
+// RetransmissionQueueLimitLow returns retransmission-queue-limit-low. retransmission-queue-limit-low.
+func (o LTMMessageRoutingDiameterProfileSession) RetransmissionQueueLimitLow() (int64, error) {
+	return integer(o.node, "retransmission-queue-limit-low")
+}
+
+// RetransmissionQueueMaxBytes returns retransmission-queue-max-bytes. retransmission-queue-max-bytes.
+func (o LTMMessageRoutingDiameterProfileSession) RetransmissionQueueMaxBytes() (int64, error) {
+	return integer(o.node, "retransmission-queue-max-bytes")
+}
+
+// RetransmissionQueueMaxMessages returns retransmission-queue-max-messages. retransmission-queue-max-messages.
+func (o LTMMessageRoutingDiameterProfileSession) RetransmissionQueueMaxMessages() (int64, error) {
+	return integer(o.node, "retransmission-queue-max-messages")
+}
+
+// RetransmissionTimeout returns retransmission-timeout. retransmission-timeout.
+func (o LTMMessageRoutingDiameterProfileSession) RetransmissionTimeout() (int64, error) {
+	return integer(o.node, "retransmission-timeout")
+}
+
+// RouteUnconfiguredPeers returns route-unconfigured-peers. route-unconfigured-peers.
+func (o LTMMessageRoutingDiameterProfileSession) RouteUnconfiguredPeers() (string, error) {
+	return text(o.node, "route-unconfigured-peers")
+}
+
+// VendorID returns vendor-id. vendor-id.
+func (o LTMMessageRoutingDiameterProfileSession) VendorID() (int64, error) {
+	return integer(o.node, "vendor-id")
+}
+
+// VendorSpecificAcctApplicationID returns vendor-specific-acct-application-id. vendor-specific-acct-application-id.
+func (o LTMMessageRoutingDiameterProfileSession) VendorSpecificAcctApplicationID() (int64, error) {
+	return integer(o.node, "vendor-specific-acct-application-id")
+}
+
+// VendorSpecificAuthApplicationID returns vendor-specific-auth-application-id. vendor-specific-auth-application-id.
+func (o LTMMessageRoutingDiameterProfileSession) VendorSpecificAuthApplicationID() (int64, error) {
+	return integer(o.node, "vendor-specific-auth-application-id")
+}
+
+// VendorSpecificVendorID returns vendor-specific-vendor-id. vendor-specific-vendor-id.
+func (o LTMMessageRoutingDiameterProfileSession) VendorSpecificVendorID() (int64, error) {
+	return integer(o.node, "vendor-specific-vendor-id")
+}
+
+// WatchdogTimeout returns watchdog-timeout. watchdog-timeout.
+func (o LTMMessageRoutingDiameterProfileSession) WatchdogTimeout() (int64, error) {
+	return integer(o.node, "watchdog-timeout")
 }
 
 // LTMMessageRoutingDiameterRoute is an object of the kind ltm/message-routing/diameter/route.
@@ -3572,7 +3882,7 @@ func (o LTMMessageRoutingGenericPmbrStatsRouter) Ref() Ref[LTMMessageRoutingGene
 //
 // ltm/message-routing/generic/protocol.
 //
-// Kind ltm/message-routing/generic/protocol. Access: refer.
+// Kind ltm/message-routing/generic/protocol. Access: read.
 type LTMMessageRoutingGenericProtocol struct{ node }
 
 // KindLTMMessageRoutingGenericProtocol is the kind of [LTMMessageRoutingGenericProtocol], for a load.
@@ -3584,6 +3894,36 @@ func (LTMMessageRoutingGenericProtocol) Kind() string { return KindLTMMessageRou
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMessageRoutingGenericProtocol) Ref() Ref[LTMMessageRoutingGenericProtocol] {
 	return Ref[LTMMessageRoutingGenericProtocol]{o.NativeKey()}
+}
+
+// CurPendingReqSweeperInterval returns cur-pending-req-sweeper-interval. cur-pending-req-sweeper-interval.
+func (o LTMMessageRoutingGenericProtocol) CurPendingReqSweeperInterval() (int64, error) {
+	return integer(o.node, "cur-pending-req-sweeper-interval")
+}
+
+// DisableParser returns disable-parser. disable-parser.
+func (o LTMMessageRoutingGenericProtocol) DisableParser() (string, error) {
+	return text(o.node, "disable-parser")
+}
+
+// MaxEgressBuffer returns max-egress-buffer. max-egress-buffer.
+func (o LTMMessageRoutingGenericProtocol) MaxEgressBuffer() (int64, error) {
+	return integer(o.node, "max-egress-buffer")
+}
+
+// MaxMessageSize returns max-message-size. max-message-size.
+func (o LTMMessageRoutingGenericProtocol) MaxMessageSize() (int64, error) {
+	return integer(o.node, "max-message-size")
+}
+
+// NoResponse returns no-response. no-response.
+func (o LTMMessageRoutingGenericProtocol) NoResponse() (string, error) {
+	return text(o.node, "no-response")
+}
+
+// TransactionTimeout returns transaction-timeout. transaction-timeout.
+func (o LTMMessageRoutingGenericProtocol) TransactionTimeout() (int64, error) {
+	return integer(o.node, "transaction-timeout")
 }
 
 // LTMMessageRoutingGenericRoute is an object of the kind ltm/message-routing/generic/route.
@@ -3608,7 +3948,7 @@ func (o LTMMessageRoutingGenericRoute) Ref() Ref[LTMMessageRoutingGenericRoute] 
 //
 // ltm/message-routing/generic/router.
 //
-// Kind ltm/message-routing/generic/router. Access: refer.
+// Kind ltm/message-routing/generic/router. Access: read.
 type LTMMessageRoutingGenericRouter struct{ node }
 
 // KindLTMMessageRoutingGenericRouter is the kind of [LTMMessageRoutingGenericRouter], for a load.
@@ -3620,6 +3960,69 @@ func (LTMMessageRoutingGenericRouter) Kind() string { return KindLTMMessageRouti
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMessageRoutingGenericRouter) Ref() Ref[LTMMessageRoutingGenericRouter] {
 	return Ref[LTMMessageRoutingGenericRouter]{o.NativeKey()}
+}
+
+// IgnoreClientPort returns ignore-client-port. ignore-client-port.
+func (o LTMMessageRoutingGenericRouter) IgnoreClientPort() (string, error) {
+	return text(o.node, "ignore-client-port")
+}
+
+// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
+func (o LTMMessageRoutingGenericRouter) InheritedTrafficGroup() (string, error) {
+	return text(o.node, "inherited-traffic-group")
+}
+
+// IruleScopeMessage returns irule-scope-message. irule-scope-message.
+func (o LTMMessageRoutingGenericRouter) IruleScopeMessage() (string, error) {
+	return text(o.node, "irule-scope-message")
+}
+
+// MaxPayloadPendingBytes returns max-payload-pending-bytes. max-payload-pending-bytes.
+func (o LTMMessageRoutingGenericRouter) MaxPayloadPendingBytes() (int64, error) {
+	return integer(o.node, "max-payload-pending-bytes")
+}
+
+// MaxPendingBytes returns max-pending-bytes. max-pending-bytes.
+func (o LTMMessageRoutingGenericRouter) MaxPendingBytes() (int64, error) {
+	return integer(o.node, "max-pending-bytes")
+}
+
+// MaxPendingMessages returns max-pending-messages. max-pending-messages.
+func (o LTMMessageRoutingGenericRouter) MaxPendingMessages() (int64, error) {
+	return integer(o.node, "max-pending-messages")
+}
+
+// MaxRetries returns max-retries. max-retries.
+func (o LTMMessageRoutingGenericRouter) MaxRetries() (int64, error) {
+	return integer(o.node, "max-retries")
+}
+
+// Mirror returns mirror. mirror.
+func (o LTMMessageRoutingGenericRouter) Mirror() (string, error) { return text(o.node, "mirror") }
+
+// MirroredMessageSweeperInterval returns mirrored-message-sweeper-interval. mirrored-message-sweeper-interval.
+func (o LTMMessageRoutingGenericRouter) MirroredMessageSweeperInterval() (int64, error) {
+	return integer(o.node, "mirrored-message-sweeper-interval")
+}
+
+// PerPeerStats returns per-peer-stats. per-peer-stats.
+func (o LTMMessageRoutingGenericRouter) PerPeerStats() (string, error) {
+	return text(o.node, "per-peer-stats")
+}
+
+// TrafficGroupLink returns the link of [LTMMessageRoutingGenericRouter.TrafficGroup] with its state.
+func (o LTMMessageRoutingGenericRouter) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o LTMMessageRoutingGenericRouter) TrafficGroup() (CmTrafficGroup, error) {
+	return o.TrafficGroupLink().Get()
+}
+
+// UseLocalConnection returns use-local-connection. use-local-connection.
+func (o LTMMessageRoutingGenericRouter) UseLocalConnection() (string, error) {
+	return text(o.node, "use-local-connection")
 }
 
 // LTMMessageRoutingGenericTransportConfig is an object of the kind ltm/message-routing/generic/transport-config.
@@ -3724,7 +4127,7 @@ func (o LTMMessageRoutingMqttPmbrStatsSession) Ref() Ref[LTMMessageRoutingMqttPm
 //
 // ltm/message-routing/mqtt/profile/router.
 //
-// Kind ltm/message-routing/mqtt/profile/router. Access: refer.
+// Kind ltm/message-routing/mqtt/profile/router. Access: read.
 type LTMMessageRoutingMqttProfileRouter struct{ node }
 
 // KindLTMMessageRoutingMqttProfileRouter is the kind of [LTMMessageRoutingMqttProfileRouter], for a load.
@@ -3740,11 +4143,56 @@ func (o LTMMessageRoutingMqttProfileRouter) Ref() Ref[LTMMessageRoutingMqttProfi
 	return Ref[LTMMessageRoutingMqttProfileRouter]{o.NativeKey()}
 }
 
+// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
+func (o LTMMessageRoutingMqttProfileRouter) InheritedTrafficGroup() (string, error) {
+	return text(o.node, "inherited-traffic-group")
+}
+
+// MaxPayloadPendingBytes returns max-payload-pending-bytes. max-payload-pending-bytes.
+func (o LTMMessageRoutingMqttProfileRouter) MaxPayloadPendingBytes() (int64, error) {
+	return integer(o.node, "max-payload-pending-bytes")
+}
+
+// MaxPendingBytes returns max-pending-bytes. max-pending-bytes.
+func (o LTMMessageRoutingMqttProfileRouter) MaxPendingBytes() (int64, error) {
+	return integer(o.node, "max-pending-bytes")
+}
+
+// MaxPendingMessages returns max-pending-messages. max-pending-messages.
+func (o LTMMessageRoutingMqttProfileRouter) MaxPendingMessages() (int64, error) {
+	return integer(o.node, "max-pending-messages")
+}
+
+// MaxRetries returns max-retries. max-retries.
+func (o LTMMessageRoutingMqttProfileRouter) MaxRetries() (int64, error) {
+	return integer(o.node, "max-retries")
+}
+
+// PerPeerStats returns per-peer-stats. per-peer-stats.
+func (o LTMMessageRoutingMqttProfileRouter) PerPeerStats() (string, error) {
+	return text(o.node, "per-peer-stats")
+}
+
+// TrafficGroupLink returns the link of [LTMMessageRoutingMqttProfileRouter.TrafficGroup] with its state.
+func (o LTMMessageRoutingMqttProfileRouter) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o LTMMessageRoutingMqttProfileRouter) TrafficGroup() (CmTrafficGroup, error) {
+	return o.TrafficGroupLink().Get()
+}
+
+// UseLocalConnection returns use-local-connection. use-local-connection.
+func (o LTMMessageRoutingMqttProfileRouter) UseLocalConnection() (string, error) {
+	return text(o.node, "use-local-connection")
+}
+
 // LTMMessageRoutingMqttProfileSession is an object of the kind ltm/message-routing/mqtt/profile/session.
 //
 // ltm/message-routing/mqtt/profile/session.
 //
-// Kind ltm/message-routing/mqtt/profile/session. Access: refer.
+// Kind ltm/message-routing/mqtt/profile/session. Access: read.
 type LTMMessageRoutingMqttProfileSession struct{ node }
 
 // KindLTMMessageRoutingMqttProfileSession is the kind of [LTMMessageRoutingMqttProfileSession], for a load.
@@ -3758,6 +4206,26 @@ func (LTMMessageRoutingMqttProfileSession) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMessageRoutingMqttProfileSession) Ref() Ref[LTMMessageRoutingMqttProfileSession] {
 	return Ref[LTMMessageRoutingMqttProfileSession]{o.NativeKey()}
+}
+
+// ClientWillHandlingMode returns client-will-handling-mode. client-will-handling-mode.
+func (o LTMMessageRoutingMqttProfileSession) ClientWillHandlingMode() (string, error) {
+	return text(o.node, "client-will-handling-mode")
+}
+
+// KeepaliveInt returns keepalive-int. keepalive-int.
+func (o LTMMessageRoutingMqttProfileSession) KeepaliveInt() (int64, error) {
+	return integer(o.node, "keepalive-int")
+}
+
+// PeeredSessionMode returns peered-session-mode. peered-session-mode.
+func (o LTMMessageRoutingMqttProfileSession) PeeredSessionMode() (string, error) {
+	return text(o.node, "peered-session-mode")
+}
+
+// ServerWillHandlingMode returns server-will-handling-mode. server-will-handling-mode.
+func (o LTMMessageRoutingMqttProfileSession) ServerWillHandlingMode() (string, error) {
+	return text(o.node, "server-will-handling-mode")
 }
 
 // LTMMessageRoutingMqttRoute is an object of the kind ltm/message-routing/mqtt/route.
@@ -3880,7 +4348,7 @@ func (o LTMMessageRoutingSIPPmbrStatsSession) Ref() Ref[LTMMessageRoutingSIPPmbr
 //
 // ltm/message-routing/sip/profile/router.
 //
-// Kind ltm/message-routing/sip/profile/router. Access: refer.
+// Kind ltm/message-routing/sip/profile/router. Access: read.
 type LTMMessageRoutingSIPProfileRouter struct{ node }
 
 // KindLTMMessageRoutingSIPProfileRouter is the kind of [LTMMessageRoutingSIPProfileRouter], for a load.
@@ -3894,11 +4362,109 @@ func (o LTMMessageRoutingSIPProfileRouter) Ref() Ref[LTMMessageRoutingSIPProfile
 	return Ref[LTMMessageRoutingSIPProfileRouter]{o.NativeKey()}
 }
 
+// ConcurrentSessionsPerSubscriber returns concurrent-sessions-per-subscriber. concurrent-sessions-per-subscriber.
+func (o LTMMessageRoutingSIPProfileRouter) ConcurrentSessionsPerSubscriber() (int64, error) {
+	return integer(o.node, "concurrent-sessions-per-subscriber")
+}
+
+// DefaultsFromLink returns the link of [LTMMessageRoutingSIPProfileRouter.DefaultsFrom] with its state.
+func (o LTMMessageRoutingSIPProfileRouter) DefaultsFromLink() Link[LTMMessageRoutingSIPProfileRouter] {
+	return linkOf[LTMMessageRoutingSIPProfileRouter](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMMessageRoutingSIPProfileRouter) DefaultsFrom() (LTMMessageRoutingSIPProfileRouter, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// DialogEstablishmentTimeout returns dialog-establishment-timeout. dialog-establishment-timeout.
+func (o LTMMessageRoutingSIPProfileRouter) DialogEstablishmentTimeout() (int64, error) {
+	return integer(o.node, "dialog-establishment-timeout")
+}
+
+// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
+func (o LTMMessageRoutingSIPProfileRouter) InheritedTrafficGroup() (string, error) {
+	return text(o.node, "inherited-traffic-group")
+}
+
+// MaxGlobalRegistrations returns max-global-registrations. max-global-registrations.
+func (o LTMMessageRoutingSIPProfileRouter) MaxGlobalRegistrations() (int64, error) {
+	return integer(o.node, "max-global-registrations")
+}
+
+// MaxPendingBytes returns max-pending-bytes. max-pending-bytes.
+func (o LTMMessageRoutingSIPProfileRouter) MaxPendingBytes() (int64, error) {
+	return integer(o.node, "max-pending-bytes")
+}
+
+// MaxPendingMessages returns max-pending-messages. max-pending-messages.
+func (o LTMMessageRoutingSIPProfileRouter) MaxPendingMessages() (int64, error) {
+	return integer(o.node, "max-pending-messages")
+}
+
+// MaxRegistrationsPerSubscriber returns max-registrations-per-subscriber. max-registrations-per-subscriber.
+func (o LTMMessageRoutingSIPProfileRouter) MaxRegistrationsPerSubscriber() (int64, error) {
+	return integer(o.node, "max-registrations-per-subscriber")
+}
+
+// MaxRetries returns max-retries. max-retries.
+func (o LTMMessageRoutingSIPProfileRouter) MaxRetries() (int64, error) {
+	return integer(o.node, "max-retries")
+}
+
+// Mirror returns mirror. mirror.
+func (o LTMMessageRoutingSIPProfileRouter) Mirror() (string, error) { return text(o.node, "mirror") }
+
+// MirroredMessageSweeperInterval returns mirrored-message-sweeper-interval. mirrored-message-sweeper-interval.
+func (o LTMMessageRoutingSIPProfileRouter) MirroredMessageSweeperInterval() (int64, error) {
+	return integer(o.node, "mirrored-message-sweeper-interval")
+}
+
+// NonregisterSubscriberCallout returns nonregister-subscriber-callout. nonregister-subscriber-callout.
+func (o LTMMessageRoutingSIPProfileRouter) NonregisterSubscriberCallout() (string, error) {
+	return text(o.node, "nonregister-subscriber-callout")
+}
+
+// NonregisterSubscriberListener returns nonregister-subscriber-listener. nonregister-subscriber-listener.
+func (o LTMMessageRoutingSIPProfileRouter) NonregisterSubscriberListener() (string, error) {
+	return text(o.node, "nonregister-subscriber-listener")
+}
+
+// OperationMode returns operation-mode. operation-mode.
+func (o LTMMessageRoutingSIPProfileRouter) OperationMode() (string, error) {
+	return text(o.node, "operation-mode")
+}
+
+// PerPeerStats returns per-peer-stats. per-peer-stats.
+func (o LTMMessageRoutingSIPProfileRouter) PerPeerStats() (string, error) {
+	return text(o.node, "per-peer-stats")
+}
+
+// RegistrationTimeout returns registration-timeout. registration-timeout.
+func (o LTMMessageRoutingSIPProfileRouter) RegistrationTimeout() (int64, error) {
+	return integer(o.node, "registration-timeout")
+}
+
+// TrafficGroupLink returns the link of [LTMMessageRoutingSIPProfileRouter.TrafficGroup] with its state.
+func (o LTMMessageRoutingSIPProfileRouter) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o LTMMessageRoutingSIPProfileRouter) TrafficGroup() (CmTrafficGroup, error) {
+	return o.TrafficGroupLink().Get()
+}
+
+// UseLocalConnection returns use-local-connection. use-local-connection.
+func (o LTMMessageRoutingSIPProfileRouter) UseLocalConnection() (string, error) {
+	return text(o.node, "use-local-connection")
+}
+
 // LTMMessageRoutingSIPProfileSession is an object of the kind ltm/message-routing/sip/profile/session.
 //
 // ltm/message-routing/sip/profile/session.
 //
-// Kind ltm/message-routing/sip/profile/session. Access: refer.
+// Kind ltm/message-routing/sip/profile/session. Access: read.
 type LTMMessageRoutingSIPProfileSession struct{ node }
 
 // KindLTMMessageRoutingSIPProfileSession is the kind of [LTMMessageRoutingSIPProfileSession], for a load.
@@ -3912,6 +4478,111 @@ func (LTMMessageRoutingSIPProfileSession) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMessageRoutingSIPProfileSession) Ref() Ref[LTMMessageRoutingSIPProfileSession] {
 	return Ref[LTMMessageRoutingSIPProfileSession]{o.NativeKey()}
+}
+
+// AllowUnknownMethods returns allow-unknown-methods. allow-unknown-methods.
+func (o LTMMessageRoutingSIPProfileSession) AllowUnknownMethods() (string, error) {
+	return text(o.node, "allow-unknown-methods")
+}
+
+// DefaultsFromLink returns the link of [LTMMessageRoutingSIPProfileSession.DefaultsFrom] with its state.
+func (o LTMMessageRoutingSIPProfileSession) DefaultsFromLink() Link[LTMMessageRoutingSIPProfileSession] {
+	return linkOf[LTMMessageRoutingSIPProfileSession](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMMessageRoutingSIPProfileSession) DefaultsFrom() (LTMMessageRoutingSIPProfileSession, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// DoNotConnectBack returns do-not-connect-back. do-not-connect-back.
+func (o LTMMessageRoutingSIPProfileSession) DoNotConnectBack() (string, error) {
+	return text(o.node, "do-not-connect-back")
+}
+
+// EnableSIPFirewall returns enable-sip-firewall. enable-sip-firewall.
+func (o LTMMessageRoutingSIPProfileSession) EnableSIPFirewall() (string, error) {
+	return text(o.node, "enable-sip-firewall")
+}
+
+// GenerateResponseOnFailure returns generate-response-on-failure. generate-response-on-failure.
+func (o LTMMessageRoutingSIPProfileSession) GenerateResponseOnFailure() (string, error) {
+	return text(o.node, "generate-response-on-failure")
+}
+
+// HonorRouteHeader returns honor-route-header. honor-route-header.
+func (o LTMMessageRoutingSIPProfileSession) HonorRouteHeader() (string, error) {
+	return text(o.node, "honor-route-header")
+}
+
+// HonorRouteMode returns honor-route-mode. honor-route-mode.
+func (o LTMMessageRoutingSIPProfileSession) HonorRouteMode() (string, error) {
+	return text(o.node, "honor-route-mode")
+}
+
+// HonorVia returns honor-via. honor-via.
+func (o LTMMessageRoutingSIPProfileSession) HonorVia() (string, error) {
+	return text(o.node, "honor-via")
+}
+
+// InsertRecordRouteHeader returns insert-record-route-header. insert-record-route-header.
+func (o LTMMessageRoutingSIPProfileSession) InsertRecordRouteHeader() (string, error) {
+	return text(o.node, "insert-record-route-header")
+}
+
+// InsertViaHeader returns insert-via-header. insert-via-header.
+func (o LTMMessageRoutingSIPProfileSession) InsertViaHeader() (string, error) {
+	return text(o.node, "insert-via-header")
+}
+
+// LoopDetection returns loop-detection. loop-detection.
+func (o LTMMessageRoutingSIPProfileSession) LoopDetection() (string, error) {
+	return text(o.node, "loop-detection")
+}
+
+// LoopDetectionMode returns loop-detection-mode. loop-detection-mode.
+func (o LTMMessageRoutingSIPProfileSession) LoopDetectionMode() (string, error) {
+	return text(o.node, "loop-detection-mode")
+}
+
+// MaintenanceMode returns maintenance-mode. maintenance-mode.
+func (o LTMMessageRoutingSIPProfileSession) MaintenanceMode() (string, error) {
+	return text(o.node, "maintenance-mode")
+}
+
+// MaxForwardsCheck returns max-forwards-check. max-forwards-check.
+func (o LTMMessageRoutingSIPProfileSession) MaxForwardsCheck() (string, error) {
+	return text(o.node, "max-forwards-check")
+}
+
+// MaxMsgHeaderCount returns max-msg-header-count. max-msg-header-count.
+func (o LTMMessageRoutingSIPProfileSession) MaxMsgHeaderCount() (int64, error) {
+	return integer(o.node, "max-msg-header-count")
+}
+
+// MaxMsgHeaderSize returns max-msg-header-size. max-msg-header-size.
+func (o LTMMessageRoutingSIPProfileSession) MaxMsgHeaderSize() (int64, error) {
+	return integer(o.node, "max-msg-header-size")
+}
+
+// MaxMsgSize returns max-msg-size. max-msg-size.
+func (o LTMMessageRoutingSIPProfileSession) MaxMsgSize() (int64, error) {
+	return integer(o.node, "max-msg-size")
+}
+
+// PassthruMode returns passthru-mode. passthru-mode.
+func (o LTMMessageRoutingSIPProfileSession) PassthruMode() (string, error) {
+	return text(o.node, "passthru-mode")
+}
+
+// RecordRouteMode returns record-route-mode. record-route-mode.
+func (o LTMMessageRoutingSIPProfileSession) RecordRouteMode() (string, error) {
+	return text(o.node, "record-route-mode")
+}
+
+// ServicePort returns service-port. service-port.
+func (o LTMMessageRoutingSIPProfileSession) ServicePort() (int64, error) {
+	return integer(o.node, "service-port")
 }
 
 // LTMMessageRoutingSIPRoute is an object of the kind ltm/message-routing/sip/route.
@@ -3976,7 +4647,7 @@ func (o LTMMessageRoutingSIPTransportConfigProfile) Ref() Ref[LTMMessageRoutingS
 //
 // ltm/monitor/arp.
 //
-// Kind ltm/monitor/arp. Access: refer.
+// Kind ltm/monitor/arp. Access: read.
 type LTMMonitorARP struct{ node }
 
 // KindLTMMonitorARP is the kind of [LTMMonitorARP], for a load.
@@ -3987,6 +4658,48 @@ func (LTMMonitorARP) Kind() string { return KindLTMMonitorARP }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMonitorARP) Ref() Ref[LTMMonitorARP] { return Ref[LTMMonitorARP]{o.NativeKey()} }
+
+// Adaptive returns adaptive. adaptive.
+func (o LTMMonitorARP) Adaptive() (string, error) { return text(o.node, "adaptive") }
+
+// AdaptiveDivergenceType returns adaptive-divergence-type. adaptive-divergence-type.
+func (o LTMMonitorARP) AdaptiveDivergenceType() (string, error) {
+	return text(o.node, "adaptive-divergence-type")
+}
+
+// AdaptiveDivergenceValue returns adaptive-divergence-value. adaptive-divergence-value.
+func (o LTMMonitorARP) AdaptiveDivergenceValue() (int64, error) {
+	return integer(o.node, "adaptive-divergence-value")
+}
+
+// AdaptiveLimit returns adaptive-limit. adaptive-limit.
+func (o LTMMonitorARP) AdaptiveLimit() (int64, error) { return integer(o.node, "adaptive-limit") }
+
+// AdaptiveSamplingTimespan returns adaptive-sampling-timespan. adaptive-sampling-timespan.
+func (o LTMMonitorARP) AdaptiveSamplingTimespan() (int64, error) {
+	return integer(o.node, "adaptive-sampling-timespan")
+}
+
+// Destination returns destination. destination.
+func (o LTMMonitorARP) Destination() (string, error) { return text(o.node, "destination") }
+
+// Interval returns interval. interval.
+func (o LTMMonitorARP) Interval() (int64, error) { return integer(o.node, "interval") }
+
+// ManualResume returns manual-resume. manual-resume.
+func (o LTMMonitorARP) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+
+// TimeUntilUp returns time-until-up. time-until-up.
+func (o LTMMonitorARP) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+
+// Timeout returns timeout. timeout.
+func (o LTMMonitorARP) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// Transparent returns transparent. transparent.
+func (o LTMMonitorARP) Transparent() (string, error) { return text(o.node, "transparent") }
+
+// UpInterval returns up-interval. up-interval.
+func (o LTMMonitorARP) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // LTMMonitorDiameter is an object of the kind ltm/monitor/diameter.
 //
@@ -4075,6 +4788,9 @@ func (o LTMMonitorDiameter) VendorSpecificAuthApplicationID() (string, error) {
 func (o LTMMonitorDiameter) VendorSpecificVendorID() (string, error) {
 	return text(o.node, "vendor-specific-vendor-id")
 }
+
+// Mode returns mode. mode.
+func (o LTMMonitorDiameter) Mode() (string, error) { return text(o.node, "mode") }
 
 // LTMMonitorDNS is an object of the kind ltm/monitor/dns.
 //
@@ -4263,7 +4979,9 @@ func (o LTMMonitorFirepass) Destination() (string, error) { return text(o.node, 
 func (o LTMMonitorFirepass) Interval() (int64, error) { return integer(o.node, "interval") }
 
 // MaxLoadAverage returns max-load-average. max-load-average.
-func (o LTMMonitorFirepass) MaxLoadAverage() (string, error) { return text(o.node, "max-load-average") }
+func (o LTMMonitorFirepass) MaxLoadAverage() (int64, error) {
+	return integer(o.node, "max-load-average")
+}
 
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMMonitorFirepass) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -4534,7 +5252,7 @@ func (o LTMMonitorHTTP) Username() (string, error) { return text(o.node, "userna
 //
 // ltm/monitor/http2.
 //
-// Kind ltm/monitor/http2. Access: refer.
+// Kind ltm/monitor/http2. Access: read.
 type LTMMonitorHttp2 struct{ node }
 
 // KindLTMMonitorHttp2 is the kind of [LTMMonitorHttp2], for a load.
@@ -4545,6 +5263,63 @@ func (LTMMonitorHttp2) Kind() string { return KindLTMMonitorHttp2 }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMonitorHttp2) Ref() Ref[LTMMonitorHttp2] { return Ref[LTMMonitorHttp2]{o.NativeKey()} }
+
+// Adaptive returns adaptive. adaptive.
+func (o LTMMonitorHttp2) Adaptive() (string, error) { return text(o.node, "adaptive") }
+
+// AdaptiveDivergenceType returns adaptive-divergence-type. adaptive-divergence-type.
+func (o LTMMonitorHttp2) AdaptiveDivergenceType() (string, error) {
+	return text(o.node, "adaptive-divergence-type")
+}
+
+// AdaptiveDivergenceValue returns adaptive-divergence-value. adaptive-divergence-value.
+func (o LTMMonitorHttp2) AdaptiveDivergenceValue() (int64, error) {
+	return integer(o.node, "adaptive-divergence-value")
+}
+
+// AdaptiveLimit returns adaptive-limit. adaptive-limit.
+func (o LTMMonitorHttp2) AdaptiveLimit() (int64, error) { return integer(o.node, "adaptive-limit") }
+
+// AdaptiveSamplingTimespan returns adaptive-sampling-timespan. adaptive-sampling-timespan.
+func (o LTMMonitorHttp2) AdaptiveSamplingTimespan() (int64, error) {
+	return integer(o.node, "adaptive-sampling-timespan")
+}
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMMonitorHttp2) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Destination returns destination. destination.
+func (o LTMMonitorHttp2) Destination() (string, error) { return text(o.node, "destination") }
+
+// Interval returns interval. interval.
+func (o LTMMonitorHttp2) Interval() (int64, error) { return integer(o.node, "interval") }
+
+// IPDscp returns ip-dscp. ip-dscp.
+func (o LTMMonitorHttp2) IPDscp() (int64, error) { return integer(o.node, "ip-dscp") }
+
+// ManualResume returns manual-resume. manual-resume.
+func (o LTMMonitorHttp2) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+
+// Recv returns recv. recv.
+func (o LTMMonitorHttp2) Recv() (string, error) { return text(o.node, "recv") }
+
+// Reverse returns reverse. reverse.
+func (o LTMMonitorHttp2) Reverse() (string, error) { return text(o.node, "reverse") }
+
+// Send returns send. send.
+func (o LTMMonitorHttp2) Send() (string, error) { return text(o.node, "send") }
+
+// TimeUntilUp returns time-until-up. time-until-up.
+func (o LTMMonitorHttp2) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+
+// Timeout returns timeout. timeout.
+func (o LTMMonitorHttp2) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// Transparent returns transparent. transparent.
+func (o LTMMonitorHttp2) Transparent() (string, error) { return text(o.node, "transparent") }
+
+// UpInterval returns up-interval. up-interval.
+func (o LTMMonitorHttp2) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // LTMMonitorHTTPS is an object of the kind ltm/monitor/https.
 //
@@ -4963,7 +5738,7 @@ func (o LTMMonitorModuleScore) UpInterval() (int64, error) { return integer(o.no
 //
 // ltm/monitor/mqtt.
 //
-// Kind ltm/monitor/mqtt. Access: refer.
+// Kind ltm/monitor/mqtt. Access: read.
 type LTMMonitorMqtt struct{ node }
 
 // KindLTMMonitorMqtt is the kind of [LTMMonitorMqtt], for a load.
@@ -4974,6 +5749,30 @@ func (LTMMonitorMqtt) Kind() string { return KindLTMMonitorMqtt }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMMonitorMqtt) Ref() Ref[LTMMonitorMqtt] { return Ref[LTMMonitorMqtt]{o.NativeKey()} }
+
+// Debug returns debug. debug.
+func (o LTMMonitorMqtt) Debug() (string, error) { return text(o.node, "debug") }
+
+// Destination returns destination. destination.
+func (o LTMMonitorMqtt) Destination() (string, error) { return text(o.node, "destination") }
+
+// Interval returns interval. interval.
+func (o LTMMonitorMqtt) Interval() (int64, error) { return integer(o.node, "interval") }
+
+// ManualResume returns manual-resume. manual-resume.
+func (o LTMMonitorMqtt) ManualResume() (string, error) { return text(o.node, "manual-resume") }
+
+// MqttVersion returns mqtt-version. mqtt-version.
+func (o LTMMonitorMqtt) MqttVersion() (string, error) { return text(o.node, "mqtt-version") }
+
+// TimeUntilUp returns time-until-up. time-until-up.
+func (o LTMMonitorMqtt) TimeUntilUp() (int64, error) { return integer(o.node, "time-until-up") }
+
+// Timeout returns timeout. timeout.
+func (o LTMMonitorMqtt) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// UpInterval returns up-interval. up-interval.
+func (o LTMMonitorMqtt) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // LTMMonitorMssql is an object of the kind ltm/monitor/mssql.
 //
@@ -7159,6 +7958,11 @@ func (o LTMPersistenceCookie) Secure() (string, error) { return text(o.node, "se
 // Timeout returns timeout. timeout. Default: 180.
 func (o LTMPersistenceCookie) Timeout() (string, error) { return text(o.node, "timeout") }
 
+// EncryptCookiePoolname returns encrypt-cookie-poolname. encrypt-cookie-poolname.
+func (o LTMPersistenceCookie) EncryptCookiePoolname() (string, error) {
+	return text(o.node, "encrypt-cookie-poolname")
+}
+
 // LTMPersistenceDestAddr is an object of the kind ltm/persistence/dest-addr.
 //
 // ltm/persistence/dest-addr.
@@ -7411,7 +8215,7 @@ func (o LTMPersistenceHost) Timeout() (string, error) { return text(o.node, "tim
 //
 // ltm/persistence/mcp.
 //
-// Kind ltm/persistence/mcp. Access: refer.
+// Kind ltm/persistence/mcp. Access: read.
 type LTMPersistenceMcp struct{ node }
 
 // KindLTMPersistenceMcp is the kind of [LTMPersistenceMcp], for a load.
@@ -7422,6 +8226,20 @@ func (LTMPersistenceMcp) Kind() string { return KindLTMPersistenceMcp }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMPersistenceMcp) Ref() Ref[LTMPersistenceMcp] { return Ref[LTMPersistenceMcp]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMPersistenceMcp) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMPersistenceMcp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMPersistenceMcp) Description() (string, error) { return text(o.node, "description") }
+
+// OverrideConnectionLimit returns override-connection-limit. override-connection-limit.
+func (o LTMPersistenceMcp) OverrideConnectionLimit() (string, error) {
+	return text(o.node, "override-connection-limit")
+}
 
 // LTMPersistenceMsrdp is an object of the kind ltm/persistence/msrdp.
 //
@@ -7842,8 +8660,13 @@ func (o LTMPolicy) Requires() (string, error) { return text(o.node, "requires") 
 // Status returns status. status. Default: uninitialized.
 func (o LTMPolicy) Status() (string, error) { return text(o.node, "status") }
 
-// Strategy returns strategy. strategy.
-func (o LTMPolicy) Strategy() (string, error) { return text(o.node, "strategy") }
+// StrategyLink returns the link of [LTMPolicy.Strategy] with its state.
+func (o LTMPolicy) StrategyLink() Link[LTMPolicyStrategy] {
+	return linkOf[LTMPolicyStrategy](o.node, "strategy")
+}
+
+// Strategy follows the link strategy. strategy.
+func (o LTMPolicy) Strategy() (LTMPolicyStrategy, error) { return o.StrategyLink().Get() }
 
 // Rules returns the parts rules. rules.
 func (o LTMPolicy) Rules() (Parts[LTMPolicyRule], error) {
@@ -9685,7 +10508,7 @@ func (e LTMPoolMemberEdit) ClearFqdnAutopopulate() LTMPoolMemberEdit {
 //
 // ltm/profile/aimcp.
 //
-// Kind ltm/profile/aimcp. Access: refer.
+// Kind ltm/profile/aimcp. Access: read.
 type LTMProfileAimcp struct{ node }
 
 // KindLTMProfileAimcp is the kind of [LTMProfileAimcp], for a load.
@@ -9696,6 +10519,15 @@ func (LTMProfileAimcp) Kind() string { return KindLTMProfileAimcp }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileAimcp) Ref() Ref[LTMProfileAimcp] { return Ref[LTMProfileAimcp]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileAimcp) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileAimcp) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileAimcp) Description() (string, error) { return text(o.node, "description") }
 
 // LTMProfileAnalytics is an object of the kind ltm/profile/analytics.
 //
@@ -9990,9 +10822,14 @@ func (o LTMProfileClassification) AvrStatCollect() (string, error) {
 	return text(o.node, "avr-stat-collect")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileClassification) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// DefaultsFromLink returns the link of [LTMProfileClassification.DefaultsFrom] with its state.
+func (o LTMProfileClassification) DefaultsFromLink() Link[LTMProfileClassification] {
+	return linkOf[LTMProfileClassification](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileClassification) DefaultsFrom() (LTMProfileClassification, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // Description returns description. description.
@@ -10014,8 +10851,13 @@ func (o LTMProfileClassification) LogUnclassifiedDomain() (string, error) {
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileClassification) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
-// Preset returns preset. preset. Default: /Common/ce.
-func (o LTMProfileClassification) Preset() (string, error) { return text(o.node, "preset") }
+// PresetLink returns the link of [LTMProfileClassification.Preset] with its state.
+func (o LTMProfileClassification) PresetLink() Link[LTMClassificationCe] {
+	return linkOf[LTMClassificationCe](o.node, "preset")
+}
+
+// Preset follows the link preset. preset. Default: /Common/ce.
+func (o LTMProfileClassification) Preset() (LTMClassificationCe, error) { return o.PresetLink().Get() }
 
 // SMTPServer returns smtp-server. smtp-server.
 func (o LTMProfileClassification) SMTPServer() (string, error) { return text(o.node, "smtp-server") }
@@ -11590,7 +12432,7 @@ func (e LTMProfileClientSSLCertKeyChainEdit) ClearUsage() LTMProfileClientSSLCer
 //
 // ltm/profile/connector.
 //
-// Kind ltm/profile/connector. Access: refer.
+// Kind ltm/profile/connector. Access: read.
 type LTMProfileConnector struct{ node }
 
 // KindLTMProfileConnector is the kind of [LTMProfileConnector], for a load.
@@ -11602,6 +12444,27 @@ func (LTMProfileConnector) Kind() string { return KindLTMProfileConnector }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileConnector) Ref() Ref[LTMProfileConnector] {
 	return Ref[LTMProfileConnector]{o.NativeKey()}
+}
+
+// AppService returns app-service. app-service.
+func (o LTMProfileConnector) AppService() (string, error) { return text(o.node, "app-service") }
+
+// ConnectOnData returns connect-on-data. connect-on-data.
+func (o LTMProfileConnector) ConnectOnData() (string, error) { return text(o.node, "connect-on-data") }
+
+// ConnectionTimeout returns connection-timeout. connection-timeout.
+func (o LTMProfileConnector) ConnectionTimeout() (int64, error) {
+	return integer(o.node, "connection-timeout")
+}
+
+// EntryVirtualServer returns entry-virtual-server. entry-virtual-server.
+func (o LTMProfileConnector) EntryVirtualServer() (string, error) {
+	return text(o.node, "entry-virtual-server")
+}
+
+// ServiceDownAction returns service-down-action. service-down-action.
+func (o LTMProfileConnector) ServiceDownAction() (string, error) {
+	return text(o.node, "service-down-action")
 }
 
 // LTMProfileDhcpv4 is an object of the kind ltm/profile/dhcpv4.
@@ -11628,8 +12491,13 @@ func (o LTMProfileDhcpv4) DefaultLeaseTime() (int64, error) {
 	return integer(o.node, "default-lease-time")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileDhcpv4) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileDhcpv4.DefaultsFrom] with its state.
+func (o LTMProfileDhcpv4) DefaultsFromLink() Link[LTMProfileDhcpv4] {
+	return linkOf[LTMProfileDhcpv4](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileDhcpv4) DefaultsFrom() (LTMProfileDhcpv4, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o LTMProfileDhcpv4) Description() (string, error) { return text(o.node, "description") }
@@ -11657,6 +12525,14 @@ func (o LTMProfileDhcpv4) TTLDecValue() (string, error) { return text(o.node, "t
 // TTLValue returns ttl-value. ttl-value. Default: 0.
 func (o LTMProfileDhcpv4) TTLValue() (int64, error) { return integer(o.node, "ttl-value") }
 
+// LeaseQueryMaxRetry returns lease-query-max-retry. lease-query-max-retry.
+func (o LTMProfileDhcpv4) LeaseQueryMaxRetry() (int64, error) {
+	return integer(o.node, "lease-query-max-retry")
+}
+
+// LeaseQueryOnly returns lease-query-only. lease-query-only.
+func (o LTMProfileDhcpv4) LeaseQueryOnly() (string, error) { return text(o.node, "lease-query-only") }
+
 // LTMProfileDhcpv6 is an object of the kind ltm/profile/dhcpv6.
 //
 // ltm/profile/dhcpv6.
@@ -11681,8 +12557,13 @@ func (o LTMProfileDhcpv6) DefaultLeaseTime() (int64, error) {
 	return integer(o.node, "default-lease-time")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileDhcpv6) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileDhcpv6.DefaultsFrom] with its state.
+func (o LTMProfileDhcpv6) DefaultsFromLink() Link[LTMProfileDhcpv6] {
+	return linkOf[LTMProfileDhcpv6](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileDhcpv6) DefaultsFrom() (LTMProfileDhcpv6, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o LTMProfileDhcpv6) Description() (string, error) { return text(o.node, "description") }
@@ -11700,6 +12581,14 @@ func (o LTMProfileDhcpv6) TmPartition() (string, error) { return text(o.node, "t
 func (o LTMProfileDhcpv6) TransactionTimeout() (int64, error) {
 	return integer(o.node, "transaction-timeout")
 }
+
+// LeaseQueryMaxRetry returns lease-query-max-retry. lease-query-max-retry.
+func (o LTMProfileDhcpv6) LeaseQueryMaxRetry() (int64, error) {
+	return integer(o.node, "lease-query-max-retry")
+}
+
+// LeaseQueryOnly returns lease-query-only. lease-query-only.
+func (o LTMProfileDhcpv6) LeaseQueryOnly() (string, error) { return text(o.node, "lease-query-only") }
 
 // LTMProfileDiameter is an object of the kind ltm/profile/diameter.
 //
@@ -11905,6 +12794,14 @@ func (o LTMProfileDNS) UnhandledQueryAction() (string, error) {
 // UseLocalBind returns use-local-bind. use-local-bind. Default: yes.
 func (o LTMProfileDNS) UseLocalBind() (string, error) { return text(o.node, "use-local-bind") }
 
+// Edns0ClientSubnetInsert returns edns0-client-subnet-insert. edns0-client-subnet-insert.
+func (o LTMProfileDNS) Edns0ClientSubnetInsert() (string, error) {
+	return text(o.node, "edns0-client-subnet-insert")
+}
+
+// EnableOdoh returns enable-odoh. enable-odoh.
+func (o LTMProfileDNS) EnableOdoh() (string, error) { return text(o.node, "enable-odoh") }
+
 // LTMProfileDNSLogging is an object of the kind ltm/profile/dns-logging.
 //
 // ltm/profile/dns-logging.
@@ -11970,7 +12867,7 @@ func (o LTMProfileDNSLogging) TmPartition() (string, error) { return text(o.node
 //
 // ltm/profile/doh-proxy.
 //
-// Kind ltm/profile/doh-proxy. Access: refer.
+// Kind ltm/profile/doh-proxy. Access: read.
 type LTMProfileDohProxy struct{ node }
 
 // KindLTMProfileDohProxy is the kind of [LTMProfileDohProxy], for a load.
@@ -11984,11 +12881,20 @@ func (o LTMProfileDohProxy) Ref() Ref[LTMProfileDohProxy] {
 	return Ref[LTMProfileDohProxy]{o.NativeKey()}
 }
 
+// AppService returns app-service. app-service.
+func (o LTMProfileDohProxy) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileDohProxy) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileDohProxy) Description() (string, error) { return text(o.node, "description") }
+
 // LTMProfileDohServer is an object of the kind ltm/profile/doh-server.
 //
 // ltm/profile/doh-server.
 //
-// Kind ltm/profile/doh-server. Access: refer.
+// Kind ltm/profile/doh-server. Access: read.
 type LTMProfileDohServer struct{ node }
 
 // KindLTMProfileDohServer is the kind of [LTMProfileDohServer], for a load.
@@ -12001,6 +12907,15 @@ func (LTMProfileDohServer) Kind() string { return KindLTMProfileDohServer }
 func (o LTMProfileDohServer) Ref() Ref[LTMProfileDohServer] {
 	return Ref[LTMProfileDohServer]{o.NativeKey()}
 }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileDohServer) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileDohServer) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileDohServer) Description() (string, error) { return text(o.node, "description") }
 
 // LTMProfileFasthttp is an object of the kind ltm/profile/fasthttp.
 //
@@ -12151,8 +13066,13 @@ func (o LTMProfileFastl4) AppService() (string, error) { return text(o.node, "ap
 // ClientTimeout returns client-timeout. client-timeout. Default: 30.
 func (o LTMProfileFastl4) ClientTimeout() (int64, error) { return integer(o.node, "client-timeout") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileFastl4) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileFastl4.DefaultsFrom] with its state.
+func (o LTMProfileFastl4) DefaultsFromLink() Link[LTMProfileFastl4] {
+	return linkOf[LTMProfileFastl4](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileFastl4) DefaultsFrom() (LTMProfileFastl4, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o LTMProfileFastl4) Description() (string, error) { return text(o.node, "description") }
@@ -12325,6 +13245,59 @@ func (o LTMProfileFastl4) TCPWscaleMode() (string, error) { return text(o.node, 
 // TimeoutRecovery returns timeout-recovery. timeout-recovery. Default: disconnect.
 func (o LTMProfileFastl4) TimeoutRecovery() (string, error) { return text(o.node, "timeout-recovery") }
 
+// OtherPvaClientpktsThreshold returns other-pva-clientpkts-threshold. other-pva-clientpkts-threshold.
+func (o LTMProfileFastl4) OtherPvaClientpktsThreshold() (int64, error) {
+	return integer(o.node, "other-pva-clientpkts-threshold")
+}
+
+// OtherPvaOffloadDirection returns other-pva-offload-direction. other-pva-offload-direction.
+func (o LTMProfileFastl4) OtherPvaOffloadDirection() (string, error) {
+	return text(o.node, "other-pva-offload-direction")
+}
+
+// OtherPvaServerpktsThreshold returns other-pva-serverpkts-threshold. other-pva-serverpkts-threshold.
+func (o LTMProfileFastl4) OtherPvaServerpktsThreshold() (int64, error) {
+	return integer(o.node, "other-pva-serverpkts-threshold")
+}
+
+// OtherPvaWhentoOffload returns other-pva-whento-offload. other-pva-whento-offload.
+func (o LTMProfileFastl4) OtherPvaWhentoOffload() (string, error) {
+	return text(o.node, "other-pva-whento-offload")
+}
+
+// PvaOffloadDynamicPriority returns pva-offload-dynamic-priority. pva-offload-dynamic-priority.
+func (o LTMProfileFastl4) PvaOffloadDynamicPriority() (string, error) {
+	return text(o.node, "pva-offload-dynamic-priority")
+}
+
+// PvaOffloadInitialPriority returns pva-offload-initial-priority. pva-offload-initial-priority.
+func (o LTMProfileFastl4) PvaOffloadInitialPriority() (string, error) {
+	return text(o.node, "pva-offload-initial-priority")
+}
+
+// ResetOnClientFin returns reset-on-client-fin. reset-on-client-fin.
+func (o LTMProfileFastl4) ResetOnClientFin() (string, error) {
+	return text(o.node, "reset-on-client-fin")
+}
+
+// SYNCookieDsrFlowResetBy returns syn-cookie-dsr-flow-reset-by. syn-cookie-dsr-flow-reset-by.
+func (o LTMProfileFastl4) SYNCookieDsrFlowResetBy() (string, error) {
+	return text(o.node, "syn-cookie-dsr-flow-reset-by")
+}
+
+// SYNCookieMSS returns syn-cookie-mss. syn-cookie-mss.
+func (o LTMProfileFastl4) SYNCookieMSS() (int64, error) { return integer(o.node, "syn-cookie-mss") }
+
+// TCPPvaOffloadDirection returns tcp-pva-offload-direction. tcp-pva-offload-direction.
+func (o LTMProfileFastl4) TCPPvaOffloadDirection() (string, error) {
+	return text(o.node, "tcp-pva-offload-direction")
+}
+
+// TCPPvaWhentoOffload returns tcp-pva-whento-offload. tcp-pva-whento-offload.
+func (o LTMProfileFastl4) TCPPvaWhentoOffload() (string, error) {
+	return text(o.node, "tcp-pva-whento-offload")
+}
+
 // LTMProfileFastl4Edit changes one ltm/profile/fastl4 in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -12360,8 +13333,8 @@ func (e LTMProfileFastl4Edit) ClearClientTimeout() LTMProfileFastl4Edit {
 }
 
 // SetDefaultsFrom sets defaults-from. defaults-from.
-func (e LTMProfileFastl4Edit) SetDefaultsFrom(value string) LTMProfileFastl4Edit {
-	e.set("defaults-from", native.Text(value))
+func (e LTMProfileFastl4Edit) SetDefaultsFrom(target Named[LTMProfileFastl4]) LTMProfileFastl4Edit {
+	linkTo(e.edit, "defaults-from", target)
 	return e
 }
 
@@ -12911,6 +13884,138 @@ func (e LTMProfileFastl4Edit) ClearTimeoutRecovery() LTMProfileFastl4Edit {
 	return e
 }
 
+// SetOtherPvaClientpktsThreshold sets other-pva-clientpkts-threshold. other-pva-clientpkts-threshold.
+func (e LTMProfileFastl4Edit) SetOtherPvaClientpktsThreshold(value int64) LTMProfileFastl4Edit {
+	e.set("other-pva-clientpkts-threshold", native.Integer(value))
+	return e
+}
+
+// ClearOtherPvaClientpktsThreshold gives other-pva-clientpkts-threshold its default.
+func (e LTMProfileFastl4Edit) ClearOtherPvaClientpktsThreshold() LTMProfileFastl4Edit {
+	e.clear("other-pva-clientpkts-threshold")
+	return e
+}
+
+// SetOtherPvaOffloadDirection sets other-pva-offload-direction. other-pva-offload-direction.
+func (e LTMProfileFastl4Edit) SetOtherPvaOffloadDirection(value string) LTMProfileFastl4Edit {
+	e.set("other-pva-offload-direction", native.Text(value))
+	return e
+}
+
+// ClearOtherPvaOffloadDirection gives other-pva-offload-direction its default.
+func (e LTMProfileFastl4Edit) ClearOtherPvaOffloadDirection() LTMProfileFastl4Edit {
+	e.clear("other-pva-offload-direction")
+	return e
+}
+
+// SetOtherPvaServerpktsThreshold sets other-pva-serverpkts-threshold. other-pva-serverpkts-threshold.
+func (e LTMProfileFastl4Edit) SetOtherPvaServerpktsThreshold(value int64) LTMProfileFastl4Edit {
+	e.set("other-pva-serverpkts-threshold", native.Integer(value))
+	return e
+}
+
+// ClearOtherPvaServerpktsThreshold gives other-pva-serverpkts-threshold its default.
+func (e LTMProfileFastl4Edit) ClearOtherPvaServerpktsThreshold() LTMProfileFastl4Edit {
+	e.clear("other-pva-serverpkts-threshold")
+	return e
+}
+
+// SetOtherPvaWhentoOffload sets other-pva-whento-offload. other-pva-whento-offload.
+func (e LTMProfileFastl4Edit) SetOtherPvaWhentoOffload(value string) LTMProfileFastl4Edit {
+	e.set("other-pva-whento-offload", native.Text(value))
+	return e
+}
+
+// ClearOtherPvaWhentoOffload gives other-pva-whento-offload its default.
+func (e LTMProfileFastl4Edit) ClearOtherPvaWhentoOffload() LTMProfileFastl4Edit {
+	e.clear("other-pva-whento-offload")
+	return e
+}
+
+// SetPvaOffloadDynamicPriority sets pva-offload-dynamic-priority. pva-offload-dynamic-priority.
+func (e LTMProfileFastl4Edit) SetPvaOffloadDynamicPriority(value string) LTMProfileFastl4Edit {
+	e.set("pva-offload-dynamic-priority", native.Text(value))
+	return e
+}
+
+// ClearPvaOffloadDynamicPriority gives pva-offload-dynamic-priority its default.
+func (e LTMProfileFastl4Edit) ClearPvaOffloadDynamicPriority() LTMProfileFastl4Edit {
+	e.clear("pva-offload-dynamic-priority")
+	return e
+}
+
+// SetPvaOffloadInitialPriority sets pva-offload-initial-priority. pva-offload-initial-priority.
+func (e LTMProfileFastl4Edit) SetPvaOffloadInitialPriority(value string) LTMProfileFastl4Edit {
+	e.set("pva-offload-initial-priority", native.Text(value))
+	return e
+}
+
+// ClearPvaOffloadInitialPriority gives pva-offload-initial-priority its default.
+func (e LTMProfileFastl4Edit) ClearPvaOffloadInitialPriority() LTMProfileFastl4Edit {
+	e.clear("pva-offload-initial-priority")
+	return e
+}
+
+// SetResetOnClientFin sets reset-on-client-fin. reset-on-client-fin.
+func (e LTMProfileFastl4Edit) SetResetOnClientFin(value string) LTMProfileFastl4Edit {
+	e.set("reset-on-client-fin", native.Text(value))
+	return e
+}
+
+// ClearResetOnClientFin gives reset-on-client-fin its default.
+func (e LTMProfileFastl4Edit) ClearResetOnClientFin() LTMProfileFastl4Edit {
+	e.clear("reset-on-client-fin")
+	return e
+}
+
+// SetSYNCookieDsrFlowResetBy sets syn-cookie-dsr-flow-reset-by. syn-cookie-dsr-flow-reset-by.
+func (e LTMProfileFastl4Edit) SetSYNCookieDsrFlowResetBy(value string) LTMProfileFastl4Edit {
+	e.set("syn-cookie-dsr-flow-reset-by", native.Text(value))
+	return e
+}
+
+// ClearSYNCookieDsrFlowResetBy gives syn-cookie-dsr-flow-reset-by its default.
+func (e LTMProfileFastl4Edit) ClearSYNCookieDsrFlowResetBy() LTMProfileFastl4Edit {
+	e.clear("syn-cookie-dsr-flow-reset-by")
+	return e
+}
+
+// SetSYNCookieMSS sets syn-cookie-mss. syn-cookie-mss.
+func (e LTMProfileFastl4Edit) SetSYNCookieMSS(value int64) LTMProfileFastl4Edit {
+	e.set("syn-cookie-mss", native.Integer(value))
+	return e
+}
+
+// ClearSYNCookieMSS gives syn-cookie-mss its default.
+func (e LTMProfileFastl4Edit) ClearSYNCookieMSS() LTMProfileFastl4Edit {
+	e.clear("syn-cookie-mss")
+	return e
+}
+
+// SetTCPPvaOffloadDirection sets tcp-pva-offload-direction. tcp-pva-offload-direction.
+func (e LTMProfileFastl4Edit) SetTCPPvaOffloadDirection(value string) LTMProfileFastl4Edit {
+	e.set("tcp-pva-offload-direction", native.Text(value))
+	return e
+}
+
+// ClearTCPPvaOffloadDirection gives tcp-pva-offload-direction its default.
+func (e LTMProfileFastl4Edit) ClearTCPPvaOffloadDirection() LTMProfileFastl4Edit {
+	e.clear("tcp-pva-offload-direction")
+	return e
+}
+
+// SetTCPPvaWhentoOffload sets tcp-pva-whento-offload. tcp-pva-whento-offload.
+func (e LTMProfileFastl4Edit) SetTCPPvaWhentoOffload(value string) LTMProfileFastl4Edit {
+	e.set("tcp-pva-whento-offload", native.Text(value))
+	return e
+}
+
+// ClearTCPPvaWhentoOffload gives tcp-pva-whento-offload its default.
+func (e LTMProfileFastl4Edit) ClearTCPPvaWhentoOffload() LTMProfileFastl4Edit {
+	e.clear("tcp-pva-whento-offload")
+	return e
+}
+
 // LTMProfileFix is an object of the kind ltm/profile/fix.
 //
 // ltm/profile/fix.
@@ -13023,11 +14128,22 @@ func (o LTMProfileFTP) Security() (string, error) { return text(o.node, "securit
 // TranslateExtended returns translate-extended. translate-extended. Default: enabled.
 func (o LTMProfileFTP) TranslateExtended() (string, error) { return text(o.node, "translate-extended") }
 
+// AllowActiveMode returns allow-active-mode. allow-active-mode.
+func (o LTMProfileFTP) AllowActiveMode() (string, error) { return text(o.node, "allow-active-mode") }
+
+// EnforceTLSSessionReuse returns enforce-tls-session-reuse. enforce-tls-session-reuse.
+func (o LTMProfileFTP) EnforceTLSSessionReuse() (string, error) {
+	return text(o.node, "enforce-tls-session-reuse")
+}
+
+// FTPsMode returns ftps-mode. ftps-mode.
+func (o LTMProfileFTP) FTPsMode() (string, error) { return text(o.node, "ftps-mode") }
+
 // LTMProfileGeoredundancy is an object of the kind ltm/profile/georedundancy.
 //
 // ltm/profile/georedundancy.
 //
-// Kind ltm/profile/georedundancy. Access: refer.
+// Kind ltm/profile/georedundancy. Access: read.
 type LTMProfileGeoredundancy struct{ node }
 
 // KindLTMProfileGeoredundancy is the kind of [LTMProfileGeoredundancy], for a load.
@@ -13039,6 +14155,56 @@ func (LTMProfileGeoredundancy) Kind() string { return KindLTMProfileGeoredundanc
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileGeoredundancy) Ref() Ref[LTMProfileGeoredundancy] {
 	return Ref[LTMProfileGeoredundancy]{o.NativeKey()}
+}
+
+// AppService returns app-service. app-service.
+func (o LTMProfileGeoredundancy) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileGeoredundancy) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileGeoredundancy) Description() (string, error) { return text(o.node, "description") }
+
+// GroupID returns group-id. group-id.
+func (o LTMProfileGeoredundancy) GroupID() (string, error) { return text(o.node, "group-id") }
+
+// LocalSiteID returns local-site-id. local-site-id.
+func (o LTMProfileGeoredundancy) LocalSiteID() (string, error) { return text(o.node, "local-site-id") }
+
+// MessageSendMaxRetries returns message-send-max-retries. message-send-max-retries.
+func (o LTMProfileGeoredundancy) MessageSendMaxRetries() (int64, error) {
+	return integer(o.node, "message-send-max-retries")
+}
+
+// MessageTimeoutMs returns message-timeout-ms. message-timeout-ms.
+func (o LTMProfileGeoredundancy) MessageTimeoutMs() (int64, error) {
+	return integer(o.node, "message-timeout-ms")
+}
+
+// MetadataRefreshIntervalMs returns metadata-refresh-interval-ms. metadata-refresh-interval-ms.
+func (o LTMProfileGeoredundancy) MetadataRefreshIntervalMs() (int64, error) {
+	return integer(o.node, "metadata-refresh-interval-ms")
+}
+
+// ReadBrokerList returns read-broker-list. read-broker-list.
+func (o LTMProfileGeoredundancy) ReadBrokerList() (string, error) {
+	return text(o.node, "read-broker-list")
+}
+
+// RemoteSiteID returns remote-site-id. remote-site-id.
+func (o LTMProfileGeoredundancy) RemoteSiteID() (string, error) {
+	return text(o.node, "remote-site-id")
+}
+
+// TransportName returns transport-name. transport-name.
+func (o LTMProfileGeoredundancy) TransportName() (string, error) {
+	return text(o.node, "transport-name")
+}
+
+// WriteBrokerList returns write-broker-list. write-broker-list.
+func (o LTMProfileGeoredundancy) WriteBrokerList() (string, error) {
+	return text(o.node, "write-broker-list")
 }
 
 // LTMProfileGtp is an object of the kind ltm/profile/gtp.
@@ -13215,6 +14381,11 @@ func (o LTMProfileHTTP) ViaResponse() (string, error) { return text(o.node, "via
 // XFFAlternativeNames returns xff-alternative-names. xff-alternative-names.
 func (o LTMProfileHTTP) XFFAlternativeNames() (string, error) {
 	return text(o.node, "xff-alternative-names")
+}
+
+// OneconnectStatusReuse returns oneconnect-status-reuse. oneconnect-status-reuse.
+func (o LTMProfileHTTP) OneconnectStatusReuse() (string, error) {
+	return text(o.node, "oneconnect-status-reuse")
 }
 
 // LTMProfileHTTPEdit changes one ltm/profile/http in a transaction. A Set method sets a field, and a
@@ -13539,6 +14710,18 @@ func (e LTMProfileHTTPEdit) ClearXFFAlternativeNames() LTMProfileHTTPEdit {
 	return e
 }
 
+// SetOneconnectStatusReuse sets oneconnect-status-reuse. oneconnect-status-reuse.
+func (e LTMProfileHTTPEdit) SetOneconnectStatusReuse(value string) LTMProfileHTTPEdit {
+	e.set("oneconnect-status-reuse", native.Text(value))
+	return e
+}
+
+// ClearOneconnectStatusReuse gives oneconnect-status-reuse its default.
+func (e LTMProfileHTTPEdit) ClearOneconnectStatusReuse() LTMProfileHTTPEdit {
+	e.clear("oneconnect-status-reuse")
+	return e
+}
+
 // LTMProfileHTTPCompression is an object of the kind ltm/profile/http-compression.
 //
 // ltm/profile/http-compression.
@@ -13596,9 +14779,14 @@ func (o LTMProfileHTTPCompression) CPUSaverLow() (int64, error) {
 	return integer(o.node, "cpu-saver-low")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileHTTPCompression) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// DefaultsFromLink returns the link of [LTMProfileHTTPCompression.DefaultsFrom] with its state.
+func (o LTMProfileHTTPCompression) DefaultsFromLink() Link[LTMProfileHTTPCompression] {
+	return linkOf[LTMProfileHTTPCompression](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileHTTPCompression) DefaultsFrom() (LTMProfileHTTPCompression, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // Description returns description. description.
@@ -13764,8 +14952,8 @@ func (e LTMProfileHTTPCompressionEdit) ClearCPUSaverLow() LTMProfileHTTPCompress
 }
 
 // SetDefaultsFrom sets defaults-from. defaults-from.
-func (e LTMProfileHTTPCompressionEdit) SetDefaultsFrom(value string) LTMProfileHTTPCompressionEdit {
-	e.set("defaults-from", native.Text(value))
+func (e LTMProfileHTTPCompressionEdit) SetDefaultsFrom(target Named[LTMProfileHTTPCompression]) LTMProfileHTTPCompressionEdit {
+	linkTo(e.edit, "defaults-from", target)
 	return e
 }
 
@@ -14026,6 +15214,11 @@ func (o LTMProfileHttp2) ReceiveWindow() (int64, error) { return integer(o.node,
 // WriteSize returns write-size. write-size. Default: 16384.
 func (o LTMProfileHttp2) WriteSize() (int64, error) { return integer(o.node, "write-size") }
 
+// IncludeContentLength returns include-content-length. include-content-length.
+func (o LTMProfileHttp2) IncludeContentLength() (string, error) {
+	return text(o.node, "include-content-length")
+}
+
 // LTMProfileHttp2Edit changes one ltm/profile/http2 in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -14204,11 +15397,23 @@ func (e LTMProfileHttp2Edit) ClearWriteSize() LTMProfileHttp2Edit {
 	return e
 }
 
+// SetIncludeContentLength sets include-content-length. include-content-length.
+func (e LTMProfileHttp2Edit) SetIncludeContentLength(value string) LTMProfileHttp2Edit {
+	e.set("include-content-length", native.Text(value))
+	return e
+}
+
+// ClearIncludeContentLength gives include-content-length its default.
+func (e LTMProfileHttp2Edit) ClearIncludeContentLength() LTMProfileHttp2Edit {
+	e.clear("include-content-length")
+	return e
+}
+
 // LTMProfileHttp3 is an object of the kind ltm/profile/http3.
 //
 // ltm/profile/http3.
 //
-// Kind ltm/profile/http3. Access: refer.
+// Kind ltm/profile/http3. Access: read.
 type LTMProfileHttp3 struct{ node }
 
 // KindLTMProfileHttp3 is the kind of [LTMProfileHttp3], for a load.
@@ -14220,11 +15425,25 @@ func (LTMProfileHttp3) Kind() string { return KindLTMProfileHttp3 }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileHttp3) Ref() Ref[LTMProfileHttp3] { return Ref[LTMProfileHttp3]{o.NativeKey()} }
 
+// AppService returns app-service. app-service.
+func (o LTMProfileHttp3) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileHttp3) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileHttp3) Description() (string, error) { return text(o.node, "description") }
+
+// HeaderTableSize returns header-table-size. header-table-size.
+func (o LTMProfileHttp3) HeaderTableSize() (int64, error) {
+	return integer(o.node, "header-table-size")
+}
+
 // LTMProfileHttprouter is an object of the kind ltm/profile/httprouter.
 //
 // ltm/profile/httprouter.
 //
-// Kind ltm/profile/httprouter. Access: refer.
+// Kind ltm/profile/httprouter. Access: read.
 type LTMProfileHttprouter struct{ node }
 
 // KindLTMProfileHttprouter is the kind of [LTMProfileHttprouter], for a load.
@@ -14237,6 +15456,15 @@ func (LTMProfileHttprouter) Kind() string { return KindLTMProfileHttprouter }
 func (o LTMProfileHttprouter) Ref() Ref[LTMProfileHttprouter] {
 	return Ref[LTMProfileHttprouter]{o.NativeKey()}
 }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileHttprouter) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileHttprouter) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileHttprouter) Description() (string, error) { return text(o.node, "description") }
 
 // LTMProfileICAP is an object of the kind ltm/profile/icap.
 //
@@ -14335,7 +15563,7 @@ func (o LTMProfileIlx) Plugin() (string, error) { return text(o.node, "plugin") 
 //
 // ltm/profile/imap.
 //
-// Kind ltm/profile/imap. Access: refer.
+// Kind ltm/profile/imap. Access: read.
 type LTMProfileIMAP struct{ node }
 
 // KindLTMProfileIMAP is the kind of [LTMProfileIMAP], for a load.
@@ -14346,6 +15574,18 @@ func (LTMProfileIMAP) Kind() string { return KindLTMProfileIMAP }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileIMAP) Ref() Ref[LTMProfileIMAP] { return Ref[LTMProfileIMAP]{o.NativeKey()} }
+
+// ActivationMode returns activation-mode. activation-mode.
+func (o LTMProfileIMAP) ActivationMode() (string, error) { return text(o.node, "activation-mode") }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileIMAP) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileIMAP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileIMAP) Description() (string, error) { return text(o.node, "description") }
 
 // LTMProfileIpother is an object of the kind ltm/profile/ipother.
 //
@@ -14377,6 +15617,15 @@ func (o LTMProfileIpother) IdleTimeout() (string, error) { return text(o.node, "
 
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileIpother) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+
+// IPTTLMode returns ip-ttl-mode. ip-ttl-mode.
+func (o LTMProfileIpother) IPTTLMode() (string, error) { return text(o.node, "ip-ttl-mode") }
+
+// IPTTLV4 returns ip-ttl-v4. ip-ttl-v4.
+func (o LTMProfileIpother) IPTTLV4() (int64, error) { return integer(o.node, "ip-ttl-v4") }
+
+// IPTTLV6 returns ip-ttl-v6. ip-ttl-v6.
+func (o LTMProfileIpother) IPTTLV6() (int64, error) { return integer(o.node, "ip-ttl-v6") }
 
 // LTMProfileIpsecalg is an object of the kind ltm/profile/ipsecalg.
 //
@@ -14431,7 +15680,7 @@ func (o LTMProfileIpsecalg) PendingIkeConnectionLimit() (int64, error) {
 //
 // ltm/profile/json.
 //
-// Kind ltm/profile/json. Access: refer.
+// Kind ltm/profile/json. Access: read.
 type LTMProfileJSON struct{ node }
 
 // KindLTMProfileJSON is the kind of [LTMProfileJSON], for a load.
@@ -14442,6 +15691,26 @@ func (LTMProfileJSON) Kind() string { return KindLTMProfileJSON }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileJSON) Ref() Ref[LTMProfileJSON] { return Ref[LTMProfileJSON]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileJSON) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileJSON) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileJSON) Description() (string, error) { return text(o.node, "description") }
+
+// MaximumBytes returns maximum-bytes. maximum-bytes.
+func (o LTMProfileJSON) MaximumBytes() (int64, error) { return integer(o.node, "maximum-bytes") }
+
+// MaximumEntries returns maximum-entries. maximum-entries.
+func (o LTMProfileJSON) MaximumEntries() (int64, error) { return integer(o.node, "maximum-entries") }
+
+// MaximumNonJSONBytes returns maximum-non-json-bytes. maximum-non-json-bytes.
+func (o LTMProfileJSON) MaximumNonJSONBytes() (int64, error) {
+	return integer(o.node, "maximum-non-json-bytes")
+}
 
 // LTMProfileMapT is an object of the kind ltm/profile/map-t.
 //
@@ -14585,7 +15854,7 @@ func (o LTMProfileMqtt) TmPartition() (string, error) { return text(o.node, "tm-
 //
 // ltm/profile/mr-ratelimit.
 //
-// Kind ltm/profile/mr-ratelimit. Access: refer.
+// Kind ltm/profile/mr-ratelimit. Access: read.
 type LTMProfileMrRatelimit struct{ node }
 
 // KindLTMProfileMrRatelimit is the kind of [LTMProfileMrRatelimit], for a load.
@@ -14597,6 +15866,35 @@ func (LTMProfileMrRatelimit) Kind() string { return KindLTMProfileMrRatelimit }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileMrRatelimit) Ref() Ref[LTMProfileMrRatelimit] {
 	return Ref[LTMProfileMrRatelimit]{o.NativeKey()}
+}
+
+// AppService returns app-service. app-service.
+func (o LTMProfileMrRatelimit) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileMrRatelimit) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileMrRatelimit) Description() (string, error) { return text(o.node, "description") }
+
+// EgressByteRateThresholdPerConn returns egress-byte-rate-threshold-per-conn. egress-byte-rate-threshold-per-conn.
+func (o LTMProfileMrRatelimit) EgressByteRateThresholdPerConn() (int64, error) {
+	return integer(o.node, "egress-byte-rate-threshold-per-conn")
+}
+
+// EgressMsgRateThresholdPerConn returns egress-msg-rate-threshold-per-conn. egress-msg-rate-threshold-per-conn.
+func (o LTMProfileMrRatelimit) EgressMsgRateThresholdPerConn() (int64, error) {
+	return integer(o.node, "egress-msg-rate-threshold-per-conn")
+}
+
+// IngressByteRateThresholdPerConn returns ingress-byte-rate-threshold-per-conn. ingress-byte-rate-threshold-per-conn.
+func (o LTMProfileMrRatelimit) IngressByteRateThresholdPerConn() (int64, error) {
+	return integer(o.node, "ingress-byte-rate-threshold-per-conn")
+}
+
+// IngressMsgRateThresholdPerConn returns ingress-msg-rate-threshold-per-conn. ingress-msg-rate-threshold-per-conn.
+func (o LTMProfileMrRatelimit) IngressMsgRateThresholdPerConn() (int64, error) {
+	return integer(o.node, "ingress-msg-rate-threshold-per-conn")
 }
 
 // LTMProfileMrRatelimitAction is an object of the kind ltm/profile/mr-ratelimit-action.
@@ -14682,6 +15980,9 @@ func (o LTMProfileNetflow) NetflowVersion() (string, error) { return text(o.node
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileNetflow) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
+// SamplingRate returns sampling-rate. sampling-rate.
+func (o LTMProfileNetflow) SamplingRate() (int64, error) { return integer(o.node, "sampling-rate") }
+
 // LTMProfileNtlm is an object of the kind ltm/profile/ntlm.
 //
 // ltm/profile/ntlm.
@@ -14745,7 +16046,7 @@ func (o LTMProfileNtlm) KeyByWorkstation() (string, error) { return text(o.node,
 //
 // ltm/profile/ocsp.
 //
-// Kind ltm/profile/ocsp. Access: refer.
+// Kind ltm/profile/ocsp. Access: read.
 type LTMProfileOCSP struct{ node }
 
 // KindLTMProfileOCSP is the kind of [LTMProfileOCSP], for a load.
@@ -14756,6 +16057,18 @@ func (LTMProfileOCSP) Kind() string { return KindLTMProfileOCSP }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileOCSP) Ref() Ref[LTMProfileOCSP] { return Ref[LTMProfileOCSP]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileOCSP) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileOCSP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// MaxAge returns max-age. max-age.
+func (o LTMProfileOCSP) MaxAge() (int64, error) { return integer(o.node, "max-age") }
+
+// Nonce returns nonce. nonce.
+func (o LTMProfileOCSP) Nonce() (string, error) { return text(o.node, "nonce") }
 
 // LTMProfileOCSPStaplingParams is an object of the kind ltm/profile/ocsp-stapling-params.
 //
@@ -15138,7 +16451,7 @@ func (o LTMProfilePcp) Undefined() (string, error) { return text(o.node, "undefi
 //
 // ltm/profile/pop3.
 //
-// Kind ltm/profile/pop3. Access: refer.
+// Kind ltm/profile/pop3. Access: read.
 type LTMProfilePop3 struct{ node }
 
 // KindLTMProfilePop3 is the kind of [LTMProfilePop3], for a load.
@@ -15149,6 +16462,18 @@ func (LTMProfilePop3) Kind() string { return KindLTMProfilePop3 }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfilePop3) Ref() Ref[LTMProfilePop3] { return Ref[LTMProfilePop3]{o.NativeKey()} }
+
+// ActivationMode returns activation-mode. activation-mode.
+func (o LTMProfilePop3) ActivationMode() (string, error) { return text(o.node, "activation-mode") }
+
+// AppService returns app-service. app-service.
+func (o LTMProfilePop3) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfilePop3) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfilePop3) Description() (string, error) { return text(o.node, "description") }
 
 // LTMProfilePPTP is an object of the kind ltm/profile/pptp.
 //
@@ -15224,7 +16549,7 @@ func (o LTMProfileQoe) Video() (string, error) { return text(o.node, "video") }
 //
 // ltm/profile/quic.
 //
-// Kind ltm/profile/quic. Access: refer.
+// Kind ltm/profile/quic. Access: read.
 type LTMProfileQuic struct{ node }
 
 // KindLTMProfileQuic is the kind of [LTMProfileQuic], for a load.
@@ -15235,6 +16560,28 @@ func (LTMProfileQuic) Kind() string { return KindLTMProfileQuic }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileQuic) Ref() Ref[LTMProfileQuic] { return Ref[LTMProfileQuic]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileQuic) AppService() (string, error) { return text(o.node, "app-service") }
+
+// BidiConcurrentStreamsPerConnection returns bidi-concurrent-streams-per-connection. bidi-concurrent-streams-per-connection.
+func (o LTMProfileQuic) BidiConcurrentStreamsPerConnection() (int64, error) {
+	return integer(o.node, "bidi-concurrent-streams-per-connection")
+}
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileQuic) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileQuic) Description() (string, error) { return text(o.node, "description") }
+
+// SpinBit returns spin-bit. spin-bit.
+func (o LTMProfileQuic) SpinBit() (string, error) { return text(o.node, "spin-bit") }
+
+// UniConcurrentStreamsPerConnection returns uni-concurrent-streams-per-connection. uni-concurrent-streams-per-connection.
+func (o LTMProfileQuic) UniConcurrentStreamsPerConnection() (int64, error) {
+	return integer(o.node, "uni-concurrent-streams-per-connection")
+}
 
 // LTMProfileRadius is an object of the kind ltm/profile/radius.
 //
@@ -15258,8 +16605,13 @@ func (o LTMProfileRadius) AppService() (string, error) { return text(o.node, "ap
 // Clients returns clients. clients.
 func (o LTMProfileRadius) Clients() (string, error) { return text(o.node, "clients") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileRadius) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileRadius.DefaultsFrom] with its state.
+func (o LTMProfileRadius) DefaultsFromLink() Link[LTMProfileRadius] {
+	return linkOf[LTMProfileRadius](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileRadius) DefaultsFrom() (LTMProfileRadius, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o LTMProfileRadius) Description() (string, error) { return text(o.node, "description") }
@@ -15563,17 +16915,34 @@ func (o LTMProfileRewrite) ClientCachingType() (string, error) {
 	return text(o.node, "client-caching-type")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileRewrite) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileRewrite.DefaultsFrom] with its state.
+func (o LTMProfileRewrite) DefaultsFromLink() Link[LTMProfileRewrite] {
+	return linkOf[LTMProfileRewrite](o.node, "defaults-from")
+}
 
-// JavaCAFile returns java-ca-file. java-ca-file.
-func (o LTMProfileRewrite) JavaCAFile() (string, error) { return text(o.node, "java-ca-file") }
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileRewrite) DefaultsFrom() (LTMProfileRewrite, error) {
+	return o.DefaultsFromLink().Get()
+}
+
+// JavaCAFileLink returns the link of [LTMProfileRewrite.JavaCAFile] with its state.
+func (o LTMProfileRewrite) JavaCAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "java-ca-file")
+}
+
+// JavaCAFile follows the link java-ca-file. java-ca-file.
+func (o LTMProfileRewrite) JavaCAFile() (SysFileSSLCert, error) { return o.JavaCAFileLink().Get() }
 
 // JavaCRL returns java-crl. java-crl.
 func (o LTMProfileRewrite) JavaCRL() (string, error) { return text(o.node, "java-crl") }
 
-// JavaSignKey returns java-sign-key. java-sign-key.
-func (o LTMProfileRewrite) JavaSignKey() (string, error) { return text(o.node, "java-sign-key") }
+// JavaSignKeyLink returns the link of [LTMProfileRewrite.JavaSignKey] with its state.
+func (o LTMProfileRewrite) JavaSignKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "java-sign-key")
+}
+
+// JavaSignKey follows the link java-sign-key. java-sign-key.
+func (o LTMProfileRewrite) JavaSignKey() (SysFileSSLKey, error) { return o.JavaSignKeyLink().Get() }
 
 // JavaSignKeyPassphrase returns java-sign-key-passphrase. java-sign-key-passphrase.
 func (o LTMProfileRewrite) JavaSignKeyPassphrase() (string, error) {
@@ -15585,8 +16954,13 @@ func (o LTMProfileRewrite) JavaSignKeyPassphraseEncrypted() (string, error) {
 	return text(o.node, "java-sign-key-passphrase-encrypted")
 }
 
-// JavaSigner returns java-signer. java-signer.
-func (o LTMProfileRewrite) JavaSigner() (string, error) { return text(o.node, "java-signer") }
+// JavaSignerLink returns the link of [LTMProfileRewrite.JavaSigner] with its state.
+func (o LTMProfileRewrite) JavaSignerLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "java-signer")
+}
+
+// JavaSigner follows the link java-signer. java-signer.
+func (o LTMProfileRewrite) JavaSigner() (SysFileSSLCert, error) { return o.JavaSignerLink().Get() }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
 func (o LTMProfileRewrite) LocationSpecific() (string, error) {
@@ -15826,6 +17200,18 @@ func (o LTMProfileSCTP) TransmitChunks() (int64, error) { return integer(o.node,
 func (o LTMProfileSCTP) AlternateAddresses() Links[LTMVirtualAddress] {
 	return linksOf[LTMVirtualAddress](o.node, "alternate-addresses", "")
 }
+
+// RtoInitial returns rto-initial. rto-initial.
+func (o LTMProfileSCTP) RtoInitial() (int64, error) { return integer(o.node, "rto-initial") }
+
+// RtoMax returns rto-max. rto-max.
+func (o LTMProfileSCTP) RtoMax() (int64, error) { return integer(o.node, "rto-max") }
+
+// RtoMin returns rto-min. rto-min.
+func (o LTMProfileSCTP) RtoMin() (int64, error) { return integer(o.node, "rto-min") }
+
+// SackTimeout returns sack-timeout. sack-timeout.
+func (o LTMProfileSCTP) SackTimeout() (int64, error) { return integer(o.node, "sack-timeout") }
 
 // LTMProfileServerLDAP is an object of the kind ltm/profile/server-ldap.
 //
@@ -16764,7 +18150,7 @@ func (e LTMProfileServerSSLEdit) ClearUncleanShutdown() LTMProfileServerSSLEdit 
 //
 // ltm/profile/service.
 //
-// Kind ltm/profile/service. Access: refer.
+// Kind ltm/profile/service. Access: read.
 type LTMProfileService struct{ node }
 
 // KindLTMProfileService is the kind of [LTMProfileService], for a load.
@@ -16775,6 +18161,12 @@ func (LTMProfileService) Kind() string { return KindLTMProfileService }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileService) Ref() Ref[LTMProfileService] { return Ref[LTMProfileService]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileService) AppService() (string, error) { return text(o.node, "app-service") }
+
+// Type returns type. type.
+func (o LTMProfileService) Type() (string, error) { return text(o.node, "type") }
 
 // LTMProfileSIP is an object of the kind ltm/profile/sip.
 //
@@ -16976,11 +18368,24 @@ func (o LTMProfileSocks) TmPartition() (string, error) { return text(o.node, "tm
 // ProtocolVersions returns protocol-versions. protocol-versions. Default: socks4 socks4a socks5.
 func (o LTMProfileSocks) ProtocolVersions() (string, error) { return text(o.node, "protocol-versions") }
 
-// RouteDomain returns route-domain. route-domain.
-func (o LTMProfileSocks) RouteDomain() (string, error) { return text(o.node, "route-domain") }
+// RouteDomainLink returns the link of [LTMProfileSocks.RouteDomain] with its state.
+func (o LTMProfileSocks) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
 
-// TunnelName returns tunnel-name. tunnel-name.
-func (o LTMProfileSocks) TunnelName() (string, error) { return text(o.node, "tunnel-name") }
+// RouteDomain follows the link route-domain. route-domain.
+func (o LTMProfileSocks) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
+
+// TunnelNameLink returns the link of [LTMProfileSocks.TunnelName] with its state.
+func (o LTMProfileSocks) TunnelNameLink() Link[NetTunnelsTunnel] {
+	return linkOf[NetTunnelsTunnel](o.node, "tunnel-name")
+}
+
+// TunnelName follows the link tunnel-name. tunnel-name.
+func (o LTMProfileSocks) TunnelName() (NetTunnelsTunnel, error) { return o.TunnelNameLink().Get() }
+
+// Ipv6 returns ipv6. ipv6.
+func (o LTMProfileSocks) Ipv6() (string, error) { return text(o.node, "ipv6") }
 
 // LTMProfileSplitsessionclient is an object of the kind ltm/profile/splitsessionclient.
 //
@@ -17025,6 +18430,19 @@ func (o LTMProfileSplitsessionclient) PeerIP() (string, error) { return text(o.n
 
 // PeerPort returns peer-port. peer-port.
 func (o LTMProfileSplitsessionclient) PeerPort() (int64, error) { return integer(o.node, "peer-port") }
+
+// HTTPHeader returns http-header. http-header.
+func (o LTMProfileSplitsessionclient) HTTPHeader() (string, error) {
+	return text(o.node, "http-header")
+}
+
+// LocalPeer returns local-peer. local-peer.
+func (o LTMProfileSplitsessionclient) LocalPeer() (string, error) { return text(o.node, "local-peer") }
+
+// SessionLookupType returns session-lookup-type. session-lookup-type.
+func (o LTMProfileSplitsessionclient) SessionLookupType() (string, error) {
+	return text(o.node, "session-lookup-type")
+}
 
 // LTMProfileSplitsessionserver is an object of the kind ltm/profile/splitsessionserver.
 //
@@ -17072,11 +18490,29 @@ func (o LTMProfileSplitsessionserver) TmPartition() (string, error) {
 	return text(o.node, "tm-partition")
 }
 
+// HTTPHeader returns http-header. http-header.
+func (o LTMProfileSplitsessionserver) HTTPHeader() (string, error) {
+	return text(o.node, "http-header")
+}
+
+// LocalPeer returns local-peer. local-peer.
+func (o LTMProfileSplitsessionserver) LocalPeer() (string, error) { return text(o.node, "local-peer") }
+
+// SessionLookupType returns session-lookup-type. session-lookup-type.
+func (o LTMProfileSplitsessionserver) SessionLookupType() (string, error) {
+	return text(o.node, "session-lookup-type")
+}
+
+// Splitsessionclient returns splitsessionclient. splitsessionclient.
+func (o LTMProfileSplitsessionserver) Splitsessionclient() (string, error) {
+	return text(o.node, "splitsessionclient")
+}
+
 // LTMProfileSse is an object of the kind ltm/profile/sse.
 //
 // ltm/profile/sse.
 //
-// Kind ltm/profile/sse. Access: refer.
+// Kind ltm/profile/sse. Access: read.
 type LTMProfileSse struct{ node }
 
 // KindLTMProfileSse is the kind of [LTMProfileSse], for a load.
@@ -17087,6 +18523,25 @@ func (LTMProfileSse) Kind() string { return KindLTMProfileSse }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileSse) Ref() Ref[LTMProfileSse] { return Ref[LTMProfileSse]{o.NativeKey()} }
+
+// AppService returns app-service. app-service.
+func (o LTMProfileSse) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFrom returns defaults-from. defaults-from.
+func (o LTMProfileSse) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+
+// Description returns description. description.
+func (o LTMProfileSse) Description() (string, error) { return text(o.node, "description") }
+
+// MaxBufferedMsgBytes returns max-buffered-msg-bytes. max-buffered-msg-bytes.
+func (o LTMProfileSse) MaxBufferedMsgBytes() (int64, error) {
+	return integer(o.node, "max-buffered-msg-bytes")
+}
+
+// MaxFieldNameSize returns max-field-name-size. max-field-name-size.
+func (o LTMProfileSse) MaxFieldNameSize() (int64, error) {
+	return integer(o.node, "max-field-name-size")
+}
 
 // LTMProfileStatistics is an object of the kind ltm/profile/statistics.
 //
@@ -17416,8 +18871,13 @@ func (o LTMProfileTCP) CmetricsCacheTimeout() (int64, error) {
 // CongestionControl returns congestion-control. congestion-control. Default: new-reno.
 func (o LTMProfileTCP) CongestionControl() (string, error) { return text(o.node, "congestion-control") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileTCP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileTCP.DefaultsFrom] with its state.
+func (o LTMProfileTCP) DefaultsFromLink() Link[LTMProfileTCP] {
+	return linkOf[LTMProfileTCP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileTCP) DefaultsFrom() (LTMProfileTCP, error) { return o.DefaultsFromLink().Get() }
 
 // DeferredAccept returns deferred-accept. deferred-accept.
 func (o LTMProfileTCP) DeferredAccept() (string, error) { return text(o.node, "deferred-accept") }
@@ -17658,6 +19118,9 @@ func (o LTMProfileTCP) ZeroWindowTimeout() (int64, error) {
 	return integer(o.node, "zero-window-timeout")
 }
 
+// PushFlag returns push-flag. push-flag.
+func (o LTMProfileTCP) PushFlag() (string, error) { return text(o.node, "push-flag") }
+
 // LTMProfileTCPEdit changes one ltm/profile/tcp in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -17789,8 +19252,8 @@ func (e LTMProfileTCPEdit) ClearCongestionControl() LTMProfileTCPEdit {
 }
 
 // SetDefaultsFrom sets defaults-from. defaults-from.
-func (e LTMProfileTCPEdit) SetDefaultsFrom(value string) LTMProfileTCPEdit {
-	e.set("defaults-from", native.Text(value))
+func (e LTMProfileTCPEdit) SetDefaultsFrom(target Named[LTMProfileTCP]) LTMProfileTCPEdit {
+	linkTo(e.edit, "defaults-from", target)
 	return e
 }
 
@@ -18652,6 +20115,18 @@ func (e LTMProfileTCPEdit) ClearZeroWindowTimeout() LTMProfileTCPEdit {
 	return e
 }
 
+// SetPushFlag sets push-flag. push-flag.
+func (e LTMProfileTCPEdit) SetPushFlag(value string) LTMProfileTCPEdit {
+	e.set("push-flag", native.Text(value))
+	return e
+}
+
+// ClearPushFlag gives push-flag its default.
+func (e LTMProfileTCPEdit) ClearPushFlag() LTMProfileTCPEdit {
+	e.clear("push-flag")
+	return e
+}
+
 // LTMProfileTCPAnalytics is an object of the kind ltm/profile/tcp-analytics.
 //
 // ltm/profile/tcp-analytics.
@@ -18749,7 +20224,7 @@ func (o LTMProfileTCPAnalytics) TmPartition() (string, error) { return text(o.no
 //
 // ltm/profile/tdr.
 //
-// Kind ltm/profile/tdr. Access: refer.
+// Kind ltm/profile/tdr. Access: read.
 type LTMProfileTdr struct{ node }
 
 // KindLTMProfileTdr is the kind of [LTMProfileTdr], for a load.
@@ -18761,11 +20236,40 @@ func (LTMProfileTdr) Kind() string { return KindLTMProfileTdr }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileTdr) Ref() Ref[LTMProfileTdr] { return Ref[LTMProfileTdr]{o.NativeKey()} }
 
+// AppService returns app-service. app-service.
+func (o LTMProfileTdr) AppService() (string, error) { return text(o.node, "app-service") }
+
+// DefaultsFromLink returns the link of [LTMProfileTdr.DefaultsFrom] with its state.
+func (o LTMProfileTdr) DefaultsFromLink() Link[LTMProfileTdr] {
+	return linkOf[LTMProfileTdr](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileTdr) DefaultsFrom() (LTMProfileTdr, error) { return o.DefaultsFromLink().Get() }
+
+// Description returns description. description.
+func (o LTMProfileTdr) Description() (string, error) { return text(o.node, "description") }
+
+// Filters returns the parts filters. filters.
+func (o LTMProfileTdr) Filters() (Parts[LTMProfileTdrFilter], error) {
+	return partsOf[LTMProfileTdrFilter](o.node, "filters")
+}
+
+// LogPublisherLink returns the link of [LTMProfileTdr.LogPublisher] with its state.
+func (o LTMProfileTdr) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o LTMProfileTdr) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
 // LTMProfileTdrFilter is an object of the kind ltm/profile/tdr/filters.
 //
 // ltm/profile/tdr/filters.
 //
-// Kind ltm/profile/tdr/filters. Access: refer.
+// Kind ltm/profile/tdr/filters. Access: read.
 type LTMProfileTdrFilter struct{ node }
 
 // KindLTMProfileTdrFilter is the kind of [LTMProfileTdrFilter], for a load.
@@ -18777,6 +20281,23 @@ func (LTMProfileTdrFilter) Kind() string { return KindLTMProfileTdrFilter }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o LTMProfileTdrFilter) Ref() Ref[LTMProfileTdrFilter] {
 	return Ref[LTMProfileTdrFilter]{o.NativeKey()}
+}
+
+// AppService returns app-service. app-service.
+func (o LTMProfileTdrFilter) AppService() (string, error) { return text(o.node, "app-service") }
+
+// Description returns description. description.
+func (o LTMProfileTdrFilter) Description() (string, error) { return text(o.node, "description") }
+
+// MessageType returns message-type. message-type.
+func (o LTMProfileTdrFilter) MessageType() (string, error) { return text(o.node, "message-type") }
+
+// TdrFormat returns tdr-format. tdr-format.
+func (o LTMProfileTdrFilter) TdrFormat() (string, error) { return text(o.node, "tdr-format") }
+
+// TrafficDirection returns traffic-direction. traffic-direction.
+func (o LTMProfileTdrFilter) TrafficDirection() (string, error) {
+	return text(o.node, "traffic-direction")
 }
 
 // LTMProfileTFTP is an object of the kind ltm/profile/tftp.
@@ -18904,8 +20425,13 @@ func (o LTMProfileUDP) DatagramLoadBalancing() (string, error) {
 	return text(o.node, "datagram-load-balancing")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileUDP) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [LTMProfileUDP.DefaultsFrom] with its state.
+func (o LTMProfileUDP) DefaultsFromLink() Link[LTMProfileUDP] {
+	return linkOf[LTMProfileUDP](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileUDP) DefaultsFrom() (LTMProfileUDP, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o LTMProfileUDP) Description() (string, error) { return text(o.node, "description") }
@@ -18939,6 +20465,9 @@ func (o LTMProfileUDP) TmPartition() (string, error) { return text(o.node, "tm-p
 
 // ProxyMSS returns proxy-mss. proxy-mss.
 func (o LTMProfileUDP) ProxyMSS() (string, error) { return text(o.node, "proxy-mss") }
+
+// SendBufferSize returns send-buffer-size. send-buffer-size.
+func (o LTMProfileUDP) SendBufferSize() (int64, error) { return integer(o.node, "send-buffer-size") }
 
 // LTMProfileUDPEdit changes one ltm/profile/udp in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -19011,8 +20540,8 @@ func (e LTMProfileUDPEdit) ClearDatagramLoadBalancing() LTMProfileUDPEdit {
 }
 
 // SetDefaultsFrom sets defaults-from. defaults-from.
-func (e LTMProfileUDPEdit) SetDefaultsFrom(value string) LTMProfileUDPEdit {
-	e.set("defaults-from", native.Text(value))
+func (e LTMProfileUDPEdit) SetDefaultsFrom(target Named[LTMProfileUDP]) LTMProfileUDPEdit {
+	linkTo(e.edit, "defaults-from", target)
 	return e
 }
 
@@ -19154,6 +20683,18 @@ func (e LTMProfileUDPEdit) ClearProxyMSS() LTMProfileUDPEdit {
 	return e
 }
 
+// SetSendBufferSize sets send-buffer-size. send-buffer-size.
+func (e LTMProfileUDPEdit) SetSendBufferSize(value int64) LTMProfileUDPEdit {
+	e.set("send-buffer-size", native.Integer(value))
+	return e
+}
+
+// ClearSendBufferSize gives send-buffer-size its default.
+func (e LTMProfileUDPEdit) ClearSendBufferSize() LTMProfileUDPEdit {
+	e.clear("send-buffer-size")
+	return e
+}
+
 // LTMProfileWaCache is an object of the kind ltm/profile/wa-cache.
 //
 // ltm/profile/wa-cache.
@@ -19254,9 +20795,14 @@ func (o LTMProfileWebAcceleration) CacheURIPinned() (string, error) {
 	return text(o.node, "cache-uri-pinned")
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o LTMProfileWebAcceleration) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// DefaultsFromLink returns the link of [LTMProfileWebAcceleration.DefaultsFrom] with its state.
+func (o LTMProfileWebAcceleration) DefaultsFromLink() Link[LTMProfileWebAcceleration] {
+	return linkOf[LTMProfileWebAcceleration](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o LTMProfileWebAcceleration) DefaultsFrom() (LTMProfileWebAcceleration, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // MetadataCacheMaxSize returns metadata-cache-max-size. metadata-cache-max-size. Default: 25.
@@ -19446,8 +20992,8 @@ func (e LTMProfileWebAccelerationEdit) ClearCacheURIPinned() LTMProfileWebAccele
 }
 
 // SetDefaultsFrom sets defaults-from. defaults-from.
-func (e LTMProfileWebAccelerationEdit) SetDefaultsFrom(value string) LTMProfileWebAccelerationEdit {
-	e.set("defaults-from", native.Text(value))
+func (e LTMProfileWebAccelerationEdit) SetDefaultsFrom(target Named[LTMProfileWebAcceleration]) LTMProfileWebAccelerationEdit {
+	linkTo(e.edit, "defaults-from", target)
 	return e
 }
 
@@ -19537,6 +21083,28 @@ func (o LTMProfileWebsocket) Masking() (string, error) { return text(o.node, "ma
 
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileWebsocket) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+
+// CompressMode returns compress-mode. compress-mode.
+func (o LTMProfileWebsocket) CompressMode() (string, error) { return text(o.node, "compress-mode") }
+
+// Compression returns compression. compression.
+func (o LTMProfileWebsocket) Compression() (string, error) { return text(o.node, "compression") }
+
+// NoDelay returns no-delay. no-delay.
+func (o LTMProfileWebsocket) NoDelay() (string, error) { return text(o.node, "no-delay") }
+
+// PayloadProcessingMode returns payload-processing-mode. payload-processing-mode.
+func (o LTMProfileWebsocket) PayloadProcessingMode() (string, error) {
+	return text(o.node, "payload-processing-mode")
+}
+
+// PayloadProtocolProfile returns payload-protocol-profile. payload-protocol-profile.
+func (o LTMProfileWebsocket) PayloadProtocolProfile() (string, error) {
+	return text(o.node, "payload-protocol-profile")
+}
+
+// WindowBits returns window-bits. window-bits.
+func (o LTMProfileWebsocket) WindowBits() (int64, error) { return integer(o.node, "window-bits") }
 
 // LTMProfileXML is an object of the kind ltm/profile/xml.
 //
@@ -21595,8 +23163,13 @@ func (o LTMVirtualAddress) ServerScope() (string, error) { return text(o.node, "
 // Spanning returns spanning. spanning. Default: disabled.
 func (o LTMVirtualAddress) Spanning() (string, error) { return text(o.node, "spanning") }
 
-// TrafficGroup returns traffic-group. traffic-group.
-func (o LTMVirtualAddress) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+// TrafficGroupLink returns the link of [LTMVirtualAddress.TrafficGroup] with its state.
+func (o LTMVirtualAddress) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// TrafficGroup follows the link traffic-group. traffic-group.
+func (o LTMVirtualAddress) TrafficGroup() (CmTrafficGroup, error) { return o.TrafficGroupLink().Get() }
 
 // Unit returns unit. unit. Default: 1.
 func (o LTMVirtualAddress) Unit() (int64, error) { return integer(o.node, "unit") }

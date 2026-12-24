@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/csrf-url</code>. Access: manage.
  */
-public final class PolicyCsrfUrl extends TypedObject {
+public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrfUrl> {
     /** The kind. */
     public static final String KIND = "asm/policy/csrf-url";
 
@@ -26,40 +27,33 @@ public final class PolicyCsrfUrl extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyCsrfUrl(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyCsrfUrl> allIn(View view) {
-        return all(view, KIND, PolicyCsrfUrl::new);
+    public PolicyCsrfUrl(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Method. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> method() {
-        return readText("method");
+    public Optional<Method> method() {
+        return readWord("method", Method.values());
     }
 
     /**
      * URL. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> url() {
         return readText("url");
@@ -68,30 +62,102 @@ public final class PolicyCsrfUrl extends TypedObject {
     /**
      * Enforcement action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> enforcementAction() {
-        return readText("enforcement-action");
+    public Optional<EnforcementAction> enforcementAction() {
+        return readWord("enforcement-action", EnforcementAction.values());
     }
 
     /**
      * Required parameters. Default: <code>ignore</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> requiredParameters() {
-        return readText("required-parameters");
+    public Optional<RequiredParameters> requiredParameters() {
+        return readWord("required-parameters", RequiredParameters.values());
     }
 
     /**
      * Parameters. One parameter on each line.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> parametersList() {
         return readText("parameters-list");
+    }
+
+    /** The words of <code>method</code>. */
+    public enum Method implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>GET</code>. */
+        GET("GET"),
+        /** <code>POST</code>. */
+        POST("POST"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Method(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>enforcement-action</code>. */
+    public enum EnforcementAction implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>verify-csrf-token</code>. */
+        VERIFY_CSRF_TOKEN("verify-csrf-token"),
+        /** <code>verify-origin</code>. */
+        VERIFY_ORIGIN("verify-origin"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        EnforcementAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>required-parameters</code>. */
+    public enum RequiredParameters implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>at-least-one</code>. */
+        AT_LEAST_ONE("at-least-one"),
+        /** <code>from-parameters-list</code>. */
+        FROM_PARAMETERS_LIST("from-parameters-list"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequiredParameters(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -117,12 +118,23 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
     /**
      * ipsec-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipsecPolicy() {
-        return readText("ipsec-policy");
+    public Optional<IpsecIpsecPolicy> ipsecPolicy() {
+        return ipsecPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ipsecPolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<IpsecIpsecPolicy>> ipsecPolicyLink() {
+        return readLink("ipsec-policy", IpsecIpsecPolicy.class);
     }
 
     /**
@@ -167,5 +179,16 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      */
     public OptionalLong sourcePort() {
         return readInteger("source-port");
+    }
+
+    /**
+     * is-access-ipsec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> isAccessIpsec() {
+        return readText("is-access-ipsec");
     }
 }

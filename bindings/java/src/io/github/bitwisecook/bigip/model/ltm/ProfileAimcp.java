@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * ltm/profile/aimcp.
  *
- * <p>Kind <code>ltm/profile/aimcp</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/aimcp</code>. Access: read.
  */
 public final class ProfileAimcp extends TypedObject implements Named<ProfileAimcp> {
     /** The kind. */
     public static final String KIND = "ltm/profile/aimcp";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,38 @@ public final class ProfileAimcp extends TypedObject implements Named<ProfileAimc
      */
     public ProfileAimcp(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
     }
 }

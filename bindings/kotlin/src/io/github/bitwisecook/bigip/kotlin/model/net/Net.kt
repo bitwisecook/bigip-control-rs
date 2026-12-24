@@ -14,8 +14,11 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.BigipObject
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.net.Arp
 import io.github.bitwisecook.bigip.model.net.BwcPolicy
 import io.github.bitwisecook.bigip.model.net.BwcPriorityGroup
@@ -59,6 +62,7 @@ import io.github.bitwisecook.bigip.model.net.RouteDomainFwStagedPolicyRule
 import io.github.bitwisecook.bigip.model.net.RouteDomainSecurityNatRule
 import io.github.bitwisecook.bigip.model.net.RouterAdvertisement
 import io.github.bitwisecook.bigip.model.net.RouterAdvertisementPrefix
+import io.github.bitwisecook.bigip.model.net.RoutingProfileBgp
 import io.github.bitwisecook.bigip.model.net.Self
 import io.github.bitwisecook.bigip.model.net.SelfAllow
 import io.github.bitwisecook.bigip.model.net.SelfFwActive
@@ -290,6 +294,10 @@ val DagGlobals.icmpHash: String?
 val DagGlobals.roundRobinMode: String?
     get() = roundRobinMode().orElse(null)
 
+/** icmp-monitor-priority. */
+val DagGlobals.icmpMonitorPriority: String?
+    get() = icmpMonitorPriority().orElse(null)
+
 /** answer-default-zones. Default: `no`. */
 val DnsResolver.answerDefaultZones: String?
     get() = answerDefaultZones().orElse(null)
@@ -319,8 +327,12 @@ val DnsResolver.randomizeQueryNameCase: String?
     get() = randomizeQueryNameCase().orElse(null)
 
 /** route-domain. */
-val DnsResolver.routeDomain: String?
+val DnsResolver.routeDomain: RouteDomain?
     get() = routeDomain().orElse(null)
+
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val DnsResolver.routeDomainLink: Link<RouteDomain>?
+    get() = routeDomainLink().orElse(null)
 
 /** type. Default: `cache-resolver`. */
 val DnsResolver.type: String?
@@ -341,6 +353,26 @@ val DnsResolver.useTcp: String?
 /** use-udp. Default: `yes`. */
 val DnsResolver.useUdp: String?
     get() = useUdp().orElse(null)
+
+/** nameserver-min-rtt. */
+val DnsResolver.nameserverMinRtt: Long?
+    get() = nameserverMinRtt().orNull()
+
+/** nameserver-ttl. */
+val DnsResolver.nameserverTtl: Long?
+    get() = nameserverTtl().orNull()
+
+/** outbound-msg-retry. */
+val DnsResolver.outboundMsgRetry: Long?
+    get() = outboundMsgRetry().orNull()
+
+/** prefetch. */
+val DnsResolver.prefetch: String?
+    get() = prefetch().orElse(null)
+
+/** qname-minimisation. */
+val DnsResolver.qnameMinimisation: String?
+    get() = qnameMinimisation().orElse(null)
 
 /** app-service. */
 val F5optics.appService: String?
@@ -502,6 +534,14 @@ val Interface.vendorPartnum: String?
 val Interface.vendorRevision: String?
     get() = vendorRevision().orElse(null)
 
+/** lacp-port-priority. */
+val Interface.lacpPortPriority: Long?
+    get() = lacpPortPriority().orNull()
+
+/** link-traps-enabled. */
+val Interface.linkTrapsEnabled: String?
+    get() = linkTrapsEnabled().orElse(null)
+
 /** description. */
 val IpsecIkeDaemon.description: String?
     get() = description().orElse(null)
@@ -519,8 +559,12 @@ val IpsecIkeDaemon.logLevel: String?
     get() = logLevel().orElse(null)
 
 /** log-publisher. */
-val IpsecIkeDaemon.logPublisher: String?
+val IpsecIkeDaemon.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val IpsecIkeDaemon.logPublisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
 
 /** natt-keep-alive. Default: `0`. */
 val IpsecIkeDaemon.nattKeepAlive: Long?
@@ -559,12 +603,20 @@ val IpsecIkePeer.mode: String?
     get() = mode().orElse(null)
 
 /** my-cert-file. */
-val IpsecIkePeer.myCertFile: String?
+val IpsecIkePeer.myCertFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
     get() = myCertFile().orElse(null)
 
+/** The link of [myCertFile], with the name of its target. It does not follow the link. */
+val IpsecIkePeer.myCertFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = myCertFileLink().orElse(null)
+
 /** my-cert-key-file. */
-val IpsecIkePeer.myCertKeyFile: String?
+val IpsecIkePeer.myCertKeyFile: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = myCertKeyFile().orElse(null)
+
+/** The link of [myCertKeyFile], with the name of its target. It does not follow the link. */
+val IpsecIkePeer.myCertKeyFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = myCertKeyFileLink().orElse(null)
 
 /** my-cert-key-passphrase. */
 val IpsecIkePeer.myCertKeyPassphrase: String?
@@ -658,6 +710,54 @@ val IpsecIkePeer.verifyCert: String?
 val IpsecIkePeer.version: String?
     get() = version().orElse(null)
 
+/** ip4-dhcp. */
+val IpsecIkePeer.ip4Dhcp: String?
+    get() = ip4Dhcp().orElse(null)
+
+/** ip4-dns. */
+val IpsecIkePeer.ip4Dns: String?
+    get() = ip4Dns().orElse(null)
+
+/** ip6-dhcp. */
+val IpsecIkePeer.ip6Dhcp: String?
+    get() = ip6Dhcp().orElse(null)
+
+/** ip6-dns. */
+val IpsecIkePeer.ip6Dns: String?
+    get() = ip6Dns().orElse(null)
+
+/** is-access-ipsec. */
+val IpsecIkePeer.isAccessIpsec: String?
+    get() = isAccessIpsec().orElse(null)
+
+/** local-port. */
+val IpsecIkePeer.localPort: Long?
+    get() = localPort().orNull()
+
+/** ocsp-ha-reauth. */
+val IpsecIkePeer.ocspHaReauth: Long?
+    get() = ocspHaReauth().orNull()
+
+/** ocsp-jitter-percent. */
+val IpsecIkePeer.ocspJitterPercent: Long?
+    get() = ocspJitterPercent().orNull()
+
+/** ocsp-lifetime. */
+val IpsecIkePeer.ocspLifetime: Long?
+    get() = ocspLifetime().orNull()
+
+/** ocsp-reauth-fail-open. */
+val IpsecIkePeer.ocspReauthFailOpen: String?
+    get() = ocspReauthFailOpen().orElse(null)
+
+/** peer-dynamic-ip. */
+val IpsecIkePeer.peerDynamicIp: String?
+    get() = peerDynamicIp().orElse(null)
+
+/** remote-port. */
+val IpsecIkePeer.remotePort: Long?
+    get() = remotePort().orNull()
+
 /** peer-ip. */
 val IpsecIkeSa.peerIp: String?
     get() = peerIp().orElse(null)
@@ -725,6 +825,10 @@ val IpsecIpsecPolicy.tunnelLocalAddress: String?
 /** tunnel-remote-address. */
 val IpsecIpsecPolicy.tunnelRemoteAddress: String?
     get() = tunnelRemoteAddress().orElse(null)
+
+/** is-access-ipsec. */
+val IpsecIpsecPolicy.isAccessIpsec: String?
+    get() = isAccessIpsec().orElse(null)
 
 /** dst-addr. */
 val IpsecIpsecSa.dstAddr: String?
@@ -827,8 +931,12 @@ val IpsecTrafficSelector.ipProtocol: Long?
     get() = ipProtocol().orNull()
 
 /** ipsec-policy. */
-val IpsecTrafficSelector.ipsecPolicy: String?
+val IpsecTrafficSelector.ipsecPolicy: IpsecIpsecPolicy?
     get() = ipsecPolicy().orElse(null)
+
+/** The link of [ipsecPolicy], with the name of its target. It does not follow the link. */
+val IpsecTrafficSelector.ipsecPolicyLink: Link<IpsecIpsecPolicy>?
+    get() = ipsecPolicyLink().orElse(null)
 
 /** order. */
 val IpsecTrafficSelector.order: Long?
@@ -845,6 +953,10 @@ val IpsecTrafficSelector.sourceAddress: String?
 /** source-port. */
 val IpsecTrafficSelector.sourcePort: Long?
     get() = sourcePort().orNull()
+
+/** is-access-ipsec. */
+val IpsecTrafficSelector.isAccessIpsec: String?
+    get() = isAccessIpsec().orElse(null)
 
 /** disabled. Default: `false`. */
 val LldpGlobals.disabled: Boolean?
@@ -1646,6 +1758,30 @@ val RouterAdvertisementPrefix.prefixLength: Long?
 val RouterAdvertisementPrefix.validLifetime: Long?
     get() = validLifetime().orNull()
 
+/** adj-out. */
+val RoutingProfileBgp.adjOut: String?
+    get() = adjOut().orElse(null)
+
+/** aggregate-nexthop-check. */
+val RoutingProfileBgp.aggregateNexthopCheck: String?
+    get() = aggregateNexthopCheck().orElse(null)
+
+/** as-local-count. */
+val RoutingProfileBgp.asLocalCount: Long?
+    get() = asLocalCount().orNull()
+
+/** bgp-multiple-instance. */
+val RoutingProfileBgp.bgpMultipleInstance: String?
+    get() = bgpMultipleInstance().orElse(null)
+
+/** extended-asn-cap. */
+val RoutingProfileBgp.extendedAsnCap: String?
+    get() = extendedAsnCap().orElse(null)
+
+/** router-id. */
+val RoutingProfileBgp.routerId: String?
+    get() = routerId().orElse(null)
+
 /** address. */
 val Self.address: String?
     get() = address().orElse(null)
@@ -1687,16 +1823,24 @@ val Self.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** traffic-group. */
-val Self.trafficGroup: String?
+val Self.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
     get() = trafficGroup().orElse(null)
+
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val Self.trafficGroupLink: Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
 
 /** unit. */
 val Self.unit: Long?
     get() = unit().orNull()
 
 /** vlan. */
-val Self.vlan: String?
+val Self.vlan: BigipObject?
     get() = vlan().orElse(null)
+
+/** The link of [vlan], with the name of its target. It does not follow the link. */
+val Self.vlanLink: Link<BigipObject>?
+    get() = vlanLink().orElse(null)
 
 /** fw-active. The device sets it. */
 val Self.fwActive: String?
@@ -2151,8 +2295,12 @@ val TunnelsGre.appService: String?
     get() = appService().orElse(null)
 
 /** defaults-from. */
-val TunnelsGre.defaultsFrom: String?
+val TunnelsGre.defaultsFrom: TunnelsGre?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val TunnelsGre.defaultsFromLink: Link<TunnelsGre>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val TunnelsGre.description: String?
@@ -2183,8 +2331,12 @@ val TunnelsIpip.appService: String?
     get() = appService().orElse(null)
 
 /** defaults-from. */
-val TunnelsIpip.defaultsFrom: String?
+val TunnelsIpip.defaultsFrom: TunnelsIpip?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val TunnelsIpip.defaultsFromLink: Link<TunnelsIpip>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val TunnelsIpip.description: String?
@@ -2219,8 +2371,12 @@ val TunnelsIpsec.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** traffic-selector. */
-val TunnelsIpsec.trafficSelector: String?
+val TunnelsIpsec.trafficSelector: IpsecTrafficSelector?
     get() = trafficSelector().orElse(null)
+
+/** The link of [trafficSelector], with the name of its target. It does not follow the link. */
+val TunnelsIpsec.trafficSelectorLink: Link<IpsecTrafficSelector>?
+    get() = trafficSelectorLink().orElse(null)
 
 /** all-protocols-pass. Default: `disabled`. */
 val TunnelsLw4o6.allProtocolsPass: String?
@@ -2375,8 +2531,12 @@ val TunnelsTunnel.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** profile. */
-val TunnelsTunnel.profile: String?
+val TunnelsTunnel.profile: BigipObject?
     get() = profile().orElse(null)
+
+/** The link of [profile], with the name of its target. It does not follow the link. */
+val TunnelsTunnel.profileLink: Link<BigipObject>?
+    get() = profileLink().orElse(null)
 
 /** remote-address. */
 val TunnelsTunnel.remoteAddress: String?
@@ -2482,7 +2642,7 @@ var TunnelsTunnelEdit.tmPartition: String
     }
 
 /** profile. */
-var TunnelsTunnelEdit.profile: String
+var TunnelsTunnelEdit.profile: Target
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("profile")
     set(value) {
         setProfile(value)
@@ -2567,8 +2727,12 @@ val TunnelsVxlan.appService: String?
     get() = appService().orElse(null)
 
 /** defaults-from. */
-val TunnelsVxlan.defaultsFrom: String?
+val TunnelsVxlan.defaultsFrom: TunnelsVxlan?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val TunnelsVxlan.defaultsFromLink: Link<TunnelsVxlan>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val TunnelsVxlan.description: String?
@@ -2697,6 +2861,22 @@ val Vlan.tag: Long?
 /** interfaces. */
 val Vlan.interfaces: String?
     get() = interfaces().orElse(null)
+
+/** dag-adjustment. */
+val Vlan.dagAdjustment: String?
+    get() = dagAdjustment().orElse(null)
+
+/** fwd-mode. */
+val Vlan.fwdMode: String?
+    get() = fwdMode().orElse(null)
+
+/** ipv6-prefix-len. */
+val Vlan.ipv6PrefixLen: Long?
+    get() = ipv6PrefixLen().orNull()
+
+/** nti. */
+val Vlan.nti: Long?
+    get() = nti().orNull()
 
 /** app-service. */
 val VlanGroup.appService: String?

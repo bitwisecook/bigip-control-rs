@@ -457,7 +457,17 @@ impl<'v> Script<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn signing_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn signing_key(&self) -> Result<Option<super::sys::FileSslKey<'v>>, Error> {
+        self.0.link("signing-key")
+    }
+
+    /// The full path of the target of [`signing_key`](Self::signing_key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn signing_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signing-key")
     }
 }
@@ -615,8 +625,8 @@ impl ScriptEdit<'_> {
     /// Sets `signing-key`.
     ///
     /// signing-key.
-    pub fn set_signing_key(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("signing-key", Value::Text(value.into()));
+    pub fn set_signing_key(&mut self, path: &str) -> &mut Self {
+        self.0.set("signing-key", link(path));
         self
     }
 

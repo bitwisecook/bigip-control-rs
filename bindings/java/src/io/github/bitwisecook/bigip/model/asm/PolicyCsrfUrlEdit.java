@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/csrf-url</code> in a transaction. A setter sets a field, and
@@ -21,11 +21,10 @@ public final class PolicyCsrfUrlEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyCsrfUrlEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyCsrfUrlEdit(Draft tx, Named<PolicyCsrfUrl> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,70 +41,105 @@ public final class PolicyCsrfUrlEdit extends Edit {
     /**
      * Sets: Method. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearMethod</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMethod(String value) {
-        change("method", value, "clearMethod");
+    public PolicyCsrfUrlEdit setMethod(PolicyCsrfUrl.Method value) {
+        change("method", value);
+        return this;
     }
 
-    /** Clears <code>method</code>: the field takes its default. */
-    public void clearMethod() {
+    /**
+     * Clears <code>method</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit clearMethod() {
         clearField("method");
+        return this;
     }
 
     /**
      * Sets: URL. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrl(String value) {
-        change("url", value, "clearUrl");
+    public PolicyCsrfUrlEdit setUrl(String value) {
+        change("url", value);
+        return this;
     }
 
-    /** Clears <code>url</code>: the field takes its default. */
-    public void clearUrl() {
+    /**
+     * Clears <code>url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit clearUrl() {
         clearField("url");
+        return this;
     }
 
     /**
      * Sets: Enforcement action.
      *
-     * @param value the value. Null is refused: call <code>clearEnforcementAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEnforcementAction(String value) {
-        change("enforcement-action", value, "clearEnforcementAction");
+    public PolicyCsrfUrlEdit setEnforcementAction(PolicyCsrfUrl.EnforcementAction value) {
+        change("enforcement-action", value);
+        return this;
     }
 
-    /** Clears <code>enforcement-action</code>: the field takes its default. */
-    public void clearEnforcementAction() {
+    /**
+     * Clears <code>enforcement-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit clearEnforcementAction() {
         clearField("enforcement-action");
+        return this;
     }
 
     /**
      * Sets: Required parameters. Default: <code>ignore</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRequiredParameters</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRequiredParameters(String value) {
-        change("required-parameters", value, "clearRequiredParameters");
+    public PolicyCsrfUrlEdit setRequiredParameters(PolicyCsrfUrl.RequiredParameters value) {
+        change("required-parameters", value);
+        return this;
     }
 
-    /** Clears <code>required-parameters</code>: the field takes its default. */
-    public void clearRequiredParameters() {
+    /**
+     * Clears <code>required-parameters</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit clearRequiredParameters() {
         clearField("required-parameters");
+        return this;
     }
 
     /**
      * Sets: Parameters. One parameter on each line.
      *
-     * @param value the value. Null is refused: call <code>clearParametersList</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setParametersList(String value) {
-        change("parameters-list", value, "clearParametersList");
+    public PolicyCsrfUrlEdit setParametersList(String value) {
+        change("parameters-list", value);
+        return this;
     }
 
-    /** Clears <code>parameters-list</code>: the field takes its default. */
-    public void clearParametersList() {
+    /**
+     * Clears <code>parameters-list</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyCsrfUrlEdit clearParametersList() {
         clearField("parameters-list");
+        return this;
     }
 }

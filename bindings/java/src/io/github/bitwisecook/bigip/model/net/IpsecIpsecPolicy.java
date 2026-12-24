@@ -179,4 +179,15 @@ public final class IpsecIpsecPolicy extends TypedObject implements Named<IpsecIp
     public Optional<String> tunnelRemoteAddress() {
         return readText("tunnel-remote-address");
     }
+
+    /**
+     * is-access-ipsec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> isAccessIpsec() {
+        return readText("is-access-ipsec");
+    }
 }

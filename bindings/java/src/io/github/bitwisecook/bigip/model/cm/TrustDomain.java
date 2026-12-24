@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -50,23 +51,45 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     /**
      * ca-cert.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> caCert() {
-        return readText("ca-cert");
+    public Optional<Cert> caCert() {
+        return caCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Cert>> caCertLink() {
+        return readLink("ca-cert", Cert.class);
     }
 
     /**
      * ca-cert-bundle.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> caCertBundle() {
-        return readText("ca-cert-bundle");
+    public Optional<Cert> caCertBundle() {
+        return caCertBundleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caCertBundle}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Cert>> caCertBundleLink() {
+        return readLink("ca-cert-bundle", Cert.class);
     }
 
     /**
@@ -83,12 +106,23 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     /**
      * ca-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> caKey() {
-        return readText("ca-key");
+    public Optional<KeyObject> caKey() {
+        return caKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<KeyObject>> caKeyLink() {
+        return readLink("ca-key", KeyObject.class);
     }
 
     /**
@@ -226,12 +260,23 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     /**
      * trust-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trustGroup() {
-        return readText("trust-group");
+    public Optional<DeviceGroup> trustGroup() {
+        return trustGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DeviceGroup>> trustGroupLink() {
+        return readLink("trust-group", DeviceGroup.class);
     }
 
     /**

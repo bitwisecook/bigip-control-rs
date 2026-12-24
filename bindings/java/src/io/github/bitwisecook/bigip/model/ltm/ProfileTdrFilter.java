@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * ltm/profile/tdr/filters.
  *
- * <p>Kind <code>ltm/profile/tdr/filters</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/tdr/filters</code>. Access: read.
  */
 public final class ProfileTdrFilter extends TypedObject implements Named<ProfileTdrFilter> {
     /** The kind. */
     public static final String KIND = "ltm/profile/tdr/filters";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,60 @@ public final class ProfileTdrFilter extends TypedObject implements Named<Profile
      */
     public ProfileTdrFilter(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * message-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> messageType() {
+        return readText("message-type");
+    }
+
+    /**
+     * tdr-format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tdrFormat() {
+        return readText("tdr-format");
+    }
+
+    /**
+     * traffic-direction.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> trafficDirection() {
+        return readText("traffic-direction");
     }
 }

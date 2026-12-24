@@ -210,6 +210,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileIsessionLinks
+
         # adaptive-compression. Default: <tt>enabled</tt>.
         def adaptive_compression: () -> String?
 
@@ -229,7 +232,7 @@ module BigIP
         def deduplication: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Wom::ProfileIsession)?
 
         # deflate-compression-level. Default: <tt>1</tt>.
         def deflate_compression_level: () -> Integer?
@@ -251,6 +254,11 @@ module BigIP
 
         # target-virtual. Default: <tt>virtual-match-all</tt>.
         def target_virtual: () -> String?
+      end
+
+      # The state of each link of a <tt>wom/profile/isession</tt>.
+      class ProfileIsessionLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wom::ProfileIsession]
       end
 
       # wom/profile/mapi.

@@ -9,6 +9,8 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $cm from "./cm.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * net.
@@ -288,6 +290,8 @@ export class DagGlobals extends $kinds.KindObject<
   get icmpHash(): string | null;
   /** round-robin-mode. Default: `global`. */
   get roundRobinMode(): string | null;
+  /** icmp-monitor-priority. */
+  get icmpMonitorPriority(): string | null;
 }
 
 /**
@@ -315,7 +319,9 @@ export class DnsResolver extends $kinds.KindObject<
   /** randomize-query-name-case. Default: `yes`. */
   get randomizeQueryNameCase(): string | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** type. Default: `cache-resolver`. */
   get type(): string | null;
   /** use-ipv4. Default: `yes`. */
@@ -326,6 +332,16 @@ export class DnsResolver extends $kinds.KindObject<
   get useTcp(): string | null;
   /** use-udp. Default: `yes`. */
   get useUdp(): string | null;
+  /** nameserver-min-rtt. */
+  get nameserverMinRtt(): number | null;
+  /** nameserver-ttl. */
+  get nameserverTtl(): number | null;
+  /** outbound-msg-retry. */
+  get outboundMsgRetry(): number | null;
+  /** prefetch. */
+  get prefetch(): string | null;
+  /** qname-minimisation. */
+  get qnameMinimisation(): string | null;
 }
 
 /**
@@ -502,6 +518,10 @@ export class Interface extends $kinds.KindObject<
   get vendorPartnum(): string | null;
   /** vendor-revision. */
   get vendorRevision(): string | null;
+  /** lacp-port-priority. */
+  get lacpPortPriority(): number | null;
+  /** link-traps-enabled. */
+  get linkTrapsEnabled(): string | null;
 }
 
 /**
@@ -571,7 +591,9 @@ export class IpsecIkeDaemon extends $kinds.KindObject<
   /** log-level. Default: `info`. */
   get logLevel(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** natt-keep-alive. Default: `0`. */
   get nattKeepAlive(): number | null;
 }
@@ -603,9 +625,13 @@ export class IpsecIkePeer extends $kinds.KindObject<
   /** mode. Default: `main`. */
   get mode(): string | null;
   /** my-cert-file. */
-  get myCertFile(): string | null;
+  get myCertFile(): $sys.FileSslCert | null;
+  /** The full path that `myCertFile` gives, also if the load did not read the object. */
+  get myCertFileName(): string | null;
   /** my-cert-key-file. */
-  get myCertKeyFile(): string | null;
+  get myCertKeyFile(): $sys.FileSslKey | null;
+  /** The full path that `myCertKeyFile` gives, also if the load did not read the object. */
+  get myCertKeyFileName(): string | null;
   /**
    * my-cert-key-passphrase.
    *
@@ -660,6 +686,30 @@ export class IpsecIkePeer extends $kinds.KindObject<
   get verifyCert(): string | null;
   /** version. Default: `v1`. */
   get version(): string | null;
+  /** ip4-dhcp. */
+  get ip4Dhcp(): string | null;
+  /** ip4-dns. */
+  get ip4Dns(): string | null;
+  /** ip6-dhcp. */
+  get ip6Dhcp(): string | null;
+  /** ip6-dns. */
+  get ip6Dns(): string | null;
+  /** is-access-ipsec. */
+  get isAccessIpsec(): string | null;
+  /** local-port. */
+  get localPort(): number | null;
+  /** ocsp-ha-reauth. */
+  get ocspHaReauth(): number | null;
+  /** ocsp-jitter-percent. */
+  get ocspJitterPercent(): number | null;
+  /** ocsp-lifetime. */
+  get ocspLifetime(): number | null;
+  /** ocsp-reauth-fail-open. */
+  get ocspReauthFailOpen(): string | null;
+  /** peer-dynamic-ip. */
+  get peerDynamicIp(): string | null;
+  /** remote-port. */
+  get remotePort(): number | null;
 }
 
 /**
@@ -718,6 +768,8 @@ export class IpsecIpsecPolicy extends $kinds.KindObject<
   get tunnelLocalAddress(): string | null;
   /** tunnel-remote-address. */
   get tunnelRemoteAddress(): string | null;
+  /** is-access-ipsec. */
+  get isAccessIpsec(): string | null;
 }
 
 /**
@@ -805,7 +857,9 @@ export class IpsecTrafficSelector extends $kinds.KindObject<
   /** ip-protocol. Default: `255`. */
   get ipProtocol(): number | null;
   /** ipsec-policy. */
-  get ipsecPolicy(): string | null;
+  get ipsecPolicy(): IpsecIpsecPolicy | null;
+  /** The full path that `ipsecPolicy` gives, also if the load did not read the object. */
+  get ipsecPolicyName(): string | null;
   /** order. */
   get order(): number | null;
   /** tm-partition. */
@@ -814,6 +868,8 @@ export class IpsecTrafficSelector extends $kinds.KindObject<
   get sourceAddress(): string | null;
   /** source-port. */
   get sourcePort(): number | null;
+  /** is-access-ipsec. */
+  get isAccessIpsec(): string | null;
 }
 
 /**
@@ -1759,13 +1815,25 @@ export class RoutingPrefixListEntry extends $kinds.KindObject<
 /**
  * net/routing/profile/bgp.
  *
- * Kind `net/routing/profile/bgp`. Access: refer.
+ * Kind `net/routing/profile/bgp`. Access: read.
  */
 export class RoutingProfileBgp extends $kinds.KindObject<
   "net/routing/profile/bgp"
 > {
   static readonly KIND: "net/routing/profile/bgp";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** adj-out. */
+  get adjOut(): string | null;
+  /** aggregate-nexthop-check. */
+  get aggregateNexthopCheck(): string | null;
+  /** as-local-count. */
+  get asLocalCount(): number | null;
+  /** bgp-multiple-instance. */
+  get bgpMultipleInstance(): string | null;
+  /** extended-asn-cap. */
+  get extendedAsnCap(): string | null;
+  /** router-id. */
+  get routerId(): string | null;
 }
 
 /**
@@ -1835,11 +1903,15 @@ export class Self extends $kinds.KindObject<
   /** service-policy. */
   get servicePolicy(): string | null;
   /** traffic-group. */
-  get trafficGroup(): string | null;
+  get trafficGroup(): $cm.TrafficGroup | null;
+  /** The full path that `trafficGroup` gives, also if the load did not read the object. */
+  get trafficGroupName(): string | null;
   /** unit. */
   get unit(): number | null;
   /** vlan. */
-  get vlan(): string | null;
+  get vlan(): TunnelsTunnel | Vlan | VlanGroup | null;
+  /** The full path that `vlan` gives, also if the load did not read the object. */
+  get vlanName(): string | null;
   /** fw-active. The device sets it. */
   get fwActive(): string | null;
   /** fw-enforced-policy-rules. */
@@ -2307,7 +2379,9 @@ export class TunnelsGre extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): TunnelsGre | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** encapsulation. Default: `standard`. */
@@ -2335,7 +2409,9 @@ export class TunnelsIpip extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): TunnelsIpip | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** ds-lite. Default: `disabled`. */
@@ -2365,7 +2441,9 @@ export class TunnelsIpsec extends $kinds.KindObject<
   /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-selector. */
-  get trafficSelector(): string | null;
+  get trafficSelector(): IpsecTrafficSelector | null;
+  /** The full path that `trafficSelector` gives, also if the load did not read the object. */
+  get trafficSelectorName(): string | null;
 }
 
 /**
@@ -2503,7 +2581,9 @@ export class TunnelsTunnel extends $kinds.KindObject<
   /** tm-partition. */
   get tmPartition(): string | null;
   /** profile. */
-  get profile(): string | null;
+  get profile(): TunnelsTunnelProfileTarget | null;
+  /** The full path that `profile` gives, also if the load did not read the object. */
+  get profileName(): string | null;
   /** remote-address. */
   get remoteAddress(): string | null;
   /** secondary-address. */
@@ -2541,7 +2621,7 @@ export interface TunnelsTunnelFields {
   /** tm-partition. */
   tmPartition?: string;
   /** profile. */
-  profile?: string;
+  profile?: $kinds.LinkInput<TunnelsTunnelProfileTarget["kind"]>;
   /** remote-address. */
   remoteAddress?: string;
   /** secondary-address. */
@@ -2612,7 +2692,9 @@ export class TunnelsVxlan extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): TunnelsVxlan | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** encapsulation-type. Default: `vxlan`. */
@@ -2701,6 +2783,14 @@ export class Vlan extends $kinds.KindObject<
   get tag(): number | null;
   /** interfaces. */
   get interfaces(): string | null;
+  /** dag-adjustment. */
+  get dagAdjustment(): string | null;
+  /** fwd-mode. */
+  get fwdMode(): string | null;
+  /** ipv6-prefix-len. */
+  get ipv6PrefixLen(): number | null;
+  /** nti. */
+  get nti(): number | null;
 }
 
 /**
@@ -2832,3 +2922,22 @@ export class WccpService extends $kinds.KindObject<
   /** weight. Default: `50`. */
   get weight(): number | null;
 }
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type TunnelsTunnelProfileTarget =
+  | TunnelsEndpoint
+  | TunnelsEtherip
+  | TunnelsFec
+  | TunnelsFecStat
+  | TunnelsGeneve
+  | TunnelsGre
+  | TunnelsIpip
+  | TunnelsIpsec
+  | TunnelsLw4o6
+  | TunnelsMap
+  | TunnelsPpp
+  | TunnelsTcpForward
+  | TunnelsTunnel
+  | TunnelsV6rd
+  | TunnelsVxlan
+  | TunnelsWccp;

@@ -519,6 +519,28 @@ export class AaaOauthProvider extends $kinds.KindObject<
   get tokenValidationScopeUri(): string | null;
   /** type. Default: `f5`. */
   get type(): string | null;
+  /** allow-self-signed-jwk-cert. */
+  get allowSelfSignedJwkCert(): string | null;
+  /** discovery-interval. */
+  get discoveryInterval(): number | null;
+  /** ignore-expired-cert. */
+  get ignoreExpiredCert(): string | null;
+  /** introspect. */
+  get introspect(): string | null;
+  /** last-discovery-time. */
+  get lastDiscoveryTime(): string | null;
+  /** max-json-nesting-layers. */
+  get maxJsonNestingLayers(): number | null;
+  /** max-response-size. */
+  get maxResponseSize(): number | null;
+  /** openid-cfg-uri. */
+  get openidCfgUri(): string | null;
+  /** save-json-payload. */
+  get saveJsonPayload(): string | null;
+  /** use-auto-jwt-config. */
+  get useAutoJwtConfig(): string | null;
+  /** userinfo-request-uri. */
+  get userinfoRequestUri(): string | null;
 }
 
 /**
@@ -1124,7 +1146,9 @@ export class Application extends $kinds.KindObject<
   static readonly KIND: "apm/application";
   static readonly ACCESS: "read";
   /** app-family. */
-  get appFamily(): string | null;
+  get appFamily(): ApplicationFamily | null;
+  /** The full path that `appFamily` gives, also if the load did not read the object. */
+  get appFamilyName(): string | null;
   /** app-family-id. */
   get appFamilyId(): number | null;
   /** app-service. */
@@ -1204,13 +1228,21 @@ export class ClientPackaging extends $kinds.KindObject<
 /**
  * apm/client/image.
  *
- * Kind `apm/client/image`. Access: refer.
+ * Kind `apm/client/image`. Access: read.
  */
 export class ClientImage extends $kinds.KindObject<
   "apm/client/image"
 > {
   static readonly KIND: "apm/client/image";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** checksum. */
+  get checksum(): string | null;
+  /** config-source. */
+  get configSource(): string | null;
+  /** file-size. */
+  get fileSize(): string | null;
+  /** last-modified. */
+  get lastModified(): string | null;
 }
 
 /**
@@ -1332,13 +1364,19 @@ export class EphemeralAuthRadiusAuthClientHostGroup extends $kinds.KindObject<
 /**
  * apm/ephemeral-auth/radius-auth/profile.
  *
- * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: read.
  */
 export class EphemeralAuthRadiusAuthProfile extends $kinds.KindObject<
   "apm/ephemeral-auth/radius-auth/profile"
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** clients. */
+  get clients(): $kinds.Parts<EphemeralAuthRadiusAuthProfileClient>;
+  /** enable-radius-attributes. */
+  get enableRadiusAttributes(): string | null;
+  /** radius-user-groups-sess-var. */
+  get radiusUserGroupsSessVar(): string | null;
 }
 
 /**
@@ -1351,6 +1389,8 @@ export class EphemeralAuthRadiusAuthProfileClient extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile/clients";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): EphemeralAuthRadiusAuthProfile;
 }
 
 /**
@@ -2678,7 +2718,9 @@ export class PolicyAgentEndingDeny extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
 }
@@ -3172,6 +3214,10 @@ export class PolicyAgentKerberos extends $kinds.KindObject<
   get requestBasedAuth(): string | null;
   /** server. */
   get server(): string | null;
+  /** extract-group-sids. */
+  get extractGroupSids(): string | null;
+  /** group-sids-sess-var. */
+  get groupSidsSessVar(): string | null;
 }
 
 /**
@@ -3784,6 +3830,10 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
   get updatedBy(): string | null;
   /** templates. */
   get templates(): string | null;
+  /** source. */
+  get source(): PolicyCustomizationSource | null;
+  /** The full path that `source` gives, also if the load did not read the object. */
+  get sourceName(): string | null;
 }
 
 /**
@@ -4140,25 +4190,37 @@ export class ProfileAccess extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** customization-group. */
-  get customizationGroup(): string | null;
+  get customizationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `customizationGroup` gives, also if the load did not read the object. */
+  get customizationGroupName(): string | null;
   /** default-language. */
   get defaultLanguage(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileAccess | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** domain-cookie. */
   get domainCookie(): string | null;
   /** domain-mode. Default: `single-domain`. */
   get domainMode(): string | null;
   /** eps-group. */
-  get epsGroup(): string | null;
+  get epsGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `epsGroup` gives, also if the load did not read the object. */
+  get epsGroupName(): string | null;
   /** errormap-group. */
-  get errormapGroup(): string | null;
+  get errormapGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `errormapGroup` gives, also if the load did not read the object. */
+  get errormapGroupName(): string | null;
   /** exchange-profile. */
   get exchangeProfile(): string | null;
   /** framework-installation-group. */
-  get frameworkInstallationGroup(): string | null;
+  get frameworkInstallationGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `frameworkInstallationGroup` gives, also if the load did not read the object. */
+  get frameworkInstallationGroupName(): string | null;
   /** general-ui-group. */
-  get generalUiGroup(): string | null;
+  get generalUiGroup(): PolicyCustomizationGroup | null;
+  /** The full path that `generalUiGroup` gives, also if the load did not read the object. */
+  get generalUiGroupName(): string | null;
   /** generation-action. Default: `noop`. */
   get generationAction(): string | null;
   /** httponly-cookie. Default: `false`. */
@@ -4224,25 +4286,27 @@ export interface ProfileAccessFields {
   /** app-service. */
   appService?: string;
   /** customization-group. */
-  customizationGroup?: string;
+  customizationGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** default-language. */
   defaultLanguage?: string;
   /** defaults-from. */
-  defaultsFrom?: string;
+  defaultsFrom?: $kinds.LinkInput<"apm/profile/access">;
   /** domain-cookie. */
   domainCookie?: string;
   /** domain-mode. Default: `single-domain`. */
   domainMode?: string;
   /** eps-group. */
-  epsGroup?: string;
+  epsGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** errormap-group. */
-  errormapGroup?: string;
+  errormapGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** exchange-profile. */
   exchangeProfile?: string;
   /** framework-installation-group. */
-  frameworkInstallationGroup?: string;
+  frameworkInstallationGroup?: $kinds.LinkInput<
+    "apm/policy/customization-group"
+  >;
   /** general-ui-group. */
-  generalUiGroup?: string;
+  generalUiGroup?: $kinds.LinkInput<"apm/policy/customization-group">;
   /** generation-action. Default: `noop`. */
   generationAction?: string;
   /** httponly-cookie. Default: `false`. */
@@ -4335,7 +4399,9 @@ export class ProfileConnectivity extends $kinds.KindObject<
   /** app-service. */
   get appService(): string | null;
   /** citrix-client-bundle. Default: `default-citrix-client-bundle`. */
-  get citrixClientBundle(): string | null;
+  get citrixClientBundle(): ResourceRemoteDesktopCitrixClientBundle | null;
+  /** The full path that `citrixClientBundle` gives, also if the load did not read the object. */
+  get citrixClientBundleName(): string | null;
   /** compress-buffer-size. Default: `4096`. */
   get compressBufferSize(): number | null;
   /** compress-cpu-saver. Default: `true`. */
@@ -4376,18 +4442,26 @@ export class ProfileConnectivity extends $kinds.KindObject<
   get tunnelName(): string | null;
   /** client-policy. */
   get clientPolicy(): string | null;
+  /** allow-tls-fallback. */
+  get allowTlsFallback(): string | null;
+  /** apm-clients-log-level. */
+  get apmClientsLogLevel(): string | null;
+  /** vpn-profile-type. */
+  get vpnProfileType(): string | null;
 }
 
 /**
  * apm/profile/connectivity/client-policy.
  *
- * Kind `apm/profile/connectivity/client-policy`. Access: refer.
+ * Kind `apm/profile/connectivity/client-policy`. Access: read.
  */
 export class ProfileConnectivityClientPolicy extends $kinds.KindObject<
   "apm/profile/connectivity/client-policy"
 > {
   static readonly KIND: "apm/profile/connectivity/client-policy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** location-specific. */
+  get locationSpecific(): string | null;
 }
 
 /**
@@ -4479,7 +4553,9 @@ export class ProfileOauth extends $kinds.KindObject<
   /** auth-url. Default: `/f5-oauth2/v1/authorize`. */
   get authUrl(): string | null;
   /** db-instance. */
-  get dbInstance(): string | null;
+  get dbInstance(): OauthDbInstance | null;
+  /** The full path that `dbInstance` gives, also if the load did not read the object. */
+  get dbInstanceName(): string | null;
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** generate-refresh-token. Default: `true`. */
@@ -4506,6 +4582,58 @@ export class ProfileOauth extends $kinds.KindObject<
   get clientApps(): $kinds.Links<OauthOauthClientApp>;
   /** resource-servers. */
   get resourceServers(): $kinds.Links<OauthOauthResourceServer>;
+  /** allow-plain-code-challenge. */
+  get allowPlainCodeChallenge(): string | null;
+  /** client-registration-url. */
+  get clientRegistrationUrl(): string | null;
+  /** dynamic-client-auth-type-cert. */
+  get dynamicClientAuthTypeCert(): string | null;
+  /** dynamic-client-auth-type-none. */
+  get dynamicClientAuthTypeNone(): string | null;
+  /** dynamic-client-grant-code. */
+  get dynamicClientGrantCode(): string | null;
+  /** dynamic-client-openid-connect. */
+  get dynamicClientOpenidConnect(): string | null;
+  /** dynamic-client-registration. */
+  get dynamicClientRegistration(): string | null;
+  /** dynamic-client-scopes. */
+  get dynamicClientScopes(): $kinds.Parts<ProfileOauthDynamicClientScope>;
+  /** dynamic-client-secret-expires-in. */
+  get dynamicClientSecretExpiresIn(): number | null;
+  /** iat-client-apps. */
+  get iatClientApps(): $kinds.Parts<ProfileOauthIatClientApp>;
+  /** id-token-claims. */
+  get idTokenClaims(): $kinds.Parts<ProfileOauthIdTokenClaim>;
+  /** id-token-lifetime. */
+  get idTokenLifetime(): number | null;
+  /** ignore-expired-cert. */
+  get ignoreExpiredCert(): string | null;
+  /** jwks-url. */
+  get jwksUrl(): string | null;
+  /** jwt-access-token-claims. */
+  get jwtAccessTokenClaims(): $kinds.Parts<ProfileOauthJwtAccessTokenClaim>;
+  /** jwt-access-token-lifetime. */
+  get jwtAccessTokenLifetime(): number | null;
+  /** jwt-ec-signature-format. */
+  get jwtEcSignatureFormat(): string | null;
+  /** jwt-refresh-token-lifetime. */
+  get jwtRefreshTokenLifetime(): number | null;
+  /** jwt-type. */
+  get jwtType(): string | null;
+  /** openid-cfg-url. */
+  get openidCfgUrl(): string | null;
+  /** openid-connect. */
+  get openidConnect(): string | null;
+  /** require-pkce. */
+  get requirePkce(): string | null;
+  /** rotation-keys. */
+  get rotationKeys(): $kinds.Parts<ProfileOauthRotationKey>;
+  /** subject. */
+  get subject(): string | null;
+  /** userinfo-claims. */
+  get userinfoClaims(): $kinds.Parts<ProfileOauthUserinfoClaim>;
+  /** userinfo-url. */
+  get userinfoUrl(): string | null;
 }
 
 /**
@@ -4530,6 +4658,8 @@ export class ProfileOauthDynamicClientScope extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/dynamic-client-scopes";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ProfileOauth;
 }
 
 /**
@@ -4542,6 +4672,8 @@ export class ProfileOauthIatClientApp extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/iat-client-apps";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ProfileOauth;
 }
 
 /**
@@ -4554,6 +4686,8 @@ export class ProfileOauthIdTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/id-token-claims";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ProfileOauth;
 }
 
 /**
@@ -4566,6 +4700,8 @@ export class ProfileOauthJwtAccessTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/jwt-access-token-claims";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ProfileOauth;
 }
 
 /**
@@ -4590,6 +4726,8 @@ export class ProfileOauthRotationKey extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/rotation-keys";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ProfileOauth;
 }
 
 /**
@@ -4602,6 +4740,8 @@ export class ProfileOauthUserinfoClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/userinfo-claims";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ProfileOauth;
 }
 
 /**
@@ -4686,6 +4826,8 @@ export class ProfileVdi extends $kinds.KindObject<
   get msrdpNtlmAuthName(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
+  /** vmware-view-udp-transport. */
+  get vmwareViewUdpTransport(): string | null;
 }
 
 /**
@@ -4811,13 +4953,23 @@ export class ReportFavoriteReport extends $kinds.KindObject<
 /**
  * apm/resource/address-space.
  *
- * Kind `apm/resource/address-space`. Access: refer.
+ * Kind `apm/resource/address-space`. Access: read.
  */
 export class ResourceAddressSpace extends $kinds.KindObject<
   "apm/resource/address-space"
 > {
   static readonly KIND: "apm/resource/address-space";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** discovery-interval. */
+  get discoveryInterval(): number | null;
+  /** last-discovery-time. */
+  get lastDiscoveryTime(): string | null;
+  /** max-response-size. */
+  get maxResponseSize(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -6186,6 +6338,10 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
   get wantAssertionSigned(): string | null;
   /** want-response-signed. Default: `false`. */
   get wantResponseSigned(): string | null;
+  /** single-logout-uri-path. */
+  get singleLogoutUriPath(): string | null;
+  /** sp-location. */
+  get spLocation(): string | null;
 }
 
 /**

@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/flow-parameter</code>. Access: manage.
  */
-public final class PolicyFlowParameter extends TypedObject {
+public final class PolicyFlowParameter extends TypedObject implements Named<PolicyFlowParameter> {
     /** The kind. */
     public static final String KIND = "asm/policy/flow-parameter";
 
@@ -26,31 +27,23 @@ public final class PolicyFlowParameter extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyFlowParameter(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyFlowParameter> allIn(View view) {
-        return all(view, KIND, PolicyFlowParameter::new);
+    public PolicyFlowParameter(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object
      * changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fromUrl() {
         return readText("from-url");
@@ -59,8 +52,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * To URL. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> toUrl() {
         return readText("to-url");
@@ -69,8 +63,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Method. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> method() {
         return readText("method");
@@ -79,8 +74,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Parameter name. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> nameValue() {
         return readText("name");
@@ -89,18 +85,20 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
     }
 
     /**
      * Mandatory. Only an explicit parameter has it. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> mandatory() {
         return readFlag("mandatory");
@@ -109,8 +107,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Parameter value type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> valueType() {
         return readText("value-type");
@@ -119,8 +118,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Parameter location. Default: <code>any</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> parameterLocation() {
         return readText("parameter-location");
@@ -129,8 +129,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Staging.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> performStaging() {
         return readFlag("perform-staging");
@@ -139,8 +140,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Sensitive parameter. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> sensitiveParameter() {
         return readFlag("sensitive-parameter");
@@ -149,8 +151,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Allow empty value. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> allowEmptyValue() {
         return readFlag("allow-empty-value");
@@ -159,8 +162,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Allow repeated occurrences.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> allowRepeatedParameterName() {
         return readFlag("allow-repeated-parameter-name");
@@ -169,8 +173,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Check attack signatures. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> attackSignaturesCheck() {
         return readFlag("attack-signatures-check");
@@ -179,8 +184,9 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Check maximum length. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> checkMaxValueLength() {
         return readFlag("check-max-value-length");
@@ -189,10 +195,32 @@ public final class PolicyFlowParameter extends TypedObject {
     /**
      * Check characters on this parameter name. Only a wildcard has it. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> checkMetachars() {
         return readFlag("check-metachars");
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>wildcard</code>. */
+        WILDCARD("wildcard"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -115,7 +115,7 @@ typedef struct bigip_sys_application_template {
 /**
  * sys/application/template/actions.
  *
- * Kind `sys/application/template/actions`. Access: refer.
+ * Kind `sys/application/template/actions`. Access: read.
  */
 typedef struct bigip_sys_application_template_action {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2253,6 +2253,12 @@ bigip_sys_application_apl_script_get_verification_status(bigip_sys_application_a
                                                          const char **value) {
     return bigip_model_text(object.observation, "verification-status", value);
 }
+/** api-anonymous. */
+static inline bigip_got
+bigip_sys_application_apl_script_get_api_anonymous(bigip_sys_application_apl_script object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "api-anonymous", value);
+}
 
 // sys/application/custom-stat
 
@@ -2485,13 +2491,30 @@ bigip_sys_application_template_get_state(bigip_sys_application_template object,
 
 /** The kind `sys/application/template/actions`. */
 #define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_KIND "sys/application/template/actions"
-/** The access to `sys/application/template/actions`: `refer`. */
-#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_ACCESS "refer"
+/** The access to `sys/application/template/actions`: `read`. */
+#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_ACCESS "read"
 /** True, and the object, if the observation has the kind `sys/application/template/actions`. */
 static inline bool
 bigip_sys_application_template_action_of(const bigip_observation *observation,
                                          bigip_sys_application_template_action *object) {
     return bigip_model_of(observation, "sys/application/template/actions", &object->observation);
+}
+/** html-help. */
+static inline bigip_got
+bigip_sys_application_template_action_get_html_help(bigip_sys_application_template_action object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "html-help", value);
+}
+/** implementation. */
+static inline bigip_got bigip_sys_application_template_action_get_implementation(
+    bigip_sys_application_template_action object, const char **value) {
+    return bigip_model_text(object.observation, "implementation", value);
+}
+/** presentation. */
+static inline bigip_got
+bigip_sys_application_template_action_get_presentation(bigip_sys_application_template_action object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "presentation", value);
 }
 
 // sys/autoscale-group
@@ -2966,6 +2989,11 @@ bigip_sys_crypto_cert_get_subject_alternative_name(bigip_sys_crypto_cert object,
 static inline bigip_got bigip_sys_crypto_cert_get_cert_validators(bigip_sys_crypto_cert object,
                                                                   const char **value) {
     return bigip_model_text(object.observation, "cert-validators", value);
+}
+/** fingerprint. */
+static inline bigip_got bigip_sys_crypto_cert_get_fingerprint(bigip_sys_crypto_cert object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "fingerprint", value);
 }
 
 // sys/crypto/cert-order-manager
@@ -4045,6 +4073,11 @@ static inline bigip_got bigip_sys_diags_ihealth_get_user(bigip_sys_diags_ihealth
                                                          const char **value) {
     return bigip_model_text(object.observation, "user", value);
 }
+/** no-ihealth. */
+static inline bigip_got bigip_sys_diags_ihealth_get_no_ihealth(bigip_sys_diags_ihealth object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "no-ihealth", value);
+}
 
 // sys/diags/ihealth-request
 
@@ -4551,6 +4584,21 @@ bigip_sys_ecm_config_get_transport_manager_max_connections(bigip_sys_ecm_config 
 static inline bigip_got bigip_sys_ecm_config_get_user_name(bigip_sys_ecm_config object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "user-name", value);
+}
+/** nodes-dyn-disc. */
+static inline bigip_got bigip_sys_ecm_config_get_nodes_dyn_disc(bigip_sys_ecm_config object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "nodes-dyn-disc", value);
+}
+/** nodes-dyn-disc-upd. */
+static inline bigip_got bigip_sys_ecm_config_get_nodes_dyn_disc_upd(bigip_sys_ecm_config object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "nodes-dyn-disc-upd", value);
+}
+/** tenant-id. */
+static inline bigip_got bigip_sys_ecm_config_get_tenant_id(bigip_sys_ecm_config object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "tenant-id", value);
 }
 
 // sys/ecm/register
@@ -6958,6 +7006,41 @@ bigip_sys_global_settings_get_username_prompt(bigip_sys_global_settings object,
                                               const char **value) {
     return bigip_model_text(object.observation, "username-prompt", value);
 }
+/** gui-audit. */
+static inline bigip_got bigip_sys_global_settings_get_gui_audit(bigip_sys_global_settings object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "gui-audit", value);
+}
+/** gui-expired-cert-alert. */
+static inline bigip_got
+bigip_sys_global_settings_get_gui_expired_cert_alert(bigip_sys_global_settings object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "gui-expired-cert-alert", value);
+}
+/** ssh-max-session-limit. */
+static inline bigip_got
+bigip_sys_global_settings_get_ssh_max_session_limit(bigip_sys_global_settings object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "ssh-max-session-limit", value);
+}
+/** ssh-max-session-limit-per-user. */
+static inline bigip_got
+bigip_sys_global_settings_get_ssh_max_session_limit_per_user(bigip_sys_global_settings object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "ssh-max-session-limit-per-user", value);
+}
+/** ssh-root-session-limit. */
+static inline bigip_got
+bigip_sys_global_settings_get_ssh_root_session_limit(bigip_sys_global_settings object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "ssh-root-session-limit", value);
+}
+/** ssh-session-limit. */
+static inline bigip_got
+bigip_sys_global_settings_get_ssh_session_limit(bigip_sys_global_settings object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "ssh-session-limit", value);
+}
 
 // sys/ha-group
 
@@ -7209,6 +7292,43 @@ static inline bigip_got bigip_sys_httpd_get_ssl_verify_client(bigip_sys_httpd ob
 static inline bigip_got bigip_sys_httpd_get_ssl_verify_depth(bigip_sys_httpd object,
                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ssl-verify-depth", value);
+}
+/** api-ratelimit. */
+static inline bigip_got bigip_sys_httpd_get_api_ratelimit(bigip_sys_httpd object, int64_t *value) {
+    return bigip_model_integer(object.observation, "api-ratelimit", value);
+}
+/** api-ratelimit-errcode. */
+static inline bigip_got bigip_sys_httpd_get_api_ratelimit_errcode(bigip_sys_httpd object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "api-ratelimit-errcode", value);
+}
+/** api-requestlimit. */
+static inline bigip_got bigip_sys_httpd_get_api_requestlimit(bigip_sys_httpd object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "api-requestlimit", value);
+}
+/** max-connections-per-client. */
+static inline bigip_got bigip_sys_httpd_get_max_connections_per_client(bigip_sys_httpd object,
+                                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "max-connections-per-client", value);
+}
+/** max-workers. */
+static inline bigip_got bigip_sys_httpd_get_max_workers(bigip_sys_httpd object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-workers", value);
+}
+/** mpm-type. */
+static inline bigip_got bigip_sys_httpd_get_mpm_type(bigip_sys_httpd object, const char **value) {
+    return bigip_model_text(object.observation, "mpm-type", value);
+}
+/** request-timeout. */
+static inline bigip_got bigip_sys_httpd_get_request_timeout(bigip_sys_httpd object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "request-timeout", value);
+}
+/** ssl-ocsp-use-request-nonce. */
+static inline bigip_got bigip_sys_httpd_get_ssl_ocsp_use_request_nonce(bigip_sys_httpd object,
+                                                                       const char **value) {
+    return bigip_model_text(object.observation, "ssl-ocsp-use-request-nonce", value);
 }
 
 // sys/hypervisor-info
@@ -8535,6 +8655,11 @@ static inline bigip_got
 bigip_sys_management_ovsdb_get_tunnel_maintenance_mode(bigip_sys_management_ovsdb object,
                                                        const char **value) {
     return bigip_model_text(object.observation, "tunnel-maintenance-mode", value);
+}
+/** bfd-disabled. */
+static inline bigip_got
+bigip_sys_management_ovsdb_get_bfd_disabled(bigip_sys_management_ovsdb object, bool *value) {
+    return bigip_model_flag(object.observation, "bfd-disabled", value);
 }
 
 // sys/management-proxy-config

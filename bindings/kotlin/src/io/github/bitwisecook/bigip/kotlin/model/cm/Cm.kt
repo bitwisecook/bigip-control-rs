@@ -11,6 +11,7 @@
 package io.github.bitwisecook.bigip.kotlin.model.cm
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.cm.AddToTrust
 import io.github.bitwisecook.bigip.model.cm.Cert
@@ -191,8 +192,12 @@ val DeviceObject.build: String?
     get() = build().orElse(null)
 
 /** cert. */
-val DeviceObject.cert: String?
+val DeviceObject.cert: Cert?
     get() = cert().orElse(null)
+
+/** The link of [cert], with the name of its target. It does not follow the link. */
+val DeviceObject.certLink: Link<Cert>?
+    get() = certLink().orElse(null)
 
 /** chassis-id. */
 val DeviceObject.chassisId: String?
@@ -239,8 +244,12 @@ val DeviceObject.inactiveModules: String?
     get() = inactiveModules().orElse(null)
 
 /** key. */
-val DeviceObject.key: String?
+val DeviceObject.key: KeyObject?
     get() = key().orElse(null)
+
+/** The link of [key], with the name of its target. It does not follow the link. */
+val DeviceObject.keyLink: Link<KeyObject>?
+    get() = keyLink().orElse(null)
 
 /** location. */
 val DeviceObject.location: String?
@@ -309,6 +318,14 @@ val DeviceObject.unicastAddress: String?
 /** version. */
 val DeviceObject.version: String?
     get() = version().orElse(null)
+
+/** alternate-ip. */
+val DeviceObject.alternateIp: String?
+    get() = alternateIp().orElse(null)
+
+/** mgmt-unicast-mode. */
+val DeviceObject.mgmtUnicastMode: String?
+    get() = mgmtUnicastMode().orElse(null)
 
 /** app-service. */
 val DeviceGroup.appService: String?
@@ -503,20 +520,32 @@ val TrustDomain.appService: String?
     get() = appService().orElse(null)
 
 /** ca-cert. */
-val TrustDomain.caCert: String?
+val TrustDomain.caCert: Cert?
     get() = caCert().orElse(null)
 
+/** The link of [caCert], with the name of its target. It does not follow the link. */
+val TrustDomain.caCertLink: Link<Cert>?
+    get() = caCertLink().orElse(null)
+
 /** ca-cert-bundle. */
-val TrustDomain.caCertBundle: String?
+val TrustDomain.caCertBundle: Cert?
     get() = caCertBundle().orElse(null)
+
+/** The link of [caCertBundle], with the name of its target. It does not follow the link. */
+val TrustDomain.caCertBundleLink: Link<Cert>?
+    get() = caCertBundleLink().orElse(null)
 
 /** ca-devices. */
 val TrustDomain.caDevices: String?
     get() = caDevices().orElse(null)
 
 /** ca-key. */
-val TrustDomain.caKey: String?
+val TrustDomain.caKey: KeyObject?
     get() = caKey().orElse(null)
+
+/** The link of [caKey], with the name of its target. It does not follow the link. */
+val TrustDomain.caKeyLink: Link<KeyObject>?
+    get() = caKeyLink().orElse(null)
 
 /** devices. */
 val TrustDomain.devices: String?
@@ -567,8 +596,12 @@ val TrustDomain.status: String?
     get() = status().orElse(null)
 
 /** trust-group. */
-val TrustDomain.trustGroup: String?
+val TrustDomain.trustGroup: DeviceGroup?
     get() = trustGroup().orElse(null)
+
+/** The link of [trustGroup], with the name of its target. It does not follow the link. */
+val TrustDomain.trustGroupLink: Link<DeviceGroup>?
+    get() = trustGroupLink().orElse(null)
 
 /** username. */
 val TrustDomain.username: String?

@@ -320,6 +320,8 @@ class PasswordPolicy : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> required_special() const { return integer_("required-special"); }
     /** required-uppercase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> required_uppercase() const { return integer_("required-uppercase"); }
+    /** lockout-duration. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> lockout_duration() const { return integer_("lockout-duration"); }
 };
 
 /**
@@ -542,6 +544,8 @@ class User : public ::bigip::model::Object {
     ::std::optional<bool> prompt_for_password() const { return flag_("prompt-for-password"); }
     /** shell. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> shell() const { return text_("shell"); }
+    /** session-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> session_limit() const { return integer_("session-limit"); }
 };
 
 } // namespace bigip::model::auth

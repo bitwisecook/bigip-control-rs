@@ -741,7 +741,7 @@ typedef struct bigip_net_routing_prefix_list_entry {
 /**
  * net/routing/profile/bgp.
  *
- * Kind `net/routing/profile/bgp`. Access: refer.
+ * Kind `net/routing/profile/bgp`. Access: read.
  */
 typedef struct bigip_net_routing_profile_bgp {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1541,6 +1541,11 @@ static inline bigip_got bigip_net_dag_globals_get_round_robin_mode(bigip_net_dag
                                                                    const char **value) {
     return bigip_model_text(object.observation, "round-robin-mode", value);
 }
+/** icmp-monitor-priority. */
+static inline bigip_got
+bigip_net_dag_globals_get_icmp_monitor_priority(bigip_net_dag_globals object, const char **value) {
+    return bigip_model_text(object.observation, "icmp-monitor-priority", value);
+}
 
 // net/dns-resolver
 
@@ -1618,6 +1623,31 @@ static inline bigip_got bigip_net_dns_resolver_get_use_tcp(bigip_net_dns_resolve
 static inline bigip_got bigip_net_dns_resolver_get_use_udp(bigip_net_dns_resolver object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "use-udp", value);
+}
+/** nameserver-min-rtt. */
+static inline bigip_got bigip_net_dns_resolver_get_nameserver_min_rtt(bigip_net_dns_resolver object,
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "nameserver-min-rtt", value);
+}
+/** nameserver-ttl. */
+static inline bigip_got bigip_net_dns_resolver_get_nameserver_ttl(bigip_net_dns_resolver object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "nameserver-ttl", value);
+}
+/** outbound-msg-retry. */
+static inline bigip_got bigip_net_dns_resolver_get_outbound_msg_retry(bigip_net_dns_resolver object,
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "outbound-msg-retry", value);
+}
+/** prefetch. */
+static inline bigip_got bigip_net_dns_resolver_get_prefetch(bigip_net_dns_resolver object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "prefetch", value);
+}
+/** qname-minimisation. */
+static inline bigip_got bigip_net_dns_resolver_get_qname_minimisation(bigip_net_dns_resolver object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "qname-minimisation", value);
 }
 
 // net/dns-validating-resolver
@@ -1910,6 +1940,16 @@ static inline bigip_got bigip_net_interface_get_vendor_revision(bigip_net_interf
                                                                 const char **value) {
     return bigip_model_text(object.observation, "vendor-revision", value);
 }
+/** lacp-port-priority. */
+static inline bigip_got bigip_net_interface_get_lacp_port_priority(bigip_net_interface object,
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "lacp-port-priority", value);
+}
+/** link-traps-enabled. */
+static inline bigip_got bigip_net_interface_get_link_traps_enabled(bigip_net_interface object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "link-traps-enabled", value);
+}
 
 // net/interface-cos
 
@@ -2184,6 +2224,67 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_version(bigip_net_ipsec_ike
                                                              const char **value) {
     return bigip_model_text(object.observation, "version", value);
 }
+/** ip4-dhcp. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dhcp(bigip_net_ipsec_ike_peer object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "ip4-dhcp", value);
+}
+/** ip4-dns. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dns(bigip_net_ipsec_ike_peer object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "ip4-dns", value);
+}
+/** ip6-dhcp. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dhcp(bigip_net_ipsec_ike_peer object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "ip6-dhcp", value);
+}
+/** ip6-dns. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dns(bigip_net_ipsec_ike_peer object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "ip6-dns", value);
+}
+/** is-access-ipsec. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_is_access_ipsec(bigip_net_ipsec_ike_peer object, const char **value) {
+    return bigip_model_text(object.observation, "is-access-ipsec", value);
+}
+/** local-port. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_local_port(bigip_net_ipsec_ike_peer object,
+                                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "local-port", value);
+}
+/** ocsp-ha-reauth. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ocsp_ha_reauth(bigip_net_ipsec_ike_peer object,
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "ocsp-ha-reauth", value);
+}
+/** ocsp-jitter-percent. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_ocsp_jitter_percent(bigip_net_ipsec_ike_peer object, int64_t *value) {
+    return bigip_model_integer(object.observation, "ocsp-jitter-percent", value);
+}
+/** ocsp-lifetime. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ocsp_lifetime(bigip_net_ipsec_ike_peer object,
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "ocsp-lifetime", value);
+}
+/** ocsp-reauth-fail-open. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_ocsp_reauth_fail_open(bigip_net_ipsec_ike_peer object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "ocsp-reauth-fail-open", value);
+}
+/** peer-dynamic-ip. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_peer_dynamic_ip(bigip_net_ipsec_ike_peer object, const char **value) {
+    return bigip_model_text(object.observation, "peer-dynamic-ip", value);
+}
+/** remote-port. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_remote_port(bigip_net_ipsec_ike_peer object,
+                                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "remote-port", value);
+}
 
 // net/ipsec/ike-sa
 
@@ -2301,6 +2402,12 @@ static inline bigip_got
 bigip_net_ipsec_ipsec_policy_get_tunnel_remote_address(bigip_net_ipsec_ipsec_policy object,
                                                        const char **value) {
     return bigip_model_text(object.observation, "tunnel-remote-address", value);
+}
+/** is-access-ipsec. */
+static inline bigip_got
+bigip_net_ipsec_ipsec_policy_get_is_access_ipsec(bigip_net_ipsec_ipsec_policy object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "is-access-ipsec", value);
 }
 
 // net/ipsec/ipsec-sa
@@ -2501,6 +2608,12 @@ static inline bigip_got
 bigip_net_ipsec_traffic_selector_get_source_port(bigip_net_ipsec_traffic_selector object,
                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "source-port", value);
+}
+/** is-access-ipsec. */
+static inline bigip_got
+bigip_net_ipsec_traffic_selector_get_is_access_ipsec(bigip_net_ipsec_traffic_selector object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "is-access-ipsec", value);
 }
 
 // net/ipv6-subscriber-prefix
@@ -4138,12 +4251,48 @@ bigip_net_routing_prefix_list_entry_of(const bigip_observation *observation,
 
 /** The kind `net/routing/profile/bgp`. */
 #define BIGIP_NET_ROUTING_PROFILE_BGP_KIND "net/routing/profile/bgp"
-/** The access to `net/routing/profile/bgp`: `refer`. */
-#define BIGIP_NET_ROUTING_PROFILE_BGP_ACCESS "refer"
+/** The access to `net/routing/profile/bgp`: `read`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/profile/bgp`. */
 static inline bool bigip_net_routing_profile_bgp_of(const bigip_observation *observation,
                                                     bigip_net_routing_profile_bgp *object) {
     return bigip_model_of(observation, "net/routing/profile/bgp", &object->observation);
+}
+/** adj-out. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_adj_out(bigip_net_routing_profile_bgp object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "adj-out", value);
+}
+/** aggregate-nexthop-check. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_aggregate_nexthop_check(bigip_net_routing_profile_bgp object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "aggregate-nexthop-check", value);
+}
+/** as-local-count. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_as_local_count(bigip_net_routing_profile_bgp object,
+                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "as-local-count", value);
+}
+/** bgp-multiple-instance. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_bgp_multiple_instance(bigip_net_routing_profile_bgp object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "bgp-multiple-instance", value);
+}
+/** extended-asn-cap. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_extended_asn_cap(bigip_net_routing_profile_bgp object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "extended-asn-cap", value);
+}
+/** router-id. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_router_id(bigip_net_routing_profile_bgp object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "router-id", value);
 }
 
 // net/routing/route-map
@@ -5909,6 +6058,23 @@ static inline bigip_got bigip_net_vlan_get_tag(bigip_net_vlan object, int64_t *v
 /** interfaces. */
 static inline bigip_got bigip_net_vlan_get_interfaces(bigip_net_vlan object, const char **value) {
     return bigip_model_text(object.observation, "interfaces", value);
+}
+/** dag-adjustment. */
+static inline bigip_got bigip_net_vlan_get_dag_adjustment(bigip_net_vlan object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "dag-adjustment", value);
+}
+/** fwd-mode. */
+static inline bigip_got bigip_net_vlan_get_fwd_mode(bigip_net_vlan object, const char **value) {
+    return bigip_model_text(object.observation, "fwd-mode", value);
+}
+/** ipv6-prefix-len. */
+static inline bigip_got bigip_net_vlan_get_ipv6_prefix_len(bigip_net_vlan object, int64_t *value) {
+    return bigip_model_integer(object.observation, "ipv6-prefix-len", value);
+}
+/** nti. */
+static inline bigip_got bigip_net_vlan_get_nti(bigip_net_vlan object, int64_t *value) {
+    return bigip_model_integer(object.observation, "nti", value);
 }
 
 // net/vlan-allowed

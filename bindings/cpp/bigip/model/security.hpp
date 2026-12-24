@@ -285,6 +285,18 @@ class AnalyticsSettings : public ::bigip::model::Object {
     ::std::optional<::std::string> publisher() const { return text_("publisher"); }
     /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    /** dns-collect-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dns_collect_stats() const { return text_("dns-collect-stats"); }
+    /** dosl3-collect-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dosl3_collect_stats() const { return text_("dosl3-collect-stats"); }
+    /** fw-acl-collect-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fw_acl_collect_stats() const { return text_("fw-acl-collect-stats"); }
+    /** fw-drops-collect-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fw_drops_collect_stats() const { return text_("fw-drops-collect-stats"); }
+    /** ip-reputation-collect-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip_reputation_collect_stats() const { return text_("ip-reputation-collect-stats"); }
+    /** sip-collect-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> sip_collect_stats() const { return text_("sip-collect-stats"); }
 };
 
 /**
@@ -629,33 +641,43 @@ class BlacklistPublisherProfile : public ::bigip::model::Object {
 /**
  * security/bot-defense/anomaly.
  *
- * Kind `security/bot-defense/anomaly`. Access: refer.
+ * Kind `security/bot-defense/anomaly`. Access: read.
  */
 class BotDefenseAnomaly : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/anomaly";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseAnomaly(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseAnomaly") {}
+    /** category. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> category() const { return text_("category"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
  * security/bot-defense/anomaly-category.
  *
- * Kind `security/bot-defense/anomaly-category`. Access: refer.
+ * Kind `security/bot-defense/anomaly-category`. Access: read.
  */
 class BotDefenseAnomalyCategory : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/anomaly-category";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseAnomalyCategory(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseAnomalyCategory") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** tm-class. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tm_class() const { return text_("tm-class"); }
 };
 
 /**
@@ -689,22 +711,34 @@ class BotDefenseAsmProfile : public ::bigip::model::Object {
     /** send-javascript-fingerprint. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
      */
     ::std::optional<::std::string> send_javascript_fingerprint() const { return text_("send-javascript-fingerprint"); }
+    /** clientside-in-use. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> clientside_in_use() const { return text_("clientside-in-use"); }
+    /** persistent-data-validity-period. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> persistent_data_validity_period() const {
+        return integer_("persistent-data-validity-period");
+    }
 };
 
 /**
  * security/bot-defense/class.
  *
- * Kind `security/bot-defense/class`. Access: refer.
+ * Kind `security/bot-defense/class`. Access: read.
  */
 class BotDefenseClass : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/class";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseClass(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseClass") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** templates. Each part, by name. */
+    ::std::map<::std::string, BotDefenseClassTemplate> templates() const;
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -726,17 +760,35 @@ class BotDefenseClassTemplate : public ::bigip::model::Object {
 /**
  * security/bot-defense/micro-service.
  *
- * Kind `security/bot-defense/micro-service`. Access: refer.
+ * Kind `security/bot-defense/micro-service`. Access: read.
  */
 class BotDefenseMicroService : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/micro-service";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseMicroService(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseMicroService") {}
+    /** action. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** anomaly. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> anomaly() const { return text_("anomaly"); }
+    /** classes. Each part, by name. */
+    ::std::map<::std::string, BotDefenseMicroServiceClass> classes() const;
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** detection-threshold. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> detection_threshold() const { return integer_("detection-threshold"); }
+    /** detection-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> detection_time() const { return integer_("detection-time"); }
+    /** intent. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> intent() const { return text_("intent"); }
+    /** mitigation-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> mitigation_time() const { return integer_("mitigation-time"); }
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -758,17 +810,73 @@ class BotDefenseMicroServiceClass : public ::bigip::model::Object {
 /**
  * security/bot-defense/profile.
  *
- * Kind `security/bot-defense/profile`. Access: refer.
+ * Kind `security/bot-defense/profile`. Access: read.
  */
 class BotDefenseProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseProfile(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseProfile") {}
+    /** allow-browser-access. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_browser_access() const { return text_("allow-browser-access"); }
+    /** anomaly-category-overrides. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileAnomalyCategoryOverride> anomaly_category_overrides() const;
+    /** anomaly-overrides. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileAnomalyOverride> anomaly_overrides() const;
+    /** api-access-strict-mitigation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> api_access_strict_mitigation() const {
+        return text_("api-access-strict-mitigation");
+    }
+    /** browser-mitigation-action. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> browser_mitigation_action() const { return text_("browser-mitigation-action"); }
+    /** class-overrides. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileClassOverride> class_overrides() const;
+    /** cross-domain-requests. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cross_domain_requests() const { return text_("cross-domain-requests"); }
+    /** deviceid-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> deviceid_mode() const { return text_("deviceid-mode"); }
+    /** dos-attack-strict-mitigation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dos_attack_strict_mitigation() const {
+        return text_("dos-attack-strict-mitigation");
+    }
+    /** enforcement-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> enforcement_mode() const { return text_("enforcement-mode"); }
+    /** enforcement-readiness-period. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> enforcement_readiness_period() const {
+        return integer_("enforcement-readiness-period");
+    }
+    /** external-domains. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileExternalDomain> external_domains() const;
+    /** grace-period. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> grace_period() const { return integer_("grace-period"); }
+    /** micro-services. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileMicroService> micro_services() const;
+    /** perform-challenge-in-transparent. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> perform_challenge_in_transparent() const {
+        return text_("perform-challenge-in-transparent");
+    }
+    /** signature-category-overrides. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileSignatureCategoryOverride> signature_category_overrides() const;
+    /** signature-overrides. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileSignatureOverride> signature_overrides() const;
+    /** signature-staging-upon-update. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> signature_staging_upon_update() const {
+        return text_("signature-staging-upon-update");
+    }
+    /** single-page-application. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> single_page_application() const { return text_("single-page-application"); }
+    /** site-domains. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileSiteDomain> site_domains() const;
+    /** staged-signatures. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileStagedSignature> staged_signatures() const;
+    /** template. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> template_() const { return text_("template"); }
+    /** whitelist. Each part, by name. */
+    ::std::map<::std::string, BotDefenseProfileWhitelist> whitelist() const;
 };
 
 /**
@@ -790,17 +898,19 @@ class BotDefenseProfileAnomalyCategoryOverride : public ::bigip::model::Object {
 /**
  * security/bot-defense/profile/anomaly-overrides.
  *
- * Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/anomaly-overrides`. Access: read.
  */
 class BotDefenseProfileAnomalyOverride : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/anomaly-overrides";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseProfileAnomalyOverride(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseProfileAnomalyOverride") {}
+    /** action. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
 };
 
 /**
@@ -950,81 +1060,115 @@ class BotDefenseProfileStagedSignature : public ::bigip::model::Object {
 /**
  * security/bot-defense/profile/whitelist.
  *
- * Kind `security/bot-defense/profile/whitelist`. Access: refer.
+ * Kind `security/bot-defense/profile/whitelist`. Access: read.
  */
 class BotDefenseProfileWhitelist : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/whitelist";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseProfileWhitelist(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseProfileWhitelist") {}
+    /** disable-mitigation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> disable_mitigation() const { return text_("disable-mitigation"); }
+    /** disable-verification. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> disable_verification() const { return text_("disable-verification"); }
+    /** match-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> match_order() const { return integer_("match-order"); }
+    /** source-address. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> source_address() const { return text_("source-address"); }
+    /** url. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> url() const { return text_("url"); }
 };
 
 /**
  * security/bot-defense/signature.
  *
- * Kind `security/bot-defense/signature`. Access: refer.
+ * Kind `security/bot-defense/signature`. Access: read.
  */
 class BotDefenseSignature : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/signature";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseSignature(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseSignature") {}
+    /** category. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> category() const { return text_("category"); }
+    /** risk. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
 };
 
 /**
  * security/bot-defense/signature-category.
  *
- * Kind `security/bot-defense/signature-category`. Access: refer.
+ * Kind `security/bot-defense/signature-category`. Access: read.
  */
 class BotDefenseSignatureCategory : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/signature-category";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseSignatureCategory(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseSignatureCategory") {}
+    /** tm-class. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tm_class() const { return text_("tm-class"); }
+    /** user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
 };
 
 /**
  * security/bot-defense/template.
  *
- * Kind `security/bot-defense/template`. Access: refer.
+ * Kind `security/bot-defense/template`. Access: read.
  */
 class BotDefenseTemplate : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/template";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit BotDefenseTemplate(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "BotDefenseTemplate") {}
+    /** api-access-strict-mitigation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> api_access_strict_mitigation() const {
+        return text_("api-access-strict-mitigation");
+    }
+    /** deviceid-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> deviceid_mode() const { return text_("deviceid-mode"); }
+    /** dos-attack-strict-mitigation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dos_attack_strict_mitigation() const {
+        return text_("dos-attack-strict-mitigation");
+    }
 };
 
 /**
  * security/cloud-services/application.
  *
- * Kind `security/cloud-services/application`. Access: refer.
+ * Kind `security/cloud-services/application`. Access: read.
  */
 class CloudServicesApplication : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit CloudServicesApplication(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "CloudServicesApplication") {}
+    /** parameters. Each part, by name. */
+    ::std::map<::std::string, CloudServicesApplicationParameter> parameters() const;
+    /** service-class. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> service_class() const { return text_("service-class"); }
 };
 
 /**
@@ -1046,17 +1190,21 @@ class CloudServicesApplicationStats : public ::bigip::model::Object {
 /**
  * security/cloud-services/application/parameters.
  *
- * Kind `security/cloud-services/application/parameters`. Access: refer.
+ * Kind `security/cloud-services/application/parameters`. Access: read.
  */
 class CloudServicesApplicationParameter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application/parameters";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit CloudServicesApplicationParameter(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "CloudServicesApplicationParameter") {}
+    /** status. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
+    /** value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -1158,17 +1306,27 @@ class CloudServicesEndpointApi : public ::bigip::model::Object {
 /**
  * security/datasync/background-tasks.
  *
- * Kind `security/datasync/background-tasks`. Access: refer.
+ * Kind `security/datasync/background-tasks`. Access: read.
  */
 class DatasyncBackgroundTasks : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/background-tasks";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DatasyncBackgroundTasks(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DatasyncBackgroundTasks") {}
+    /** daily-start-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> daily_start_time() const { return text_("daily-start-time"); }
+    /** daily-start-time-must-be-after. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> daily_start_time_must_be_after() const {
+        return text_("daily-start-time-must-be-after");
+    }
+    /** daily-start-time-must-be-before. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> daily_start_time_must_be_before() const {
+        return text_("daily-start-time-must-be-before");
+    }
 };
 
 /**
@@ -1293,6 +1451,8 @@ class DatasyncLocalProfile : public ::bigip::model::Object {
     ::std::optional<::std::string> offline_until_gen() const { return text_("offline-until-gen"); }
     /** rows-bulk. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> rows_bulk() const { return integer_("rows-bulk"); }
+    /** max-iowait-percent. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_iowait_percent() const { return integer_("max-iowait-percent"); }
 };
 
 /**
@@ -1390,17 +1550,21 @@ class DebugRegister : public ::bigip::model::Object {
 /**
  * security/device-id/attribute.
  *
- * Kind `security/device-id/attribute`. Access: refer.
+ * Kind `security/device-id/attribute`. Access: read.
  */
 class DeviceIdAttribute : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/device-id/attribute";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DeviceIdAttribute(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DeviceIdAttribute") {}
+    /** collect. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> collect() const { return text_("collect"); }
+    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
 };
 
 /**
@@ -1747,17 +1911,19 @@ class DosDynamicSignatures : public ::bigip::model::Object {
 /**
  * security/dos/ip-uncommon-protolist.
  *
- * Kind `security/dos/ip-uncommon-protolist`. Access: refer.
+ * Kind `security/dos/ip-uncommon-protolist`. Access: read.
  */
 class DosIpUncommonProtolist : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/ip-uncommon-protolist";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DosIpUncommonProtolist(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DosIpUncommonProtolist") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -1845,6 +2011,14 @@ class DosProfile : public ::bigip::model::Object {
     ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
     /** protocol-sip. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    /** creation-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
+    /** creation-user. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> creation_user() const { return text_("creation-user"); }
+    /** last-modified-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
+    /** modify-user. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> modify_user() const { return text_("modify-user"); }
 };
 
 /**
@@ -3314,6 +3488,8 @@ class LogProfile : public ::bigip::model::Object {
     ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
     /** protocol-sip. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    /** hidden. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> hidden() const { return text_("hidden"); }
 };
 
 /**
@@ -3390,6 +3566,16 @@ class LogProfileApplication : public ::bigip::model::Object {
     ::std::optional<::std::string> report_anomalies() const { return text_("report-anomalies"); }
     /** response-logging. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> response_logging() const { return text_("response-logging"); }
+    /** filter-gui-config-level. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> filter_gui_config_level() const { return text_("filter-gui-config-level"); }
+    /** gui-config-level. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> gui_config_level() const { return text_("gui-config-level"); }
+    /** logger-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> logger_type() const { return text_("logger-type"); }
+    /** report-challenge-failure-messages. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> report_challenge_failure_messages() const {
+        return text_("report-challenge-failure-messages");
+    }
 };
 
 /**
@@ -4654,6 +4840,47 @@ class Zone : public ::bigip::model::Object {
     explicit Zone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Zone") {}
 };
 
+inline ::std::map<::std::string, BotDefenseClassTemplate> BotDefenseClass::templates() const {
+    return parts_<BotDefenseClassTemplate>();
+}
+inline ::std::map<::std::string, BotDefenseMicroServiceClass> BotDefenseMicroService::classes() const {
+    return parts_<BotDefenseMicroServiceClass>();
+}
+inline ::std::map<::std::string, BotDefenseProfileAnomalyCategoryOverride>
+BotDefenseProfile::anomaly_category_overrides() const {
+    return parts_<BotDefenseProfileAnomalyCategoryOverride>();
+}
+inline ::std::map<::std::string, BotDefenseProfileAnomalyOverride> BotDefenseProfile::anomaly_overrides() const {
+    return parts_<BotDefenseProfileAnomalyOverride>();
+}
+inline ::std::map<::std::string, BotDefenseProfileClassOverride> BotDefenseProfile::class_overrides() const {
+    return parts_<BotDefenseProfileClassOverride>();
+}
+inline ::std::map<::std::string, BotDefenseProfileExternalDomain> BotDefenseProfile::external_domains() const {
+    return parts_<BotDefenseProfileExternalDomain>();
+}
+inline ::std::map<::std::string, BotDefenseProfileMicroService> BotDefenseProfile::micro_services() const {
+    return parts_<BotDefenseProfileMicroService>();
+}
+inline ::std::map<::std::string, BotDefenseProfileSignatureCategoryOverride>
+BotDefenseProfile::signature_category_overrides() const {
+    return parts_<BotDefenseProfileSignatureCategoryOverride>();
+}
+inline ::std::map<::std::string, BotDefenseProfileSignatureOverride> BotDefenseProfile::signature_overrides() const {
+    return parts_<BotDefenseProfileSignatureOverride>();
+}
+inline ::std::map<::std::string, BotDefenseProfileSiteDomain> BotDefenseProfile::site_domains() const {
+    return parts_<BotDefenseProfileSiteDomain>();
+}
+inline ::std::map<::std::string, BotDefenseProfileStagedSignature> BotDefenseProfile::staged_signatures() const {
+    return parts_<BotDefenseProfileStagedSignature>();
+}
+inline ::std::map<::std::string, BotDefenseProfileWhitelist> BotDefenseProfile::whitelist() const {
+    return parts_<BotDefenseProfileWhitelist>();
+}
+inline ::std::map<::std::string, CloudServicesApplicationParameter> CloudServicesApplication::parameters() const {
+    return parts_<CloudServicesApplicationParameter>();
+}
 inline ::std::map<::std::string, FirewallPolicyRule> FirewallPolicy::rules() const {
     return parts_<FirewallPolicyRule>();
 }

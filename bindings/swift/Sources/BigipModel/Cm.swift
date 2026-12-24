@@ -324,8 +324,13 @@ extension Cm {
         }
 
         /// cert.
-        public var cert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cert") }
+        public var cert: BigipModel.Cm.Cert? {
+            get throws(BigipErrors.BigipError) { try certLink?.target }
+        }
+
+        /// The link of `cert`, with the name of its target. It does not follow the link.
+        public var certLink: BigipModel.Link<BigipModel.Cm.Cert>? {
+            get throws(BigipErrors.BigipError) { try _link("cert") }
         }
 
         /// chassis-id.
@@ -384,8 +389,13 @@ extension Cm {
         }
 
         /// key.
-        public var key: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("key") }
+        public var key: BigipModel.Cm.KeyObject? {
+            get throws(BigipErrors.BigipError) { try keyLink?.target }
+        }
+
+        /// The link of `key`, with the name of its target. It does not follow the link.
+        public var keyLink: BigipModel.Link<BigipModel.Cm.KeyObject>? {
+            get throws(BigipErrors.BigipError) { try _link("key") }
         }
 
         /// location.
@@ -471,6 +481,16 @@ extension Cm {
         /// version.
         public var version: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("version") }
+        }
+
+        /// alternate-ip.
+        public var alternateIp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("alternate-ip") }
+        }
+
+        /// mgmt-unicast-mode.
+        public var mgmtUnicastMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mgmt-unicast-mode") }
         }
     }
 
@@ -874,13 +894,23 @@ extension Cm {
         }
 
         /// ca-cert.
-        public var caCert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ca-cert") }
+        public var caCert: BigipModel.Cm.Cert? {
+            get throws(BigipErrors.BigipError) { try caCertLink?.target }
+        }
+
+        /// The link of `caCert`, with the name of its target. It does not follow the link.
+        public var caCertLink: BigipModel.Link<BigipModel.Cm.Cert>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-cert") }
         }
 
         /// ca-cert-bundle.
-        public var caCertBundle: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ca-cert-bundle") }
+        public var caCertBundle: BigipModel.Cm.Cert? {
+            get throws(BigipErrors.BigipError) { try caCertBundleLink?.target }
+        }
+
+        /// The link of `caCertBundle`, with the name of its target. It does not follow the link.
+        public var caCertBundleLink: BigipModel.Link<BigipModel.Cm.Cert>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-cert-bundle") }
         }
 
         /// ca-devices.
@@ -889,8 +919,13 @@ extension Cm {
         }
 
         /// ca-key.
-        public var caKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ca-key") }
+        public var caKey: BigipModel.Cm.KeyObject? {
+            get throws(BigipErrors.BigipError) { try caKeyLink?.target }
+        }
+
+        /// The link of `caKey`, with the name of its target. It does not follow the link.
+        public var caKeyLink: BigipModel.Link<BigipModel.Cm.KeyObject>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-key") }
         }
 
         /// devices.
@@ -954,8 +989,13 @@ extension Cm {
         }
 
         /// trust-group.
-        public var trustGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("trust-group") }
+        public var trustGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try trustGroupLink?.target }
+        }
+
+        /// The link of `trustGroup`, with the name of its target. It does not follow the link.
+        public var trustGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("trust-group") }
         }
 
         /// username.

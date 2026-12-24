@@ -124,4 +124,26 @@ public final class BotDefenseAsmProfile extends TypedObject implements Named<Bot
     public Optional<String> sendJavascriptFingerprint() {
         return readText("send-javascript-fingerprint");
     }
+
+    /**
+     * clientside-in-use.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> clientsideInUse() {
+        return readText("clientside-in-use");
+    }
+
+    /**
+     * persistent-data-validity-period.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong persistentDataValidityPeriod() {
+        return readInteger("persistent-data-validity-period");
+    }
 }

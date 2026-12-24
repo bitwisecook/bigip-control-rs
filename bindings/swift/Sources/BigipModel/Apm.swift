@@ -1217,6 +1217,61 @@ extension Apm {
         public var type: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("type") }
         }
+
+        /// allow-self-signed-jwk-cert.
+        public var allowSelfSignedJwkCert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("allow-self-signed-jwk-cert") }
+        }
+
+        /// discovery-interval.
+        public var discoveryInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("discovery-interval") }
+        }
+
+        /// ignore-expired-cert.
+        public var ignoreExpiredCert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ignore-expired-cert") }
+        }
+
+        /// introspect.
+        public var introspect: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("introspect") }
+        }
+
+        /// last-discovery-time.
+        public var lastDiscoveryTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-discovery-time") }
+        }
+
+        /// max-json-nesting-layers.
+        public var maxJsonNestingLayers: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-json-nesting-layers") }
+        }
+
+        /// max-response-size.
+        public var maxResponseSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-response-size") }
+        }
+
+        /// openid-cfg-uri.
+        public var openidCfgUri: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("openid-cfg-uri") }
+        }
+
+        /// save-json-payload.
+        public var saveJsonPayload: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("save-json-payload") }
+        }
+
+        /// use-auto-jwt-config.
+        public var useAutoJwtConfig: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("use-auto-jwt-config") }
+        }
+
+        /// userinfo-request-uri.
+        public var userinfoRequestUri: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("userinfo-request-uri") }
+        }
     }
 
     /// apm/aaa/oauth-request.
@@ -2421,8 +2476,13 @@ extension Apm {
         }
 
         /// app-family.
-        public var appFamily: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-family") }
+        public var appFamily: BigipModel.Apm.ApplicationFamily? {
+            get throws(BigipErrors.BigipError) { try appFamilyLink?.target }
+        }
+
+        /// The link of `appFamily`, with the name of its target. It does not follow the link.
+        public var appFamilyLink: BigipModel.Link<BigipModel.Apm.ApplicationFamily>? {
+            get throws(BigipErrors.BigipError) { try _link("app-family") }
         }
 
         /// app-family-id.
@@ -2571,17 +2631,37 @@ extension Apm {
 
     /// apm/client/image.
     ///
-    /// Kind `apm/client/image`. Access: refer.
+    /// Kind `apm/client/image`. Access: read.
     public struct ClientImage: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "apm/client/image"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// checksum.
+        public var checksum: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("checksum") }
+        }
+
+        /// config-source.
+        public var configSource: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("config-source") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file-size") }
+        }
+
+        /// last-modified.
+        public var lastModified: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-modified") }
         }
     }
 
@@ -2773,17 +2853,32 @@ extension Apm {
 
     /// apm/ephemeral-auth/radius-auth/profile.
     ///
-    /// Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
+    /// Kind `apm/ephemeral-auth/radius-auth/profile`. Access: read.
     public struct EphemeralAuthRadiusAuthProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "apm/ephemeral-auth/radius-auth/profile"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// clients.
+        public var clients: BigipModel.Parts<BigipModel.Apm.EphemeralAuthRadiusAuthProfileClient> {
+            get throws(BigipErrors.BigipError) { try _parts("clients") }
+        }
+
+        /// enable-radius-attributes.
+        public var enableRadiusAttributes: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enable-radius-attributes") }
+        }
+
+        /// radius-user-groups-sess-var.
+        public var radiusUserGroupsSessVar: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("radius-user-groups-sess-var") }
         }
     }
 
@@ -5156,8 +5251,13 @@ extension Apm {
         }
 
         /// customization-group.
-        public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("customization-group") }
+        public var customizationGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try customizationGroupLink?.target }
+        }
+
+        /// The link of `customizationGroup`, with the name of its target. It does not follow the link.
+        public var customizationGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("customization-group") }
         }
 
         /// tm-partition.
@@ -6033,6 +6133,16 @@ extension Apm {
         /// server.
         public var server: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("server") }
+        }
+
+        /// extract-group-sids.
+        public var extractGroupSids: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("extract-group-sids") }
+        }
+
+        /// group-sids-sess-var.
+        public var groupSidsSessVar: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("group-sids-sess-var") }
         }
     }
 
@@ -7148,6 +7258,16 @@ extension Apm {
         public var templates: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("templates") }
         }
+
+        /// source.
+        public var source: BigipModel.Apm.PolicyCustomizationSource? {
+            get throws(BigipErrors.BigipError) { try sourceLink?.target }
+        }
+
+        /// The link of `source`, with the name of its target. It does not follow the link.
+        public var sourceLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationSource>? {
+            get throws(BigipErrors.BigipError) { try _link("source") }
+        }
     }
 
     /// apm/policy/customization-group-set.
@@ -7874,8 +7994,13 @@ extension Apm {
         }
 
         /// customization-group.
-        public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("customization-group") }
+        public var customizationGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try customizationGroupLink?.target }
+        }
+
+        /// The link of `customizationGroup`, with the name of its target. It does not follow the link.
+        public var customizationGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("customization-group") }
         }
 
         /// default-language.
@@ -7884,8 +8009,13 @@ extension Apm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Apm.ProfileAccess? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Apm.ProfileAccess>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// domain-cookie.
@@ -7899,13 +8029,23 @@ extension Apm {
         }
 
         /// eps-group.
-        public var epsGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("eps-group") }
+        public var epsGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try epsGroupLink?.target }
+        }
+
+        /// The link of `epsGroup`, with the name of its target. It does not follow the link.
+        public var epsGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("eps-group") }
         }
 
         /// errormap-group.
-        public var errormapGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("errormap-group") }
+        public var errormapGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try errormapGroupLink?.target }
+        }
+
+        /// The link of `errormapGroup`, with the name of its target. It does not follow the link.
+        public var errormapGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("errormap-group") }
         }
 
         /// exchange-profile.
@@ -7914,13 +8054,23 @@ extension Apm {
         }
 
         /// framework-installation-group.
-        public var frameworkInstallationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("framework-installation-group") }
+        public var frameworkInstallationGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try frameworkInstallationGroupLink?.target }
+        }
+
+        /// The link of `frameworkInstallationGroup`, with the name of its target. It does not follow the link.
+        public var frameworkInstallationGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("framework-installation-group") }
         }
 
         /// general-ui-group.
-        public var generalUiGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("general-ui-group") }
+        public var generalUiGroup: BigipModel.Apm.PolicyCustomizationGroup? {
+            get throws(BigipErrors.BigipError) { try generalUiGroupLink?.target }
+        }
+
+        /// The link of `generalUiGroup`, with the name of its target. It does not follow the link.
+        public var generalUiGroupLink: BigipModel.Link<BigipModel.Apm.PolicyCustomizationGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("general-ui-group") }
         }
 
         /// generation-action. Default: `noop`.
@@ -8088,9 +8238,9 @@ extension Apm {
         }
 
         /// customization-group.
-        public var customizationGroup: Swift.String? {
+        public var customizationGroup: (any BigipModel.Named<BigipModel.Apm.PolicyCustomizationGroup>)? {
             get { _get("customization-group") }
-            nonmutating set { _set("customization-group", newValue) }
+            nonmutating set { _set("customization-group", link: newValue) }
         }
 
         /// default-language.
@@ -8100,9 +8250,9 @@ extension Apm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
+        public var defaultsFrom: (any BigipModel.Named<BigipModel.Apm.ProfileAccess>)? {
             get { _get("defaults-from") }
-            nonmutating set { _set("defaults-from", newValue) }
+            nonmutating set { _set("defaults-from", link: newValue) }
         }
 
         /// domain-cookie.
@@ -8118,15 +8268,15 @@ extension Apm {
         }
 
         /// eps-group.
-        public var epsGroup: Swift.String? {
+        public var epsGroup: (any BigipModel.Named<BigipModel.Apm.PolicyCustomizationGroup>)? {
             get { _get("eps-group") }
-            nonmutating set { _set("eps-group", newValue) }
+            nonmutating set { _set("eps-group", link: newValue) }
         }
 
         /// errormap-group.
-        public var errormapGroup: Swift.String? {
+        public var errormapGroup: (any BigipModel.Named<BigipModel.Apm.PolicyCustomizationGroup>)? {
             get { _get("errormap-group") }
-            nonmutating set { _set("errormap-group", newValue) }
+            nonmutating set { _set("errormap-group", link: newValue) }
         }
 
         /// exchange-profile.
@@ -8136,15 +8286,15 @@ extension Apm {
         }
 
         /// framework-installation-group.
-        public var frameworkInstallationGroup: Swift.String? {
+        public var frameworkInstallationGroup: (any BigipModel.Named<BigipModel.Apm.PolicyCustomizationGroup>)? {
             get { _get("framework-installation-group") }
-            nonmutating set { _set("framework-installation-group", newValue) }
+            nonmutating set { _set("framework-installation-group", link: newValue) }
         }
 
         /// general-ui-group.
-        public var generalUiGroup: Swift.String? {
+        public var generalUiGroup: (any BigipModel.Named<BigipModel.Apm.PolicyCustomizationGroup>)? {
             get { _get("general-ui-group") }
-            nonmutating set { _set("general-ui-group", newValue) }
+            nonmutating set { _set("general-ui-group", link: newValue) }
         }
 
         /// generation-action. Default: `noop`.
@@ -8334,8 +8484,13 @@ extension Apm {
         }
 
         /// citrix-client-bundle. Default: `default-citrix-client-bundle`.
-        public var citrixClientBundle: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("citrix-client-bundle") }
+        public var citrixClientBundle: BigipModel.Apm.ResourceRemoteDesktopCitrixClientBundle? {
+            get throws(BigipErrors.BigipError) { try citrixClientBundleLink?.target }
+        }
+
+        /// The link of `citrixClientBundle`, with the name of its target. It does not follow the link.
+        public var citrixClientBundleLink: BigipModel.Link<BigipModel.Apm.ResourceRemoteDesktopCitrixClientBundle>? {
+            get throws(BigipErrors.BigipError) { try _link("citrix-client-bundle") }
         }
 
         /// compress-buffer-size. Default: `4096`.
@@ -8437,21 +8592,41 @@ extension Apm {
         public var clientPolicy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("client-policy") }
         }
+
+        /// allow-tls-fallback.
+        public var allowTlsFallback: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("allow-tls-fallback") }
+        }
+
+        /// apm-clients-log-level.
+        public var apmClientsLogLevel: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("apm-clients-log-level") }
+        }
+
+        /// vpn-profile-type.
+        public var vpnProfileType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("vpn-profile-type") }
+        }
     }
 
     /// apm/profile/connectivity/client-policy.
     ///
-    /// Kind `apm/profile/connectivity/client-policy`. Access: refer.
+    /// Kind `apm/profile/connectivity/client-policy`. Access: read.
     public struct ProfileConnectivityClientPolicy: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "apm/profile/connectivity/client-policy"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// location-specific.
+        public var locationSpecific: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("location-specific") }
         }
     }
 
@@ -8638,8 +8813,13 @@ extension Apm {
         }
 
         /// db-instance.
-        public var dbInstance: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("db-instance") }
+        public var dbInstance: BigipModel.Apm.OauthDbInstance? {
+            get throws(BigipErrors.BigipError) { try dbInstanceLink?.target }
+        }
+
+        /// The link of `dbInstance`, with the name of its target. It does not follow the link.
+        public var dbInstanceLink: BigipModel.Link<BigipModel.Apm.OauthDbInstance>? {
+            get throws(BigipErrors.BigipError) { try _link("db-instance") }
         }
 
         /// defaults-from.
@@ -8705,6 +8885,136 @@ extension Apm {
         /// resource-servers.
         public var resourceServers: BigipModel.Links<BigipModel.Apm.OauthOauthResourceServer> {
             get throws(BigipErrors.BigipError) { try _links("resource-servers") }
+        }
+
+        /// allow-plain-code-challenge.
+        public var allowPlainCodeChallenge: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("allow-plain-code-challenge") }
+        }
+
+        /// client-registration-url.
+        public var clientRegistrationUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("client-registration-url") }
+        }
+
+        /// dynamic-client-auth-type-cert.
+        public var dynamicClientAuthTypeCert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dynamic-client-auth-type-cert") }
+        }
+
+        /// dynamic-client-auth-type-none.
+        public var dynamicClientAuthTypeNone: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dynamic-client-auth-type-none") }
+        }
+
+        /// dynamic-client-grant-code.
+        public var dynamicClientGrantCode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dynamic-client-grant-code") }
+        }
+
+        /// dynamic-client-openid-connect.
+        public var dynamicClientOpenidConnect: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dynamic-client-openid-connect") }
+        }
+
+        /// dynamic-client-registration.
+        public var dynamicClientRegistration: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dynamic-client-registration") }
+        }
+
+        /// dynamic-client-scopes.
+        public var dynamicClientScopes: BigipModel.Parts<BigipModel.Apm.ProfileOauthDynamicClientScope> {
+            get throws(BigipErrors.BigipError) { try _parts("dynamic-client-scopes") }
+        }
+
+        /// dynamic-client-secret-expires-in.
+        public var dynamicClientSecretExpiresIn: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("dynamic-client-secret-expires-in") }
+        }
+
+        /// iat-client-apps.
+        public var iatClientApps: BigipModel.Parts<BigipModel.Apm.ProfileOauthIatClientApp> {
+            get throws(BigipErrors.BigipError) { try _parts("iat-client-apps") }
+        }
+
+        /// id-token-claims.
+        public var idTokenClaims: BigipModel.Parts<BigipModel.Apm.ProfileOauthIdTokenClaim> {
+            get throws(BigipErrors.BigipError) { try _parts("id-token-claims") }
+        }
+
+        /// id-token-lifetime.
+        public var idTokenLifetime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id-token-lifetime") }
+        }
+
+        /// ignore-expired-cert.
+        public var ignoreExpiredCert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ignore-expired-cert") }
+        }
+
+        /// jwks-url.
+        public var jwksUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("jwks-url") }
+        }
+
+        /// jwt-access-token-claims.
+        public var jwtAccessTokenClaims: BigipModel.Parts<BigipModel.Apm.ProfileOauthJwtAccessTokenClaim> {
+            get throws(BigipErrors.BigipError) { try _parts("jwt-access-token-claims") }
+        }
+
+        /// jwt-access-token-lifetime.
+        public var jwtAccessTokenLifetime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("jwt-access-token-lifetime") }
+        }
+
+        /// jwt-ec-signature-format.
+        public var jwtEcSignatureFormat: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("jwt-ec-signature-format") }
+        }
+
+        /// jwt-refresh-token-lifetime.
+        public var jwtRefreshTokenLifetime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("jwt-refresh-token-lifetime") }
+        }
+
+        /// jwt-type.
+        public var jwtType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("jwt-type") }
+        }
+
+        /// openid-cfg-url.
+        public var openidCfgUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("openid-cfg-url") }
+        }
+
+        /// openid-connect.
+        public var openidConnect: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("openid-connect") }
+        }
+
+        /// require-pkce.
+        public var requirePkce: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("require-pkce") }
+        }
+
+        /// rotation-keys.
+        public var rotationKeys: BigipModel.Parts<BigipModel.Apm.ProfileOauthRotationKey> {
+            get throws(BigipErrors.BigipError) { try _parts("rotation-keys") }
+        }
+
+        /// subject.
+        public var subject: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subject") }
+        }
+
+        /// userinfo-claims.
+        public var userinfoClaims: BigipModel.Parts<BigipModel.Apm.ProfileOauthUserinfoClaim> {
+            get throws(BigipErrors.BigipError) { try _parts("userinfo-claims") }
+        }
+
+        /// userinfo-url.
+        public var userinfoUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("userinfo-url") }
         }
     }
 
@@ -8988,6 +9298,11 @@ extension Apm {
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
+
+        /// vmware-view-udp-transport.
+        public var vmwareViewUdpTransport: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("vmware-view-udp-transport") }
+        }
     }
 
     /// apm/profile/vmware-view.
@@ -9208,17 +9523,42 @@ extension Apm {
 
     /// apm/resource/address-space.
     ///
-    /// Kind `apm/resource/address-space`. Access: refer.
+    /// Kind `apm/resource/address-space`. Access: read.
     public struct ResourceAddressSpace: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "apm/resource/address-space"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// discovery-interval.
+        public var discoveryInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("discovery-interval") }
+        }
+
+        /// last-discovery-time.
+        public var lastDiscoveryTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-discovery-time") }
+        }
+
+        /// max-response-size.
+        public var maxResponseSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-response-size") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
@@ -11964,6 +12304,16 @@ extension Apm {
         /// want-response-signed. Default: `false`.
         public var wantResponseSigned: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("want-response-signed") }
+        }
+
+        /// single-logout-uri-path.
+        public var singleLogoutUriPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("single-logout-uri-path") }
+        }
+
+        /// sp-location.
+        public var spLocation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("sp-location") }
         }
     }
 

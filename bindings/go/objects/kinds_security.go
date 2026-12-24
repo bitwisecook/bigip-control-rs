@@ -70,6 +70,36 @@ func (o SecurityAnalyticsSettings) Publisher() (string, error) { return text(o.n
 // SMTPConfig returns smtp-config. smtp-config.
 func (o SecurityAnalyticsSettings) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
 
+// DNSCollectStats returns dns-collect-stats. dns-collect-stats.
+func (o SecurityAnalyticsSettings) DNSCollectStats() (string, error) {
+	return text(o.node, "dns-collect-stats")
+}
+
+// Dosl3CollectStats returns dosl3-collect-stats. dosl3-collect-stats.
+func (o SecurityAnalyticsSettings) Dosl3CollectStats() (string, error) {
+	return text(o.node, "dosl3-collect-stats")
+}
+
+// FwACLCollectStats returns fw-acl-collect-stats. fw-acl-collect-stats.
+func (o SecurityAnalyticsSettings) FwACLCollectStats() (string, error) {
+	return text(o.node, "fw-acl-collect-stats")
+}
+
+// FwDropsCollectStats returns fw-drops-collect-stats. fw-drops-collect-stats.
+func (o SecurityAnalyticsSettings) FwDropsCollectStats() (string, error) {
+	return text(o.node, "fw-drops-collect-stats")
+}
+
+// IPReputationCollectStats returns ip-reputation-collect-stats. ip-reputation-collect-stats.
+func (o SecurityAnalyticsSettings) IPReputationCollectStats() (string, error) {
+	return text(o.node, "ip-reputation-collect-stats")
+}
+
+// SIPCollectStats returns sip-collect-stats. sip-collect-stats.
+func (o SecurityAnalyticsSettings) SIPCollectStats() (string, error) {
+	return text(o.node, "sip-collect-stats")
+}
+
 // SecurityAntiFraudEngineUpdate is an object of the kind security/anti-fraud/engine-update.
 //
 // security/anti-fraud/engine-update.
@@ -601,7 +631,7 @@ func (o SecurityBlacklistPublisherProfile) TrafficGroup() (string, error) {
 //
 // security/bot-defense/anomaly.
 //
-// Kind security/bot-defense/anomaly. Access: refer.
+// Kind security/bot-defense/anomaly. Access: read.
 type SecurityBotDefenseAnomaly struct{ node }
 
 // KindSecurityBotDefenseAnomaly is the kind of [SecurityBotDefenseAnomaly], for a load.
@@ -615,11 +645,27 @@ func (o SecurityBotDefenseAnomaly) Ref() Ref[SecurityBotDefenseAnomaly] {
 	return Ref[SecurityBotDefenseAnomaly]{o.NativeKey()}
 }
 
+// CategoryLink returns the link of [SecurityBotDefenseAnomaly.Category] with its state.
+func (o SecurityBotDefenseAnomaly) CategoryLink() Link[SecurityBotDefenseAnomalyCategory] {
+	return linkOf[SecurityBotDefenseAnomalyCategory](o.node, "category")
+}
+
+// Category follows the link category. category.
+func (o SecurityBotDefenseAnomaly) Category() (SecurityBotDefenseAnomalyCategory, error) {
+	return o.CategoryLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityBotDefenseAnomaly) Description() (string, error) { return text(o.node, "description") }
+
+// Type returns type. type.
+func (o SecurityBotDefenseAnomaly) Type() (string, error) { return text(o.node, "type") }
+
 // SecurityBotDefenseAnomalyCategory is an object of the kind security/bot-defense/anomaly-category.
 //
 // security/bot-defense/anomaly-category.
 //
-// Kind security/bot-defense/anomaly-category. Access: refer.
+// Kind security/bot-defense/anomaly-category. Access: read.
 type SecurityBotDefenseAnomalyCategory struct{ node }
 
 // KindSecurityBotDefenseAnomalyCategory is the kind of [SecurityBotDefenseAnomalyCategory], for a load.
@@ -631,6 +677,21 @@ func (SecurityBotDefenseAnomalyCategory) Kind() string { return KindSecurityBotD
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseAnomalyCategory) Ref() Ref[SecurityBotDefenseAnomalyCategory] {
 	return Ref[SecurityBotDefenseAnomalyCategory]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityBotDefenseAnomalyCategory) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// TmClassLink returns the link of [SecurityBotDefenseAnomalyCategory.TmClass] with its state.
+func (o SecurityBotDefenseAnomalyCategory) TmClassLink() Link[SecurityBotDefenseClass] {
+	return linkOf[SecurityBotDefenseClass](o.node, "tm-class")
+}
+
+// TmClass follows the link tm-class. tm-class.
+func (o SecurityBotDefenseAnomalyCategory) TmClass() (SecurityBotDefenseClass, error) {
+	return o.TmClassLink().Get()
 }
 
 // SecurityBotDefenseASMProfile is an object of the kind security/bot-defense/asm-profile.
@@ -689,11 +750,21 @@ func (o SecurityBotDefenseASMProfile) SendJavascriptFingerprint() (string, error
 	return text(o.node, "send-javascript-fingerprint")
 }
 
+// ClientsideInUse returns clientside-in-use. clientside-in-use.
+func (o SecurityBotDefenseASMProfile) ClientsideInUse() (string, error) {
+	return text(o.node, "clientside-in-use")
+}
+
+// PersistentDataValidityPeriod returns persistent-data-validity-period. persistent-data-validity-period.
+func (o SecurityBotDefenseASMProfile) PersistentDataValidityPeriod() (int64, error) {
+	return integer(o.node, "persistent-data-validity-period")
+}
+
 // SecurityBotDefenseClass is an object of the kind security/bot-defense/class.
 //
 // security/bot-defense/class.
 //
-// Kind security/bot-defense/class. Access: refer.
+// Kind security/bot-defense/class. Access: read.
 type SecurityBotDefenseClass struct{ node }
 
 // KindSecurityBotDefenseClass is the kind of [SecurityBotDefenseClass], for a load.
@@ -706,6 +777,17 @@ func (SecurityBotDefenseClass) Kind() string { return KindSecurityBotDefenseClas
 func (o SecurityBotDefenseClass) Ref() Ref[SecurityBotDefenseClass] {
 	return Ref[SecurityBotDefenseClass]{o.NativeKey()}
 }
+
+// Description returns description. description.
+func (o SecurityBotDefenseClass) Description() (string, error) { return text(o.node, "description") }
+
+// Templates returns the parts templates. templates.
+func (o SecurityBotDefenseClass) Templates() (Parts[SecurityBotDefenseClassTemplate], error) {
+	return partsOf[SecurityBotDefenseClassTemplate](o.node, "templates")
+}
+
+// Type returns type. type.
+func (o SecurityBotDefenseClass) Type() (string, error) { return text(o.node, "type") }
 
 // SecurityBotDefenseClassTemplate is an object of the kind security/bot-defense/class/templates.
 //
@@ -729,7 +811,7 @@ func (o SecurityBotDefenseClassTemplate) Ref() Ref[SecurityBotDefenseClassTempla
 //
 // security/bot-defense/micro-service.
 //
-// Kind security/bot-defense/micro-service. Access: refer.
+// Kind security/bot-defense/micro-service. Access: read.
 type SecurityBotDefenseMicroService struct{ node }
 
 // KindSecurityBotDefenseMicroService is the kind of [SecurityBotDefenseMicroService], for a load.
@@ -742,6 +824,50 @@ func (SecurityBotDefenseMicroService) Kind() string { return KindSecurityBotDefe
 func (o SecurityBotDefenseMicroService) Ref() Ref[SecurityBotDefenseMicroService] {
 	return Ref[SecurityBotDefenseMicroService]{o.NativeKey()}
 }
+
+// Action returns action. action.
+func (o SecurityBotDefenseMicroService) Action() (string, error) { return text(o.node, "action") }
+
+// AnomalyLink returns the link of [SecurityBotDefenseMicroService.Anomaly] with its state.
+func (o SecurityBotDefenseMicroService) AnomalyLink() Link[SecurityBotDefenseAnomaly] {
+	return linkOf[SecurityBotDefenseAnomaly](o.node, "anomaly")
+}
+
+// Anomaly follows the link anomaly. anomaly.
+func (o SecurityBotDefenseMicroService) Anomaly() (SecurityBotDefenseAnomaly, error) {
+	return o.AnomalyLink().Get()
+}
+
+// Classes returns the parts classes. classes.
+func (o SecurityBotDefenseMicroService) Classes() (Parts[SecurityBotDefenseMicroServiceClass], error) {
+	return partsOf[SecurityBotDefenseMicroServiceClass](o.node, "classes")
+}
+
+// Description returns description. description.
+func (o SecurityBotDefenseMicroService) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// DetectionThreshold returns detection-threshold. detection-threshold.
+func (o SecurityBotDefenseMicroService) DetectionThreshold() (int64, error) {
+	return integer(o.node, "detection-threshold")
+}
+
+// DetectionTime returns detection-time. detection-time.
+func (o SecurityBotDefenseMicroService) DetectionTime() (int64, error) {
+	return integer(o.node, "detection-time")
+}
+
+// Intent returns intent. intent.
+func (o SecurityBotDefenseMicroService) Intent() (string, error) { return text(o.node, "intent") }
+
+// MitigationTime returns mitigation-time. mitigation-time.
+func (o SecurityBotDefenseMicroService) MitigationTime() (int64, error) {
+	return integer(o.node, "mitigation-time")
+}
+
+// Type returns type. type.
+func (o SecurityBotDefenseMicroService) Type() (string, error) { return text(o.node, "type") }
 
 // SecurityBotDefenseMicroServiceClass is an object of the kind security/bot-defense/micro-service/classes.
 //
@@ -767,7 +893,7 @@ func (o SecurityBotDefenseMicroServiceClass) Ref() Ref[SecurityBotDefenseMicroSe
 //
 // security/bot-defense/profile.
 //
-// Kind security/bot-defense/profile. Access: refer.
+// Kind security/bot-defense/profile. Access: read.
 type SecurityBotDefenseProfile struct{ node }
 
 // KindSecurityBotDefenseProfile is the kind of [SecurityBotDefenseProfile], for a load.
@@ -779,6 +905,119 @@ func (SecurityBotDefenseProfile) Kind() string { return KindSecurityBotDefensePr
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfile) Ref() Ref[SecurityBotDefenseProfile] {
 	return Ref[SecurityBotDefenseProfile]{o.NativeKey()}
+}
+
+// AllowBrowserAccess returns allow-browser-access. allow-browser-access.
+func (o SecurityBotDefenseProfile) AllowBrowserAccess() (string, error) {
+	return text(o.node, "allow-browser-access")
+}
+
+// AnomalyCategoryOverrides returns the parts anomaly-category-overrides. anomaly-category-overrides.
+func (o SecurityBotDefenseProfile) AnomalyCategoryOverrides() (Parts[SecurityBotDefenseProfileAnomalyCategoryOverride], error) {
+	return partsOf[SecurityBotDefenseProfileAnomalyCategoryOverride](o.node, "anomaly-category-overrides")
+}
+
+// AnomalyOverrides returns the parts anomaly-overrides. anomaly-overrides.
+func (o SecurityBotDefenseProfile) AnomalyOverrides() (Parts[SecurityBotDefenseProfileAnomalyOverride], error) {
+	return partsOf[SecurityBotDefenseProfileAnomalyOverride](o.node, "anomaly-overrides")
+}
+
+// APIAccessStrictMitigation returns api-access-strict-mitigation. api-access-strict-mitigation.
+func (o SecurityBotDefenseProfile) APIAccessStrictMitigation() (string, error) {
+	return text(o.node, "api-access-strict-mitigation")
+}
+
+// BrowserMitigationAction returns browser-mitigation-action. browser-mitigation-action.
+func (o SecurityBotDefenseProfile) BrowserMitigationAction() (string, error) {
+	return text(o.node, "browser-mitigation-action")
+}
+
+// ClassOverrides returns the parts class-overrides. class-overrides.
+func (o SecurityBotDefenseProfile) ClassOverrides() (Parts[SecurityBotDefenseProfileClassOverride], error) {
+	return partsOf[SecurityBotDefenseProfileClassOverride](o.node, "class-overrides")
+}
+
+// CrossDomainRequests returns cross-domain-requests. cross-domain-requests.
+func (o SecurityBotDefenseProfile) CrossDomainRequests() (string, error) {
+	return text(o.node, "cross-domain-requests")
+}
+
+// DeviceidMode returns deviceid-mode. deviceid-mode.
+func (o SecurityBotDefenseProfile) DeviceidMode() (string, error) {
+	return text(o.node, "deviceid-mode")
+}
+
+// DosAttackStrictMitigation returns dos-attack-strict-mitigation. dos-attack-strict-mitigation.
+func (o SecurityBotDefenseProfile) DosAttackStrictMitigation() (string, error) {
+	return text(o.node, "dos-attack-strict-mitigation")
+}
+
+// EnforcementMode returns enforcement-mode. enforcement-mode.
+func (o SecurityBotDefenseProfile) EnforcementMode() (string, error) {
+	return text(o.node, "enforcement-mode")
+}
+
+// EnforcementReadinessPeriod returns enforcement-readiness-period. enforcement-readiness-period.
+func (o SecurityBotDefenseProfile) EnforcementReadinessPeriod() (int64, error) {
+	return integer(o.node, "enforcement-readiness-period")
+}
+
+// ExternalDomains returns the parts external-domains. external-domains.
+func (o SecurityBotDefenseProfile) ExternalDomains() (Parts[SecurityBotDefenseProfileExternalDomain], error) {
+	return partsOf[SecurityBotDefenseProfileExternalDomain](o.node, "external-domains")
+}
+
+// GracePeriod returns grace-period. grace-period.
+func (o SecurityBotDefenseProfile) GracePeriod() (int64, error) {
+	return integer(o.node, "grace-period")
+}
+
+// MicroServices returns the parts micro-services. micro-services.
+func (o SecurityBotDefenseProfile) MicroServices() (Parts[SecurityBotDefenseProfileMicroService], error) {
+	return partsOf[SecurityBotDefenseProfileMicroService](o.node, "micro-services")
+}
+
+// PerformChallengeInTransparent returns perform-challenge-in-transparent. perform-challenge-in-transparent.
+func (o SecurityBotDefenseProfile) PerformChallengeInTransparent() (string, error) {
+	return text(o.node, "perform-challenge-in-transparent")
+}
+
+// SignatureCategoryOverrides returns the parts signature-category-overrides. signature-category-overrides.
+func (o SecurityBotDefenseProfile) SignatureCategoryOverrides() (Parts[SecurityBotDefenseProfileSignatureCategoryOverride], error) {
+	return partsOf[SecurityBotDefenseProfileSignatureCategoryOverride](o.node, "signature-category-overrides")
+}
+
+// SignatureOverrides returns the parts signature-overrides. signature-overrides.
+func (o SecurityBotDefenseProfile) SignatureOverrides() (Parts[SecurityBotDefenseProfileSignatureOverride], error) {
+	return partsOf[SecurityBotDefenseProfileSignatureOverride](o.node, "signature-overrides")
+}
+
+// SignatureStagingUponUpdate returns signature-staging-upon-update. signature-staging-upon-update.
+func (o SecurityBotDefenseProfile) SignatureStagingUponUpdate() (string, error) {
+	return text(o.node, "signature-staging-upon-update")
+}
+
+// SinglePageApplication returns single-page-application. single-page-application.
+func (o SecurityBotDefenseProfile) SinglePageApplication() (string, error) {
+	return text(o.node, "single-page-application")
+}
+
+// SiteDomains returns the parts site-domains. site-domains.
+func (o SecurityBotDefenseProfile) SiteDomains() (Parts[SecurityBotDefenseProfileSiteDomain], error) {
+	return partsOf[SecurityBotDefenseProfileSiteDomain](o.node, "site-domains")
+}
+
+// StagedSignatures returns the parts staged-signatures. staged-signatures.
+func (o SecurityBotDefenseProfile) StagedSignatures() (Parts[SecurityBotDefenseProfileStagedSignature], error) {
+	return partsOf[SecurityBotDefenseProfileStagedSignature](o.node, "staged-signatures")
+}
+
+// Template returns template. template.
+func (o SecurityBotDefenseProfile) Template() (string, error) { return text(o.node, "template") }
+
+// Whitelist returns the parts whitelist. whitelist.
+func (o SecurityBotDefenseProfile) Whitelist() (Parts[SecurityBotDefenseProfileWhitelist], error) {
+	return partsOf[SecurityBotDefenseProfileWhitelist](o.node, "whitelist")
 }
 
 // SecurityBotDefenseProfileAnomalyCategoryOverride is an object of the kind security/bot-defense/profile/anomaly-category-overrides.
@@ -805,7 +1044,7 @@ func (o SecurityBotDefenseProfileAnomalyCategoryOverride) Ref() Ref[SecurityBotD
 //
 // security/bot-defense/profile/anomaly-overrides.
 //
-// Kind security/bot-defense/profile/anomaly-overrides. Access: refer.
+// Kind security/bot-defense/profile/anomaly-overrides. Access: read.
 type SecurityBotDefenseProfileAnomalyOverride struct{ node }
 
 // KindSecurityBotDefenseProfileAnomalyOverride is the kind of [SecurityBotDefenseProfileAnomalyOverride], for a load.
@@ -819,6 +1058,11 @@ func (SecurityBotDefenseProfileAnomalyOverride) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileAnomalyOverride) Ref() Ref[SecurityBotDefenseProfileAnomalyOverride] {
 	return Ref[SecurityBotDefenseProfileAnomalyOverride]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileAnomalyOverride) Action() (string, error) {
+	return text(o.node, "action")
 }
 
 // SecurityBotDefenseProfileClassOverride is an object of the kind security/bot-defense/profile/class-overrides.
@@ -1005,7 +1249,7 @@ func (o SecurityBotDefenseProfileStagedSignature) Ref() Ref[SecurityBotDefensePr
 //
 // security/bot-defense/profile/whitelist.
 //
-// Kind security/bot-defense/profile/whitelist. Access: refer.
+// Kind security/bot-defense/profile/whitelist. Access: read.
 type SecurityBotDefenseProfileWhitelist struct{ node }
 
 // KindSecurityBotDefenseProfileWhitelist is the kind of [SecurityBotDefenseProfileWhitelist], for a load.
@@ -1021,11 +1265,34 @@ func (o SecurityBotDefenseProfileWhitelist) Ref() Ref[SecurityBotDefenseProfileW
 	return Ref[SecurityBotDefenseProfileWhitelist]{o.NativeKey()}
 }
 
+// DisableMitigation returns disable-mitigation. disable-mitigation.
+func (o SecurityBotDefenseProfileWhitelist) DisableMitigation() (string, error) {
+	return text(o.node, "disable-mitigation")
+}
+
+// DisableVerification returns disable-verification. disable-verification.
+func (o SecurityBotDefenseProfileWhitelist) DisableVerification() (string, error) {
+	return text(o.node, "disable-verification")
+}
+
+// MatchOrder returns match-order. match-order.
+func (o SecurityBotDefenseProfileWhitelist) MatchOrder() (int64, error) {
+	return integer(o.node, "match-order")
+}
+
+// SourceAddress returns source-address. source-address.
+func (o SecurityBotDefenseProfileWhitelist) SourceAddress() (string, error) {
+	return text(o.node, "source-address")
+}
+
+// URL returns url. url.
+func (o SecurityBotDefenseProfileWhitelist) URL() (string, error) { return text(o.node, "url") }
+
 // SecurityBotDefenseSignature is an object of the kind security/bot-defense/signature.
 //
 // security/bot-defense/signature.
 //
-// Kind security/bot-defense/signature. Access: refer.
+// Kind security/bot-defense/signature. Access: read.
 type SecurityBotDefenseSignature struct{ node }
 
 // KindSecurityBotDefenseSignature is the kind of [SecurityBotDefenseSignature], for a load.
@@ -1039,11 +1306,29 @@ func (o SecurityBotDefenseSignature) Ref() Ref[SecurityBotDefenseSignature] {
 	return Ref[SecurityBotDefenseSignature]{o.NativeKey()}
 }
 
+// CategoryLink returns the link of [SecurityBotDefenseSignature.Category] with its state.
+func (o SecurityBotDefenseSignature) CategoryLink() Link[SecurityBotDefenseSignatureCategory] {
+	return linkOf[SecurityBotDefenseSignatureCategory](o.node, "category")
+}
+
+// Category follows the link category. category.
+func (o SecurityBotDefenseSignature) Category() (SecurityBotDefenseSignatureCategory, error) {
+	return o.CategoryLink().Get()
+}
+
+// Risk returns risk. risk.
+func (o SecurityBotDefenseSignature) Risk() (string, error) { return text(o.node, "risk") }
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityBotDefenseSignature) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
 // SecurityBotDefenseSignatureCategory is an object of the kind security/bot-defense/signature-category.
 //
 // security/bot-defense/signature-category.
 //
-// Kind security/bot-defense/signature-category. Access: refer.
+// Kind security/bot-defense/signature-category. Access: read.
 type SecurityBotDefenseSignatureCategory struct{ node }
 
 // KindSecurityBotDefenseSignatureCategory is the kind of [SecurityBotDefenseSignatureCategory], for a load.
@@ -1059,11 +1344,26 @@ func (o SecurityBotDefenseSignatureCategory) Ref() Ref[SecurityBotDefenseSignatu
 	return Ref[SecurityBotDefenseSignatureCategory]{o.NativeKey()}
 }
 
+// TmClassLink returns the link of [SecurityBotDefenseSignatureCategory.TmClass] with its state.
+func (o SecurityBotDefenseSignatureCategory) TmClassLink() Link[SecurityBotDefenseClass] {
+	return linkOf[SecurityBotDefenseClass](o.node, "tm-class")
+}
+
+// TmClass follows the link tm-class. tm-class.
+func (o SecurityBotDefenseSignatureCategory) TmClass() (SecurityBotDefenseClass, error) {
+	return o.TmClassLink().Get()
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityBotDefenseSignatureCategory) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
 // SecurityBotDefenseTemplate is an object of the kind security/bot-defense/template.
 //
 // security/bot-defense/template.
 //
-// Kind security/bot-defense/template. Access: refer.
+// Kind security/bot-defense/template. Access: read.
 type SecurityBotDefenseTemplate struct{ node }
 
 // KindSecurityBotDefenseTemplate is the kind of [SecurityBotDefenseTemplate], for a load.
@@ -1077,11 +1377,26 @@ func (o SecurityBotDefenseTemplate) Ref() Ref[SecurityBotDefenseTemplate] {
 	return Ref[SecurityBotDefenseTemplate]{o.NativeKey()}
 }
 
+// APIAccessStrictMitigation returns api-access-strict-mitigation. api-access-strict-mitigation.
+func (o SecurityBotDefenseTemplate) APIAccessStrictMitigation() (string, error) {
+	return text(o.node, "api-access-strict-mitigation")
+}
+
+// DeviceidMode returns deviceid-mode. deviceid-mode.
+func (o SecurityBotDefenseTemplate) DeviceidMode() (string, error) {
+	return text(o.node, "deviceid-mode")
+}
+
+// DosAttackStrictMitigation returns dos-attack-strict-mitigation. dos-attack-strict-mitigation.
+func (o SecurityBotDefenseTemplate) DosAttackStrictMitigation() (string, error) {
+	return text(o.node, "dos-attack-strict-mitigation")
+}
+
 // SecurityCloudServicesApplication is an object of the kind security/cloud-services/application.
 //
 // security/cloud-services/application.
 //
-// Kind security/cloud-services/application. Access: refer.
+// Kind security/cloud-services/application. Access: read.
 type SecurityCloudServicesApplication struct{ node }
 
 // KindSecurityCloudServicesApplication is the kind of [SecurityCloudServicesApplication], for a load.
@@ -1093,6 +1408,16 @@ func (SecurityCloudServicesApplication) Kind() string { return KindSecurityCloud
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityCloudServicesApplication) Ref() Ref[SecurityCloudServicesApplication] {
 	return Ref[SecurityCloudServicesApplication]{o.NativeKey()}
+}
+
+// Parameters returns the parts parameters. parameters.
+func (o SecurityCloudServicesApplication) Parameters() (Parts[SecurityCloudServicesApplicationParameter], error) {
+	return partsOf[SecurityCloudServicesApplicationParameter](o.node, "parameters")
+}
+
+// ServiceClass returns service-class. service-class.
+func (o SecurityCloudServicesApplication) ServiceClass() (string, error) {
+	return text(o.node, "service-class")
 }
 
 // SecurityCloudServicesApplicationStats is an object of the kind security/cloud-services/application-stats.
@@ -1119,7 +1444,7 @@ func (o SecurityCloudServicesApplicationStats) Ref() Ref[SecurityCloudServicesAp
 //
 // security/cloud-services/application/parameters.
 //
-// Kind security/cloud-services/application/parameters. Access: refer.
+// Kind security/cloud-services/application/parameters. Access: read.
 type SecurityCloudServicesApplicationParameter struct{ node }
 
 // KindSecurityCloudServicesApplicationParameter is the kind of [SecurityCloudServicesApplicationParameter], for a load.
@@ -1133,6 +1458,16 @@ func (SecurityCloudServicesApplicationParameter) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityCloudServicesApplicationParameter) Ref() Ref[SecurityCloudServicesApplicationParameter] {
 	return Ref[SecurityCloudServicesApplicationParameter]{o.NativeKey()}
+}
+
+// Status returns status. status.
+func (o SecurityCloudServicesApplicationParameter) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// Value returns value. value.
+func (o SecurityCloudServicesApplicationParameter) Value() (string, error) {
+	return text(o.node, "value")
 }
 
 // SecurityCloudServicesASMCloudServices is an object of the kind security/cloud-services/asm-cloud-services.
@@ -1251,7 +1586,7 @@ func (o SecurityCloudServicesEndpointAPI) Ref() Ref[SecurityCloudServicesEndpoin
 //
 // security/datasync/background-tasks.
 //
-// Kind security/datasync/background-tasks. Access: refer.
+// Kind security/datasync/background-tasks. Access: read.
 type SecurityDatasyncBackgroundTasks struct{ node }
 
 // KindSecurityDatasyncBackgroundTasks is the kind of [SecurityDatasyncBackgroundTasks], for a load.
@@ -1263,6 +1598,21 @@ func (SecurityDatasyncBackgroundTasks) Kind() string { return KindSecurityDatasy
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDatasyncBackgroundTasks) Ref() Ref[SecurityDatasyncBackgroundTasks] {
 	return Ref[SecurityDatasyncBackgroundTasks]{o.NativeKey()}
+}
+
+// DailyStartTime returns daily-start-time. daily-start-time.
+func (o SecurityDatasyncBackgroundTasks) DailyStartTime() (string, error) {
+	return text(o.node, "daily-start-time")
+}
+
+// DailyStartTimeMustBeAfter returns daily-start-time-must-be-after. daily-start-time-must-be-after.
+func (o SecurityDatasyncBackgroundTasks) DailyStartTimeMustBeAfter() (string, error) {
+	return text(o.node, "daily-start-time-must-be-after")
+}
+
+// DailyStartTimeMustBeBefore returns daily-start-time-must-be-before. daily-start-time-must-be-before.
+func (o SecurityDatasyncBackgroundTasks) DailyStartTimeMustBeBefore() (string, error) {
+	return text(o.node, "daily-start-time-must-be-before")
 }
 
 // SecurityDatasyncDeviceStats is an object of the kind security/datasync/device-stats.
@@ -1473,6 +1823,11 @@ func (o SecurityDatasyncLocalProfile) OfflineUntilGen() (string, error) {
 // RowsBulk returns rows-bulk. rows-bulk.
 func (o SecurityDatasyncLocalProfile) RowsBulk() (int64, error) { return integer(o.node, "rows-bulk") }
 
+// MaxIowaitPercent returns max-iowait-percent. max-iowait-percent.
+func (o SecurityDatasyncLocalProfile) MaxIowaitPercent() (int64, error) {
+	return integer(o.node, "max-iowait-percent")
+}
+
 // SecurityDatasyncUpdateFile is an object of the kind security/datasync/update-file.
 //
 // security/datasync/update-file.
@@ -1601,7 +1956,7 @@ func (o SecurityDebugRegister) Ref() Ref[SecurityDebugRegister] {
 //
 // security/device-id/attribute.
 //
-// Kind security/device-id/attribute. Access: refer.
+// Kind security/device-id/attribute. Access: read.
 type SecurityDeviceIDAttribute struct{ node }
 
 // KindSecurityDeviceIDAttribute is the kind of [SecurityDeviceIDAttribute], for a load.
@@ -1614,6 +1969,12 @@ func (SecurityDeviceIDAttribute) Kind() string { return KindSecurityDeviceIDAttr
 func (o SecurityDeviceIDAttribute) Ref() Ref[SecurityDeviceIDAttribute] {
 	return Ref[SecurityDeviceIDAttribute]{o.NativeKey()}
 }
+
+// Collect returns collect. collect.
+func (o SecurityDeviceIDAttribute) Collect() (string, error) { return text(o.node, "collect") }
+
+// ID returns id. id.
+func (o SecurityDeviceIDAttribute) ID() (int64, error) { return integer(o.node, "id") }
 
 // SecurityDeviceDeviceContext is an object of the kind security/device/device-context.
 //
@@ -2055,7 +2416,7 @@ func (o SecurityDosDynamicSignatures) Ref() Ref[SecurityDosDynamicSignatures] {
 //
 // security/dos/ip-uncommon-protolist.
 //
-// Kind security/dos/ip-uncommon-protolist. Access: refer.
+// Kind security/dos/ip-uncommon-protolist. Access: read.
 type SecurityDosIPUncommonProtolist struct{ node }
 
 // KindSecurityDosIPUncommonProtolist is the kind of [SecurityDosIPUncommonProtolist], for a load.
@@ -2067,6 +2428,11 @@ func (SecurityDosIPUncommonProtolist) Kind() string { return KindSecurityDosIPUn
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDosIPUncommonProtolist) Ref() Ref[SecurityDosIPUncommonProtolist] {
 	return Ref[SecurityDosIPUncommonProtolist]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityDosIPUncommonProtolist) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // SecurityDosIpv6ExtHdr is an object of the kind security/dos/ipv6-ext-hdr.
@@ -2182,6 +2548,20 @@ func (o SecurityDosProfile) ProtocolDNS() (string, error) { return text(o.node, 
 
 // ProtocolSIP returns protocol-sip. protocol-sip.
 func (o SecurityDosProfile) ProtocolSIP() (string, error) { return text(o.node, "protocol-sip") }
+
+// CreationTime returns creation-time. creation-time.
+func (o SecurityDosProfile) CreationTime() (string, error) { return text(o.node, "creation-time") }
+
+// CreationUser returns creation-user. creation-user.
+func (o SecurityDosProfile) CreationUser() (string, error) { return text(o.node, "creation-user") }
+
+// LastModifiedTime returns last-modified-time. last-modified-time.
+func (o SecurityDosProfile) LastModifiedTime() (string, error) {
+	return text(o.node, "last-modified-time")
+}
+
+// ModifyUser returns modify-user. modify-user.
+func (o SecurityDosProfile) ModifyUser() (string, error) { return text(o.node, "modify-user") }
 
 // SecurityDosProfileApplication is an object of the kind security/dos/profile/application.
 //
@@ -4300,6 +4680,9 @@ func (o SecurityLogProfile) ProtocolDNS() (string, error) { return text(o.node, 
 // ProtocolSIP returns protocol-sip. protocol-sip.
 func (o SecurityLogProfile) ProtocolSIP() (string, error) { return text(o.node, "protocol-sip") }
 
+// Hidden returns hidden. hidden.
+func (o SecurityLogProfile) Hidden() (string, error) { return text(o.node, "hidden") }
+
 // SecurityLogProfileAntifraud is an object of the kind security/log/profile/antifraud.
 //
 // security/log/profile/antifraud.
@@ -4418,6 +4801,26 @@ func (o SecurityLogProfileApplication) ReportAnomalies() (string, error) {
 // ResponseLogging returns response-logging. response-logging. Default: none.
 func (o SecurityLogProfileApplication) ResponseLogging() (string, error) {
 	return text(o.node, "response-logging")
+}
+
+// FilterGUIConfigLevel returns filter-gui-config-level. filter-gui-config-level.
+func (o SecurityLogProfileApplication) FilterGUIConfigLevel() (string, error) {
+	return text(o.node, "filter-gui-config-level")
+}
+
+// GUIConfigLevel returns gui-config-level. gui-config-level.
+func (o SecurityLogProfileApplication) GUIConfigLevel() (string, error) {
+	return text(o.node, "gui-config-level")
+}
+
+// LoggerType returns logger-type. logger-type.
+func (o SecurityLogProfileApplication) LoggerType() (string, error) {
+	return text(o.node, "logger-type")
+}
+
+// ReportChallengeFailureMessages returns report-challenge-failure-messages. report-challenge-failure-messages.
+func (o SecurityLogProfileApplication) ReportChallengeFailureMessages() (string, error) {
+	return text(o.node, "report-challenge-failure-messages")
 }
 
 // SecurityLogProfileNetwork is an object of the kind security/log/profile/network.

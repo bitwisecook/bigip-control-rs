@@ -245,4 +245,37 @@ public final class EcmConfig extends TypedObject implements Named<EcmConfig> {
     public Optional<String> userName() {
         return readText("user-name");
     }
+
+    /**
+     * nodes-dyn-disc.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nodesDynDisc() {
+        return readText("nodes-dyn-disc");
+    }
+
+    /**
+     * nodes-dyn-disc-upd.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nodesDynDiscUpd() {
+        return readText("nodes-dyn-disc-upd");
+    }
+
+    /**
+     * tenant-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tenantId() {
+        return readText("tenant-id");
+    }
 }

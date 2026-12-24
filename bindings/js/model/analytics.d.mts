@@ -1550,6 +1550,16 @@ export class GlobalSettings extends $kinds.KindObject<
   get useHsl(): string | null;
   /** use-offbox. Default: `disabled`. */
   get useOffbox(): string | null;
+  /** enable-bigiq-configuration. */
+  get enableBigiqConfiguration(): string | null;
+  /** offbox-protocol. */
+  get offboxProtocol(): string | null;
+  /** offbox-tcp-port. */
+  get offboxTcpPort(): number | null;
+  /** tenant-id. */
+  get tenantId(): string | null;
+  /** trigger-configuration-update. */
+  get triggerConfigurationUpdate(): string | null;
 }
 
 /**

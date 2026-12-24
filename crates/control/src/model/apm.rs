@@ -1253,6 +1253,94 @@ impl<'v> AaaOauthProvider<'v> {
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
+
+    /// allow-self-signed-jwk-cert.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_self_signed_jwk_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-self-signed-jwk-cert")
+    }
+
+    /// discovery-interval.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn discovery_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("discovery-interval")
+    }
+
+    /// ignore-expired-cert.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ignore_expired_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ignore-expired-cert")
+    }
+
+    /// introspect.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn introspect(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("introspect")
+    }
+
+    /// last-discovery-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_discovery_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("last-discovery-time")
+    }
+
+    /// max-json-nesting-layers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_json_nesting_layers(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-json-nesting-layers")
+    }
+
+    /// max-response-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_response_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-response-size")
+    }
+
+    /// openid-cfg-uri.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn openid_cfg_uri(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("openid-cfg-uri")
+    }
+
+    /// save-json-payload.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn save_json_payload(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("save-json-payload")
+    }
+
+    /// use-auto-jwt-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_auto_jwt_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-auto-jwt-config")
+    }
+
+    /// userinfo-request-uri.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn userinfo_request_uri(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("userinfo-request-uri")
+    }
 }
 
 read_kind! {
@@ -2896,7 +2984,16 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_family(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn app_family(&self) -> Result<Option<ApplicationFamily<'v>>, Error> {
+        self.0.link("app-family")
+    }
+
+    /// The full path of the target of [`app_family`](Self::app_family), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_family_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-family")
     }
 
@@ -3083,8 +3180,42 @@ impl<'v> ClientPackaging<'v> {
 read_kind! {
     /// apm/client/image.
     ///
-    /// Kind `apm/client/image`. Access: refer.
-    ClientImage, "apm/client/image", Refer
+    /// Kind `apm/client/image`. Access: read.
+    ClientImage, "apm/client/image", Read
+}
+
+impl<'v> ClientImage<'v> {
+    /// checksum.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn checksum(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("checksum")
+    }
+
+    /// config-source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn config_source(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("config-source")
+    }
+
+    /// file-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-size")
+    }
+
+    /// last-modified.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_modified(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("last-modified")
+    }
 }
 
 read_kind! {
@@ -3278,8 +3409,32 @@ read_kind! {
 read_kind! {
     /// apm/ephemeral-auth/radius-auth/profile.
     ///
-    /// Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
-    EphemeralAuthRadiusAuthProfile, "apm/ephemeral-auth/radius-auth/profile", Refer
+    /// Kind `apm/ephemeral-auth/radius-auth/profile`. Access: read.
+    EphemeralAuthRadiusAuthProfile, "apm/ephemeral-auth/radius-auth/profile", Read
+}
+
+impl<'v> EphemeralAuthRadiusAuthProfile<'v> {
+    /// clients.
+    #[must_use]
+    pub fn clients(&self) -> BTreeMap<&'v str, EphemeralAuthRadiusAuthProfileClient<'v>> {
+        self.0.parts()
+    }
+
+    /// enable-radius-attributes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enable_radius_attributes(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enable-radius-attributes")
+    }
+
+    /// radius-user-groups-sess-var.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn radius_user_groups_sess_var(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("radius-user-groups-sess-var")
+    }
 }
 
 read_kind! {
@@ -6054,7 +6209,16 @@ impl<'v> PolicyAgentEndingDeny<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn customization_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn customization_group(&self) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("customization-group")
+    }
+
+    /// The full path of the target of [`customization_group`](Self::customization_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn customization_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("customization-group")
     }
 
@@ -7029,6 +7193,22 @@ impl<'v> PolicyAgentKerberos<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("server")
+    }
+
+    /// extract-group-sids.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extract_group_sids(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("extract-group-sids")
+    }
+
+    /// group-sids-sess-var.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn group_sids_sess_var(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("group-sids-sess-var")
     }
 }
 
@@ -8313,6 +8493,23 @@ impl<'v> PolicyCustomizationGroup<'v> {
     pub fn templates(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("templates")
     }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<PolicyCustomizationSource<'v>>, Error> {
+        self.0.link("source")
+    }
+
+    /// The full path of the target of [`source`](Self::source), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn source_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source")
+    }
 }
 
 read_kind! {
@@ -9210,7 +9407,16 @@ impl<'v> ProfileAccess<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn customization_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn customization_group(&self) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("customization-group")
+    }
+
+    /// The full path of the target of [`customization_group`](Self::customization_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn customization_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("customization-group")
     }
 
@@ -9226,7 +9432,16 @@ impl<'v> ProfileAccess<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<ProfileAccess<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 
@@ -9250,7 +9465,16 @@ impl<'v> ProfileAccess<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn eps_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn eps_group(&self) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("eps-group")
+    }
+
+    /// The full path of the target of [`eps_group`](Self::eps_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn eps_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("eps-group")
     }
 
@@ -9258,7 +9482,16 @@ impl<'v> ProfileAccess<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn errormap_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn errormap_group(&self) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("errormap-group")
+    }
+
+    /// The full path of the target of [`errormap_group`](Self::errormap_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn errormap_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("errormap-group")
     }
 
@@ -9274,7 +9507,18 @@ impl<'v> ProfileAccess<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn framework_installation_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn framework_installation_group(
+        &self,
+    ) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("framework-installation-group")
+    }
+
+    /// The full path of the target of [`framework_installation_group`](Self::framework_installation_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn framework_installation_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("framework-installation-group")
     }
 
@@ -9282,7 +9526,16 @@ impl<'v> ProfileAccess<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn general_ui_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn general_ui_group(&self) -> Result<Option<PolicyCustomizationGroup<'v>>, Error> {
+        self.0.link("general-ui-group")
+    }
+
+    /// The full path of the target of [`general_ui_group`](Self::general_ui_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn general_ui_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("general-ui-group")
     }
 
@@ -9573,8 +9826,8 @@ impl ProfileAccessEdit<'_> {
     /// Sets `customization-group`.
     ///
     /// customization-group.
-    pub fn set_customization_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("customization-group", Value::Text(value.into()));
+    pub fn set_customization_group(&mut self, path: &str) -> &mut Self {
+        self.0.set("customization-group", link(path));
         self
     }
 
@@ -9601,8 +9854,8 @@ impl ProfileAccessEdit<'_> {
     /// Sets `defaults-from`.
     ///
     /// defaults-from.
-    pub fn set_defaults_from(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("defaults-from", Value::Text(value.into()));
+    pub fn set_defaults_from(&mut self, path: &str) -> &mut Self {
+        self.0.set("defaults-from", link(path));
         self
     }
 
@@ -9643,8 +9896,8 @@ impl ProfileAccessEdit<'_> {
     /// Sets `eps-group`.
     ///
     /// eps-group.
-    pub fn set_eps_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("eps-group", Value::Text(value.into()));
+    pub fn set_eps_group(&mut self, path: &str) -> &mut Self {
+        self.0.set("eps-group", link(path));
         self
     }
 
@@ -9657,8 +9910,8 @@ impl ProfileAccessEdit<'_> {
     /// Sets `errormap-group`.
     ///
     /// errormap-group.
-    pub fn set_errormap_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("errormap-group", Value::Text(value.into()));
+    pub fn set_errormap_group(&mut self, path: &str) -> &mut Self {
+        self.0.set("errormap-group", link(path));
         self
     }
 
@@ -9685,9 +9938,8 @@ impl ProfileAccessEdit<'_> {
     /// Sets `framework-installation-group`.
     ///
     /// framework-installation-group.
-    pub fn set_framework_installation_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("framework-installation-group", Value::Text(value.into()));
+    pub fn set_framework_installation_group(&mut self, path: &str) -> &mut Self {
+        self.0.set("framework-installation-group", link(path));
         self
     }
 
@@ -9700,8 +9952,8 @@ impl ProfileAccessEdit<'_> {
     /// Sets `general-ui-group`.
     ///
     /// general-ui-group.
-    pub fn set_general_ui_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("general-ui-group", Value::Text(value.into()));
+    pub fn set_general_ui_group(&mut self, path: &str) -> &mut Self {
+        self.0.set("general-ui-group", link(path));
         self
     }
 
@@ -10092,7 +10344,18 @@ impl<'v> ProfileConnectivity<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn citrix_client_bundle(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn citrix_client_bundle(
+        &self,
+    ) -> Result<Option<ResourceRemoteDesktopCitrixClientBundle<'v>>, Error> {
+        self.0.link("citrix-client-bundle")
+    }
+
+    /// The full path of the target of [`citrix_client_bundle`](Self::citrix_client_bundle), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn citrix_client_bundle_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("citrix-client-bundle")
     }
 
@@ -10255,13 +10518,47 @@ impl<'v> ProfileConnectivity<'v> {
     pub fn client_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("client-policy")
     }
+
+    /// allow-tls-fallback.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_tls_fallback(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-tls-fallback")
+    }
+
+    /// apm-clients-log-level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn apm_clients_log_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("apm-clients-log-level")
+    }
+
+    /// vpn-profile-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vpn_profile_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("vpn-profile-type")
+    }
 }
 
 read_kind! {
     /// apm/profile/connectivity/client-policy.
     ///
-    /// Kind `apm/profile/connectivity/client-policy`. Access: refer.
-    ProfileConnectivityClientPolicy, "apm/profile/connectivity/client-policy", Refer
+    /// Kind `apm/profile/connectivity/client-policy`. Access: read.
+    ProfileConnectivityClientPolicy, "apm/profile/connectivity/client-policy", Read
+}
+
+impl<'v> ProfileConnectivityClientPolicy<'v> {
+    /// location-specific.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn location_specific(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("location-specific")
+    }
 }
 
 read_kind! {
@@ -10510,7 +10807,16 @@ impl<'v> ProfileOauth<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn db_instance(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn db_instance(&self) -> Result<Option<OauthDbInstance<'v>>, Error> {
+        self.0.link("db-instance")
+    }
+
+    /// The full path of the target of [`db_instance`](Self::db_instance), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn db_instance_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("db-instance")
     }
 
@@ -10616,6 +10922,204 @@ impl<'v> ProfileOauth<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn resource_servers(&self) -> Result<Links<'v, OauthOauthResourceServer<'v>>, Error> {
         self.0.links("resource-servers")
+    }
+
+    /// allow-plain-code-challenge.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_plain_code_challenge(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-plain-code-challenge")
+    }
+
+    /// client-registration-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_registration_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-registration-url")
+    }
+
+    /// dynamic-client-auth-type-cert.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_client_auth_type_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-client-auth-type-cert")
+    }
+
+    /// dynamic-client-auth-type-none.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_client_auth_type_none(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-client-auth-type-none")
+    }
+
+    /// dynamic-client-grant-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_client_grant_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-client-grant-code")
+    }
+
+    /// dynamic-client-openid-connect.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_client_openid_connect(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-client-openid-connect")
+    }
+
+    /// dynamic-client-registration.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_client_registration(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-client-registration")
+    }
+
+    /// dynamic-client-scopes.
+    #[must_use]
+    pub fn dynamic_client_scopes(&self) -> BTreeMap<&'v str, ProfileOauthDynamicClientScope<'v>> {
+        self.0.parts()
+    }
+
+    /// dynamic-client-secret-expires-in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_client_secret_expires_in(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("dynamic-client-secret-expires-in")
+    }
+
+    /// iat-client-apps.
+    #[must_use]
+    pub fn iat_client_apps(&self) -> BTreeMap<&'v str, ProfileOauthIatClientApp<'v>> {
+        self.0.parts()
+    }
+
+    /// id-token-claims.
+    #[must_use]
+    pub fn id_token_claims(&self) -> BTreeMap<&'v str, ProfileOauthIdTokenClaim<'v>> {
+        self.0.parts()
+    }
+
+    /// id-token-lifetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id_token_lifetime(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id-token-lifetime")
+    }
+
+    /// ignore-expired-cert.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ignore_expired_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ignore-expired-cert")
+    }
+
+    /// jwks-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jwks_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("jwks-url")
+    }
+
+    /// jwt-access-token-claims.
+    #[must_use]
+    pub fn jwt_access_token_claims(
+        &self,
+    ) -> BTreeMap<&'v str, ProfileOauthJwtAccessTokenClaim<'v>> {
+        self.0.parts()
+    }
+
+    /// jwt-access-token-lifetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jwt_access_token_lifetime(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("jwt-access-token-lifetime")
+    }
+
+    /// jwt-ec-signature-format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jwt_ec_signature_format(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("jwt-ec-signature-format")
+    }
+
+    /// jwt-refresh-token-lifetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jwt_refresh_token_lifetime(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("jwt-refresh-token-lifetime")
+    }
+
+    /// jwt-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jwt_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("jwt-type")
+    }
+
+    /// openid-cfg-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn openid_cfg_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("openid-cfg-url")
+    }
+
+    /// openid-connect.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn openid_connect(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("openid-connect")
+    }
+
+    /// require-pkce.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn require_pkce(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("require-pkce")
+    }
+
+    /// rotation-keys.
+    #[must_use]
+    pub fn rotation_keys(&self) -> BTreeMap<&'v str, ProfileOauthRotationKey<'v>> {
+        self.0.parts()
+    }
+
+    /// subject.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subject(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subject")
+    }
+
+    /// userinfo-claims.
+    #[must_use]
+    pub fn userinfo_claims(&self) -> BTreeMap<&'v str, ProfileOauthUserinfoClaim<'v>> {
+        self.0.parts()
+    }
+
+    /// userinfo-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn userinfo_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("userinfo-url")
     }
 }
 
@@ -10852,6 +11356,14 @@ impl<'v> ProfileVdi<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// vmware-view-udp-transport.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vmware_view_udp_transport(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("vmware-view-udp-transport")
     }
 }
 
@@ -11102,8 +11614,50 @@ impl<'v> ReportFavoriteReport<'v> {
 read_kind! {
     /// apm/resource/address-space.
     ///
-    /// Kind `apm/resource/address-space`. Access: refer.
-    ResourceAddressSpace, "apm/resource/address-space", Refer
+    /// Kind `apm/resource/address-space`. Access: read.
+    ResourceAddressSpace, "apm/resource/address-space", Read
+}
+
+impl<'v> ResourceAddressSpace<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// discovery-interval.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn discovery_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("discovery-interval")
+    }
+
+    /// last-discovery-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_discovery_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("last-discovery-time")
+    }
+
+    /// max-response-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_response_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-response-size")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
 }
 
 read_kind! {
@@ -14714,6 +15268,22 @@ impl<'v> SsoSamlSpConnector<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn want_response_signed(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("want-response-signed")
+    }
+
+    /// single-logout-uri-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn single_logout_uri_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("single-logout-uri-path")
+    }
+
+    /// sp-location.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sp_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sp-location")
     }
 }
 

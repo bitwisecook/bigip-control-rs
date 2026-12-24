@@ -11,17 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * ltm/monitor/arp.
  *
- * <p>Kind <code>ltm/monitor/arp</code>. Access: refer.
+ * <p>Kind <code>ltm/monitor/arp</code>. Access: read.
  */
 public final class MonitorArp extends TypedObject implements Named<MonitorArp> {
     /** The kind. */
     public static final String KIND = "ltm/monitor/arp";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,137 @@ public final class MonitorArp extends TypedObject implements Named<MonitorArp> {
      */
     public MonitorArp(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * adaptive.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> adaptive() {
+        return readText("adaptive");
+    }
+
+    /**
+     * adaptive-divergence-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> adaptiveDivergenceType() {
+        return readText("adaptive-divergence-type");
+    }
+
+    /**
+     * adaptive-divergence-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong adaptiveDivergenceValue() {
+        return readInteger("adaptive-divergence-value");
+    }
+
+    /**
+     * adaptive-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong adaptiveLimit() {
+        return readInteger("adaptive-limit");
+    }
+
+    /**
+     * adaptive-sampling-timespan.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong adaptiveSamplingTimespan() {
+        return readInteger("adaptive-sampling-timespan");
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> destination() {
+        return readText("destination");
+    }
+
+    /**
+     * interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
+
+    /**
+     * manual-resume.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> manualResume() {
+        return readText("manual-resume");
+    }
+
+    /**
+     * time-until-up.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
+
+    /**
+     * timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
+
+    /**
+     * transparent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> transparent() {
+        return readText("transparent");
+    }
+
+    /**
+     * up-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong upInterval() {
+        return readInteger("up-interval");
     }
 }

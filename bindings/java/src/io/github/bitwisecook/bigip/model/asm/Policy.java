@@ -296,8 +296,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Allowed response status codes. One code on each line. The order has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowedResponseCodes() {
         return readText("allowed-response-codes");
@@ -306,8 +307,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Custom XFF headers. One header on each line. The order has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> customXffHeaders() {
         return readText("custom-xff-headers");
@@ -316,8 +318,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Dynamic session ID in the URL.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> useDynamicSessionIdInUrl() {
         return readFlag("use-dynamic-session-id-in-url");
@@ -327,8 +330,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Regular expression of a dynamic session ID. BIG-IP keeps it only while
      * use-dynamic-session-id-in-url is true.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dynamicSessionIdInUrl() {
         return readText("dynamic-session-id-in-url");
@@ -338,8 +342,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Description of the dynamic session ID. BIG-IP keeps it only while
      * use-dynamic-session-id-in-url is true.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dynamicSessionIdDescription() {
         return readText("dynamic-session-id-description");
@@ -348,18 +353,20 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Automatic apply: frequency.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> autoApplyFrequency() {
-        return readText("auto-apply-frequency");
+    public Optional<AutoApplyFrequency> autoApplyFrequency() {
+        return readWord("auto-apply-frequency", AutoApplyFrequency.values());
     }
 
     /**
      * Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnAllDays() {
         return readFlag("auto-apply-on-all-days");
@@ -369,8 +376,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
      * auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnMondays() {
         return readFlag("auto-apply-on-mondays");
@@ -380,8 +388,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
      * and auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnTuesdays() {
         return readFlag("auto-apply-on-tuesdays");
@@ -391,8 +400,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
      * and auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnWednesdays() {
         return readFlag("auto-apply-on-wednesdays");
@@ -402,8 +412,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
      * and auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnThursdays() {
         return readFlag("auto-apply-on-thursdays");
@@ -413,8 +424,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
      * auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnFridays() {
         return readFlag("auto-apply-on-fridays");
@@ -424,8 +436,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
      * and auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnSaturdays() {
         return readFlag("auto-apply-on-saturdays");
@@ -435,8 +448,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
      * auto-apply-on-all-days is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyOnSundays() {
         return readFlag("auto-apply-on-sundays");
@@ -445,8 +459,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoApplyAtAllTimes() {
         return readFlag("auto-apply-at-all-times");
@@ -456,8 +471,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
      * scheduled and auto-apply-at-all-times is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoApplyStartTime() {
         return readText("auto-apply-start-time");
@@ -467,8 +483,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
      * scheduled and auto-apply-at-all-times is false.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoApplyEndTime() {
         return readText("auto-apply-end-time");
@@ -610,8 +627,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what
      * the list does.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dataGuardEnforcementUrls() {
         return readText("data-guard-enforcement-urls");
@@ -621,8 +639,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it
      * only while data-guard-custom-patterns is true.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dataGuardCustomPatternList() {
         return readText("data-guard-custom-pattern-list");
@@ -632,8 +651,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
      * data-guard-custom-patterns is true.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dataGuardFirstCustomCharactersToExpose() {
         return readInteger("data-guard-first-custom-characters-to-expose");
@@ -643,8 +663,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
      * data-guard-custom-patterns is true.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dataGuardLastCustomCharactersToExpose() {
         return readInteger("data-guard-last-custom-characters-to-expose");
@@ -654,8 +675,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP
      * keeps it only while data-guard-exception-patterns is true.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dataGuardExceptionPatternList() {
         return readText("data-guard-exception-pattern-list");
@@ -697,8 +719,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Login enforcement: URLs that need a login. One URL on each line.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> loginEnforcementAuthenticatedUrls() {
         return readText("login-enforcement-authenticated-urls");
@@ -707,18 +730,20 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Login enforcement: expiration time, in seconds.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong loginEnforcementExpirationTime() {
-        return readInteger("login-enforcement-expiration-time");
+    public Optional<NumberOrWord> loginEnforcementExpirationTime() {
+        return readNumberOrWord("login-enforcement-expiration-time");
     }
 
     /**
      * Data Guard: file formats. The name of one format on each line. The order has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dataGuardFileContentFormats() {
         return readText("data-guard-file-content-formats");
@@ -729,8 +754,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order
      * has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> logoutUrls() {
         return readText("logout-urls");
@@ -739,8 +765,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * IP address intelligence. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ipIntelligence() {
         return readFlag("ip-intelligence");
@@ -751,8 +778,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line.
      * The order has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipIntelligenceCategories() {
         return readText("ip-intelligence-categories");
@@ -761,8 +789,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Redirection protection. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> redirectionProtection() {
         return readFlag("redirection-protection");
@@ -771,8 +800,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Deception response pages by attack type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> deceptionByAttackType() {
         return readFlag("deception-by-attack-type");
@@ -781,8 +811,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Custom deception response pages.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> deceptionCustomResponses() {
         return readFlag("deception-custom-responses");
@@ -791,8 +822,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
     /**
      * Server technology of the deception response pages.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deceptionServerTechnology() {
         return readText("deception-server-technology");
@@ -802,8 +834,9 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * Status codes of the deception response pages. One code on each line. The order has no
      * meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deceptionStatusCodes() {
         return readText("deception-status-codes");
@@ -897,6 +930,226 @@ public final class Policy extends TypedObject implements Named<Policy> {
         return readParts("host-names", PolicyHostName.class);
     }
 
+    /**
+     * Disallowed geolocations. Each country that is not here is allowed.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyDisallowedGeolocation> disallowedGeolocations() {
+        return readParts("disallowed-geolocations", PolicyDisallowedGeolocation.class);
+    }
+
+    /**
+     * Server technologies.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyServerTechnology> serverTechnologies() {
+        return readParts("server-technologies", PolicyServerTechnology.class);
+    }
+
+    /**
+     * XML profiles.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyXmlProfile> xmlProfiles() {
+        return readParts("xml-profiles", PolicyXmlProfile.class);
+    }
+
+    /**
+     * WebSocket URLs.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyWebsocketUrl> websocketUrls() {
+        return readParts("websocket-urls", PolicyWebsocketUrl.class);
+    }
+
+    /**
+     * Login pages.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyLoginPage> loginPages() {
+        return readParts("login-pages", PolicyLoginPage.class);
+    }
+
+    /**
+     * Brute force protection.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyBruteForce> bruteForceProtections() {
+        return readParts("brute-force-protections", PolicyBruteForce.class);
+    }
+
+    /**
+     * Navigation parameters.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyNavigationParameter> navigationParameters() {
+        return readParts("navigation-parameters", PolicyNavigationParameter.class);
+    }
+
+    /**
+     * Flows.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyFlow> flows() {
+        return readParts("flows", PolicyFlow.class);
+    }
+
+    /**
+     * Parameters of a URL.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyUrlParameter> urlParameters() {
+        return readParts("url-parameters", PolicyUrlParameter.class);
+    }
+
+    /**
+     * Parameters of a flow.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyFlowParameter> flowParameters() {
+        return readParts("flow-parameters", PolicyFlowParameter.class);
+    }
+
+    /**
+     * Access profiles.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAccessProfile> accessProfiles() {
+        return readParts("access-profiles", PolicyAccessProfile.class);
+    }
+
+    /**
+     * IP address exceptions.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyIpException> ipExceptions() {
+        return readParts("ip-exceptions", PolicyIpException.class);
+    }
+
+    /**
+     * Redirection domains.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyRedirectionDomain> redirectionDomains() {
+        return readParts("redirection-domains", PolicyRedirectionDomain.class);
+    }
+
+    /**
+     * CSRF URLs.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyCsrfUrl> csrfUrls() {
+        return readParts("csrf-urls", PolicyCsrfUrl.class);
+    }
+
+    /**
+     * SSRF hosts.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicySsrfHost> ssrfHosts() {
+        return readParts("ssrf-hosts", PolicySsrfHost.class);
+    }
+
+    /**
+     * Webhooks.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyWebhook> webhooks() {
+        return readParts("webhooks", PolicyWebhook.class);
+    }
+
+    /**
+     * Response pages.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyResponsePage> responsePages() {
+        return readParts("response-pages", PolicyResponsePage.class);
+    }
+
+    /**
+     * Deception response pages.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyDeceptionResponsePage> deceptionResponsePages() {
+        return readParts("deception-response-pages", PolicyDeceptionResponsePage.class);
+    }
+
+    /**
+     * Microservices.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyMicroservice> microservices() {
+        return readParts("microservices", PolicyMicroservice.class);
+    }
+
+    /**
+     * Inheritance of the sections.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicySection> sections() {
+        return readParts("sections", PolicySection.class);
+    }
+
     /** The words of <code>enforcement-mode</code>. */
     public enum EnforcementMode implements Word {
         /** <code>blocking</code>. */
@@ -962,6 +1215,29 @@ public final class Policy extends TypedObject implements Named<Policy> {
         }
     }
 
+    /** The words of <code>auto-apply-frequency</code>. */
+    public enum AutoApplyFrequency implements Word {
+        /** <code>real-time</code>. */
+        REAL_TIME("real-time"),
+        /** <code>scheduled</code>. */
+        SCHEDULED("scheduled"),
+        /** <code>never</code>. */
+        NEVER("never"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoApplyFrequency(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
     /** The words of <code>data-guard-enforcement-mode</code>. */
     public enum DataGuardEnforcementMode implements Word {
         /** <code>ignore-urls-in-list</code>. */
@@ -981,185 +1257,5 @@ public final class Policy extends TypedObject implements Named<Policy> {
         public String text() {
             return text;
         }
-    }
-
-    /**
-     * Disallowed geolocations. Each country that is not here is allowed.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyDisallowedGeolocation> disallowedGeolocations() {
-        return readParts(PolicyDisallowedGeolocation.KIND, PolicyDisallowedGeolocation::new);
-    }
-
-    /**
-     * Server technologies.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyServerTechnology> serverTechnologies() {
-        return readParts(PolicyServerTechnology.KIND, PolicyServerTechnology::new);
-    }
-
-    /**
-     * XML profiles.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyXmlProfile> xmlProfiles() {
-        return readParts(PolicyXmlProfile.KIND, PolicyXmlProfile::new);
-    }
-
-    /**
-     * WebSocket URLs.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyWebsocketUrl> websocketUrls() {
-        return readParts(PolicyWebsocketUrl.KIND, PolicyWebsocketUrl::new);
-    }
-
-    /**
-     * Login pages.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyLoginPage> loginPages() {
-        return readParts(PolicyLoginPage.KIND, PolicyLoginPage::new);
-    }
-
-    /**
-     * Brute force protection.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyBruteForce> bruteForceProtections() {
-        return readParts(PolicyBruteForce.KIND, PolicyBruteForce::new);
-    }
-
-    /**
-     * Navigation parameters.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyNavigationParameter> navigationParameters() {
-        return readParts(PolicyNavigationParameter.KIND, PolicyNavigationParameter::new);
-    }
-
-    /**
-     * Flows.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyFlow> flows() {
-        return readParts(PolicyFlow.KIND, PolicyFlow::new);
-    }
-
-    /**
-     * Parameters of a URL.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyUrlParameter> urlParameters() {
-        return readParts(PolicyUrlParameter.KIND, PolicyUrlParameter::new);
-    }
-
-    /**
-     * Parameters of a flow.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyFlowParameter> flowParameters() {
-        return readParts(PolicyFlowParameter.KIND, PolicyFlowParameter::new);
-    }
-
-    /**
-     * Access profiles.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyAccessProfile> accessProfiles() {
-        return readParts(PolicyAccessProfile.KIND, PolicyAccessProfile::new);
-    }
-
-    /**
-     * IP address exceptions.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyIpException> ipExceptions() {
-        return readParts(PolicyIpException.KIND, PolicyIpException::new);
-    }
-
-    /**
-     * Redirection domains.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyRedirectionDomain> redirectionDomains() {
-        return readParts(PolicyRedirectionDomain.KIND, PolicyRedirectionDomain::new);
-    }
-
-    /**
-     * CSRF URLs.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyCsrfUrl> csrfUrls() {
-        return readParts(PolicyCsrfUrl.KIND, PolicyCsrfUrl::new);
-    }
-
-    /**
-     * SSRF hosts.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicySsrfHost> ssrfHosts() {
-        return readParts(PolicySsrfHost.KIND, PolicySsrfHost::new);
-    }
-
-    /**
-     * Webhooks.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyWebhook> webhooks() {
-        return readParts(PolicyWebhook.KIND, PolicyWebhook::new);
-    }
-
-    /**
-     * Response pages.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyResponsePage> responsePages() {
-        return readParts(PolicyResponsePage.KIND, PolicyResponsePage::new);
-    }
-
-    /**
-     * Deception response pages.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyDeceptionResponsePage> deceptionResponsePages() {
-        return readParts(PolicyDeceptionResponsePage.KIND, PolicyDeceptionResponsePage::new);
-    }
-
-    /**
-     * Microservices.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicyMicroservice> microservices() {
-        return readParts(PolicyMicroservice.KIND, PolicyMicroservice::new);
-    }
-
-    /**
-     * Inheritance of the sections.
-     *
-     * @return each part by its name, in order
-     */
-    public Map<String, PolicySection> sections() {
-        return readParts(PolicySection.KIND, PolicySection::new);
     }
 }

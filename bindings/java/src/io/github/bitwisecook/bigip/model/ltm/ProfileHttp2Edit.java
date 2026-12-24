@@ -331,4 +331,25 @@ public final class ProfileHttp2Edit extends Edit {
         clearField("write-size");
         return this;
     }
+
+    /**
+     * Sets: include-content-length.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileHttp2Edit setIncludeContentLength(String value) {
+        change("include-content-length", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>include-content-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearIncludeContentLength() {
+        clearField("include-content-length");
+        return this;
+    }
 }

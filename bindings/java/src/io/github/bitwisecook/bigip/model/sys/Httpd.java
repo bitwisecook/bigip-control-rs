@@ -421,4 +421,92 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     public OptionalLong sslVerifyDepth() {
         return readInteger("ssl-verify-depth");
     }
+
+    /**
+     * api-ratelimit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong apiRatelimit() {
+        return readInteger("api-ratelimit");
+    }
+
+    /**
+     * api-ratelimit-errcode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong apiRatelimitErrcode() {
+        return readInteger("api-ratelimit-errcode");
+    }
+
+    /**
+     * api-requestlimit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong apiRequestlimit() {
+        return readInteger("api-requestlimit");
+    }
+
+    /**
+     * max-connections-per-client.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxConnectionsPerClient() {
+        return readInteger("max-connections-per-client");
+    }
+
+    /**
+     * max-workers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxWorkers() {
+        return readInteger("max-workers");
+    }
+
+    /**
+     * mpm-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mpmType() {
+        return readText("mpm-type");
+    }
+
+    /**
+     * request-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong requestTimeout() {
+        return readInteger("request-timeout");
+    }
+
+    /**
+     * ssl-ocsp-use-request-nonce.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sslOcspUseRequestNonce() {
+        return readText("ssl-ocsp-use-request-nonce");
+    }
 }

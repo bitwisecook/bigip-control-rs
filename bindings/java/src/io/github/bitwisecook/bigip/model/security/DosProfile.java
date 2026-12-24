@@ -145,4 +145,48 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     public Optional<String> protocolSip() {
         return readText("protocol-sip");
     }
+
+    /**
+     * creation-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> creationTime() {
+        return readText("creation-time");
+    }
+
+    /**
+     * creation-user.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> creationUser() {
+        return readText("creation-user");
+    }
+
+    /**
+     * last-modified-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastModifiedTime() {
+        return readText("last-modified-time");
+    }
+
+    /**
+     * modify-user.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> modifyUser() {
+        return readText("modify-user");
+    }
 }

@@ -172,6 +172,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ScriptLinks
+
         def _edit: (::BigIP::Transaction tx) -> ScriptEdit
 
         # Definition.
@@ -212,7 +215,12 @@ module BigIP
         def signing_action: () -> String?
 
         # signing-key.
-        def signing_key: () -> String?
+        def signing_key: () -> (::BigIP::Model::Sys::FileSslKey)?
+      end
+
+      # The state of each link of a <tt>cli/script</tt>.
+      class ScriptLinks < ::BigIP::Model::ObjectLinks
+        def signing_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
       end
 
       # The changes to one <tt>cli/script</tt> in a transaction. Assign a field to set it, and call its
@@ -271,7 +279,7 @@ module BigIP
         def clear_signing_action: () -> self
 
         # signing-key.
-        def signing_key=: ((String | ::BigIP::Model::later) value) -> void
+        def signing_key=: ((::BigIP::Model::Sys::FileSslKey | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>signing-key</tt> its default.
         def clear_signing_key: () -> self
       end

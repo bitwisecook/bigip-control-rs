@@ -112,4 +112,70 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     public Optional<String> smtpConfig() {
         return readText("smtp-config");
     }
+
+    /**
+     * dns-collect-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dnsCollectStats() {
+        return readText("dns-collect-stats");
+    }
+
+    /**
+     * dosl3-collect-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dosl3CollectStats() {
+        return readText("dosl3-collect-stats");
+    }
+
+    /**
+     * fw-acl-collect-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fwAclCollectStats() {
+        return readText("fw-acl-collect-stats");
+    }
+
+    /**
+     * fw-drops-collect-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> fwDropsCollectStats() {
+        return readText("fw-drops-collect-stats");
+    }
+
+    /**
+     * ip-reputation-collect-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ipReputationCollectStats() {
+        return readText("ip-reputation-collect-stats");
+    }
+
+    /**
+     * sip-collect-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sipCollectStats() {
+        return readText("sip-collect-stats");
+    }
 }

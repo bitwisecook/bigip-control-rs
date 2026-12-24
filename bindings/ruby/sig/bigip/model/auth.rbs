@@ -318,6 +318,9 @@ module BigIP
 
         # required-uppercase.
         def required_uppercase: () -> Integer?
+
+        # lockout-duration.
+        def lockout_duration: () -> Integer?
       end
 
       # auth/radius.
@@ -541,6 +544,9 @@ module BigIP
 
         # shell.
         def shell: () -> String?
+
+        # session-limit.
+        def session_limit: () -> Integer?
       end
     end
   end

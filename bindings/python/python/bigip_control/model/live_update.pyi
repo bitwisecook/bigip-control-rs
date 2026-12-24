@@ -24,50 +24,190 @@ from bigip_control.model._kinds import (
 class AsmAttackSignaturesInstallations(Object):
     """live-update/asm-attack-signatures/installations.
 
-    Kind ``live-update/asm-attack-signatures/installations``. Access: refer.
+    Kind ``live-update/asm-attack-signatures/installations``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def load_date_time(self) -> str | None:
+        """load-date-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class AsmAttackSignaturesUpdateFiles(Object):
     """live-update/asm-attack-signatures/update-files.
 
-    Kind ``live-update/asm-attack-signatures/update-files``. Access: refer.
+    Kind ``live-update/asm-attack-signatures/update-files``. Access: read.
     """
+
+    @property
+    def create_date_time(self) -> str | None:
+        """create-date-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_file_available(self) -> bool | None:
+        """is-file-available."""
+    @property
+    def is_file_manually_uploaded(self) -> bool | None:
+        """is-file-manually-uploaded."""
+    @property
+    def is_genesis(self) -> bool | None:
+        """is-genesis."""
+    @property
+    def md5(self) -> str | None:
+        """md5."""
 
 class BehavioralWafInstallations(Object):
     """live-update/behavioral-waf/installations.
 
-    Kind ``live-update/behavioral-waf/installations``. Access: refer.
+    Kind ``live-update/behavioral-waf/installations``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def load_date_time(self) -> str | None:
+        """load-date-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class BehavioralWafUpdateFiles(Object):
     """live-update/behavioral-waf/update-files.
 
-    Kind ``live-update/behavioral-waf/update-files``. Access: refer.
+    Kind ``live-update/behavioral-waf/update-files``. Access: read.
     """
+
+    @property
+    def create_date_time(self) -> str | None:
+        """create-date-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_file_available(self) -> bool | None:
+        """is-file-available."""
+    @property
+    def is_file_manually_uploaded(self) -> bool | None:
+        """is-file-manually-uploaded."""
+    @property
+    def is_genesis(self) -> bool | None:
+        """is-genesis."""
+    @property
+    def md5(self) -> str | None:
+        """md5."""
 
 class BotSignaturesInstallations(Object):
     """live-update/bot-signatures/installations.
 
-    Kind ``live-update/bot-signatures/installations``. Access: refer.
+    Kind ``live-update/bot-signatures/installations``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def load_date_time(self) -> str | None:
+        """load-date-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class BotSignaturesUpdateFiles(Object):
     """live-update/bot-signatures/update-files.
 
-    Kind ``live-update/bot-signatures/update-files``. Access: refer.
+    Kind ``live-update/bot-signatures/update-files``. Access: read.
     """
+
+    @property
+    def create_date_time(self) -> str | None:
+        """create-date-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_file_available(self) -> bool | None:
+        """is-file-available."""
+    @property
+    def is_file_manually_uploaded(self) -> bool | None:
+        """is-file-manually-uploaded."""
+    @property
+    def is_genesis(self) -> bool | None:
+        """is-genesis."""
+    @property
+    def md5(self) -> str | None:
+        """md5."""
 
 class BrowserChallengesInstallations(Object):
     """live-update/browser-challenges/installations.
 
-    Kind ``live-update/browser-challenges/installations``. Access: refer.
+    Kind ``live-update/browser-challenges/installations``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def load_date_time(self) -> str | None:
+        """load-date-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class BrowserChallengesUpdateFiles(Object):
     """live-update/browser-challenges/update-files.
 
-    Kind ``live-update/browser-challenges/update-files``. Access: refer.
+    Kind ``live-update/browser-challenges/update-files``. Access: read.
     """
+
+    @property
+    def create_date_time(self) -> str | None:
+        """create-date-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_file_available(self) -> bool | None:
+        """is-file-available."""
+    @property
+    def is_file_manually_uploaded(self) -> bool | None:
+        """is-file-manually-uploaded."""
+    @property
+    def is_genesis(self) -> bool | None:
+        """is-genesis."""
+    @property
+    def md5(self) -> str | None:
+        """md5."""
 
 class FileTransferDownloads(Object):
     """live-update/file-transfer/downloads.
@@ -84,14 +224,49 @@ class FileTransferUploads(Object):
 class ServerTechnologiesInstallations(Object):
     """live-update/server-technologies/installations.
 
-    Kind ``live-update/server-technologies/installations``. Access: refer.
+    Kind ``live-update/server-technologies/installations``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def load_date_time(self) -> str | None:
+        """load-date-time."""
+    @property
+    def status(self) -> str | None:
+        """status."""
 
 class ServerTechnologiesUpdateFiles(Object):
     """live-update/server-technologies/update-files.
 
-    Kind ``live-update/server-technologies/update-files``. Access: refer.
+    Kind ``live-update/server-technologies/update-files``. Access: read.
     """
+
+    @property
+    def create_date_time(self) -> str | None:
+        """create-date-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_file_available(self) -> bool | None:
+        """is-file-available."""
+    @property
+    def is_file_manually_uploaded(self) -> bool | None:
+        """is-file-manually-uploaded."""
+    @property
+    def is_genesis(self) -> bool | None:
+        """is-genesis."""
+    @property
+    def md5(self) -> str | None:
+        """md5."""
 
 class ThreatCampaignsInstallations(Object):
     """live-update/threat-campaigns/installations.

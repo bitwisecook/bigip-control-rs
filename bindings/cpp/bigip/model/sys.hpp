@@ -412,6 +412,8 @@ class ApplicationAplScript : public ::bigip::model::Object {
     /** verification-status. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load did not
      * read it. */
     ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
+    /** api-anonymous. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /**
@@ -533,17 +535,23 @@ class ApplicationTemplate : public ::bigip::model::Object {
 /**
  * sys/application/template/actions.
  *
- * Kind `sys/application/template/actions`. Access: refer.
+ * Kind `sys/application/template/actions`. Access: read.
  */
 class ApplicationTemplateAction : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/application/template/actions";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ApplicationTemplateAction(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ApplicationTemplateAction") {}
+    /** html-help. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> html_help() const { return text_("html-help"); }
+    /** implementation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> implementation() const { return text_("implementation"); }
+    /** presentation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> presentation() const { return text_("presentation"); }
 };
 
 /**
@@ -897,6 +905,8 @@ class CryptoCert : public ::bigip::model::Object {
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** cert-validators. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cert_validators() const { return text_("cert-validators"); }
+    /** fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
 };
 
 /**
@@ -1666,6 +1676,8 @@ class DiagsIhealth : public ::bigip::model::Object {
     ::std::optional<::std::string> password() const { return text_("password"); }
     /** user. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> user() const { return text_("user"); }
+    /** no-ihealth. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> no_ihealth() const { return text_("no-ihealth"); }
 };
 
 /**
@@ -2003,6 +2015,12 @@ class EcmConfig : public ::bigip::model::Object {
     }
     /** user-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> user_name() const { return text_("user-name"); }
+    /** nodes-dyn-disc. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> nodes_dyn_disc() const { return text_("nodes-dyn-disc"); }
+    /** nodes-dyn-disc-upd. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> nodes_dyn_disc_upd() const { return text_("nodes-dyn-disc-upd"); }
+    /** tenant-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
 };
 
 /**
@@ -3275,6 +3293,20 @@ class GlobalSettings : public ::bigip::model::Object {
     ::std::optional<::std::string> quiet_boot() const { return text_("quiet-boot"); }
     /** username-prompt. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> username_prompt() const { return text_("username-prompt"); }
+    /** gui-audit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> gui_audit() const { return text_("gui-audit"); }
+    /** gui-expired-cert-alert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> gui_expired_cert_alert() const { return text_("gui-expired-cert-alert"); }
+    /** ssh-max-session-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ssh_max_session_limit() const { return integer_("ssh-max-session-limit"); }
+    /** ssh-max-session-limit-per-user. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ssh_max_session_limit_per_user() const {
+        return integer_("ssh-max-session-limit-per-user");
+    }
+    /** ssh-root-session-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssh_root_session_limit() const { return text_("ssh-root-session-limit"); }
+    /** ssh-session-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssh_session_limit() const { return text_("ssh-session-limit"); }
 };
 
 /**
@@ -3436,6 +3468,24 @@ class Httpd : public ::bigip::model::Object {
     ::std::optional<::std::string> ssl_verify_client() const { return text_("ssl-verify-client"); }
     /** ssl-verify-depth. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> ssl_verify_depth() const { return integer_("ssl-verify-depth"); }
+    /** api-ratelimit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> api_ratelimit() const { return integer_("api-ratelimit"); }
+    /** api-ratelimit-errcode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> api_ratelimit_errcode() const { return integer_("api-ratelimit-errcode"); }
+    /** api-requestlimit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> api_requestlimit() const { return integer_("api-requestlimit"); }
+    /** max-connections-per-client. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_connections_per_client() const {
+        return integer_("max-connections-per-client");
+    }
+    /** max-workers. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_workers() const { return integer_("max-workers"); }
+    /** mpm-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mpm_type() const { return text_("mpm-type"); }
+    /** request-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> request_timeout() const { return integer_("request-timeout"); }
+    /** ssl-ocsp-use-request-nonce. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssl_ocsp_use_request_nonce() const { return text_("ssl-ocsp-use-request-nonce"); }
 };
 
 /**
@@ -4410,6 +4460,8 @@ class ManagementOvsdb : public ::bigip::model::Object {
     ::std::optional<::std::string> tunnel_local_address() const { return text_("tunnel-local-address"); }
     /** tunnel-maintenance-mode. Default: `active`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tunnel_maintenance_mode() const { return text_("tunnel-maintenance-mode"); }
+    /** bfd-disabled. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> bfd_disabled() const { return flag_("bfd-disabled"); }
 };
 
 /**

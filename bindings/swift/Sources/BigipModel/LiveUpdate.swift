@@ -32,107 +32,272 @@ public enum LiveUpdate {
 extension LiveUpdate {
     /// live-update/asm-attack-signatures/installations.
     ///
-    /// Kind `live-update/asm-attack-signatures/installations`. Access: refer.
+    /// Kind `live-update/asm-attack-signatures/installations`. Access: read.
     public struct AsmAttackSignaturesInstallations: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/asm-attack-signatures/installations"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// load-date-time.
+        public var loadDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        }
+
+        /// status.
+        public var status: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status") }
         }
     }
 
     /// live-update/asm-attack-signatures/update-files.
     ///
-    /// Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
+    /// Kind `live-update/asm-attack-signatures/update-files`. Access: read.
     public struct AsmAttackSignaturesUpdateFiles: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/asm-attack-signatures/update-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// create-date-time.
+        public var createDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        }
+
+        /// filename.
+        public var filename: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("filename") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-file-available.
+        public var isFileAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-available") }
+        }
+
+        /// is-file-manually-uploaded.
+        public var isFileManuallyUploaded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-manually-uploaded") }
+        }
+
+        /// is-genesis.
+        public var isGenesis: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-genesis") }
+        }
+
+        /// md5.
+        public var md5: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("md5") }
         }
     }
 
     /// live-update/behavioral-waf/installations.
     ///
-    /// Kind `live-update/behavioral-waf/installations`. Access: refer.
+    /// Kind `live-update/behavioral-waf/installations`. Access: read.
     public struct BehavioralWafInstallations: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/behavioral-waf/installations"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// load-date-time.
+        public var loadDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        }
+
+        /// status.
+        public var status: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status") }
         }
     }
 
     /// live-update/behavioral-waf/update-files.
     ///
-    /// Kind `live-update/behavioral-waf/update-files`. Access: refer.
+    /// Kind `live-update/behavioral-waf/update-files`. Access: read.
     public struct BehavioralWafUpdateFiles: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/behavioral-waf/update-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// create-date-time.
+        public var createDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        }
+
+        /// filename.
+        public var filename: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("filename") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-file-available.
+        public var isFileAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-available") }
+        }
+
+        /// is-file-manually-uploaded.
+        public var isFileManuallyUploaded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-manually-uploaded") }
+        }
+
+        /// is-genesis.
+        public var isGenesis: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-genesis") }
+        }
+
+        /// md5.
+        public var md5: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("md5") }
         }
     }
 
     /// live-update/bot-signatures/installations.
     ///
-    /// Kind `live-update/bot-signatures/installations`. Access: refer.
+    /// Kind `live-update/bot-signatures/installations`. Access: read.
     public struct BotSignaturesInstallations: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/bot-signatures/installations"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// load-date-time.
+        public var loadDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        }
+
+        /// status.
+        public var status: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status") }
         }
     }
 
     /// live-update/bot-signatures/update-files.
     ///
-    /// Kind `live-update/bot-signatures/update-files`. Access: refer.
+    /// Kind `live-update/bot-signatures/update-files`. Access: read.
     public struct BotSignaturesUpdateFiles: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/bot-signatures/update-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// create-date-time.
+        public var createDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        }
+
+        /// filename.
+        public var filename: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("filename") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-file-available.
+        public var isFileAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-available") }
+        }
+
+        /// is-file-manually-uploaded.
+        public var isFileManuallyUploaded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-manually-uploaded") }
+        }
+
+        /// is-genesis.
+        public var isGenesis: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-genesis") }
+        }
+
+        /// md5.
+        public var md5: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("md5") }
         }
     }
 
     /// live-update/browser-challenges/installations.
     ///
-    /// Kind `live-update/browser-challenges/installations`. Access: refer.
+    /// Kind `live-update/browser-challenges/installations`. Access: read.
     public struct BrowserChallengesInstallations: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/browser-challenges/installations"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -140,21 +305,76 @@ extension LiveUpdate {
             self.view = view
             self.observation = observation
         }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// load-date-time.
+        public var loadDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        }
+
+        /// status.
+        public var status: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status") }
+        }
     }
 
     /// live-update/browser-challenges/update-files.
     ///
-    /// Kind `live-update/browser-challenges/update-files`. Access: refer.
+    /// Kind `live-update/browser-challenges/update-files`. Access: read.
     public struct BrowserChallengesUpdateFiles: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/browser-challenges/update-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// create-date-time.
+        public var createDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        }
+
+        /// filename.
+        public var filename: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("filename") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-file-available.
+        public var isFileAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-available") }
+        }
+
+        /// is-file-manually-uploaded.
+        public var isFileManuallyUploaded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-manually-uploaded") }
+        }
+
+        /// is-genesis.
+        public var isGenesis: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-genesis") }
+        }
+
+        /// md5.
+        public var md5: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("md5") }
         }
     }
 
@@ -192,11 +412,11 @@ extension LiveUpdate {
 
     /// live-update/server-technologies/installations.
     ///
-    /// Kind `live-update/server-technologies/installations`. Access: refer.
+    /// Kind `live-update/server-technologies/installations`. Access: read.
     public struct ServerTechnologiesInstallations: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/server-technologies/installations"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -204,21 +424,76 @@ extension LiveUpdate {
             self.view = view
             self.observation = observation
         }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// load-date-time.
+        public var loadDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("load-date-time") }
+        }
+
+        /// status.
+        public var status: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("status") }
+        }
     }
 
     /// live-update/server-technologies/update-files.
     ///
-    /// Kind `live-update/server-technologies/update-files`. Access: refer.
+    /// Kind `live-update/server-technologies/update-files`. Access: read.
     public struct ServerTechnologiesUpdateFiles: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "live-update/server-technologies/update-files"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// create-date-time.
+        public var createDateTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-date-time") }
+        }
+
+        /// filename.
+        public var filename: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("filename") }
+        }
+
+        /// id.
+        public var id: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("id") }
+        }
+
+        /// is-file-available.
+        public var isFileAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-available") }
+        }
+
+        /// is-file-manually-uploaded.
+        public var isFileManuallyUploaded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-file-manually-uploaded") }
+        }
+
+        /// is-genesis.
+        public var isGenesis: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-genesis") }
+        }
+
+        /// md5.
+        public var md5: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("md5") }
         }
     }
 

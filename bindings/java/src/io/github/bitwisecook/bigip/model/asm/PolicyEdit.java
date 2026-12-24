@@ -486,87 +486,129 @@ public final class PolicyEdit extends Edit {
     /**
      * Sets: Allowed response status codes. One code on each line. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearAllowedResponseCodes</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllowedResponseCodes(String value) {
-        change("allowed-response-codes", value, "clearAllowedResponseCodes");
+    public PolicyEdit setAllowedResponseCodes(String value) {
+        change("allowed-response-codes", value);
+        return this;
     }
 
-    /** Clears <code>allowed-response-codes</code>: the field takes its default. */
-    public void clearAllowedResponseCodes() {
+    /**
+     * Clears <code>allowed-response-codes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAllowedResponseCodes() {
         clearField("allowed-response-codes");
+        return this;
     }
 
     /**
      * Sets: Custom XFF headers. One header on each line. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearCustomXffHeaders</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCustomXffHeaders(String value) {
-        change("custom-xff-headers", value, "clearCustomXffHeaders");
+    public PolicyEdit setCustomXffHeaders(String value) {
+        change("custom-xff-headers", value);
+        return this;
     }
 
-    /** Clears <code>custom-xff-headers</code>: the field takes its default. */
-    public void clearCustomXffHeaders() {
+    /**
+     * Clears <code>custom-xff-headers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearCustomXffHeaders() {
         clearField("custom-xff-headers");
+        return this;
     }
 
     /**
      * Sets: Dynamic session ID in the URL.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setUseDynamicSessionIdInUrl(boolean value) {
-        change("use-dynamic-session-id-in-url", Value.of(value));
+    public PolicyEdit setUseDynamicSessionIdInUrl(boolean value) {
+        change("use-dynamic-session-id-in-url", value);
+        return this;
     }
 
-    /** Clears <code>use-dynamic-session-id-in-url</code>: the field takes its default. */
-    public void clearUseDynamicSessionIdInUrl() {
+    /**
+     * Clears <code>use-dynamic-session-id-in-url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearUseDynamicSessionIdInUrl() {
         clearField("use-dynamic-session-id-in-url");
+        return this;
     }
 
     /**
      * Sets: Regular expression of a dynamic session ID. BIG-IP keeps it only while
      * use-dynamic-session-id-in-url is true.
      *
-     * @param value the value. Null is refused: call <code>clearDynamicSessionIdInUrl</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDynamicSessionIdInUrl(String value) {
-        change("dynamic-session-id-in-url", value, "clearDynamicSessionIdInUrl");
+    public PolicyEdit setDynamicSessionIdInUrl(String value) {
+        change("dynamic-session-id-in-url", value);
+        return this;
     }
 
-    /** Clears <code>dynamic-session-id-in-url</code>: the field takes its default. */
-    public void clearDynamicSessionIdInUrl() {
+    /**
+     * Clears <code>dynamic-session-id-in-url</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDynamicSessionIdInUrl() {
         clearField("dynamic-session-id-in-url");
+        return this;
     }
 
     /**
      * Sets: Description of the dynamic session ID. BIG-IP keeps it only while
      * use-dynamic-session-id-in-url is true.
      *
-     * @param value the value. Null is refused: call <code>clearDynamicSessionIdDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDynamicSessionIdDescription(String value) {
-        change("dynamic-session-id-description", value, "clearDynamicSessionIdDescription");
+    public PolicyEdit setDynamicSessionIdDescription(String value) {
+        change("dynamic-session-id-description", value);
+        return this;
     }
 
-    /** Clears <code>dynamic-session-id-description</code>: the field takes its default. */
-    public void clearDynamicSessionIdDescription() {
+    /**
+     * Clears <code>dynamic-session-id-description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDynamicSessionIdDescription() {
         clearField("dynamic-session-id-description");
+        return this;
     }
 
     /**
      * Sets: Automatic apply: frequency.
      *
-     * @param value the value. Null is refused: call <code>clearAutoApplyFrequency</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyFrequency(String value) {
-        change("auto-apply-frequency", value, "clearAutoApplyFrequency");
+    public PolicyEdit setAutoApplyFrequency(Policy.AutoApplyFrequency value) {
+        change("auto-apply-frequency", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-frequency</code>: the field takes its default. */
-    public void clearAutoApplyFrequency() {
+    /**
+     * Clears <code>auto-apply-frequency</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyFrequency() {
         clearField("auto-apply-frequency");
+        return this;
     }
 
     /**
@@ -574,14 +616,21 @@ public final class PolicyEdit extends Edit {
      * scheduled.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnAllDays(boolean value) {
-        change("auto-apply-on-all-days", Value.of(value));
+    public PolicyEdit setAutoApplyOnAllDays(boolean value) {
+        change("auto-apply-on-all-days", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-all-days</code>: the field takes its default. */
-    public void clearAutoApplyOnAllDays() {
+    /**
+     * Clears <code>auto-apply-on-all-days</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnAllDays() {
         clearField("auto-apply-on-all-days");
+        return this;
     }
 
     /**
@@ -589,14 +638,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnMondays(boolean value) {
-        change("auto-apply-on-mondays", Value.of(value));
+    public PolicyEdit setAutoApplyOnMondays(boolean value) {
+        change("auto-apply-on-mondays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-mondays</code>: the field takes its default. */
-    public void clearAutoApplyOnMondays() {
+    /**
+     * Clears <code>auto-apply-on-mondays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnMondays() {
         clearField("auto-apply-on-mondays");
+        return this;
     }
 
     /**
@@ -604,14 +660,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnTuesdays(boolean value) {
-        change("auto-apply-on-tuesdays", Value.of(value));
+    public PolicyEdit setAutoApplyOnTuesdays(boolean value) {
+        change("auto-apply-on-tuesdays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-tuesdays</code>: the field takes its default. */
-    public void clearAutoApplyOnTuesdays() {
+    /**
+     * Clears <code>auto-apply-on-tuesdays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnTuesdays() {
         clearField("auto-apply-on-tuesdays");
+        return this;
     }
 
     /**
@@ -619,14 +682,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnWednesdays(boolean value) {
-        change("auto-apply-on-wednesdays", Value.of(value));
+    public PolicyEdit setAutoApplyOnWednesdays(boolean value) {
+        change("auto-apply-on-wednesdays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-wednesdays</code>: the field takes its default. */
-    public void clearAutoApplyOnWednesdays() {
+    /**
+     * Clears <code>auto-apply-on-wednesdays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnWednesdays() {
         clearField("auto-apply-on-wednesdays");
+        return this;
     }
 
     /**
@@ -634,14 +704,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnThursdays(boolean value) {
-        change("auto-apply-on-thursdays", Value.of(value));
+    public PolicyEdit setAutoApplyOnThursdays(boolean value) {
+        change("auto-apply-on-thursdays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-thursdays</code>: the field takes its default. */
-    public void clearAutoApplyOnThursdays() {
+    /**
+     * Clears <code>auto-apply-on-thursdays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnThursdays() {
         clearField("auto-apply-on-thursdays");
+        return this;
     }
 
     /**
@@ -649,14 +726,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnFridays(boolean value) {
-        change("auto-apply-on-fridays", Value.of(value));
+    public PolicyEdit setAutoApplyOnFridays(boolean value) {
+        change("auto-apply-on-fridays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-fridays</code>: the field takes its default. */
-    public void clearAutoApplyOnFridays() {
+    /**
+     * Clears <code>auto-apply-on-fridays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnFridays() {
         clearField("auto-apply-on-fridays");
+        return this;
     }
 
     /**
@@ -664,14 +748,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnSaturdays(boolean value) {
-        change("auto-apply-on-saturdays", Value.of(value));
+    public PolicyEdit setAutoApplyOnSaturdays(boolean value) {
+        change("auto-apply-on-saturdays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-saturdays</code>: the field takes its default. */
-    public void clearAutoApplyOnSaturdays() {
+    /**
+     * Clears <code>auto-apply-on-saturdays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnSaturdays() {
         clearField("auto-apply-on-saturdays");
+        return this;
     }
 
     /**
@@ -679,14 +770,21 @@ public final class PolicyEdit extends Edit {
      * scheduled and auto-apply-on-all-days is false.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyOnSundays(boolean value) {
-        change("auto-apply-on-sundays", Value.of(value));
+    public PolicyEdit setAutoApplyOnSundays(boolean value) {
+        change("auto-apply-on-sundays", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-on-sundays</code>: the field takes its default. */
-    public void clearAutoApplyOnSundays() {
+    /**
+     * Clears <code>auto-apply-on-sundays</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyOnSundays() {
         clearField("auto-apply-on-sundays");
+        return this;
     }
 
     /**
@@ -694,44 +792,65 @@ public final class PolicyEdit extends Edit {
      * scheduled.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyAtAllTimes(boolean value) {
-        change("auto-apply-at-all-times", Value.of(value));
+    public PolicyEdit setAutoApplyAtAllTimes(boolean value) {
+        change("auto-apply-at-all-times", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-at-all-times</code>: the field takes its default. */
-    public void clearAutoApplyAtAllTimes() {
+    /**
+     * Clears <code>auto-apply-at-all-times</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyAtAllTimes() {
         clearField("auto-apply-at-all-times");
+        return this;
     }
 
     /**
      * Sets: Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency
      * is scheduled and auto-apply-at-all-times is false.
      *
-     * @param value the value. Null is refused: call <code>clearAutoApplyStartTime</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyStartTime(String value) {
-        change("auto-apply-start-time", value, "clearAutoApplyStartTime");
+    public PolicyEdit setAutoApplyStartTime(String value) {
+        change("auto-apply-start-time", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-start-time</code>: the field takes its default. */
-    public void clearAutoApplyStartTime() {
+    /**
+     * Clears <code>auto-apply-start-time</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyStartTime() {
         clearField("auto-apply-start-time");
+        return this;
     }
 
     /**
      * Sets: Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
      * scheduled and auto-apply-at-all-times is false.
      *
-     * @param value the value. Null is refused: call <code>clearAutoApplyEndTime</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoApplyEndTime(String value) {
-        change("auto-apply-end-time", value, "clearAutoApplyEndTime");
+    public PolicyEdit setAutoApplyEndTime(String value) {
+        change("auto-apply-end-time", value);
+        return this;
     }
 
-    /** Clears <code>auto-apply-end-time</code>: the field takes its default. */
-    public void clearAutoApplyEndTime() {
+    /**
+     * Clears <code>auto-apply-end-time</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearAutoApplyEndTime() {
         clearField("auto-apply-end-time");
+        return this;
     }
 
     /**
@@ -990,30 +1109,44 @@ public final class PolicyEdit extends Edit {
      * Sets: Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells
      * what the list does.
      *
-     * @param value the value. Null is refused: call <code>clearDataGuardEnforcementUrls</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDataGuardEnforcementUrls(String value) {
-        change("data-guard-enforcement-urls", value, "clearDataGuardEnforcementUrls");
+    public PolicyEdit setDataGuardEnforcementUrls(String value) {
+        change("data-guard-enforcement-urls", value);
+        return this;
     }
 
-    /** Clears <code>data-guard-enforcement-urls</code>: the field takes its default. */
-    public void clearDataGuardEnforcementUrls() {
+    /**
+     * Clears <code>data-guard-enforcement-urls</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDataGuardEnforcementUrls() {
         clearField("data-guard-enforcement-urls");
+        return this;
     }
 
     /**
      * Sets: Data guard: custom patterns to protect. One regular expression on each line. BIG-IP
      * keeps it only while data-guard-custom-patterns is true.
      *
-     * @param value the value. Null is refused: call <code>clearDataGuardCustomPatternList</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDataGuardCustomPatternList(String value) {
-        change("data-guard-custom-pattern-list", value, "clearDataGuardCustomPatternList");
+    public PolicyEdit setDataGuardCustomPatternList(String value) {
+        change("data-guard-custom-pattern-list", value);
+        return this;
     }
 
-    /** Clears <code>data-guard-custom-pattern-list</code>: the field takes its default. */
-    public void clearDataGuardCustomPatternList() {
+    /**
+     * Clears <code>data-guard-custom-pattern-list</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDataGuardCustomPatternList() {
         clearField("data-guard-custom-pattern-list");
+        return this;
     }
 
     /**
@@ -1021,17 +1154,22 @@ public final class PolicyEdit extends Edit {
      * data-guard-custom-patterns is true.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDataGuardFirstCustomCharactersToExpose(long value) {
-        change("data-guard-first-custom-characters-to-expose", Value.of(value));
+    public PolicyEdit setDataGuardFirstCustomCharactersToExpose(long value) {
+        change("data-guard-first-custom-characters-to-expose", value);
+        return this;
     }
 
     /**
      * Clears <code>data-guard-first-custom-characters-to-expose</code>: the field takes its
      * default.
+     *
+     * @return this edit
      */
-    public void clearDataGuardFirstCustomCharactersToExpose() {
+    public PolicyEdit clearDataGuardFirstCustomCharactersToExpose() {
         clearField("data-guard-first-custom-characters-to-expose");
+        return this;
     }
 
     /**
@@ -1039,31 +1177,43 @@ public final class PolicyEdit extends Edit {
      * data-guard-custom-patterns is true.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDataGuardLastCustomCharactersToExpose(long value) {
-        change("data-guard-last-custom-characters-to-expose", Value.of(value));
+    public PolicyEdit setDataGuardLastCustomCharactersToExpose(long value) {
+        change("data-guard-last-custom-characters-to-expose", value);
+        return this;
     }
 
     /**
      * Clears <code>data-guard-last-custom-characters-to-expose</code>: the field takes its default.
+     *
+     * @return this edit
      */
-    public void clearDataGuardLastCustomCharactersToExpose() {
+    public PolicyEdit clearDataGuardLastCustomCharactersToExpose() {
         clearField("data-guard-last-custom-characters-to-expose");
+        return this;
     }
 
     /**
      * Sets: Data guard: patterns that it does not protect. One regular expression on each line.
      * BIG-IP keeps it only while data-guard-exception-patterns is true.
      *
-     * @param value the value. Null is refused: call <code>clearDataGuardExceptionPatternList</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDataGuardExceptionPatternList(String value) {
-        change("data-guard-exception-pattern-list", value, "clearDataGuardExceptionPatternList");
+    public PolicyEdit setDataGuardExceptionPatternList(String value) {
+        change("data-guard-exception-pattern-list", value);
+        return this;
     }
 
-    /** Clears <code>data-guard-exception-pattern-list</code>: the field takes its default. */
-    public void clearDataGuardExceptionPatternList() {
+    /**
+     * Clears <code>data-guard-exception-pattern-list</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDataGuardExceptionPatternList() {
         clearField("data-guard-exception-pattern-list");
+        return this;
     }
 
     /**
@@ -1143,48 +1293,76 @@ public final class PolicyEdit extends Edit {
     /**
      * Sets: Login enforcement: URLs that need a login. One URL on each line.
      *
-     * @param value the value. Null is refused: call <code>clearLoginEnforcementAuthenticatedUrls
-     *     </code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLoginEnforcementAuthenticatedUrls(String value) {
-        change(
-                "login-enforcement-authenticated-urls",
-                value,
-                "clearLoginEnforcementAuthenticatedUrls");
+    public PolicyEdit setLoginEnforcementAuthenticatedUrls(String value) {
+        change("login-enforcement-authenticated-urls", value);
+        return this;
     }
 
-    /** Clears <code>login-enforcement-authenticated-urls</code>: the field takes its default. */
-    public void clearLoginEnforcementAuthenticatedUrls() {
+    /**
+     * Clears <code>login-enforcement-authenticated-urls</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearLoginEnforcementAuthenticatedUrls() {
         clearField("login-enforcement-authenticated-urls");
+        return this;
     }
 
     /**
      * Sets: Login enforcement: expiration time, in seconds.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setLoginEnforcementExpirationTime(long value) {
-        change("login-enforcement-expiration-time", Value.of(value));
+    public PolicyEdit setLoginEnforcementExpirationTime(NumberOrWord value) {
+        change("login-enforcement-expiration-time", value);
+        return this;
     }
 
-    /** Clears <code>login-enforcement-expiration-time</code>: the field takes its default. */
-    public void clearLoginEnforcementExpirationTime() {
+    /**
+     * Clears <code>login-enforcement-expiration-time</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearLoginEnforcementExpirationTime() {
         clearField("login-enforcement-expiration-time");
+        return this;
+    }
+
+    /**
+     * Sets: Login enforcement: expiration time, in seconds.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyEdit setLoginEnforcementExpirationTime(long value) {
+        change("login-enforcement-expiration-time", value);
+        return this;
     }
 
     /**
      * Sets: Data Guard: file formats. The name of one format on each line. The order has no
      * meaning.
      *
-     * @param value the value. Null is refused: call <code>clearDataGuardFileContentFormats</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDataGuardFileContentFormats(String value) {
-        change("data-guard-file-content-formats", value, "clearDataGuardFileContentFormats");
+    public PolicyEdit setDataGuardFileContentFormats(String value) {
+        change("data-guard-file-content-formats", value);
+        return this;
     }
 
-    /** Clears <code>data-guard-file-content-formats</code>: the field takes its default. */
-    public void clearDataGuardFileContentFormats() {
+    /**
+     * Clears <code>data-guard-file-content-formats</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDataGuardFileContentFormats() {
         clearField("data-guard-file-content-formats");
+        return this;
     }
 
     /**
@@ -1192,29 +1370,43 @@ public final class PolicyEdit extends Edit {
      * the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20.
      * The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearLogoutUrls</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLogoutUrls(String value) {
-        change("logout-urls", value, "clearLogoutUrls");
+    public PolicyEdit setLogoutUrls(String value) {
+        change("logout-urls", value);
+        return this;
     }
 
-    /** Clears <code>logout-urls</code>: the field takes its default. */
-    public void clearLogoutUrls() {
+    /**
+     * Clears <code>logout-urls</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearLogoutUrls() {
         clearField("logout-urls");
+        return this;
     }
 
     /**
      * Sets: IP address intelligence. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpIntelligence(boolean value) {
-        change("ip-intelligence", Value.of(value));
+    public PolicyEdit setIpIntelligence(boolean value) {
+        change("ip-intelligence", value);
+        return this;
     }
 
-    /** Clears <code>ip-intelligence</code>: the field takes its default. */
-    public void clearIpIntelligence() {
+    /**
+     * Clears <code>ip-intelligence</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearIpIntelligence() {
         clearField("ip-intelligence");
+        return this;
     }
 
     /**
@@ -1222,86 +1414,128 @@ public final class PolicyEdit extends Edit {
      * and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no
      * line. The order has no meaning.
      *
-     * @param value the value. Null is refused: call <code>clearIpIntelligenceCategories</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpIntelligenceCategories(String value) {
-        change("ip-intelligence-categories", value, "clearIpIntelligenceCategories");
+    public PolicyEdit setIpIntelligenceCategories(String value) {
+        change("ip-intelligence-categories", value);
+        return this;
     }
 
-    /** Clears <code>ip-intelligence-categories</code>: the field takes its default. */
-    public void clearIpIntelligenceCategories() {
+    /**
+     * Clears <code>ip-intelligence-categories</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearIpIntelligenceCategories() {
         clearField("ip-intelligence-categories");
+        return this;
     }
 
     /**
      * Sets: Redirection protection. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRedirectionProtection(boolean value) {
-        change("redirection-protection", Value.of(value));
+    public PolicyEdit setRedirectionProtection(boolean value) {
+        change("redirection-protection", value);
+        return this;
     }
 
-    /** Clears <code>redirection-protection</code>: the field takes its default. */
-    public void clearRedirectionProtection() {
+    /**
+     * Clears <code>redirection-protection</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearRedirectionProtection() {
         clearField("redirection-protection");
+        return this;
     }
 
     /**
      * Sets: Deception response pages by attack type.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDeceptionByAttackType(boolean value) {
-        change("deception-by-attack-type", Value.of(value));
+    public PolicyEdit setDeceptionByAttackType(boolean value) {
+        change("deception-by-attack-type", value);
+        return this;
     }
 
-    /** Clears <code>deception-by-attack-type</code>: the field takes its default. */
-    public void clearDeceptionByAttackType() {
+    /**
+     * Clears <code>deception-by-attack-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDeceptionByAttackType() {
         clearField("deception-by-attack-type");
+        return this;
     }
 
     /**
      * Sets: Custom deception response pages.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDeceptionCustomResponses(boolean value) {
-        change("deception-custom-responses", Value.of(value));
+    public PolicyEdit setDeceptionCustomResponses(boolean value) {
+        change("deception-custom-responses", value);
+        return this;
     }
 
-    /** Clears <code>deception-custom-responses</code>: the field takes its default. */
-    public void clearDeceptionCustomResponses() {
+    /**
+     * Clears <code>deception-custom-responses</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDeceptionCustomResponses() {
         clearField("deception-custom-responses");
+        return this;
     }
 
     /**
      * Sets: Server technology of the deception response pages.
      *
-     * @param value the value. Null is refused: call <code>clearDeceptionServerTechnology</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDeceptionServerTechnology(String value) {
-        change("deception-server-technology", value, "clearDeceptionServerTechnology");
+    public PolicyEdit setDeceptionServerTechnology(String value) {
+        change("deception-server-technology", value);
+        return this;
     }
 
-    /** Clears <code>deception-server-technology</code>: the field takes its default. */
-    public void clearDeceptionServerTechnology() {
+    /**
+     * Clears <code>deception-server-technology</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDeceptionServerTechnology() {
         clearField("deception-server-technology");
+        return this;
     }
 
     /**
      * Sets: Status codes of the deception response pages. One code on each line. The order has no
      * meaning.
      *
-     * @param value the value. Null is refused: call <code>clearDeceptionStatusCodes</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDeceptionStatusCodes(String value) {
-        change("deception-status-codes", value, "clearDeceptionStatusCodes");
+    public PolicyEdit setDeceptionStatusCodes(String value) {
+        change("deception-status-codes", value);
+        return this;
     }
 
-    /** Clears <code>deception-status-codes</code>: the field takes its default. */
-    public void clearDeceptionStatusCodes() {
+    /**
+     * Clears <code>deception-status-codes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyEdit clearDeceptionStatusCodes() {
         clearField("deception-status-codes");
+        return this;
     }
 
     /**
@@ -1382,7 +1616,10 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyDisallowedGeolocationEdit> disallowedGeolocations() {
-        return parts("disallowed-geolocations", PolicyDisallowedGeolocationEdit::new);
+        return parts(
+                "disallowed-geolocations",
+                PolicyDisallowedGeolocationEdit.KIND,
+                PolicyDisallowedGeolocationEdit::new);
     }
 
     /**
@@ -1391,7 +1628,10 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyServerTechnologyEdit> serverTechnologies() {
-        return parts("server-technologies", PolicyServerTechnologyEdit::new);
+        return parts(
+                "server-technologies",
+                PolicyServerTechnologyEdit.KIND,
+                PolicyServerTechnologyEdit::new);
     }
 
     /**
@@ -1400,7 +1640,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyXmlProfileEdit> xmlProfiles() {
-        return parts("xml-profiles", PolicyXmlProfileEdit::new);
+        return parts("xml-profiles", PolicyXmlProfileEdit.KIND, PolicyXmlProfileEdit::new);
     }
 
     /**
@@ -1409,7 +1649,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyWebsocketUrlEdit> websocketUrls() {
-        return parts("websocket-urls", PolicyWebsocketUrlEdit::new);
+        return parts("websocket-urls", PolicyWebsocketUrlEdit.KIND, PolicyWebsocketUrlEdit::new);
     }
 
     /**
@@ -1418,7 +1658,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyLoginPageEdit> loginPages() {
-        return parts("login-pages", PolicyLoginPageEdit::new);
+        return parts("login-pages", PolicyLoginPageEdit.KIND, PolicyLoginPageEdit::new);
     }
 
     /**
@@ -1427,7 +1667,8 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyBruteForceEdit> bruteForceProtections() {
-        return parts("brute-force-protections", PolicyBruteForceEdit::new);
+        return parts(
+                "brute-force-protections", PolicyBruteForceEdit.KIND, PolicyBruteForceEdit::new);
     }
 
     /**
@@ -1436,7 +1677,10 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyNavigationParameterEdit> navigationParameters() {
-        return parts("navigation-parameters", PolicyNavigationParameterEdit::new);
+        return parts(
+                "navigation-parameters",
+                PolicyNavigationParameterEdit.KIND,
+                PolicyNavigationParameterEdit::new);
     }
 
     /**
@@ -1445,7 +1689,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyFlowEdit> flows() {
-        return parts("flows", PolicyFlowEdit::new);
+        return parts("flows", PolicyFlowEdit.KIND, PolicyFlowEdit::new);
     }
 
     /**
@@ -1454,7 +1698,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyUrlParameterEdit> urlParameters() {
-        return parts("url-parameters", PolicyUrlParameterEdit::new);
+        return parts("url-parameters", PolicyUrlParameterEdit.KIND, PolicyUrlParameterEdit::new);
     }
 
     /**
@@ -1463,7 +1707,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyFlowParameterEdit> flowParameters() {
-        return parts("flow-parameters", PolicyFlowParameterEdit::new);
+        return parts("flow-parameters", PolicyFlowParameterEdit.KIND, PolicyFlowParameterEdit::new);
     }
 
     /**
@@ -1472,7 +1716,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyAccessProfileEdit> accessProfiles() {
-        return parts("access-profiles", PolicyAccessProfileEdit::new);
+        return parts("access-profiles", PolicyAccessProfileEdit.KIND, PolicyAccessProfileEdit::new);
     }
 
     /**
@@ -1481,7 +1725,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyIpExceptionEdit> ipExceptions() {
-        return parts("ip-exceptions", PolicyIpExceptionEdit::new);
+        return parts("ip-exceptions", PolicyIpExceptionEdit.KIND, PolicyIpExceptionEdit::new);
     }
 
     /**
@@ -1490,7 +1734,10 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyRedirectionDomainEdit> redirectionDomains() {
-        return parts("redirection-domains", PolicyRedirectionDomainEdit::new);
+        return parts(
+                "redirection-domains",
+                PolicyRedirectionDomainEdit.KIND,
+                PolicyRedirectionDomainEdit::new);
     }
 
     /**
@@ -1499,7 +1746,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyCsrfUrlEdit> csrfUrls() {
-        return parts("csrf-urls", PolicyCsrfUrlEdit::new);
+        return parts("csrf-urls", PolicyCsrfUrlEdit.KIND, PolicyCsrfUrlEdit::new);
     }
 
     /**
@@ -1508,7 +1755,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicySsrfHostEdit> ssrfHosts() {
-        return parts("ssrf-hosts", PolicySsrfHostEdit::new);
+        return parts("ssrf-hosts", PolicySsrfHostEdit.KIND, PolicySsrfHostEdit::new);
     }
 
     /**
@@ -1517,7 +1764,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyWebhookEdit> webhooks() {
-        return parts("webhooks", PolicyWebhookEdit::new);
+        return parts("webhooks", PolicyWebhookEdit.KIND, PolicyWebhookEdit::new);
     }
 
     /**
@@ -1526,7 +1773,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyResponsePageEdit> responsePages() {
-        return parts("response-pages", PolicyResponsePageEdit::new);
+        return parts("response-pages", PolicyResponsePageEdit.KIND, PolicyResponsePageEdit::new);
     }
 
     /**
@@ -1535,7 +1782,10 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyDeceptionResponsePageEdit> deceptionResponsePages() {
-        return parts("deception-response-pages", PolicyDeceptionResponsePageEdit::new);
+        return parts(
+                "deception-response-pages",
+                PolicyDeceptionResponsePageEdit.KIND,
+                PolicyDeceptionResponsePageEdit::new);
     }
 
     /**
@@ -1544,7 +1794,7 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicyMicroserviceEdit> microservices() {
-        return parts("microservices", PolicyMicroserviceEdit::new);
+        return parts("microservices", PolicyMicroserviceEdit.KIND, PolicyMicroserviceEdit::new);
     }
 
     /**
@@ -1553,6 +1803,6 @@ public final class PolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PolicySectionEdit> sections() {
-        return parts("sections", PolicySectionEdit::new);
+        return parts("sections", PolicySectionEdit.KIND, PolicySectionEdit::new);
     }
 }

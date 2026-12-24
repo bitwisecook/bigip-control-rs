@@ -810,6 +810,28 @@ class AaaOauthProvider : public ::bigip::model::Object {
     ::std::optional<::std::string> token_validation_scope_uri() const { return text_("token-validation-scope-uri"); }
     /** type. Default: `f5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+    /** allow-self-signed-jwk-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_self_signed_jwk_cert() const { return text_("allow-self-signed-jwk-cert"); }
+    /** discovery-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
+    /** ignore-expired-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** introspect. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> introspect() const { return text_("introspect"); }
+    /** last-discovery-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** max-json-nesting-layers. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_json_nesting_layers() const { return integer_("max-json-nesting-layers"); }
+    /** max-response-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** openid-cfg-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> openid_cfg_uri() const { return text_("openid-cfg-uri"); }
+    /** save-json-payload. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> save_json_payload() const { return text_("save-json-payload"); }
+    /** use-auto-jwt-config. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> use_auto_jwt_config() const { return text_("use-auto-jwt-config"); }
+    /** userinfo-request-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> userinfo_request_uri() const { return text_("userinfo-request-uri"); }
 };
 
 /**
@@ -1560,16 +1582,24 @@ class ClientPackaging : public ::bigip::model::Object {
 /**
  * apm/client/image.
  *
- * Kind `apm/client/image`. Access: refer.
+ * Kind `apm/client/image`. Access: read.
  */
 class ClientImage : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/client/image";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ClientImage(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ClientImage") {}
+    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> checksum() const { return text_("checksum"); }
+    /** config-source. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> config_source() const { return text_("config-source"); }
+    /** file-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> file_size() const { return text_("file-size"); }
+    /** last-modified. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> last_modified() const { return text_("last-modified"); }
 };
 
 /**
@@ -1712,17 +1742,23 @@ class EphemeralAuthRadiusAuthClientHostGroup : public ::bigip::model::Object {
 /**
  * apm/ephemeral-auth/radius-auth/profile.
  *
- * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: read.
  */
 class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit EphemeralAuthRadiusAuthProfile(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthProfile") {}
+    /** clients. Each part, by name. */
+    ::std::map<::std::string, EphemeralAuthRadiusAuthProfileClient> clients() const;
+    /** enable-radius-attributes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> enable_radius_attributes() const { return text_("enable-radius-attributes"); }
+    /** radius-user-groups-sess-var. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> radius_user_groups_sess_var() const { return text_("radius-user-groups-sess-var"); }
 };
 
 /**
@@ -3903,6 +3939,10 @@ class PolicyAgentKerberos : public ::bigip::model::Object {
     ::std::optional<::std::string> request_based_auth() const { return text_("request-based-auth"); }
     /** server. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> server() const { return text_("server"); }
+    /** extract-group-sids. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> extract_group_sids() const { return text_("extract-group-sids"); }
+    /** group-sids-sess-var. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
 };
 
 /**
@@ -4629,6 +4669,8 @@ class PolicyCustomizationGroup : public ::bigip::model::Object {
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
     /** templates. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> templates() const { return text_("templates"); }
+    /** source. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> source() const { return text_("source"); }
 };
 
 /**
@@ -5391,22 +5433,30 @@ class ProfileConnectivity : public ::bigip::model::Object {
     ::std::optional<::std::string> tunnel_name() const { return text_("tunnel-name"); }
     /** client-policy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> client_policy() const { return text_("client-policy"); }
+    /** allow-tls-fallback. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_tls_fallback() const { return text_("allow-tls-fallback"); }
+    /** apm-clients-log-level. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> apm_clients_log_level() const { return text_("apm-clients-log-level"); }
+    /** vpn-profile-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> vpn_profile_type() const { return text_("vpn-profile-type"); }
 };
 
 /**
  * apm/profile/connectivity/client-policy.
  *
- * Kind `apm/profile/connectivity/client-policy`. Access: refer.
+ * Kind `apm/profile/connectivity/client-policy`. Access: read.
  */
 class ProfileConnectivityClientPolicy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileConnectivityClientPolicy(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileConnectivityClientPolicy") {}
+    /** location-specific. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
 };
 
 /**
@@ -5544,6 +5594,68 @@ class ProfileOauth : public ::bigip::model::Object {
     ::std::optional<::std::vector<::std::string>> client_apps() const { return links_("client-apps"); }
     /** resource-servers. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> resource_servers() const { return links_("resource-servers"); }
+    /** allow-plain-code-challenge. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_plain_code_challenge() const { return text_("allow-plain-code-challenge"); }
+    /** client-registration-url. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> client_registration_url() const { return text_("client-registration-url"); }
+    /** dynamic-client-auth-type-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_client_auth_type_cert() const {
+        return text_("dynamic-client-auth-type-cert");
+    }
+    /** dynamic-client-auth-type-none. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_client_auth_type_none() const {
+        return text_("dynamic-client-auth-type-none");
+    }
+    /** dynamic-client-grant-code. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_client_grant_code() const { return text_("dynamic-client-grant-code"); }
+    /** dynamic-client-openid-connect. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_client_openid_connect() const {
+        return text_("dynamic-client-openid-connect");
+    }
+    /** dynamic-client-registration. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_client_registration() const { return text_("dynamic-client-registration"); }
+    /** dynamic-client-scopes. Each part, by name. */
+    ::std::map<::std::string, ProfileOauthDynamicClientScope> dynamic_client_scopes() const;
+    /** dynamic-client-secret-expires-in. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> dynamic_client_secret_expires_in() const {
+        return integer_("dynamic-client-secret-expires-in");
+    }
+    /** iat-client-apps. Each part, by name. */
+    ::std::map<::std::string, ProfileOauthIatClientApp> iat_client_apps() const;
+    /** id-token-claims. Each part, by name. */
+    ::std::map<::std::string, ProfileOauthIdTokenClaim> id_token_claims() const;
+    /** id-token-lifetime. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> id_token_lifetime() const { return integer_("id-token-lifetime"); }
+    /** ignore-expired-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** jwks-url. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> jwks_url() const { return text_("jwks-url"); }
+    /** jwt-access-token-claims. Each part, by name. */
+    ::std::map<::std::string, ProfileOauthJwtAccessTokenClaim> jwt_access_token_claims() const;
+    /** jwt-access-token-lifetime. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> jwt_access_token_lifetime() const { return integer_("jwt-access-token-lifetime"); }
+    /** jwt-ec-signature-format. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> jwt_ec_signature_format() const { return text_("jwt-ec-signature-format"); }
+    /** jwt-refresh-token-lifetime. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> jwt_refresh_token_lifetime() const {
+        return integer_("jwt-refresh-token-lifetime");
+    }
+    /** jwt-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> jwt_type() const { return text_("jwt-type"); }
+    /** openid-cfg-url. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> openid_cfg_url() const { return text_("openid-cfg-url"); }
+    /** openid-connect. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> openid_connect() const { return text_("openid-connect"); }
+    /** require-pkce. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> require_pkce() const { return text_("require-pkce"); }
+    /** rotation-keys. Each part, by name. */
+    ::std::map<::std::string, ProfileOauthRotationKey> rotation_keys() const;
+    /** subject. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> subject() const { return text_("subject"); }
+    /** userinfo-claims. Each part, by name. */
+    ::std::map<::std::string, ProfileOauthUserinfoClaim> userinfo_claims() const;
+    /** userinfo-url. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> userinfo_url() const { return text_("userinfo-url"); }
 };
 
 /**
@@ -5774,6 +5886,8 @@ class ProfileVdi : public ::bigip::model::Object {
     ::std::optional<::std::string> msrdp_ntlm_auth_name() const { return text_("msrdp-ntlm-auth-name"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** vmware-view-udp-transport. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> vmware_view_udp_transport() const { return text_("vmware-view-udp-transport"); }
 };
 
 /**
@@ -5923,17 +6037,27 @@ class ReportFavoriteReport : public ::bigip::model::Object {
 /**
  * apm/resource/address-space.
  *
- * Kind `apm/resource/address-space`. Access: refer.
+ * Kind `apm/resource/address-space`. Access: read.
  */
 class ResourceAddressSpace : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/address-space";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ResourceAddressSpace(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ResourceAddressSpace") {}
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** discovery-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
+    /** last-discovery-time. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** max-response-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -7539,6 +7663,10 @@ class SsoSamlSpConnector : public ::bigip::model::Object {
     ::std::optional<::std::string> want_assertion_signed() const { return text_("want-assertion-signed"); }
     /** want-response-signed. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> want_response_signed() const { return text_("want-response-signed"); }
+    /** single-logout-uri-path. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> single_logout_uri_path() const { return text_("single-logout-uri-path"); }
+    /** sp-location. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> sp_location() const { return text_("sp-location"); }
 };
 
 /**
@@ -7634,6 +7762,27 @@ class UrlFilter : public ::bigip::model::Object {
     ::std::optional<::std::string> url_filter_type() const { return text_("url-filter-type"); }
 };
 
+inline ::std::map<::std::string, EphemeralAuthRadiusAuthProfileClient> EphemeralAuthRadiusAuthProfile::clients() const {
+    return parts_<EphemeralAuthRadiusAuthProfileClient>();
+}
+inline ::std::map<::std::string, ProfileOauthDynamicClientScope> ProfileOauth::dynamic_client_scopes() const {
+    return parts_<ProfileOauthDynamicClientScope>();
+}
+inline ::std::map<::std::string, ProfileOauthIatClientApp> ProfileOauth::iat_client_apps() const {
+    return parts_<ProfileOauthIatClientApp>();
+}
+inline ::std::map<::std::string, ProfileOauthIdTokenClaim> ProfileOauth::id_token_claims() const {
+    return parts_<ProfileOauthIdTokenClaim>();
+}
+inline ::std::map<::std::string, ProfileOauthJwtAccessTokenClaim> ProfileOauth::jwt_access_token_claims() const {
+    return parts_<ProfileOauthJwtAccessTokenClaim>();
+}
+inline ::std::map<::std::string, ProfileOauthRotationKey> ProfileOauth::rotation_keys() const {
+    return parts_<ProfileOauthRotationKey>();
+}
+inline ::std::map<::std::string, ProfileOauthUserinfoClaim> ProfileOauth::userinfo_claims() const {
+    return parts_<ProfileOauthUserinfoClaim>();
+}
 } // namespace bigip::model::apm
 
 #endif
