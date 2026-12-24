@@ -234,7 +234,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 226);
+    assert_eq!(routes.len(), 227);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -290,7 +290,7 @@ fn recorded(kind: &str, route: &str) -> Vec<String> {
 #[test]
 fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
     let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
-    for kind in ["ltm/profile/server-ssl", "net/tunnels/tunnel", "gtm/rule"] {
+    for kind in ["net/tunnels/tunnel", "gtm/rule"] {
         assert_eq!(
             recorded(kind, route),
             ["create", "delete", "set-field"],
@@ -308,7 +308,7 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
     let come_and_go = ["create", "delete"];
     let made = ["create", "delete", "set-field"];
     let merge = "route:tmsh-merge:1";
-    let expected: [(&str, &str, &[&str]); 23] = [
+    let expected: [(&str, &str, &[&str]); 24] = [
         ("ltm/cipher/rule", object, &whole),
         ("ltm/cipher/rule", tmsh, &made),
         ("ltm/cipher/group", object, &whole),
@@ -340,6 +340,7 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
                 "set-member-field",
             ],
         ),
+        ("ltm/profile/server-ssl", object, &whole),
         ("ltm/profile/server-ssl", tmsh, &whole),
         ("ltm/node", tmsh, &made),
         ("auth/radius-server", object, &["set-field"]),

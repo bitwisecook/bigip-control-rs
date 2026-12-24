@@ -12,6 +12,10 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+# `Schema::as3` and `Schema::fast`, with 0.8 MB of types in the binary.
+document-types = []
+
 [dependencies]
 bigip-call.workspace = true
 bigip-object.workspace = true

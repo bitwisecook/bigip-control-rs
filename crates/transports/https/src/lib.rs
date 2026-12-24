@@ -41,8 +41,7 @@ pub struct Options {
     /// The only certificate authorities to trust, in place of the public
     /// ones. It needs `verify_tls`.
     pub ca: Option<CaCertificates>,
-    /// The limit of one exchange. A call can make it longer for a command that
-    /// takes long, with [`Call::long_exchange`].
+    /// The limit of one exchange.
     pub timeout: Option<Duration>,
     /// The limit to resolve the name and to connect.
     pub connect_timeout: Duration,
@@ -209,7 +208,6 @@ impl Error {
 pub struct Https {
     authority: Authority,
     agent: ureq::Agent,
-    timeout: Option<Duration>,
     response_limit: u64,
     protects_secrets: bool,
 }
@@ -268,7 +266,6 @@ impl Https {
                 ConnectionSetup::default(),
                 NameSetup::default(),
             ),
-            timeout: options.timeout,
             response_limit: options.response_limit,
             protects_secrets,
         })
@@ -316,15 +313,7 @@ impl Https {
     ///
     /// # Errors
     /// Returns an error if the request is not valid or the exchange fails.
-    pub fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
-        self.send_within(request, None)
-    }
-
-    fn send_within(
-        &self,
-        mut request: Request<Vec<u8>>,
-        longer: Option<Duration>,
-    ) -> Result<Response<Vec<u8>>, Error> {
+    pub fn send(&self, mut request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
         *request.uri_mut() = self.origin_uri(request.uri())?;
         request.headers_mut().remove(HOST);
         let limit = if request.headers().contains_key("content-range") {
@@ -332,12 +321,6 @@ impl Https {
         } else {
             self.response_limit
         };
-        let timeout = self.timeout.map(|own| longer.map_or(own, |it| it.max(own)));
-        let request = self
-            .agent
-            .configure_request(request)
-            .timeout_global(timeout)
-            .build();
         let response = self
             .agent
             .run(request)
@@ -364,9 +347,7 @@ impl HttpExchange for Https {
         let prepared = builder
             .body(request.body.clone())
             .map_err(|error| Error::request(error).problem())?;
-        let reply = self
-            .send_within(prepared, call.exchange_limit())
-            .map_err(|error| error.problem())?;
+        let reply = self.send(prepared).map_err(|error| error.problem())?;
         Ok(HttpReply {
             status: reply.status().as_u16(),
             headers: reply
@@ -560,26 +541,5 @@ mod tests {
             assert!(!problem.message.contains("io: io:"), "{problem:?}");
             assert_eq!(problem.delivery, Delivery::NotSent);
         }
-    }
-
-    #[test]
-    fn a_call_makes_the_limit_of_one_exchange_longer() {
-        // It takes the connection and never answers.
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let options = Options {
-            timeout: Some(Duration::from_millis(100)),
-            ..Options::default()
-        };
-        let https = Https::new(&listener.local_addr().unwrap().to_string(), &options).unwrap();
-        let time = |call: &Call| {
-            let start = std::time::Instant::now();
-            let request = HttpRequest::new("GET", "/mgmt/tm/sys/version");
-            assert!(https.exchange(call, &request).is_err());
-            start.elapsed()
-        };
-        let long = Duration::from_millis(600);
-        assert!(time(&Call::new()) < long);
-        assert!(time(&Call::new().long_exchange(long)) >= long);
-        assert!(time(&Call::new().long_exchange(Duration::ZERO)) >= Duration::from_millis(100));
     }
 }

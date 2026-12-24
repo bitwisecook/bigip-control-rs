@@ -31,7 +31,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Permit, Transfer,
+    Fetched, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
@@ -576,8 +576,6 @@ impl Device {
 
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
-    /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
-    /// SCF without encryption from a device in FIPS mode.
     ///
     /// # Errors
     /// The request is unqualified, the utility refused it, or readback failed.
@@ -585,11 +583,10 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit: impl Into<Permit>,
+        permit_save: bool,
     ) -> Result<ArtefactRef, Error> {
-        let permit = permit.into();
         let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
-        let _exclusive = if request.plan()?.saves && permit.save {
+        let _exclusive = if request.plan()?.saves && permit_save {
             let local = gate.enter_exclusive(call)?;
             let store = self.adaptor.0.store.as_ref();
             let shared = store.execution_lock(call, &self.authority, None)?;
@@ -599,7 +596,7 @@ impl Device {
         } else {
             None
         };
-        Ok(appliance.make_artefact(call, request, permit)?)
+        Ok(appliance.make_artefact(call, request, permit_save)?)
     }
 
     /// Saves the running configuration of the named partitions, so that it
@@ -894,6 +891,10 @@ impl Device {
     /// Previews the device-wide scope and possible restoration of omitted
     /// entries or properties. The preview contains no declaration values.
     ///
+    /// The document is JSON, such as `as_json` of a
+    /// [`Declaration`](crate::baseline::onboarding::declaration::Declaration).
+    /// A property that the types of the library know must have its type.
+    ///
     /// # Errors
     /// An invalid document or the problem of the driver.
     pub fn onboarding_preview(
@@ -933,7 +934,8 @@ impl Device {
     /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
-    /// An invalid local document or an unversioned document reference.
+    /// An invalid local document, also one with a known property of a wrong
+    /// type, or an unversioned document reference.
     pub fn onboarding_deployment(
         &self,
         reviewed: &Json,

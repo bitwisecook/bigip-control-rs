@@ -35,14 +35,11 @@ pub use session::{Credentials, Session};
 pub type SecretCheck<'a> =
     &'a dyn Fn(&str, &bigip_call::secret::SecretToken, &str) -> Result<(), Problem>;
 
+/// Removes each value of a secret from the text of a problem.
 /// What the device says when the program that packs a UCS fails.
 const SAVE_FAILED: &str = "UCS saving process failed";
+const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
 
-/// The message of [`RestDriver::save_encrypted_ucs`] when the program that
-/// packs the UCS failed on the device.
-pub const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
-
-/// Removes each value of a secret from the text of a problem.
 fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
     for value in values {
         let Ok(text) = value.reveal_text() else {

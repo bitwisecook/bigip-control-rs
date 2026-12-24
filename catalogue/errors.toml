@@ -520,25 +520,13 @@ facts = { class = "invalid", advice = "never", template = "the name of a UCS end
 part = "errors"
 record = "code"
 id = "bigip.artefact.passphrase"
-facts = { class = "denied", advice = "never", template = "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export" }
+facts = { class = "denied", advice = "never", template = "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase" }
 
 [[record]]
 part = "errors"
 record = "code"
 id = "bigip.artefact.save"
 facts = { class = "denied", advice = "never", template = "a UCS saves the running configuration of all partitions first; permit the save to make one" }
-
-[[record]]
-part = "errors"
-record = "code"
-id = "bigip.artefact.agent-socket"
-facts = { class = "refused", advice = "never", template = "the encrypted UCS save over REST did not succeed: an earlier encrypted save over tmsh left {sockets}, which stops it. Remove it, and then save again" }
-
-[[record]]
-part = "errors"
-record = "code"
-id = "bigip.artefact.unencrypted"
-facts = { class = "denied", advice = "never", template = "{reason}, so the SDK exports no UCS or SCF without encryption; use a UCS with a passphrase, or set permit_unencrypted_export" }
 
 [[record]]
 part = "errors"

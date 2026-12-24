@@ -137,18 +137,10 @@ impl ShellSession {
     /// # Errors
     /// Returns an error if the copy fails or the file changes during it.
     pub async fn read(&self, path: &str) -> Result<Vec<u8>, SshError> {
-        if self.tmsh_login {
-            return self.read_by_shell(path).await;
+        if !self.tmsh_login {
+            let copied = download(&self.session, path, u64::MAX).await?;
+            return Ok(copied.unwrap_or_default());
         }
-        let copied = download(&self.session, path, u64::MAX).await?;
-        Ok(copied.unwrap_or_default())
-    }
-
-    /// Copies a file through the shell as base64, with either login.
-    ///
-    /// # Errors
-    /// As [`Self::read`].
-    pub async fn read_by_shell(&self, path: &str) -> Result<Vec<u8>, SshError> {
         let fault = |fault| SshError::Output {
             command: format!("dd if={path}"),
             fault,

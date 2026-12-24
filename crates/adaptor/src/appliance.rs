@@ -12,7 +12,7 @@ use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
 use crate::files::{
-    FileSession, Permit, Transfer,
+    FileSession, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
@@ -340,10 +340,10 @@ impl Appliance {
         &self,
         call: &Call,
         request: &Artefact,
-        permit: impl Into<Permit>,
+        permit_save: bool,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
-        session.make(call, request, access, permit.into())
+        session.make(call, request, access, permit_save)
     }
 
     /// Saves the running configuration of the named partitions.

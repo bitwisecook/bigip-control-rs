@@ -41,7 +41,6 @@ pub struct Call {
     deadline: Option<Instant>,
     cancelled: Arc<AtomicBool>,
     forbid_irreversible: bool,
-    exchange: Option<Duration>,
     retry: Arc<RetryPolicy>,
 }
 
@@ -116,22 +115,6 @@ impl Call {
         let mut call = self.clone();
         call.deadline = call.deadline.or_else(|| Instant::now().checked_add(limit));
         call
-    }
-
-    /// This call, with a longer limit for one exchange. It is for a command
-    /// that the device answers only when it is ready, such as a save.
-    #[must_use]
-    pub fn long_exchange(mut self, limit: Duration) -> Self {
-        self.exchange = Some(limit);
-        self
-    }
-
-    /// The longer limit of one exchange, but not more than the time that is
-    /// left. A transport takes the larger of this and its own limit.
-    #[must_use]
-    pub fn exchange_limit(&self) -> Option<Duration> {
-        let limit = self.exchange?;
-        Some(self.remaining().map_or(limit, |left| left.min(limit)))
     }
 
     /// Stops the call at its next check. Every clone sees it.
@@ -886,20 +869,6 @@ mod tests {
             short
                 .remaining()
                 .is_some_and(|left| left <= Duration::from_secs(5))
-        );
-    }
-
-    #[test]
-    fn a_long_exchange_ends_with_the_call() {
-        let minutes = Duration::from_mins(10);
-        assert_eq!(Call::new().exchange_limit(), None);
-        let call = Call::new().long_exchange(minutes);
-        assert_eq!(call.exchange_limit(), Some(minutes));
-        let short = Call::within(Duration::from_secs(40)).long_exchange(minutes);
-        assert!(
-            short
-                .exchange_limit()
-                .is_some_and(|limit| limit <= Duration::from_secs(40))
         );
     }
 

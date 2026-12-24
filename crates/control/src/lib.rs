@@ -60,6 +60,11 @@ pub mod baseline {
             Entry, Extension, Footprint, History, InspectionFailure, Preview, SideEffect, Task,
             TaskId, TaskState,
         };
+        /// A declaration from typed objects or from JSON, with its links.
+        pub mod declaration {
+            pub use bigip_application::document::{Finding, Level, Link, Rule, Target};
+            pub use bigip_application::onboarding::*;
+        }
     }
     pub use bigip_adaptor::baseline::{file_objects, first_contact, ha, license, services};
     pub use bigip_planner::baseline::ProvisionLevel;

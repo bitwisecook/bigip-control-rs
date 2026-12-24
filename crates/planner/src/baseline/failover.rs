@@ -90,7 +90,7 @@ fn standby(state: &Observed, group: &str, device: &str) -> Result<Review, Proble
         .ok_or_else(|| incomplete(format!("the device did not report {group}")))?;
     let serving = active(members).ok_or_else(|| {
         incomplete(format!(
-            "{group} needs one active device, with every other device on standby; the other devices get a new group only with a configuration sync"
+            "{group} needs one active device, with every other device on standby"
         ))
     })?;
     if !members.contains_key(device) {
