@@ -565,6 +565,31 @@ impl Device {
         self.state().access.insert(name.into(), active);
     }
 
+    /// Adds a firewall policy that is in effect. Each rule accepts the
+    /// addresses of one list, as (rule, list).
+    pub fn add_firewall_policy(&self, name: &str, rules: &[(&str, &str)]) {
+        let rules = rules.iter().map(|(rule, list)| {
+            let facts = firewall::Rule {
+                action: "accept".into(),
+                lists: vec![(*list).into()],
+            };
+            ((*rule).to_owned(), facts)
+        });
+        let rules: BTreeMap<_, _> = rules.collect();
+        let firewall = &mut self.state().firewall;
+        firewall.stored.insert(name.into(), rules.clone());
+        firewall.enforced.insert(name.into(), rules);
+    }
+
+    /// The address lists in effect for a rule of a firewall policy.
+    #[must_use]
+    pub fn enforced_lists(&self, policy: &str, rule: &str) -> Vec<String> {
+        let state = self.state();
+        let rules = state.firewall.enforced.get(policy);
+        let rule = rules.and_then(|rules| rules.get(rule));
+        rule.map_or_else(Vec::new, |rule| rule.lists.clone())
+    }
+
     /// Adds a virtual server with these profiles.
     pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
         let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
