@@ -30,6 +30,12 @@ enum Says {
     Truth,
     /// This state.
     State(&'static str),
+    /// The service starts, and does not have its paths yet.
+    Starting,
+    /// The service starts, and has every path except the one of the fence.
+    FenceStarting,
+    /// Another account made the transaction.
+    Refused,
     /// The queue of another run.
     OtherQueue,
     /// The commit arrives just before the delete.
@@ -59,6 +65,31 @@ impl HttpExchange for Cut {
         if on_transaction && method == "DELETE" && says == Says::CommitsFirst {
             self.device
                 .exchange(call, &HttpRequest::new("PATCH", &request.path))?;
+        }
+        let starting = match says {
+            Says::Starting => true,
+            Says::FenceStarting => request.path.contains("/ltm/data-group/"),
+            _ => false,
+        };
+        if on_transaction && says == Says::Refused {
+            return Ok(HttpReply {
+                status: 403,
+                headers: vec![],
+                body: json!({"code": 403, "message": "Forbidden"})
+                    .to_string()
+                    .into_bytes(),
+            });
+        }
+        if starting && method == "GET" {
+            let path = request.path.trim_start_matches("/mgmt");
+            let text = format!("URI path {path} not registered.  Please verify URI is supported");
+            return Ok(HttpReply {
+                status: 404,
+                headers: vec![],
+                body: json!({"code": 404, "message": text})
+                    .to_string()
+                    .into_bytes(),
+            });
         }
         let mut reply = self.device.exchange(call, request)?;
         if on_transaction && method == "GET" {
@@ -284,6 +315,36 @@ fn a_transaction_that_is_gone_settles_after_its_longest_life() {
         lost.sent_at(|at| Some(at - 400));
         assert_eq!(lost.recover().state, RunState::InDoubt);
         lost.sent_at(|at| Some(at - 20));
+        let record = lost.recover();
+        lost.settled_as_not_committed(&record);
+    });
+}
+
+#[test]
+fn a_service_that_starts_proves_nothing_about_the_commit() {
+    for says in [Says::Starting, Says::FenceStarting] {
+        both(|lost| {
+            // The commit took effect, and its transaction is gone.
+            let late = HttpRequest::new("PATCH", lost.transaction());
+            lost.cut.device.exchange(&Call::new(), &late).unwrap();
+            lost.expire();
+            lost.sent_at(|at| Some(at - 420));
+            lost.says(says);
+            assert_eq!(lost.recover().state, RunState::InDoubt, "{says:?}");
+            lost.says(Says::Truth);
+            assert_eq!(lost.recover().state, RunState::Committed, "{says:?}");
+        });
+    }
+}
+
+#[test]
+fn a_refused_read_of_the_transaction_keeps_the_doubt() {
+    both(|lost| {
+        lost.sent_at(|at| Some(at - 420));
+        lost.says(Says::Refused);
+        assert_eq!(lost.recover().state, RunState::InDoubt);
+        assert_eq!(lost.deletes(), 0);
+        lost.says(Says::Truth);
         let record = lost.recover();
         lost.settled_as_not_committed(&record);
     });

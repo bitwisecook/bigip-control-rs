@@ -172,7 +172,7 @@ pub struct RestDriver<E> {
 pub struct Transaction {
     /// Its ID.
     pub id: u64,
-    /// Its state, such as `STARTED`, `COMPLETED` or `FAILED`.
+    /// Its state, such as `UPDATING`, `COMPLETED` or `FAILED`.
     pub state: String,
     /// The failure text of the device, if any.
     pub failure: Option<String>,
@@ -1389,6 +1389,9 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
+    // While a service starts, its paths give this 404 for each object.
+    let starting = status == 404 && is_starting(&text);
+    let class = if starting { Class::Unavailable } else { class };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
@@ -1421,6 +1424,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             text: Some(text),
             ..Native::default()
         })
+}
+
+/// Whether the text of a 404 says that no service has the path yet. It says
+/// nothing about the object.
+fn is_starting(text: &str) -> bool {
+    text.starts_with("URI path ") && text.contains(" not registered")
 }
 
 /// Whether the text of a 400 says that no version or no module of this device
@@ -1579,6 +1588,21 @@ mod tests {
         let problem = driver.get_all(&Call::new(), &["/z".into()]).unwrap_err();
         assert_eq!(problem.class, Class::NotFound);
         assert_eq!(problem.native.status, Some(404));
+    }
+
+    #[test]
+    fn a_service_that_starts_does_not_prove_that_an_object_is_absent() {
+        let text = "URI path /tm/ltm/data-group/internal/~P~f not registered.";
+        let body = json!({"code": 404, "message": text}).to_string();
+        let problem = native_error(404, body.as_bytes(), steps::READ.class);
+        assert_eq!(problem.class, Class::Unavailable);
+        assert!(!proves_absence(
+            &problem,
+            "/mgmt/tm/ltm/data-group/internal"
+        ));
+        let gone = json!({"code": 404, "message": "Task not found"}).to_string();
+        let problem = native_error(404, gone.as_bytes(), steps::READ.class);
+        assert_eq!(problem.class, Class::NotFound);
     }
 
     #[test]

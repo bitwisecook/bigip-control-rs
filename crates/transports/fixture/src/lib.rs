@@ -1847,7 +1847,11 @@ impl State {
                 });
                 reply(200, &json!({"items": items.collect::<Vec<_>>()}))
             }
-            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            Some((state, commands)) => {
+                let open = state == "STARTED" && !commands.is_empty();
+                let state = if open { "UPDATING" } else { state };
+                reply(200, &json!({"transId": id, "state": state}))
+            }
             None => error(404, &format!("Transaction {id} not found")),
         }
     }
