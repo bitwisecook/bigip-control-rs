@@ -104,6 +104,11 @@ unit with a policy that has default values, which blocks other requests. Disable
 copy. If the setting cannot be read, the blocker is `bigip.copy.sync-unread`, and
 its message has the reason.
 
+With the activation `in-place`, the change and its revert make no copy, so
+`asm-sync` does not stop them. Traffic gets the change without a switch. Change
+each unit, or do a ConfigSync after a change of one unit: in the lab, `asm-sync`
+alone did not carry the change to the other unit within 45 seconds.
+
 `adaptor.recover()` also removes the fences of each ended run, 300 seconds after
 its last unit committed. This includes a run that was refused or stopped after
 some of its units committed. Until then, a fence of the run stays on the device.

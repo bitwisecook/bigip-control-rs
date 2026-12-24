@@ -772,6 +772,32 @@ fn a_stage_that_holds_names_each_device_that_keeps_a_change() -> Result<(), Erro
     Ok(())
 }
 
+/// The stage undoes the changes in place of both policies before its switch, also
+/// when a synchronisation of WAF policies started after the prepare.
+#[test]
+fn a_stopped_stage_undoes_a_waf_change_in_place_without_a_copy() -> Result<(), Error> {
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let edit = |tx: &mut blocking::Transaction| {
+        tx.activation(&policy, bigip_control::Activation::InPlace);
+        let server = ObjectRef::new("ltm/virtual", "/P/vs");
+        tx.set(&server, &["description"], Value::Text("new".into()));
+    };
+    let ([device], prepared) = prepare_with(["a"], blocking::ReleasePolicy::Revert, &edit)?;
+    let mode = || {
+        let state = device.state();
+        assert_eq!(state.waf.by_id.len(), 1);
+        state.waf.by_id["wpid"].fields["enforcementMode"].clone()
+    };
+    assert_eq!(mode(), "transparent");
+    device.state().asm_sync = Some("enabled");
+    let stopped = prepared.stop()?;
+    assert_eq!(stopped.state, blocking::EstateState::Aborted);
+    assert_eq!(stopped.first_failure, None);
+    assert_eq!(mode(), "blocking");
+    assert_eq!(caption_of(&device), "Start");
+    Ok(())
+}
+
 /// How a test connects: REST alone, or tmsh with the WAF service over REST.
 fn each_carrier() -> Result<Vec<(Device, blocking::Adaptor)>, Error> {
     [false, true]
@@ -1064,6 +1090,46 @@ fn change_waf(adaptor: &blocking::Adaptor) -> Result<blocking::Transaction, Erro
         Value::Text("transparent".into()),
     );
     Ok(tx)
+}
+
+/// The program chose the way of the change, so its revert goes the same way: it
+/// makes no copy, and a synchronisation of WAF policies does not stop it.
+#[test]
+fn the_revert_of_a_waf_change_in_place_goes_in_place() -> Result<(), Error> {
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    for (during, later) in [
+        ("disabled", "disabled"),
+        ("enabled", "enabled"),
+        ("enabled", "disabled"),
+        ("disabled", "enabled"),
+    ] {
+        for (device, adaptor) in each_carrier()? {
+            let state = || {
+                let state = device.state();
+                assert_eq!(state.waf.by_id.len(), 1, "{:?}", state.waf.by_id.keys());
+                let (_, waf) = state.waf.by_id.iter().next().unwrap();
+                assert!(!waf.modified, "the policy was applied");
+                waf.fields["enforcementMode"].clone()
+            };
+            let first = state();
+            device.state().asm_sync = Some(during);
+            let mut tx = change_waf(&adaptor)?;
+            tx.activation(&policy, bigip_control::Activation::InPlace);
+            let outcome = tx.commit(&call)?;
+            assert_eq!(state(), "transparent");
+
+            device.state().asm_sync = Some(later);
+            let back = outcome.revert(&call)?;
+            assert!(back.is_committed());
+            assert_eq!(state(), first);
+            assert!(back.revert(&call)?.is_committed());
+            assert_eq!(state(), "transparent");
+            let used = device.ltm_policy_waf("/P/lp", "r1", "0");
+            assert_eq!(used.as_deref(), Some(WAF));
+        }
+    }
+    Ok(())
 }
 
 /// The plan finds the LTM policy, because the transaction does not name it.

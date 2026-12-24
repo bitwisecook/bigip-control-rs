@@ -30,6 +30,7 @@ pub use claim::{
 };
 pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
+use prepare::arrange_request;
 pub use prepare::{DraftLeft, LOCK_SECONDS, LockRecord, LockState, arrange};
 pub use writer::{LastWriter, Unproven, last_writer};
 
@@ -1527,7 +1528,7 @@ impl<'a> Executor<'a> {
         )?;
         self.check_durable(preview)?;
         let id = run_id(request_id);
-        let (units, mut switch) = arrange(preview.units_for_execution())?;
+        let (units, mut switch) = arrange_request(request_id, preview.units_for_execution())?;
         // A satisfied participant still waits for the estate decision.
         // It has no native switch or locks, and rechecks the no-op on proceed.
         if hold.is_some() && units.is_empty() {
@@ -1814,7 +1815,7 @@ impl<'a> Executor<'a> {
         call: &Call,
         shared: &Mutex<RunRecord>,
     ) -> Result<Result<Unit, Outcome>, Problem> {
-        let (edits, approved, owner, run): (Vec<Edit>, Vec<Unit>, Option<String>, String) = {
+        let (edits, approved, owner, run, request): (Vec<Edit>, Vec<Unit>, Option<String>, _, _) = {
             let record = shared.lock().map_err(store_problem)?;
             (
                 record.edits.iter().filter_map(json_edit).collect(),
@@ -1825,6 +1826,7 @@ impl<'a> Executor<'a> {
                     .collect::<Result<_, _>>()?,
                 record.owner.clone(),
                 record.id.clone(),
+                record.request_id.clone(),
             )
         };
         let authority = self.appliance.authority();
@@ -1860,7 +1862,7 @@ impl<'a> Executor<'a> {
         }
         // The order of execution: the units of apply cycles before the
         // switch, as at admission.
-        let units = match arrange(fresh.units_for_execution()) {
+        let units = match arrange_request(&request, fresh.units_for_execution()) {
             Ok((units, _)) => units,
             Err(cause) => {
                 return Ok(Err(Outcome::NotCommitted {
