@@ -527,7 +527,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 
     fn require_single_slot_boot_platform(&self, call: &Call) -> Result<(), Problem> {
-        let reply = self.software_read(call, "show /sys hardware field-fmt")?;
+        let reply = self.software_read(call, software::HARDWARE)?;
         if virtual_edition(&reply.stdout) {
             return Ok(());
         }

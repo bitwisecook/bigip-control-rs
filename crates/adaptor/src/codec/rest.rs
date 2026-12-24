@@ -576,6 +576,10 @@ impl<E: HttpExchange> Source for RestCodec<E> {
 
     fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
         let reply = self.driver.get(call, software::REST_MEMBERS)?;
+        if reply["items"].as_array().is_none_or(Vec::is_empty) {
+            let reply = self.driver.get(call, software::REST_HARDWARE)?;
+            return Ok(software::rest_hardware_member(&reply));
+        }
         Ok(software::rest_member(&reply))
     }
 

@@ -328,7 +328,7 @@ The cache does not see a change by another program.
 
 - **Names.** `NamedSource` and `NamedWrites` go around each leaf. The name is in the provenance, in the errors and in each `Unit`. Names in a tree are unique. The journal keeps the name in the `driver` member of the unit. A unit of an earlier version has no name, and its route selects the driver.
 - **Questions, not names.** A list asks a driver if it has the shell or the engines (`Transactions::shell`, `Transactions::engines`). It does not look for the name `rest`.
-- **One device.** `Source::hardware` gives the base MAC. `Ordered` compares it, the version and the build when a second driver is used, and again at each qualification. `submit` refuses a driver that did not give it. A read through such a driver has only the version and the build as evidence.
+- **One device.** `Source::hardware` gives the base MAC, from `/cm device`, or from `/sys hardware` if the account sees no device in that list. `Ordered` compares it, the version and the build when a second driver is used, and again at each qualification. `submit` refuses a driver that did not give it. A read through such a driver has only the version and the build as evidence.
 - **One record of writes.** The adaptor makes one `Changes` for each device with a common epoch, and puts `Changes::watch` around the root of the tree. A run in doubt from an earlier process is added from the journal before the first cached read.
 - **Archives.** An archive has no writes, so it cannot be in a list with other drivers.
 

@@ -27,6 +27,8 @@ use crate::{Batch, Native, Read};
 const IMAGES: &str = "list /sys software image";
 pub(super) const MEMBERS: &str = "list /cm device recursive self-device base-mac";
 pub(crate) const REST_MEMBERS: &str = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
+pub(super) const HARDWARE: &str = "show /sys hardware field-fmt";
+pub(crate) const REST_HARDWARE: &str = "/mgmt/tm/sys/hardware";
 pub(super) const VOLUMES: &str = "show /sys software status field-fmt";
 const AFTER: &str = "install-readback";
 /// The longest wait for an install, if the call has no deadline.
@@ -259,6 +261,35 @@ pub(crate) fn rest_member(reply: &serde_json::Value) -> Option<String> {
         devices.filter(|device| device["selfDevice"] == true || device["selfDevice"] == "true");
     let device = local.next().filter(|_| local.next().is_none())?;
     member(device["baseMac"].as_str()?)
+}
+
+/// The same value as [`local_member`] from [`HARDWARE`], for an account that
+/// sees no device object. The reply also has registration data, so keep and
+/// report only this value.
+pub(super) fn hardware_member(text: &str) -> Option<String> {
+    let report = field_fmt(text);
+    let platform = |section: &&Section| section.header == "sys hardware platform";
+    let mut platforms = report.sections.iter().filter(platform);
+    let platform = platforms.next().filter(|_| platforms.next().is_none())?;
+    member(field(platform, "base-mac").filter(|_| report.complete)?)
+}
+
+/// As [`hardware_member`], from a reply of iControl REST.
+pub(crate) fn rest_hardware_member(reply: &serde_json::Value) -> Option<String> {
+    fn find<'a>(value: &'a serde_json::Value, found: &mut Vec<&'a str>) {
+        for (name, value) in value.as_object().into_iter().flatten() {
+            match value["description"].as_str() {
+                Some(mac) if name == "baseMac" => found.push(mac),
+                _ => find(value, found),
+            }
+        }
+    }
+    let mut found = vec![];
+    find(reply, &mut found);
+    let [mac] = found[..] else {
+        return None;
+    };
+    member(mac)
 }
 
 fn member(mac: &str) -> Option<String> {

@@ -15,9 +15,11 @@ use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmctl::TmctlDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::model::{self, ltm, sys};
-use bigip_control::transport::{Connection, HttpExchange, HttpReply, HttpRequest};
+use bigip_control::transport::{
+    Connection, HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest,
+};
 use bigip_control::{Adoption, Call, Class, Delivery, Error, Problem, Read, View, pool};
-use bigip_transport_fixture::{Device as Fixture, Point};
+use bigip_transport_fixture::{BASE_MAC, Device as Fixture, LIST_DEVICES, Point};
 use serde_json::{Value as Json, json};
 
 const POOL: &str = "/P/checkout";
@@ -488,8 +490,10 @@ impl HttpExchange for Elsewhere {
     }
 }
 
-/// A device whose account sees no device object.
-struct Hidden(Fixture);
+/// A device whose account sees no device object, and this base MAC of the
+/// hardware.
+#[derive(Clone)]
+struct Hidden(Fixture, Option<&'static str>);
 
 impl HttpExchange for Hidden {
     fn protects_secrets(&self) -> bool {
@@ -497,11 +501,72 @@ impl HttpExchange for Hidden {
     }
 
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-        if request.path.starts_with("/mgmt/tm/cm/device?") {
-            return Ok(reply(200, &json!({})));
+        match (request.path.as_str(), self.1) {
+            (path, _) if path.starts_with("/mgmt/tm/cm/device?") => Ok(reply(200, &json!({}))),
+            ("/mgmt/tm/sys/hardware", Some(mac)) => {
+                let platform = json!({"baseMac": {"description": mac}});
+                let platform = json!({"platform/0": {"nestedStats": {"entries": platform}}});
+                let hardware = json!({
+                    "chassis": {"nestedStats": {"entries": {"registrationKey": {"description": "-"}}}},
+                    "platform": {"nestedStats": {"entries": platform}},
+                });
+                Ok(reply(200, &json!({"entries": hardware})))
+            }
+            _ => self.0.exchange(call, request),
         }
-        self.0.exchange(call, request)
     }
+}
+
+impl TmshCarrier for Hidden {
+    fn protects_replies(&self) -> bool {
+        true
+    }
+
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let stdout = match (request.command.as_deref(), self.1) {
+            (Some(LIST_DEVICES), _) => String::new(),
+            (Some("show /sys hardware field-fmt"), Some(mac)) => format!(
+                "sys hardware chassis-information {{\n    registration-key -\n}}\n\
+                 sys hardware platform {{\n    base-mac {mac}\n}}\n"
+            ),
+            _ => return self.0.run(call, request),
+        };
+        Ok(TmshReply {
+            exit: Some(0),
+            stdout,
+            ..TmshReply::default()
+        })
+    }
+}
+
+#[test]
+fn an_account_without_the_device_list_shows_its_device_by_the_hardware() -> Result<(), Error> {
+    for (mac, code) in [
+        (Some(BASE_MAC), None),
+        (
+            Some("00:00:5e:00:53:99"),
+            Some("bigip.device.identity-changed"),
+        ),
+        (Some("-"), Some("bigip.device.identity-unknown")),
+        (None, Some("bigip.device.identity-unknown")),
+    ] {
+        for over_tmsh in [true, false] {
+            let fixture = checkout();
+            let hidden = Hidden(fixture.clone(), mac);
+            let drivers = if over_tmsh {
+                let first = Driver::from(TmshDriver::new(Connection::tmsh(hidden)));
+                [first, rest(fixture.clone())]
+            } else {
+                [rest(hidden), tmsh(&fixture)]
+            };
+            let device = open(Driver::list(drivers), Providers::in_memory())?;
+            let written = set_ratio(&device, 7).commit(&Call::new());
+            let found = written.as_ref().err().map(|e| e.problem().code.clone());
+            assert_eq!(found.as_deref(), code, "{mac:?} {over_tmsh}: {written:?}");
+            assert_eq!(fixture.state().commits, u32::from(code.is_none()));
+        }
+    }
+    Ok(())
 }
 
 #[test]
@@ -527,7 +592,7 @@ fn two_drivers_of_two_devices_are_refused_before_a_write_at_each_depth() -> Resu
 #[test]
 fn a_driver_that_cannot_name_its_device_writes_only_alone() -> Result<(), Error> {
     let fixture = checkout();
-    let hidden = || rest(Hidden(fixture.clone())).named("partition-admin");
+    let hidden = || rest(Hidden(fixture.clone(), None)).named("partition-admin");
     let trees = [
         Driver::list([hidden(), tmsh(&fixture)]),
         Driver::list([Driver::list([hidden()]).cached(minutes()), tmsh(&fixture)]),
@@ -538,13 +603,13 @@ fn a_driver_that_cannot_name_its_device_writes_only_alone() -> Result<(), Error>
         for text in [
             "bigip.device.identity-unknown",
             "the partition-admin driver cannot show which device it reaches",
-            "its account sees no device",
+            "its account sees no device in the list of /cm device",
         ] {
             assert!(error.contains(text), "{error}");
         }
     }
     assert_eq!(fixture.state().commits, 0);
-    let alone = open(rest(Hidden(fixture.clone())), Providers::in_memory())?;
+    let alone = open(rest(Hidden(fixture.clone(), None)), Providers::in_memory())?;
     assert!(set_ratio(&alone, 7).commit(&Call::new())?.is_committed());
     Ok(())
 }

@@ -154,8 +154,9 @@ This program puts a cache in front of a list:
   new adaptor for a file that changed, also with `load_fresh`.
 - **All drivers of a list must reach one device.** The list compares the version, the build
   and the base MAC before it uses a second driver, and before each write. If they are
-  different, the code is `bigip.device.identity-changed`. A driver whose account sees
-  no device in the list of `/cm device` cannot write in a list. The code is
+  different, the code is `bigip.device.identity-changed`. An account of one partition
+  sees no `/cm device` over tmsh, so the base MAC then comes from `/sys hardware`. A driver
+  whose account sees neither cannot write in a list. The code is
   `bigip.device.identity-unknown`, and the message has the name of the driver.
 - **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name
   for each change. Give a second driver of the same type a name with `named`. A recovery

@@ -1074,15 +1074,13 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
     }
 
     fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
-        let request = TmshRequest {
-            command: Some(software::MEMBERS.into()),
-            input: None,
-            secret: false,
-        };
-        let reply = self
-            .driver
-            .run(call, &request, crate::steps::TMSH_READ.class)?;
-        Ok(software::local_member(&reply.stdout))
+        let devices = self.software_read(call, software::MEMBERS)?.stdout;
+        // tmsh gives an account of one partition an empty list without an error.
+        if devices.trim().is_empty() {
+            let reply = self.software_read(call, software::HARDWARE)?;
+            return Ok(software::hardware_member(&reply.stdout));
+        }
+        Ok(software::local_member(&devices))
     }
 
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {

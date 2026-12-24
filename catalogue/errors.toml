@@ -820,7 +820,7 @@ facts = { class = "integrity", advice = "never", template = "the identity of the
 part = "errors"
 record = "code"
 id = "bigip.device.identity-unknown"
-facts = { class = "unsupported", advice = "never", template = "the {driver} driver cannot show which device it reaches: its account sees no device list" }
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver cannot show which device it reaches: its account sees no device list and no base MAC of the hardware" }
 
 [[record]]
 part = "errors"

@@ -258,8 +258,8 @@ impl Ordered {
             "bigip.device.identity-unknown",
             format!(
                 "the {} driver cannot show which device it reaches: its account sees no device \
-                 in the list of /cm device, so there is no base MAC to compare with the other \
-                 drivers. Use an account that sees this list, or use only this driver",
+                 in the list of /cm device, and no base MAC in /sys hardware to compare with \
+                 the other drivers. Use an account that sees one of them, or use only this driver",
                 self.driver_of(unit)?
             ),
         )
