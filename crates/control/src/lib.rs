@@ -40,6 +40,11 @@ pub mod record;
 mod workload_content;
 mod workload_placement;
 
+/// The roles of an account, and what they let it see and change.
+pub mod access {
+    #[doc(inline)]
+    pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
+}
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 
 /// Device baseline observations and desired provisioning levels.

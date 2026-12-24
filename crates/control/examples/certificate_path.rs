@@ -38,7 +38,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .follow("profiles.cert-key-chain.cert")
         .follow("profiles.cert-key-chain.key");
     let view = device.load(&Call::new(), read)?;
-    let servers = model::all::<ltm::Virtual>(&view);
+    let servers = model::all::<ltm::Virtual>(&view)?;
     let server = servers.get(&*name).ok_or("no such virtual server")?;
 
     // A virtual server can have many profiles, for example TCP and HTTP.

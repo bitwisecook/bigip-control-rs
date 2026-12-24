@@ -657,6 +657,16 @@ impl Access {
         }
     }
 
+    /// True if the account sees the objects of every partition. A load then
+    /// proves with [`crate::Read::whole`] that an object is not there. BIG-IP
+    /// can still refuse a kind to a role, which [`crate::Read::partial`] shows.
+    #[must_use]
+    pub fn sees_all_partitions(&self) -> bool {
+        self.roles
+            .get(&Partition::All)
+            .is_some_and(|role| **role != *"no-access")
+    }
+
     /// The access from the iControl REST form of the user.
     ///
     /// # Errors

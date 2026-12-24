@@ -28,7 +28,7 @@ fn loaded() -> Result<View, Error> {
 }
 
 fn server<'v>(view: &'v View, name: &str) -> ltm::Virtual<'v> {
-    model::all(view)[name]
+    model::all(view).expect("the load read the kind")[name]
 }
 
 /// The one entry of the one client SSL profile of a virtual server.

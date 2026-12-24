@@ -111,7 +111,7 @@ impl TmshCarrier for Shell {
 
 fn request(follow: &[&str], whole: bool) -> Read {
     Read {
-        kind: Some(Kind::new(VIRTUAL)),
+        kinds: [Kind::new(VIRTUAL)].into(),
         follow: follow.iter().map(ToString::to_string).collect(),
         whole,
         ..Read::default()
@@ -848,7 +848,7 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
         "nameServers": ["192.0.2.53"], "numberOfDots": 2});
     let key = ObjectRef::new("sys/dns", "");
     let both = Read {
-        kind: Some(Kind::new("sys/dns")),
+        kinds: [Kind::new("sys/dns")].into(),
         ..Read::key(key.clone())
     };
     let sources = [

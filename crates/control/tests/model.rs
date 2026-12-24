@@ -50,7 +50,7 @@ fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
     assert_eq!(member.ratio()?, Some(2));
     assert_eq!(members[WEB2].ratio()?, Some(3));
     assert_eq!(member.node_name()?.as_deref(), Some("/P/web1"));
-    let all = model::all::<ltm::Pool>(&view);
+    let all = model::all::<ltm::Pool>(&view).unwrap();
     assert_eq!(all.into_iter().collect::<Vec<_>>(), [(POOL, checkout)]);
     Ok(())
 }

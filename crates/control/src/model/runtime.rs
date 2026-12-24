@@ -17,7 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{
-    Address, Endpoint, FieldState, Kind, Object, ObjectRef, UnreadReason, Value, View,
+    Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, UnreadReason, Value, View,
 };
 
 use super::link::{Links, MonitorRule, OrKeyword, Target, User, broken, users};
@@ -78,13 +78,36 @@ pub(crate) fn is(kind: &Kind, id: &str) -> bool {
             .all(|(a, b)| a == b || (a == b' ' && b == b'/'))
 }
 
-/// Each object of a kind in a view, by its full path.
-#[must_use]
-pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> BTreeMap<&'v str, T> {
-    view.objects()
-        .filter(|object| is(object.kind(), T::KIND))
+/// Each object of a kind in a view, by its full path. The map is empty only if
+/// the load read the kind and the source has no such object.
+///
+/// # Errors
+/// The problem of the source, if it refused the kind, or
+/// `bigip.view.not-loaded` if the load did not read the kind.
+pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, Error> {
+    let kind = Kind::new(T::KIND);
+    if let Some(refusal) = view.refusal(&kind) {
+        return Err(refused(&kind, refusal).into());
+    }
+    let found: BTreeMap<_, _> = view
+        .objects()
+        .filter(|object| *object.kind() == kind)
         .filter_map(|object| Some((object.name()?, T::of(object))))
-        .collect()
+        .collect();
+    if found.is_empty() && !view.has_read(&kind) {
+        return Err(not_loaded(
+            T::KIND,
+            "objects",
+            "the load did not read all of them",
+        ));
+    }
+    Ok(found)
+}
+
+/// The problem of the source for a kind that it refused to read.
+pub(crate) fn refused(kind: &Kind, refusal: &ReadRefusal) -> Problem {
+    let class = Class::parse(&refusal.class);
+    Problem::new(class, &refusal.code, &*refusal.message).target(kind.path())
 }
 
 /// The object of a key in a view, read as its kind.
@@ -180,7 +203,7 @@ impl<'v> Fields<'v> {
             return Ok(None);
         }
         if let Some(state) = self.0.link_states(field).next() {
-            let object = state.map_err(|error| broken(&error))?;
+            let object = state.map_err(|error| broken(self.0.view(), &error))?;
             return T::target(object).map(|object| Some(OrKeyword::Value(object)));
         }
         let word = self
