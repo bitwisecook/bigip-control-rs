@@ -56,9 +56,9 @@ The steward recorded this on 2026-12-24, after `bigip-control-v3`. Chunk 10 star
 
 The tag `bigip-control-v4` goes on batch forty-two, and no longer on batch thirty-eight, because of WB-124. It waits for the lab checks of that commit and for its packages on macOS. When the lab passes it: a device in FIPS mode gives an unencrypted UCS or SCF only with a flag for that call. James decided on 2026-12-24 that this rule is on by default.
 
-Batch forty-two is on main, `20d1ca0f`. Batch forty-three is joined and in its tests, on `bigip-shared-object-v7` and `bigip-connections-v1.3`. It has the lists of words, the members of nested blocks, the types of all modules, the database variables, the Rust types of AS3 and FAST, the Declarative API as a view, drivers and caches that nest, and the corrections of WB-124 and WB-125.
+Batch forty-two is on main, `20d1ca0f`, and gets the tag `bigip-control-v4` after the last checks of the lab. Batch forty-three is on main too, on `bigip-shared-object-v7` and `bigip-connections-v1.3`. It has the lists of words, the members of nested blocks, the types of all modules, the database variables, the Rust types of AS3 and FAST, the Declarative API as a view, drivers and caches that nest, and the corrections of WB-124 and WB-125.
 
-Batch forty-four takes the types of each nested block, the C and Tcl classes, the mark for a property that a program can read and not yet write, and the native objects of a DO document. It needs the tag `bigip-shared-object-v8`. The deployment of AS3 (chunk 18) follows. The open properties at each depth are in `fixtures/typing/open.tsv`: 4,629 of 17,107 have no type or link yet.
+Batch forty-four takes the types of each nested block, the C and Tcl classes, the mark for a property that a program can read and not yet write, and the native objects of a DO document. It needs the tag `bigip-shared-object-v8`. The deployment of one AS3 tenant (chunk 18) is joined there too, and no record permits it yet. The open properties at each depth are in `fixtures/typing/open.tsv`: 4,629 of 17,107 have no type or link yet.
 
 These do not hold it:
 
