@@ -234,7 +234,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 201);
+    assert_eq!(routes.len(), 219);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -306,22 +306,31 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
     let (replace, tmsh) = ("route:rest-replace:1", "route:tmsh-transaction:1");
     let whole = ["clear-field", "create", "delete", "set-field"];
     let come_and_go = ["create", "delete"];
-    let expected: [(&str, &str, &[&str]); 16] = [
+    let made = ["create", "delete", "set-field"];
+    let merge = "route:tmsh-merge:1";
+    let expected: [(&str, &str, &[&str]); 23] = [
         ("ltm/cipher/rule", object, &whole),
-        ("ltm/cipher/rule", tmsh, &[]),
+        ("ltm/cipher/rule", tmsh, &made),
         ("ltm/cipher/group", object, &whole),
-        ("ltm/cipher/group", tmsh, &[]),
+        ("ltm/cipher/group", tmsh, &made),
         ("cli/script", object, &come_and_go),
         ("cli/script", replace, &["clear-field", "set-field"]),
-        ("cli/script", tmsh, &[]),
+        ("cli/script", merge, &["create"]),
+        ("cli/script", tmsh, &["delete", "set-field"]),
         ("ltm/data-group/internal", object, &come_and_go),
         ("gtm/pool/a", object, &["set-field"]),
         ("gtm/wideip/a", object, &[]),
         ("gtm/wideip/a", tmsh, &[]),
         ("gtm/server", object, &[]),
         ("security/firewall/policy", object, &[]),
-        ("ltm/profile/server-ssl", tmsh, &[]),
-        ("ltm/node", tmsh, &come_and_go),
+        ("ltm/profile/client-ssl", tmsh, &made),
+        ("ltm/profile/client-ssl", part, &[]),
+        ("ltm/profile/server-ssl", tmsh, &made),
+        ("ltm/node", tmsh, &made),
+        ("auth/radius-server", object, &["set-field"]),
+        ("auth/radius-server", tmsh, &["set-field"]),
+        ("ltm/monitor/radius", object, &["set-field"]),
+        ("ltm/monitor/radius", tmsh, &["set-field"]),
         ("sys/file/ssl-cert", object, &[]),
     ];
     for (kind, route, operations) in expected {

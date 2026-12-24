@@ -421,7 +421,7 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         (ssl, "/P/empty", back, Some(back)),
         (ssl, "/P/hello", "a create cannot give back", None),
         (ssl, "/P/owned", owned, Some(owned)),
-        ("ltm/profile/server-ssl", "/P/own", back, None),
+        ("ltm/profile/server-ssl", "/P/own", back, Some(back)),
         // The commit of the revert would refuse the quote.
         ("ltm/profile/http", "/P/quote", quote, None),
         // The fixture has no tmsh for these.
