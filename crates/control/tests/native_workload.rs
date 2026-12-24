@@ -3917,3 +3917,70 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
     let refused = made.revert(&call).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.preview.changed");
 }
+
+/// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
+/// virtual server: each from the document to the revert, over each driver.
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server, gtm/pool/a, ltm/policy/rules and ltm/virtual/policies on route:rest-part:1 and route:tmsh-transaction:1"]
+fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
+    let call = Call::new();
+    let waf = WAF_BRIDGE
+        .replace(
+            "entry: waf}",
+            "entry: shop, management: managed, spec: {ordinal: 1}}",
+        )
+        .replace(
+            "{description: protected}",
+            "{destination: '192.0.2.10:443'}",
+        );
+    let records = [
+        ("blocked.example.net", "operator"),
+        ("www.example.net", "v0"),
+    ];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    for tmsh in [false, true] {
+        for (case, plan) in [
+            ("records", workload(TABLE)),
+            ("dns", managed_bridge()),
+            ("waf", workload(&waf)),
+        ] {
+            let fixture = dns_fixture();
+            fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+            fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+            fixture.add_listener("/P/listener", "192.0.2.10:443");
+            let group = ("/P/hosts".to_owned(), (records.clone().into(), 100));
+            fixture.state().data_groups.extend([group]);
+            let driver: bigip_control::blocking::Driver = if tmsh {
+                TmshDriver::new(Connection::tmsh(fixture.clone())).into()
+            } else {
+                RestDriver::new(Connection::exchange(fixture.clone())).into()
+            };
+            let authority = plan.authority().to_owned();
+            let adaptor =
+                Adaptor::open([(authority.as_str(), driver)], Providers::in_memory()).unwrap();
+            let device = adaptor.device(&authority).unwrap();
+            let seen = || {
+                let state = fixture.state();
+                let rules = &state.ltm_policies["/P/routing"]["rulesReference"]["items"];
+                let mut rules: Vec<_> = rules.as_array().unwrap().iter().collect();
+                rules.sort_by_key(|rule| rule["name"].to_string());
+                let rules: Vec<_> = rules.iter().map(|rule| rule["name"].clone()).collect();
+                let group = state.data_groups["/P/hosts"].0.clone();
+                (group, rules, state.virtuals["/P/listener"].clone())
+            };
+            let before = (seen(), dns_names(&fixture));
+            let commit = |id: &str| {
+                let mut tx = device.workload(&plan, Some(id)).unwrap();
+                tx.commit(&call)
+                    .unwrap_or_else(|error| panic!("{case} tmsh {tmsh}: {error}"))
+            };
+            let made = commit("made");
+            assert!(made.is_committed(), "{case} tmsh {tmsh}");
+            assert_ne!((seen(), dns_names(&fixture)), before, "{case} tmsh {tmsh}");
+            assert_eq!(seen().0["blocked.example.net"], "operator");
+            assert!(!commit("again").is_committed(), "{case} tmsh {tmsh}");
+            assert!(made.revert(&call).unwrap().is_committed());
+            assert_eq!((seen(), dns_names(&fixture)), before, "{case} tmsh {tmsh}");
+        }
+    }
+}
