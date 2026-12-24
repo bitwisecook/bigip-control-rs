@@ -502,6 +502,36 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::traffic_groups`].
+    pub async fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.traffic_groups(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.traffic_groups(&call)).await
+    }
+
+    /// Drafts the creation, change or removal of one traffic group.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::change_traffic_group`].
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .change_traffic_group(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the failover mode and the state of each traffic group.
     ///
     /// # Errors
