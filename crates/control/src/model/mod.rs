@@ -38,6 +38,8 @@
 //! value never looks empty. A value that does not fit the field gives
 //! `bigip.view.not-recognised`.
 
+#[doc(hidden)]
+pub mod dynamic;
 mod link;
 mod runtime;
 #[cfg(feature = "model-sys")]

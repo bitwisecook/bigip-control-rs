@@ -144,7 +144,7 @@ const TRUE: [&str; 4] = ["true", "yes", "enabled", "enable"];
 pub struct Fields<'v>(pub(crate) Object<'v>);
 
 impl<'v> Fields<'v> {
-    fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
+    pub(crate) fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
         let Some(observation) = self.0.observation() else {
             let kind = self.0.kind().path();
             return Err(not_loaded(&kind, field, "the load did not read it"));

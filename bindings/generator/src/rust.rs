@@ -75,7 +75,7 @@ fn index_file(interface: &Interface) -> String {
          //! value never looks empty. A value that does not fit the field gives\n\
          //! `bigip.view.not-recognised`.\n\n",
     );
-    out.push_str("mod link;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n");
+    out.push_str("#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n");
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
     out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\n");
     out.push_str(
