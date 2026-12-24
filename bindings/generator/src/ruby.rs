@@ -170,7 +170,7 @@ fn read_type(form: Form) -> &'static str {
     match form {
         Form::Integer => "Integer",
         Form::Flag => "bool",
-        Form::Links => "Array[String]",
+        Form::Links | Form::List => "Array[String]",
         Form::Link
         | Form::Parts
         | Form::Text
@@ -190,6 +190,7 @@ fn edit_type(form: Form) -> &'static str {
         Form::Flag => "bool",
         Form::Link => "(::BigIP::Model::KindObject | String)",
         Form::Links => "Array[::BigIP::Model::KindObject | String]",
+        Form::List => "Array[String]",
         Form::Parts
         | Form::Text
         | Form::Address

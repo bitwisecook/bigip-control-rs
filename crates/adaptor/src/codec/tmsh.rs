@@ -1321,7 +1321,8 @@ fn tmsh_change(
             let known = field(kind, name)
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
-                (Form::Links(_), _) => Ok("none".into()),
+                (Form::Links(_), _) | (Form::List(_), None) => Ok("none".into()),
+                (Form::List(_), Some(text)) => tmsh_value(kind, key, name, &known.form.read(text)),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
                 _ if known.keywords.iter().any(|k| &**k == "none")
                     || crate::codec::clears_with_none(kind, name) =>
@@ -2637,6 +2638,24 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                     || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
             {
                 Ok(false)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        match self.driver.list(call, "ltm data-group internal", &name) {
+            Ok(text) => Ok(crate::lock::holder(&records(&text))),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(None)
             }
             Err(problem) => Err(problem),
         }

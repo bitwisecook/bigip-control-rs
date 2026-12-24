@@ -187,7 +187,8 @@ module BigIP
 
       # The conversion of each form that is not text.
       READ = {
-        "integer" => method(:integer), "flag" => method(:flag), "links" => method(:names)
+        "integer" => method(:integer), "flag" => method(:flag), "links" => method(:names),
+        "list" => method(:names)
       }.freeze
 
       # The Field of a name that the source did not give.

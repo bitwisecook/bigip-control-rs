@@ -68,6 +68,8 @@ enum Base {
     Https {
         https: Arc<bigip_transport_https::Https>,
         login_provider: String,
+        /// Whether each request has the account, in place of a token.
+        each_request: bool,
     },
     #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
     Ssh {
@@ -106,15 +108,26 @@ impl Inner {
             Base::Https {
                 https,
                 login_provider,
+                each_request,
             } => {
                 let (Some(authority), Some(account)) = (&self.authority, &self.account) else {
                     return Ok(());
                 };
-                let credentials = bigip_driver_rest::Credentials::Provided {
-                    user: account.clone(),
-                    provider: login_provider.clone(),
-                    authority: authority.clone(),
-                    slot: self.credentials.clone(),
+                let (user, authority) = (account.clone(), authority.clone());
+                let slot = self.credentials.clone();
+                let credentials = if *each_request {
+                    bigip_driver_rest::Credentials::EachRequest {
+                        user,
+                        authority,
+                        slot,
+                    }
+                } else {
+                    bigip_driver_rest::Credentials::Provided {
+                        user,
+                        provider: login_provider.clone(),
+                        authority,
+                        slot,
+                    }
                 };
                 let session = Arc::new(bigip_driver_rest::Session::new(
                     Arc::clone(https),
@@ -197,6 +210,7 @@ impl Connection {
             base: Base::Https {
                 https: Arc::new(https),
                 login_provider: "tmos".into(),
+                each_request: false,
             },
             authority: Some(authority.into()),
             account: Some(account.into()),
@@ -218,6 +232,27 @@ impl Connection {
             }
             #[cfg(target_family = "wasm")]
             let _ = (inner, name);
+        })
+        .expect("the authority is valid")
+    }
+
+    /// The HTTPS connection with the account in each iControl REST request, in
+    /// place of the token of a login. Choose it for an account that cannot get
+    /// a token. No failed login selects it for you.
+    ///
+    /// The REST driver asks the credentials provider for the password for each
+    /// request, so the provider must answer fast and without a person. The
+    /// login provider has no effect. The tmui driver still logs in through its
+    /// form. Other kinds have no such request, so they stay as they are.
+    #[must_use]
+    pub fn with_account_in_each_request(self) -> Self {
+        self.change(|inner| {
+            #[cfg(not(target_family = "wasm"))]
+            if let Base::Https { each_request, .. } = &mut inner.base {
+                *each_request = true;
+            }
+            #[cfg(target_family = "wasm")]
+            let _ = inner;
         })
         .expect("the authority is valid")
     }

@@ -50,6 +50,7 @@ use bigip_execution::{
 use bigip_object::{FieldState, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
+use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
 use crate::transport::Connection;
@@ -66,6 +67,7 @@ pub use drivers::{Driver, Drivers};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use bigip_execution::{InQuestion, RunClosure, RunReview};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
@@ -222,6 +224,7 @@ struct Registered {
     /// The writes in parallel of this process on the appliance.
     gate: Arc<Gate>,
     connections: Vec<Connection>,
+    rest: Option<Arc<dyn HttpExchange>>,
 }
 
 struct Shared {
@@ -305,6 +308,7 @@ impl Adaptor {
                     place: Place::Any,
                     gate: Arc::new(Gate::default()),
                     connections: entry.connections(),
+                    rest: entry.rest(),
                 },
             );
         }
@@ -358,9 +362,9 @@ impl Adaptor {
             |r| r.appliance.with_reads(reads.clone()),
         );
         // A new source keeps the gate, so the writes that run now still hold it.
-        let (gate, connections) = devices.get(authority).map_or_else(
-            || (Arc::new(Gate::default()), Vec::new()),
-            |r| (Arc::clone(&r.gate), r.connections.clone()),
+        let (gate, connections, rest) = devices.get(authority).map_or_else(
+            || (Arc::new(Gate::default()), Vec::new(), None),
+            |r| (Arc::clone(&r.gate), r.connections.clone(), r.rest.clone()),
         );
         devices.insert(
             authority.into(),
@@ -369,6 +373,7 @@ impl Adaptor {
                 place,
                 gate,
                 connections,
+                rest,
             },
         );
     }
@@ -463,7 +468,12 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes the fences of ended runs once no late commit can use them.
+    /// removes what ended runs left on the device: their locks, and their
+    /// fences once no late commit can use them.
+    ///
+    /// While the device still works on a commit, it can hold the read of its
+    /// transaction for about 60 seconds, so this call can take a minute or more. If
+    /// the run is then still in doubt, a later call settles it.
     ///
     /// While the device still works on a commit, it can hold the read of its
     /// transaction for about 60 seconds, so this call can take a minute or more. If
@@ -521,25 +531,45 @@ impl Adaptor {
         work(&Executor::new(self.0.store.as_ref(), &appliance).gated(&gate))
     }
 
+    /// The exchange of the first REST driver of an authority, if it has one.
+    fn rest(&self, authority: &str) -> Result<Option<Arc<dyn HttpExchange>>, Error> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
+        Ok(registered.rest.clone())
+    }
+
     fn appliance_and_gate(&self, authority: &str) -> Result<(Arc<Appliance>, Arc<Gate>), Error> {
         let devices = self
             .0
             .devices
             .read()
             .unwrap_or_else(PoisonError::into_inner);
-        let registered = devices.get(authority).ok_or_else(|| {
-            Problem::new(
-                Class::NotFound,
-                "bigip.adaptor.authority",
-                format!("no drivers for {authority}"),
-            )
-        })?;
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
         Ok((
             Arc::clone(&registered.appliance),
             Arc::clone(&registered.gate),
         ))
     }
 }
+
+fn no_drivers(authority: &str) -> Problem {
+    Problem::new(
+        Class::NotFound,
+        "bigip.adaptor.authority",
+        format!("no drivers for {authority}"),
+    )
+}
+
+/// Samples and the LTM log of one device, over its REST driver.
+pub type Samples = bigip_adaptor::stats::rest::RestSamples<Arc<dyn HttpExchange>>;
 
 /// One device. Every verb for one device is on it.
 #[derive(Clone, Debug)]
@@ -564,6 +594,26 @@ impl Device {
             view,
             &bigip_object::Kind::new(kind),
         )?)
+    }
+
+    /// Opens a reader of iRule timing, connections and the LTM log. It uses
+    /// the first REST driver of this device and its login, and each read
+    /// checks that the same member with the same build answers.
+    ///
+    /// # Errors
+    /// `unsupported`, code `bigip.connection.carrier`, for a device without a
+    /// REST driver, or a problem of the read of the identity.
+    pub fn samples(&self, call: &Call) -> Result<Samples, Error> {
+        let rest = self.adaptor.rest(&self.authority)?.ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "this device has no REST driver for samples",
+            )
+            .device(&self.authority)
+        })?;
+        let samples = Samples::connect(call, rest);
+        Ok(samples.map_err(|problem| problem.device(&self.authority))?)
     }
 
     /// Finds the catalogue file areas that this connection can read and write.
@@ -2036,7 +2086,7 @@ impl Device {
         let active: Vec<RunRecord> = store
             .all()?
             .into_iter()
-            .filter(|run| run.authority == self.authority && !run.state.is_final())
+            .filter(|run| run.authority == self.authority && run.is_open())
             .collect();
         let mut claims = Vec::new();
         for key in keys {
@@ -3065,6 +3115,8 @@ pub struct RunStatus {
     /// to do, has `bigip.revert.gone` here when the device no longer shows an
     /// object or an entry that the reverted run made. The message names each.
     pub cause: Option<Problem>,
+    /// Who ended this run in doubt with [`Run::close`], and why.
+    pub closed: Option<RunClosure>,
 }
 
 impl From<RunRecord> for RunStatus {
@@ -3082,6 +3134,7 @@ impl From<RunRecord> for RunStatus {
             state,
             attempts: record.attempts.len(),
             cause,
+            closed: record.closed,
         }
     }
 }
@@ -3129,6 +3182,41 @@ impl Run {
     pub fn stop(&self) -> Result<RunStatus, Error> {
         self.adaptor
             .with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))
+    }
+
+    /// Reads what the device shows for a run in doubt that no later read can
+    /// settle: a change of an iApp service or an iApps LX block whose answer
+    /// was lost. The digest of the review is the input of [`Self::close`].
+    /// It changes nothing on the device.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.run.not-closable` for each other run, or the
+    /// problem of the read or the journal.
+    pub fn review(&self, call: &Call) -> Result<RunReview, Error> {
+        self.adaptor
+            .with_executor(&self.authority, |e| Ok(e.review(call, &self.id)?))
+    }
+
+    /// Ends a run in doubt that a person reviewed. The run no longer holds the
+    /// device and is never sent again. Its state stays `in-doubt`, because the
+    /// result is still not known. It changes nothing on the device, and gives
+    /// no owner to an object that the run made: [`Device::adopt`] does.
+    ///
+    /// # Errors
+    /// `stale` with `bigip.preview.changed` if the device shows something else
+    /// than the review; `conflict` with `bigip.lock.held` before
+    /// [`RunReview::close_after`]; `invalid` with `bigip.run.closure` without
+    /// an actor or a reason; or as [`Self::review`].
+    pub fn close(
+        &self,
+        call: &Call,
+        digest: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |e| {
+            Ok(e.close(call, &self.id, digest, (actor, reason))?.into())
+        })
     }
 }
 

@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
@@ -694,6 +695,36 @@ impl Appliance {
             .collect()
     }
 
+    /// The objects that a request of a workload engine without a known result
+    /// can have made or changed, as the device shows them now. For a new iApps
+    /// LX block these are the blocks with its name and its template, because
+    /// only the lost answer had its ID.
+    ///
+    /// # Errors
+    /// The problem of the codec, or an incomplete observation.
+    pub fn engine_objects(&self, call: &Call, unit: &Unit) -> Result<Vec<Observation>, Problem> {
+        use bigip_application::iapps_lx as model;
+        if let Some((name, template)) = crate::codec::iapps_lx::new_block(unit) {
+            let view = self.engine_load(call, &Read::kind(model::KIND))?;
+            let mut found = Vec::new();
+            for observation in view.observations().values() {
+                let block: model::Block = engine_evidence(observation, model::STATE)?;
+                if block.name == name && block.base.as_ref() == Some(&template) {
+                    found.push(observation.clone());
+                }
+            }
+            return Ok(found);
+        }
+        let view = self.engine_load(call, &Read::key(unit.key.clone()))?;
+        match view.observation(&unit.key) {
+            Some(seen) if seen.presence == bigip_object::Presence::Present => {
+                Ok(vec![seen.clone()])
+            }
+            Some(seen) if seen.presence == bigip_object::Presence::Absent => Ok(vec![]),
+            _ => Err(missing_engine_evidence(&unit.key)),
+        }
+    }
+
     fn engine_evidence<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call,
@@ -708,6 +739,28 @@ impl Appliance {
             return Ok(None);
         }
         engine_evidence(observation, field).map(Some)
+    }
+
+    /// How long after its send a request of a workload engine can still take
+    /// effect. For an iApp service, the device gives the limit of a template
+    /// that runs, and the time in the queue comes before it.
+    ///
+    /// # Errors
+    /// The problem of the codec, or a device that does not give its limit.
+    pub fn late_engine_request(&self, call: &Call, unit: &Unit) -> Result<Duration, Problem> {
+        if unit.route != crate::codec::iapps::ROUTE {
+            return Ok(LATE_BLOCK_REQUEST);
+        }
+        let kind = "sys/scriptd";
+        let view = self.engine_load(call, &Read::kind(kind))?;
+        let limit = view.observations().values().find_map(|scriptd| {
+            match scriptd.field("max-script-run-time").value()? {
+                bigip_object::Value::Integer(seconds) => u64::try_from(*seconds).ok(),
+                _ => None,
+            }
+        });
+        let limit = limit.ok_or_else(|| missing_engine_evidence(&ObjectRef::new(kind, "")))?;
+        Ok(Duration::from_secs(limit).saturating_add(TEMPLATE_QUEUE))
     }
 
     fn engine_load(&self, call: &Call, read: &Read) -> Result<View, Problem> {
@@ -1294,6 +1347,14 @@ fn waf_sync(preview: &Preview) -> Option<&Problem> {
     let mut blockers = preview.blockers.iter();
     blockers.find(|one| codes.contains(&&*one.code))
 }
+
+/// How long a template can wait before it runs, with a margin of 30 s. On
+/// 21.1.0.4 a template still ran after a wait of 55 s, and never after 62 s or more.
+const TEMPLATE_QUEUE: Duration = Duration::from_secs(90);
+
+/// How long a request of an iApps LX block can still take effect. This value is
+/// provisional: no test has a processor that is slow.
+const LATE_BLOCK_REQUEST: Duration = Duration::from_secs(300);
 
 fn missing_engine_evidence(key: &ObjectRef) -> Problem {
     Problem::new(

@@ -51,6 +51,9 @@ separates the client, the listener, the possible device address and the
 origin. It keeps the receive and send counters on the correct leg. Endpoints
 or counters that are absent stay optional.
 
+For a device that is open, `Device::samples` gives this reader with the login
+of its REST driver. Its `ltm_log` reads the LTM log from a time to now.
+
 These fields describe the connection state. An analysis of latency must have
 observations with their own times.
 [Connection model](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/stats/rest/struct.Connection.html)

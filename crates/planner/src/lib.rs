@@ -987,7 +987,8 @@ impl Planner<'_> {
                 return;
             }
             FieldEdit::Set(value) => {
-                let value = parts::writable(&object.key.kind, &field, (*value).clone());
+                let value = self.list_of(&object.key.kind, &field, (*value).clone());
+                let value = parts::writable(&object.key.kind, &field, value);
                 (Proposed::Value(value.clone()), Change::Set(value))
             }
             FieldEdit::Null => (Proposed::Null, Change::Null),
@@ -1172,6 +1173,15 @@ impl Planner<'_> {
         });
     }
 
+    /// The words of a list that an edit gives as one text.
+    fn list_of(&self, kind: &Kind, field: &str, value: Value) -> Value {
+        let known = self.schema.and_then(|schema| schema.get(kind)?.get(field));
+        match (known.map(|field| &field.form), &value) {
+            (Some(form @ Form::List(_)), Value::Text(text)) => form.read(text),
+            _ => value,
+        }
+    }
+
     fn add(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
         self.make(baseline, fields, false);
     }
@@ -1203,6 +1213,9 @@ impl Planner<'_> {
                     .collect();
                 self.plan.blockers.extend(unknown);
                 let mut fields = fields.clone();
+                for (name, value) in &mut fields {
+                    *value = self.list_of(&key.kind, name, value.clone());
+                }
                 if let Err(problem) =
                     parts::append(self.baselines, &self.plan.operations, key, &mut fields)
                 {
@@ -1371,7 +1384,7 @@ fn restorable(
             fields.insert(name.clone(), value);
             continue;
         }
-        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, name, text)) {
+        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, text)) {
             return Err(format!("{name} has a list that a create cannot give back"));
         }
         match state {
@@ -1379,6 +1392,9 @@ fn restorable(
                 value,
                 origin: Origin::Explicit,
             } => {
+                if parts::is_untested_list(&key.kind, name, value) {
+                    return Err(format!("{name} has a list that a create cannot give back"));
+                }
                 fields.insert(name.clone(), value.clone());
             }
             FieldState::Opaque(text) if parts::implied(&key.kind, name, text) => {}

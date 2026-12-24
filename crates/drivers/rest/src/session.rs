@@ -70,6 +70,17 @@ pub enum Credentials {
         /// The place of the credentials provider.
         slot: CredentialSlot,
     },
+    /// A user and a password in each request, as `Basic`, with the password that
+    /// the credentials provider of the slot gives for each request. There is no
+    /// login and no token. The session never keeps the password.
+    EachRequest {
+        /// The user.
+        user: String,
+        /// The authority that the credentials provider gets.
+        authority: String,
+        /// The place of the credentials provider.
+        slot: CredentialSlot,
+    },
 }
 
 impl Credentials {
@@ -89,9 +100,10 @@ impl Credentials {
     #[must_use]
     pub fn user(&self) -> Option<&str> {
         match self {
-            Self::Basic { user, .. } | Self::Login { user, .. } | Self::Provided { user, .. } => {
-                Some(user)
-            }
+            Self::Basic { user, .. }
+            | Self::Login { user, .. }
+            | Self::Provided { user, .. }
+            | Self::EachRequest { user, .. } => Some(user),
             Self::Token(_) => None,
         }
     }
@@ -108,6 +120,7 @@ impl fmt::Debug for Credentials {
             Self::Token(_) => "Token(..)",
             Self::Login { .. } => "Login(..)",
             Self::Provided { .. } => "Provided(..)",
+            Self::EachRequest { .. } => "EachRequest(..)",
         })
     }
 }
@@ -230,10 +243,14 @@ impl<E: HttpExchange> Session<E> {
     /// request does not stop the requests of other threads.
     fn header(&self, call: &Call, renew: bool) -> Result<(String, String), Problem> {
         match &self.credentials {
-            Credentials::Basic { user, password } => {
-                let pair = format!("{user}:{password}");
-                let encoded = base64::engine::general_purpose::STANDARD.encode(pair);
-                Ok(("Authorization".into(), format!("Basic {encoded}")))
+            Credentials::Basic { user, password } => Ok(basic(user, password)),
+            Credentials::EachRequest {
+                user,
+                authority,
+                slot,
+            } => {
+                let password = slot.resolve(call, authority, user)?;
+                Ok(basic(user, password.reveal()))
             }
             Credentials::Token(token) => Ok((TOKEN_HEADER.into(), token.clone())),
             Credentials::Login {
@@ -325,6 +342,12 @@ impl<E: HttpExchange> Session<E> {
             }
         }
     }
+}
+
+fn basic(user: &str, password: &str) -> (String, String) {
+    let pair = format!("{user}:{password}");
+    let encoded = base64::engine::general_purpose::STANDARD.encode(pair);
+    ("Authorization".into(), format!("Basic {encoded}"))
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -675,6 +698,40 @@ mod tests {
             seen[0]
                 .headers
                 .contains(&("Authorization".into(), "Basic YWRtaW46cHc=".into()))
+        );
+    }
+
+    #[test]
+    fn an_account_in_each_request_makes_no_login_and_takes_each_new_password() {
+        use bigip_call::credential::Password;
+
+        let slot = CredentialSlot::default();
+        let password = |value: &'static str| {
+            move |_: &Call, authority: &str, account: &str| {
+                assert_eq!((authority, account), ("bigip.example", "admin"));
+                Ok(Password::from(value))
+            }
+        };
+        let credentials = Credentials::EachRequest {
+            user: "admin".into(),
+            authority: "bigip.example".into(),
+            slot: slot.clone(),
+        };
+        let (session, call) = (Session::new(Device::default(), credentials), Call::new());
+        let none = session.exchange(&call, &get()).unwrap_err();
+        assert_eq!(none.code, "bigip.credentials.none");
+        slot.set(Arc::new(password("right")));
+        session.exchange(&call, &get()).unwrap();
+        slot.set(Arc::new(password("a:b")));
+        session.exchange(&call, &get()).unwrap();
+        session.close();
+        let seen = session.exchange.seen.lock().unwrap();
+        let headers: Vec<_> = seen.iter().map(|request| &request.headers).collect();
+        let sent = |value: &str| vec![("Authorization".to_owned(), value.to_owned())];
+        // No login, no token to give back, and no header of the caller.
+        assert_eq!(
+            headers,
+            [&sent("Basic YWRtaW46cmlnaHQ="), &sent("Basic YWRtaW46YTpi")]
         );
     }
 }

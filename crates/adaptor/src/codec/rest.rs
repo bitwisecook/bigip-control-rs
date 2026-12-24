@@ -1025,6 +1025,7 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
     match (&known.form, known.omitted.as_deref()) {
         (Form::Links(_), _) => Ok(json!([])),
+        (Form::List(_), Some(text)) => rest_value(kind, key, name, &known.form.read(text)),
         (Form::Integer, Some(text)) => Ok(text
             .parse::<i64>()
             .map_or_else(|_| json!(text), |n| json!(n))),
@@ -1035,6 +1036,7 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         {
             Ok(json!("none"))
         }
+        (Form::List(_), None) => Ok(json!([])),
         _ => Err(unsupported(
             key,
             format!("the catalogue has no default for {name}"),
@@ -2135,6 +2137,31 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
+    }
+
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/~{}~{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        let group = match self.driver.get(call, &path) {
+            Ok(group) => group,
+            Err(problem) if is_absent(&problem) => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let records: Vec<(String, String)> = group["records"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|record| {
+                Some((
+                    record["name"].as_str()?.to_owned(),
+                    record["data"].as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+        Ok(crate::lock::holder(&records))
     }
 
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {

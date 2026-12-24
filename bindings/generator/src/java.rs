@@ -322,7 +322,7 @@ fn read_field(
             ),
             format!("readEndpoint({id})"),
         ),
-        Form::Links => (
+        Form::Links | Form::List => (
             format!(
                 "{}<{}<String>>",
                 imports.name("java.util.Optional"),
@@ -401,7 +401,7 @@ fn set_type(form: Form, imports: &mut Imports) -> (String, &'static str) {
     match form {
         Form::Integer => ("long".into(), "integer"),
         Form::Flag => ("boolean".into(), "flag"),
-        Form::Links => (
+        Form::Links | Form::List => (
             format!("{}<String>", imports.name("java.util.List")),
             "names",
         ),

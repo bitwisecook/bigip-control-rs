@@ -11,7 +11,10 @@
 //! stolen fails as a whole. A run that the program holds stops before the
 //! switch, in the state `prepared`, and keeps its locks.
 
+use std::collections::hash_map::RandomState;
+use std::hash::BuildHasher;
 use std::sync::Mutex;
+use std::time::Duration;
 
 use bigip_adaptor::lock::LockOp;
 use bigip_adaptor::port::{Outcome, Proof, Transactions, Unit};
@@ -24,7 +27,11 @@ use sha2::{Digest, Sha256};
 use crate::{Executor, RunRecord, now, store_problem};
 
 /// The life of a lock, in seconds. Execution renews a lock when less than
-/// half of it is left.
+/// half of it is left. Another run takes the lock over when [`LATE_COMMIT`] has
+/// passed after its end: the holder cannot renew it while the device works on
+/// one of its steps, and the clocks of two programs can differ.
+///
+/// [`LATE_COMMIT`]: crate::LATE_COMMIT
 pub const LOCK_SECONDS: u64 = 60;
 
 /// Why the draft of a run stays on the device.
@@ -84,6 +91,44 @@ impl LockRecord {
                 "the record of a lock does not parse",
             )
         })
+    }
+
+    /// Whether the lock is on the device, or can still arrive there.
+    fn is_open(&self) -> bool {
+        matches!(self.state, LockState::Held | LockState::Acquiring)
+    }
+
+    /// When the request for the lock went out, for a lock without a renewal.
+    fn sent_at(&self) -> u64 {
+        self.expiry.saturating_sub(LOCK_SECONDS)
+    }
+}
+
+impl RunRecord {
+    /// Whether the run has a lock on the device, or one that can still arrive.
+    pub(crate) fn has_open_locks(&self) -> bool {
+        self.locks.iter().any(LockRecord::is_open)
+    }
+
+    /// Whether the run lost no lock, and holds the lock of each key that it
+    /// asked for.
+    #[must_use]
+    pub fn holds_each_lock(&self) -> bool {
+        self.locks.iter().all(|lock| {
+            lock.state != LockState::Lost
+                && self
+                    .locks
+                    .iter()
+                    .any(|other| other.key == lock.key && other.state == LockState::Held)
+        })
+    }
+
+    fn keys_without_lock(&self) -> Result<Vec<ObjectRef>, Problem> {
+        let held = self.locks.iter().filter(|l| l.state == LockState::Held);
+        let held: Vec<ObjectRef> = held.map(LockRecord::key).collect::<Result<_, _>>()?;
+        let mut keys = keys(self)?;
+        keys.retain(|key| !held.contains(key));
+        Ok(keys)
     }
 }
 
@@ -161,10 +206,12 @@ pub(crate) fn arrange_request(
     arrange(units)
 }
 
-/// The token of the `n`th acquisition of a run: letters and digits only.
-#[must_use]
-pub fn token(run: &str, n: usize) -> String {
-    format!("{}{n}", &hex::encode(Sha256::digest(run))[..16])
+/// The token of the `n`th acquisition of a run: letters and digits only. Two
+/// programs can have a run with the same ID, so a part of it is random.
+fn token(run: &str, n: usize) -> String {
+    let random = RandomState::new().hash_one(n);
+    let run = &hex::encode(Sha256::digest(run))[..8];
+    format!("{run}{random:016x}{n}")
 }
 
 /// The keys to lock: each key of the run, in one order, so two runs never
@@ -193,8 +240,9 @@ fn not_committed(cause: Problem) -> Outcome {
 }
 
 impl Executor<'_> {
-    /// Takes each lock of a virtual transaction before its first unit. Gives
-    /// the outcome that ends the run when a lock is not free.
+    /// Takes each lock of a virtual transaction before its first unit, and each
+    /// one that a stopped process did not get. Gives the outcome that ends the
+    /// run when a lock is not free.
     pub(crate) fn take_locks(
         &self,
         call: &Call,
@@ -204,52 +252,107 @@ impl Executor<'_> {
         let keys = {
             let record = shared.lock().map_err(store_problem)?;
             match record.switch {
-                Some(switch) if record.done <= switch && record.locks.is_empty() => keys(&record)?,
+                Some(switch) if record.done <= switch => record.keys_without_lock()?,
                 _ => return Ok(None),
             }
         };
         for key in keys {
-            let (token, expiry) = {
-                let mut record = shared.lock().map_err(store_problem)?;
-                let token = token(&record.id, record.locks.len() + 1);
-                let expiry = now() + LOCK_SECONDS;
-                record.locks.push(LockRecord {
-                    key: bigip_adaptor::port::key_json(&key),
-                    token: token.clone(),
-                    expiry,
-                    state: LockState::Acquiring,
-                });
-                self.store.put(&record)?;
-                (token, expiry)
-            };
-            let acquired = match tx.lock(call, LockOp::Acquire, &key, &token, expiry) {
-                Ok(()) => Ok(()),
-                // The reply was lost: the held group tells.
-                Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
-                    match tx.holds(call, &key, &token) {
-                        Ok(true) => Ok(()),
-                        _ => Err(cause),
-                    }
-                }
-                Err(cause) => Err(cause),
-            };
-            let mut record = shared.lock().map_err(store_problem)?;
-            let last = record.locks.len() - 1;
-            match acquired {
-                Ok(()) => {
-                    record.locks[last].state = LockState::Held;
-                    self.store.put(&record)?;
-                }
-                Err(cause) => {
-                    record.locks[last].state = LockState::Released;
-                    self.store.put(&record)?;
-                    drop(record);
-                    self.release_locks(call, shared, tx)?;
-                    return Ok(Some(not_committed(cause.operation("execution.lock"))));
-                }
+            if let Err(cause) = self.take_lock(call, shared, tx, &key)? {
+                self.release_locks(call, shared, tx)?;
+                return Ok(Some(not_committed(cause.operation("execution.lock"))));
             }
         }
         Ok(None)
+    }
+
+    fn take_lock(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        tx: &dyn Transactions,
+        key: &ObjectRef,
+    ) -> Result<Result<(), Problem>, Problem> {
+        let mark = |index: usize, state: LockState| {
+            let mut record = shared.lock().map_err(store_problem)?;
+            record.locks[index].state = state;
+            self.store.put(&record)
+        };
+        let json = bigip_adaptor::port::key_json(key);
+        // A process that stopped after the send does not know the result.
+        let earlier = {
+            let record = shared.lock().map_err(store_problem)?;
+            let unknown = |l: &LockRecord| l.key == json && l.state == LockState::Acquiring;
+            record
+                .locks
+                .iter()
+                .rposition(unknown)
+                .map(|i| (i, record.locks[i].token.clone()))
+        };
+        if let Some((index, token)) = earlier
+            && matches!(tx.holds(call, key, &token), Ok(true))
+        {
+            mark(index, LockState::Held)?;
+            return Ok(Ok(()));
+        }
+        let (run, index, token, expiry) = {
+            let mut record = shared.lock().map_err(store_problem)?;
+            let index = record.locks.len();
+            let token = token(&record.id, index + 1);
+            let expiry = now() + LOCK_SECONDS;
+            record.locks.push(LockRecord {
+                key: json,
+                token: token.clone(),
+                expiry,
+                state: LockState::Acquiring,
+            });
+            self.store.put(&record)?;
+            (record.id.clone(), index, token, expiry)
+        };
+        let mut locked = tx.lock(call, LockOp::Acquire, key, &token, expiry);
+        if let Err(held) = &mut locked
+            && held.code == "bigip.lock.held"
+            && let Ok(Some(holder)) = tx.holder(call, key)
+        {
+            let free_at = holder.expiry.saturating_add(crate::LATE_COMMIT.as_secs());
+            if now() >= free_at || self.is_over(&run, &holder.token)? {
+                match tx.steal(call, key, &holder.token, &token, expiry) {
+                    // Another writer was first, so it holds the lock now.
+                    Err(cause) if cause.code == "bigip.lock.lost" => {}
+                    result => locked = result,
+                }
+            } else {
+                let wait = free_at - now();
+                held.message = format!(
+                    "{}; if it does not renew the lock, another run can take it in {wait} s",
+                    held.message
+                );
+            }
+        }
+        match locked {
+            Ok(()) => mark(index, LockState::Held)?,
+            // The reply was lost: the held group tells. While it is missing, the
+            // request can still take effect, so the lock stays unsettled.
+            Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
+                if !matches!(tx.holds(call, key, &token), Ok(true)) {
+                    return Ok(Err(cause));
+                }
+                mark(index, LockState::Held)?;
+            }
+            Err(cause) => {
+                mark(index, LockState::Released)?;
+                return Ok(Err(cause));
+            }
+        }
+        Ok(Ok(()))
+    }
+
+    /// Whether the token is of an ended run of this journal, or of an earlier
+    /// try of this run. Then no one uses the lock.
+    fn is_over(&self, run: &str, token: &str) -> Result<bool, Problem> {
+        Ok(self.store.all()?.iter().any(|other| {
+            (other.id == run || other.state.is_final())
+                && other.locks.iter().any(|lock| lock.token == token)
+        }))
     }
 
     /// Renews each held lock that has less than half of its life left.
@@ -302,22 +405,35 @@ impl Executor<'_> {
         tx: &dyn Transactions,
     ) -> Result<(), Problem> {
         self.unstage(call, shared, tx)?;
+        self.unlock_all(call, shared, tx, crate::LATE_COMMIT)
+    }
+
+    /// Gives up each lock that the run holds, or can still get: a request for a
+    /// lock can take effect until `late_commit` after its send.
+    fn unlock_all(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        tx: &dyn Transactions,
+        late_commit: Duration,
+    ) -> Result<(), Problem> {
         let held: Vec<(usize, LockRecord)> = {
             let record = shared.lock().map_err(store_problem)?;
             record
                 .locks
                 .iter()
                 .enumerate()
-                .filter(|(_, l)| matches!(l.state, LockState::Held | LockState::Acquiring))
+                .filter(|(_, l)| l.is_open())
                 .map(|(i, l)| (i, l.clone()))
                 .collect()
         };
         for (index, lock) in held {
             let state = match tx.unlock(call, &lock.key()?, &lock.token) {
                 Ok(()) => LockState::Released,
-                Err(cause) if cause.code == "bigip.lock.lost" => LockState::Lost,
-                // The lock stays until its expiry; the next recovery tries
-                // again.
+                Err(cause) if cause.code != "bigip.lock.lost" => continue,
+                Err(_) if lock.state == LockState::Held => LockState::Lost,
+                Err(_) if now() >= lock.sent_at() + late_commit.as_secs() => LockState::Released,
+                // The next recovery tries again.
                 Err(_) => continue,
             };
             let mut record = shared.lock().map_err(store_problem)?;
@@ -325,6 +441,28 @@ impl Executor<'_> {
             self.store.put(&record)?;
         }
         Ok(())
+    }
+
+    /// Gives up the locks that an ended run still has on the device, or that can
+    /// still arrive there.
+    pub(crate) fn release_left_locks(
+        &self,
+        call: &Call,
+        run: &bigip_call::RunRef,
+        late_commit: Duration,
+    ) -> Result<Option<RunRecord>, Problem> {
+        let record = self.status(run)?;
+        let guard = self.execution_guard(call, &record)?;
+        let record = self.status(run)?;
+        let Some(writes) = self.appliance.writes() else {
+            return Ok(None);
+        };
+        self.check_unsettled(call, &record, &guard)?;
+        let before = record.locks.clone();
+        let shared = Mutex::new(record);
+        self.unlock_all(call, &shared, writes.transactions.as_ref(), late_commit)?;
+        let record = shared.into_inner().map_err(store_problem)?;
+        Ok((record.locks != before).then_some(record))
     }
 
     /// Removes what each committed unit of the prepare staged, the last
@@ -457,10 +595,7 @@ impl Executor<'_> {
                 && record.attempts.is_empty()
         }
         fn settled(record: &RunRecord) -> bool {
-            record
-                .locks
-                .iter()
-                .all(|lock| matches!(lock.state, LockState::Released | LockState::Lost))
+            !record.has_open_locks()
         }
 
         let record = self.status(run)?;

@@ -222,6 +222,7 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             None => plain("Cow<'v, str>", "text"),
         },
         Shape::Network => plain("Network", "network"),
+        Shape::List(_) => plain("Vec<Cow<'v, str>>", "list"),
         Shape::Attachments | Shape::Parts | Shape::Text => plain("Cow<'v, str>", "text"),
     }
 }
@@ -255,6 +256,10 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
         Form::Links => (
             "paths: impl IntoIterator<Item = impl AsRef<str>>",
             "links(paths)",
+        ),
+        Form::List => (
+            "words: impl IntoIterator<Item = impl AsRef<str>>",
+            "links(words)",
         ),
         Form::Parts | Form::Text | Form::Monitors | Form::Code | Form::Structure => {
             ("value: impl Into<Box<str>>", "Value::Text(value.into())")

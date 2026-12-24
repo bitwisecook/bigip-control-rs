@@ -116,6 +116,13 @@ def _endpoint(value: object) -> addresses.Destination:
     return addresses.destination(ip, int(port), int(domain) if domain else None)
 
 
+def _list(value: object) -> tuple[str, ...]:
+    if isinstance(value, (list, tuple)):
+        return tuple(map(_text, value))
+    text = _text(value)
+    return () if text in ("", "none") else (text,)
+
+
 _READ: dict[str, Callable[[object], object]] = {
     "integer": _integer,
     "integer-or-word": _integer_or_word,
@@ -124,6 +131,7 @@ _READ: dict[str, Callable[[object], object]] = {
     "time": _time,
     "address": lambda value: addresses.parse_address(_text(value)),
     "endpoint": _endpoint,
+    "list": _list,
     "network": lambda value: addresses.Network.parse(_text(value)),
 }
 """The conversion of each shape that is not text."""
@@ -568,6 +576,14 @@ def _writer(field: InterfaceField, word: type[Word] | None) -> Callable[[Any], o
                 return [_name(id, to, item) for item in value]
 
             return names
+        case "list":
+
+            def items(value: Iterable[object]) -> list[str]:
+                if isinstance(value, str):
+                    raise TypeError(f"{id} takes a list")
+                return [_text(item) for item in value]
+
+            return items
         case "monitors":
             return lambda value: _name(id, to, value)
         case "time":

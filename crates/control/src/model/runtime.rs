@@ -280,6 +280,20 @@ impl<'v> Fields<'v> {
         }
     }
 
+    pub fn list(self, field: &str) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        let word = |value: &'v Value| match value {
+            Value::Text(text) => Cow::Borrowed(&**text),
+            other => Cow::Owned(other.to_string()),
+        };
+        self.convert(field, |value| {
+            Some(match value {
+                Value::List(items) => items.iter().map(word).collect(),
+                Value::Text(text) if matches!(&**text, "" | "none") => Vec::new(),
+                other => vec![word(other)],
+            })
+        })
+    }
+
     pub fn text(self, field: &str) -> Result<Option<Cow<'v, str>>, Error> {
         self.convert(field, |value| {
             Some(match value {

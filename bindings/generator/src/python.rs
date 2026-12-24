@@ -151,6 +151,7 @@ impl Stub<'_> {
             Shape::Link => self.target(field),
             Shape::LinkOrWord => format!("{} | str", self.target(field)),
             Shape::Links => return Some(format!("Links[{}]", self.target(field))),
+            Shape::List(_) => "tuple[str, ...]".into(),
             Shape::Attachments => {
                 // The entries are named after the targets of their link.
                 let through = field.through.as_deref();
@@ -201,6 +202,7 @@ impl Stub<'_> {
                     "list[str]".into(),
                 )
             }
+            Shape::List(_) => ("Iterable[str]".into(), "list[str]".into()),
             Shape::Monitors => (
                 "MonitorRule | Object | Key[Object] | str".into(),
                 "str".into(),

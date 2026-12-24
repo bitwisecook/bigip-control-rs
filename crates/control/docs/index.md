@@ -67,6 +67,11 @@ let providers = Providers::in_memory().credentials(vault);
 let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
 ```
 
+For an account that cannot get a token, put it in each iControl REST request
+with `https.with_account_in_each_request()`. The library then makes no login, and
+asks the credentials provider for the password for each request. It never
+changes to this by itself after a failed login.
+
 The certificate of a device must come from a public certificate authority. The
 `ca` of the options takes a `CaCertificates` with your own authorities, such as
 that of your company. Then only those are trusted. The first call fails with
@@ -284,6 +289,16 @@ your listener port and run
 separate counters for the client and origin legs.
 
 <!-- example: source crates/control/examples/sample_connections.rs -->
+
+## Sample from an open device
+
+`Device::samples` gives the same reader for a device that is open. It uses the
+first REST driver of the device and its login, so there is no second login. A
+device without a REST driver gives `unsupported`.
+
+`ltm_log` of this reader gives the LTM log from a time to now, with the newest
+record first. A range without a record gives an empty text. When the log has too
+many lines (10,000 on 21.1.0.4), the error is `bigip.log.too-many-lines`.
 
 ## Plan a declared application
 

@@ -165,7 +165,9 @@ impl Scope<'_> {
                     ),
                     format!("{method}().orElse(null)"),
                 ),
-                Form::Links => ("List<String>?".into(), format!("{method}().orElse(null)")),
+                Form::Links | Form::List => {
+                    ("List<String>?".into(), format!("{method}().orElse(null)"))
+                }
                 Form::Text
                 | Form::Link
                 | Form::Network
@@ -215,7 +217,7 @@ impl Scope<'_> {
             let value_type = match field.form {
                 Form::Integer => "Long",
                 Form::Flag => "Boolean",
-                Form::Links => "List<String>",
+                Form::Links | Form::List => "List<String>",
                 _ => "String",
             };
             self.imports.insert(format!("{PACKAGE}.writeOnly"));

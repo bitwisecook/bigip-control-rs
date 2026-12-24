@@ -175,10 +175,22 @@ impl Error {
         }
     }
 
+    /// The network error of this host, if one ended the exchange.
+    fn os_error(&self) -> Option<std::io::ErrorKind> {
+        match self {
+            Self::Connect(source) | Self::Exchange(source) | Self::Body(source) => match source {
+                ureq::Error::Io(io) => Some(io.kind()),
+                ureq::Error::Timeout(ureq::Timeout::Connect) => Some(std::io::ErrorKind::TimedOut),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// The problem of the taxonomy. The message has no request body.
     #[must_use]
     pub fn problem(&self) -> Problem {
-        match self {
+        let problem = match self {
             Self::Request(_) => {
                 Problem::new(Class::Invalid, "bigip.transport.request", self.to_string())
             }
@@ -199,6 +211,10 @@ impl Error {
                 self.to_string(),
             )
             .delivered(Delivery::MaybeDelivered),
+        };
+        match self.os_error() {
+            Some(kind) => problem.os_error(kind),
+            None => problem,
         }
     }
 }
@@ -528,7 +544,7 @@ mod tests {
         };
         // Port 9 of this host takes no connection, and no name ends in
         // `.invalid`.
-        for authority in ["127.0.0.1:9", "bigip.invalid:443"] {
+        for (authority, refused) in [("127.0.0.1:9", true), ("bigip.invalid:443", false)] {
             let https = Https::new(authority, &options).unwrap();
             let problem = https
                 .exchange(
@@ -540,6 +556,9 @@ mod tests {
             assert_eq!(problem.code, "bigip.transport.not-sent");
             assert!(!problem.message.contains("io: io:"), "{problem:?}");
             assert_eq!(problem.delivery, Delivery::NotSent);
+            // A host with a proxy can give a timeout for the name.
+            let os_error = problem.native.os_error.as_deref();
+            assert_eq!(os_error == Some("ECONNREFUSED"), refused);
         }
     }
 }
