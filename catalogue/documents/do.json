@@ -5384,13 +5384,7 @@
       "type": "block",
       "properties": {
        "securityName": {
-        "type": "text",
-        "link": {
-         "classes": [
-          "SnmpUser"
-         ],
-         "source": "description"
-        }
+        "type": "text"
        },
        "authentication": {
         "type": "block",

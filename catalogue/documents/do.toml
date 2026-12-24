@@ -194,11 +194,6 @@ kinds = ["sys/smtp-server"]
 source = "description"
 words = ["none"]
 
-[[link]]
-paths = ["SnmpTrapDestination.securityName"]
-classes = ["SnmpUser"]
-source = "description"
-
 # One name for the blocks that have the same properties in more than one place.
 [[block]]
 name = "FirewallRuleEnd"
