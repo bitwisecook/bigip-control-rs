@@ -141,6 +141,9 @@ impl Executor<'_> {
                 format!("run {} {why}", record.id),
             )
         };
+        if record.closed.is_some() {
+            return Err(refused("was closed already"));
+        }
         if !record.is_open() {
             return Err(refused("ended already"));
         }
