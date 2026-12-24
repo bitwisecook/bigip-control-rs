@@ -215,7 +215,7 @@ const fn reference(language: Language) -> &'static str {
     match language {
         // `ref` is a reserved word.
         Language::Rust => "object_ref",
-        Language::JavaScript => "ref",
+        Language::JavaScript | Language::Python => "ref",
         _ => "key",
     }
 }
@@ -249,7 +249,7 @@ fn language_members(language: Language) -> &'static [&'static str] {
         Language::Kotlin => &["hashCode", "equals", "toString"],
         Language::Swift => &["description", "hash", "self"],
         // The class methods of the runtime base in `bigip_control.model._kinds`.
-        Language::Python => &["key_of", "all_in"],
+        Language::Python => &["mro"],
         _ => &[],
     }
 }
@@ -262,7 +262,7 @@ fn reserved(language: Language) -> &'static [&'static str] {
             "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
             "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
             "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
-            "with", "yield", "none", "true", "false", "type", "match",
+            "with", "yield",
         ],
         Language::Ruby => &[
             "alias", "and", "begin", "break", "case", "class", "def", "defined", "do", "else",
@@ -498,6 +498,11 @@ fn reserved(language: Language) -> &'static [&'static str] {
         ],
         Language::JavaScript | Language::Tcl | Language::Go | Language::C => &[],
     }
+}
+
+/// The name of a constant.
+pub(crate) fn constant(word: &str) -> String {
+    cased(Case::Snake, word).to_uppercase()
 }
 
 /// The name of a class.

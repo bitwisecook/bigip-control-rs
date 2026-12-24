@@ -19,7 +19,7 @@ use super::runtime::{ReadKind, is, refused, to_kind};
 /// An object of a kind that the program finds out when it runs, such as the
 /// target of a link that can have more than one kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct Any<'v>(Object<'v>);
+pub struct Any<'v>(pub(crate) Object<'v>);
 
 impl<'v> Any<'v> {
     /// The kind, such as `ltm/profile/tcp`.
@@ -38,6 +38,12 @@ impl<'v> Any<'v> {
     #[must_use]
     pub fn object_ref(&self) -> &'v ObjectRef {
         self.0.reference()
+    }
+
+    /// The object in the graph of the view.
+    #[must_use]
+    pub fn object(&self) -> Object<'v> {
+        self.0
     }
 
     /// Each object of the view that links to this one.
@@ -232,7 +238,7 @@ pub(super) fn name_of(state: &Result<Object<'_>, LinkError>) -> Option<Box<str>>
 
 /// Whether the target of a broken link can have a kind. It cannot if the load
 /// read that kind, or the object of that kind and name, and did not find it.
-fn can_be(view: &View, error: &LinkError, kind: &str) -> bool {
+pub(crate) fn can_be(view: &View, error: &LinkError, kind: &str) -> bool {
     let kind = Kind::new(kind);
     let absent = error.target.as_deref().is_some_and(|name| {
         let found = view.observation(&ObjectRef::new(kind.as_str(), name));

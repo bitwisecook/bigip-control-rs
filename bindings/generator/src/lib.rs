@@ -34,8 +34,10 @@ use bigip_object::{
 
 pub mod format;
 mod names;
+mod shape;
 
 pub use names::Language;
+pub use shape::Shape;
 
 /// What a program can do with the objects of a kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -523,6 +525,12 @@ impl Module {
 #[must_use]
 pub fn module_name(language: Language, module: &str) -> String {
     names::module(language, module)
+}
+
+/// The name of a constant for a word of a field, such as `ROUND_ROBIN`.
+#[must_use]
+pub fn constant_name(word: &str) -> String {
+    names::constant(word)
 }
 
 /// The class name of a path in a language, as a kind of that path has it.

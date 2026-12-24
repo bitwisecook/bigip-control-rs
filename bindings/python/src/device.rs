@@ -3,19 +3,79 @@
 
 //! One device and its ownership claims.
 
+use std::collections::BTreeMap;
+
 use bigip_control::application::native::{Document, Placement, Workload, compile};
 use bigip_control::baseline::ProvisionLevel;
 use bigip_control::blocking::{self, Place as CorePlace};
-use bigip_control::{Kind, ObjectRef, Read};
+use bigip_control::{Call, Kind, ObjectRef, Read};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 use crate::call::wait;
 use crate::error::core;
-use crate::key::PyKey;
+use crate::key::{KindName, Kinds, PyKey};
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyTransaction, audit_policy, shared};
 use crate::view::PyView;
+
+/// The version of a device, as the device gave it.
+#[pyclass(frozen, eq, module = "bigip_control._native", name = "DeviceIdentity")]
+#[derive(PartialEq)]
+pub(crate) struct PyDeviceIdentity(pub(crate) bigip_adaptor::DeviceIdentity);
+
+#[pymethods]
+impl PyDeviceIdentity {
+    #[getter]
+    fn version(&self) -> &str {
+        &self.0.version
+    }
+
+    #[getter]
+    fn build(&self) -> &str {
+        &self.0.build
+    }
+
+    fn __repr__(&self) -> String {
+        format!("DeviceIdentity({:?}, {:?})", self.0.version, self.0.build)
+    }
+}
+
+/// What the account of a device can see.
+#[pyclass(frozen, module = "bigip_control._native", name = "Access")]
+pub(crate) struct PyAccess(pub(crate) bigip_control::access::Access);
+
+#[pymethods]
+impl PyAccess {
+    #[getter]
+    fn account(&self) -> &str {
+        &self.0.account.name
+    }
+
+    /// `bash`, `tmsh` or `none`.
+    #[getter]
+    fn shell(&self) -> &'static str {
+        self.0.shell.as_str()
+    }
+
+    /// The role in each partition. `all-partitions` is every partition.
+    #[getter]
+    fn roles(&self) -> BTreeMap<String, String> {
+        let roles = self.0.roles.iter();
+        roles
+            .map(|(partition, role)| (partition.to_string(), role.to_string()))
+            .collect()
+    }
+
+    #[getter]
+    fn sees_all_partitions(&self) -> bool {
+        self.0.sees_all_partitions()
+    }
+
+    fn __repr__(&self) -> String {
+        format!("Access({:?}, {:?})", self.account(), self.roles())
+    }
+}
 
 /// Selected fields of the running licence report.
 #[derive(Debug)]
@@ -147,27 +207,49 @@ impl PyDevice {
     }
 
     /// The key of an object of a kind that the program does not know.
-    fn key(&self, py: Python<'_>, kind: &str, path: &str) -> PyResult<PyKey> {
-        core(py, self.0.key(kind, path)).map(PyKey)
+    #[expect(clippy::needless_pass_by_value, reason = "PyO3 extracts an owned kind")]
+    fn key(&self, py: Python<'_>, kind: KindName, path: &str) -> PyResult<PyKey> {
+        core(py, self.0.key(&kind.0, path)).map(PyKey)
+    }
+
+    /// The version and the build of the device. It is one small read, so it
+    /// also shows whether the device answers.
+    #[pyo3(signature = (*, timeout = None))]
+    fn identity(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyDeviceIdentity> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let work = move |call: &Call| device.identity(call);
+        wait(py, timeout, caller, || None, work).map(PyDeviceIdentity)
+    }
+
+    /// What the account of the first connection can see, or `None` for a device
+    /// without an account, such as an archive.
+    #[pyo3(signature = (*, timeout = None))]
+    fn access(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Option<PyAccess>> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let work = move |call: &Call| device.access(call);
+        Ok(wait(py, timeout, caller, || None, work)?.map(PyAccess))
     }
 
     /// Loads objects into an immutable view: every object of `kind`, or the
     /// one named `name`, or the `keys`, and every object of each kind that a
     /// `follow` path reaches. `whole` says that the account sees every
     /// partition, so a missing object of a kind read in full is not there.
-    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, timeout = None))]
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load(
         &self,
         py: Python<'_>,
-        kind: Option<&str>,
+        kind: Option<Kinds>,
         name: Option<&str>,
         keys: Option<Vec<PyKey>>,
         follow: Vec<String>,
         whole: bool,
+        partial: bool,
         timeout: Option<f64>,
     ) -> PyResult<PyView> {
-        let read = read_of(py, &self.0, kind, name, keys, follow, whole)?;
+        let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         let caller = device.place() == CorePlace::Caller;
         wait(
@@ -1021,35 +1103,51 @@ pub(crate) fn compiled(
     )
 }
 
-/// What a load reads: every object of `kind`, the one named `name`, or the
+/// What a load reads: every object of the kinds, the one named `name`, or the
 /// `keys`, with each `follow` path.
+#[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
 pub(crate) fn read_of(
     py: Python<'_>,
     device: &blocking::Device,
-    kind: Option<&str>,
+    kind: Option<Kinds>,
     name: Option<&str>,
     keys: Option<Vec<PyKey>>,
     follow: Vec<String>,
     whole: bool,
+    partial: bool,
 ) -> PyResult<Read> {
-    let mut read = Read {
-        names: keys.unwrap_or_default().into_iter().map(|k| k.0).collect(),
-        follow,
-        whole,
-        ..Read::default()
-    };
-    match (kind, name) {
-        (Some(kind), Some(name)) => read.names.push(core(py, device.key(kind, name))?),
-        (Some(kind), None) => {
-            read.kinds.insert(Kind::new(kind));
-        }
-        (None, Some(_)) => {
+    let mut read = read_of_kinds(kind, keys, follow, whole, partial);
+    if let Some(name) = name {
+        let mut kinds = std::mem::take(&mut read.kinds).into_iter();
+        let (Some(kind), None) = (kinds.next(), kinds.next()) else {
             return Err(PyValueError::new_err("a name needs its kind"));
-        }
-        (None, None) if read.names.is_empty() => {
-            return Err(PyValueError::new_err("give a kind or keys"));
-        }
-        (None, None) => {}
+        };
+        read.names.push(core(py, device.key(&kind.path(), name))?);
+    }
+    if read.kinds.is_empty() && read.names.is_empty() {
+        return Err(PyValueError::new_err("give a kind or keys"));
     }
     Ok(read)
+}
+
+/// A read without the name of an object, which only a device can check.
+pub(crate) fn read_of_kinds(
+    kinds: Option<Kinds>,
+    keys: Option<Vec<PyKey>>,
+    follow: Vec<String>,
+    whole: bool,
+    partial: bool,
+) -> Read {
+    let kinds = kinds.map_or_else(Vec::new, |kinds| kinds.0);
+    Read {
+        kinds: kinds.iter().map(|kind| Kind::new(kind)).collect(),
+        names: keys.unwrap_or_default().into_iter().map(|k| k.0).collect(),
+        // A program can write the Python name of a field.
+        follow: follow
+            .into_iter()
+            .map(|path| path.replace('_', "-"))
+            .collect(),
+        whole,
+        partial,
+    }
 }

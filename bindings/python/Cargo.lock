@@ -331,6 +331,7 @@ dependencies = [
 name = "bigip-control-python"
 version = "0.1.0"
 dependencies = [
+ "bigip-adaptor",
  "bigip-conf-tree",
  "bigip-control",
  "bigip-control-generator",

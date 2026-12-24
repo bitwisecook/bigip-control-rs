@@ -48,7 +48,7 @@ pub struct Facts {
     /// `SHA256/`, then the digest of the DER bytes in hexadecimal pairs with
     /// colons.
     pub fingerprint: String,
-    /// The serial number in hexadecimal, such as `4A0FC301`.
+    /// The serial number in hexadecimal pairs, such as `4A0FC301`.
     pub serial: String,
     /// The subject alternative names, such as `DNS:www.example.test`, or an
     /// empty text.
@@ -125,7 +125,7 @@ pub fn read(file: &[u8]) -> Result<Vec<Facts>, String> {
             key_size,
             curve,
             fingerprint: format!("SHA256/{}", pairs(&Sha256::digest(&block.contents))),
-            serial: pairs(serial(parsed.raw_serial())).replace(':', ""),
+            serial: serial(parsed.raw_serial()),
             names: alternative_names(&parsed),
             not_before: parsed.validity().not_before.timestamp(),
             public_key: bigip_archive::public_key::of_certificate(parsed.public_key().raw)
@@ -138,12 +138,24 @@ pub fn read(file: &[u8]) -> Result<Vec<Facts>, String> {
     Ok(found)
 }
 
-/// The number without the zero byte that DER puts before a high first bit.
-fn serial(raw: &[u8]) -> &[u8] {
-    match raw {
-        [0, rest @ ..] if !rest.is_empty() => rest,
-        _ => raw,
+/// The number as openssl writes it, from the two's complement of DER. RFC 5280
+/// does not permit a negative number, but a certificate can have one.
+fn serial(raw: &[u8]) -> String {
+    let negative = raw.first().is_some_and(|byte| byte & 0x80 != 0);
+    let mut bytes = raw.to_vec();
+    if negative {
+        bytes.iter_mut().for_each(|byte| *byte = !*byte);
+        for byte in bytes.iter_mut().rev() {
+            *byte = byte.wrapping_add(1);
+            if *byte != 0 {
+                break;
+            }
+        }
     }
+    let zeros = bytes.iter().take_while(|byte| **byte == 0).count();
+    let first = zeros.min(bytes.len().saturating_sub(1));
+    let sign = if negative { "-" } else { "" };
+    format!("{sign}{}", pairs(&bytes[first..]).replace(':', ""))
 }
 
 fn alternative_names(certificate: &X509Certificate<'_>) -> String {
@@ -255,6 +267,21 @@ mod tests {
             ),
             ("ec-public", 521, "secp521r1")
         );
+    }
+
+    #[test]
+    fn a_serial_number_is_that_of_openssl() {
+        for (raw, text) in [
+            (&[0x00][..], "00"),
+            (&[0x0A], "0A"),
+            (&[0x00, 0x80], "80"),
+            (&[0x00, 0x00, 0x80], "80"),
+            (&[0xFB], "-05"),
+            (&[0x80], "-80"),
+            (&[0xFF, 0x00], "-0100"),
+        ] {
+            assert_eq!(serial(raw), text);
+        }
     }
 
     #[test]

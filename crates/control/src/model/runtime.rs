@@ -20,7 +20,9 @@ use bigip_object::{
     Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, UnreadReason, Value, View,
 };
 
+use super::dynamic;
 use super::link::{Links, MonitorRule, OrKeyword, Target, User, broken, users};
+use super::network::Network;
 use crate::blocking::Transaction;
 
 /// What a program can do with the objects of a kind.
@@ -83,14 +85,13 @@ pub(crate) fn is(kind: &Kind, id: &str) -> bool {
 ///
 /// # Errors
 /// The problem of the source, if it refused the kind, or
-/// `bigip.view.not-loaded` if the load did not read the kind.
+/// `bigip.view.not-loaded` if the load did not read the kind. The parts of an
+/// object, such as the members of a pool, are on the object.
 pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, Error> {
-    check_kind(view, T::KIND)?;
-    let found = view
-        .objects()
-        .filter(|object| is(object.kind(), T::KIND))
-        .filter_map(|object| Some((object.name()?, T::of(object))));
-    Ok(found.collect())
+    let found = dynamic::objects(view, T::KIND)?.into_iter();
+    Ok(found
+        .filter_map(|object| Some((object.name()?, T::of(object))))
+        .collect())
 }
 
 /// Refuses a kind if a list of its objects in the view would mislead: the
@@ -147,7 +148,7 @@ fn wrong_kind(wanted: &str, found: &Kind) -> Error {
     Problem::new(Class::Invalid, "bigip.view.kind", text).into()
 }
 
-fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
+pub(crate) fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
     let text = format!("{kind} {field}: {why}; load it with device.load or device.extend");
     Problem::new(Class::Invalid, "bigip.view.not-loaded", text).into()
 }
@@ -179,11 +180,9 @@ impl<'v> Fields<'v> {
     }
 
     pub fn state(self, field: &str) -> FieldState {
-        self.0
-            .observation()
-            .map_or(FieldState::Unread(UnreadReason::NotRequested), |found| {
-                found.field(field)
-            })
+        let unread = FieldState::Unread(UnreadReason::NotRequested);
+        let observation = self.0.observation();
+        observation.map_or(unread, |found| found.field(field))
     }
 
     pub fn users(self) -> Vec<User<'v>> {
@@ -311,6 +310,14 @@ impl<'v> Fields<'v> {
     pub fn address(self, field: &str) -> Result<Option<Address>, Error> {
         self.convert(field, |value| match value {
             Value::Address(address) => Some(*address),
+            Value::Text(text) => text.parse().ok(),
+            _ => None,
+        })
+    }
+
+    pub fn network(self, field: &str) -> Result<Option<Network>, Error> {
+        self.convert(field, |value| match value {
+            Value::Address(address) => address.to_string().parse().ok(),
             Value::Text(text) => text.parse().ok(),
             _ => None,
         })
@@ -449,7 +456,7 @@ macro_rules! read_kind {
     ($(#[$doc:meta])* $name:ident, $kind:literal, $access:ident) => {
         $(#[$doc])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-        pub struct $name<'v>($crate::model::runtime::Fields<'v>);
+        pub struct $name<'v>(pub(crate) $crate::model::runtime::Fields<'v>);
 
         impl<'v> $crate::model::runtime::ReadKind<'v> for $name<'v> {
             const KIND: &'static str = $kind;

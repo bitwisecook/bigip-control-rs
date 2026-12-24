@@ -132,8 +132,9 @@ impl PyObservation {
     /// has it, and `complete` says that every part was read.
     #[new]
     #[pyo3(signature = (key, *, source, revision = None, complete = true, presence = "present"))]
+    #[expect(clippy::needless_pass_by_value, reason = "a key arrives by value")]
     fn new(
-        key: &PyKey,
+        key: PyKey,
         source: &str,
         revision: Option<u64>,
         complete: bool,

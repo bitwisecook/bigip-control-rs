@@ -16,7 +16,7 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, OrKeyword, PartsEdit};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// ltm.
@@ -31257,8 +31257,8 @@ impl<'v> Virtual<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn source(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("source")
+    pub fn source(&self) -> Result<Option<Network>, Error> {
+        self.0.network("source")
     }
 
     /// State. Allows this listener to accept new connections. Default: `true`.
@@ -32032,8 +32032,8 @@ impl VirtualEdit<'_> {
     /// Sets `source`.
     ///
     /// Source address. Source address or network allowed to match this virtual.
-    pub fn set_source(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("source", Value::Text(value.into()));
+    pub fn set_source(&mut self, value: Network) -> &mut Self {
+        self.0.set("source", Value::Text(value.to_string().into()));
         self
     }
 

@@ -16,7 +16,7 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, OrKeyword, PartsEdit};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// sys.

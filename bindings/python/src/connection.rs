@@ -367,13 +367,16 @@ fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
     if let Ok(d) = value.cast::<PyArchiveDriver>() {
         return Ok(d.get().0.clone());
     }
+    if let Ok(connection) = value.cast::<PyConnection>() {
+        return Ok(Entry(connection.get().0.clone().into(), connection.get().1));
+    }
     if value.cast::<PyTmuiDriver>().is_ok() {
         return Err(PyTypeError::new_err(
             "a TmuiDriver goes to RestDriver(..., tmui=...) or TmshDriver(..., tmui=...)",
         ));
     }
     Err(PyTypeError::new_err(format!(
-        "an authority takes a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver or a list of them, not {}",
+        "an authority takes a Connection, a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver or a list of them, not {}",
         value.get_type().name()?
     )))
 }

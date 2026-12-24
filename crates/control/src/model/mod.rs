@@ -41,12 +41,14 @@
 #[doc(hidden)]
 pub mod dynamic;
 mod link;
+mod network;
 mod runtime;
 #[cfg(feature = "model-sys")]
 mod tls;
 
 pub use bigip_object::{Address, Endpoint};
 pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};
+pub use network::Network;
 pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.
