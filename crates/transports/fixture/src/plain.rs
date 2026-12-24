@@ -16,7 +16,7 @@ use crate::gtm::{self, Objects};
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
 /// `fqdn.name` is an option of the block `fqdn`.
-const OPTIONS: [(&str, &str); 8] = [
+const OPTIONS: [(&str, &str); 9] = [
     (
         "ltm/profile/client-ssl",
         include_str!("options/client-ssl.txt"),
@@ -39,6 +39,7 @@ const OPTIONS: [(&str, &str); 8] = [
         "description description -\nport port 1812\nsecret secret -\nserver server -\n\
          timeout timeout 3\n",
     ),
+    ("net/port-list", "description description -\n"),
     ("ltm/rule", "ignore-verification ignoreVerification -\n"),
     (
         "ltm/cipher/rule",
