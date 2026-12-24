@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `mgmt`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `mgmt`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `mgmt`. */
@@ -27,14 +27,15 @@ class SharedSettingsApiStatusLogResourceProperty;
  *
  * Kind `mgmt`. Access: refer.
  */
-class Mgmt : public ::bigip::model::Object {
+class Mgmt : public ::bigip::model::Typed<Mgmt> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Mgmt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Mgmt") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Mgmt(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Mgmt>(::std::move(view), observation) {}
 };
 
 /**
@@ -42,15 +43,15 @@ class Mgmt : public ::bigip::model::Object {
  *
  * Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
  */
-class SharedSettingsApiStatusAvailability : public ::bigip::model::Object {
+class SharedSettingsApiStatusAvailability : public ::bigip::model::Typed<SharedSettingsApiStatusAvailability> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt/shared/settings/api-status/availability";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedSettingsApiStatusAvailability(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SharedSettingsApiStatusAvailability") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SharedSettingsApiStatusAvailability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SharedSettingsApiStatusAvailability>(::std::move(view), observation) {}
 };
 
 /**
@@ -58,15 +59,15 @@ class SharedSettingsApiStatusAvailability : public ::bigip::model::Object {
  *
  * Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
  */
-class SharedSettingsApiStatusLogResource : public ::bigip::model::Object {
+class SharedSettingsApiStatusLogResource : public ::bigip::model::Typed<SharedSettingsApiStatusLogResource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt/shared/settings/api-status/log/resource";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedSettingsApiStatusLogResource(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SharedSettingsApiStatusLogResource") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SharedSettingsApiStatusLogResource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SharedSettingsApiStatusLogResource>(::std::move(view), observation) {}
 };
 
 /**
@@ -74,15 +75,16 @@ class SharedSettingsApiStatusLogResource : public ::bigip::model::Object {
  *
  * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
  */
-class SharedSettingsApiStatusLogResourceProperty : public ::bigip::model::Object {
+class SharedSettingsApiStatusLogResourceProperty
+    : public ::bigip::model::Typed<SharedSettingsApiStatusLogResourceProperty> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt/shared/settings/api-status/log/resource-property";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedSettingsApiStatusLogResourceProperty(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SharedSettingsApiStatusLogResourceProperty") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SharedSettingsApiStatusLogResourceProperty(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SharedSettingsApiStatusLogResourceProperty>(::std::move(view), observation) {}
 };
 
 } // namespace bigip::model::mgmt

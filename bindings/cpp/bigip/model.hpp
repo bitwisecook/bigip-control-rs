@@ -113,6 +113,147 @@ inline std::optional<Endpoint> pool_member_endpoint(std::string_view name,
     return detail::endpoint_value(*owned);
 }
 
+/** An IP address with its route domain, such as `10.0.0.1%5`. */
+struct Address {
+    std::variant<IPv4Address, IPv6Address> ip; /**< The bytes of the address. */
+    std::optional<std::uint32_t> route_domain; /**< Without one, the default route domain of the partition. */
+    friend bool operator==(const Address &one, const Address &other) {
+        return one.ip == other.ip && one.route_domain == other.route_domain;
+    }
+    friend bool operator!=(const Address &one, const Address &other) { return !(one == other); }
+};
+
+/** An address and the length of its prefix, such as `10.0.0.0%5/8`. It keeps the bits of a host. */
+struct Network {
+    Address address; /**< The address. */
+    unsigned prefix; /**< Number of fixed bits. */
+    /** True if an address is in the network. The route domains do not count. */
+    bool contains(const Address &other) const {
+        if (address.ip.index() != other.ip.index()) return false;
+        const auto same = [this](const auto &mine, const auto &theirs) {
+            for (std::size_t bit = 0; bit < prefix && bit < mine.size() * 8; ++bit) {
+                if (((mine[bit / 8] ^ theirs[bit / 8]) >> (7 - bit % 8)) & 1) return false;
+            }
+            return true;
+        };
+        if (const auto *ipv4 = std::get_if<IPv4Address>(&address.ip)) return same(*ipv4, std::get<IPv4Address>(other.ip));
+        return same(std::get<IPv6Address>(address.ip), std::get<IPv6Address>(other.ip));
+    }
+    friend bool operator==(const Network &one, const Network &other) {
+        return one.address == other.address && one.prefix == other.prefix;
+    }
+    friend bool operator!=(const Network &one, const Network &other) { return !(one == other); }
+};
+
+namespace detail {
+inline bool starts_with(std::string_view text, std::string_view start) { return text.substr(0, start.size()) == start; }
+
+inline std::string route_domain_text(const std::optional<std::uint32_t> &route_domain) {
+    return route_domain ? "%" + std::to_string(*route_domain) : std::string();
+}
+}
+
+/**
+ * Parses an address in the syntax of the BIG-IP. `any` and `any6` are the addresses with only zeros.
+ * It does not use DNS.
+ * @throws std::invalid_argument If the text is not an address.
+ */
+inline Address parse_address(std::string_view source) {
+    std::string text(source);
+    if (detail::starts_with(source, "any6")) {
+        text = "::" + text.substr(4);
+    } else if (detail::starts_with(source, "any")) {
+        text = "0.0.0.0" + text.substr(3);
+    }
+    const auto endpoint = parse_endpoint(text);
+    if (!endpoint.port && !endpoint.folder) {
+        if (const auto *ipv4 = std::get_if<IPv4Address>(&endpoint.address)) return {*ipv4, endpoint.route_domain};
+        if (const auto *ipv6 = std::get_if<IPv6Address>(&endpoint.address)) return {*ipv6, endpoint.route_domain};
+    }
+    throw std::invalid_argument("Not a BIG-IP address: " + std::string(source));
+}
+
+/**
+ * Parses a network in the syntax of the BIG-IP. A text without a length is one address, and `any` is
+ * every address.
+ * @throws std::invalid_argument If the text is not a network.
+ */
+inline Network parse_network(std::string_view source) {
+    const auto slash = source.find('/');
+    const auto address = parse_address(source.substr(0, slash));
+    const unsigned bits = std::holds_alternative<IPv4Address>(address.ip) ? 32 : 128;
+    if (slash == std::string_view::npos) return {address, detail::starts_with(source, "any") ? 0 : bits};
+    const auto length = source.substr(slash + 1);
+    unsigned prefix = 0;
+    for (const char digit : length) {
+        if (digit < '0' || digit > '9' || prefix > bits) prefix = bits + 1;
+        else prefix = prefix * 10 + static_cast<unsigned>(digit - '0');
+    }
+    if (length.empty() || prefix > bits) throw std::invalid_argument("Not a BIG-IP network: " + std::string(source));
+    return {address, prefix};
+}
+
+/** The text of an IPv4 address. */
+inline std::string to_string(const IPv4Address &address) {
+    std::string text;
+    for (const auto octet : address) text += (text.empty() ? "" : ".") + std::to_string(octet);
+    return text;
+}
+
+/** The shortest text of an IPv6 address, as RFC 5952 writes it. */
+inline std::string to_string(const IPv6Address &address) {
+    std::array<unsigned, 8> groups{};
+    for (std::size_t i = 0; i < 8; ++i) groups[i] = static_cast<unsigned>(address[2 * i] << 8 | address[2 * i + 1]);
+    // The longest run of two or more zeros, and the first of equal runs.
+    std::size_t best = 8, length = 1;
+    for (std::size_t i = 0, start = 0; i < 8; ++i) {
+        if (groups[i] != 0) start = i + 1;
+        else if (i + 1 - start > length) { best = start; length = i + 1 - start; }
+    }
+    std::string text;
+    for (std::size_t i = 0; i < 8;) {
+        if (i == best) {
+            text += "::";
+            i += length;
+            continue;
+        }
+        if (!text.empty() && text.back() != ':') text += ':';
+        bool digits = false;
+        for (int shift = 12; shift >= 0; shift -= 4) {
+            const auto digit = groups[i] >> shift & 0xF;
+            digits = digits || digit != 0 || shift == 0;
+            if (digits) text += "0123456789abcdef"[digit];
+        }
+        ++i;
+    }
+    return text;
+}
+
+/** The text in the syntax of the BIG-IP, such as `10.0.0.1%5`. */
+inline std::string to_string(const Address &address) {
+    return std::visit([](const auto &ip) { return to_string(ip); }, address.ip) +
+           detail::route_domain_text(address.route_domain);
+}
+
+/** The text in the syntax of the BIG-IP, such as `10.0.0.0%5/8`. */
+inline std::string to_string(const Network &network) {
+    return to_string(network.address) + "/" + std::to_string(network.prefix);
+}
+
+/** The text in the syntax of the BIG-IP, such as `/Common/192.0.2.10%5:443`. An IPv6 address has a point before the port. */
+inline std::string to_string(const Endpoint &endpoint) {
+    std::string text = endpoint.folder ? *endpoint.folder + "/" : std::string();
+    if (const auto *ipv4 = std::get_if<IPv4Address>(&endpoint.address)) text += to_string(*ipv4);
+    else if (const auto *ipv6 = std::get_if<IPv6Address>(&endpoint.address)) text += to_string(*ipv6);
+    else text += std::get<std::string>(endpoint.address);
+    text += detail::route_domain_text(endpoint.route_domain);
+    if (endpoint.port) {
+        text += std::holds_alternative<IPv6Address>(endpoint.address) ? "." : ":";
+        text += std::to_string(endpoint.port->number);
+    }
+    return text;
+}
+
 /** How a monitor policy uses its monitors. */
 enum class MonitorMode : std::uint32_t {
     inherit = BIGIP_MONITOR_INHERIT, disabled = BIGIP_MONITOR_DISABLED,

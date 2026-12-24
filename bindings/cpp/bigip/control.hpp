@@ -734,6 +734,16 @@ private:
 
 class Key;
 
+namespace model {
+class Object;
+template <typename Self>
+class Ref;
+}
+
+namespace detail {
+struct Handles;
+}
+
 /** The key of an object, lent by a Key or an Observation: its catalogue kind and its full name. */
 class KeyView {
 public:
@@ -765,13 +775,34 @@ private:
     friend class Transaction;
     friend class Preview;
     friend class Claim;
+    friend struct detail::Handles;
     explicit KeyView(const bigip_key *key) noexcept : key_(key) {}
     const bigip_key *key_;
 };
 
-/** The key of an object, from Device::key(). No I/O. It converts to a KeyView. */
+/** The key of an object: its catalogue kind and its full name. A copy is cheap. It converts to a KeyView. */
 class Key {
 public:
+    /**
+     * The key of an object of a catalogue kind, such as `ltm/pool`. The name of the only object of its
+     * kind is empty. No I/O.
+     * @throws invalid_error If the catalogue does not have the kind.
+     */
+    Key(std::string_view kind, std::string_view name) {
+        const auto kind_text = detail::c_text(kind);
+        const auto name_text = detail::c_text(name);
+        bigip_key *key = nullptr;
+        detail::control_call(
+            [&](bigip_error **error) { return bigip_key_new(kind_text.c_str(), name_text.c_str(), &key, error); });
+        key_ = {key, bigip_key_free};
+    }
+    /** A copy of a lent key. */
+    Key(KeyView key) { *this = key.parent() ? Key(*key.parent()).part(key.kind(), key.name()) : Key(key.kind(), key.name()); }
+    /** The key of an object of the model, or of its name. */
+    template <typename Named, typename = std::enable_if_t<
+                                  std::is_convertible_v<decltype(std::declval<const Named &>().ref()), KeyView>>>
+    Key(const Named &named) : Key(KeyView(named.ref())) {}
+
     std::string_view kind() const noexcept { return bigip_key_kind(key_.get()); }
     std::string_view name() const noexcept { return bigip_key_name(key_.get()); }
     operator KeyView() const noexcept { return KeyView(key_.get()); }
@@ -780,11 +811,11 @@ public:
     /** As KeyView::part(). */
     Key part(std::string_view kind, std::string_view name) const { return KeyView(key_.get()).part(kind, name); }
 
-  private:
+private:
     friend class KeyView;
     friend class Device;
-    explicit Key(bigip_key *key) noexcept : key_(key) {}
-    detail::Owned<bigip_key, bigip_key_free> key_;
+    explicit Key(bigip_key *key) : key_(key, bigip_key_free) {}
+    std::shared_ptr<const bigip_key> key_;
 };
 
 inline Key KeyView::part(std::string_view kind, std::string_view name) const {
@@ -920,6 +951,7 @@ public:
 
 private:
     friend class View;
+    friend struct detail::Handles;
     Observation(const bigip_observation *observation, const bigip_view *view) noexcept
         : observation_(observation), view_(view) {}
     static Field field_of(const bigip_field &field) {
@@ -929,7 +961,24 @@ private:
     const bigip_view *view_;
 };
 
-/** A loaded view. It never changes, and access does no I/O. Iterate it for each observation, in key order. */
+/** A kind that the device refused in a partial load. */
+struct RefusedKind {
+    std::string kind; /**< Catalogue kind, such as `asm/policy`. */
+    error reason; /**< Why the device refused it. */
+};
+
+/**
+ * A loaded view. It never changes, and access does no I/O. A copy is cheap, and shares the objects.
+ *
+ * The typed functions need the header of the module, such as bigip/model/ltm.hpp:
+ *
+ * ```cpp
+ * const auto server = view.at<ltm::Virtual>("/Shop/checkout");
+ * for (const auto &pool : view.all<ltm::Pool>()) std::cout << pool.name() << '\n';
+ * ```
+ *
+ * To iterate the view gives each observation, in key order: the facts without the types of the model.
+ */
 class View {
 public:
     /** Iterator over the observations. */
@@ -958,13 +1007,49 @@ public:
     bool empty() const noexcept { return size() == 0; }
     iterator begin() const noexcept { return iterator(view_.get(), 0); }
     iterator end() const noexcept { return iterator(view_.get(), size()); }
-    /** The object of a key, or std::nullopt if the view does not have it. */
+    /**
+     * The object of a kind with a name. The only object of its kind needs no name.
+     * @throws not_found_error If the device does not have it.
+     * @throws not_loaded_error If the load did not read it.
+     */
+    template <typename Kind>
+    Kind at(std::string_view name = {}) const;
+    /** The object of a name, such as `ltm::Pool::named("/Common/web")`. */
+    template <typename Kind>
+    Kind at(const model::Ref<Kind> &name) const;
+    /**
+     * The object of a kind with a name, or std::nullopt if the device does not have it.
+     * @throws not_loaded_error If the load did not read it, so the view cannot tell.
+     */
+    template <typename Kind>
+    std::optional<Kind> find(std::string_view name = {}) const;
+    /**
+     * Each object of a kind. An empty vector is a proof that the device has none.
+     * @throws not_loaded_error If the load did not read the kind.
+     */
+    template <typename Kind>
+    std::vector<Kind> all() const;
+    /** Each object, of any kind. Object::as() gives its type. */
+    std::vector<model::Object> objects() const;
+    /** The kinds that the device refused. Only a load with LoadOptions::partial has them. */
+    std::vector<RefusedKind> refused() const {
+        std::vector<RefusedKind> refused;
+        for (std::size_t i = 0; i < bigip_view_refused_count(view_.get()); ++i) {
+            const char *kind = bigip_view_refused_at(view_.get(), i);
+            bigip_error *raw = nullptr;
+            static_cast<void>(bigip_view_check_kind(view_.get(), kind, &raw));
+            const std::unique_ptr<bigip_error, decltype(&bigip_error_free)> owned(raw, bigip_error_free);
+            refused.push_back({kind, error(detail::error_record(owned.get()))});
+        }
+        return refused;
+    }
+    /** The observation of a key, or std::nullopt if the view does not have it. */
     std::optional<Observation> find(KeyView key) const noexcept {
         const auto *found = bigip_view_get(view_.get(), key.key_);
         if (!found) return std::nullopt;
         return Observation(found, view_.get());
     }
-    /** The object of a key. @throws std::out_of_range If the view does not have it. */
+    /** The observation of a key. @throws std::out_of_range If the view does not have it. */
     Observation at(KeyView key) const {
         auto found = find(key);
         if (!found) throw std::out_of_range("The view has no object " + std::string(key.name()));
@@ -979,7 +1064,8 @@ public:
 private:
     friend class Device;
     friend class Observation;
-    explicit View(bigip_view *view) noexcept : view_(view) {}
+    friend struct detail::Handles;
+    explicit View(bigip_view *view) : view_(view, bigip_view_free) {}
     static std::vector<SourceDifference> differences_of(const bigip_view *view) {
         // The C library gives one entry for each other driver, next to each other.
         std::vector<SourceDifference> differences;
@@ -999,8 +1085,35 @@ private:
         }
         return differences;
     }
-    detail::Owned<bigip_view, bigip_view_free> view_;
+    std::shared_ptr<const bigip_view> view_;
 };
+
+namespace detail {
+/** The C handles, for the typed objects of the model. */
+struct Handles {
+    static const bigip_view *of(const View &view) noexcept { return view.view_.get(); }
+    static const bigip_key *of(KeyView key) noexcept { return key.key_; }
+    static KeyView key(const bigip_key *key) noexcept { return KeyView(key); }
+    /** The observation of an object or a part. */
+    static Observation at(const View &view, const bigip_key *key) {
+        const auto *found = find(view.view_.get(), key);
+        if (!found) throw_argument("The view has no object " + std::string(bigip_key_name(key)));
+        return Observation(found, view.view_.get());
+    }
+
+private:
+    static const bigip_observation *find(const bigip_view *view, const bigip_key *key) {
+        const auto *parent = bigip_key_parent(key);
+        if (!parent) return bigip_view_get(view, key);
+        const auto *owner = find(view, parent);
+        for (std::size_t i = 0; owner && i < bigip_observation_part_count(owner); ++i) {
+            const auto *part = bigip_observation_part_at(owner, i);
+            if (KeyView(bigip_observation_key(part)) == KeyView(key)) return part;
+        }
+        return nullptr;
+    }
+};
+}
 
 inline std::map<std::string_view, std::vector<SourceField>> Observation::differences() const {
     std::map<std::string_view, std::vector<SourceField>> differences;
@@ -1403,6 +1516,29 @@ public:
             return bigip_transaction_add(tx_.get(), key.key_, native.data(), native.size(), error);
         });
     }
+    /**
+     * The edit of an object of the model. Each call of the edit changes the draft. It needs the header of
+     * the module, such as bigip/model/ltm.hpp.
+     *
+     * ```cpp
+     * tx.edit(pool).description("checkout").min_active_members(1);
+     * tx.edit<ltm::Pool>("/Common/web").members()["web1:80"].ratio(5);
+     * ```
+     */
+    template <typename Kind>
+    typename Kind::Edit edit(const Kind &object);
+    /** The edit of an object with a name, such as `ltm::Pool::named("/Common/web")`. */
+    template <typename Kind>
+    typename Kind::Edit edit(const model::Ref<Kind> &name);
+    /** The edit of an object of a kind with a name. The only object of its kind needs no name. */
+    template <typename Kind>
+    typename Kind::Edit edit(std::string_view name = {});
+    /** Creates an object, and gives the edit that sets its fields. */
+    template <typename Kind>
+    typename Kind::Edit add(const model::Ref<Kind> &name);
+    /** Creates an object of a kind with a name, and gives the edit that sets its fields. */
+    template <typename Kind>
+    typename Kind::Edit add(std::string_view name);
     /** Deletes an object. The name is not `delete`, which is a keyword of C++. */
     void remove(KeyView key) {
         detail::control_call([&](bigip_error **error) { return bigip_transaction_delete(tx_.get(), key.key_, error); });
@@ -1576,13 +1712,22 @@ private:
 // ---------------------------------------------------------------------------------------------
 // Device, profiles, providers and adaptor
 
-/** What a load reads. Give a kind, or keys, or both. */
+/** What a load reads. Give kinds, or keys, or both. */
 struct LoadOptions {
-    std::optional<std::string_view> kind = std::nullopt; /**< Every object of a catalogue kind. */
-    std::vector<KeyView> keys = {}; /**< Objects by key. */
-    std::vector<std::string_view> follow = {}; /**< Link paths to follow, such as `pool`. */
+    std::vector<std::string_view> kinds = {}; /**< Every object of each of these catalogue kinds. */
+    std::vector<Key> keys = {}; /**< Objects by key. */
+    std::vector<std::string_view> follow = {}; /**< Link paths to follow, such as `profiles.cert-key-chain.cert`. */
     bool whole = false; /**< The account sees every partition, so a missing object is absent. */
+    bool partial = false; /**< Keep the load if the device refuses a kind. See View::refused(). */
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
+};
+
+/** What an account can see. */
+struct AccountAccess {
+    std::string account; /**< Name of the account. */
+    std::string shell; /**< Shell, such as `tmsh`. */
+    std::map<std::string, std::string> roles; /**< The role in each partition, or in `all-partitions`. */
+    bool sees_all_partitions; /**< The account sees every partition. */
 };
 
 /** What an adoption records. */
@@ -1616,18 +1761,34 @@ public:
     View load(const LoadOptions &options) const {
         detail::NativeValues values;
         std::vector<const bigip_key *> keys;
-        for (const auto &key : options.keys) keys.push_back(key.key_);
+        for (const auto &key : options.keys) keys.push_back(detail::Handles::of(key));
         bigip_load_options native{};
-        native.kind = options.kind ? values.text(*options.kind) : nullptr;
+        native.kinds = values.texts(options.kinds);
+        native.kind_count = options.kinds.size();
         native.keys = keys.data();
         native.key_count = keys.size();
         native.follow = values.texts(options.follow);
         native.follow_count = options.follow.size();
         native.whole = options.whole;
+        native.partial = options.partial;
         native.call = options.call ? options.call->native() : nullptr;
         bigip_view *view = nullptr;
         detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
         return View(view);
+    }
+    /**
+     * Loads every object of some kinds of the model. A path to follow has the catalogue names of the
+     * fields, and the view then also has the objects at its end.
+     *
+     * ```cpp
+     * const auto view = device.load<ltm::Virtual>({"default-pool", "profiles.cert-key-chain.cert"});
+     * ```
+     */
+    template <typename Kind, typename... More>
+    View load(std::vector<std::string_view> follow = {}, LoadOptions options = {}) const {
+        options.kinds.insert(options.kinds.end(), {Kind::kind, More::kind...});
+        options.follow.insert(options.follow.end(), follow.begin(), follow.end());
+        return load(options);
     }
     /** Loads one object into a view. */
     View load(KeyView key, const Call &call = Call::none()) const {
@@ -1635,6 +1796,32 @@ public:
         options.keys = {key};
         options.call = &call;
         return load(options);
+    }
+    /**
+     * Reads the version and the build. It is one small read, so it also shows if the device answers.
+     * @throws unsupported_error For an archive.
+     */
+    DeviceIdentity identity(const Call &call = Call::none()) const {
+        const bigip_software *software = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_software_read(device_.get(), call.native(), &software, error);
+        });
+        const detail::Owned<const bigip_software, bigip_software_free> owned(software);
+        return {std::string(authority()), software->version, software->build};
+    }
+    /** What the account of the first connection can see, or std::nullopt for a device without an account, such as an archive. */
+    std::optional<AccountAccess> access(const Call &call = Call::none()) const {
+        const bigip_access *access = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_access_read(device_.get(), call.native(), &access, error);
+        });
+        const detail::Owned<const bigip_access, bigip_access_free> owned(access);
+        if (!access->account) return std::nullopt;
+        AccountAccess found{access->account, access->shell, {}, access->sees_all_partitions};
+        for (std::size_t i = 0; i < access->role_count; ++i) {
+            found.roles.emplace(access->roles[i].partition, access->roles[i].role);
+        }
+        return found;
     }
     /** Reads statistics joined to a loaded view of this device. Returns the facet as JSON. */
     std::string statistics(const View &view, std::string_view kind, const Call &call = Call::none()) const {

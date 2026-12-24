@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `asm`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `asm`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `asm`. */
@@ -39,33 +39,51 @@ class MonitorsBruteForceLoginPages;
 class MonitorsPolicyBuilderCentralConfigurationAddresses;
 class OwaspPolicyScore;
 class OwaspPolicySetting;
+class PoliciesAccessProfile;
 class PoliciesActionItem;
 class PoliciesAuditLog;
 class PoliciesBlockingSettingsEvasion;
 class PoliciesBlockingSettingsHttpProtocol;
 class PoliciesBlockingSettingsViolation;
 class PoliciesBlockingSettingsWebServicesSecurity;
+class PoliciesBruteForceAttackPrevention;
 class PoliciesCharacterSet;
 class PoliciesContentProfile;
+class PoliciesCsrfUrl;
+class PoliciesDeceptionResponsePage;
 class PoliciesDisabledActionItem;
+class PoliciesDisallowedGeolocation;
 class PoliciesExtraction;
+class PoliciesFlow;
 class PoliciesGraphqlProfile;
 class PoliciesGwtProfile;
 class PoliciesHistoryRevision;
 class PoliciesIdlFile;
 class PoliciesJsonProfile;
 class PoliciesJsonValidationFile;
+class PoliciesLoginPage;
+class PoliciesMicroservice;
+class PoliciesNavigationParameter;
 class PoliciesOpenApiFile;
 class PoliciesPlainTextProfile;
+class PoliciesRedirectionProtectionDomain;
+class PoliciesResponsePage;
+class PoliciesSection;
 class PoliciesSensitiveParameter;
+class PoliciesServerTechnology;
 class PoliciesSessionTrackingStatus;
 class PoliciesSignatureRequirement;
 class PoliciesSignature;
+class PoliciesSsrfHost;
 class PoliciesSuggestion;
 class PoliciesThreatCampaign;
 class PoliciesUrlsParameter;
 class PoliciesVulnerability;
 class PoliciesVulnerabilityAssessmentScannerSyncStatus;
+class PoliciesWebhook;
+class PoliciesWebsocketUrl;
+class PoliciesWhitelistIp;
+class PoliciesXmlProfile;
 class PoliciesXmlValidationFile;
 class Policy;
 class PolicyEdit;
@@ -73,62 +91,22 @@ class PolicyBuildingDisallowedFiletypes;
 class PolicyDiffs;
 class PolicyGroups;
 class PolicyTemplates;
-class PolicyAccessProfile;
-class PolicyAccessProfileEdit;
-class PolicyBruteForce;
-class PolicyBruteForceEdit;
 class PolicyCookie;
 class PolicyCookieEdit;
-class PolicyCsrfUrl;
-class PolicyCsrfUrlEdit;
-class PolicyDeceptionResponsePage;
-class PolicyDeceptionResponsePageEdit;
-class PolicyDisallowedGeolocation;
-class PolicyDisallowedGeolocationEdit;
 class PolicyFiletype;
 class PolicyFiletypeEdit;
-class PolicyFlow;
-class PolicyFlowEdit;
-class PolicyFlowParameter;
-class PolicyFlowParameterEdit;
 class PolicyHeader;
 class PolicyHeaderEdit;
 class PolicyHostName;
 class PolicyHostNameEdit;
-class PolicyIpException;
-class PolicyIpExceptionEdit;
-class PolicyLoginPage;
-class PolicyLoginPageEdit;
 class PolicyMethod;
 class PolicyMethodEdit;
-class PolicyMicroservice;
-class PolicyMicroserviceEdit;
-class PolicyNavigationParameter;
-class PolicyNavigationParameterEdit;
 class PolicyParameter;
 class PolicyParameterEdit;
-class PolicyRedirectionDomain;
-class PolicyRedirectionDomainEdit;
-class PolicyResponsePage;
-class PolicyResponsePageEdit;
-class PolicySection;
-class PolicySectionEdit;
-class PolicyServerTechnology;
-class PolicyServerTechnologyEdit;
 class PolicySignatureSet;
 class PolicySignatureSetEdit;
-class PolicySsrfHost;
-class PolicySsrfHostEdit;
 class PolicyUrl;
 class PolicyUrlEdit;
-class PolicyUrlParameter;
-class PolicyUrlParameterEdit;
-class PolicyWebhook;
-class PolicyWebhookEdit;
-class PolicyWebsocketUrl;
-class PolicyWebsocketUrlEdit;
-class PolicyXmlProfile;
-class PolicyXmlProfileEdit;
 class PredefinedPolicy;
 class Refinements;
 class ResponseCode;
@@ -137,12 +115,10 @@ class SavedFilters;
 class Sections;
 class ServerTechnologies;
 class SignatureSets;
-class SignatureSetsEdit;
 class SignatureStatuses;
 class SignatureSystemGroups;
 class SignatureSystems;
 class Signatures;
-class SignaturesEdit;
 class SubViolationsEvasions;
 class SubViolationsHttpProtocols;
 class SubViolationsWebServicesSecurities;
@@ -189,14 +165,15 @@ class WebappLanguage;
  *
  * Kind `asm`. Access: refer.
  */
-class Asm : public ::bigip::model::Object {
+class Asm : public ::bigip::model::Typed<Asm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Asm(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Asm") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Asm(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Asm>(::std::move(view), observation) {}
 };
 
 /**
@@ -204,14 +181,15 @@ class Asm : public ::bigip::model::Object {
  *
  * Kind `asm/action-items`. Access: refer.
  */
-class ActionItems : public ::bigip::model::Object {
+class ActionItems : public ::bigip::model::Typed<ActionItems> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/action-items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ActionItems(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ActionItems") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ActionItems(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ActionItems>(::std::move(view), observation) {}
 };
 
 /**
@@ -219,15 +197,15 @@ class ActionItems : public ::bigip::model::Object {
  *
  * Kind `asm/advanced-settings`. Access: refer.
  */
-class AdvancedSettings : public ::bigip::model::Object {
+class AdvancedSettings : public ::bigip::model::Typed<AdvancedSettings> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/advanced-settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AdvancedSettings(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AdvancedSettings") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AdvancedSettings(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AdvancedSettings>(::std::move(view), observation) {}
 };
 
 /**
@@ -235,14 +213,15 @@ class AdvancedSettings : public ::bigip::model::Object {
  *
  * Kind `asm/attack-types`. Access: refer.
  */
-class AttackTypes : public ::bigip::model::Object {
+class AttackTypes : public ::bigip::model::Typed<AttackTypes> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/attack-types";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AttackTypes(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AttackTypes") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AttackTypes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AttackTypes>(::std::move(view), observation) {}
 };
 
 /**
@@ -250,15 +229,15 @@ class AttackTypes : public ::bigip::model::Object {
  *
  * Kind `asm/certificates`. Access: refer.
  */
-class Certificates : public ::bigip::model::Object {
+class Certificates : public ::bigip::model::Typed<Certificates> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/certificates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Certificates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "Certificates") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Certificates(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Certificates>(::std::move(view), observation) {}
 };
 
 /**
@@ -266,14 +245,15 @@ class Certificates : public ::bigip::model::Object {
  *
  * Kind `asm/device-sync`. Access: refer.
  */
-class DeviceSync : public ::bigip::model::Object {
+class DeviceSync : public ::bigip::model::Typed<DeviceSync> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/device-sync";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceSync(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceSync") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceSync(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceSync>(::std::move(view), observation) {}
 };
 
 /**
@@ -281,15 +261,15 @@ class DeviceSync : public ::bigip::model::Object {
  *
  * Kind `asm/events/bot-defense-events`. Access: refer.
  */
-class EventsBotDefenseEvents : public ::bigip::model::Object {
+class EventsBotDefenseEvents : public ::bigip::model::Typed<EventsBotDefenseEvents> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/events/bot-defense-events";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EventsBotDefenseEvents(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EventsBotDefenseEvents") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsBotDefenseEvents(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsBotDefenseEvents>(::std::move(view), observation) {}
 };
 
 /**
@@ -297,15 +277,15 @@ class EventsBotDefenseEvents : public ::bigip::model::Object {
  *
  * Kind `asm/events/bot-incidents`. Access: refer.
  */
-class EventsBotIncidents : public ::bigip::model::Object {
+class EventsBotIncidents : public ::bigip::model::Typed<EventsBotIncidents> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/events/bot-incidents";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EventsBotIncidents(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EventsBotIncidents") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsBotIncidents(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsBotIncidents>(::std::move(view), observation) {}
 };
 
 /**
@@ -313,15 +293,15 @@ class EventsBotIncidents : public ::bigip::model::Object {
  *
  * Kind `asm/events/brute-force-attacks`. Access: refer.
  */
-class EventsBruteForceAttacks : public ::bigip::model::Object {
+class EventsBruteForceAttacks : public ::bigip::model::Typed<EventsBruteForceAttacks> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/events/brute-force-attacks";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EventsBruteForceAttacks(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EventsBruteForceAttacks") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsBruteForceAttacks(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsBruteForceAttacks>(::std::move(view), observation) {}
 };
 
 /**
@@ -329,15 +309,15 @@ class EventsBruteForceAttacks : public ::bigip::model::Object {
  *
  * Kind `asm/events/incidents`. Access: refer.
  */
-class EventsIncidents : public ::bigip::model::Object {
+class EventsIncidents : public ::bigip::model::Typed<EventsIncidents> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/events/incidents";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EventsIncidents(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EventsIncidents") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsIncidents(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsIncidents>(::std::move(view), observation) {}
 };
 
 /**
@@ -345,15 +325,15 @@ class EventsIncidents : public ::bigip::model::Object {
  *
  * Kind `asm/events/requests`. Access: refer.
  */
-class EventsRequests : public ::bigip::model::Object {
+class EventsRequests : public ::bigip::model::Typed<EventsRequests> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/events/requests";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EventsRequests(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EventsRequests") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsRequests(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsRequests>(::std::move(view), observation) {}
 };
 
 /**
@@ -361,15 +341,15 @@ class EventsRequests : public ::bigip::model::Object {
  *
  * Kind `asm/file-content-detection-formats`. Access: refer.
  */
-class FileContentDetectionFormats : public ::bigip::model::Object {
+class FileContentDetectionFormats : public ::bigip::model::Typed<FileContentDetectionFormats> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/file-content-detection-formats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileContentDetectionFormats(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileContentDetectionFormats") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FileContentDetectionFormats(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FileContentDetectionFormats>(::std::move(view), observation) {}
 };
 
 /**
@@ -377,15 +357,15 @@ class FileContentDetectionFormats : public ::bigip::model::Object {
  *
  * Kind `asm/file-transfer/downloads`. Access: refer.
  */
-class FileTransferDownloads : public ::bigip::model::Object {
+class FileTransferDownloads : public ::bigip::model::Typed<FileTransferDownloads> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/file-transfer/downloads";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileTransferDownloads(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileTransferDownloads") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FileTransferDownloads(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FileTransferDownloads>(::std::move(view), observation) {}
 };
 
 /**
@@ -393,15 +373,15 @@ class FileTransferDownloads : public ::bigip::model::Object {
  *
  * Kind `asm/file-transfer/uploads`. Access: refer.
  */
-class FileTransferUploads : public ::bigip::model::Object {
+class FileTransferUploads : public ::bigip::model::Typed<FileTransferUploads> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/file-transfer/uploads";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileTransferUploads(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FileTransferUploads") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FileTransferUploads(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FileTransferUploads>(::std::move(view), observation) {}
 };
 
 /**
@@ -409,14 +389,15 @@ class FileTransferUploads : public ::bigip::model::Object {
  *
  * Kind `asm/http-method`. Access: refer.
  */
-class HttpMethod : public ::bigip::model::Object {
+class HttpMethod : public ::bigip::model::Typed<HttpMethod> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/http-method";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpMethod(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HttpMethod") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HttpMethod(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HttpMethod>(::std::move(view), observation) {}
 };
 
 /**
@@ -424,14 +405,15 @@ class HttpMethod : public ::bigip::model::Object {
  *
  * Kind `asm/http-methods`. Access: refer.
  */
-class HttpMethods : public ::bigip::model::Object {
+class HttpMethods : public ::bigip::model::Typed<HttpMethods> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/http-methods";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpMethods(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HttpMethods") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HttpMethods(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HttpMethods>(::std::move(view), observation) {}
 };
 
 /**
@@ -439,15 +421,15 @@ class HttpMethods : public ::bigip::model::Object {
  *
  * Kind `asm/httpclass-asm`. Access: refer.
  */
-class HttpclassAsm : public ::bigip::model::Object {
+class HttpclassAsm : public ::bigip::model::Typed<HttpclassAsm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/httpclass-asm";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpclassAsm(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "HttpclassAsm") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HttpclassAsm(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HttpclassAsm>(::std::move(view), observation) {}
 };
 
 /**
@@ -455,15 +437,15 @@ class HttpclassAsm : public ::bigip::model::Object {
  *
  * Kind `asm/incident-types`. Access: refer.
  */
-class IncidentTypes : public ::bigip::model::Object {
+class IncidentTypes : public ::bigip::model::Typed<IncidentTypes> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/incident-types";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IncidentTypes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IncidentTypes") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IncidentTypes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IncidentTypes>(::std::move(view), observation) {}
 };
 
 /**
@@ -471,15 +453,15 @@ class IncidentTypes : public ::bigip::model::Object {
  *
  * Kind `asm/monitors/brute-force-login-pages`. Access: refer.
  */
-class MonitorsBruteForceLoginPages : public ::bigip::model::Object {
+class MonitorsBruteForceLoginPages : public ::bigip::model::Typed<MonitorsBruteForceLoginPages> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/monitors/brute-force-login-pages";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorsBruteForceLoginPages(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorsBruteForceLoginPages") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorsBruteForceLoginPages(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorsBruteForceLoginPages>(::std::move(view), observation) {}
 };
 
 /**
@@ -487,15 +469,16 @@ class MonitorsBruteForceLoginPages : public ::bigip::model::Object {
  *
  * Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: refer.
  */
-class MonitorsPolicyBuilderCentralConfigurationAddresses : public ::bigip::model::Object {
+class MonitorsPolicyBuilderCentralConfigurationAddresses
+    : public ::bigip::model::Typed<MonitorsPolicyBuilderCentralConfigurationAddresses> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/monitors/policy-builder/central-configuration-addresses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorsPolicyBuilderCentralConfigurationAddresses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorsPolicyBuilderCentralConfigurationAddresses") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorsPolicyBuilderCentralConfigurationAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorsPolicyBuilderCentralConfigurationAddresses>(::std::move(view), observation) {}
 };
 
 /**
@@ -503,15 +486,15 @@ class MonitorsPolicyBuilderCentralConfigurationAddresses : public ::bigip::model
  *
  * Kind `asm/owasp/policy-score`. Access: refer.
  */
-class OwaspPolicyScore : public ::bigip::model::Object {
+class OwaspPolicyScore : public ::bigip::model::Typed<OwaspPolicyScore> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/owasp/policy-score";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OwaspPolicyScore(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OwaspPolicyScore") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OwaspPolicyScore(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OwaspPolicyScore>(::std::move(view), observation) {}
 };
 
 /**
@@ -519,15 +502,31 @@ class OwaspPolicyScore : public ::bigip::model::Object {
  *
  * Kind `asm/owasp/policy-setting`. Access: refer.
  */
-class OwaspPolicySetting : public ::bigip::model::Object {
+class OwaspPolicySetting : public ::bigip::model::Typed<OwaspPolicySetting> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/owasp/policy-setting";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OwaspPolicySetting(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OwaspPolicySetting") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OwaspPolicySetting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OwaspPolicySetting>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/access-profiles.
+ *
+ * Kind `asm/policies/access-profiles`. Access: refer.
+ */
+class PoliciesAccessProfile : public ::bigip::model::Typed<PoliciesAccessProfile> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/access-profiles";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesAccessProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesAccessProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -535,15 +534,15 @@ class OwaspPolicySetting : public ::bigip::model::Object {
  *
  * Kind `asm/policies/action-items`. Access: refer.
  */
-class PoliciesActionItem : public ::bigip::model::Object {
+class PoliciesActionItem : public ::bigip::model::Typed<PoliciesActionItem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/action-items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesActionItem(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesActionItem") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesActionItem(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesActionItem>(::std::move(view), observation) {}
 };
 
 /**
@@ -551,15 +550,15 @@ class PoliciesActionItem : public ::bigip::model::Object {
  *
  * Kind `asm/policies/audit-logs`. Access: refer.
  */
-class PoliciesAuditLog : public ::bigip::model::Object {
+class PoliciesAuditLog : public ::bigip::model::Typed<PoliciesAuditLog> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/audit-logs";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesAuditLog(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesAuditLog") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesAuditLog(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesAuditLog>(::std::move(view), observation) {}
 };
 
 /**
@@ -567,15 +566,15 @@ class PoliciesAuditLog : public ::bigip::model::Object {
  *
  * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
  */
-class PoliciesBlockingSettingsEvasion : public ::bigip::model::Object {
+class PoliciesBlockingSettingsEvasion : public ::bigip::model::Typed<PoliciesBlockingSettingsEvasion> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/evasions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesBlockingSettingsEvasion(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesBlockingSettingsEvasion") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesBlockingSettingsEvasion(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesBlockingSettingsEvasion>(::std::move(view), observation) {}
 };
 
 /**
@@ -583,15 +582,15 @@ class PoliciesBlockingSettingsEvasion : public ::bigip::model::Object {
  *
  * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
  */
-class PoliciesBlockingSettingsHttpProtocol : public ::bigip::model::Object {
+class PoliciesBlockingSettingsHttpProtocol : public ::bigip::model::Typed<PoliciesBlockingSettingsHttpProtocol> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/http-protocols";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesBlockingSettingsHttpProtocol(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesBlockingSettingsHttpProtocol") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesBlockingSettingsHttpProtocol(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesBlockingSettingsHttpProtocol>(::std::move(view), observation) {}
 };
 
 /**
@@ -599,15 +598,15 @@ class PoliciesBlockingSettingsHttpProtocol : public ::bigip::model::Object {
  *
  * Kind `asm/policies/blocking-settings/violations`. Access: refer.
  */
-class PoliciesBlockingSettingsViolation : public ::bigip::model::Object {
+class PoliciesBlockingSettingsViolation : public ::bigip::model::Typed<PoliciesBlockingSettingsViolation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/violations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesBlockingSettingsViolation(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesBlockingSettingsViolation") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesBlockingSettingsViolation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesBlockingSettingsViolation>(::std::move(view), observation) {}
 };
 
 /**
@@ -615,15 +614,32 @@ class PoliciesBlockingSettingsViolation : public ::bigip::model::Object {
  *
  * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
  */
-class PoliciesBlockingSettingsWebServicesSecurity : public ::bigip::model::Object {
+class PoliciesBlockingSettingsWebServicesSecurity
+    : public ::bigip::model::Typed<PoliciesBlockingSettingsWebServicesSecurity> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/web-services-securities";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesBlockingSettingsWebServicesSecurity(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesBlockingSettingsWebServicesSecurity") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesBlockingSettingsWebServicesSecurity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesBlockingSettingsWebServicesSecurity>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/brute-force-attack-preventions.
+ *
+ * Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
+ */
+class PoliciesBruteForceAttackPrevention : public ::bigip::model::Typed<PoliciesBruteForceAttackPrevention> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/brute-force-attack-preventions";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesBruteForceAttackPrevention(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesBruteForceAttackPrevention>(::std::move(view), observation) {}
 };
 
 /**
@@ -631,15 +647,15 @@ class PoliciesBlockingSettingsWebServicesSecurity : public ::bigip::model::Objec
  *
  * Kind `asm/policies/character-sets`. Access: refer.
  */
-class PoliciesCharacterSet : public ::bigip::model::Object {
+class PoliciesCharacterSet : public ::bigip::model::Typed<PoliciesCharacterSet> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/character-sets";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesCharacterSet(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesCharacterSet") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesCharacterSet(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesCharacterSet>(::std::move(view), observation) {}
 };
 
 /**
@@ -647,15 +663,47 @@ class PoliciesCharacterSet : public ::bigip::model::Object {
  *
  * Kind `asm/policies/content-profiles`. Access: refer.
  */
-class PoliciesContentProfile : public ::bigip::model::Object {
+class PoliciesContentProfile : public ::bigip::model::Typed<PoliciesContentProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/content-profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesContentProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesContentProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesContentProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesContentProfile>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/csrf-urls.
+ *
+ * Kind `asm/policies/csrf-urls`. Access: refer.
+ */
+class PoliciesCsrfUrl : public ::bigip::model::Typed<PoliciesCsrfUrl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/csrf-urls";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesCsrfUrl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesCsrfUrl>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/deception-response-pages.
+ *
+ * Kind `asm/policies/deception-response-pages`. Access: refer.
+ */
+class PoliciesDeceptionResponsePage : public ::bigip::model::Typed<PoliciesDeceptionResponsePage> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/deception-response-pages";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesDeceptionResponsePage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesDeceptionResponsePage>(::std::move(view), observation) {}
 };
 
 /**
@@ -663,15 +711,31 @@ class PoliciesContentProfile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/disabled-action-items`. Access: refer.
  */
-class PoliciesDisabledActionItem : public ::bigip::model::Object {
+class PoliciesDisabledActionItem : public ::bigip::model::Typed<PoliciesDisabledActionItem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/disabled-action-items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesDisabledActionItem(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesDisabledActionItem") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesDisabledActionItem(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesDisabledActionItem>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/disallowed-geolocations.
+ *
+ * Kind `asm/policies/disallowed-geolocations`. Access: refer.
+ */
+class PoliciesDisallowedGeolocation : public ::bigip::model::Typed<PoliciesDisallowedGeolocation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/disallowed-geolocations";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesDisallowedGeolocation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesDisallowedGeolocation>(::std::move(view), observation) {}
 };
 
 /**
@@ -679,15 +743,31 @@ class PoliciesDisabledActionItem : public ::bigip::model::Object {
  *
  * Kind `asm/policies/extractions`. Access: refer.
  */
-class PoliciesExtraction : public ::bigip::model::Object {
+class PoliciesExtraction : public ::bigip::model::Typed<PoliciesExtraction> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/extractions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesExtraction(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesExtraction") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesExtraction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesExtraction>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/flows.
+ *
+ * Kind `asm/policies/flows`. Access: refer.
+ */
+class PoliciesFlow : public ::bigip::model::Typed<PoliciesFlow> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/flows";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesFlow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesFlow>(::std::move(view), observation) {}
 };
 
 /**
@@ -695,15 +775,15 @@ class PoliciesExtraction : public ::bigip::model::Object {
  *
  * Kind `asm/policies/graphql-profiles`. Access: refer.
  */
-class PoliciesGraphqlProfile : public ::bigip::model::Object {
+class PoliciesGraphqlProfile : public ::bigip::model::Typed<PoliciesGraphqlProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/graphql-profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesGraphqlProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesGraphqlProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesGraphqlProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesGraphqlProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -711,15 +791,15 @@ class PoliciesGraphqlProfile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/gwt-profiles`. Access: refer.
  */
-class PoliciesGwtProfile : public ::bigip::model::Object {
+class PoliciesGwtProfile : public ::bigip::model::Typed<PoliciesGwtProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/gwt-profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesGwtProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesGwtProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesGwtProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesGwtProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -727,15 +807,15 @@ class PoliciesGwtProfile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/history-revisions`. Access: refer.
  */
-class PoliciesHistoryRevision : public ::bigip::model::Object {
+class PoliciesHistoryRevision : public ::bigip::model::Typed<PoliciesHistoryRevision> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/history-revisions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesHistoryRevision(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesHistoryRevision") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesHistoryRevision(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesHistoryRevision>(::std::move(view), observation) {}
 };
 
 /**
@@ -743,15 +823,15 @@ class PoliciesHistoryRevision : public ::bigip::model::Object {
  *
  * Kind `asm/policies/idl-files`. Access: refer.
  */
-class PoliciesIdlFile : public ::bigip::model::Object {
+class PoliciesIdlFile : public ::bigip::model::Typed<PoliciesIdlFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/idl-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesIdlFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesIdlFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesIdlFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesIdlFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -759,15 +839,15 @@ class PoliciesIdlFile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/json-profiles`. Access: refer.
  */
-class PoliciesJsonProfile : public ::bigip::model::Object {
+class PoliciesJsonProfile : public ::bigip::model::Typed<PoliciesJsonProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/json-profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesJsonProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesJsonProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesJsonProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesJsonProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -775,15 +855,63 @@ class PoliciesJsonProfile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/json-validation-files`. Access: refer.
  */
-class PoliciesJsonValidationFile : public ::bigip::model::Object {
+class PoliciesJsonValidationFile : public ::bigip::model::Typed<PoliciesJsonValidationFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/json-validation-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesJsonValidationFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesJsonValidationFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesJsonValidationFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesJsonValidationFile>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/login-pages.
+ *
+ * Kind `asm/policies/login-pages`. Access: refer.
+ */
+class PoliciesLoginPage : public ::bigip::model::Typed<PoliciesLoginPage> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/login-pages";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesLoginPage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesLoginPage>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/microservices.
+ *
+ * Kind `asm/policies/microservices`. Access: refer.
+ */
+class PoliciesMicroservice : public ::bigip::model::Typed<PoliciesMicroservice> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/microservices";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesMicroservice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesMicroservice>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/navigation-parameters.
+ *
+ * Kind `asm/policies/navigation-parameters`. Access: refer.
+ */
+class PoliciesNavigationParameter : public ::bigip::model::Typed<PoliciesNavigationParameter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/navigation-parameters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesNavigationParameter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesNavigationParameter>(::std::move(view), observation) {}
 };
 
 /**
@@ -791,15 +919,15 @@ class PoliciesJsonValidationFile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/open-api-files`. Access: refer.
  */
-class PoliciesOpenApiFile : public ::bigip::model::Object {
+class PoliciesOpenApiFile : public ::bigip::model::Typed<PoliciesOpenApiFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/open-api-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesOpenApiFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesOpenApiFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesOpenApiFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesOpenApiFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -807,15 +935,63 @@ class PoliciesOpenApiFile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/plain-text-profiles`. Access: refer.
  */
-class PoliciesPlainTextProfile : public ::bigip::model::Object {
+class PoliciesPlainTextProfile : public ::bigip::model::Typed<PoliciesPlainTextProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/plain-text-profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesPlainTextProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesPlainTextProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesPlainTextProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesPlainTextProfile>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/redirection-protection-domains.
+ *
+ * Kind `asm/policies/redirection-protection-domains`. Access: refer.
+ */
+class PoliciesRedirectionProtectionDomain : public ::bigip::model::Typed<PoliciesRedirectionProtectionDomain> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/redirection-protection-domains";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesRedirectionProtectionDomain(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesRedirectionProtectionDomain>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/response-pages.
+ *
+ * Kind `asm/policies/response-pages`. Access: refer.
+ */
+class PoliciesResponsePage : public ::bigip::model::Typed<PoliciesResponsePage> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/response-pages";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesResponsePage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesResponsePage>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/sections.
+ *
+ * Kind `asm/policies/sections`. Access: refer.
+ */
+class PoliciesSection : public ::bigip::model::Typed<PoliciesSection> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/sections";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSection>(::std::move(view), observation) {}
 };
 
 /**
@@ -823,15 +999,31 @@ class PoliciesPlainTextProfile : public ::bigip::model::Object {
  *
  * Kind `asm/policies/sensitive-parameters`. Access: refer.
  */
-class PoliciesSensitiveParameter : public ::bigip::model::Object {
+class PoliciesSensitiveParameter : public ::bigip::model::Typed<PoliciesSensitiveParameter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/sensitive-parameters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesSensitiveParameter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesSensitiveParameter") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSensitiveParameter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSensitiveParameter>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/server-technologies.
+ *
+ * Kind `asm/policies/server-technologies`. Access: refer.
+ */
+class PoliciesServerTechnology : public ::bigip::model::Typed<PoliciesServerTechnology> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/server-technologies";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesServerTechnology(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesServerTechnology>(::std::move(view), observation) {}
 };
 
 /**
@@ -839,15 +1031,15 @@ class PoliciesSensitiveParameter : public ::bigip::model::Object {
  *
  * Kind `asm/policies/session-tracking-statuses`. Access: refer.
  */
-class PoliciesSessionTrackingStatus : public ::bigip::model::Object {
+class PoliciesSessionTrackingStatus : public ::bigip::model::Typed<PoliciesSessionTrackingStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/session-tracking-statuses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesSessionTrackingStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesSessionTrackingStatus") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSessionTrackingStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSessionTrackingStatus>(::std::move(view), observation) {}
 };
 
 /**
@@ -855,15 +1047,15 @@ class PoliciesSessionTrackingStatus : public ::bigip::model::Object {
  *
  * Kind `asm/policies/signature-requirements`. Access: refer.
  */
-class PoliciesSignatureRequirement : public ::bigip::model::Object {
+class PoliciesSignatureRequirement : public ::bigip::model::Typed<PoliciesSignatureRequirement> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/signature-requirements";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesSignatureRequirement(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesSignatureRequirement") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSignatureRequirement(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSignatureRequirement>(::std::move(view), observation) {}
 };
 
 /**
@@ -871,15 +1063,31 @@ class PoliciesSignatureRequirement : public ::bigip::model::Object {
  *
  * Kind `asm/policies/signatures`. Access: refer.
  */
-class PoliciesSignature : public ::bigip::model::Object {
+class PoliciesSignature : public ::bigip::model::Typed<PoliciesSignature> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesSignature(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesSignature") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSignature(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSignature>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/ssrf-hosts.
+ *
+ * Kind `asm/policies/ssrf-hosts`. Access: refer.
+ */
+class PoliciesSsrfHost : public ::bigip::model::Typed<PoliciesSsrfHost> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/ssrf-hosts";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSsrfHost(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSsrfHost>(::std::move(view), observation) {}
 };
 
 /**
@@ -887,15 +1095,15 @@ class PoliciesSignature : public ::bigip::model::Object {
  *
  * Kind `asm/policies/suggestions`. Access: refer.
  */
-class PoliciesSuggestion : public ::bigip::model::Object {
+class PoliciesSuggestion : public ::bigip::model::Typed<PoliciesSuggestion> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/suggestions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesSuggestion(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesSuggestion") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesSuggestion(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesSuggestion>(::std::move(view), observation) {}
 };
 
 /**
@@ -903,15 +1111,15 @@ class PoliciesSuggestion : public ::bigip::model::Object {
  *
  * Kind `asm/policies/threat-campaigns`. Access: refer.
  */
-class PoliciesThreatCampaign : public ::bigip::model::Object {
+class PoliciesThreatCampaign : public ::bigip::model::Typed<PoliciesThreatCampaign> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/threat-campaigns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesThreatCampaign(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesThreatCampaign") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesThreatCampaign(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesThreatCampaign>(::std::move(view), observation) {}
 };
 
 /**
@@ -919,15 +1127,15 @@ class PoliciesThreatCampaign : public ::bigip::model::Object {
  *
  * Kind `asm/policies/urls/parameters`. Access: refer.
  */
-class PoliciesUrlsParameter : public ::bigip::model::Object {
+class PoliciesUrlsParameter : public ::bigip::model::Typed<PoliciesUrlsParameter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/urls/parameters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesUrlsParameter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesUrlsParameter") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesUrlsParameter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesUrlsParameter>(::std::move(view), observation) {}
 };
 
 /**
@@ -935,15 +1143,15 @@ class PoliciesUrlsParameter : public ::bigip::model::Object {
  *
  * Kind `asm/policies/vulnerabilities`. Access: refer.
  */
-class PoliciesVulnerability : public ::bigip::model::Object {
+class PoliciesVulnerability : public ::bigip::model::Typed<PoliciesVulnerability> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/vulnerabilities";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesVulnerability(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesVulnerability") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesVulnerability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesVulnerability>(::std::move(view), observation) {}
 };
 
 /**
@@ -951,15 +1159,80 @@ class PoliciesVulnerability : public ::bigip::model::Object {
  *
  * Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
  */
-class PoliciesVulnerabilityAssessmentScannerSyncStatus : public ::bigip::model::Object {
+class PoliciesVulnerabilityAssessmentScannerSyncStatus
+    : public ::bigip::model::Typed<PoliciesVulnerabilityAssessmentScannerSyncStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/vulnerability-assessment/scanner-sync-statuses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesVulnerabilityAssessmentScannerSyncStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesVulnerabilityAssessmentScannerSyncStatus") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesVulnerabilityAssessmentScannerSyncStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesVulnerabilityAssessmentScannerSyncStatus>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/webhooks.
+ *
+ * Kind `asm/policies/webhooks`. Access: refer.
+ */
+class PoliciesWebhook : public ::bigip::model::Typed<PoliciesWebhook> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/webhooks";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesWebhook(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesWebhook>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/websocket-urls.
+ *
+ * Kind `asm/policies/websocket-urls`. Access: refer.
+ */
+class PoliciesWebsocketUrl : public ::bigip::model::Typed<PoliciesWebsocketUrl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/websocket-urls";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesWebsocketUrl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesWebsocketUrl>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/whitelist-ips.
+ *
+ * Kind `asm/policies/whitelist-ips`. Access: refer.
+ */
+class PoliciesWhitelistIp : public ::bigip::model::Typed<PoliciesWhitelistIp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/whitelist-ips";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesWhitelistIp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesWhitelistIp>(::std::move(view), observation) {}
+};
+
+/**
+ * asm/policies/xml-profiles.
+ *
+ * Kind `asm/policies/xml-profiles`. Access: refer.
+ */
+class PoliciesXmlProfile : public ::bigip::model::Typed<PoliciesXmlProfile> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/xml-profiles";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesXmlProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesXmlProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -967,302 +1240,217 @@ class PoliciesVulnerabilityAssessmentScannerSyncStatus : public ::bigip::model::
  *
  * Kind `asm/policies/xml-validation-files`. Access: refer.
  */
-class PoliciesXmlValidationFile : public ::bigip::model::Object {
+class PoliciesXmlValidationFile : public ::bigip::model::Typed<PoliciesXmlValidationFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/xml-validation-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoliciesXmlValidationFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoliciesXmlValidationFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesXmlValidationFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesXmlValidationFile>(::std::move(view), observation) {}
 };
+
+/** The words of `enforcement-mode` of `asm/policy`. A field gives them as a bigip::model::Word. */
+enum class PolicyEnforcementMode {
+    blocking,    /**< `blocking` */
+    transparent, /**< `transparent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyEnforcementMode) noexcept {
+    return {{"blocking", "transparent"}};
+}
+
+/** The words of `path-parameter-handling` of `asm/policy`. A field gives them as a bigip::model::Word. */
+enum class PolicyPathParameterHandling {
+    as_parameters, /**< `as-parameters` */
+    as_url,        /**< `as-url` */
+    ignore,        /**< `ignore` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyPathParameterHandling) noexcept {
+    return {{"as-parameters", "as-url", "ignore"}};
+}
+
+/** The words of `database-protection-user-source` of `asm/policy`. A field gives them as a bigip::model::Word. */
+enum class PolicyDatabaseProtectionUserSource {
+    apm,         /**< `apm` */
+    login_pages, /**< `login-pages` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyDatabaseProtectionUserSource) noexcept {
+    return {{"apm", "login-pages"}};
+}
+
+/** The words of `data-guard-enforcement-mode` of `asm/policy`. A field gives them as a bigip::model::Word. */
+enum class PolicyDataGuardEnforcementMode {
+    ignore_urls_in_list,  /**< `ignore-urls-in-list` */
+    enforce_urls_in_list, /**< `enforce-urls-in-list` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyDataGuardEnforcementMode) noexcept {
+    return {{"ignore-urls-in-list", "enforce-urls-in-list"}};
+}
 
 /**
  * WAF policy.
  *
  * Kind `asm/policy`. Access: manage.
  */
-class Policy : public ::bigip::model::Object {
+class Policy : public ::bigip::model::Typed<Policy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Policy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Policy") {}
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Policy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Policy>(::std::move(view), observation) {}
+    /** Description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Enforcement mode. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> enforcement_mode() const { return text_("enforcement-mode"); }
-    /** Application language. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
-     * did not read it. */
+    /** Enforcement mode. */
+    ::std::optional<::bigip::model::Word<PolicyEnforcementMode>> enforcement_mode() const {
+        return word_<PolicyEnforcementMode>("enforcement-mode");
+    }
+    /** Application language. Only a replacement of the object changes it. */
     ::std::optional<::std::string> application_language() const { return text_("application-language"); }
-    /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. @throws bigip::not_loaded_error
-     * If the load did not read it. */
+    /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
     ::std::optional<bool> case_insensitive() const { return flag_("case-insensitive"); }
-    /** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. @throws bigip::not_loaded_error If the load
-     * did not read it. */
+    /** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
     ::std::optional<bool> protocol_independent() const { return flag_("protocol-independent"); }
-    /** Passive mode. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Passive mode. Default: `false`. */
     ::std::optional<bool> enable_passive_mode() const { return flag_("enable-passive-mode"); }
-    /** Policy type. Default: `security`. Only a replacement of the object changes it. @throws bigip::not_loaded_error
-     * If the load did not read it. */
+    /** Policy type. Default: `security`. Only a replacement of the object changes it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Active. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Active. The device sets it. */
     ::std::optional<bool> active() const { return flag_("active"); }
-    /** Changes not applied. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Changes not applied. The device sets it. */
     ::std::optional<bool> is_modified() const { return flag_("is-modified"); }
-    /** Enforcement readiness period, in days. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Enforcement readiness period, in days. */
     ::std::optional<::std::int64_t> enforcement_readiness_period() const {
         return integer_("enforcement-readiness-period");
     }
-    /** Mask credit card numbers in the request log. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Mask credit card numbers in the request log. */
     ::std::optional<bool> mask_credit_card_numbers_in_request() const {
         return flag_("mask-credit-card-numbers-in-request");
     }
-    /** Handling of path parameters. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> path_parameter_handling() const { return text_("path-parameter-handling"); }
-    /** Trigger WAF iRule events. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Handling of path parameters. */
+    ::std::optional<::bigip::model::Word<PolicyPathParameterHandling>> path_parameter_handling() const {
+        return word_<PolicyPathParameterHandling>("path-parameter-handling");
+    }
+    /** Trigger WAF iRule events. */
     ::std::optional<::std::string> trigger_asm_irule_event() const { return text_("trigger-asm-irule-event"); }
-    /** Trust the XFF header. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Trust the XFF header. */
     ::std::optional<bool> trust_xff() const { return flag_("trust-xff"); }
-    /** Event correlation. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Event correlation. */
     ::std::optional<bool> enable_event_correlation() const { return flag_("enable-event-correlation"); }
-    /** Behavioural enforcement. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Behavioural enforcement. */
     ::std::optional<bool> enable_behavioral_enforcement() const { return flag_("enable-behavioral-enforcement"); }
-    /** Maximum cookie header length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Maximum cookie header length. */
     ::std::optional<::std::string> maximum_cookie_header_length() const {
         return text_("maximum-cookie-header-length");
     }
-    /** Maximum HTTP header length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Maximum HTTP header length. */
     ::std::optional<::std::string> maximum_http_header_length() const { return text_("maximum-http-header-length"); }
-    /** Database protection. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Database protection. */
     ::std::optional<bool> database_protection_enabled() const { return flag_("database-protection-enabled"); }
-    /** Source of the user for database protection. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> database_protection_user_source() const {
-        return text_("database-protection-user-source");
+    /** Source of the user for database protection. */
+    ::std::optional<::bigip::model::Word<PolicyDatabaseProtectionUserSource>> database_protection_user_source() const {
+        return word_<PolicyDatabaseProtectionUserSource>("database-protection-user-source");
     }
-    /** Inspect file uploads for viruses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Inspect file uploads for viruses. */
     ::std::optional<bool> inspect_http_uploads() const { return flag_("inspect-http-uploads"); }
-    /** Fully automatic policy building. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Fully automatic policy building. */
     ::std::optional<bool> fully_automatic_learning() const { return flag_("fully-automatic-learning"); }
-    /** Learning mode. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Learning mode. */
     ::std::optional<::std::string> learning_mode() const { return text_("learning-mode"); }
-    /** Allowed response status codes. One code on each line. The order has no meaning. @throws bigip::not_loaded_error
-     * If the load did not read it. */
-    ::std::optional<::std::string> allowed_response_codes() const { return text_("allowed-response-codes"); }
-    /** Custom XFF headers. One header on each line. The order has no meaning. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> custom_xff_headers() const { return text_("custom-xff-headers"); }
-    /** Dynamic session ID in the URL. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> use_dynamic_session_id_in_url() const { return flag_("use-dynamic-session-id-in-url"); }
-    /** Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> dynamic_session_id_in_url() const { return text_("dynamic-session-id-in-url"); }
-    /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> dynamic_session_id_description() const {
-        return text_("dynamic-session-id-description");
-    }
-    /** Automatic apply: frequency. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_apply_frequency() const { return text_("auto-apply-frequency"); }
-    /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_all_days() const { return flag_("auto-apply-on-all-days"); }
-    /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_mondays() const { return flag_("auto-apply-on-mondays"); }
-    /** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_tuesdays() const { return flag_("auto-apply-on-tuesdays"); }
-    /** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_wednesdays() const { return flag_("auto-apply-on-wednesdays"); }
-    /** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_thursdays() const { return flag_("auto-apply-on-thursdays"); }
-    /** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_fridays() const { return flag_("auto-apply-on-fridays"); }
-    /** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_saturdays() const { return flag_("auto-apply-on-saturdays"); }
-    /** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_on_sundays() const { return flag_("auto-apply-on-sundays"); }
-    /** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> auto_apply_at_all_times() const { return flag_("auto-apply-at-all-times"); }
-    /** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-at-all-times is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_apply_start_time() const { return text_("auto-apply-start-time"); }
-    /** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and
-     * auto-apply-at-all-times is false. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_apply_end_time() const { return text_("auto-apply-end-time"); }
-    /** Minimum accuracy of signatures that are added automatically. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** Minimum accuracy of signatures that are added automatically. */
     ::std::optional<::std::string> minimum_accuracy_for_auto_added_signatures() const {
         return text_("minimum-accuracy-for-auto-added-signatures");
     }
-    /** Signature staging. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Signature staging. */
     ::std::optional<bool> signature_staging() const { return flag_("signature-staging"); }
-    /** Data guard. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard. */
     ::std::optional<bool> data_guard_enabled() const { return flag_("data-guard-enabled"); }
-    /** Data guard: credit card numbers. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard: credit card numbers. */
     ::std::optional<bool> data_guard_credit_card_numbers() const { return flag_("data-guard-credit-card-numbers"); }
-    /** Data guard: US social security numbers. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard: US social security numbers. */
     ::std::optional<bool> data_guard_us_social_security_numbers() const {
         return flag_("data-guard-us-social-security-numbers");
     }
-    /** Data guard: custom patterns. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard: custom patterns. */
     ::std::optional<bool> data_guard_custom_patterns() const { return flag_("data-guard-custom-patterns"); }
-    /** Data guard: exception patterns. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard: exception patterns. */
     ::std::optional<bool> data_guard_exception_patterns() const { return flag_("data-guard-exception-patterns"); }
-    /** Data guard: file content detection. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard: file content detection. */
     ::std::optional<bool> data_guard_file_content_detection() const {
         return flag_("data-guard-file-content-detection");
     }
-    /** Data guard: mask the data. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data guard: mask the data. */
     ::std::optional<bool> data_guard_mask_data() const { return flag_("data-guard-mask-data"); }
-    /** Data guard: URLs that it applies to. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> data_guard_enforcement_mode() const { return text_("data-guard-enforcement-mode"); }
-    /** Data guard: last digits of a card number to show. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** Data guard: URLs that it applies to. */
+    ::std::optional<::bigip::model::Word<PolicyDataGuardEnforcementMode>> data_guard_enforcement_mode() const {
+        return word_<PolicyDataGuardEnforcementMode>("data-guard-enforcement-mode");
+    }
+    /** Data guard: last digits of a card number to show. */
     ::std::optional<::std::int64_t> data_guard_last_ccn_digits_to_expose() const {
         return integer_("data-guard-last-ccn-digits-to-expose");
     }
-    /** Data guard: last digits of a social security number to show. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** Data guard: last digits of a social security number to show. */
     ::std::optional<::std::int64_t> data_guard_last_ssn_digits_to_expose() const {
         return integer_("data-guard-last-ssn-digits-to-expose");
     }
-    /** Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> data_guard_enforcement_urls() const { return text_("data-guard-enforcement-urls"); }
-    /** Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while
-     * data-guard-custom-patterns is true. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> data_guard_custom_pattern_list() const {
-        return text_("data-guard-custom-pattern-list");
-    }
-    /** Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns
-     * is true. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> data_guard_first_custom_characters_to_expose() const {
-        return integer_("data-guard-first-custom-characters-to-expose");
-    }
-    /** Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns
-     * is true. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> data_guard_last_custom_characters_to_expose() const {
-        return integer_("data-guard-last-custom-characters-to-expose");
-    }
-    /** Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while
-     * data-guard-exception-patterns is true. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> data_guard_exception_pattern_list() const {
-        return text_("data-guard-exception-pattern-list");
-    }
-    /** CSRF protection. @throws bigip::not_loaded_error If the load did not read it. */
+    /** CSRF protection. */
     ::std::optional<bool> csrf_protection_enabled() const { return flag_("csrf-protection-enabled"); }
-    /** CSRF token expiration, in seconds. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> csrf_expiration_time() const { return integer_("csrf-expiration-time"); }
-    /** CSRF protection for HTTPS only. @throws bigip::not_loaded_error If the load did not read it. */
+    /** CSRF token expiration, in seconds. */
+    ::std::optional<::bigip::model::NumberOrWord> csrf_expiration_time() const {
+        return number_("csrf-expiration-time");
+    }
+    /** CSRF protection for HTTPS only. */
     ::std::optional<bool> csrf_ssl_only() const { return flag_("csrf-ssl-only"); }
-    /** Login enforcement: URLs that need a login. One URL on each line. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<::std::string> login_enforcement_authenticated_urls() const {
-        return text_("login-enforcement-authenticated-urls");
+    /** URLs. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyUrl> urls() const {
+        return parts_<::bigip::model::asm_::PolicyUrl>("urls", "asm/policy/url");
     }
-    /** Login enforcement: expiration time, in seconds. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> login_enforcement_expiration_time() const {
-        return integer_("login-enforcement-expiration-time");
+    /** Parameters. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyParameter> parameters() const {
+        return parts_<::bigip::model::asm_::PolicyParameter>("parameters", "asm/policy/parameter");
     }
-    /** Data Guard: file formats. The name of one format on each line. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> data_guard_file_content_formats() const {
-        return text_("data-guard-file-content-formats");
+    /** Headers. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyHeader> headers() const {
+        return parts_<::bigip::model::asm_::PolicyHeader>("headers", "asm/policy/header");
     }
-    /** Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not
-     * have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> logout_urls() const { return text_("logout-urls"); }
-    /** IP address intelligence. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> ip_intelligence() const { return flag_("ip-intelligence"); }
-    /** IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false.
-     * A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ip_intelligence_categories() const { return text_("ip-intelligence-categories"); }
-    /** Redirection protection. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> redirection_protection() const { return flag_("redirection-protection"); }
-    /** Deception response pages by attack type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> deception_by_attack_type() const { return flag_("deception-by-attack-type"); }
-    /** Custom deception response pages. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> deception_custom_responses() const { return flag_("deception-custom-responses"); }
-    /** Server technology of the deception response pages. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> deception_server_technology() const { return text_("deception-server-technology"); }
-    /** Status codes of the deception response pages. One code on each line. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> deception_status_codes() const { return text_("deception-status-codes"); }
-    /** URLs. Each part, by name. */
-    ::std::map<::std::string, PolicyUrl> urls() const;
-    /** Parameters. Each part, by name. */
-    ::std::map<::std::string, PolicyParameter> parameters() const;
-    /** Headers. Each part, by name. */
-    ::std::map<::std::string, PolicyHeader> headers() const;
-    /** Cookies. Each part, by name. */
-    ::std::map<::std::string, PolicyCookie> cookies() const;
-    /** File types. Each part, by name. */
-    ::std::map<::std::string, PolicyFiletype> filetypes() const;
-    /** Methods. Each part, by name. */
-    ::std::map<::std::string, PolicyMethod> methods() const;
-    /** Signature sets. Each part, by name. */
-    ::std::map<::std::string, PolicySignatureSet> signature_sets() const;
-    /** Host names. Each part, by name. */
-    ::std::map<::std::string, PolicyHostName> host_names() const;
-    /** Disallowed geolocations. Each country that is not here is allowed. Each part, by name. */
-    ::std::map<::std::string, PolicyDisallowedGeolocation> disallowed_geolocations() const;
-    /** Server technologies. Each part, by name. */
-    ::std::map<::std::string, PolicyServerTechnology> server_technologies() const;
-    /** XML profiles. Each part, by name. */
-    ::std::map<::std::string, PolicyXmlProfile> xml_profiles() const;
-    /** WebSocket URLs. Each part, by name. */
-    ::std::map<::std::string, PolicyWebsocketUrl> websocket_urls() const;
-    /** Login pages. Each part, by name. */
-    ::std::map<::std::string, PolicyLoginPage> login_pages() const;
-    /** Brute force protection. Each part, by name. */
-    ::std::map<::std::string, PolicyBruteForce> brute_force_protections() const;
-    /** Navigation parameters. Each part, by name. */
-    ::std::map<::std::string, PolicyNavigationParameter> navigation_parameters() const;
-    /** Flows. Each part, by name. */
-    ::std::map<::std::string, PolicyFlow> flows() const;
-    /** Parameters of a URL. Each part, by name. */
-    ::std::map<::std::string, PolicyUrlParameter> url_parameters() const;
-    /** Parameters of a flow. Each part, by name. */
-    ::std::map<::std::string, PolicyFlowParameter> flow_parameters() const;
-    /** Access profiles. Each part, by name. */
-    ::std::map<::std::string, PolicyAccessProfile> access_profiles() const;
-    /** IP address exceptions. Each part, by name. */
-    ::std::map<::std::string, PolicyIpException> ip_exceptions() const;
-    /** Redirection domains. Each part, by name. */
-    ::std::map<::std::string, PolicyRedirectionDomain> redirection_domains() const;
-    /** CSRF URLs. Each part, by name. */
-    ::std::map<::std::string, PolicyCsrfUrl> csrf_urls() const;
-    /** SSRF hosts. Each part, by name. */
-    ::std::map<::std::string, PolicySsrfHost> ssrf_hosts() const;
-    /** Webhooks. Each part, by name. */
-    ::std::map<::std::string, PolicyWebhook> webhooks() const;
-    /** Response pages. Each part, by name. */
-    ::std::map<::std::string, PolicyResponsePage> response_pages() const;
-    /** Deception response pages. Each part, by name. */
-    ::std::map<::std::string, PolicyDeceptionResponsePage> deception_response_pages() const;
-    /** Microservices. Each part, by name. */
-    ::std::map<::std::string, PolicyMicroservice> microservices() const;
-    /** Inheritance of the sections. Each part, by name. */
-    ::std::map<::std::string, PolicySection> sections() const;
+    /** Cookies. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyCookie> cookies() const {
+        return parts_<::bigip::model::asm_::PolicyCookie>("cookies", "asm/policy/cookie");
+    }
+    /** File types. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyFiletype> filetypes() const {
+        return parts_<::bigip::model::asm_::PolicyFiletype>("filetypes", "asm/policy/filetype");
+    }
+    /** Methods. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyMethod> methods() const {
+        return parts_<::bigip::model::asm_::PolicyMethod>("methods", "asm/policy/method");
+    }
+    /** Signature sets. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicySignatureSet> signature_sets() const {
+        return parts_<::bigip::model::asm_::PolicySignatureSet>("signature-sets", "asm/policy/signature-set");
+    }
+    /** Host names. */
+    ::bigip::model::Parts<::bigip::model::asm_::PolicyHostName> host_names() const {
+        return parts_<::bigip::model::asm_::PolicyHostName>("host-names", "asm/policy/host-name");
+    }
 };
 
 /**
- * The changes to one `asm/policy` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyEdit : public ::bigip::model::Edit {
   public:
@@ -1272,466 +1460,420 @@ class PolicyEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyEdit", ::std::move(path)) {}
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    PolicyEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Description. */
+    PolicyEdit &description(::std::string_view value) {
+        assign_("description", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `enforcement-mode`. */
-    void enforcement_mode(::std::string_view value) { assign_("enforcement-mode", ::bigip::Value(value)); }
+    PolicyEdit &clear_description() {
+        unset_("description");
+        return *this;
+    }
+    /** Enforcement mode. */
+    PolicyEdit &enforcement_mode(const ::bigip::model::Word<PolicyEnforcementMode> &value) {
+        word_("enforcement-mode", value);
+        return *this;
+    }
     /** Gives `enforcement-mode` back its default. */
-    void clear_enforcement_mode() { unset_("enforcement-mode"); }
-    /** Sets `application-language`. */
-    void application_language(::std::string_view value) { assign_("application-language", ::bigip::Value(value)); }
+    PolicyEdit &clear_enforcement_mode() {
+        unset_("enforcement-mode");
+        return *this;
+    }
+    /** Application language. Only a replacement of the object changes it. */
+    PolicyEdit &application_language(::std::string_view value) {
+        assign_("application-language", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `application-language` back its default. */
-    void clear_application_language() { unset_("application-language"); }
-    /** Sets `case-insensitive`. */
-    void case_insensitive(bool value) { assign_("case-insensitive", ::bigip::Value(value)); }
-    void case_insensitive(const char *) = delete;
+    PolicyEdit &clear_application_language() {
+        unset_("application-language");
+        return *this;
+    }
+    /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
+    PolicyEdit &case_insensitive(bool value) {
+        assign_("case-insensitive", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &case_insensitive(const char *) = delete;
     /** Gives `case-insensitive` back its default. */
-    void clear_case_insensitive() { unset_("case-insensitive"); }
-    /** Sets `protocol-independent`. */
-    void protocol_independent(bool value) { assign_("protocol-independent", ::bigip::Value(value)); }
-    void protocol_independent(const char *) = delete;
+    PolicyEdit &clear_case_insensitive() {
+        unset_("case-insensitive");
+        return *this;
+    }
+    /** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
+    PolicyEdit &protocol_independent(bool value) {
+        assign_("protocol-independent", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &protocol_independent(const char *) = delete;
     /** Gives `protocol-independent` back its default. */
-    void clear_protocol_independent() { unset_("protocol-independent"); }
-    /** Sets `enable-passive-mode`. */
-    void enable_passive_mode(bool value) { assign_("enable-passive-mode", ::bigip::Value(value)); }
-    void enable_passive_mode(const char *) = delete;
+    PolicyEdit &clear_protocol_independent() {
+        unset_("protocol-independent");
+        return *this;
+    }
+    /** Passive mode. Default: `false`. */
+    PolicyEdit &enable_passive_mode(bool value) {
+        assign_("enable-passive-mode", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &enable_passive_mode(const char *) = delete;
     /** Gives `enable-passive-mode` back its default. */
-    void clear_enable_passive_mode() { unset_("enable-passive-mode"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyEdit &clear_enable_passive_mode() {
+        unset_("enable-passive-mode");
+        return *this;
+    }
+    /** Policy type. Default: `security`. Only a replacement of the object changes it. */
+    PolicyEdit &type(::std::string_view value) {
+        assign_("type", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `enforcement-readiness-period`. */
-    void enforcement_readiness_period(::std::int64_t value) {
+    PolicyEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Enforcement readiness period, in days. */
+    PolicyEdit &enforcement_readiness_period(::std::int64_t value) {
         assign_("enforcement-readiness-period", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `enforcement-readiness-period` back its default. */
-    void clear_enforcement_readiness_period() { unset_("enforcement-readiness-period"); }
-    /** Sets `mask-credit-card-numbers-in-request`. */
-    void mask_credit_card_numbers_in_request(bool value) {
-        assign_("mask-credit-card-numbers-in-request", ::bigip::Value(value));
+    PolicyEdit &clear_enforcement_readiness_period() {
+        unset_("enforcement-readiness-period");
+        return *this;
     }
-    void mask_credit_card_numbers_in_request(const char *) = delete;
+    /** Mask credit card numbers in the request log. */
+    PolicyEdit &mask_credit_card_numbers_in_request(bool value) {
+        assign_("mask-credit-card-numbers-in-request", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &mask_credit_card_numbers_in_request(const char *) = delete;
     /** Gives `mask-credit-card-numbers-in-request` back its default. */
-    void clear_mask_credit_card_numbers_in_request() { unset_("mask-credit-card-numbers-in-request"); }
-    /** Sets `path-parameter-handling`. */
-    void path_parameter_handling(::std::string_view value) {
-        assign_("path-parameter-handling", ::bigip::Value(value));
+    PolicyEdit &clear_mask_credit_card_numbers_in_request() {
+        unset_("mask-credit-card-numbers-in-request");
+        return *this;
+    }
+    /** Handling of path parameters. */
+    PolicyEdit &path_parameter_handling(const ::bigip::model::Word<PolicyPathParameterHandling> &value) {
+        word_("path-parameter-handling", value);
+        return *this;
     }
     /** Gives `path-parameter-handling` back its default. */
-    void clear_path_parameter_handling() { unset_("path-parameter-handling"); }
-    /** Sets `trigger-asm-irule-event`. */
-    void trigger_asm_irule_event(::std::string_view value) {
+    PolicyEdit &clear_path_parameter_handling() {
+        unset_("path-parameter-handling");
+        return *this;
+    }
+    /** Trigger WAF iRule events. */
+    PolicyEdit &trigger_asm_irule_event(::std::string_view value) {
         assign_("trigger-asm-irule-event", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `trigger-asm-irule-event` back its default. */
-    void clear_trigger_asm_irule_event() { unset_("trigger-asm-irule-event"); }
-    /** Sets `trust-xff`. */
-    void trust_xff(bool value) { assign_("trust-xff", ::bigip::Value(value)); }
-    void trust_xff(const char *) = delete;
+    PolicyEdit &clear_trigger_asm_irule_event() {
+        unset_("trigger-asm-irule-event");
+        return *this;
+    }
+    /** Trust the XFF header. */
+    PolicyEdit &trust_xff(bool value) {
+        assign_("trust-xff", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &trust_xff(const char *) = delete;
     /** Gives `trust-xff` back its default. */
-    void clear_trust_xff() { unset_("trust-xff"); }
-    /** Sets `enable-event-correlation`. */
-    void enable_event_correlation(bool value) { assign_("enable-event-correlation", ::bigip::Value(value)); }
-    void enable_event_correlation(const char *) = delete;
+    PolicyEdit &clear_trust_xff() {
+        unset_("trust-xff");
+        return *this;
+    }
+    /** Event correlation. */
+    PolicyEdit &enable_event_correlation(bool value) {
+        assign_("enable-event-correlation", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &enable_event_correlation(const char *) = delete;
     /** Gives `enable-event-correlation` back its default. */
-    void clear_enable_event_correlation() { unset_("enable-event-correlation"); }
-    /** Sets `enable-behavioral-enforcement`. */
-    void enable_behavioral_enforcement(bool value) { assign_("enable-behavioral-enforcement", ::bigip::Value(value)); }
-    void enable_behavioral_enforcement(const char *) = delete;
+    PolicyEdit &clear_enable_event_correlation() {
+        unset_("enable-event-correlation");
+        return *this;
+    }
+    /** Behavioural enforcement. */
+    PolicyEdit &enable_behavioral_enforcement(bool value) {
+        assign_("enable-behavioral-enforcement", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &enable_behavioral_enforcement(const char *) = delete;
     /** Gives `enable-behavioral-enforcement` back its default. */
-    void clear_enable_behavioral_enforcement() { unset_("enable-behavioral-enforcement"); }
-    /** Sets `maximum-cookie-header-length`. */
-    void maximum_cookie_header_length(::std::string_view value) {
+    PolicyEdit &clear_enable_behavioral_enforcement() {
+        unset_("enable-behavioral-enforcement");
+        return *this;
+    }
+    /** Maximum cookie header length. */
+    PolicyEdit &maximum_cookie_header_length(::std::string_view value) {
         assign_("maximum-cookie-header-length", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `maximum-cookie-header-length` back its default. */
-    void clear_maximum_cookie_header_length() { unset_("maximum-cookie-header-length"); }
-    /** Sets `maximum-http-header-length`. */
-    void maximum_http_header_length(::std::string_view value) {
+    PolicyEdit &clear_maximum_cookie_header_length() {
+        unset_("maximum-cookie-header-length");
+        return *this;
+    }
+    /** Maximum HTTP header length. */
+    PolicyEdit &maximum_http_header_length(::std::string_view value) {
         assign_("maximum-http-header-length", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `maximum-http-header-length` back its default. */
-    void clear_maximum_http_header_length() { unset_("maximum-http-header-length"); }
-    /** Sets `database-protection-enabled`. */
-    void database_protection_enabled(bool value) { assign_("database-protection-enabled", ::bigip::Value(value)); }
-    void database_protection_enabled(const char *) = delete;
+    PolicyEdit &clear_maximum_http_header_length() {
+        unset_("maximum-http-header-length");
+        return *this;
+    }
+    /** Database protection. */
+    PolicyEdit &database_protection_enabled(bool value) {
+        assign_("database-protection-enabled", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &database_protection_enabled(const char *) = delete;
     /** Gives `database-protection-enabled` back its default. */
-    void clear_database_protection_enabled() { unset_("database-protection-enabled"); }
-    /** Sets `database-protection-user-source`. */
-    void database_protection_user_source(::std::string_view value) {
-        assign_("database-protection-user-source", ::bigip::Value(value));
+    PolicyEdit &clear_database_protection_enabled() {
+        unset_("database-protection-enabled");
+        return *this;
+    }
+    /** Source of the user for database protection. */
+    PolicyEdit &database_protection_user_source(const ::bigip::model::Word<PolicyDatabaseProtectionUserSource> &value) {
+        word_("database-protection-user-source", value);
+        return *this;
     }
     /** Gives `database-protection-user-source` back its default. */
-    void clear_database_protection_user_source() { unset_("database-protection-user-source"); }
-    /** Sets `inspect-http-uploads`. */
-    void inspect_http_uploads(bool value) { assign_("inspect-http-uploads", ::bigip::Value(value)); }
-    void inspect_http_uploads(const char *) = delete;
+    PolicyEdit &clear_database_protection_user_source() {
+        unset_("database-protection-user-source");
+        return *this;
+    }
+    /** Inspect file uploads for viruses. */
+    PolicyEdit &inspect_http_uploads(bool value) {
+        assign_("inspect-http-uploads", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &inspect_http_uploads(const char *) = delete;
     /** Gives `inspect-http-uploads` back its default. */
-    void clear_inspect_http_uploads() { unset_("inspect-http-uploads"); }
-    /** Sets `fully-automatic-learning`. */
-    void fully_automatic_learning(bool value) { assign_("fully-automatic-learning", ::bigip::Value(value)); }
-    void fully_automatic_learning(const char *) = delete;
+    PolicyEdit &clear_inspect_http_uploads() {
+        unset_("inspect-http-uploads");
+        return *this;
+    }
+    /** Fully automatic policy building. */
+    PolicyEdit &fully_automatic_learning(bool value) {
+        assign_("fully-automatic-learning", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &fully_automatic_learning(const char *) = delete;
     /** Gives `fully-automatic-learning` back its default. */
-    void clear_fully_automatic_learning() { unset_("fully-automatic-learning"); }
-    /** Sets `learning-mode`. */
-    void learning_mode(::std::string_view value) { assign_("learning-mode", ::bigip::Value(value)); }
+    PolicyEdit &clear_fully_automatic_learning() {
+        unset_("fully-automatic-learning");
+        return *this;
+    }
+    /** Learning mode. */
+    PolicyEdit &learning_mode(::std::string_view value) {
+        assign_("learning-mode", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `learning-mode` back its default. */
-    void clear_learning_mode() { unset_("learning-mode"); }
-    /** Sets `allowed-response-codes`. */
-    void allowed_response_codes(::std::string_view value) { assign_("allowed-response-codes", ::bigip::Value(value)); }
-    /** Gives `allowed-response-codes` back its default. */
-    void clear_allowed_response_codes() { unset_("allowed-response-codes"); }
-    /** Sets `custom-xff-headers`. */
-    void custom_xff_headers(::std::string_view value) { assign_("custom-xff-headers", ::bigip::Value(value)); }
-    /** Gives `custom-xff-headers` back its default. */
-    void clear_custom_xff_headers() { unset_("custom-xff-headers"); }
-    /** Sets `use-dynamic-session-id-in-url`. */
-    void use_dynamic_session_id_in_url(bool value) { assign_("use-dynamic-session-id-in-url", ::bigip::Value(value)); }
-    void use_dynamic_session_id_in_url(const char *) = delete;
-    /** Gives `use-dynamic-session-id-in-url` back its default. */
-    void clear_use_dynamic_session_id_in_url() { unset_("use-dynamic-session-id-in-url"); }
-    /** Sets `dynamic-session-id-in-url`. */
-    void dynamic_session_id_in_url(::std::string_view value) {
-        assign_("dynamic-session-id-in-url", ::bigip::Value(value));
+    PolicyEdit &clear_learning_mode() {
+        unset_("learning-mode");
+        return *this;
     }
-    /** Gives `dynamic-session-id-in-url` back its default. */
-    void clear_dynamic_session_id_in_url() { unset_("dynamic-session-id-in-url"); }
-    /** Sets `dynamic-session-id-description`. */
-    void dynamic_session_id_description(::std::string_view value) {
-        assign_("dynamic-session-id-description", ::bigip::Value(value));
-    }
-    /** Gives `dynamic-session-id-description` back its default. */
-    void clear_dynamic_session_id_description() { unset_("dynamic-session-id-description"); }
-    /** Sets `auto-apply-frequency`. */
-    void auto_apply_frequency(::std::string_view value) { assign_("auto-apply-frequency", ::bigip::Value(value)); }
-    /** Gives `auto-apply-frequency` back its default. */
-    void clear_auto_apply_frequency() { unset_("auto-apply-frequency"); }
-    /** Sets `auto-apply-on-all-days`. */
-    void auto_apply_on_all_days(bool value) { assign_("auto-apply-on-all-days", ::bigip::Value(value)); }
-    void auto_apply_on_all_days(const char *) = delete;
-    /** Gives `auto-apply-on-all-days` back its default. */
-    void clear_auto_apply_on_all_days() { unset_("auto-apply-on-all-days"); }
-    /** Sets `auto-apply-on-mondays`. */
-    void auto_apply_on_mondays(bool value) { assign_("auto-apply-on-mondays", ::bigip::Value(value)); }
-    void auto_apply_on_mondays(const char *) = delete;
-    /** Gives `auto-apply-on-mondays` back its default. */
-    void clear_auto_apply_on_mondays() { unset_("auto-apply-on-mondays"); }
-    /** Sets `auto-apply-on-tuesdays`. */
-    void auto_apply_on_tuesdays(bool value) { assign_("auto-apply-on-tuesdays", ::bigip::Value(value)); }
-    void auto_apply_on_tuesdays(const char *) = delete;
-    /** Gives `auto-apply-on-tuesdays` back its default. */
-    void clear_auto_apply_on_tuesdays() { unset_("auto-apply-on-tuesdays"); }
-    /** Sets `auto-apply-on-wednesdays`. */
-    void auto_apply_on_wednesdays(bool value) { assign_("auto-apply-on-wednesdays", ::bigip::Value(value)); }
-    void auto_apply_on_wednesdays(const char *) = delete;
-    /** Gives `auto-apply-on-wednesdays` back its default. */
-    void clear_auto_apply_on_wednesdays() { unset_("auto-apply-on-wednesdays"); }
-    /** Sets `auto-apply-on-thursdays`. */
-    void auto_apply_on_thursdays(bool value) { assign_("auto-apply-on-thursdays", ::bigip::Value(value)); }
-    void auto_apply_on_thursdays(const char *) = delete;
-    /** Gives `auto-apply-on-thursdays` back its default. */
-    void clear_auto_apply_on_thursdays() { unset_("auto-apply-on-thursdays"); }
-    /** Sets `auto-apply-on-fridays`. */
-    void auto_apply_on_fridays(bool value) { assign_("auto-apply-on-fridays", ::bigip::Value(value)); }
-    void auto_apply_on_fridays(const char *) = delete;
-    /** Gives `auto-apply-on-fridays` back its default. */
-    void clear_auto_apply_on_fridays() { unset_("auto-apply-on-fridays"); }
-    /** Sets `auto-apply-on-saturdays`. */
-    void auto_apply_on_saturdays(bool value) { assign_("auto-apply-on-saturdays", ::bigip::Value(value)); }
-    void auto_apply_on_saturdays(const char *) = delete;
-    /** Gives `auto-apply-on-saturdays` back its default. */
-    void clear_auto_apply_on_saturdays() { unset_("auto-apply-on-saturdays"); }
-    /** Sets `auto-apply-on-sundays`. */
-    void auto_apply_on_sundays(bool value) { assign_("auto-apply-on-sundays", ::bigip::Value(value)); }
-    void auto_apply_on_sundays(const char *) = delete;
-    /** Gives `auto-apply-on-sundays` back its default. */
-    void clear_auto_apply_on_sundays() { unset_("auto-apply-on-sundays"); }
-    /** Sets `auto-apply-at-all-times`. */
-    void auto_apply_at_all_times(bool value) { assign_("auto-apply-at-all-times", ::bigip::Value(value)); }
-    void auto_apply_at_all_times(const char *) = delete;
-    /** Gives `auto-apply-at-all-times` back its default. */
-    void clear_auto_apply_at_all_times() { unset_("auto-apply-at-all-times"); }
-    /** Sets `auto-apply-start-time`. */
-    void auto_apply_start_time(::std::string_view value) { assign_("auto-apply-start-time", ::bigip::Value(value)); }
-    /** Gives `auto-apply-start-time` back its default. */
-    void clear_auto_apply_start_time() { unset_("auto-apply-start-time"); }
-    /** Sets `auto-apply-end-time`. */
-    void auto_apply_end_time(::std::string_view value) { assign_("auto-apply-end-time", ::bigip::Value(value)); }
-    /** Gives `auto-apply-end-time` back its default. */
-    void clear_auto_apply_end_time() { unset_("auto-apply-end-time"); }
-    /** Sets `minimum-accuracy-for-auto-added-signatures`. */
-    void minimum_accuracy_for_auto_added_signatures(::std::string_view value) {
+    /** Minimum accuracy of signatures that are added automatically. */
+    PolicyEdit &minimum_accuracy_for_auto_added_signatures(::std::string_view value) {
         assign_("minimum-accuracy-for-auto-added-signatures", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `minimum-accuracy-for-auto-added-signatures` back its default. */
-    void clear_minimum_accuracy_for_auto_added_signatures() { unset_("minimum-accuracy-for-auto-added-signatures"); }
-    /** Sets `signature-staging`. */
-    void signature_staging(bool value) { assign_("signature-staging", ::bigip::Value(value)); }
-    void signature_staging(const char *) = delete;
+    PolicyEdit &clear_minimum_accuracy_for_auto_added_signatures() {
+        unset_("minimum-accuracy-for-auto-added-signatures");
+        return *this;
+    }
+    /** Signature staging. */
+    PolicyEdit &signature_staging(bool value) {
+        assign_("signature-staging", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &signature_staging(const char *) = delete;
     /** Gives `signature-staging` back its default. */
-    void clear_signature_staging() { unset_("signature-staging"); }
-    /** Sets `data-guard-enabled`. */
-    void data_guard_enabled(bool value) { assign_("data-guard-enabled", ::bigip::Value(value)); }
-    void data_guard_enabled(const char *) = delete;
+    PolicyEdit &clear_signature_staging() {
+        unset_("signature-staging");
+        return *this;
+    }
+    /** Data guard. */
+    PolicyEdit &data_guard_enabled(bool value) {
+        assign_("data-guard-enabled", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &data_guard_enabled(const char *) = delete;
     /** Gives `data-guard-enabled` back its default. */
-    void clear_data_guard_enabled() { unset_("data-guard-enabled"); }
-    /** Sets `data-guard-credit-card-numbers`. */
-    void data_guard_credit_card_numbers(bool value) {
+    PolicyEdit &clear_data_guard_enabled() {
+        unset_("data-guard-enabled");
+        return *this;
+    }
+    /** Data guard: credit card numbers. */
+    PolicyEdit &data_guard_credit_card_numbers(bool value) {
         assign_("data-guard-credit-card-numbers", ::bigip::Value(value));
+        return *this;
     }
-    void data_guard_credit_card_numbers(const char *) = delete;
+    PolicyEdit &data_guard_credit_card_numbers(const char *) = delete;
     /** Gives `data-guard-credit-card-numbers` back its default. */
-    void clear_data_guard_credit_card_numbers() { unset_("data-guard-credit-card-numbers"); }
-    /** Sets `data-guard-us-social-security-numbers`. */
-    void data_guard_us_social_security_numbers(bool value) {
+    PolicyEdit &clear_data_guard_credit_card_numbers() {
+        unset_("data-guard-credit-card-numbers");
+        return *this;
+    }
+    /** Data guard: US social security numbers. */
+    PolicyEdit &data_guard_us_social_security_numbers(bool value) {
         assign_("data-guard-us-social-security-numbers", ::bigip::Value(value));
+        return *this;
     }
-    void data_guard_us_social_security_numbers(const char *) = delete;
+    PolicyEdit &data_guard_us_social_security_numbers(const char *) = delete;
     /** Gives `data-guard-us-social-security-numbers` back its default. */
-    void clear_data_guard_us_social_security_numbers() { unset_("data-guard-us-social-security-numbers"); }
-    /** Sets `data-guard-custom-patterns`. */
-    void data_guard_custom_patterns(bool value) { assign_("data-guard-custom-patterns", ::bigip::Value(value)); }
-    void data_guard_custom_patterns(const char *) = delete;
-    /** Gives `data-guard-custom-patterns` back its default. */
-    void clear_data_guard_custom_patterns() { unset_("data-guard-custom-patterns"); }
-    /** Sets `data-guard-exception-patterns`. */
-    void data_guard_exception_patterns(bool value) { assign_("data-guard-exception-patterns", ::bigip::Value(value)); }
-    void data_guard_exception_patterns(const char *) = delete;
-    /** Gives `data-guard-exception-patterns` back its default. */
-    void clear_data_guard_exception_patterns() { unset_("data-guard-exception-patterns"); }
-    /** Sets `data-guard-file-content-detection`. */
-    void data_guard_file_content_detection(bool value) {
-        assign_("data-guard-file-content-detection", ::bigip::Value(value));
+    PolicyEdit &clear_data_guard_us_social_security_numbers() {
+        unset_("data-guard-us-social-security-numbers");
+        return *this;
     }
-    void data_guard_file_content_detection(const char *) = delete;
+    /** Data guard: custom patterns. */
+    PolicyEdit &data_guard_custom_patterns(bool value) {
+        assign_("data-guard-custom-patterns", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &data_guard_custom_patterns(const char *) = delete;
+    /** Gives `data-guard-custom-patterns` back its default. */
+    PolicyEdit &clear_data_guard_custom_patterns() {
+        unset_("data-guard-custom-patterns");
+        return *this;
+    }
+    /** Data guard: exception patterns. */
+    PolicyEdit &data_guard_exception_patterns(bool value) {
+        assign_("data-guard-exception-patterns", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &data_guard_exception_patterns(const char *) = delete;
+    /** Gives `data-guard-exception-patterns` back its default. */
+    PolicyEdit &clear_data_guard_exception_patterns() {
+        unset_("data-guard-exception-patterns");
+        return *this;
+    }
+    /** Data guard: file content detection. */
+    PolicyEdit &data_guard_file_content_detection(bool value) {
+        assign_("data-guard-file-content-detection", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &data_guard_file_content_detection(const char *) = delete;
     /** Gives `data-guard-file-content-detection` back its default. */
-    void clear_data_guard_file_content_detection() { unset_("data-guard-file-content-detection"); }
-    /** Sets `data-guard-mask-data`. */
-    void data_guard_mask_data(bool value) { assign_("data-guard-mask-data", ::bigip::Value(value)); }
-    void data_guard_mask_data(const char *) = delete;
+    PolicyEdit &clear_data_guard_file_content_detection() {
+        unset_("data-guard-file-content-detection");
+        return *this;
+    }
+    /** Data guard: mask the data. */
+    PolicyEdit &data_guard_mask_data(bool value) {
+        assign_("data-guard-mask-data", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &data_guard_mask_data(const char *) = delete;
     /** Gives `data-guard-mask-data` back its default. */
-    void clear_data_guard_mask_data() { unset_("data-guard-mask-data"); }
-    /** Sets `data-guard-enforcement-mode`. */
-    void data_guard_enforcement_mode(::std::string_view value) {
-        assign_("data-guard-enforcement-mode", ::bigip::Value(value));
+    PolicyEdit &clear_data_guard_mask_data() {
+        unset_("data-guard-mask-data");
+        return *this;
+    }
+    /** Data guard: URLs that it applies to. */
+    PolicyEdit &data_guard_enforcement_mode(const ::bigip::model::Word<PolicyDataGuardEnforcementMode> &value) {
+        word_("data-guard-enforcement-mode", value);
+        return *this;
     }
     /** Gives `data-guard-enforcement-mode` back its default. */
-    void clear_data_guard_enforcement_mode() { unset_("data-guard-enforcement-mode"); }
-    /** Sets `data-guard-last-ccn-digits-to-expose`. */
-    void data_guard_last_ccn_digits_to_expose(::std::int64_t value) {
+    PolicyEdit &clear_data_guard_enforcement_mode() {
+        unset_("data-guard-enforcement-mode");
+        return *this;
+    }
+    /** Data guard: last digits of a card number to show. */
+    PolicyEdit &data_guard_last_ccn_digits_to_expose(::std::int64_t value) {
         assign_("data-guard-last-ccn-digits-to-expose", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `data-guard-last-ccn-digits-to-expose` back its default. */
-    void clear_data_guard_last_ccn_digits_to_expose() { unset_("data-guard-last-ccn-digits-to-expose"); }
-    /** Sets `data-guard-last-ssn-digits-to-expose`. */
-    void data_guard_last_ssn_digits_to_expose(::std::int64_t value) {
+    PolicyEdit &clear_data_guard_last_ccn_digits_to_expose() {
+        unset_("data-guard-last-ccn-digits-to-expose");
+        return *this;
+    }
+    /** Data guard: last digits of a social security number to show. */
+    PolicyEdit &data_guard_last_ssn_digits_to_expose(::std::int64_t value) {
         assign_("data-guard-last-ssn-digits-to-expose", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `data-guard-last-ssn-digits-to-expose` back its default. */
-    void clear_data_guard_last_ssn_digits_to_expose() { unset_("data-guard-last-ssn-digits-to-expose"); }
-    /** Sets `data-guard-enforcement-urls`. */
-    void data_guard_enforcement_urls(::std::string_view value) {
-        assign_("data-guard-enforcement-urls", ::bigip::Value(value));
+    PolicyEdit &clear_data_guard_last_ssn_digits_to_expose() {
+        unset_("data-guard-last-ssn-digits-to-expose");
+        return *this;
     }
-    /** Gives `data-guard-enforcement-urls` back its default. */
-    void clear_data_guard_enforcement_urls() { unset_("data-guard-enforcement-urls"); }
-    /** Sets `data-guard-custom-pattern-list`. */
-    void data_guard_custom_pattern_list(::std::string_view value) {
-        assign_("data-guard-custom-pattern-list", ::bigip::Value(value));
+    /** CSRF protection. */
+    PolicyEdit &csrf_protection_enabled(bool value) {
+        assign_("csrf-protection-enabled", ::bigip::Value(value));
+        return *this;
     }
-    /** Gives `data-guard-custom-pattern-list` back its default. */
-    void clear_data_guard_custom_pattern_list() { unset_("data-guard-custom-pattern-list"); }
-    /** Sets `data-guard-first-custom-characters-to-expose`. */
-    void data_guard_first_custom_characters_to_expose(::std::int64_t value) {
-        assign_("data-guard-first-custom-characters-to-expose", ::bigip::Value(value));
-    }
-    /** Gives `data-guard-first-custom-characters-to-expose` back its default. */
-    void clear_data_guard_first_custom_characters_to_expose() {
-        unset_("data-guard-first-custom-characters-to-expose");
-    }
-    /** Sets `data-guard-last-custom-characters-to-expose`. */
-    void data_guard_last_custom_characters_to_expose(::std::int64_t value) {
-        assign_("data-guard-last-custom-characters-to-expose", ::bigip::Value(value));
-    }
-    /** Gives `data-guard-last-custom-characters-to-expose` back its default. */
-    void clear_data_guard_last_custom_characters_to_expose() { unset_("data-guard-last-custom-characters-to-expose"); }
-    /** Sets `data-guard-exception-pattern-list`. */
-    void data_guard_exception_pattern_list(::std::string_view value) {
-        assign_("data-guard-exception-pattern-list", ::bigip::Value(value));
-    }
-    /** Gives `data-guard-exception-pattern-list` back its default. */
-    void clear_data_guard_exception_pattern_list() { unset_("data-guard-exception-pattern-list"); }
-    /** Sets `csrf-protection-enabled`. */
-    void csrf_protection_enabled(bool value) { assign_("csrf-protection-enabled", ::bigip::Value(value)); }
-    void csrf_protection_enabled(const char *) = delete;
+    PolicyEdit &csrf_protection_enabled(const char *) = delete;
     /** Gives `csrf-protection-enabled` back its default. */
-    void clear_csrf_protection_enabled() { unset_("csrf-protection-enabled"); }
-    /** Sets `csrf-expiration-time`. */
-    void csrf_expiration_time(::std::int64_t value) { assign_("csrf-expiration-time", ::bigip::Value(value)); }
+    PolicyEdit &clear_csrf_protection_enabled() {
+        unset_("csrf-protection-enabled");
+        return *this;
+    }
+    /** CSRF token expiration, in seconds. */
+    PolicyEdit &csrf_expiration_time(const ::bigip::model::NumberOrWord &value) {
+        number_("csrf-expiration-time", value);
+        return *this;
+    }
     /** Gives `csrf-expiration-time` back its default. */
-    void clear_csrf_expiration_time() { unset_("csrf-expiration-time"); }
-    /** Sets `csrf-ssl-only`. */
-    void csrf_ssl_only(bool value) { assign_("csrf-ssl-only", ::bigip::Value(value)); }
-    void csrf_ssl_only(const char *) = delete;
+    PolicyEdit &clear_csrf_expiration_time() {
+        unset_("csrf-expiration-time");
+        return *this;
+    }
+    /** CSRF protection for HTTPS only. */
+    PolicyEdit &csrf_ssl_only(bool value) {
+        assign_("csrf-ssl-only", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyEdit &csrf_ssl_only(const char *) = delete;
     /** Gives `csrf-ssl-only` back its default. */
-    void clear_csrf_ssl_only() { unset_("csrf-ssl-only"); }
-    /** Sets `login-enforcement-authenticated-urls`. */
-    void login_enforcement_authenticated_urls(::std::string_view value) {
-        assign_("login-enforcement-authenticated-urls", ::bigip::Value(value));
+    PolicyEdit &clear_csrf_ssl_only() {
+        unset_("csrf-ssl-only");
+        return *this;
     }
-    /** Gives `login-enforcement-authenticated-urls` back its default. */
-    void clear_login_enforcement_authenticated_urls() { unset_("login-enforcement-authenticated-urls"); }
-    /** Sets `login-enforcement-expiration-time`. */
-    void login_enforcement_expiration_time(::std::int64_t value) {
-        assign_("login-enforcement-expiration-time", ::bigip::Value(value));
-    }
-    /** Gives `login-enforcement-expiration-time` back its default. */
-    void clear_login_enforcement_expiration_time() { unset_("login-enforcement-expiration-time"); }
-    /** Sets `data-guard-file-content-formats`. */
-    void data_guard_file_content_formats(::std::string_view value) {
-        assign_("data-guard-file-content-formats", ::bigip::Value(value));
-    }
-    /** Gives `data-guard-file-content-formats` back its default. */
-    void clear_data_guard_file_content_formats() { unset_("data-guard-file-content-formats"); }
-    /** Sets `logout-urls`. */
-    void logout_urls(::std::string_view value) { assign_("logout-urls", ::bigip::Value(value)); }
-    /** Gives `logout-urls` back its default. */
-    void clear_logout_urls() { unset_("logout-urls"); }
-    /** Sets `ip-intelligence`. */
-    void ip_intelligence(bool value) { assign_("ip-intelligence", ::bigip::Value(value)); }
-    void ip_intelligence(const char *) = delete;
-    /** Gives `ip-intelligence` back its default. */
-    void clear_ip_intelligence() { unset_("ip-intelligence"); }
-    /** Sets `ip-intelligence-categories`. */
-    void ip_intelligence_categories(::std::string_view value) {
-        assign_("ip-intelligence-categories", ::bigip::Value(value));
-    }
-    /** Gives `ip-intelligence-categories` back its default. */
-    void clear_ip_intelligence_categories() { unset_("ip-intelligence-categories"); }
-    /** Sets `redirection-protection`. */
-    void redirection_protection(bool value) { assign_("redirection-protection", ::bigip::Value(value)); }
-    void redirection_protection(const char *) = delete;
-    /** Gives `redirection-protection` back its default. */
-    void clear_redirection_protection() { unset_("redirection-protection"); }
-    /** Sets `deception-by-attack-type`. */
-    void deception_by_attack_type(bool value) { assign_("deception-by-attack-type", ::bigip::Value(value)); }
-    void deception_by_attack_type(const char *) = delete;
-    /** Gives `deception-by-attack-type` back its default. */
-    void clear_deception_by_attack_type() { unset_("deception-by-attack-type"); }
-    /** Sets `deception-custom-responses`. */
-    void deception_custom_responses(bool value) { assign_("deception-custom-responses", ::bigip::Value(value)); }
-    void deception_custom_responses(const char *) = delete;
-    /** Gives `deception-custom-responses` back its default. */
-    void clear_deception_custom_responses() { unset_("deception-custom-responses"); }
-    /** Sets `deception-server-technology`. */
-    void deception_server_technology(::std::string_view value) {
-        assign_("deception-server-technology", ::bigip::Value(value));
-    }
-    /** Gives `deception-server-technology` back its default. */
-    void clear_deception_server_technology() { unset_("deception-server-technology"); }
-    /** Sets `deception-status-codes`. */
-    void deception_status_codes(::std::string_view value) { assign_("deception-status-codes", ::bigip::Value(value)); }
-    /** Gives `deception-status-codes` back its default. */
-    void clear_deception_status_codes() { unset_("deception-status-codes"); }
     /** The edits of the parts of `urls`, by name. */
-    ::bigip::model::PartsEdit<PolicyUrlEdit> urls() const { return parts_<PolicyUrlEdit>("urls"); }
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyUrlEdit> urls() const {
+        return parts_<::bigip::model::asm_::PolicyUrlEdit>("urls");
+    }
     /** The edits of the parts of `parameters`, by name. */
-    ::bigip::model::PartsEdit<PolicyParameterEdit> parameters() const {
-        return parts_<PolicyParameterEdit>("parameters");
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyParameterEdit> parameters() const {
+        return parts_<::bigip::model::asm_::PolicyParameterEdit>("parameters");
     }
     /** The edits of the parts of `headers`, by name. */
-    ::bigip::model::PartsEdit<PolicyHeaderEdit> headers() const { return parts_<PolicyHeaderEdit>("headers"); }
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyHeaderEdit> headers() const {
+        return parts_<::bigip::model::asm_::PolicyHeaderEdit>("headers");
+    }
     /** The edits of the parts of `cookies`, by name. */
-    ::bigip::model::PartsEdit<PolicyCookieEdit> cookies() const { return parts_<PolicyCookieEdit>("cookies"); }
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyCookieEdit> cookies() const {
+        return parts_<::bigip::model::asm_::PolicyCookieEdit>("cookies");
+    }
     /** The edits of the parts of `filetypes`, by name. */
-    ::bigip::model::PartsEdit<PolicyFiletypeEdit> filetypes() const { return parts_<PolicyFiletypeEdit>("filetypes"); }
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyFiletypeEdit> filetypes() const {
+        return parts_<::bigip::model::asm_::PolicyFiletypeEdit>("filetypes");
+    }
     /** The edits of the parts of `methods`, by name. */
-    ::bigip::model::PartsEdit<PolicyMethodEdit> methods() const { return parts_<PolicyMethodEdit>("methods"); }
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyMethodEdit> methods() const {
+        return parts_<::bigip::model::asm_::PolicyMethodEdit>("methods");
+    }
     /** The edits of the parts of `signature-sets`, by name. */
-    ::bigip::model::PartsEdit<PolicySignatureSetEdit> signature_sets() const {
-        return parts_<PolicySignatureSetEdit>("signature-sets");
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicySignatureSetEdit> signature_sets() const {
+        return parts_<::bigip::model::asm_::PolicySignatureSetEdit>("signature-sets");
     }
     /** The edits of the parts of `host-names`, by name. */
-    ::bigip::model::PartsEdit<PolicyHostNameEdit> host_names() const {
-        return parts_<PolicyHostNameEdit>("host-names");
+    ::bigip::model::PartsEdit<::bigip::model::asm_::PolicyHostNameEdit> host_names() const {
+        return parts_<::bigip::model::asm_::PolicyHostNameEdit>("host-names");
     }
-    /** The edits of the parts of `disallowed-geolocations`, by name. */
-    ::bigip::model::PartsEdit<PolicyDisallowedGeolocationEdit> disallowed_geolocations() const {
-        return parts_<PolicyDisallowedGeolocationEdit>("disallowed-geolocations");
-    }
-    /** The edits of the parts of `server-technologies`, by name. */
-    ::bigip::model::PartsEdit<PolicyServerTechnologyEdit> server_technologies() const {
-        return parts_<PolicyServerTechnologyEdit>("server-technologies");
-    }
-    /** The edits of the parts of `xml-profiles`, by name. */
-    ::bigip::model::PartsEdit<PolicyXmlProfileEdit> xml_profiles() const {
-        return parts_<PolicyXmlProfileEdit>("xml-profiles");
-    }
-    /** The edits of the parts of `websocket-urls`, by name. */
-    ::bigip::model::PartsEdit<PolicyWebsocketUrlEdit> websocket_urls() const {
-        return parts_<PolicyWebsocketUrlEdit>("websocket-urls");
-    }
-    /** The edits of the parts of `login-pages`, by name. */
-    ::bigip::model::PartsEdit<PolicyLoginPageEdit> login_pages() const {
-        return parts_<PolicyLoginPageEdit>("login-pages");
-    }
-    /** The edits of the parts of `brute-force-protections`, by name. */
-    ::bigip::model::PartsEdit<PolicyBruteForceEdit> brute_force_protections() const {
-        return parts_<PolicyBruteForceEdit>("brute-force-protections");
-    }
-    /** The edits of the parts of `navigation-parameters`, by name. */
-    ::bigip::model::PartsEdit<PolicyNavigationParameterEdit> navigation_parameters() const {
-        return parts_<PolicyNavigationParameterEdit>("navigation-parameters");
-    }
-    /** The edits of the parts of `flows`, by name. */
-    ::bigip::model::PartsEdit<PolicyFlowEdit> flows() const { return parts_<PolicyFlowEdit>("flows"); }
-    /** The edits of the parts of `url-parameters`, by name. */
-    ::bigip::model::PartsEdit<PolicyUrlParameterEdit> url_parameters() const {
-        return parts_<PolicyUrlParameterEdit>("url-parameters");
-    }
-    /** The edits of the parts of `flow-parameters`, by name. */
-    ::bigip::model::PartsEdit<PolicyFlowParameterEdit> flow_parameters() const {
-        return parts_<PolicyFlowParameterEdit>("flow-parameters");
-    }
-    /** The edits of the parts of `access-profiles`, by name. */
-    ::bigip::model::PartsEdit<PolicyAccessProfileEdit> access_profiles() const {
-        return parts_<PolicyAccessProfileEdit>("access-profiles");
-    }
-    /** The edits of the parts of `ip-exceptions`, by name. */
-    ::bigip::model::PartsEdit<PolicyIpExceptionEdit> ip_exceptions() const {
-        return parts_<PolicyIpExceptionEdit>("ip-exceptions");
-    }
-    /** The edits of the parts of `redirection-domains`, by name. */
-    ::bigip::model::PartsEdit<PolicyRedirectionDomainEdit> redirection_domains() const {
-        return parts_<PolicyRedirectionDomainEdit>("redirection-domains");
-    }
-    /** The edits of the parts of `csrf-urls`, by name. */
-    ::bigip::model::PartsEdit<PolicyCsrfUrlEdit> csrf_urls() const { return parts_<PolicyCsrfUrlEdit>("csrf-urls"); }
-    /** The edits of the parts of `ssrf-hosts`, by name. */
-    ::bigip::model::PartsEdit<PolicySsrfHostEdit> ssrf_hosts() const {
-        return parts_<PolicySsrfHostEdit>("ssrf-hosts");
-    }
-    /** The edits of the parts of `webhooks`, by name. */
-    ::bigip::model::PartsEdit<PolicyWebhookEdit> webhooks() const { return parts_<PolicyWebhookEdit>("webhooks"); }
-    /** The edits of the parts of `response-pages`, by name. */
-    ::bigip::model::PartsEdit<PolicyResponsePageEdit> response_pages() const {
-        return parts_<PolicyResponsePageEdit>("response-pages");
-    }
-    /** The edits of the parts of `deception-response-pages`, by name. */
-    ::bigip::model::PartsEdit<PolicyDeceptionResponsePageEdit> deception_response_pages() const {
-        return parts_<PolicyDeceptionResponsePageEdit>("deception-response-pages");
-    }
-    /** The edits of the parts of `microservices`, by name. */
-    ::bigip::model::PartsEdit<PolicyMicroserviceEdit> microservices() const {
-        return parts_<PolicyMicroserviceEdit>("microservices");
-    }
-    /** The edits of the parts of `sections`, by name. */
-    ::bigip::model::PartsEdit<PolicySectionEdit> sections() const { return parts_<PolicySectionEdit>("sections"); }
 };
 
 /**
@@ -1739,15 +1881,15 @@ class PolicyEdit : public ::bigip::model::Edit {
  *
  * Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
  */
-class PolicyBuildingDisallowedFiletypes : public ::bigip::model::Object {
+class PolicyBuildingDisallowedFiletypes : public ::bigip::model::Typed<PolicyBuildingDisallowedFiletypes> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy-building/disallowed-filetypes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyBuildingDisallowedFiletypes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyBuildingDisallowedFiletypes") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyBuildingDisallowedFiletypes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyBuildingDisallowedFiletypes>(::std::move(view), observation) {}
 };
 
 /**
@@ -1755,14 +1897,15 @@ class PolicyBuildingDisallowedFiletypes : public ::bigip::model::Object {
  *
  * Kind `asm/policy-diffs`. Access: refer.
  */
-class PolicyDiffs : public ::bigip::model::Object {
+class PolicyDiffs : public ::bigip::model::Typed<PolicyDiffs> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy-diffs";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyDiffs(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyDiffs") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyDiffs(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyDiffs>(::std::move(view), observation) {}
 };
 
 /**
@@ -1770,15 +1913,15 @@ class PolicyDiffs : public ::bigip::model::Object {
  *
  * Kind `asm/policy-groups`. Access: refer.
  */
-class PolicyGroups : public ::bigip::model::Object {
+class PolicyGroups : public ::bigip::model::Typed<PolicyGroups> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy-groups";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyGroups(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyGroups") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyGroups(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyGroups>(::std::move(view), observation) {}
 };
 
 /**
@@ -1786,427 +1929,84 @@ class PolicyGroups : public ::bigip::model::Object {
  *
  * Kind `asm/policy-templates`. Access: refer.
  */
-class PolicyTemplates : public ::bigip::model::Object {
+class PolicyTemplates : public ::bigip::model::Typed<PolicyTemplates> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy-templates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyTemplates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyTemplates") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplates(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplates>(::std::move(view), observation) {}
 };
 
-/**
- * Access profile.
- *
- * Kind `asm/policy/access-profile`. Access: manage.
- */
-class PolicyAccessProfile : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/access-profile";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAccessProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAccessProfile") {}
-    /** Profile name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `jwt`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
-     * did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Location of the access token. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> location_in() const { return text_("location-in"); }
-    /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> location_name() const { return text_("location-name"); }
-    /** Enforce the maximum length. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> enforce_maximum_length() const { return flag_("enforce-maximum-length"); }
-    /** Maximum length. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> maximum_length() const { return integer_("maximum-length"); }
-    /** Enforce the validity period. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> enforce_validity_period() const { return flag_("enforce-validity-period"); }
-    /** Verify the digital signature. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> verify_digital_signature() const { return flag_("verify-digital-signature"); }
-    /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a
-     * line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_files() const { return text_("key-files"); }
-    /** Extract the user name. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> username_extraction() const { return flag_("username-extraction"); }
-    /** Claim with the user name. Default: `sub`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> username_extraction_claim() const { return text_("username-extraction-claim"); }
-    /** User name is mandatory. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> username_extraction_mandatory() const { return flag_("username-extraction-mandatory"); }
+/** The words of `type` of `asm/policy/cookie`. A field gives them as a bigip::model::Word. */
+enum class PolicyCookieType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
 };
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyCookieType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
-/**
- * The changes to one `asm/policy/access-profile` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyAccessProfileEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/access-profile";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyAccessProfileEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                            ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyAccessProfileEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `location-in`. */
-    void location_in(::std::string_view value) { assign_("location-in", ::bigip::Value(value)); }
-    /** Gives `location-in` back its default. */
-    void clear_location_in() { unset_("location-in"); }
-    /** Sets `location-name`. */
-    void location_name(::std::string_view value) { assign_("location-name", ::bigip::Value(value)); }
-    /** Gives `location-name` back its default. */
-    void clear_location_name() { unset_("location-name"); }
-    /** Sets `enforce-maximum-length`. */
-    void enforce_maximum_length(bool value) { assign_("enforce-maximum-length", ::bigip::Value(value)); }
-    void enforce_maximum_length(const char *) = delete;
-    /** Gives `enforce-maximum-length` back its default. */
-    void clear_enforce_maximum_length() { unset_("enforce-maximum-length"); }
-    /** Sets `maximum-length`. */
-    void maximum_length(::std::int64_t value) { assign_("maximum-length", ::bigip::Value(value)); }
-    /** Gives `maximum-length` back its default. */
-    void clear_maximum_length() { unset_("maximum-length"); }
-    /** Sets `enforce-validity-period`. */
-    void enforce_validity_period(bool value) { assign_("enforce-validity-period", ::bigip::Value(value)); }
-    void enforce_validity_period(const char *) = delete;
-    /** Gives `enforce-validity-period` back its default. */
-    void clear_enforce_validity_period() { unset_("enforce-validity-period"); }
-    /** Sets `verify-digital-signature`. */
-    void verify_digital_signature(bool value) { assign_("verify-digital-signature", ::bigip::Value(value)); }
-    void verify_digital_signature(const char *) = delete;
-    /** Gives `verify-digital-signature` back its default. */
-    void clear_verify_digital_signature() { unset_("verify-digital-signature"); }
-    /** Sets `key-files`. */
-    void key_files(::std::string_view value) { assign_("key-files", ::bigip::Value(value)); }
-    /** Gives `key-files` back its default. */
-    void clear_key_files() { unset_("key-files"); }
-    /** Sets `username-extraction`. */
-    void username_extraction(bool value) { assign_("username-extraction", ::bigip::Value(value)); }
-    void username_extraction(const char *) = delete;
-    /** Gives `username-extraction` back its default. */
-    void clear_username_extraction() { unset_("username-extraction"); }
-    /** Sets `username-extraction-claim`. */
-    void username_extraction_claim(::std::string_view value) {
-        assign_("username-extraction-claim", ::bigip::Value(value));
-    }
-    /** Gives `username-extraction-claim` back its default. */
-    void clear_username_extraction_claim() { unset_("username-extraction-claim"); }
-    /** Sets `username-extraction-mandatory`. */
-    void username_extraction_mandatory(bool value) { assign_("username-extraction-mandatory", ::bigip::Value(value)); }
-    void username_extraction_mandatory(const char *) = delete;
-    /** Gives `username-extraction-mandatory` back its default. */
-    void clear_username_extraction_mandatory() { unset_("username-extraction-mandatory"); }
+/** The words of `enforcement-type` of `asm/policy/cookie`. A field gives them as a bigip::model::Word. */
+enum class PolicyCookieEnforcementType {
+    allow,       /**< `allow` */
+    enforce,     /**< `enforce` */
+    unrecognised /**< A word that this version does not know. */
 };
-
-/**
- * Brute force protection of a login page.
- *
- * Kind `asm/policy/brute-force`. Access: manage.
- */
-class PolicyBruteForce : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/brute-force";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyBruteForce(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyBruteForce") {}
-    /** Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object
-     * changes it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Protect all login pages. Only the entry default has it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> for_all_login_pages() const { return flag_("for-all-login-pages"); }
-    /** Username: on. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> same_user_enabled() const { return flag_("same-user-enabled"); }
-    /** Username: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> same_user_action() const { return text_("same-user-action"); }
-    /** Username: threshold. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> same_user_threshold() const { return integer_("same-user-threshold"); }
-    /** Device ID: on. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> same_device_id_enabled() const { return flag_("same-device-id-enabled"); }
-    /** Device ID: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> same_device_id_action() const { return text_("same-device-id-action"); }
-    /** Device ID: threshold. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> same_device_id_threshold() const { return integer_("same-device-id-threshold"); }
-    /** IP address: on. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> same_ip_enabled() const { return flag_("same-ip-enabled"); }
-    /** IP address: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> same_ip_action() const { return text_("same-ip-action"); }
-    /** IP address: threshold. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> same_ip_threshold() const { return integer_("same-ip-threshold"); }
-    /** Client-side integrity bypass: on. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> client_side_integrity_bypass_enabled() const {
-        return flag_("client-side-integrity-bypass-enabled");
-    }
-    /** Client-side integrity bypass: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> client_side_integrity_bypass_action() const {
-        return text_("client-side-integrity-bypass-action");
-    }
-    /** Client-side integrity bypass: threshold. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> client_side_integrity_bypass_threshold() const {
-        return integer_("client-side-integrity-bypass-threshold");
-    }
-    /** CAPTCHA bypass: on. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> captcha_bypass_enabled() const { return flag_("captcha-bypass-enabled"); }
-    /** CAPTCHA bypass: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> captcha_bypass_action() const { return text_("captcha-bypass-action"); }
-    /** CAPTCHA bypass: threshold. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> captcha_bypass_threshold() const { return integer_("captcha-bypass-threshold"); }
-    /** Leaked credentials: on. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> leaked_credentials_enabled() const { return flag_("leaked-credentials-enabled"); }
-    /** Leaked credentials: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> leaked_credentials_action() const { return text_("leaked-credentials-action"); }
-    /** Distributed attack: action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> distributed_attack_action() const { return text_("distributed-attack-action"); }
-    /** Distributed attack: detect a distributed attack. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> detect_distributed_attack() const { return flag_("detect-distributed-attack"); }
-    /** Distributed attack: failed logins that show an attack. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::int64_t> failed_login_attempts_rate() const {
-        return integer_("failed-login-attempts-rate");
-    }
-    /** Distributed attack: detect credential stuffing. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> detect_credential_stuffing() const { return flag_("detect-credential-stuffing"); }
-    /** Distributed attack: matches that show credential stuffing. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::int64_t> credential_stuffing_matches() const {
-        return integer_("credential-stuffing-matches");
-    }
-    /** Measurement period, in seconds. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> measurement_period() const { return integer_("measurement-period"); }
-    /** Detection period of a source, in seconds. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> source_based_detection_period() const {
-        return integer_("source-based-detection-period");
-    }
-    /** Time until a login is possible again, in seconds. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::int64_t> re_enable_login_after() const { return integer_("re-enable-login-after"); }
-    /** Duration of the prevention, in seconds. The service gives this number as text. @throws bigip::not_loaded_error
-     * If the load did not read it. */
-    ::std::optional<::std::string> prevention_duration() const { return text_("prevention-duration"); }
-};
-
-/**
- * The changes to one `asm/policy/brute-force` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyBruteForceEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/brute-force";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyBruteForceEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                         ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyBruteForceEdit", ::std::move(path)) {}
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `for-all-login-pages`. */
-    void for_all_login_pages(bool value) { assign_("for-all-login-pages", ::bigip::Value(value)); }
-    void for_all_login_pages(const char *) = delete;
-    /** Gives `for-all-login-pages` back its default. */
-    void clear_for_all_login_pages() { unset_("for-all-login-pages"); }
-    /** Sets `same-user-enabled`. */
-    void same_user_enabled(bool value) { assign_("same-user-enabled", ::bigip::Value(value)); }
-    void same_user_enabled(const char *) = delete;
-    /** Gives `same-user-enabled` back its default. */
-    void clear_same_user_enabled() { unset_("same-user-enabled"); }
-    /** Sets `same-user-action`. */
-    void same_user_action(::std::string_view value) { assign_("same-user-action", ::bigip::Value(value)); }
-    /** Gives `same-user-action` back its default. */
-    void clear_same_user_action() { unset_("same-user-action"); }
-    /** Sets `same-user-threshold`. */
-    void same_user_threshold(::std::int64_t value) { assign_("same-user-threshold", ::bigip::Value(value)); }
-    /** Gives `same-user-threshold` back its default. */
-    void clear_same_user_threshold() { unset_("same-user-threshold"); }
-    /** Sets `same-device-id-enabled`. */
-    void same_device_id_enabled(bool value) { assign_("same-device-id-enabled", ::bigip::Value(value)); }
-    void same_device_id_enabled(const char *) = delete;
-    /** Gives `same-device-id-enabled` back its default. */
-    void clear_same_device_id_enabled() { unset_("same-device-id-enabled"); }
-    /** Sets `same-device-id-action`. */
-    void same_device_id_action(::std::string_view value) { assign_("same-device-id-action", ::bigip::Value(value)); }
-    /** Gives `same-device-id-action` back its default. */
-    void clear_same_device_id_action() { unset_("same-device-id-action"); }
-    /** Sets `same-device-id-threshold`. */
-    void same_device_id_threshold(::std::int64_t value) { assign_("same-device-id-threshold", ::bigip::Value(value)); }
-    /** Gives `same-device-id-threshold` back its default. */
-    void clear_same_device_id_threshold() { unset_("same-device-id-threshold"); }
-    /** Sets `same-ip-enabled`. */
-    void same_ip_enabled(bool value) { assign_("same-ip-enabled", ::bigip::Value(value)); }
-    void same_ip_enabled(const char *) = delete;
-    /** Gives `same-ip-enabled` back its default. */
-    void clear_same_ip_enabled() { unset_("same-ip-enabled"); }
-    /** Sets `same-ip-action`. */
-    void same_ip_action(::std::string_view value) { assign_("same-ip-action", ::bigip::Value(value)); }
-    /** Gives `same-ip-action` back its default. */
-    void clear_same_ip_action() { unset_("same-ip-action"); }
-    /** Sets `same-ip-threshold`. */
-    void same_ip_threshold(::std::int64_t value) { assign_("same-ip-threshold", ::bigip::Value(value)); }
-    /** Gives `same-ip-threshold` back its default. */
-    void clear_same_ip_threshold() { unset_("same-ip-threshold"); }
-    /** Sets `client-side-integrity-bypass-enabled`. */
-    void client_side_integrity_bypass_enabled(bool value) {
-        assign_("client-side-integrity-bypass-enabled", ::bigip::Value(value));
-    }
-    void client_side_integrity_bypass_enabled(const char *) = delete;
-    /** Gives `client-side-integrity-bypass-enabled` back its default. */
-    void clear_client_side_integrity_bypass_enabled() { unset_("client-side-integrity-bypass-enabled"); }
-    /** Sets `client-side-integrity-bypass-action`. */
-    void client_side_integrity_bypass_action(::std::string_view value) {
-        assign_("client-side-integrity-bypass-action", ::bigip::Value(value));
-    }
-    /** Gives `client-side-integrity-bypass-action` back its default. */
-    void clear_client_side_integrity_bypass_action() { unset_("client-side-integrity-bypass-action"); }
-    /** Sets `client-side-integrity-bypass-threshold`. */
-    void client_side_integrity_bypass_threshold(::std::int64_t value) {
-        assign_("client-side-integrity-bypass-threshold", ::bigip::Value(value));
-    }
-    /** Gives `client-side-integrity-bypass-threshold` back its default. */
-    void clear_client_side_integrity_bypass_threshold() { unset_("client-side-integrity-bypass-threshold"); }
-    /** Sets `captcha-bypass-enabled`. */
-    void captcha_bypass_enabled(bool value) { assign_("captcha-bypass-enabled", ::bigip::Value(value)); }
-    void captcha_bypass_enabled(const char *) = delete;
-    /** Gives `captcha-bypass-enabled` back its default. */
-    void clear_captcha_bypass_enabled() { unset_("captcha-bypass-enabled"); }
-    /** Sets `captcha-bypass-action`. */
-    void captcha_bypass_action(::std::string_view value) { assign_("captcha-bypass-action", ::bigip::Value(value)); }
-    /** Gives `captcha-bypass-action` back its default. */
-    void clear_captcha_bypass_action() { unset_("captcha-bypass-action"); }
-    /** Sets `captcha-bypass-threshold`. */
-    void captcha_bypass_threshold(::std::int64_t value) { assign_("captcha-bypass-threshold", ::bigip::Value(value)); }
-    /** Gives `captcha-bypass-threshold` back its default. */
-    void clear_captcha_bypass_threshold() { unset_("captcha-bypass-threshold"); }
-    /** Sets `leaked-credentials-enabled`. */
-    void leaked_credentials_enabled(bool value) { assign_("leaked-credentials-enabled", ::bigip::Value(value)); }
-    void leaked_credentials_enabled(const char *) = delete;
-    /** Gives `leaked-credentials-enabled` back its default. */
-    void clear_leaked_credentials_enabled() { unset_("leaked-credentials-enabled"); }
-    /** Sets `leaked-credentials-action`. */
-    void leaked_credentials_action(::std::string_view value) {
-        assign_("leaked-credentials-action", ::bigip::Value(value));
-    }
-    /** Gives `leaked-credentials-action` back its default. */
-    void clear_leaked_credentials_action() { unset_("leaked-credentials-action"); }
-    /** Sets `distributed-attack-action`. */
-    void distributed_attack_action(::std::string_view value) {
-        assign_("distributed-attack-action", ::bigip::Value(value));
-    }
-    /** Gives `distributed-attack-action` back its default. */
-    void clear_distributed_attack_action() { unset_("distributed-attack-action"); }
-    /** Sets `detect-distributed-attack`. */
-    void detect_distributed_attack(bool value) { assign_("detect-distributed-attack", ::bigip::Value(value)); }
-    void detect_distributed_attack(const char *) = delete;
-    /** Gives `detect-distributed-attack` back its default. */
-    void clear_detect_distributed_attack() { unset_("detect-distributed-attack"); }
-    /** Sets `failed-login-attempts-rate`. */
-    void failed_login_attempts_rate(::std::int64_t value) {
-        assign_("failed-login-attempts-rate", ::bigip::Value(value));
-    }
-    /** Gives `failed-login-attempts-rate` back its default. */
-    void clear_failed_login_attempts_rate() { unset_("failed-login-attempts-rate"); }
-    /** Sets `detect-credential-stuffing`. */
-    void detect_credential_stuffing(bool value) { assign_("detect-credential-stuffing", ::bigip::Value(value)); }
-    void detect_credential_stuffing(const char *) = delete;
-    /** Gives `detect-credential-stuffing` back its default. */
-    void clear_detect_credential_stuffing() { unset_("detect-credential-stuffing"); }
-    /** Sets `credential-stuffing-matches`. */
-    void credential_stuffing_matches(::std::int64_t value) {
-        assign_("credential-stuffing-matches", ::bigip::Value(value));
-    }
-    /** Gives `credential-stuffing-matches` back its default. */
-    void clear_credential_stuffing_matches() { unset_("credential-stuffing-matches"); }
-    /** Sets `measurement-period`. */
-    void measurement_period(::std::int64_t value) { assign_("measurement-period", ::bigip::Value(value)); }
-    /** Gives `measurement-period` back its default. */
-    void clear_measurement_period() { unset_("measurement-period"); }
-    /** Sets `source-based-detection-period`. */
-    void source_based_detection_period(::std::int64_t value) {
-        assign_("source-based-detection-period", ::bigip::Value(value));
-    }
-    /** Gives `source-based-detection-period` back its default. */
-    void clear_source_based_detection_period() { unset_("source-based-detection-period"); }
-    /** Sets `re-enable-login-after`. */
-    void re_enable_login_after(::std::int64_t value) { assign_("re-enable-login-after", ::bigip::Value(value)); }
-    /** Gives `re-enable-login-after` back its default. */
-    void clear_re_enable_login_after() { unset_("re-enable-login-after"); }
-    /** Sets `prevention-duration`. */
-    void prevention_duration(::std::string_view value) { assign_("prevention-duration", ::bigip::Value(value)); }
-    /** Gives `prevention-duration` back its default. */
-    void clear_prevention_duration() { unset_("prevention-duration"); }
-};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyCookieEnforcementType) noexcept {
+    return {{"allow", "enforce"}};
+}
 
 /**
  * Cookie.
  *
  * Kind `asm/policy/cookie`. Access: manage.
  */
-class PolicyCookie : public ::bigip::model::Object {
+class PolicyCookie : public ::bigip::model::Typed<PolicyCookie> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/cookie";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCookie(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCookie") {}
-    /** Cookie name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyCookieEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCookie(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCookie>(::std::move(view), observation) {}
+    /** Cookie name. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Enforcement type. Default: `allow`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> enforcement_type() const { return text_("enforcement-type"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    ::std::optional<::bigip::model::Word<PolicyCookieType>> type() const { return word_<PolicyCookieType>("type"); }
+    /** Enforcement type. Default: `allow`. */
+    ::std::optional<::bigip::model::Word<PolicyCookieEnforcementType>> enforcement_type() const {
+        return word_<PolicyCookieEnforcementType>("enforcement-type");
+    }
+    /** Staging. */
     ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Check attack signatures. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check attack signatures. Default: `true`. */
     ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
-    /** Insert SameSite attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Insert SameSite attribute. */
     ::std::optional<::std::string> insert_same_site_attribute() const { return text_("insert-same-site-attribute"); }
-    /** Secure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Secure. */
     ::std::optional<bool> secured_over_https_connection() const { return flag_("secured-over-https-connection"); }
-    /** HttpOnly. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** HttpOnly. Default: `false`. */
     ::std::optional<bool> accessible_only_through_the_http_protocol() const {
         return flag_("accessible-only-through-the-http-protocol");
     }
-    /** Base64 decoding of the value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Base64 decoding of the value. */
     ::std::optional<::std::string> decode_value_as_base64() const { return text_("decode-value-as-base64"); }
-    /** Mask value in logs. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Mask value in logs. */
     ::std::optional<bool> mask_value_in_logs() const { return flag_("mask-value-in-logs"); }
 };
 
 /**
- * The changes to one `asm/policy/cookie` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/cookie` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyCookieEdit : public ::bigip::model::Edit {
   public:
@@ -2216,264 +2016,173 @@ class PolicyCookieEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyCookieEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyCookieEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
+    PolicyCookieEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Cookie name. Only a replacement of the object changes it. */
+    PolicyCookieEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyCookieEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    PolicyCookieEdit &type(const ::bigip::model::Word<PolicyCookieType> &value) {
+        word_("type", value);
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `enforcement-type`. */
-    void enforcement_type(::std::string_view value) { assign_("enforcement-type", ::bigip::Value(value)); }
+    PolicyCookieEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Enforcement type. Default: `allow`. */
+    PolicyCookieEdit &enforcement_type(const ::bigip::model::Word<PolicyCookieEnforcementType> &value) {
+        word_("enforcement-type", value);
+        return *this;
+    }
     /** Gives `enforcement-type` back its default. */
-    void clear_enforcement_type() { unset_("enforcement-type"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
+    PolicyCookieEdit &clear_enforcement_type() {
+        unset_("enforcement-type");
+        return *this;
+    }
+    /** Staging. */
+    PolicyCookieEdit &perform_staging(bool value) {
+        assign_("perform-staging", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyCookieEdit &perform_staging(const char *) = delete;
     /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `attack-signatures-check`. */
-    void attack_signatures_check(bool value) { assign_("attack-signatures-check", ::bigip::Value(value)); }
-    void attack_signatures_check(const char *) = delete;
+    PolicyCookieEdit &clear_perform_staging() {
+        unset_("perform-staging");
+        return *this;
+    }
+    /** Check attack signatures. Default: `true`. */
+    PolicyCookieEdit &attack_signatures_check(bool value) {
+        assign_("attack-signatures-check", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyCookieEdit &attack_signatures_check(const char *) = delete;
     /** Gives `attack-signatures-check` back its default. */
-    void clear_attack_signatures_check() { unset_("attack-signatures-check"); }
-    /** Sets `insert-same-site-attribute`. */
-    void insert_same_site_attribute(::std::string_view value) {
+    PolicyCookieEdit &clear_attack_signatures_check() {
+        unset_("attack-signatures-check");
+        return *this;
+    }
+    /** Insert SameSite attribute. */
+    PolicyCookieEdit &insert_same_site_attribute(::std::string_view value) {
         assign_("insert-same-site-attribute", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `insert-same-site-attribute` back its default. */
-    void clear_insert_same_site_attribute() { unset_("insert-same-site-attribute"); }
-    /** Sets `secured-over-https-connection`. */
-    void secured_over_https_connection(bool value) { assign_("secured-over-https-connection", ::bigip::Value(value)); }
-    void secured_over_https_connection(const char *) = delete;
-    /** Gives `secured-over-https-connection` back its default. */
-    void clear_secured_over_https_connection() { unset_("secured-over-https-connection"); }
-    /** Sets `accessible-only-through-the-http-protocol`. */
-    void accessible_only_through_the_http_protocol(bool value) {
-        assign_("accessible-only-through-the-http-protocol", ::bigip::Value(value));
+    PolicyCookieEdit &clear_insert_same_site_attribute() {
+        unset_("insert-same-site-attribute");
+        return *this;
     }
-    void accessible_only_through_the_http_protocol(const char *) = delete;
+    /** Secure. */
+    PolicyCookieEdit &secured_over_https_connection(bool value) {
+        assign_("secured-over-https-connection", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyCookieEdit &secured_over_https_connection(const char *) = delete;
+    /** Gives `secured-over-https-connection` back its default. */
+    PolicyCookieEdit &clear_secured_over_https_connection() {
+        unset_("secured-over-https-connection");
+        return *this;
+    }
+    /** HttpOnly. Default: `false`. */
+    PolicyCookieEdit &accessible_only_through_the_http_protocol(bool value) {
+        assign_("accessible-only-through-the-http-protocol", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyCookieEdit &accessible_only_through_the_http_protocol(const char *) = delete;
     /** Gives `accessible-only-through-the-http-protocol` back its default. */
-    void clear_accessible_only_through_the_http_protocol() { unset_("accessible-only-through-the-http-protocol"); }
-    /** Sets `decode-value-as-base64`. */
-    void decode_value_as_base64(::std::string_view value) { assign_("decode-value-as-base64", ::bigip::Value(value)); }
+    PolicyCookieEdit &clear_accessible_only_through_the_http_protocol() {
+        unset_("accessible-only-through-the-http-protocol");
+        return *this;
+    }
+    /** Base64 decoding of the value. */
+    PolicyCookieEdit &decode_value_as_base64(::std::string_view value) {
+        assign_("decode-value-as-base64", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `decode-value-as-base64` back its default. */
-    void clear_decode_value_as_base64() { unset_("decode-value-as-base64"); }
-    /** Sets `mask-value-in-logs`. */
-    void mask_value_in_logs(bool value) { assign_("mask-value-in-logs", ::bigip::Value(value)); }
-    void mask_value_in_logs(const char *) = delete;
+    PolicyCookieEdit &clear_decode_value_as_base64() {
+        unset_("decode-value-as-base64");
+        return *this;
+    }
+    /** Mask value in logs. */
+    PolicyCookieEdit &mask_value_in_logs(bool value) {
+        assign_("mask-value-in-logs", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyCookieEdit &mask_value_in_logs(const char *) = delete;
     /** Gives `mask-value-in-logs` back its default. */
-    void clear_mask_value_in_logs() { unset_("mask-value-in-logs"); }
+    PolicyCookieEdit &clear_mask_value_in_logs() {
+        unset_("mask-value-in-logs");
+        return *this;
+    }
 };
 
-/**
- * CSRF URL.
- *
- * Kind `asm/policy/csrf-url`. Access: manage.
- */
-class PolicyCsrfUrl : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/csrf-url";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCsrfUrl(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCsrfUrl") {}
-    /** Method. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> method() const { return text_("method"); }
-    /** URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Enforcement action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> enforcement_action() const { return text_("enforcement-action"); }
-    /** Required parameters. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> required_parameters() const { return text_("required-parameters"); }
-    /** Parameters. One parameter on each line. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> parameters_list() const { return text_("parameters-list"); }
+/** The words of `type` of `asm/policy/filetype`. A field gives them as a bigip::model::Word. */
+enum class PolicyFiletypeType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
 };
-
-/**
- * The changes to one `asm/policy/csrf-url` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyCsrfUrlEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/csrf-url";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyCsrfUrlEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyCsrfUrlEdit", ::std::move(path)) {}
-    /** Sets `method`. */
-    void method(::std::string_view value) { assign_("method", ::bigip::Value(value)); }
-    /** Gives `method` back its default. */
-    void clear_method() { unset_("method"); }
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `enforcement-action`. */
-    void enforcement_action(::std::string_view value) { assign_("enforcement-action", ::bigip::Value(value)); }
-    /** Gives `enforcement-action` back its default. */
-    void clear_enforcement_action() { unset_("enforcement-action"); }
-    /** Sets `required-parameters`. */
-    void required_parameters(::std::string_view value) { assign_("required-parameters", ::bigip::Value(value)); }
-    /** Gives `required-parameters` back its default. */
-    void clear_required_parameters() { unset_("required-parameters"); }
-    /** Sets `parameters-list`. */
-    void parameters_list(::std::string_view value) { assign_("parameters-list", ::bigip::Value(value)); }
-    /** Gives `parameters-list` back its default. */
-    void clear_parameters_list() { unset_("parameters-list"); }
-};
-
-/**
- * Deception response page.
- *
- * Kind `asm/policy/deception-response-page`. Access: manage.
- */
-class PolicyDeceptionResponsePage : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/deception-response-page";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyDeceptionResponsePage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyDeceptionResponsePage") {}
-    /** Status code. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> status_code() const { return text_("status-code"); }
-    /** Response headers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> headers() const { return text_("headers"); }
-    /** Response body. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> body() const { return text_("body"); }
-};
-
-/**
- * The changes to one `asm/policy/deception-response-page` in a transaction. Call a field to set it, and its `clear_`
- * function to give it back its default. It borrows the transaction and the key.
- */
-class PolicyDeceptionResponsePageEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/deception-response-page";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyDeceptionResponsePageEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                                    ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyDeceptionResponsePageEdit", ::std::move(path)) {}
-    /** Sets `status-code`. */
-    void status_code(::std::string_view value) { assign_("status-code", ::bigip::Value(value)); }
-    /** Gives `status-code` back its default. */
-    void clear_status_code() { unset_("status-code"); }
-    /** Sets `headers`. */
-    void headers(::std::string_view value) { assign_("headers", ::bigip::Value(value)); }
-    /** Gives `headers` back its default. */
-    void clear_headers() { unset_("headers"); }
-    /** Sets `body`. */
-    void body(::std::string_view value) { assign_("body", ::bigip::Value(value)); }
-    /** Gives `body` back its default. */
-    void clear_body() { unset_("body"); }
-};
-
-/**
- * Disallowed geolocation.
- *
- * Kind `asm/policy/disallowed-geolocation`. Access: manage.
- */
-class PolicyDisallowedGeolocation : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/disallowed-geolocation";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyDisallowedGeolocation(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyDisallowedGeolocation") {}
-    /** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> country_code() const { return text_("country-code"); }
-    /** Country. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> country_name() const { return text_("country-name"); }
-};
-
-/**
- * The changes to one `asm/policy/disallowed-geolocation` in a transaction. Call a field to set it, and its `clear_`
- * function to give it back its default. It borrows the transaction and the key.
- */
-class PolicyDisallowedGeolocationEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/disallowed-geolocation";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyDisallowedGeolocationEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                                    ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyDisallowedGeolocationEdit", ::std::move(path)) {}
-    /** Sets `country-code`. */
-    void country_code(::std::string_view value) { assign_("country-code", ::bigip::Value(value)); }
-    /** Gives `country-code` back its default. */
-    void clear_country_code() { unset_("country-code"); }
-};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyFiletypeType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
 /**
  * File type.
  *
  * Kind `asm/policy/filetype`. Access: manage.
  */
-class PolicyFiletype : public ::bigip::model::Object {
+class PolicyFiletype : public ::bigip::model::Typed<PolicyFiletype> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/filetype";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyFiletype(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyFiletype") {}
-    /** File type. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyFiletypeEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyFiletype(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyFiletype>(::std::move(view), observation) {}
+    /** File type. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Allowed. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    ::std::optional<::bigip::model::Word<PolicyFiletypeType>> type() const { return word_<PolicyFiletypeType>("type"); }
+    /** Allowed. Default: `true`. */
     ::std::optional<bool> allowed() const { return flag_("allowed"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Staging. */
     ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Check URL length. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check URL length. Default: `true`. */
     ::std::optional<bool> check_url_length() const { return flag_("check-url-length"); }
-    /** URL length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** URL length. */
     ::std::optional<::std::int64_t> url_length() const { return integer_("url-length"); }
-    /** Check request length. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check request length. Default: `true`. */
     ::std::optional<bool> check_request_length() const { return flag_("check-request-length"); }
-    /** Request length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Request length. */
     ::std::optional<::std::int64_t> request_length() const { return integer_("request-length"); }
-    /** Check query string length. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check query string length. Default: `true`. */
     ::std::optional<bool> check_query_string_length() const { return flag_("check-query-string-length"); }
-    /** Query string length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Query string length. */
     ::std::optional<::std::int64_t> query_string_length() const { return integer_("query-string-length"); }
-    /** Check POST data length. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check POST data length. Default: `true`. */
     ::std::optional<bool> check_post_data_length() const { return flag_("check-post-data-length"); }
-    /** POST data length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** POST data length. */
     ::std::optional<::std::int64_t> post_data_length() const { return integer_("post-data-length"); }
-    /** Apply response signatures. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Apply response signatures. Default: `false`. */
     ::std::optional<bool> response_check() const { return flag_("response-check"); }
 };
 
 /**
- * The changes to one `asm/policy/filetype` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/filetype` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyFiletypeEdit : public ::bigip::model::Edit {
   public:
@@ -2483,338 +2192,203 @@ class PolicyFiletypeEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyFiletypeEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyFiletypeEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
+    PolicyFiletypeEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** File type. Only a replacement of the object changes it. */
+    PolicyFiletypeEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyFiletypeEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    PolicyFiletypeEdit &type(const ::bigip::model::Word<PolicyFiletypeType> &value) {
+        word_("type", value);
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `allowed`. */
-    void allowed(bool value) { assign_("allowed", ::bigip::Value(value)); }
-    void allowed(const char *) = delete;
+    PolicyFiletypeEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Allowed. Default: `true`. */
+    PolicyFiletypeEdit &allowed(bool value) {
+        assign_("allowed", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &allowed(const char *) = delete;
     /** Gives `allowed` back its default. */
-    void clear_allowed() { unset_("allowed"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
+    PolicyFiletypeEdit &clear_allowed() {
+        unset_("allowed");
+        return *this;
+    }
+    /** Staging. */
+    PolicyFiletypeEdit &perform_staging(bool value) {
+        assign_("perform-staging", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &perform_staging(const char *) = delete;
     /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `check-url-length`. */
-    void check_url_length(bool value) { assign_("check-url-length", ::bigip::Value(value)); }
-    void check_url_length(const char *) = delete;
+    PolicyFiletypeEdit &clear_perform_staging() {
+        unset_("perform-staging");
+        return *this;
+    }
+    /** Check URL length. Default: `true`. */
+    PolicyFiletypeEdit &check_url_length(bool value) {
+        assign_("check-url-length", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &check_url_length(const char *) = delete;
     /** Gives `check-url-length` back its default. */
-    void clear_check_url_length() { unset_("check-url-length"); }
-    /** Sets `url-length`. */
-    void url_length(::std::int64_t value) { assign_("url-length", ::bigip::Value(value)); }
+    PolicyFiletypeEdit &clear_check_url_length() {
+        unset_("check-url-length");
+        return *this;
+    }
+    /** URL length. */
+    PolicyFiletypeEdit &url_length(::std::int64_t value) {
+        assign_("url-length", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `url-length` back its default. */
-    void clear_url_length() { unset_("url-length"); }
-    /** Sets `check-request-length`. */
-    void check_request_length(bool value) { assign_("check-request-length", ::bigip::Value(value)); }
-    void check_request_length(const char *) = delete;
+    PolicyFiletypeEdit &clear_url_length() {
+        unset_("url-length");
+        return *this;
+    }
+    /** Check request length. Default: `true`. */
+    PolicyFiletypeEdit &check_request_length(bool value) {
+        assign_("check-request-length", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &check_request_length(const char *) = delete;
     /** Gives `check-request-length` back its default. */
-    void clear_check_request_length() { unset_("check-request-length"); }
-    /** Sets `request-length`. */
-    void request_length(::std::int64_t value) { assign_("request-length", ::bigip::Value(value)); }
+    PolicyFiletypeEdit &clear_check_request_length() {
+        unset_("check-request-length");
+        return *this;
+    }
+    /** Request length. */
+    PolicyFiletypeEdit &request_length(::std::int64_t value) {
+        assign_("request-length", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `request-length` back its default. */
-    void clear_request_length() { unset_("request-length"); }
-    /** Sets `check-query-string-length`. */
-    void check_query_string_length(bool value) { assign_("check-query-string-length", ::bigip::Value(value)); }
-    void check_query_string_length(const char *) = delete;
+    PolicyFiletypeEdit &clear_request_length() {
+        unset_("request-length");
+        return *this;
+    }
+    /** Check query string length. Default: `true`. */
+    PolicyFiletypeEdit &check_query_string_length(bool value) {
+        assign_("check-query-string-length", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &check_query_string_length(const char *) = delete;
     /** Gives `check-query-string-length` back its default. */
-    void clear_check_query_string_length() { unset_("check-query-string-length"); }
-    /** Sets `query-string-length`. */
-    void query_string_length(::std::int64_t value) { assign_("query-string-length", ::bigip::Value(value)); }
+    PolicyFiletypeEdit &clear_check_query_string_length() {
+        unset_("check-query-string-length");
+        return *this;
+    }
+    /** Query string length. */
+    PolicyFiletypeEdit &query_string_length(::std::int64_t value) {
+        assign_("query-string-length", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `query-string-length` back its default. */
-    void clear_query_string_length() { unset_("query-string-length"); }
-    /** Sets `check-post-data-length`. */
-    void check_post_data_length(bool value) { assign_("check-post-data-length", ::bigip::Value(value)); }
-    void check_post_data_length(const char *) = delete;
+    PolicyFiletypeEdit &clear_query_string_length() {
+        unset_("query-string-length");
+        return *this;
+    }
+    /** Check POST data length. Default: `true`. */
+    PolicyFiletypeEdit &check_post_data_length(bool value) {
+        assign_("check-post-data-length", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &check_post_data_length(const char *) = delete;
     /** Gives `check-post-data-length` back its default. */
-    void clear_check_post_data_length() { unset_("check-post-data-length"); }
-    /** Sets `post-data-length`. */
-    void post_data_length(::std::int64_t value) { assign_("post-data-length", ::bigip::Value(value)); }
+    PolicyFiletypeEdit &clear_check_post_data_length() {
+        unset_("check-post-data-length");
+        return *this;
+    }
+    /** POST data length. */
+    PolicyFiletypeEdit &post_data_length(::std::int64_t value) {
+        assign_("post-data-length", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `post-data-length` back its default. */
-    void clear_post_data_length() { unset_("post-data-length"); }
-    /** Sets `response-check`. */
-    void response_check(bool value) { assign_("response-check", ::bigip::Value(value)); }
-    void response_check(const char *) = delete;
+    PolicyFiletypeEdit &clear_post_data_length() {
+        unset_("post-data-length");
+        return *this;
+    }
+    /** Apply response signatures. Default: `false`. */
+    PolicyFiletypeEdit &response_check(bool value) {
+        assign_("response-check", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyFiletypeEdit &response_check(const char *) = delete;
     /** Gives `response-check` back its default. */
-    void clear_response_check() { unset_("response-check"); }
+    PolicyFiletypeEdit &clear_response_check() {
+        unset_("response-check");
+        return *this;
+    }
 };
 
-/**
- * Flow to a URL.
- *
- * Kind `asm/policy/flow`. Access: manage.
- */
-class PolicyFlow : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/flow";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyFlow(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyFlow") {}
-    /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> from_url() const { return text_("from-url"); }
-    /** To URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> to_url() const { return text_("to-url"); }
-    /** Method. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> method() const { return text_("method"); }
-    /** Allow a query string. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_query_string() const { return flag_("allow-query-string"); }
-    /** Check the query string. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_query_string() const { return flag_("check-query-string"); }
-    /** Allow POST data. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_post_data() const { return flag_("allow-post-data"); }
-    /** Check POST data. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_post_data() const { return flag_("check-post-data"); }
-    /** Frame target. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> frame_index() const { return integer_("frame-index"); }
+/** The words of `type` of `asm/policy/header`. A field gives them as a bigip::model::Word. */
+enum class PolicyHeaderType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
 };
-
-/**
- * The changes to one `asm/policy/flow` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyFlowEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/flow";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyFlowEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyFlowEdit", ::std::move(path)) {}
-    /** Sets `from-url`. */
-    void from_url(::std::string_view value) { assign_("from-url", ::bigip::Value(value)); }
-    /** Gives `from-url` back its default. */
-    void clear_from_url() { unset_("from-url"); }
-    /** Sets `to-url`. */
-    void to_url(::std::string_view value) { assign_("to-url", ::bigip::Value(value)); }
-    /** Gives `to-url` back its default. */
-    void clear_to_url() { unset_("to-url"); }
-    /** Sets `method`. */
-    void method(::std::string_view value) { assign_("method", ::bigip::Value(value)); }
-    /** Gives `method` back its default. */
-    void clear_method() { unset_("method"); }
-    /** Sets `allow-query-string`. */
-    void allow_query_string(bool value) { assign_("allow-query-string", ::bigip::Value(value)); }
-    void allow_query_string(const char *) = delete;
-    /** Gives `allow-query-string` back its default. */
-    void clear_allow_query_string() { unset_("allow-query-string"); }
-    /** Sets `check-query-string`. */
-    void check_query_string(bool value) { assign_("check-query-string", ::bigip::Value(value)); }
-    void check_query_string(const char *) = delete;
-    /** Gives `check-query-string` back its default. */
-    void clear_check_query_string() { unset_("check-query-string"); }
-    /** Sets `allow-post-data`. */
-    void allow_post_data(bool value) { assign_("allow-post-data", ::bigip::Value(value)); }
-    void allow_post_data(const char *) = delete;
-    /** Gives `allow-post-data` back its default. */
-    void clear_allow_post_data() { unset_("allow-post-data"); }
-    /** Sets `check-post-data`. */
-    void check_post_data(bool value) { assign_("check-post-data", ::bigip::Value(value)); }
-    void check_post_data(const char *) = delete;
-    /** Gives `check-post-data` back its default. */
-    void clear_check_post_data() { unset_("check-post-data"); }
-    /** Sets `frame-index`. */
-    void frame_index(::std::int64_t value) { assign_("frame-index", ::bigip::Value(value)); }
-    /** Gives `frame-index` back its default. */
-    void clear_frame_index() { unset_("frame-index"); }
-};
-
-/**
- * Parameter of a flow.
- *
- * Kind `asm/policy/flow-parameter`. Access: manage.
- */
-class PolicyFlowParameter : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/flow-parameter";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyFlowParameter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyFlowParameter") {}
-    /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> from_url() const { return text_("from-url"); }
-    /** To URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> to_url() const { return text_("to-url"); }
-    /** Method. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> method() const { return text_("method"); }
-    /** Parameter name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Mandatory. Only an explicit parameter has it. Default: `false`. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<bool> mandatory() const { return flag_("mandatory"); }
-    /** Parameter value type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
-    /** Parameter location. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> parameter_location() const { return text_("parameter-location"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Sensitive parameter. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> sensitive_parameter() const { return flag_("sensitive-parameter"); }
-    /** Allow empty value. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_empty_value() const { return flag_("allow-empty-value"); }
-    /** Allow repeated occurrences. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_repeated_parameter_name() const { return flag_("allow-repeated-parameter-name"); }
-    /** Check attack signatures. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
-    /** Check maximum length. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_max_value_length() const { return flag_("check-max-value-length"); }
-    /** Check characters on this parameter name. Only a wildcard has it. Default: `false`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_metachars() const { return flag_("check-metachars"); }
-};
-
-/**
- * The changes to one `asm/policy/flow-parameter` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyFlowParameterEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/flow-parameter";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyFlowParameterEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                            ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyFlowParameterEdit", ::std::move(path)) {}
-    /** Sets `from-url`. */
-    void from_url(::std::string_view value) { assign_("from-url", ::bigip::Value(value)); }
-    /** Gives `from-url` back its default. */
-    void clear_from_url() { unset_("from-url"); }
-    /** Sets `to-url`. */
-    void to_url(::std::string_view value) { assign_("to-url", ::bigip::Value(value)); }
-    /** Gives `to-url` back its default. */
-    void clear_to_url() { unset_("to-url"); }
-    /** Sets `method`. */
-    void method(::std::string_view value) { assign_("method", ::bigip::Value(value)); }
-    /** Gives `method` back its default. */
-    void clear_method() { unset_("method"); }
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `mandatory`. */
-    void mandatory(bool value) { assign_("mandatory", ::bigip::Value(value)); }
-    void mandatory(const char *) = delete;
-    /** Gives `mandatory` back its default. */
-    void clear_mandatory() { unset_("mandatory"); }
-    /** Sets `value-type`. */
-    void value_type(::std::string_view value) { assign_("value-type", ::bigip::Value(value)); }
-    /** Gives `value-type` back its default. */
-    void clear_value_type() { unset_("value-type"); }
-    /** Sets `parameter-location`. */
-    void parameter_location(::std::string_view value) { assign_("parameter-location", ::bigip::Value(value)); }
-    /** Gives `parameter-location` back its default. */
-    void clear_parameter_location() { unset_("parameter-location"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
-    /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `sensitive-parameter`. */
-    void sensitive_parameter(bool value) { assign_("sensitive-parameter", ::bigip::Value(value)); }
-    void sensitive_parameter(const char *) = delete;
-    /** Gives `sensitive-parameter` back its default. */
-    void clear_sensitive_parameter() { unset_("sensitive-parameter"); }
-    /** Sets `allow-empty-value`. */
-    void allow_empty_value(bool value) { assign_("allow-empty-value", ::bigip::Value(value)); }
-    void allow_empty_value(const char *) = delete;
-    /** Gives `allow-empty-value` back its default. */
-    void clear_allow_empty_value() { unset_("allow-empty-value"); }
-    /** Sets `allow-repeated-parameter-name`. */
-    void allow_repeated_parameter_name(bool value) { assign_("allow-repeated-parameter-name", ::bigip::Value(value)); }
-    void allow_repeated_parameter_name(const char *) = delete;
-    /** Gives `allow-repeated-parameter-name` back its default. */
-    void clear_allow_repeated_parameter_name() { unset_("allow-repeated-parameter-name"); }
-    /** Sets `attack-signatures-check`. */
-    void attack_signatures_check(bool value) { assign_("attack-signatures-check", ::bigip::Value(value)); }
-    void attack_signatures_check(const char *) = delete;
-    /** Gives `attack-signatures-check` back its default. */
-    void clear_attack_signatures_check() { unset_("attack-signatures-check"); }
-    /** Sets `check-max-value-length`. */
-    void check_max_value_length(bool value) { assign_("check-max-value-length", ::bigip::Value(value)); }
-    void check_max_value_length(const char *) = delete;
-    /** Gives `check-max-value-length` back its default. */
-    void clear_check_max_value_length() { unset_("check-max-value-length"); }
-    /** Sets `check-metachars`. */
-    void check_metachars(bool value) { assign_("check-metachars", ::bigip::Value(value)); }
-    void check_metachars(const char *) = delete;
-    /** Gives `check-metachars` back its default. */
-    void clear_check_metachars() { unset_("check-metachars"); }
-};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyHeaderType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
 /**
  * Header.
  *
  * Kind `asm/policy/header`. Access: manage.
  */
-class PolicyHeader : public ::bigip::model::Object {
+class PolicyHeader : public ::bigip::model::Typed<PolicyHeader> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/header";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyHeader(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyHeader") {}
-    /** Header name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyHeaderEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyHeader>(::std::move(view), observation) {}
+    /** Header name. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Mandatory. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    ::std::optional<::bigip::model::Word<PolicyHeaderType>> type() const { return word_<PolicyHeaderType>("type"); }
+    /** Mandatory. Default: `false`. */
     ::std::optional<bool> mandatory() const { return flag_("mandatory"); }
-    /** Check signatures. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check signatures. Default: `true`. */
     ::std::optional<bool> check_signatures() const { return flag_("check-signatures"); }
-    /** Allow repeated occurrences. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Allow repeated occurrences. */
     ::std::optional<bool> allow_repeated_occurrences() const { return flag_("allow-repeated-occurrences"); }
-    /** Mask value in logs. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Mask value in logs. Default: `false`. */
     ::std::optional<bool> mask_value_in_logs() const { return flag_("mask-value-in-logs"); }
-    /** Detect a binary value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Detect a binary value. */
     ::std::optional<bool> auto_detect_binary_value() const { return flag_("auto-detect-binary-value"); }
-    /** Base64 decoding of the value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Base64 decoding of the value. */
     ::std::optional<::std::string> decode_value_as_base64() const { return text_("decode-value-as-base64"); }
-    /** HTML normalisation. @throws bigip::not_loaded_error If the load did not read it. */
+    /** HTML normalisation. */
     ::std::optional<bool> html_normalization() const { return flag_("html-normalization"); }
-    /** Violations of normalisation. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Violations of normalisation. */
     ::std::optional<bool> normalization_violations() const { return flag_("normalization-violations"); }
-    /** Percent decoding. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Percent decoding. */
     ::std::optional<bool> percent_decoding() const { return flag_("percent-decoding"); }
-    /** URL normalisation. @throws bigip::not_loaded_error If the load did not read it. */
+    /** URL normalisation. */
     ::std::optional<bool> url_normalization() const { return flag_("url-normalization"); }
 };
 
 /**
- * The changes to one `asm/policy/header` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/header` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyHeaderEdit : public ::bigip::model::Edit {
   public:
@@ -2824,65 +2398,137 @@ class PolicyHeaderEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyHeaderEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyHeaderEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
+    PolicyHeaderEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Header name. Only a replacement of the object changes it. */
+    PolicyHeaderEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyHeaderEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    PolicyHeaderEdit &type(const ::bigip::model::Word<PolicyHeaderType> &value) {
+        word_("type", value);
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `mandatory`. */
-    void mandatory(bool value) { assign_("mandatory", ::bigip::Value(value)); }
-    void mandatory(const char *) = delete;
+    PolicyHeaderEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Mandatory. Default: `false`. */
+    PolicyHeaderEdit &mandatory(bool value) {
+        assign_("mandatory", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &mandatory(const char *) = delete;
     /** Gives `mandatory` back its default. */
-    void clear_mandatory() { unset_("mandatory"); }
-    /** Sets `check-signatures`. */
-    void check_signatures(bool value) { assign_("check-signatures", ::bigip::Value(value)); }
-    void check_signatures(const char *) = delete;
+    PolicyHeaderEdit &clear_mandatory() {
+        unset_("mandatory");
+        return *this;
+    }
+    /** Check signatures. Default: `true`. */
+    PolicyHeaderEdit &check_signatures(bool value) {
+        assign_("check-signatures", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &check_signatures(const char *) = delete;
     /** Gives `check-signatures` back its default. */
-    void clear_check_signatures() { unset_("check-signatures"); }
-    /** Sets `allow-repeated-occurrences`. */
-    void allow_repeated_occurrences(bool value) { assign_("allow-repeated-occurrences", ::bigip::Value(value)); }
-    void allow_repeated_occurrences(const char *) = delete;
+    PolicyHeaderEdit &clear_check_signatures() {
+        unset_("check-signatures");
+        return *this;
+    }
+    /** Allow repeated occurrences. */
+    PolicyHeaderEdit &allow_repeated_occurrences(bool value) {
+        assign_("allow-repeated-occurrences", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &allow_repeated_occurrences(const char *) = delete;
     /** Gives `allow-repeated-occurrences` back its default. */
-    void clear_allow_repeated_occurrences() { unset_("allow-repeated-occurrences"); }
-    /** Sets `mask-value-in-logs`. */
-    void mask_value_in_logs(bool value) { assign_("mask-value-in-logs", ::bigip::Value(value)); }
-    void mask_value_in_logs(const char *) = delete;
+    PolicyHeaderEdit &clear_allow_repeated_occurrences() {
+        unset_("allow-repeated-occurrences");
+        return *this;
+    }
+    /** Mask value in logs. Default: `false`. */
+    PolicyHeaderEdit &mask_value_in_logs(bool value) {
+        assign_("mask-value-in-logs", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &mask_value_in_logs(const char *) = delete;
     /** Gives `mask-value-in-logs` back its default. */
-    void clear_mask_value_in_logs() { unset_("mask-value-in-logs"); }
-    /** Sets `auto-detect-binary-value`. */
-    void auto_detect_binary_value(bool value) { assign_("auto-detect-binary-value", ::bigip::Value(value)); }
-    void auto_detect_binary_value(const char *) = delete;
+    PolicyHeaderEdit &clear_mask_value_in_logs() {
+        unset_("mask-value-in-logs");
+        return *this;
+    }
+    /** Detect a binary value. */
+    PolicyHeaderEdit &auto_detect_binary_value(bool value) {
+        assign_("auto-detect-binary-value", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &auto_detect_binary_value(const char *) = delete;
     /** Gives `auto-detect-binary-value` back its default. */
-    void clear_auto_detect_binary_value() { unset_("auto-detect-binary-value"); }
-    /** Sets `decode-value-as-base64`. */
-    void decode_value_as_base64(::std::string_view value) { assign_("decode-value-as-base64", ::bigip::Value(value)); }
+    PolicyHeaderEdit &clear_auto_detect_binary_value() {
+        unset_("auto-detect-binary-value");
+        return *this;
+    }
+    /** Base64 decoding of the value. */
+    PolicyHeaderEdit &decode_value_as_base64(::std::string_view value) {
+        assign_("decode-value-as-base64", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `decode-value-as-base64` back its default. */
-    void clear_decode_value_as_base64() { unset_("decode-value-as-base64"); }
-    /** Sets `html-normalization`. */
-    void html_normalization(bool value) { assign_("html-normalization", ::bigip::Value(value)); }
-    void html_normalization(const char *) = delete;
+    PolicyHeaderEdit &clear_decode_value_as_base64() {
+        unset_("decode-value-as-base64");
+        return *this;
+    }
+    /** HTML normalisation. */
+    PolicyHeaderEdit &html_normalization(bool value) {
+        assign_("html-normalization", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &html_normalization(const char *) = delete;
     /** Gives `html-normalization` back its default. */
-    void clear_html_normalization() { unset_("html-normalization"); }
-    /** Sets `normalization-violations`. */
-    void normalization_violations(bool value) { assign_("normalization-violations", ::bigip::Value(value)); }
-    void normalization_violations(const char *) = delete;
+    PolicyHeaderEdit &clear_html_normalization() {
+        unset_("html-normalization");
+        return *this;
+    }
+    /** Violations of normalisation. */
+    PolicyHeaderEdit &normalization_violations(bool value) {
+        assign_("normalization-violations", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &normalization_violations(const char *) = delete;
     /** Gives `normalization-violations` back its default. */
-    void clear_normalization_violations() { unset_("normalization-violations"); }
-    /** Sets `percent-decoding`. */
-    void percent_decoding(bool value) { assign_("percent-decoding", ::bigip::Value(value)); }
-    void percent_decoding(const char *) = delete;
+    PolicyHeaderEdit &clear_normalization_violations() {
+        unset_("normalization-violations");
+        return *this;
+    }
+    /** Percent decoding. */
+    PolicyHeaderEdit &percent_decoding(bool value) {
+        assign_("percent-decoding", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &percent_decoding(const char *) = delete;
     /** Gives `percent-decoding` back its default. */
-    void clear_percent_decoding() { unset_("percent-decoding"); }
-    /** Sets `url-normalization`. */
-    void url_normalization(bool value) { assign_("url-normalization", ::bigip::Value(value)); }
-    void url_normalization(const char *) = delete;
+    PolicyHeaderEdit &clear_percent_decoding() {
+        unset_("percent-decoding");
+        return *this;
+    }
+    /** URL normalisation. */
+    PolicyHeaderEdit &url_normalization(bool value) {
+        assign_("url-normalization", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHeaderEdit &url_normalization(const char *) = delete;
     /** Gives `url-normalization` back its default. */
-    void clear_url_normalization() { unset_("url-normalization"); }
+    PolicyHeaderEdit &clear_url_normalization() {
+        unset_("url-normalization");
+        return *this;
+    }
 };
 
 /**
@@ -2890,25 +2536,26 @@ class PolicyHeaderEdit : public ::bigip::model::Edit {
  *
  * Kind `asm/policy/host-name`. Access: manage.
  */
-class PolicyHostName : public ::bigip::model::Object {
+class PolicyHostName : public ::bigip::model::Typed<PolicyHostName> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/host-name";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyHostName(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyHostName") {}
-    /** Host name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyHostNameEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyHostName(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyHostName>(::std::move(view), observation) {}
+    /** Host name. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Include subdomains. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Include subdomains. Default: `false`. */
     ::std::optional<bool> include_subdomains() const { return flag_("include-subdomains"); }
 };
 
 /**
- * The changes to one `asm/policy/host-name` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/host-name` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyHostNameEdit : public ::bigip::model::Edit {
   public:
@@ -2918,297 +2565,69 @@ class PolicyHostNameEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyHostNameEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyHostNameEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
+    PolicyHostNameEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Host name. Only a replacement of the object changes it. */
+    PolicyHostNameEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `include-subdomains`. */
-    void include_subdomains(bool value) { assign_("include-subdomains", ::bigip::Value(value)); }
-    void include_subdomains(const char *) = delete;
+    PolicyHostNameEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Include subdomains. Default: `false`. */
+    PolicyHostNameEdit &include_subdomains(bool value) {
+        assign_("include-subdomains", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyHostNameEdit &include_subdomains(const char *) = delete;
     /** Gives `include-subdomains` back its default. */
-    void clear_include_subdomains() { unset_("include-subdomains"); }
+    PolicyHostNameEdit &clear_include_subdomains() {
+        unset_("include-subdomains");
+        return *this;
+    }
 };
 
-/**
- * IP address exception.
- *
- * Kind `asm/policy/ip-exception`. Access: manage.
- */
-class PolicyIpException : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/ip-exception";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyIpException(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyIpException") {}
-    /** IP address. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
-    /** Netmask. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> mask() const { return text_("mask"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Block this IP address. Default: `policy-default`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> block_requests() const { return text_("block-requests"); }
-    /** Ignore in anomaly detection. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> ignore_anomalies() const { return flag_("ignore-anomalies"); }
-    /** Ignore the IP address intelligence. Default: `false`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> ignore_ip_reputation() const { return flag_("ignore-ip-reputation"); }
-    /** Never learn the traffic. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> never_learn_requests() const { return flag_("never-learn-requests"); }
-    /** Never log the traffic. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> never_log_requests() const { return flag_("never-log-requests"); }
-    /** Policy Builder trusted IP address. Default: `false`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> trusted_by_policy_builder() const { return flag_("trusted-by-policy-builder"); }
+/** The words of `act-as-method` of `asm/policy/method`. A field gives them as a bigip::model::Word. */
+enum class PolicyMethodActAsMethod {
+    get,         /**< `GET` */
+    post,        /**< `POST` */
+    unrecognised /**< A word that this version does not know. */
 };
-
-/**
- * The changes to one `asm/policy/ip-exception` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyIpExceptionEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/ip-exception";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyIpExceptionEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                          ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyIpExceptionEdit", ::std::move(path)) {}
-    /** Sets `address`. */
-    void address(::std::string_view value) { assign_("address", ::bigip::Value(value)); }
-    /** Gives `address` back its default. */
-    void clear_address() { unset_("address"); }
-    /** Sets `mask`. */
-    void mask(::std::string_view value) { assign_("mask", ::bigip::Value(value)); }
-    /** Gives `mask` back its default. */
-    void clear_mask() { unset_("mask"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `block-requests`. */
-    void block_requests(::std::string_view value) { assign_("block-requests", ::bigip::Value(value)); }
-    /** Gives `block-requests` back its default. */
-    void clear_block_requests() { unset_("block-requests"); }
-    /** Sets `ignore-anomalies`. */
-    void ignore_anomalies(bool value) { assign_("ignore-anomalies", ::bigip::Value(value)); }
-    void ignore_anomalies(const char *) = delete;
-    /** Gives `ignore-anomalies` back its default. */
-    void clear_ignore_anomalies() { unset_("ignore-anomalies"); }
-    /** Sets `ignore-ip-reputation`. */
-    void ignore_ip_reputation(bool value) { assign_("ignore-ip-reputation", ::bigip::Value(value)); }
-    void ignore_ip_reputation(const char *) = delete;
-    /** Gives `ignore-ip-reputation` back its default. */
-    void clear_ignore_ip_reputation() { unset_("ignore-ip-reputation"); }
-    /** Sets `never-learn-requests`. */
-    void never_learn_requests(bool value) { assign_("never-learn-requests", ::bigip::Value(value)); }
-    void never_learn_requests(const char *) = delete;
-    /** Gives `never-learn-requests` back its default. */
-    void clear_never_learn_requests() { unset_("never-learn-requests"); }
-    /** Sets `never-log-requests`. */
-    void never_log_requests(bool value) { assign_("never-log-requests", ::bigip::Value(value)); }
-    void never_log_requests(const char *) = delete;
-    /** Gives `never-log-requests` back its default. */
-    void clear_never_log_requests() { unset_("never-log-requests"); }
-    /** Sets `trusted-by-policy-builder`. */
-    void trusted_by_policy_builder(bool value) { assign_("trusted-by-policy-builder", ::bigip::Value(value)); }
-    void trusted_by_policy_builder(const char *) = delete;
-    /** Gives `trusted-by-policy-builder` back its default. */
-    void clear_trusted_by_policy_builder() { unset_("trusted-by-policy-builder"); }
-};
-
-/**
- * Login page.
- *
- * Kind `asm/policy/login-page`. Access: manage.
- */
-class PolicyLoginPage : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/login-page";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyLoginPage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyLoginPage") {}
-    /** Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Authentication type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authentication_type() const { return text_("authentication-type"); }
-    /** Username parameter name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> username_parameter_name() const { return text_("username-parameter-name"); }
-    /** Password parameter name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> password_parameter_name() const { return text_("password-parameter-name"); }
-    /** Regular expression of the username. With one group. BIG-IP uses it only with the authentication type
-     * request-body. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> username_regex() const { return text_("username-regex"); }
-    /** Regular expression of the password. With one group. BIG-IP uses it only with the authentication type
-     * request-body. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> password_regex() const { return text_("password-regex"); }
-    /** Access validation: text that the response must have. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> response_contains() const { return text_("response-contains"); }
-    /** Access validation: text that the response must not have. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> response_omits() const { return text_("response-omits"); }
-    /** Access validation: status code that the response must have. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> response_http_status() const { return text_("response-http-status"); }
-    /** Access validation: status codes that the response must not have. One code on each line. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> response_http_status_omits() const { return text_("response-http-status-omits"); }
-    /** Access validation: header that the response must have. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> header_contains() const { return text_("header-contains"); }
-    /** Access validation: match of the header that the response must have. @throws bigip::not_loaded_error If the load
-     * did not read it. */
-    ::std::optional<::std::string> header_contains_match_condition() const {
-        return text_("header-contains-match-condition");
-    }
-    /** Access validation: header that the response must not have. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> header_omits() const { return text_("header-omits"); }
-    /** Access validation: match of the header that the response must not have. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> header_omits_match_condition() const {
-        return text_("header-omits-match-condition");
-    }
-    /** Access validation: domain cookie that the response must have. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<::std::string> cookie_contains() const { return text_("cookie-contains"); }
-    /** Access validation: parameter that the page must have. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> parameter_contains() const { return text_("parameter-contains"); }
-    /** In use. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
-};
-
-/**
- * The changes to one `asm/policy/login-page` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyLoginPageEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/login-page";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyLoginPageEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyLoginPageEdit", ::std::move(path)) {}
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `authentication-type`. */
-    void authentication_type(::std::string_view value) { assign_("authentication-type", ::bigip::Value(value)); }
-    /** Gives `authentication-type` back its default. */
-    void clear_authentication_type() { unset_("authentication-type"); }
-    /** Sets `username-parameter-name`. */
-    void username_parameter_name(::std::string_view value) {
-        assign_("username-parameter-name", ::bigip::Value(value));
-    }
-    /** Gives `username-parameter-name` back its default. */
-    void clear_username_parameter_name() { unset_("username-parameter-name"); }
-    /** Sets `password-parameter-name`. */
-    void password_parameter_name(::std::string_view value) {
-        assign_("password-parameter-name", ::bigip::Value(value));
-    }
-    /** Gives `password-parameter-name` back its default. */
-    void clear_password_parameter_name() { unset_("password-parameter-name"); }
-    /** Sets `username-regex`. */
-    void username_regex(::std::string_view value) { assign_("username-regex", ::bigip::Value(value)); }
-    /** Gives `username-regex` back its default. */
-    void clear_username_regex() { unset_("username-regex"); }
-    /** Sets `password-regex`. */
-    void password_regex(::std::string_view value) { assign_("password-regex", ::bigip::Value(value)); }
-    /** Gives `password-regex` back its default. */
-    void clear_password_regex() { unset_("password-regex"); }
-    /** Sets `response-contains`. */
-    void response_contains(::std::string_view value) { assign_("response-contains", ::bigip::Value(value)); }
-    /** Gives `response-contains` back its default. */
-    void clear_response_contains() { unset_("response-contains"); }
-    /** Sets `response-omits`. */
-    void response_omits(::std::string_view value) { assign_("response-omits", ::bigip::Value(value)); }
-    /** Gives `response-omits` back its default. */
-    void clear_response_omits() { unset_("response-omits"); }
-    /** Sets `response-http-status`. */
-    void response_http_status(::std::string_view value) { assign_("response-http-status", ::bigip::Value(value)); }
-    /** Gives `response-http-status` back its default. */
-    void clear_response_http_status() { unset_("response-http-status"); }
-    /** Sets `response-http-status-omits`. */
-    void response_http_status_omits(::std::string_view value) {
-        assign_("response-http-status-omits", ::bigip::Value(value));
-    }
-    /** Gives `response-http-status-omits` back its default. */
-    void clear_response_http_status_omits() { unset_("response-http-status-omits"); }
-    /** Sets `header-contains`. */
-    void header_contains(::std::string_view value) { assign_("header-contains", ::bigip::Value(value)); }
-    /** Gives `header-contains` back its default. */
-    void clear_header_contains() { unset_("header-contains"); }
-    /** Sets `header-contains-match-condition`. */
-    void header_contains_match_condition(::std::string_view value) {
-        assign_("header-contains-match-condition", ::bigip::Value(value));
-    }
-    /** Gives `header-contains-match-condition` back its default. */
-    void clear_header_contains_match_condition() { unset_("header-contains-match-condition"); }
-    /** Sets `header-omits`. */
-    void header_omits(::std::string_view value) { assign_("header-omits", ::bigip::Value(value)); }
-    /** Gives `header-omits` back its default. */
-    void clear_header_omits() { unset_("header-omits"); }
-    /** Sets `header-omits-match-condition`. */
-    void header_omits_match_condition(::std::string_view value) {
-        assign_("header-omits-match-condition", ::bigip::Value(value));
-    }
-    /** Gives `header-omits-match-condition` back its default. */
-    void clear_header_omits_match_condition() { unset_("header-omits-match-condition"); }
-    /** Sets `cookie-contains`. */
-    void cookie_contains(::std::string_view value) { assign_("cookie-contains", ::bigip::Value(value)); }
-    /** Gives `cookie-contains` back its default. */
-    void clear_cookie_contains() { unset_("cookie-contains"); }
-    /** Sets `parameter-contains`. */
-    void parameter_contains(::std::string_view value) { assign_("parameter-contains", ::bigip::Value(value)); }
-    /** Gives `parameter-contains` back its default. */
-    void clear_parameter_contains() { unset_("parameter-contains"); }
-};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyMethodActAsMethod) noexcept {
+    return {{"GET", "POST"}};
+}
 
 /**
  * Method.
  *
  * Kind `asm/policy/method`. Access: manage.
  */
-class PolicyMethod : public ::bigip::model::Object {
+class PolicyMethod : public ::bigip::model::Typed<PolicyMethod> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/method";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyMethod(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyMethod") {}
-    /** Method. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyMethodEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyMethod(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyMethod>(::std::move(view), observation) {}
+    /** Method. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Act as method. Default: `GET`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> act_as_method() const { return text_("act-as-method"); }
+    /** Act as method. Default: `GET`. */
+    ::std::optional<::bigip::model::Word<PolicyMethodActAsMethod>> act_as_method() const {
+        return word_<PolicyMethodActAsMethod>("act-as-method");
+    }
 };
 
 /**
- * The changes to one `asm/policy/method` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/method` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyMethodEdit : public ::bigip::model::Edit {
   public:
@@ -3218,223 +2637,88 @@ class PolicyMethodEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyMethodEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyMethodEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `act-as-method`. */
-    void act_as_method(::std::string_view value) { assign_("act-as-method", ::bigip::Value(value)); }
-    /** Gives `act-as-method` back its default. */
-    void clear_act_as_method() { unset_("act-as-method"); }
-};
-
-/**
- * Microservice.
- *
- * Kind `asm/policy/microservice`. Access: manage.
- */
-class PolicyMicroservice : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/microservice";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyMicroservice(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyMicroservice") {}
-    /** Host name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> host_name() const { return text_("host-name"); }
-    /** Type of the host name. Default: `wildcard`. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> host_name_type() const { return text_("host-name-type"); }
-    /** URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Type of the URL. Default: `wildcard`. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> url_type() const { return text_("url-type"); }
-    /** Wildcard matches a slash. Only a wildcard URL has it. Default: `true`. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<bool> wildcard_includes_slash() const { return flag_("wildcard-includes-slash"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Enforcement mode. Default: `policy-default`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> enforcement_mode() const { return text_("enforcement-mode"); }
-    /** Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The
-     * order has no meaning. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> violation_overrides() const { return text_("violation-overrides"); }
-    /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or
-     * false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A
-     * space in a description is %20. The order has no meaning. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> evasion_overrides() const { return text_("evasion-overrides"); }
-    /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or
-     * false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or
-     * maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> http_protocol_overrides() const { return text_("http-protocol-overrides"); }
-};
-
-/**
- * The changes to one `asm/policy/microservice` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyMicroserviceEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/microservice";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyMicroserviceEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                           ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyMicroserviceEdit", ::std::move(path)) {}
-    /** Sets `host-name`. */
-    void host_name(::std::string_view value) { assign_("host-name", ::bigip::Value(value)); }
-    /** Gives `host-name` back its default. */
-    void clear_host_name() { unset_("host-name"); }
-    /** Sets `host-name-type`. */
-    void host_name_type(::std::string_view value) { assign_("host-name-type", ::bigip::Value(value)); }
-    /** Gives `host-name-type` back its default. */
-    void clear_host_name_type() { unset_("host-name-type"); }
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `url-type`. */
-    void url_type(::std::string_view value) { assign_("url-type", ::bigip::Value(value)); }
-    /** Gives `url-type` back its default. */
-    void clear_url_type() { unset_("url-type"); }
-    /** Sets `wildcard-includes-slash`. */
-    void wildcard_includes_slash(bool value) { assign_("wildcard-includes-slash", ::bigip::Value(value)); }
-    void wildcard_includes_slash(const char *) = delete;
-    /** Gives `wildcard-includes-slash` back its default. */
-    void clear_wildcard_includes_slash() { unset_("wildcard-includes-slash"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `enforcement-mode`. */
-    void enforcement_mode(::std::string_view value) { assign_("enforcement-mode", ::bigip::Value(value)); }
-    /** Gives `enforcement-mode` back its default. */
-    void clear_enforcement_mode() { unset_("enforcement-mode"); }
-    /** Sets `violation-overrides`. */
-    void violation_overrides(::std::string_view value) { assign_("violation-overrides", ::bigip::Value(value)); }
-    /** Gives `violation-overrides` back its default. */
-    void clear_violation_overrides() { unset_("violation-overrides"); }
-    /** Sets `evasion-overrides`. */
-    void evasion_overrides(::std::string_view value) { assign_("evasion-overrides", ::bigip::Value(value)); }
-    /** Gives `evasion-overrides` back its default. */
-    void clear_evasion_overrides() { unset_("evasion-overrides"); }
-    /** Sets `http-protocol-overrides`. */
-    void http_protocol_overrides(::std::string_view value) {
-        assign_("http-protocol-overrides", ::bigip::Value(value));
+    PolicyMethodEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Method. Only a replacement of the object changes it. */
+    PolicyMethodEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
     }
-    /** Gives `http-protocol-overrides` back its default. */
-    void clear_http_protocol_overrides() { unset_("http-protocol-overrides"); }
-};
-
-/**
- * Navigation parameter.
- *
- * Kind `asm/policy/navigation-parameter`. Access: manage.
- */
-class PolicyNavigationParameter : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/navigation-parameter";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyNavigationParameter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyNavigationParameter") {}
-    /** URL. The path of the URL, without the protocol. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Navigation parameter. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
-     * did not read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-};
-
-/**
- * The changes to one `asm/policy/navigation-parameter` in a transaction. Call a field to set it, and its `clear_`
- * function to give it back its default. It borrows the transaction and the key.
- */
-class PolicyNavigationParameterEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/navigation-parameter";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyNavigationParameterEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                                  ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyNavigationParameterEdit", ::std::move(path)) {}
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
+    PolicyMethodEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Act as method. Default: `GET`. */
+    PolicyMethodEdit &act_as_method(const ::bigip::model::Word<PolicyMethodActAsMethod> &value) {
+        word_("act-as-method", value);
+        return *this;
+    }
+    /** Gives `act-as-method` back its default. */
+    PolicyMethodEdit &clear_act_as_method() {
+        unset_("act-as-method");
+        return *this;
+    }
 };
+
+/** The words of `type` of `asm/policy/parameter`. A field gives them as a bigip::model::Word. */
+enum class PolicyParameterType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyParameterType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
 /**
  * Parameter.
  *
  * Kind `asm/policy/parameter`. Access: manage.
  */
-class PolicyParameter : public ::bigip::model::Object {
+class PolicyParameter : public ::bigip::model::Typed<PolicyParameter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/parameter";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyParameter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyParameter") {}
-    /** Parameter name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyParameterEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyParameter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyParameter>(::std::move(view), observation) {}
+    /** Parameter name. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Mandatory. Only an explicit parameter has it. Default: `false`. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<bool> mandatory() const { return flag_("mandatory"); }
-    /** Parameter level. Default: `global`. Only a replacement of the object changes it. @throws bigip::not_loaded_error
-     * If the load did not read it. */
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    ::std::optional<::bigip::model::Word<PolicyParameterType>> type() const {
+        return word_<PolicyParameterType>("type");
+    }
+    /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
     ::std::optional<::std::string> level() const { return text_("level"); }
-    /** Parameter value type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Parameter value type. */
     ::std::optional<::std::string> value_type() const { return text_("value-type"); }
-    /** Parameter location. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Parameter location. Default: `any`. */
     ::std::optional<::std::string> parameter_location() const { return text_("parameter-location"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Staging. */
     ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Sensitive parameter. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Sensitive parameter. Default: `false`. */
     ::std::optional<bool> sensitive_parameter() const { return flag_("sensitive-parameter"); }
-    /** Allow empty value. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Allow empty value. Default: `true`. */
     ::std::optional<bool> allow_empty_value() const { return flag_("allow-empty-value"); }
-    /** Allow repeated occurrences. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Allow repeated occurrences. Default: `false`. */
     ::std::optional<bool> allow_repeated_parameter_name() const { return flag_("allow-repeated-parameter-name"); }
-    /** Check attack signatures. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check attack signatures. Default: `true`. */
     ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
-    /** Check maximum length. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check maximum length. Default: `false`. */
     ::std::optional<bool> check_max_value_length() const { return flag_("check-max-value-length"); }
-    /** Check characters on this parameter name. Default: `false`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** Check characters on this parameter name. Default: `false`. */
     ::std::optional<bool> check_metachars() const { return flag_("check-metachars"); }
 };
 
 /**
- * The changes to one `asm/policy/parameter` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/parameter` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyParameterEdit : public ::bigip::model::Edit {
   public:
@@ -3444,319 +2728,135 @@ class PolicyParameterEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyParameterEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyParameterEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
+    PolicyParameterEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Parameter name. Only a replacement of the object changes it. */
+    PolicyParameterEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyParameterEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    PolicyParameterEdit &type(const ::bigip::model::Word<PolicyParameterType> &value) {
+        word_("type", value);
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `mandatory`. */
-    void mandatory(bool value) { assign_("mandatory", ::bigip::Value(value)); }
-    void mandatory(const char *) = delete;
-    /** Gives `mandatory` back its default. */
-    void clear_mandatory() { unset_("mandatory"); }
-    /** Sets `level`. */
-    void level(::std::string_view value) { assign_("level", ::bigip::Value(value)); }
+    PolicyParameterEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
+    PolicyParameterEdit &level(::std::string_view value) {
+        assign_("level", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `level` back its default. */
-    void clear_level() { unset_("level"); }
-    /** Sets `value-type`. */
-    void value_type(::std::string_view value) { assign_("value-type", ::bigip::Value(value)); }
+    PolicyParameterEdit &clear_level() {
+        unset_("level");
+        return *this;
+    }
+    /** Parameter value type. */
+    PolicyParameterEdit &value_type(::std::string_view value) {
+        assign_("value-type", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `value-type` back its default. */
-    void clear_value_type() { unset_("value-type"); }
-    /** Sets `parameter-location`. */
-    void parameter_location(::std::string_view value) { assign_("parameter-location", ::bigip::Value(value)); }
+    PolicyParameterEdit &clear_value_type() {
+        unset_("value-type");
+        return *this;
+    }
+    /** Parameter location. Default: `any`. */
+    PolicyParameterEdit &parameter_location(::std::string_view value) {
+        assign_("parameter-location", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `parameter-location` back its default. */
-    void clear_parameter_location() { unset_("parameter-location"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
+    PolicyParameterEdit &clear_parameter_location() {
+        unset_("parameter-location");
+        return *this;
+    }
+    /** Staging. */
+    PolicyParameterEdit &perform_staging(bool value) {
+        assign_("perform-staging", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &perform_staging(const char *) = delete;
     /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `sensitive-parameter`. */
-    void sensitive_parameter(bool value) { assign_("sensitive-parameter", ::bigip::Value(value)); }
-    void sensitive_parameter(const char *) = delete;
+    PolicyParameterEdit &clear_perform_staging() {
+        unset_("perform-staging");
+        return *this;
+    }
+    /** Sensitive parameter. Default: `false`. */
+    PolicyParameterEdit &sensitive_parameter(bool value) {
+        assign_("sensitive-parameter", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &sensitive_parameter(const char *) = delete;
     /** Gives `sensitive-parameter` back its default. */
-    void clear_sensitive_parameter() { unset_("sensitive-parameter"); }
-    /** Sets `allow-empty-value`. */
-    void allow_empty_value(bool value) { assign_("allow-empty-value", ::bigip::Value(value)); }
-    void allow_empty_value(const char *) = delete;
+    PolicyParameterEdit &clear_sensitive_parameter() {
+        unset_("sensitive-parameter");
+        return *this;
+    }
+    /** Allow empty value. Default: `true`. */
+    PolicyParameterEdit &allow_empty_value(bool value) {
+        assign_("allow-empty-value", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &allow_empty_value(const char *) = delete;
     /** Gives `allow-empty-value` back its default. */
-    void clear_allow_empty_value() { unset_("allow-empty-value"); }
-    /** Sets `allow-repeated-parameter-name`. */
-    void allow_repeated_parameter_name(bool value) { assign_("allow-repeated-parameter-name", ::bigip::Value(value)); }
-    void allow_repeated_parameter_name(const char *) = delete;
+    PolicyParameterEdit &clear_allow_empty_value() {
+        unset_("allow-empty-value");
+        return *this;
+    }
+    /** Allow repeated occurrences. Default: `false`. */
+    PolicyParameterEdit &allow_repeated_parameter_name(bool value) {
+        assign_("allow-repeated-parameter-name", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &allow_repeated_parameter_name(const char *) = delete;
     /** Gives `allow-repeated-parameter-name` back its default. */
-    void clear_allow_repeated_parameter_name() { unset_("allow-repeated-parameter-name"); }
-    /** Sets `attack-signatures-check`. */
-    void attack_signatures_check(bool value) { assign_("attack-signatures-check", ::bigip::Value(value)); }
-    void attack_signatures_check(const char *) = delete;
+    PolicyParameterEdit &clear_allow_repeated_parameter_name() {
+        unset_("allow-repeated-parameter-name");
+        return *this;
+    }
+    /** Check attack signatures. Default: `true`. */
+    PolicyParameterEdit &attack_signatures_check(bool value) {
+        assign_("attack-signatures-check", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &attack_signatures_check(const char *) = delete;
     /** Gives `attack-signatures-check` back its default. */
-    void clear_attack_signatures_check() { unset_("attack-signatures-check"); }
-    /** Sets `check-max-value-length`. */
-    void check_max_value_length(bool value) { assign_("check-max-value-length", ::bigip::Value(value)); }
-    void check_max_value_length(const char *) = delete;
+    PolicyParameterEdit &clear_attack_signatures_check() {
+        unset_("attack-signatures-check");
+        return *this;
+    }
+    /** Check maximum length. Default: `false`. */
+    PolicyParameterEdit &check_max_value_length(bool value) {
+        assign_("check-max-value-length", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &check_max_value_length(const char *) = delete;
     /** Gives `check-max-value-length` back its default. */
-    void clear_check_max_value_length() { unset_("check-max-value-length"); }
-    /** Sets `check-metachars`. */
-    void check_metachars(bool value) { assign_("check-metachars", ::bigip::Value(value)); }
-    void check_metachars(const char *) = delete;
+    PolicyParameterEdit &clear_check_max_value_length() {
+        unset_("check-max-value-length");
+        return *this;
+    }
+    /** Check characters on this parameter name. Default: `false`. */
+    PolicyParameterEdit &check_metachars(bool value) {
+        assign_("check-metachars", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyParameterEdit &check_metachars(const char *) = delete;
     /** Gives `check-metachars` back its default. */
-    void clear_check_metachars() { unset_("check-metachars"); }
-};
-
-/**
- * Redirection domain.
- *
- * Kind `asm/policy/redirection-domain`. Access: manage.
- */
-class PolicyRedirectionDomain : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/redirection-domain";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRedirectionDomain(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyRedirectionDomain") {}
-    /** Domain name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Include subdomains. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> include_subdomains() const { return flag_("include-subdomains"); }
-};
-
-/**
- * The changes to one `asm/policy/redirection-domain` in a transaction. Call a field to set it, and its `clear_`
- * function to give it back its default. It borrows the transaction and the key.
- */
-class PolicyRedirectionDomainEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/redirection-domain";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyRedirectionDomainEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                                ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyRedirectionDomainEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `include-subdomains`. */
-    void include_subdomains(bool value) { assign_("include-subdomains", ::bigip::Value(value)); }
-    void include_subdomains(const char *) = delete;
-    /** Gives `include-subdomains` back its default. */
-    void clear_include_subdomains() { unset_("include-subdomains"); }
-};
-
-/**
- * Response page.
- *
- * Kind `asm/policy/response-page`. Access: manage.
- */
-class PolicyResponsePage : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/response-page";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyResponsePage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyResponsePage") {}
-    /** Type. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Response type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
-    /** Response headers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> header() const { return text_("header"); }
-    /** Response body. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> content() const { return text_("content"); }
-    /** Redirect URL. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> redirect_url() const { return text_("redirect-url"); }
-    /** AJAX blocking behaviour. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> ajax_enabled() const { return flag_("ajax-enabled"); }
-    /** AJAX response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ajax_action() const { return text_("ajax-action"); }
-    /** AJAX popup message. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ajax_popup_message() const { return text_("ajax-popup-message"); }
-    /** AJAX custom response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ajax_custom_content() const { return text_("ajax-custom-content"); }
-    /** AJAX redirect URL. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ajax_redirect_url() const { return text_("ajax-redirect-url"); }
-};
-
-/**
- * The changes to one `asm/policy/response-page` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyResponsePageEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/response-page";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyResponsePageEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                           ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyResponsePageEdit", ::std::move(path)) {}
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `action`. */
-    void action(::std::string_view value) { assign_("action", ::bigip::Value(value)); }
-    /** Gives `action` back its default. */
-    void clear_action() { unset_("action"); }
-    /** Sets `header`. */
-    void header(::std::string_view value) { assign_("header", ::bigip::Value(value)); }
-    /** Gives `header` back its default. */
-    void clear_header() { unset_("header"); }
-    /** Sets `content`. */
-    void content(::std::string_view value) { assign_("content", ::bigip::Value(value)); }
-    /** Gives `content` back its default. */
-    void clear_content() { unset_("content"); }
-    /** Sets `redirect-url`. */
-    void redirect_url(::std::string_view value) { assign_("redirect-url", ::bigip::Value(value)); }
-    /** Gives `redirect-url` back its default. */
-    void clear_redirect_url() { unset_("redirect-url"); }
-    /** Sets `ajax-enabled`. */
-    void ajax_enabled(bool value) { assign_("ajax-enabled", ::bigip::Value(value)); }
-    void ajax_enabled(const char *) = delete;
-    /** Gives `ajax-enabled` back its default. */
-    void clear_ajax_enabled() { unset_("ajax-enabled"); }
-    /** Sets `ajax-action`. */
-    void ajax_action(::std::string_view value) { assign_("ajax-action", ::bigip::Value(value)); }
-    /** Gives `ajax-action` back its default. */
-    void clear_ajax_action() { unset_("ajax-action"); }
-    /** Sets `ajax-popup-message`. */
-    void ajax_popup_message(::std::string_view value) { assign_("ajax-popup-message", ::bigip::Value(value)); }
-    /** Gives `ajax-popup-message` back its default. */
-    void clear_ajax_popup_message() { unset_("ajax-popup-message"); }
-    /** Sets `ajax-custom-content`. */
-    void ajax_custom_content(::std::string_view value) { assign_("ajax-custom-content", ::bigip::Value(value)); }
-    /** Gives `ajax-custom-content` back its default. */
-    void clear_ajax_custom_content() { unset_("ajax-custom-content"); }
-    /** Sets `ajax-redirect-url`. */
-    void ajax_redirect_url(::std::string_view value) { assign_("ajax-redirect-url", ::bigip::Value(value)); }
-    /** Gives `ajax-redirect-url` back its default. */
-    void clear_ajax_redirect_url() { unset_("ajax-redirect-url"); }
-};
-
-/**
- * Inheritance of a section.
- *
- * Kind `asm/policy/section`. Access: manage.
- */
-class PolicySection : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/section";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicySection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicySection") {}
-    /** Section. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Inheritance. A parent policy sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> parent_inheritance_status() const { return text_("parent-inheritance-status"); }
-    /** Inheritance in the child policy. A child policy sets it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> child_inheritance_status() const { return text_("child-inheritance-status"); }
-    /** Comment. Only a child policy has it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> comment() const { return text_("comment"); }
-};
-
-/**
- * The changes to one `asm/policy/section` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicySectionEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/section";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicySectionEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicySectionEdit", ::std::move(path)) {}
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `parent-inheritance-status`. */
-    void parent_inheritance_status(::std::string_view value) {
-        assign_("parent-inheritance-status", ::bigip::Value(value));
+    PolicyParameterEdit &clear_check_metachars() {
+        unset_("check-metachars");
+        return *this;
     }
-    /** Gives `parent-inheritance-status` back its default. */
-    void clear_parent_inheritance_status() { unset_("parent-inheritance-status"); }
-    /** Sets `child-inheritance-status`. */
-    void child_inheritance_status(::std::string_view value) {
-        assign_("child-inheritance-status", ::bigip::Value(value));
-    }
-    /** Gives `child-inheritance-status` back its default. */
-    void clear_child_inheritance_status() { unset_("child-inheritance-status"); }
-    /** Sets `comment`. */
-    void comment(::std::string_view value) { assign_("comment", ::bigip::Value(value)); }
-    /** Gives `comment` back its default. */
-    void clear_comment() { unset_("comment"); }
-};
-
-/**
- * Server technology of a policy.
- *
- * Kind `asm/policy/server-technology`. Access: manage.
- */
-class PolicyServerTechnology : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/server-technology";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyServerTechnology(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyServerTechnology") {}
-    /** Server technology. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<::std::string> server_technology() const { return text_("server-technology"); }
-};
-
-/**
- * The changes to one `asm/policy/server-technology` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyServerTechnologyEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/server-technology";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyServerTechnologyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                               ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyServerTechnologyEdit", ::std::move(path)) {}
-    /** Sets `server-technology`. */
-    void server_technology(::std::string_view value) { assign_("server-technology", ::bigip::Value(value)); }
-    /** Gives `server-technology` back its default. */
-    void clear_server_technology() { unset_("server-technology"); }
 };
 
 /**
@@ -3764,29 +2864,32 @@ class PolicyServerTechnologyEdit : public ::bigip::model::Edit {
  *
  * Kind `asm/policy/signature-set`. Access: manage.
  */
-class PolicySignatureSet : public ::bigip::model::Object {
+class PolicySignatureSet : public ::bigip::model::Typed<PolicySignatureSet> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/signature-set";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicySignatureSet(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicySignatureSet") {}
-    /** Signature set. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> signature_set() const { return text_("signature-set"); }
-    /** Alarm. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicySignatureSetEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicySignatureSet(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicySignatureSet>(::std::move(view), observation) {}
+    /** Signature set. Only a replacement of the object changes it. */
+    ::bigip::model::Link<::bigip::model::asm_::SignatureSets> signature_set() const {
+        return link_<::bigip::model::asm_::SignatureSets>("signature-set");
+    }
+    /** Alarm. Default: `true`. */
     ::std::optional<bool> alarm() const { return flag_("alarm"); }
-    /** Block. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Block. Default: `true`. */
     ::std::optional<bool> block() const { return flag_("block"); }
-    /** Learn. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Learn. Default: `true`. */
     ::std::optional<bool> learn() const { return flag_("learn"); }
 };
 
 /**
- * The changes to one `asm/policy/signature-set` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/signature-set` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicySignatureSetEdit : public ::bigip::model::Edit {
   public:
@@ -3796,201 +2899,116 @@ class PolicySignatureSetEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicySignatureSetEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                           ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicySignatureSetEdit", ::std::move(path)) {}
-    /** Sets `signature-set`. */
-    void signature_set(::std::string_view value) { assign_("signature-set", ::bigip::Value(value)); }
+    PolicySignatureSetEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Signature set. Only a replacement of the object changes it. */
+    PolicySignatureSetEdit &signature_set(const ::bigip::model::Named<::bigip::model::asm_::SignatureSets> &target) {
+        assign_("signature-set", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `signature-set` back its default. */
-    void clear_signature_set() { unset_("signature-set"); }
-    /** Sets `alarm`. */
-    void alarm(bool value) { assign_("alarm", ::bigip::Value(value)); }
-    void alarm(const char *) = delete;
+    PolicySignatureSetEdit &clear_signature_set() {
+        unset_("signature-set");
+        return *this;
+    }
+    /** Alarm. Default: `true`. */
+    PolicySignatureSetEdit &alarm(bool value) {
+        assign_("alarm", ::bigip::Value(value));
+        return *this;
+    }
+    PolicySignatureSetEdit &alarm(const char *) = delete;
     /** Gives `alarm` back its default. */
-    void clear_alarm() { unset_("alarm"); }
-    /** Sets `block`. */
-    void block(bool value) { assign_("block", ::bigip::Value(value)); }
-    void block(const char *) = delete;
+    PolicySignatureSetEdit &clear_alarm() {
+        unset_("alarm");
+        return *this;
+    }
+    /** Block. Default: `true`. */
+    PolicySignatureSetEdit &block(bool value) {
+        assign_("block", ::bigip::Value(value));
+        return *this;
+    }
+    PolicySignatureSetEdit &block(const char *) = delete;
     /** Gives `block` back its default. */
-    void clear_block() { unset_("block"); }
-    /** Sets `learn`. */
-    void learn(bool value) { assign_("learn", ::bigip::Value(value)); }
-    void learn(const char *) = delete;
+    PolicySignatureSetEdit &clear_block() {
+        unset_("block");
+        return *this;
+    }
+    /** Learn. Default: `true`. */
+    PolicySignatureSetEdit &learn(bool value) {
+        assign_("learn", ::bigip::Value(value));
+        return *this;
+    }
+    PolicySignatureSetEdit &learn(const char *) = delete;
     /** Gives `learn` back its default. */
-    void clear_learn() { unset_("learn"); }
+    PolicySignatureSetEdit &clear_learn() {
+        unset_("learn");
+        return *this;
+    }
 };
 
-/**
- * SSRF host.
- *
- * Kind `asm/policy/ssrf-host`. Access: manage.
- */
-class PolicySsrfHost : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/ssrf-host";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicySsrfHost(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicySsrfHost") {}
-    /** Host. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> host() const { return text_("host"); }
-    /** Action. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+/** The words of `protocol` of `asm/policy/url`. A field gives them as a bigip::model::Word. */
+enum class PolicyUrlProtocol {
+    http,        /**< `http` */
+    https,       /**< `https` */
+    unrecognised /**< A word that this version does not know. */
 };
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyUrlProtocol) noexcept {
+    return {{"http", "https"}};
+}
 
-/**
- * The changes to one `asm/policy/ssrf-host` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicySsrfHostEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/ssrf-host";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicySsrfHostEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicySsrfHostEdit", ::std::move(path)) {}
-    /** Sets `host`. */
-    void host(::std::string_view value) { assign_("host", ::bigip::Value(value)); }
-    /** Gives `host` back its default. */
-    void clear_host() { unset_("host"); }
-    /** Sets `action`. */
-    void action(::std::string_view value) { assign_("action", ::bigip::Value(value)); }
-    /** Gives `action` back its default. */
-    void clear_action() { unset_("action"); }
+/** The words of `type` of `asm/policy/url`. A field gives them as a bigip::model::Word. */
+enum class PolicyUrlType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
 };
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyUrlType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
 /**
  * URL.
  *
  * Kind `asm/policy/url`. Access: manage.
  */
-class PolicyUrl : public ::bigip::model::Object {
+class PolicyUrl : public ::bigip::model::Typed<PolicyUrl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policy/url";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyUrl(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyUrl") {}
-    /** Protocol. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyUrlEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyUrl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyUrl>(::std::move(view), observation) {}
+    /** Protocol. Only a replacement of the object changes it. */
+    ::std::optional<::bigip::model::Word<PolicyUrlProtocol>> protocol() const {
+        return word_<PolicyUrlProtocol>("protocol");
+    }
+    /** URL. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Method. Default: `*`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    ::std::optional<::bigip::model::Word<PolicyUrlType>> type() const { return word_<PolicyUrlType>("type"); }
+    /** Method. Default: `*`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Allowed. Default: `true`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
+    /** Allowed. Default: `true`. Only a replacement of the object changes it. */
     ::std::optional<bool> is_allowed() const { return flag_("is-allowed"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Staging. */
     ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Check attack signatures. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check attack signatures. Default: `true`. */
     ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
-    /** Clickjacking protection. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Clickjacking protection. Default: `false`. */
     ::std::optional<bool> clickjacking_protection() const { return flag_("clickjacking-protection"); }
-    /** Refuse an upload of an executable file. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> disallow_file_upload_of_executables() const {
-        return flag_("disallow-file-upload-of-executables");
-    }
-    /** Body is mandatory. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> mandatory_body() const { return flag_("mandatory-body"); }
-    /** Override the methods of the policy. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> override_methods() const { return flag_("override-methods"); }
-    /** Wildcard matches a slash. Only a wildcard has it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<bool> wildcard_includes_slash() const { return flag_("wildcard-includes-slash"); }
-    /** HTML5 cross-domain requests: enforcement. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_enforcement_mode() const { return text_("cors-enforcement-mode"); }
-    /** Allow rendering in frames. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rendering_in_frames() const { return text_("rendering-in-frames"); }
-    /** Allow rendering in frames of this URL. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rendering_in_frames_only_from() const {
-        return text_("rendering-in-frames-only-from");
-    }
-    /** Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no
-     * meaning. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> method_overrides() const { return text_("method-overrides"); }
-    /** Check characters on this URL. Only a wildcard has it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> metachars_check() const { return flag_("metachars-check"); }
-    /** Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no
-     * meaning. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> metachar_overrides() const { return text_("metachar-overrides"); }
-    /** Header-based content profiles. One profile on each line: the header, its value, the type, the name of the
-     * profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * *
-     * form-data - disabled. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> content_profiles() const { return text_("content-profiles"); }
-    /** Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a
-     * wildcard has it. The order has no meaning. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> positional_parameters() const { return text_("positional-parameters"); }
-    /** Check flows to this URL. Only an explicit URL has it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> flows_to_this_url_check() const { return flag_("flows-to-this-url-check"); }
-    /** Entry point. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> is_entry_point() const { return flag_("is-entry-point"); }
-    /** URL is a referrer. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> is_referrer() const { return flag_("is-referrer"); }
-    /** URL can change the domain cookie. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> can_change_domain_cookie() const { return flag_("can-change-domain-cookie"); }
-    /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is
-     * %20, and a quote is %22. The order has no meaning. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> dynamic_flows() const { return text_("dynamic-flows"); }
-    /** Access profile. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
-    /** HTML5 cross-domain requests: change of the allowed origins. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> cors_allow_origins_mode() const { return text_("cors-allow-origins-mode"); }
-    /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true
-     * for its subdomains, such as https one.example 8443 true. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_allowed_origins() const { return text_("cors-allowed-origins"); }
-    /** HTML5 cross-domain requests: replace the allowed methods. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<bool> cors_check_allowed_methods() const { return flag_("cors-check-allowed-methods"); }
-    /** HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_allowed_methods() const { return text_("cors-allowed-methods"); }
-    /** HTML5 cross-domain requests: replace the allowed headers. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<bool> cors_check_allowed_headers() const { return flag_("cors-check-allowed-headers"); }
-    /** HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_allowed_headers() const { return text_("cors-allowed-headers"); }
-    /** HTML5 cross-domain requests: replace the exposed headers. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<bool> cors_check_exposed_headers() const { return flag_("cors-check-exposed-headers"); }
-    /** HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_exposed_headers() const { return text_("cors-exposed-headers"); }
-    /** HTML5 cross-domain requests: replace the credentials. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> cors_check_credentials() const { return flag_("cors-check-credentials"); }
-    /** HTML5 cross-domain requests: allow credentials. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> cors_allow_credentials() const { return flag_("cors-allow-credentials"); }
-    /** HTML5 cross-domain requests: replace the maximum age. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> cors_check_maximum_age() const { return flag_("cors-check-maximum-age"); }
-    /** HTML5 cross-domain requests: maximum age, in seconds. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::int64_t> cors_maximum_age() const { return integer_("cors-maximum-age"); }
 };
 
 /**
- * The changes to one `asm/policy/url` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `asm/policy/url` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyUrlEdit : public ::bigip::model::Edit {
   public:
@@ -4000,643 +3018,102 @@ class PolicyUrlEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyUrlEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyUrlEdit", ::std::move(path)) {}
-    /** Sets `protocol`. */
-    void protocol(::std::string_view value) { assign_("protocol", ::bigip::Value(value)); }
+    PolicyUrlEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Protocol. Only a replacement of the object changes it. */
+    PolicyUrlEdit &protocol(const ::bigip::model::Word<PolicyUrlProtocol> &value) {
+        word_("protocol", value);
+        return *this;
+    }
     /** Gives `protocol` back its default. */
-    void clear_protocol() { unset_("protocol"); }
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
+    PolicyUrlEdit &clear_protocol() {
+        unset_("protocol");
+        return *this;
+    }
+    /** URL. Only a replacement of the object changes it. */
+    PolicyUrlEdit &name_value(::std::string_view value) {
+        assign_("name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyUrlEdit &clear_name() {
+        unset_("name");
+        return *this;
+    }
+    /** Type. Default: `explicit`. Only a replacement of the object changes it. */
+    PolicyUrlEdit &type(const ::bigip::model::Word<PolicyUrlType> &value) {
+        word_("type", value);
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `method`. */
-    void method(::std::string_view value) { assign_("method", ::bigip::Value(value)); }
+    PolicyUrlEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Method. Default: `*`. */
+    PolicyUrlEdit &method(::std::string_view value) {
+        assign_("method", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `method` back its default. */
-    void clear_method() { unset_("method"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    PolicyUrlEdit &clear_method() {
+        unset_("method");
+        return *this;
+    }
+    /** Description. */
+    PolicyUrlEdit &description(::std::string_view value) {
+        assign_("description", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `is-allowed`. */
-    void is_allowed(bool value) { assign_("is-allowed", ::bigip::Value(value)); }
-    void is_allowed(const char *) = delete;
+    PolicyUrlEdit &clear_description() {
+        unset_("description");
+        return *this;
+    }
+    /** Allowed. Default: `true`. Only a replacement of the object changes it. */
+    PolicyUrlEdit &is_allowed(bool value) {
+        assign_("is-allowed", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyUrlEdit &is_allowed(const char *) = delete;
     /** Gives `is-allowed` back its default. */
-    void clear_is_allowed() { unset_("is-allowed"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
+    PolicyUrlEdit &clear_is_allowed() {
+        unset_("is-allowed");
+        return *this;
+    }
+    /** Staging. */
+    PolicyUrlEdit &perform_staging(bool value) {
+        assign_("perform-staging", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyUrlEdit &perform_staging(const char *) = delete;
     /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `attack-signatures-check`. */
-    void attack_signatures_check(bool value) { assign_("attack-signatures-check", ::bigip::Value(value)); }
-    void attack_signatures_check(const char *) = delete;
+    PolicyUrlEdit &clear_perform_staging() {
+        unset_("perform-staging");
+        return *this;
+    }
+    /** Check attack signatures. Default: `true`. */
+    PolicyUrlEdit &attack_signatures_check(bool value) {
+        assign_("attack-signatures-check", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyUrlEdit &attack_signatures_check(const char *) = delete;
     /** Gives `attack-signatures-check` back its default. */
-    void clear_attack_signatures_check() { unset_("attack-signatures-check"); }
-    /** Sets `clickjacking-protection`. */
-    void clickjacking_protection(bool value) { assign_("clickjacking-protection", ::bigip::Value(value)); }
-    void clickjacking_protection(const char *) = delete;
+    PolicyUrlEdit &clear_attack_signatures_check() {
+        unset_("attack-signatures-check");
+        return *this;
+    }
+    /** Clickjacking protection. Default: `false`. */
+    PolicyUrlEdit &clickjacking_protection(bool value) {
+        assign_("clickjacking-protection", ::bigip::Value(value));
+        return *this;
+    }
+    PolicyUrlEdit &clickjacking_protection(const char *) = delete;
     /** Gives `clickjacking-protection` back its default. */
-    void clear_clickjacking_protection() { unset_("clickjacking-protection"); }
-    /** Sets `disallow-file-upload-of-executables`. */
-    void disallow_file_upload_of_executables(bool value) {
-        assign_("disallow-file-upload-of-executables", ::bigip::Value(value));
+    PolicyUrlEdit &clear_clickjacking_protection() {
+        unset_("clickjacking-protection");
+        return *this;
     }
-    void disallow_file_upload_of_executables(const char *) = delete;
-    /** Gives `disallow-file-upload-of-executables` back its default. */
-    void clear_disallow_file_upload_of_executables() { unset_("disallow-file-upload-of-executables"); }
-    /** Sets `mandatory-body`. */
-    void mandatory_body(bool value) { assign_("mandatory-body", ::bigip::Value(value)); }
-    void mandatory_body(const char *) = delete;
-    /** Gives `mandatory-body` back its default. */
-    void clear_mandatory_body() { unset_("mandatory-body"); }
-    /** Sets `override-methods`. */
-    void override_methods(bool value) { assign_("override-methods", ::bigip::Value(value)); }
-    void override_methods(const char *) = delete;
-    /** Gives `override-methods` back its default. */
-    void clear_override_methods() { unset_("override-methods"); }
-    /** Sets `wildcard-includes-slash`. */
-    void wildcard_includes_slash(bool value) { assign_("wildcard-includes-slash", ::bigip::Value(value)); }
-    void wildcard_includes_slash(const char *) = delete;
-    /** Gives `wildcard-includes-slash` back its default. */
-    void clear_wildcard_includes_slash() { unset_("wildcard-includes-slash"); }
-    /** Sets `cors-enforcement-mode`. */
-    void cors_enforcement_mode(::std::string_view value) { assign_("cors-enforcement-mode", ::bigip::Value(value)); }
-    /** Gives `cors-enforcement-mode` back its default. */
-    void clear_cors_enforcement_mode() { unset_("cors-enforcement-mode"); }
-    /** Sets `rendering-in-frames`. */
-    void rendering_in_frames(::std::string_view value) { assign_("rendering-in-frames", ::bigip::Value(value)); }
-    /** Gives `rendering-in-frames` back its default. */
-    void clear_rendering_in_frames() { unset_("rendering-in-frames"); }
-    /** Sets `rendering-in-frames-only-from`. */
-    void rendering_in_frames_only_from(::std::string_view value) {
-        assign_("rendering-in-frames-only-from", ::bigip::Value(value));
-    }
-    /** Gives `rendering-in-frames-only-from` back its default. */
-    void clear_rendering_in_frames_only_from() { unset_("rendering-in-frames-only-from"); }
-    /** Sets `method-overrides`. */
-    void method_overrides(::std::string_view value) { assign_("method-overrides", ::bigip::Value(value)); }
-    /** Gives `method-overrides` back its default. */
-    void clear_method_overrides() { unset_("method-overrides"); }
-    /** Sets `metachars-check`. */
-    void metachars_check(bool value) { assign_("metachars-check", ::bigip::Value(value)); }
-    void metachars_check(const char *) = delete;
-    /** Gives `metachars-check` back its default. */
-    void clear_metachars_check() { unset_("metachars-check"); }
-    /** Sets `metachar-overrides`. */
-    void metachar_overrides(::std::string_view value) { assign_("metachar-overrides", ::bigip::Value(value)); }
-    /** Gives `metachar-overrides` back its default. */
-    void clear_metachar_overrides() { unset_("metachar-overrides"); }
-    /** Sets `content-profiles`. */
-    void content_profiles(::std::string_view value) { assign_("content-profiles", ::bigip::Value(value)); }
-    /** Gives `content-profiles` back its default. */
-    void clear_content_profiles() { unset_("content-profiles"); }
-    /** Sets `positional-parameters`. */
-    void positional_parameters(::std::string_view value) { assign_("positional-parameters", ::bigip::Value(value)); }
-    /** Gives `positional-parameters` back its default. */
-    void clear_positional_parameters() { unset_("positional-parameters"); }
-    /** Sets `flows-to-this-url-check`. */
-    void flows_to_this_url_check(bool value) { assign_("flows-to-this-url-check", ::bigip::Value(value)); }
-    void flows_to_this_url_check(const char *) = delete;
-    /** Gives `flows-to-this-url-check` back its default. */
-    void clear_flows_to_this_url_check() { unset_("flows-to-this-url-check"); }
-    /** Sets `is-entry-point`. */
-    void is_entry_point(bool value) { assign_("is-entry-point", ::bigip::Value(value)); }
-    void is_entry_point(const char *) = delete;
-    /** Gives `is-entry-point` back its default. */
-    void clear_is_entry_point() { unset_("is-entry-point"); }
-    /** Sets `is-referrer`. */
-    void is_referrer(bool value) { assign_("is-referrer", ::bigip::Value(value)); }
-    void is_referrer(const char *) = delete;
-    /** Gives `is-referrer` back its default. */
-    void clear_is_referrer() { unset_("is-referrer"); }
-    /** Sets `can-change-domain-cookie`. */
-    void can_change_domain_cookie(bool value) { assign_("can-change-domain-cookie", ::bigip::Value(value)); }
-    void can_change_domain_cookie(const char *) = delete;
-    /** Gives `can-change-domain-cookie` back its default. */
-    void clear_can_change_domain_cookie() { unset_("can-change-domain-cookie"); }
-    /** Sets `dynamic-flows`. */
-    void dynamic_flows(::std::string_view value) { assign_("dynamic-flows", ::bigip::Value(value)); }
-    /** Gives `dynamic-flows` back its default. */
-    void clear_dynamic_flows() { unset_("dynamic-flows"); }
-    /** Sets `access-profile`. */
-    void access_profile(::std::string_view value) { assign_("access-profile", ::bigip::Value(value)); }
-    /** Gives `access-profile` back its default. */
-    void clear_access_profile() { unset_("access-profile"); }
-    /** Sets `cors-allow-origins-mode`. */
-    void cors_allow_origins_mode(::std::string_view value) {
-        assign_("cors-allow-origins-mode", ::bigip::Value(value));
-    }
-    /** Gives `cors-allow-origins-mode` back its default. */
-    void clear_cors_allow_origins_mode() { unset_("cors-allow-origins-mode"); }
-    /** Sets `cors-allowed-origins`. */
-    void cors_allowed_origins(::std::string_view value) { assign_("cors-allowed-origins", ::bigip::Value(value)); }
-    /** Gives `cors-allowed-origins` back its default. */
-    void clear_cors_allowed_origins() { unset_("cors-allowed-origins"); }
-    /** Sets `cors-check-allowed-methods`. */
-    void cors_check_allowed_methods(bool value) { assign_("cors-check-allowed-methods", ::bigip::Value(value)); }
-    void cors_check_allowed_methods(const char *) = delete;
-    /** Gives `cors-check-allowed-methods` back its default. */
-    void clear_cors_check_allowed_methods() { unset_("cors-check-allowed-methods"); }
-    /** Sets `cors-allowed-methods`. */
-    void cors_allowed_methods(::std::string_view value) { assign_("cors-allowed-methods", ::bigip::Value(value)); }
-    /** Gives `cors-allowed-methods` back its default. */
-    void clear_cors_allowed_methods() { unset_("cors-allowed-methods"); }
-    /** Sets `cors-check-allowed-headers`. */
-    void cors_check_allowed_headers(bool value) { assign_("cors-check-allowed-headers", ::bigip::Value(value)); }
-    void cors_check_allowed_headers(const char *) = delete;
-    /** Gives `cors-check-allowed-headers` back its default. */
-    void clear_cors_check_allowed_headers() { unset_("cors-check-allowed-headers"); }
-    /** Sets `cors-allowed-headers`. */
-    void cors_allowed_headers(::std::string_view value) { assign_("cors-allowed-headers", ::bigip::Value(value)); }
-    /** Gives `cors-allowed-headers` back its default. */
-    void clear_cors_allowed_headers() { unset_("cors-allowed-headers"); }
-    /** Sets `cors-check-exposed-headers`. */
-    void cors_check_exposed_headers(bool value) { assign_("cors-check-exposed-headers", ::bigip::Value(value)); }
-    void cors_check_exposed_headers(const char *) = delete;
-    /** Gives `cors-check-exposed-headers` back its default. */
-    void clear_cors_check_exposed_headers() { unset_("cors-check-exposed-headers"); }
-    /** Sets `cors-exposed-headers`. */
-    void cors_exposed_headers(::std::string_view value) { assign_("cors-exposed-headers", ::bigip::Value(value)); }
-    /** Gives `cors-exposed-headers` back its default. */
-    void clear_cors_exposed_headers() { unset_("cors-exposed-headers"); }
-    /** Sets `cors-check-credentials`. */
-    void cors_check_credentials(bool value) { assign_("cors-check-credentials", ::bigip::Value(value)); }
-    void cors_check_credentials(const char *) = delete;
-    /** Gives `cors-check-credentials` back its default. */
-    void clear_cors_check_credentials() { unset_("cors-check-credentials"); }
-    /** Sets `cors-allow-credentials`. */
-    void cors_allow_credentials(bool value) { assign_("cors-allow-credentials", ::bigip::Value(value)); }
-    void cors_allow_credentials(const char *) = delete;
-    /** Gives `cors-allow-credentials` back its default. */
-    void clear_cors_allow_credentials() { unset_("cors-allow-credentials"); }
-    /** Sets `cors-check-maximum-age`. */
-    void cors_check_maximum_age(bool value) { assign_("cors-check-maximum-age", ::bigip::Value(value)); }
-    void cors_check_maximum_age(const char *) = delete;
-    /** Gives `cors-check-maximum-age` back its default. */
-    void clear_cors_check_maximum_age() { unset_("cors-check-maximum-age"); }
-    /** Sets `cors-maximum-age`. */
-    void cors_maximum_age(::std::int64_t value) { assign_("cors-maximum-age", ::bigip::Value(value)); }
-    /** Gives `cors-maximum-age` back its default. */
-    void clear_cors_maximum_age() { unset_("cors-maximum-age"); }
-};
-
-/**
- * Parameter of a URL.
- *
- * Kind `asm/policy/url-parameter`. Access: manage.
- */
-class PolicyUrlParameter : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/url-parameter";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyUrlParameter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyUrlParameter") {}
-    /** URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Parameter name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Mandatory. Only an explicit parameter has it. Default: `false`. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<bool> mandatory() const { return flag_("mandatory"); }
-    /** Parameter value type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
-    /** Parameter location. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> parameter_location() const { return text_("parameter-location"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Sensitive parameter. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> sensitive_parameter() const { return flag_("sensitive-parameter"); }
-    /** Allow empty value. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_empty_value() const { return flag_("allow-empty-value"); }
-    /** Allow repeated occurrences. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_repeated_parameter_name() const { return flag_("allow-repeated-parameter-name"); }
-    /** Check attack signatures. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
-    /** Check maximum length. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_max_value_length() const { return flag_("check-max-value-length"); }
-    /** Check characters on this parameter name. Only a wildcard has it. Default: `false`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_metachars() const { return flag_("check-metachars"); }
-};
-
-/**
- * The changes to one `asm/policy/url-parameter` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyUrlParameterEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/url-parameter";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyUrlParameterEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                           ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyUrlParameterEdit", ::std::move(path)) {}
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `mandatory`. */
-    void mandatory(bool value) { assign_("mandatory", ::bigip::Value(value)); }
-    void mandatory(const char *) = delete;
-    /** Gives `mandatory` back its default. */
-    void clear_mandatory() { unset_("mandatory"); }
-    /** Sets `value-type`. */
-    void value_type(::std::string_view value) { assign_("value-type", ::bigip::Value(value)); }
-    /** Gives `value-type` back its default. */
-    void clear_value_type() { unset_("value-type"); }
-    /** Sets `parameter-location`. */
-    void parameter_location(::std::string_view value) { assign_("parameter-location", ::bigip::Value(value)); }
-    /** Gives `parameter-location` back its default. */
-    void clear_parameter_location() { unset_("parameter-location"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
-    /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `sensitive-parameter`. */
-    void sensitive_parameter(bool value) { assign_("sensitive-parameter", ::bigip::Value(value)); }
-    void sensitive_parameter(const char *) = delete;
-    /** Gives `sensitive-parameter` back its default. */
-    void clear_sensitive_parameter() { unset_("sensitive-parameter"); }
-    /** Sets `allow-empty-value`. */
-    void allow_empty_value(bool value) { assign_("allow-empty-value", ::bigip::Value(value)); }
-    void allow_empty_value(const char *) = delete;
-    /** Gives `allow-empty-value` back its default. */
-    void clear_allow_empty_value() { unset_("allow-empty-value"); }
-    /** Sets `allow-repeated-parameter-name`. */
-    void allow_repeated_parameter_name(bool value) { assign_("allow-repeated-parameter-name", ::bigip::Value(value)); }
-    void allow_repeated_parameter_name(const char *) = delete;
-    /** Gives `allow-repeated-parameter-name` back its default. */
-    void clear_allow_repeated_parameter_name() { unset_("allow-repeated-parameter-name"); }
-    /** Sets `attack-signatures-check`. */
-    void attack_signatures_check(bool value) { assign_("attack-signatures-check", ::bigip::Value(value)); }
-    void attack_signatures_check(const char *) = delete;
-    /** Gives `attack-signatures-check` back its default. */
-    void clear_attack_signatures_check() { unset_("attack-signatures-check"); }
-    /** Sets `check-max-value-length`. */
-    void check_max_value_length(bool value) { assign_("check-max-value-length", ::bigip::Value(value)); }
-    void check_max_value_length(const char *) = delete;
-    /** Gives `check-max-value-length` back its default. */
-    void clear_check_max_value_length() { unset_("check-max-value-length"); }
-    /** Sets `check-metachars`. */
-    void check_metachars(bool value) { assign_("check-metachars", ::bigip::Value(value)); }
-    void check_metachars(const char *) = delete;
-    /** Gives `check-metachars` back its default. */
-    void clear_check_metachars() { unset_("check-metachars"); }
-};
-
-/**
- * Webhook.
- *
- * Kind `asm/policy/webhook`. Access: manage.
- */
-class PolicyWebhook : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/webhook";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyWebhook(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyWebhook") {}
-    /** Name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Trigger event. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> trigger_event() const { return text_("trigger-event"); }
-    /** URL. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> url() const { return text_("url"); }
-    /** Content type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> content_type() const { return text_("content-type"); }
-    /** Body. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> body() const { return text_("body"); }
-};
-
-/**
- * The changes to one `asm/policy/webhook` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyWebhookEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/webhook";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyWebhookEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyWebhookEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `trigger-event`. */
-    void trigger_event(::std::string_view value) { assign_("trigger-event", ::bigip::Value(value)); }
-    /** Gives `trigger-event` back its default. */
-    void clear_trigger_event() { unset_("trigger-event"); }
-    /** Sets `url`. */
-    void url(::std::string_view value) { assign_("url", ::bigip::Value(value)); }
-    /** Gives `url` back its default. */
-    void clear_url() { unset_("url"); }
-    /** Sets `content-type`. */
-    void content_type(::std::string_view value) { assign_("content-type", ::bigip::Value(value)); }
-    /** Gives `content-type` back its default. */
-    void clear_content_type() { unset_("content-type"); }
-    /** Sets `body`. */
-    void body(::std::string_view value) { assign_("body", ::bigip::Value(value)); }
-    /** Gives `body` back its default. */
-    void clear_body() { unset_("body"); }
-};
-
-/**
- * WebSocket URL.
- *
- * Kind `asm/policy/websocket-url`. Access: manage.
- */
-class PolicyWebsocketUrl : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/websocket-url";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyWebsocketUrl(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyWebsocketUrl") {}
-    /** Protocol. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** WebSocket URL. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Type. Default: `explicit`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Allowed. Default: `true`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<bool> is_allowed() const { return flag_("is-allowed"); }
-    /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
-    /** Check attack signatures. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
-    /** Check the payload of messages. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_payload() const { return flag_("check-payload"); }
-    /** Allow plain text messages. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_text_message() const { return flag_("allow-text-message"); }
-    /** Allow JSON messages. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_json_message() const { return flag_("allow-json-message"); }
-    /** Allow binary messages. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> allow_binary_message() const { return flag_("allow-binary-message"); }
-    /** Action on an extension that is not supported. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> unsupported_extensions() const { return text_("unsupported-extensions"); }
-    /** Check the largest size of a message frame. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_message_frame_max_size() const { return flag_("check-message-frame-max-size"); }
-    /** Largest size of a message frame, in bytes. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> message_frame_max_size() const { return integer_("message-frame-max-size"); }
-    /** Check the largest number of frames of a message. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_message_frame_max_count() const { return flag_("check-message-frame-max-count"); }
-    /** Largest number of frames of a message. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> message_frame_max_count() const { return integer_("message-frame-max-count"); }
-    /** Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> check_binary_message_max_size() const { return flag_("check-binary-message-max-size"); }
-    /** Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> binary_message_max_size() const { return integer_("binary-message-max-size"); }
-    /** Wildcard matches a slash. Only a wildcard has it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<bool> wildcard_includes_slash() const { return flag_("wildcard-includes-slash"); }
-    /** HTML5 cross-domain requests: enforcement. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_enforcement_mode() const { return text_("cors-enforcement-mode"); }
-    /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true
-     * for its subdomains, such as https one.example 8443 true. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cors_allowed_origins() const { return text_("cors-allowed-origins"); }
-    /** Check characters on this URL. Only a wildcard has it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<bool> metachars_check() const { return flag_("metachars-check"); }
-    /** Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no
-     * meaning. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> metachar_overrides() const { return text_("metachar-overrides"); }
-    /** JSON profile. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> json_profile() const { return text_("json-profile"); }
-    /** Plain text profile. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> plain_text_profile() const { return text_("plain-text-profile"); }
-};
-
-/**
- * The changes to one `asm/policy/websocket-url` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyWebsocketUrlEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/websocket-url";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyWebsocketUrlEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                           ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyWebsocketUrlEdit", ::std::move(path)) {}
-    /** Sets `protocol`. */
-    void protocol(::std::string_view value) { assign_("protocol", ::bigip::Value(value)); }
-    /** Gives `protocol` back its default. */
-    void clear_protocol() { unset_("protocol"); }
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `is-allowed`. */
-    void is_allowed(bool value) { assign_("is-allowed", ::bigip::Value(value)); }
-    void is_allowed(const char *) = delete;
-    /** Gives `is-allowed` back its default. */
-    void clear_is_allowed() { unset_("is-allowed"); }
-    /** Sets `perform-staging`. */
-    void perform_staging(bool value) { assign_("perform-staging", ::bigip::Value(value)); }
-    void perform_staging(const char *) = delete;
-    /** Gives `perform-staging` back its default. */
-    void clear_perform_staging() { unset_("perform-staging"); }
-    /** Sets `attack-signatures-check`. */
-    void attack_signatures_check(bool value) { assign_("attack-signatures-check", ::bigip::Value(value)); }
-    void attack_signatures_check(const char *) = delete;
-    /** Gives `attack-signatures-check` back its default. */
-    void clear_attack_signatures_check() { unset_("attack-signatures-check"); }
-    /** Sets `check-payload`. */
-    void check_payload(bool value) { assign_("check-payload", ::bigip::Value(value)); }
-    void check_payload(const char *) = delete;
-    /** Gives `check-payload` back its default. */
-    void clear_check_payload() { unset_("check-payload"); }
-    /** Sets `allow-text-message`. */
-    void allow_text_message(bool value) { assign_("allow-text-message", ::bigip::Value(value)); }
-    void allow_text_message(const char *) = delete;
-    /** Gives `allow-text-message` back its default. */
-    void clear_allow_text_message() { unset_("allow-text-message"); }
-    /** Sets `allow-json-message`. */
-    void allow_json_message(bool value) { assign_("allow-json-message", ::bigip::Value(value)); }
-    void allow_json_message(const char *) = delete;
-    /** Gives `allow-json-message` back its default. */
-    void clear_allow_json_message() { unset_("allow-json-message"); }
-    /** Sets `allow-binary-message`. */
-    void allow_binary_message(bool value) { assign_("allow-binary-message", ::bigip::Value(value)); }
-    void allow_binary_message(const char *) = delete;
-    /** Gives `allow-binary-message` back its default. */
-    void clear_allow_binary_message() { unset_("allow-binary-message"); }
-    /** Sets `unsupported-extensions`. */
-    void unsupported_extensions(::std::string_view value) { assign_("unsupported-extensions", ::bigip::Value(value)); }
-    /** Gives `unsupported-extensions` back its default. */
-    void clear_unsupported_extensions() { unset_("unsupported-extensions"); }
-    /** Sets `check-message-frame-max-size`. */
-    void check_message_frame_max_size(bool value) { assign_("check-message-frame-max-size", ::bigip::Value(value)); }
-    void check_message_frame_max_size(const char *) = delete;
-    /** Gives `check-message-frame-max-size` back its default. */
-    void clear_check_message_frame_max_size() { unset_("check-message-frame-max-size"); }
-    /** Sets `message-frame-max-size`. */
-    void message_frame_max_size(::std::int64_t value) { assign_("message-frame-max-size", ::bigip::Value(value)); }
-    /** Gives `message-frame-max-size` back its default. */
-    void clear_message_frame_max_size() { unset_("message-frame-max-size"); }
-    /** Sets `check-message-frame-max-count`. */
-    void check_message_frame_max_count(bool value) { assign_("check-message-frame-max-count", ::bigip::Value(value)); }
-    void check_message_frame_max_count(const char *) = delete;
-    /** Gives `check-message-frame-max-count` back its default. */
-    void clear_check_message_frame_max_count() { unset_("check-message-frame-max-count"); }
-    /** Sets `message-frame-max-count`. */
-    void message_frame_max_count(::std::int64_t value) { assign_("message-frame-max-count", ::bigip::Value(value)); }
-    /** Gives `message-frame-max-count` back its default. */
-    void clear_message_frame_max_count() { unset_("message-frame-max-count"); }
-    /** Sets `check-binary-message-max-size`. */
-    void check_binary_message_max_size(bool value) { assign_("check-binary-message-max-size", ::bigip::Value(value)); }
-    void check_binary_message_max_size(const char *) = delete;
-    /** Gives `check-binary-message-max-size` back its default. */
-    void clear_check_binary_message_max_size() { unset_("check-binary-message-max-size"); }
-    /** Sets `binary-message-max-size`. */
-    void binary_message_max_size(::std::int64_t value) { assign_("binary-message-max-size", ::bigip::Value(value)); }
-    /** Gives `binary-message-max-size` back its default. */
-    void clear_binary_message_max_size() { unset_("binary-message-max-size"); }
-    /** Sets `wildcard-includes-slash`. */
-    void wildcard_includes_slash(bool value) { assign_("wildcard-includes-slash", ::bigip::Value(value)); }
-    void wildcard_includes_slash(const char *) = delete;
-    /** Gives `wildcard-includes-slash` back its default. */
-    void clear_wildcard_includes_slash() { unset_("wildcard-includes-slash"); }
-    /** Sets `cors-enforcement-mode`. */
-    void cors_enforcement_mode(::std::string_view value) { assign_("cors-enforcement-mode", ::bigip::Value(value)); }
-    /** Gives `cors-enforcement-mode` back its default. */
-    void clear_cors_enforcement_mode() { unset_("cors-enforcement-mode"); }
-    /** Sets `cors-allowed-origins`. */
-    void cors_allowed_origins(::std::string_view value) { assign_("cors-allowed-origins", ::bigip::Value(value)); }
-    /** Gives `cors-allowed-origins` back its default. */
-    void clear_cors_allowed_origins() { unset_("cors-allowed-origins"); }
-    /** Sets `metachars-check`. */
-    void metachars_check(bool value) { assign_("metachars-check", ::bigip::Value(value)); }
-    void metachars_check(const char *) = delete;
-    /** Gives `metachars-check` back its default. */
-    void clear_metachars_check() { unset_("metachars-check"); }
-    /** Sets `metachar-overrides`. */
-    void metachar_overrides(::std::string_view value) { assign_("metachar-overrides", ::bigip::Value(value)); }
-    /** Gives `metachar-overrides` back its default. */
-    void clear_metachar_overrides() { unset_("metachar-overrides"); }
-    /** Sets `json-profile`. */
-    void json_profile(::std::string_view value) { assign_("json-profile", ::bigip::Value(value)); }
-    /** Gives `json-profile` back its default. */
-    void clear_json_profile() { unset_("json-profile"); }
-    /** Sets `plain-text-profile`. */
-    void plain_text_profile(::std::string_view value) { assign_("plain-text-profile", ::bigip::Value(value)); }
-    /** Gives `plain-text-profile` back its default. */
-    void clear_plain_text_profile() { unset_("plain-text-profile"); }
-};
-
-/**
- * XML profile.
- *
- * Kind `asm/policy/xml-profile`. Access: manage.
- */
-class PolicyXmlProfile : public ::bigip::model::Object {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/xml-profile";
-    /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyXmlProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyXmlProfile") {}
-    /** Profile name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when
-     * attachments-in-soap-messages is true too. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> inspect_soap_attachments() const { return flag_("inspect-soap-attachments"); }
-    /** Allow attachments in SOAP messages. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> attachments_in_soap_messages() const { return flag_("attachments-in-soap-messages"); }
-};
-
-/**
- * The changes to one `asm/policy/xml-profile` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class PolicyXmlProfileEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/policy/xml-profile";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    PolicyXmlProfileEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                         ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyXmlProfileEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `inspect-soap-attachments`. */
-    void inspect_soap_attachments(bool value) { assign_("inspect-soap-attachments", ::bigip::Value(value)); }
-    void inspect_soap_attachments(const char *) = delete;
-    /** Gives `inspect-soap-attachments` back its default. */
-    void clear_inspect_soap_attachments() { unset_("inspect-soap-attachments"); }
-    /** Sets `attachments-in-soap-messages`. */
-    void attachments_in_soap_messages(bool value) { assign_("attachments-in-soap-messages", ::bigip::Value(value)); }
-    void attachments_in_soap_messages(const char *) = delete;
-    /** Gives `attachments-in-soap-messages` back its default. */
-    void clear_attachments_in_soap_messages() { unset_("attachments-in-soap-messages"); }
 };
 
 /**
@@ -4644,15 +3121,15 @@ class PolicyXmlProfileEdit : public ::bigip::model::Edit {
  *
  * Kind `asm/predefined-policy`. Access: refer.
  */
-class PredefinedPolicy : public ::bigip::model::Object {
+class PredefinedPolicy : public ::bigip::model::Typed<PredefinedPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/predefined-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PredefinedPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PredefinedPolicy") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PredefinedPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PredefinedPolicy>(::std::move(view), observation) {}
 };
 
 /**
@@ -4660,14 +3137,15 @@ class PredefinedPolicy : public ::bigip::model::Object {
  *
  * Kind `asm/refinements`. Access: refer.
  */
-class Refinements : public ::bigip::model::Object {
+class Refinements : public ::bigip::model::Typed<Refinements> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/refinements";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Refinements(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Refinements") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Refinements(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Refinements>(::std::move(view), observation) {}
 };
 
 /**
@@ -4675,15 +3153,15 @@ class Refinements : public ::bigip::model::Object {
  *
  * Kind `asm/response-code`. Access: refer.
  */
-class ResponseCode : public ::bigip::model::Object {
+class ResponseCode : public ::bigip::model::Typed<ResponseCode> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/response-code";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResponseCode(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResponseCode") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResponseCode(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResponseCode>(::std::move(view), observation) {}
 };
 
 /**
@@ -4691,15 +3169,15 @@ class ResponseCode : public ::bigip::model::Object {
  *
  * Kind `asm/response-codes`. Access: refer.
  */
-class ResponseCodes : public ::bigip::model::Object {
+class ResponseCodes : public ::bigip::model::Typed<ResponseCodes> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/response-codes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResponseCodes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResponseCodes") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResponseCodes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResponseCodes>(::std::move(view), observation) {}
 };
 
 /**
@@ -4707,15 +3185,15 @@ class ResponseCodes : public ::bigip::model::Object {
  *
  * Kind `asm/saved-filters`. Access: refer.
  */
-class SavedFilters : public ::bigip::model::Object {
+class SavedFilters : public ::bigip::model::Typed<SavedFilters> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/saved-filters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SavedFilters(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SavedFilters") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SavedFilters(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SavedFilters>(::std::move(view), observation) {}
 };
 
 /**
@@ -4723,14 +3201,15 @@ class SavedFilters : public ::bigip::model::Object {
  *
  * Kind `asm/sections`. Access: refer.
  */
-class Sections : public ::bigip::model::Object {
+class Sections : public ::bigip::model::Typed<Sections> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sections";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Sections(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Sections") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Sections(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Sections>(::std::move(view), observation) {}
 };
 
 /**
@@ -4738,144 +3217,31 @@ class Sections : public ::bigip::model::Object {
  *
  * Kind `asm/server-technologies`. Access: refer.
  */
-class ServerTechnologies : public ::bigip::model::Object {
+class ServerTechnologies : public ::bigip::model::Typed<ServerTechnologies> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/server-technologies";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerTechnologies(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ServerTechnologies") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerTechnologies(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerTechnologies>(::std::move(view), observation) {}
 };
 
 /**
- * Signature set.
+ * asm/signature-sets.
  *
- * Kind `asm/signature-sets`. Access: manage.
+ * Kind `asm/signature-sets`. Access: refer.
  */
-class SignatureSets : public ::bigip::model::Object {
+class SignatureSets : public ::bigip::model::Typed<SignatureSets> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-sets";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SignatureSets(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SignatureSets") {}
-    /** Name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** User-defined. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> user_defined() const { return flag_("user-defined"); }
-    /** Type. Default: `filter-based`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If
-     * the load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Default blocking actions: alarm. Default: `true`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<bool> default_alarm() const { return flag_("default-alarm"); }
-    /** Default blocking actions: block. Default: `true`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<bool> default_block() const { return flag_("default-block"); }
-    /** Default blocking actions: learn. Default: `true`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<bool> default_learn() const { return flag_("default-learn"); }
-    /** Assign to policy by default. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> assign_to_policy_by_default() const { return flag_("assign-to-policy-by-default"); }
-    /** Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no
-     * meaning. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> systems() const { return text_("systems"); }
-    /** Filter: apply to. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_signature_type() const { return text_("filter-signature-type"); }
-    /** Filter: comparison of the risk. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_risk() const { return text_("filter-risk"); }
-    /** Filter: risk. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_risk_value() const { return text_("filter-risk-value"); }
-    /** Filter: comparison of the accuracy. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_accuracy() const { return text_("filter-accuracy"); }
-    /** Filter: accuracy. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_accuracy_value() const { return text_("filter-accuracy-value"); }
-    /** Filter: user-defined. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_user_defined() const { return text_("filter-user-defined"); }
-    /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> signatures() const { return text_("signatures"); }
-};
-
-/**
- * The changes to one `asm/signature-sets` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class SignatureSetsEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/signature-sets";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    SignatureSetsEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "SignatureSetsEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
-    /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `default-alarm`. */
-    void default_alarm(bool value) { assign_("default-alarm", ::bigip::Value(value)); }
-    void default_alarm(const char *) = delete;
-    /** Gives `default-alarm` back its default. */
-    void clear_default_alarm() { unset_("default-alarm"); }
-    /** Sets `default-block`. */
-    void default_block(bool value) { assign_("default-block", ::bigip::Value(value)); }
-    void default_block(const char *) = delete;
-    /** Gives `default-block` back its default. */
-    void clear_default_block() { unset_("default-block"); }
-    /** Sets `default-learn`. */
-    void default_learn(bool value) { assign_("default-learn", ::bigip::Value(value)); }
-    void default_learn(const char *) = delete;
-    /** Gives `default-learn` back its default. */
-    void clear_default_learn() { unset_("default-learn"); }
-    /** Sets `assign-to-policy-by-default`. */
-    void assign_to_policy_by_default(bool value) { assign_("assign-to-policy-by-default", ::bigip::Value(value)); }
-    void assign_to_policy_by_default(const char *) = delete;
-    /** Gives `assign-to-policy-by-default` back its default. */
-    void clear_assign_to_policy_by_default() { unset_("assign-to-policy-by-default"); }
-    /** Sets `systems`. */
-    void systems(::std::string_view value) { assign_("systems", ::bigip::Value(value)); }
-    /** Gives `systems` back its default. */
-    void clear_systems() { unset_("systems"); }
-    /** Sets `filter-signature-type`. */
-    void filter_signature_type(::std::string_view value) { assign_("filter-signature-type", ::bigip::Value(value)); }
-    /** Gives `filter-signature-type` back its default. */
-    void clear_filter_signature_type() { unset_("filter-signature-type"); }
-    /** Sets `filter-risk`. */
-    void filter_risk(::std::string_view value) { assign_("filter-risk", ::bigip::Value(value)); }
-    /** Gives `filter-risk` back its default. */
-    void clear_filter_risk() { unset_("filter-risk"); }
-    /** Sets `filter-risk-value`. */
-    void filter_risk_value(::std::string_view value) { assign_("filter-risk-value", ::bigip::Value(value)); }
-    /** Gives `filter-risk-value` back its default. */
-    void clear_filter_risk_value() { unset_("filter-risk-value"); }
-    /** Sets `filter-accuracy`. */
-    void filter_accuracy(::std::string_view value) { assign_("filter-accuracy", ::bigip::Value(value)); }
-    /** Gives `filter-accuracy` back its default. */
-    void clear_filter_accuracy() { unset_("filter-accuracy"); }
-    /** Sets `filter-accuracy-value`. */
-    void filter_accuracy_value(::std::string_view value) { assign_("filter-accuracy-value", ::bigip::Value(value)); }
-    /** Gives `filter-accuracy-value` back its default. */
-    void clear_filter_accuracy_value() { unset_("filter-accuracy-value"); }
-    /** Sets `filter-user-defined`. */
-    void filter_user_defined(::std::string_view value) { assign_("filter-user-defined", ::bigip::Value(value)); }
-    /** Gives `filter-user-defined` back its default. */
-    void clear_filter_user_defined() { unset_("filter-user-defined"); }
-    /** Sets `signatures`. */
-    void signatures(::std::string_view value) { assign_("signatures", ::bigip::Value(value)); }
-    /** Gives `signatures` back its default. */
-    void clear_signatures() { unset_("signatures"); }
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignatureSets(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignatureSets>(::std::move(view), observation) {}
 };
 
 /**
@@ -4883,15 +3249,15 @@ class SignatureSetsEdit : public ::bigip::model::Edit {
  *
  * Kind `asm/signature-statuses`. Access: refer.
  */
-class SignatureStatuses : public ::bigip::model::Object {
+class SignatureStatuses : public ::bigip::model::Typed<SignatureStatuses> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-statuses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SignatureStatuses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SignatureStatuses") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignatureStatuses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignatureStatuses>(::std::move(view), observation) {}
 };
 
 /**
@@ -4899,15 +3265,15 @@ class SignatureStatuses : public ::bigip::model::Object {
  *
  * Kind `asm/signature-system-groups`. Access: refer.
  */
-class SignatureSystemGroups : public ::bigip::model::Object {
+class SignatureSystemGroups : public ::bigip::model::Typed<SignatureSystemGroups> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-system-groups";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SignatureSystemGroups(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SignatureSystemGroups") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignatureSystemGroups(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignatureSystemGroups>(::std::move(view), observation) {}
 };
 
 /**
@@ -4915,105 +3281,31 @@ class SignatureSystemGroups : public ::bigip::model::Object {
  *
  * Kind `asm/signature-systems`. Access: refer.
  */
-class SignatureSystems : public ::bigip::model::Object {
+class SignatureSystems : public ::bigip::model::Typed<SignatureSystems> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signature-systems";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SignatureSystems(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SignatureSystems") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignatureSystems(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignatureSystems>(::std::move(view), observation) {}
 };
 
 /**
- * Attack signature.
+ * asm/signatures.
  *
- * Kind `asm/signatures`. Access: manage.
+ * Kind `asm/signatures`. Access: refer.
  */
-class Signatures : public ::bigip::model::Object {
+class Signatures : public ::bigip::model::Typed<Signatures> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/signatures";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Signatures(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Signatures") {}
-    /** Name. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> name_value() const { return text_("name"); }
-    /** User-defined. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> user_defined() const { return flag_("user-defined"); }
-    /** Apply to. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> signature_type() const { return text_("signature-type"); }
-    /** Attack type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> attack_type() const { return text_("attack-type"); }
-    /** Systems. One system on each line. A space in a name is %20. The order has no meaning. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> systems() const { return text_("systems"); }
-    /** Accuracy. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> accuracy() const { return text_("accuracy"); }
-    /** Risk. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> risk() const { return text_("risk"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Rule. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rule() const { return text_("rule"); }
-    /** Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison, the context,
-     * true to match the case, and the value. A space in a value is %20. The device sets it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> keywords() const { return text_("keywords"); }
-    /** Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tag() const { return text_("tag"); }
-};
-
-/**
- * The changes to one `asm/signatures` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
- */
-class SignaturesEdit : public ::bigip::model::Edit {
-  public:
-    /** The kind. */
-    static constexpr ::std::string_view kind = "asm/signatures";
-    /**
-     * The changes to the object of a key, or with a path, to a part of it.
-     * @throws bigip::invalid_error If the key has another kind.
-     */
-    SignaturesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "SignaturesEdit", ::std::move(path)) {}
-    /** Sets `name`. */
-    void name_value(::std::string_view value) { assign_("name", ::bigip::Value(value)); }
-    /** Gives `name` back its default. */
-    void clear_name() { unset_("name"); }
-    /** Sets `signature-type`. */
-    void signature_type(::std::string_view value) { assign_("signature-type", ::bigip::Value(value)); }
-    /** Gives `signature-type` back its default. */
-    void clear_signature_type() { unset_("signature-type"); }
-    /** Sets `attack-type`. */
-    void attack_type(::std::string_view value) { assign_("attack-type", ::bigip::Value(value)); }
-    /** Gives `attack-type` back its default. */
-    void clear_attack_type() { unset_("attack-type"); }
-    /** Sets `systems`. */
-    void systems(::std::string_view value) { assign_("systems", ::bigip::Value(value)); }
-    /** Gives `systems` back its default. */
-    void clear_systems() { unset_("systems"); }
-    /** Sets `accuracy`. */
-    void accuracy(::std::string_view value) { assign_("accuracy", ::bigip::Value(value)); }
-    /** Gives `accuracy` back its default. */
-    void clear_accuracy() { unset_("accuracy"); }
-    /** Sets `risk`. */
-    void risk(::std::string_view value) { assign_("risk", ::bigip::Value(value)); }
-    /** Gives `risk` back its default. */
-    void clear_risk() { unset_("risk"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `rule`. */
-    void rule(::std::string_view value) { assign_("rule", ::bigip::Value(value)); }
-    /** Gives `rule` back its default. */
-    void clear_rule() { unset_("rule"); }
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Signatures(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Signatures>(::std::move(view), observation) {}
 };
 
 /**
@@ -5021,15 +3313,15 @@ class SignaturesEdit : public ::bigip::model::Edit {
  *
  * Kind `asm/sub-violations/evasions`. Access: refer.
  */
-class SubViolationsEvasions : public ::bigip::model::Object {
+class SubViolationsEvasions : public ::bigip::model::Typed<SubViolationsEvasions> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sub-violations/evasions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SubViolationsEvasions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SubViolationsEvasions") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SubViolationsEvasions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SubViolationsEvasions>(::std::move(view), observation) {}
 };
 
 /**
@@ -5037,15 +3329,15 @@ class SubViolationsEvasions : public ::bigip::model::Object {
  *
  * Kind `asm/sub-violations/http-protocols`. Access: refer.
  */
-class SubViolationsHttpProtocols : public ::bigip::model::Object {
+class SubViolationsHttpProtocols : public ::bigip::model::Typed<SubViolationsHttpProtocols> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sub-violations/http-protocols";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SubViolationsHttpProtocols(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SubViolationsHttpProtocols") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SubViolationsHttpProtocols(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SubViolationsHttpProtocols>(::std::move(view), observation) {}
 };
 
 /**
@@ -5053,15 +3345,15 @@ class SubViolationsHttpProtocols : public ::bigip::model::Object {
  *
  * Kind `asm/sub-violations/web-services-securities`. Access: refer.
  */
-class SubViolationsWebServicesSecurities : public ::bigip::model::Object {
+class SubViolationsWebServicesSecurities : public ::bigip::model::Typed<SubViolationsWebServicesSecurities> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/sub-violations/web-services-securities";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SubViolationsWebServicesSecurities(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SubViolationsWebServicesSecurities") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SubViolationsWebServicesSecurities(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SubViolationsWebServicesSecurities>(::std::move(view), observation) {}
 };
 
 /**
@@ -5069,14 +3361,15 @@ class SubViolationsWebServicesSecurities : public ::bigip::model::Object {
  *
  * Kind `asm/tags`. Access: refer.
  */
-class Tags : public ::bigip::model::Object {
+class Tags : public ::bigip::model::Typed<Tags> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tags";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Tags(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Tags") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Tags(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Tags>(::std::move(view), observation) {}
 };
 
 /**
@@ -5084,15 +3377,15 @@ class Tags : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/api-protection-profile-config`. Access: refer.
  */
-class TasksApiProtectionProfileConfig : public ::bigip::model::Object {
+class TasksApiProtectionProfileConfig : public ::bigip::model::Typed<TasksApiProtectionProfileConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/api-protection-profile-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksApiProtectionProfileConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksApiProtectionProfileConfig") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksApiProtectionProfileConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksApiProtectionProfileConfig>(::std::move(view), observation) {}
 };
 
 /**
@@ -5100,15 +3393,15 @@ class TasksApiProtectionProfileConfig : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/apply-policy`. Access: refer.
  */
-class TasksApplyPolicy : public ::bigip::model::Object {
+class TasksApplyPolicy : public ::bigip::model::Typed<TasksApplyPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/apply-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksApplyPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksApplyPolicy") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksApplyPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksApplyPolicy>(::std::move(view), observation) {}
 };
 
 /**
@@ -5116,15 +3409,15 @@ class TasksApplyPolicy : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/apply-server-technologies`. Access: refer.
  */
-class TasksApplyServerTechnologies : public ::bigip::model::Object {
+class TasksApplyServerTechnologies : public ::bigip::model::Typed<TasksApplyServerTechnologies> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/apply-server-technologies";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksApplyServerTechnologies(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksApplyServerTechnologies") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksApplyServerTechnologies(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksApplyServerTechnologies>(::std::move(view), observation) {}
 };
 
 /**
@@ -5132,15 +3425,15 @@ class TasksApplyServerTechnologies : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: refer.
  */
-class TasksAssociateIdlFilesToGraphqlProfile : public ::bigip::model::Object {
+class TasksAssociateIdlFilesToGraphqlProfile : public ::bigip::model::Typed<TasksAssociateIdlFilesToGraphqlProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/associate-idl-files-to-graphql-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksAssociateIdlFilesToGraphqlProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksAssociateIdlFilesToGraphqlProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksAssociateIdlFilesToGraphqlProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksAssociateIdlFilesToGraphqlProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -5148,15 +3441,16 @@ class TasksAssociateIdlFilesToGraphqlProfile : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: refer.
  */
-class TasksAssociateJsonValidationFilesToJsonProfile : public ::bigip::model::Object {
+class TasksAssociateJsonValidationFilesToJsonProfile
+    : public ::bigip::model::Typed<TasksAssociateJsonValidationFilesToJsonProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/associate-json-validation-files-to-json-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksAssociateJsonValidationFilesToJsonProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksAssociateJsonValidationFilesToJsonProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksAssociateJsonValidationFilesToJsonProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksAssociateJsonValidationFilesToJsonProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -5164,15 +3458,16 @@ class TasksAssociateJsonValidationFilesToJsonProfile : public ::bigip::model::Ob
  *
  * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: refer.
  */
-class TasksAssociateXmlValidationFilesToXmlProfile : public ::bigip::model::Object {
+class TasksAssociateXmlValidationFilesToXmlProfile
+    : public ::bigip::model::Typed<TasksAssociateXmlValidationFilesToXmlProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/associate-xml-validation-files-to-xml-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksAssociateXmlValidationFilesToXmlProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksAssociateXmlValidationFilesToXmlProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksAssociateXmlValidationFilesToXmlProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksAssociateXmlValidationFilesToXmlProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -5180,14 +3475,15 @@ class TasksAssociateXmlValidationFilesToXmlProfile : public ::bigip::model::Obje
  *
  * Kind `asm/tasks/bulk`. Access: refer.
  */
-class TasksBulk : public ::bigip::model::Object {
+class TasksBulk : public ::bigip::model::Typed<TasksBulk> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/bulk";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksBulk(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TasksBulk") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksBulk(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksBulk>(::std::move(view), observation) {}
 };
 
 /**
@@ -5195,15 +3491,15 @@ class TasksBulk : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/check-signatures`. Access: refer.
  */
-class TasksCheckSignatures : public ::bigip::model::Object {
+class TasksCheckSignatures : public ::bigip::model::Typed<TasksCheckSignatures> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/check-signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksCheckSignatures(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksCheckSignatures") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksCheckSignatures(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksCheckSignatures>(::std::move(view), observation) {}
 };
 
 /**
@@ -5211,15 +3507,15 @@ class TasksCheckSignatures : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/check-threat-campaigns`. Access: refer.
  */
-class TasksCheckThreatCampaigns : public ::bigip::model::Object {
+class TasksCheckThreatCampaigns : public ::bigip::model::Typed<TasksCheckThreatCampaigns> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/check-threat-campaigns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksCheckThreatCampaigns(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksCheckThreatCampaigns") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksCheckThreatCampaigns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksCheckThreatCampaigns>(::std::move(view), observation) {}
 };
 
 /**
@@ -5227,15 +3523,15 @@ class TasksCheckThreatCampaigns : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-data-protection`. Access: refer.
  */
-class TasksExportDataProtection : public ::bigip::model::Object {
+class TasksExportDataProtection : public ::bigip::model::Typed<TasksExportDataProtection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-data-protection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportDataProtection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportDataProtection") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportDataProtection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportDataProtection>(::std::move(view), observation) {}
 };
 
 /**
@@ -5243,15 +3539,15 @@ class TasksExportDataProtection : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-policy`. Access: refer.
  */
-class TasksExportPolicy : public ::bigip::model::Object {
+class TasksExportPolicy : public ::bigip::model::Typed<TasksExportPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportPolicy") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportPolicy>(::std::move(view), observation) {}
 };
 
 /**
@@ -5259,15 +3555,15 @@ class TasksExportPolicy : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-policy-template`. Access: refer.
  */
-class TasksExportPolicyTemplate : public ::bigip::model::Object {
+class TasksExportPolicyTemplate : public ::bigip::model::Typed<TasksExportPolicyTemplate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-policy-template";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportPolicyTemplate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportPolicyTemplate") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportPolicyTemplate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportPolicyTemplate>(::std::move(view), observation) {}
 };
 
 /**
@@ -5275,15 +3571,15 @@ class TasksExportPolicyTemplate : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-requests`. Access: refer.
  */
-class TasksExportRequests : public ::bigip::model::Object {
+class TasksExportRequests : public ::bigip::model::Typed<TasksExportRequests> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-requests";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportRequests(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportRequests") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportRequests(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportRequests>(::std::move(view), observation) {}
 };
 
 /**
@@ -5291,15 +3587,15 @@ class TasksExportRequests : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-signatures`. Access: refer.
  */
-class TasksExportSignatures : public ::bigip::model::Object {
+class TasksExportSignatures : public ::bigip::model::Typed<TasksExportSignatures> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportSignatures(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportSignatures") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportSignatures(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportSignatures>(::std::move(view), observation) {}
 };
 
 /**
@@ -5307,15 +3603,15 @@ class TasksExportSignatures : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-suggestions`. Access: refer.
  */
-class TasksExportSuggestions : public ::bigip::model::Object {
+class TasksExportSuggestions : public ::bigip::model::Typed<TasksExportSuggestions> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-suggestions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportSuggestions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportSuggestions") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportSuggestions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportSuggestions>(::std::move(view), observation) {}
 };
 
 /**
@@ -5323,15 +3619,15 @@ class TasksExportSuggestions : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/export-to-file`. Access: refer.
  */
-class TasksExportToFile : public ::bigip::model::Object {
+class TasksExportToFile : public ::bigip::model::Typed<TasksExportToFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/export-to-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksExportToFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksExportToFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportToFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportToFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -5339,15 +3635,16 @@ class TasksExportToFile : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: refer.
  */
-class TasksGetVulnerabilityAssessmentSubscriptions : public ::bigip::model::Object {
+class TasksGetVulnerabilityAssessmentSubscriptions
+    : public ::bigip::model::Typed<TasksGetVulnerabilityAssessmentSubscriptions> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/get-vulnerability-assessment-subscriptions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksGetVulnerabilityAssessmentSubscriptions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksGetVulnerabilityAssessmentSubscriptions") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksGetVulnerabilityAssessmentSubscriptions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksGetVulnerabilityAssessmentSubscriptions>(::std::move(view), observation) {}
 };
 
 /**
@@ -5355,15 +3652,15 @@ class TasksGetVulnerabilityAssessmentSubscriptions : public ::bigip::model::Obje
  *
  * Kind `asm/tasks/import-certificate`. Access: refer.
  */
-class TasksImportCertificate : public ::bigip::model::Object {
+class TasksImportCertificate : public ::bigip::model::Typed<TasksImportCertificate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/import-certificate";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksImportCertificate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksImportCertificate") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportCertificate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportCertificate>(::std::move(view), observation) {}
 };
 
 /**
@@ -5371,15 +3668,15 @@ class TasksImportCertificate : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/import-data-protection`. Access: refer.
  */
-class TasksImportDataProtection : public ::bigip::model::Object {
+class TasksImportDataProtection : public ::bigip::model::Typed<TasksImportDataProtection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/import-data-protection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksImportDataProtection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksImportDataProtection") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportDataProtection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportDataProtection>(::std::move(view), observation) {}
 };
 
 /**
@@ -5387,15 +3684,15 @@ class TasksImportDataProtection : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/import-open-api`. Access: refer.
  */
-class TasksImportOpenApi : public ::bigip::model::Object {
+class TasksImportOpenApi : public ::bigip::model::Typed<TasksImportOpenApi> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/import-open-api";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksImportOpenApi(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksImportOpenApi") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportOpenApi(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportOpenApi>(::std::move(view), observation) {}
 };
 
 /**
@@ -5403,15 +3700,15 @@ class TasksImportOpenApi : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/import-policy`. Access: refer.
  */
-class TasksImportPolicy : public ::bigip::model::Object {
+class TasksImportPolicy : public ::bigip::model::Typed<TasksImportPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/import-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksImportPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksImportPolicy") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportPolicy>(::std::move(view), observation) {}
 };
 
 /**
@@ -5419,15 +3716,15 @@ class TasksImportPolicy : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/import-policy-template`. Access: refer.
  */
-class TasksImportPolicyTemplate : public ::bigip::model::Object {
+class TasksImportPolicyTemplate : public ::bigip::model::Typed<TasksImportPolicyTemplate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/import-policy-template";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksImportPolicyTemplate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksImportPolicyTemplate") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportPolicyTemplate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportPolicyTemplate>(::std::move(view), observation) {}
 };
 
 /**
@@ -5435,15 +3732,15 @@ class TasksImportPolicyTemplate : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/import-vulnerabilities`. Access: refer.
  */
-class TasksImportVulnerabilities : public ::bigip::model::Object {
+class TasksImportVulnerabilities : public ::bigip::model::Typed<TasksImportVulnerabilities> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/import-vulnerabilities";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksImportVulnerabilities(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksImportVulnerabilities") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportVulnerabilities(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportVulnerabilities>(::std::move(view), observation) {}
 };
 
 /**
@@ -5451,15 +3748,15 @@ class TasksImportVulnerabilities : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/initiate-vulnerability-assessment`. Access: refer.
  */
-class TasksInitiateVulnerabilityAssessment : public ::bigip::model::Object {
+class TasksInitiateVulnerabilityAssessment : public ::bigip::model::Typed<TasksInitiateVulnerabilityAssessment> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/initiate-vulnerability-assessment";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksInitiateVulnerabilityAssessment(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksInitiateVulnerabilityAssessment") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksInitiateVulnerabilityAssessment(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksInitiateVulnerabilityAssessment>(::std::move(view), observation) {}
 };
 
 /**
@@ -5467,15 +3764,15 @@ class TasksInitiateVulnerabilityAssessment : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/policy-diff`. Access: refer.
  */
-class TasksPolicyDiff : public ::bigip::model::Object {
+class TasksPolicyDiff : public ::bigip::model::Typed<TasksPolicyDiff> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/policy-diff";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksPolicyDiff(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksPolicyDiff") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksPolicyDiff(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksPolicyDiff>(::std::move(view), observation) {}
 };
 
 /**
@@ -5483,15 +3780,15 @@ class TasksPolicyDiff : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/policy-merge`. Access: refer.
  */
-class TasksPolicyMerge : public ::bigip::model::Object {
+class TasksPolicyMerge : public ::bigip::model::Typed<TasksPolicyMerge> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/policy-merge";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksPolicyMerge(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksPolicyMerge") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksPolicyMerge(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksPolicyMerge>(::std::move(view), observation) {}
 };
 
 /**
@@ -5499,15 +3796,15 @@ class TasksPolicyMerge : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/resolve-vulnerabilities`. Access: refer.
  */
-class TasksResolveVulnerabilities : public ::bigip::model::Object {
+class TasksResolveVulnerabilities : public ::bigip::model::Typed<TasksResolveVulnerabilities> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/resolve-vulnerabilities";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksResolveVulnerabilities(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksResolveVulnerabilities") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksResolveVulnerabilities(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksResolveVulnerabilities>(::std::move(view), observation) {}
 };
 
 /**
@@ -5515,15 +3812,15 @@ class TasksResolveVulnerabilities : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/terminate-vulnerability-assessment`. Access: refer.
  */
-class TasksTerminateVulnerabilityAssessment : public ::bigip::model::Object {
+class TasksTerminateVulnerabilityAssessment : public ::bigip::model::Typed<TasksTerminateVulnerabilityAssessment> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/terminate-vulnerability-assessment";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksTerminateVulnerabilityAssessment(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksTerminateVulnerabilityAssessment") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksTerminateVulnerabilityAssessment(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksTerminateVulnerabilityAssessment>(::std::move(view), observation) {}
 };
 
 /**
@@ -5531,15 +3828,15 @@ class TasksTerminateVulnerabilityAssessment : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/update-enforcer`. Access: refer.
  */
-class TasksUpdateEnforcer : public ::bigip::model::Object {
+class TasksUpdateEnforcer : public ::bigip::model::Typed<TasksUpdateEnforcer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/update-enforcer";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksUpdateEnforcer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksUpdateEnforcer") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksUpdateEnforcer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksUpdateEnforcer>(::std::move(view), observation) {}
 };
 
 /**
@@ -5547,15 +3844,15 @@ class TasksUpdateEnforcer : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/update-signatures`. Access: refer.
  */
-class TasksUpdateSignatures : public ::bigip::model::Object {
+class TasksUpdateSignatures : public ::bigip::model::Typed<TasksUpdateSignatures> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/update-signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksUpdateSignatures(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksUpdateSignatures") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksUpdateSignatures(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksUpdateSignatures>(::std::move(view), observation) {}
 };
 
 /**
@@ -5563,15 +3860,15 @@ class TasksUpdateSignatures : public ::bigip::model::Object {
  *
  * Kind `asm/tasks/update-threat-campaigns`. Access: refer.
  */
-class TasksUpdateThreatCampaigns : public ::bigip::model::Object {
+class TasksUpdateThreatCampaigns : public ::bigip::model::Typed<TasksUpdateThreatCampaigns> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/tasks/update-threat-campaigns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TasksUpdateThreatCampaigns(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TasksUpdateThreatCampaigns") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksUpdateThreatCampaigns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksUpdateThreatCampaigns>(::std::move(view), observation) {}
 };
 
 /**
@@ -5579,15 +3876,15 @@ class TasksUpdateThreatCampaigns : public ::bigip::model::Object {
  *
  * Kind `asm/threat-campaign-statuses`. Access: refer.
  */
-class ThreatCampaignStatuses : public ::bigip::model::Object {
+class ThreatCampaignStatuses : public ::bigip::model::Typed<ThreatCampaignStatuses> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/threat-campaign-statuses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ThreatCampaignStatuses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ThreatCampaignStatuses") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ThreatCampaignStatuses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ThreatCampaignStatuses>(::std::move(view), observation) {}
 };
 
 /**
@@ -5595,15 +3892,15 @@ class ThreatCampaignStatuses : public ::bigip::model::Object {
  *
  * Kind `asm/threat-campaigns`. Access: refer.
  */
-class ThreatCampaigns : public ::bigip::model::Object {
+class ThreatCampaigns : public ::bigip::model::Typed<ThreatCampaigns> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/threat-campaigns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ThreatCampaigns(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ThreatCampaigns") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ThreatCampaigns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ThreatCampaigns>(::std::move(view), observation) {}
 };
 
 /**
@@ -5611,14 +3908,15 @@ class ThreatCampaigns : public ::bigip::model::Object {
  *
  * Kind `asm/violations`. Access: refer.
  */
-class Violations : public ::bigip::model::Object {
+class Violations : public ::bigip::model::Typed<Violations> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/violations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Violations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Violations") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Violations(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Violations>(::std::move(view), observation) {}
 };
 
 /**
@@ -5626,15 +3924,15 @@ class Violations : public ::bigip::model::Object {
  *
  * Kind `asm/virtual-server-profiles`. Access: refer.
  */
-class VirtualServerProfiles : public ::bigip::model::Object {
+class VirtualServerProfiles : public ::bigip::model::Typed<VirtualServerProfiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/virtual-server-profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualServerProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualServerProfiles") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualServerProfiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualServerProfiles>(::std::move(view), observation) {}
 };
 
 /**
@@ -5642,73 +3940,17 @@ class VirtualServerProfiles : public ::bigip::model::Object {
  *
  * Kind `asm/webapp-language`. Access: refer.
  */
-class WebappLanguage : public ::bigip::model::Object {
+class WebappLanguage : public ::bigip::model::Typed<WebappLanguage> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/webapp-language";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WebappLanguage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "WebappLanguage") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WebappLanguage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WebappLanguage>(::std::move(view), observation) {}
 };
 
-inline ::std::map<::std::string, PolicyUrl> Policy::urls() const { return parts_<PolicyUrl>(); }
-inline ::std::map<::std::string, PolicyParameter> Policy::parameters() const { return parts_<PolicyParameter>(); }
-inline ::std::map<::std::string, PolicyHeader> Policy::headers() const { return parts_<PolicyHeader>(); }
-inline ::std::map<::std::string, PolicyCookie> Policy::cookies() const { return parts_<PolicyCookie>(); }
-inline ::std::map<::std::string, PolicyFiletype> Policy::filetypes() const { return parts_<PolicyFiletype>(); }
-inline ::std::map<::std::string, PolicyMethod> Policy::methods() const { return parts_<PolicyMethod>(); }
-inline ::std::map<::std::string, PolicySignatureSet> Policy::signature_sets() const {
-    return parts_<PolicySignatureSet>();
-}
-inline ::std::map<::std::string, PolicyHostName> Policy::host_names() const { return parts_<PolicyHostName>(); }
-inline ::std::map<::std::string, PolicyDisallowedGeolocation> Policy::disallowed_geolocations() const {
-    return parts_<PolicyDisallowedGeolocation>();
-}
-inline ::std::map<::std::string, PolicyServerTechnology> Policy::server_technologies() const {
-    return parts_<PolicyServerTechnology>();
-}
-inline ::std::map<::std::string, PolicyXmlProfile> Policy::xml_profiles() const { return parts_<PolicyXmlProfile>(); }
-inline ::std::map<::std::string, PolicyWebsocketUrl> Policy::websocket_urls() const {
-    return parts_<PolicyWebsocketUrl>();
-}
-inline ::std::map<::std::string, PolicyLoginPage> Policy::login_pages() const { return parts_<PolicyLoginPage>(); }
-inline ::std::map<::std::string, PolicyBruteForce> Policy::brute_force_protections() const {
-    return parts_<PolicyBruteForce>();
-}
-inline ::std::map<::std::string, PolicyNavigationParameter> Policy::navigation_parameters() const {
-    return parts_<PolicyNavigationParameter>();
-}
-inline ::std::map<::std::string, PolicyFlow> Policy::flows() const { return parts_<PolicyFlow>(); }
-inline ::std::map<::std::string, PolicyUrlParameter> Policy::url_parameters() const {
-    return parts_<PolicyUrlParameter>();
-}
-inline ::std::map<::std::string, PolicyFlowParameter> Policy::flow_parameters() const {
-    return parts_<PolicyFlowParameter>();
-}
-inline ::std::map<::std::string, PolicyAccessProfile> Policy::access_profiles() const {
-    return parts_<PolicyAccessProfile>();
-}
-inline ::std::map<::std::string, PolicyIpException> Policy::ip_exceptions() const {
-    return parts_<PolicyIpException>();
-}
-inline ::std::map<::std::string, PolicyRedirectionDomain> Policy::redirection_domains() const {
-    return parts_<PolicyRedirectionDomain>();
-}
-inline ::std::map<::std::string, PolicyCsrfUrl> Policy::csrf_urls() const { return parts_<PolicyCsrfUrl>(); }
-inline ::std::map<::std::string, PolicySsrfHost> Policy::ssrf_hosts() const { return parts_<PolicySsrfHost>(); }
-inline ::std::map<::std::string, PolicyWebhook> Policy::webhooks() const { return parts_<PolicyWebhook>(); }
-inline ::std::map<::std::string, PolicyResponsePage> Policy::response_pages() const {
-    return parts_<PolicyResponsePage>();
-}
-inline ::std::map<::std::string, PolicyDeceptionResponsePage> Policy::deception_response_pages() const {
-    return parts_<PolicyDeceptionResponsePage>();
-}
-inline ::std::map<::std::string, PolicyMicroservice> Policy::microservices() const {
-    return parts_<PolicyMicroservice>();
-}
-inline ::std::map<::std::string, PolicySection> Policy::sections() const { return parts_<PolicySection>(); }
 } // namespace bigip::model::asm_
 
 #endif
