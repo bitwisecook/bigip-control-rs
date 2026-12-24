@@ -1418,12 +1418,21 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         400 | 404 => is_starting(&text),
         _ => false,
     };
-    let class = if starting { Class::Unavailable } else { class };
+    // On 21.1.0.4 the REST service answers a write that takes longer than about
+    // 60 seconds with a 400 or a 500 that gives no reason, and the write goes on.
+    let unexplained = matches!(status, 400 | 500)
+        && step != RetryClass::Read
+        && !gives_reason(status, envelope.as_ref(), body);
+    let class = if starting || unexplained {
+        Class::Unavailable
+    } else {
+        class
+    };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
     // On 21.1.0.4 a commit with a 502 reply took effect.
-    let delivery = if matches!(status, 502..=504) {
+    let delivery = if unexplained || matches!(status, 502..=504) {
         Delivery::MaybeDelivered
     } else {
         Delivery::Answered
@@ -1451,6 +1460,19 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             text: Some(text),
             ..Native::default()
         })
+}
+
+/// Whether a 400 or a 500 says why the device refused the request. The reply to
+/// a slow write is a message with only the sender and the method, or, with a
+/// 500, a page of the web server.
+fn gives_reason(status: u16, envelope: Option<&Value>, body: &[u8]) -> bool {
+    match envelope {
+        Some(envelope) => envelope["message"].as_str().is_some_and(|message| {
+            let message = message.trim();
+            !message.is_empty() && !message.starts_with("remoteSender:")
+        }),
+        None => status == 400 && !body.trim_ascii().is_empty(),
+    }
 }
 
 /// The start of the text about a path that the REST service does not have.
@@ -1837,6 +1859,31 @@ mod tests {
         assert!(!RetryClass::Once.driver_may_resend(problem.delivery));
         let refused = native_error(400, br#"{"message":"01070734:3: bad"}"#, RetryClass::Once);
         assert_eq!(refused.delivery, Delivery::Answered);
+    }
+
+    #[test]
+    fn a_reply_without_a_reason_is_possibly_delivered() {
+        let slow = br#"{"code":400,"message":"remoteSender:192.0.2.1, method:PATCH ","referer":"192.0.2.1","restOperationId":7342793,"kind":":resterrorresponse"}"#;
+        let page = b"<html><head><title>Error 500 AsyncContext timeout</title></head></html>";
+        for (status, body) in [
+            (400, &slow[..]),
+            (400, br#"{"code":400}"#),
+            (400, b""),
+            (500, page),
+            (500, slow),
+            (500, b""),
+        ] {
+            let problem = native_error(status, body, RetryClass::Once);
+            assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+            assert_eq!(problem.class, Class::Unavailable);
+            let read = native_error(status, body, RetryClass::Read);
+            assert_eq!(read.delivery, Delivery::Answered);
+        }
+        let waf = br#"{"code":500,"message":"Could not update the Policy Attributes","kind":":resterrorresponse"}"#;
+        for (status, body) in [(400, &b"Bad Request"[..]), (500, waf)] {
+            let refused = native_error(status, body, RetryClass::Once);
+            assert_eq!(refused.delivery, Delivery::Answered);
+        }
     }
 
     #[test]
