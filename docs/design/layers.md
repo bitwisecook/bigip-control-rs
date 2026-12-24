@@ -946,7 +946,7 @@ A fence is a data group in the partition of the unit. It has one record: the att
 - **A writer that does not use fences** is not stopped, because the device has no conditional write. The adaptor reads the baseline immediately before the commit. The preview shows the remaining interval, as the exclusive footprint policy says.
 - **A token** is a fence that a step deletes. A stage that must follow another stage deletes the token of that stage in its transaction. Thus a stage cannot run two times, and cannot run before the stage it needs.
 - **Removal.** A later unit removes a fence only after it revoked every attempt that could submit with it, and when its baseline cannot be used again. Fences are not drift and are not adopted. A recovery removes the fences of a run when each of these is true:
-  - The run has a final state, so each of its own attempts is settled. This is the same for `Committed`, `Satisfied`, `NotCommitted`, `Refused`, `LostRace` and `Stopped`. A run that is in doubt or prepared keeps its fences.
+  - The run has a final state, so each of its own attempts is settled. This is the same for `Committed`, `Satisfied`, `NotCommitted`, `Refused`, `LostRace` and `Stopped`. A run that is in doubt or prepared keeps its fences, unless a person [closed](execution-contracts.md) it.
   - No draft of the run is still to be removed.
   - 300 s passed since its last unit committed. Thus no transaction that another program built on the same baseline can still commit.
 
