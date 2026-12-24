@@ -9,6 +9,8 @@
 //! [`Transfer::permit_unencrypted_export`](super::Transfer::permit_unencrypted_export)
 //! turn this off, and the result then says so.
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::TmshDriver;
@@ -20,7 +22,9 @@ pub struct Permit {
     /// A UCS saves the running configuration of all partitions first.
     pub save: bool,
     /// The export of a UCS or an SCF without encryption from a device in FIPS
-    /// mode or Common Criteria mode, or whose mode the SDK cannot read.
+    /// mode or Common Criteria mode, or whose mode the SDK cannot read. It also
+    /// sends a save that the device can refuse because its db variable
+    /// `security.configexport` is `false`.
     pub unencrypted_export: bool,
 }
 
@@ -35,7 +39,10 @@ impl From<bool> for Permit {
 }
 
 /// The warning on an artefact that only the permission made possible.
-pub(super) const USED: &str = "permit_unencrypted_export was used: the device is in FIPS mode or Common Criteria mode, or its mode is not known, and this file is not encrypted";
+pub(super) const USED: &str = "permit_unencrypted_export was used: this file is not encrypted, and the SDK refuses it without the permission";
+
+/// The db variable of the export rule of the device itself.
+pub(super) const EXPORT: &str = "security.configexport";
 
 /// The db variables of the modes, and the name of each mode.
 pub(super) const MODES: [(&str, &str); 2] = [
@@ -130,8 +137,57 @@ pub(super) fn refusal(reason: &str) -> Problem {
     )
 }
 
+/// The bytes that [`is_encrypted`] needs. They have the first line of the data
+/// after the header lines of a text form.
+pub(super) const START: usize = 512;
+
 /// Whether the start of a UCS is the start of an `OpenPGP` message with a
-/// passphrase.
+/// passphrase. BIG-IP writes the text form, and `gpg` can write the bytes.
 pub(super) fn is_encrypted(start: &[u8]) -> bool {
-    matches!(start.first(), Some(0x8c | 0xc3))
+    // The packet of a session key from a passphrase, in the old and new form.
+    let is_packet = |bytes: &[u8]| matches!(bytes.first(), Some(0x8c | 0xc3));
+    if is_packet(start) {
+        return true;
+    }
+    let text = String::from_utf8_lossy(start);
+    let mut lines = text.lines().map(str::trim_end);
+    if lines.next() != Some("-----BEGIN PGP MESSAGE-----") {
+        return false;
+    }
+    // An empty line ends the header lines.
+    let data = lines.skip_while(|line| !line.is_empty()).nth(1);
+    data.and_then(|line| line.get(..4))
+        .and_then(|word| STANDARD.decode(word).ok())
+        .is_some_and(|bytes| is_packet(&bytes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_message_with_a_passphrase_is_encrypted() {
+        let armor = |data: &str| format!("-----BEGIN PGP MESSAGE-----\n{data}");
+        for good in [
+            armor("Version: GnuPG v2.0.22 (GNU/Linux)\n\njA0EBwMC5F0\n"),
+            armor("\njA0EBwMC5F0\n"),
+            armor("\r\nwy4ECQMI\r\n"),
+        ] {
+            assert!(is_encrypted(good.as_bytes()), "{good}");
+        }
+        assert!(is_encrypted(&[0x8c, 0x0d, 0x04]));
+        assert!(is_encrypted(&[0xc3, 0x0d, 0x04]));
+        for bad in [
+            // A message that is only compressed, or signed.
+            armor("\nowGbwMvMwMH4\n"),
+            armor("Version: GnuPG v2\n"),
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\njA0EBwMC\n".into(),
+            "-----BEGIN CERTIFICATE-----\njA0EBwMC\n".into(),
+            "#TMSH-VERSION: 21.1.0.4\n".into(),
+            String::new(),
+        ] {
+            assert!(!is_encrypted(bad.as_bytes()), "{bad}");
+        }
+        assert!(!is_encrypted(&[0x1f, 0x8b, 0x08]));
+    }
 }

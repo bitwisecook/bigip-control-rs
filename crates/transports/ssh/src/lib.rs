@@ -354,9 +354,15 @@ pub enum SshError {
     /// The device does not permit the export of an archive without a
     /// passphrase, so nothing was saved.
     #[error(
-        "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
+        "the db variable security.configexport is false, so the device permits no export of a UCS or an SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export to send the save, which the device can refuse"
     )]
     ExportForbidden,
+    /// The caller permitted an export without encryption, and the device did
+    /// not make the file.
+    #[error(
+        "{0}; the db variable security.configexport is false, with which BIG-IP can refuse a UCS or an SCF without a passphrase"
+    )]
+    ExportRefused(Box<SshError>),
     /// The device is in FIPS mode or Common Criteria mode, or its mode is not
     /// known, so nothing was saved.
     #[error(
@@ -797,7 +803,9 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::ScfPassphrase => Class::Unsupported,
         SshError::Exists { .. } => Class::Conflict,
         SshError::Password { .. } => Class::Unauthenticated,
-        SshError::ExportForbidden | SshError::Unencrypted(_) => Class::Denied,
+        SshError::ExportForbidden | SshError::ExportRefused(_) | SshError::Unencrypted(_) => {
+            Class::Denied
+        }
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };
