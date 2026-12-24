@@ -12,13 +12,14 @@ These results are from control `ead95b3b`, with a debug build of the native modu
 
 | Test | Result | Answer in this design |
 |---|---|---|
-| Look for onboarding and native workloads | Node.js has neither. The C ABI has both, so no Rust change is necessary. | [`device.baseline` and `device.workloads`](#two-boundaries) |
+| Look for onboarding and native workloads | Node.js has neither. The C ABI has both. | [`device.baseline` and `device.workloads`](#two-boundaries) |
 | `adaptor.run("change-1")` with the request ID of the program | `bigip.run.not-found`. A run has a different ID. C and Python have a lookup by request ID, and Node.js does not. | [`adaptor.runForRequest`](#request-ids-and-recovery) |
 | A new process makes the same draft with the same request ID after a commit | `bigip.request.reused`, a `ConflictError`, because the preview has a new baseline. The same transaction object does find its run. | The lookup comes before the draft is sent |
 | `device.transaction(settings)`, where `settings` has `requestID` | Accepted. The library makes a random ID, so the program cannot find the run. | [Checks at run time](#checks-at-run-time) |
 | `error.class` after a lost commit reply | `"unavailable"`, on an `InDoubtError`. A `switch` on `class` can thus send a change again. | [Test `kind` first](#errors) |
 | `if (error.class === "stale")` | Does not narrow, because the type also permits every other string | Closed unions |
 | `RestDriver.route(…).get()` with a failure | A `BindingError`, and `isBigipError` gives false. The same failure in `device.load` is an `UnavailableError`. | One family of errors |
+| `preview()` before `load` | `ready` is false, and `blockers` and `requirements` are both empty, so the program gets no reason. The core knows the reads that it needs. The JSON of `bigip_preview_json` leaves them out, although `control.h` promises them. | The C library adds `requirements` to the JSON |
 | A `number` above 2⁵³ − 1 as a field value | Refused, with a plain `RangeError` | Refused, with an `InvalidRangeError` |
 | `if (outcome.committed)`, then `outcome.attempt` | Still `string \| null` | [Unions](#narrowing) |
 | `device.load({})` | Compiles, and fails at run time | A union of `kind` and `keys` |
@@ -89,7 +90,7 @@ export async function onboard(
 What the compiler does here:
 
 - After `if (readiness.configurationReady)`, `mcpPhase` has the type `"running"`. Before it, each flag can be `null`, which means that the device gave no evidence. The program must handle that case, because `null` is not `boolean`.
-- `preview.blockers` is an empty tuple after the test of `ready`. A preview that is not ready can have no blockers: before `load` it has only requirements. Thus the type does not promise a blocker.
+- `preview.blockers` is an empty tuple after the test of `ready`. A preview that is not ready can have no blockers: before `load`, it has only requirements, the objects to read first. This needs the correction of the JSON in the [table](#what-the-api-of-today-does). Thus the type does not promise a blocker.
 - The example uses SSH, because the core sends DNS and provisioning changes through tmsh.
 - `approve` takes a `ReadyPreview`, so nobody can approve a blocked change by mistake.
 
@@ -292,7 +293,7 @@ The types of this design exist as a sketch with no code behind them. Both exampl
 
 Each step can land alone.
 
-1. `runForRequest`, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again.
+1. `runForRequest`, closed unions, the unions of preview and outcome, `kind` and `class`, refusal of unknown options, and the requirements in the C JSON. This closes the cases that can send a change again.
 2. `Draft` and `device.workloads`.
 3. `device.baseline`.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
