@@ -36,7 +36,14 @@ The steward recorded this on 2026-12-24, after `bigip-control-v3`. Chunk 10 star
 | WB-097, the message of a revert | 4b | The revert names each entry that the run made and that is no longer there under its name |
 | WB-052, the use of a member in the example, and the full Swift model | 5, in a new thread | The example reads `monitor-enabled` as in use, and Swift has each kind of the catalogue |
 | Old names and duplicate projections of the bindings | 5, in the same thread | The two open lines of the plan have a test or a removal |
-| The open lines of the [plan](docs/plan.md), many of which the lab has answered | 7b | Each line has its lab row or fixture and is ticked, or it names the case that is missing. 7b sends the text, and the steward changes the plan |
+| Public records of `clear-member-field` for `ltm/data-group/internal`, and of the kinds that pass LAB-27 with private records only | 4b | Each write with a lab row has its record, and one without a row says what is missing |
+| Public records of a VLAN, a self IP and a route, and of trust, device groups and failover | 3b, with the lab | The lab passes an outside change between the preview and the commit, and a lost reply of each, on lab1 and lab2. Then the records land |
+| A save of one partition that the SDK sends, a file and an encrypted UCS over REST, and both for a partition role | Lab, with 1 and 2b | Each has a lab row on lab1 |
+| The other members of the apply cycles: agents and customization groups of an Access policy, and the lists and schedules of the firewall | Lab, with 1 and 2b | Each has a lab row over REST and tmsh |
+| A grouped retry and a grouped revert from two hosts with separate journals | Lab, with 1 and 2b | A lab row on lab1 and lab2 |
+| The Declarative API with a role other than administrator, with traffic and with a restore, and the declared engine from both hosts | Lab, with 6 | Lab rows on lab1 |
+| A failed registration of a callback releases its context one time | 5, in the same thread | A test in each binding that registers one |
+| The acceptance suite again, on the next tag | Steward and 7b | It passes on published revisions |
 | Hosts and siblings on the next tag, because `bigip-control-v3` has WB-111 | 6 and 8b | Terraform, Ansible and f5q-rs use a tag that has batch thirty-six |
 | The [questions for the owner](docs/plan.md#questions-for-the-owner) | James | James answers them. They hold only the final sign-off |
 
@@ -45,6 +52,14 @@ These do not hold it:
 - G16: a WAF change through a copy with `asm-sync` enabled is refused, which is a stated limit.
 - G9: the exclusion of DNS stays an input of the program. The SDK cannot know each client or record that uses an address, so it does not derive the exclusion. 7b writes this limit in the guide.
 - A publication to registries, which comes much later.
+
+These are open in the plan. The steward proposed to James on 2026-12-24 to leave them out of this plan as stated limits. Until James answers, they stay open, and nobody works on them:
+
+- The activation of a registration key, because the lab guests stay off the internet.
+- A boot into the installed volume and the way back, because no connection offers the reboot.
+- A second DO writer that changes the device between the preview and the send, a second iApps LX package, and further builds of BIG-IP. The first has a fixture.
+- The fields of the 267 settings of a WAF policy that the SDK does not have.
+- The creation of a traffic group and its HA order.
 
 ## Lab configuration
 
