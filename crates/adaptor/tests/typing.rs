@@ -19,16 +19,23 @@ use std::path::Path;
 use bigip_adaptor::catalogue;
 use bigip_object::catalogue::{Part, Record};
 
-/// A property that stays text, with the reason.
+/// Properties that are text by definition, with the reason.
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Exception {
-    /// The last part of the path of the property.
-    property: String,
-    /// The kinds. Every kind without them.
+    /// The last part of the path of a property that is text in every kind.
+    property: Option<String>,
+    /// The paths of the properties of each kind.
     #[serde(default)]
-    kinds: Vec<String>,
+    paths: BTreeMap<String, BTreeSet<String>>,
     reason: String,
+}
+
+impl Exception {
+    fn has(&self, kind: &str, path: &str) -> bool {
+        path.rsplit('/').next() == self.property.as_deref()
+            || self.paths.get(kind).is_some_and(|p| p.contains(path))
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -54,12 +61,8 @@ fn no_kind_has_more_properties_without_a_type_or_link() {
     let text = std::fs::read_to_string(folder.join("exceptions.toml")).unwrap();
     let exceptions: Exceptions = toml::from_str(&text).unwrap();
     assert!(exceptions.exception.iter().all(|e| !e.reason.is_empty()));
-    let is_exception = |kind: &str, path: &str| {
-        let last = path.rsplit('/').next();
-        exceptions.exception.iter().any(|e| {
-            last == Some(&e.property) && (e.kinds.is_empty() || e.kinds.iter().any(|k| k == kind))
-        })
-    };
+    let is_exception =
+        |kind: &str, path: &str| exceptions.exception.iter().any(|e| e.has(kind, path));
 
     let records: Vec<_> = ["field", "member"]
         .into_iter()
@@ -77,12 +80,25 @@ fn no_kind_has_more_properties_without_a_type_or_link() {
         let known = properties.entry(&record.id).or_insert(open);
         *known &= open;
     }
+    let unnecessary: Vec<_> = exceptions
+        .exception
+        .iter()
+        .flat_map(|e| &e.paths)
+        .flat_map(|(kind, paths)| paths.iter().map(move |path| format!("{kind}#{path}")))
+        .filter(|id| properties.get(&**id) != Some(&true))
+        .collect();
+    assert!(
+        unnecessary.is_empty(),
+        "these properties have a type or a link, or no record, so remove their exception: {unnecessary:?}"
+    );
     let mut counts: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
-    let (mut nested, mut nested_open) = (0, 0);
+    let (mut text_only, mut nested, mut nested_open) = (0, 0, 0);
     let mut list = String::from("kind\tproperty\n");
     for (id, open) in &properties {
         let (kind, path) = id.split_once('#').unwrap();
-        let open = *open && !is_exception(kind, path);
+        let is_text = *open && is_exception(kind, path);
+        text_only += usize::from(is_text);
+        let open = *open && !is_text;
         let count = counts.entry(kind).or_default();
         count.0 += usize::from(open);
         count.1 += 1;
@@ -102,7 +118,7 @@ fn no_kind_has_more_properties_without_a_type_or_link() {
         .filter(|k| !counts.contains_key(k))
         .collect();
     println!(
-        "{} kinds have {} properties: {open} are open, {nested_open} of them nested, of {nested} nested. {} kinds have none: {}",
+        "{} kinds have {} properties: {text_only} are text by definition, {open} are open, {nested_open} of them nested, of {nested} nested. {} kinds have none: {}",
         counts.len(),
         properties.len(),
         empty.len(),
@@ -139,7 +155,7 @@ fn no_kind_has_more_properties_without_a_type_or_link() {
         .collect();
     assert!(
         more.is_empty(),
-        "more properties have no type or link. Give each a type, or a reason in fixtures/typing/exceptions.toml. \
+        "more properties have no type or link. Give each a type, or its path and a reason in fixtures/typing/exceptions.toml. \
          If they are new to the catalogue, write the file with BIGIP_WRITE_FIXTURES=1.\n{}",
         more.join("\n")
     );
