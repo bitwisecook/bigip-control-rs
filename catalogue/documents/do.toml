@@ -747,7 +747,7 @@ field = "net/routing/bgp#address-family/redistribute/name"
 
 [[native.field]]
 paths = ["DeviceDOS.dosDeviceVector[].multiplierMitigationPercentage"]
-field = "security/dos/device-config#dos-device-vector/multiplier_mitigation_percentage"
+field = "security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage"
 
 [[native.field]]
 paths = ["User.password"]
