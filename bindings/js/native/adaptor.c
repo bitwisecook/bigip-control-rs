@@ -1,13 +1,13 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * An adaptor: open, a device, a run by its ID, and recover.
+ * An adaptor: open, a device, a run by its ID or its request ID, and recover.
  */
 
 SUBJECT_CALL(adaptor_recover, OP_RECOVER, H_ADAPTOR)
 
-/* adaptorRun(sync, call, adaptor, id) */
-static napi_value adaptor_run(napi_env env, napi_callback_info info) {
+/* adaptorRun(sync, call, adaptor, id) and adaptorRunForRequest(sync, call, adaptor, requestId) */
+static napi_value run_by(napi_env env, napi_callback_info info, int op) {
     size_t count = 4;
     napi_value args[4];
     bool sync;
@@ -16,7 +16,7 @@ static napi_value adaptor_run(napi_env env, napi_callback_info info) {
         !form_of(env, args, &sync, &call)) {
         return NULL;
     }
-    job *self = new_job(env, OP_RUN, args[2], H_ADAPTOR);
+    job *self = new_job(env, op, args[2], H_ADAPTOR);
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     if ((self->id = text_arg(env, args[3], &self->texts)) == NULL) {
@@ -24,6 +24,11 @@ static napi_value adaptor_run(napi_env env, napi_callback_info info) {
         return NULL;
     }
     return run_job(env, self, sync);
+}
+
+static napi_value adaptor_run(napi_env env, napi_callback_info info) { return run_by(env, info, OP_RUN); }
+static napi_value adaptor_run_for_request(napi_env env, napi_callback_info info) {
+    return run_by(env, info, OP_RUN_FOR_REQUEST);
 }
 
 /* Gives a job its resolver and its credentials function, each of them or null. */

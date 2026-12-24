@@ -4,6 +4,7 @@
 
 import { offline } from "../adaptor/call.mjs";
 import { overDrivers } from "../adaptor/drivers.mjs";
+import { optionsOf } from "../internal.mjs";
 import { ObjectPath } from "../model/_values.mjs";
 import { SecretToken } from "../secret/secret.mjs";
 
@@ -86,7 +87,8 @@ export class Estate {
    * @param {object} [options] Settings.
    * @param {Providers} [options.providers] The credentials function, and the resolver for the passphrase of an archive.
    */
-  constructor(manifest, drivers, { providers = null } = {}) {
+  constructor(manifest, drivers, options) {
+    const { providers = null } = optionsOf(options, ["providers"]);
     this.#manifest = manifest;
     this.#drivers = drivers;
     this.#providers = providers;
@@ -98,7 +100,8 @@ export class Estate {
    * @param {object} [options] Settings.
    * @param {AbortSignal} [options.signal] Stops the wait.
    */
-  async preview({ signal } = {}) {
+  async preview(options) {
+    const { signal } = optionsOf(options, ["signal"]);
     const { steps, diagnostics } = await overDrivers(this.#drivers, "estate_preview_drivers",
       { manifest: manifestInput(this.#manifest) }, { signal, providers: this.#providers });
     return {
@@ -125,7 +128,9 @@ export class EstateFixture {
    * @param {Record<string, SecretMap>} [options.agents] Secret map of the agent for each authority. The checks then
    * refuse a secret that its agent does not supply. Without this, they accept each secret.
    */
-  constructor(manifest, { observed, reject, failVerification, rollbackAfterApply, blockDrain, agents } = {}) {
+  constructor(manifest, options) {
+    const { observed, reject, failVerification, rollbackAfterApply, blockDrain, agents } = optionsOf(options,
+      ["observed", "reject", "failVerification", "rollbackAfterApply", "blockDrain", "agents"]);
     this.#input = {
       manifest: manifestInput(manifest), observed, reject, fail_verification: failVerification,
       rollback_after_apply: rollbackAfterApply, block_drain: blockDrain, agents,

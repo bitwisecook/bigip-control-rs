@@ -75,16 +75,16 @@ export interface DesiredManifest {
 
 /** Observations and faults of an isolated fixture. */
 export interface EstateFixtureOptions {
-  observed?: Array<{ id: ObjectId; observation: Observation }>;
-  reject?: ObjectId;
-  failVerification?: ObjectId;
-  rollbackAfterApply?: boolean;
-  blockDrain?: boolean;
+  observed?: Array<{ id: ObjectId; observation: Observation }> | undefined;
+  reject?: ObjectId | undefined;
+  failVerification?: ObjectId | undefined;
+  rollbackAfterApply?: boolean | undefined;
+  blockDrain?: boolean | undefined;
   /**
    * Secret map of the agent for each authority. The checks then refuse a secret that its agent does not supply.
    * Without this, they accept each secret.
    */
-  agents?: Record<string, SecretMap>;
+  agents?: Record<string, SecretMap> | undefined;
 }
 
 /** Key of a planned object. `path` and `partition` are null when the authority gives an unqualified name. */
@@ -145,7 +145,7 @@ export class Estate {
   /** The `providers` have the credentials function, and the resolver for the passphrase of an archive. */
   constructor(
     manifest: DesiredManifest | Manifest, drivers: Readonly<Record<string, Driver>> | ReadonlyMap<string, Driver>,
-    options?: { providers?: Providers | null },
+    options?: { providers?: Providers | null | undefined },
   );
   /** Compare the manifest with the devices. `diagnostics` contains the reads that failed. */
   preview(options?: WaitOptions): Promise<{ steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] }>;

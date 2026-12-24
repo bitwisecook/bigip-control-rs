@@ -7,7 +7,7 @@ import { overDriver } from "../adaptor/drivers.mjs";
 import { declaredComparison, declaredPath, observedApplication } from "../driver/declared.mjs";
 import { Route } from "../driver/rest.mjs";
 import { TmshWriter, readTmsh } from "../driver/tmsh.mjs";
-import { frozen, then } from "../internal.mjs";
+import { frozen, optionsOf, then } from "../internal.mjs";
 import { ObjectPath } from "../model/_values.mjs";
 import { RuleTiming, connectionTable } from "../profile/profile.mjs";
 import { SecretToken } from "../secret/secret.mjs";
@@ -62,7 +62,9 @@ export class ArchiveDriver extends Driver {
    * @param {SecretToken} [options.passphrase] Passphrase of an encrypted UCS. The resolver of the providers gives its
    * value for each read that needs it.
    */
-  constructor(connection, { format, passphrase } = {}) { super("archive", connection, { format, passphrase }); }
+  constructor(connection, options) {
+    super("archive", connection, optionsOf(options, ["format", "passphrase"]));
+  }
 }
 
 /**
@@ -83,7 +85,7 @@ export class RestDriver extends Driver {
    * @param {TmuiDriver|null} [options.tmui] The tmui driver of the same device, for the items that only the
    * Configuration utility writes.
    */
-  constructor(connection, { tmui } = {}) { super("rest", connection, { tmui }); }
+  constructor(connection, options) { super("rest", connection, optionsOf(options, ["tmui"])); }
 
   /**
    * A catalogued route. No I/O until a read.
@@ -183,7 +185,7 @@ export class TmshDriver extends Driver {
    * @param {Connection|null} [options.asm] Carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(shell)`.
    * @param {Connection|null} [options.shell] Shell of the same device, for ZoneRunner.
    */
-  constructor(connection, { tmui, asm, shell } = {}) { super("tmsh", connection, { tmui, asm, shell }); }
+  constructor(connection, options) { super("tmsh", connection, optionsOf(options, ["tmui", "asm", "shell"])); }
 
   /**
    * Read any component of tmsh: its configuration, its state or its manual page.

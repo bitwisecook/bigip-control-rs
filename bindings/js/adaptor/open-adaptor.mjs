@@ -22,11 +22,13 @@ export class OpenAdaptor {
   }
 
   /** Opens an adaptor. Drivers are keyed by authority, in an object or a Map. */
-  static open(drivers, { providers = null, signal, timeout } = {}, sync = false) {
+  static open(drivers, options, sync = false) {
+    const providers = options?.providers ?? null;
     const list = nativeDrivers(drivers, sync);
     const [resolver, credentials] = nativeProviders(providers, sync);
-    return io(sync, { signal, timeout }, (form, call) =>
-      native().adaptorOpen(form, call, list, providers?._journal ?? null, resolver, credentials));
+    return io(sync, options, (form, call) =>
+      native().adaptorOpen(form, call, list, providers?._journal ?? null, resolver, credentials),
+    ["providers"]);
   }
 
   /** The device of an authority. No I/O. */
@@ -43,6 +45,24 @@ export class OpenAdaptor {
     const result = io(this.#sync, options, (sync, call) => native().adaptorRun(sync, call, this.#handle,
       String(id)));
     return this.#sync ? run(result) : result.then(run);
+  }
+
+  /** Finds the run of a request ID, or null. It compares nothing else, and `tx.findRun()` also compares the change. */
+  runForRequest(requestId, options) {
+    this.#check();
+    const run = raw => new Run(keyBrand, raw, this.#sync);
+    const none = error => {
+      if (error.code === "bigip.run.not-found") return null;
+      throw error;
+    };
+    const find = () => io(this.#sync, options, (sync, call) =>
+      native().adaptorRunForRequest(sync, call, this.#handle, String(requestId)));
+    if (!this.#sync) return find().then(run).catch(none);
+    try {
+      return run(find());
+    } catch (error) {
+      return none(error);
+    }
   }
 
   /** Continues each run of the journal that has no final outcome, and gives their statuses. */

@@ -331,7 +331,7 @@ try {
 ```
 
 - Each class extends its [built-in type](#built-in-base-types), such as `PartialError extends AggregateError` and `InvalidError extends TypeError` or `RangeError`, with `name`, `cause` and readonly fields. `BigipError` checks a brand in `Symbol.hasInstance`, so `instanceof BigipError` matches every type.
-- `class` is a string union of the classes, so TypeScript narrows on it, as on the field `class` of every other language. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
+- `kind` and `class` are closed string unions. Test `kind` first: an error in doubt keeps the class of its last try, so `class` alone does not select one type. After `kind === "error"`, TypeScript narrows on `class`. `AnyBigipError` is the union of all the classes. A class that the package does not know gives an `UnknownBigipError` with the class `unknown`, which is never retryable. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
 - A rejected promise carries the error.
 - `isRetryable(e)` gives the answer of the [rule](#one-taxonomy). `InDoubtError` never has the name `TimeoutError` or `AbortError`.
 - An `AbortSignal` stops the wait, and the promise rejects with `signal.reason`. The run continues, as [async calls](async-calls.md#rules-for-every-language) say. A deadline before an effect was possibly delivered gives an error with the name `TimeoutError`, and after it `InDoubtError`.

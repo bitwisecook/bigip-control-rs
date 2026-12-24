@@ -14,15 +14,15 @@ export { Claim } from "../adaptor/claim.mjs";
 export { Device } from "../adaptor/device.mjs";
 export { FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
-export { Preview } from "../adaptor/preview.mjs";
 export { Providers } from "../adaptor/providers.mjs";
-export { Outcome, Run } from "../adaptor/run.mjs";
+export { Run } from "../adaptor/run.mjs";
 export { Pending, Prepared, Transaction } from "../adaptor/transaction.mjs";
 export { ObservedObject, View } from "../adaptor/view.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,
   IntegrityError, InternalError, InvalidError, InvalidRangeError, LostRaceError, MissingInputError, NotFoundError, NotLoadedError,
-  PartialError, RefusedError, StaleError, UnauthenticatedError, UnavailableError, UnsupportedError, WaitTimeoutError,
+  PartialError, RefusedError, StaleError, UnauthenticatedError, UnavailableError, UnknownBigipError,
+  UnsupportedError, WaitTimeoutError,
   isBigipError, isRetryable,
 } from "../adaptor/errors.mjs";
 export { BindingError } from "../errors.mjs";
@@ -65,14 +65,16 @@ export class Adaptor {
    * @throws {UnsupportedError} With the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials
    * function.
    */
-  static open(drivers, { providers = null, timeout } = {}) {
-    return new Adaptor(new OpenAdaptor(OpenAdaptor.open(drivers, { providers, timeout }, true), true));
+  static open(drivers, options) {
+    return new Adaptor(new OpenAdaptor(OpenAdaptor.open(drivers, options, true), true));
   }
 
   /** The device of an authority. No I/O. */
   device(authority) { return this.#open.device(authority); }
   /** Finds a run by its ID, from this or another process. */
   run(id, options) { return this.#open.run(id, options); }
+  /** Finds the run of a request ID, or null. It compares nothing else, and `tx.findRun()` also compares the change. */
+  runForRequest(requestId, options) { return this.#open.runForRequest(requestId, options); }
   /** Continues each run of the journal that has no final outcome, and gives their statuses. */
   recover(options) { return this.#open.recover(options); }
   /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */

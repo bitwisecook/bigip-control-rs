@@ -78,7 +78,10 @@ try {
   before the admission also ends the request: nothing is sent, and there is
   no run. A run that the device admitted continues. `tx.run` gives it, and
   `run.outcome()` waits for its outcome. `adaptor.run(id)` finds it from
-  another process.
+  another process. After a crash, see [Continue after a crash](#continue-after-a-crash).
+- A call refuses an option that it does not have, with an `InvalidError` and
+  the code `bigip.call.option`. Thus a misspelt `requestID` is an error, and
+  the library does not make a random ID.
 - `adaptor.device`, `device.key`, `device.transaction`, each edit,
   `tx.preview()` and `tx.check()` do no I/O.
 - `tx.preview().irreversible` lists each step that has no inverse, such as a
@@ -154,6 +157,33 @@ try {
 - `await using` closes an adaptor or a transaction. A close before a submit
   discards the draft.
 
+### Continue after a crash
+
+A program can stop after it sent a change and before it got the answer. Make
+the same transaction again, with the same `requestId` and a durable journal,
+and ask for its run before `load`:
+
+```js
+const providers = Providers.journal("/var/lib/bigip").credentials(password);
+const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+const device = adaptor.device("east-a");
+const tx = device.transaction({ requestId: "change-1" });
+tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
+const earlier = await tx.findRun();          // null at the first start
+const outcome = earlier ? await earlier.outcome() : await tx.commit();
+```
+
+- `tx.findRun()` reads only the journal. It compares the device, the owner and
+  the edits, and rejects with a `ConflictError` and `bigip.request.reused` if
+  the ID was used for another change.
+- A found run is also `tx.run`. A commit then gives the outcome of that run,
+  and sends no second change.
+- `earlier.outcome()` rejects with the error of the run if it did not commit.
+  That answer does not change. Correct the cause, then use a new ID.
+  `(await run.status()).cause` gives the same error without a throw.
+- `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
+  run or null, and compares nothing.
+
 ### The sync entry
 
 For a Node.js script, import `bigip-control/sync` (`sync/index.mjs`). It has
@@ -178,6 +208,10 @@ also an `AggregateError`. Each error has the read-only fields `code`, `class`,
 error of the layer below. `retryable()` and `isRetryable(error)` are the one
 retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
 do not send again.
+
+Test `error.kind` before `error.class`. An error in doubt keeps the class of
+its last try, so its class can be `unavailable`. A class that this version does
+not know is an `UnknownBigipError`, which is never retryable.
 
 ### Typed classes for each kind
 

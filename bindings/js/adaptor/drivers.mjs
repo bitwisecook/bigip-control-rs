@@ -68,11 +68,12 @@ export function nativeDrivers(drivers, sync, failed) {
   });
 }
 
-function raw(start, operation, input, { providers = null, ...options }, sync) {
+function raw(start, operation, input, options, sync) {
+  const providers = options?.providers ?? null;
   let cause;
   const failed = error => { cause = error; };
   return then(io(sync, options, (form, call) =>
-    start(form, call, failed, ...nativeProviders(providers, form), envelope(operation, input))),
+    start(form, call, failed, ...nativeProviders(providers, form), envelope(operation, input)), ["providers"]),
   reply => openEnvelope(reply, cause));
 }
 
@@ -80,13 +81,13 @@ function raw(start, operation, input, { providers = null, ...options }, sync) {
  * Runs one raw operation on the connection of a driver, and gives its result in the form of the entry. The error of an
  * exchange is the cause of the `BindingError`.
  */
-export function overDriver(driver, operation, input, options = {}, sync = false) {
+export function overDriver(driver, operation, input, options, sync = false) {
   return raw((form, call, failed, ...rest) =>
     native().driverInvoke(form, call, nativeDriver(driver, form, failed), ...rest), operation, input, options, sync);
 }
 
 /** Runs one operation of a connected estate, with one driver for each authority. */
-export function overDrivers(drivers, operation, input, options = {}) {
+export function overDrivers(drivers, operation, input, options) {
   return raw((form, call, failed, ...rest) =>
     native().driversInvoke(form, call, nativeDrivers(drivers, form, failed), ...rest), operation, input, options, false);
 }

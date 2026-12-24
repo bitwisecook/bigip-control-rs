@@ -25,7 +25,7 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
+    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST
 };
 
 /*
@@ -57,7 +57,7 @@ typedef struct {
     bigip_load_options load;
     bigip_key **keys;
     size_t key_count;
-    /* OP_RUN */
+    /* OP_RUN has a run ID, and OP_RUN_FOR_REQUEST has a request ID. */
     const char *id;
     /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
@@ -158,6 +158,12 @@ static void execute(job *self) {
     case OP_RUN:
         self->result = bigip_adaptor_run(subject, self->id, call, (bigip_run **)&self->out, error);
         break;
+    case OP_RUN_FOR_REQUEST:
+        self->result = bigip_adaptor_run_for_request(subject, self->id, call, (bigip_run **)&self->out, error);
+        break;
+    case OP_FIND_RUN:
+        self->result = bigip_transaction_find_run(subject, call, (bigip_run **)&self->out, error);
+        break;
     case OP_RECOVER:
         self->result = bigip_adaptor_recover(subject, call, (bigip_run_statuses **)&self->out, error);
         break;
@@ -236,7 +242,12 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_preview_free(out);
         break;
     case OP_SUBMIT:
-    case OP_RUN: value = run_value(env, out); break;
+    case OP_RUN:
+    case OP_RUN_FOR_REQUEST: value = run_value(env, out); break;
+    case OP_FIND_RUN:
+        if (out != NULL) value = run_value(env, out);
+        else napi_get_null(env, &value);
+        break;
     case OP_PREPARE: value = prepared_value(env, out); break;
     case OP_COMMIT:
     case OP_OUTCOME:
