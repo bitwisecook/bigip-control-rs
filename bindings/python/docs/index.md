@@ -10,14 +10,19 @@
 
 ```python
 import sys
-from bigip_control import Adaptor, ArchiveDriver, Connection, invoke
-from bigip_control.model.objects import View
 
-# Pass the checkout.scf fixture as the first argument.
+from bigip_control import Adaptor, Connection, invoke
+from bigip_control.model import ltm
+
+# Parse a monitor rule. This call needs no device.
 print(invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }"))
-device = Adaptor.open({"east": ArchiveDriver(Connection.file(sys.argv[1]))}).device("east")
-view = View.from_observations(device.load("ltm/virtual", follow=["default-pool"]))
-print(view.ltm.virtuals["/Common/checkout"].destination.ip)
+
+# Open a file as a device. Pass the checkout.scf fixture as the first argument.
+device = Adaptor.open({"east": Connection.file(sys.argv[1])}).device("east")
+
+# Read the virtual servers, and show the IP address of one of them.
+view = device.load(ltm.Virtual)
+print(view.all(ltm.Virtual)["/Common/checkout"].destination.ip)
 ```
 
 `invoke` runs in the Python process and returns an envelope with a result or an error.

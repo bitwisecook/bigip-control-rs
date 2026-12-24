@@ -25,6 +25,7 @@ serde_json = "1"
 zeroize = "1"
 bigip-conf-tree = { path = "../../../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-object = { path = "../../../bigip-conf-tree-rs/crates/bigip-object" }
+bigip-adaptor = { path = "../../crates/adaptor" }
 bigip-control = { path = "../../crates/control", features = ["ssh"] }
 bigip-control-protocol = { path = "../protocol", features = ["ssh"] }
 bigip-control-generator = { path = "../generator" }

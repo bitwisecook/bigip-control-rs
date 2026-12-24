@@ -11,8 +11,11 @@ address of these classes is never equal to a plain address, as with
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import total_ordering
-from ipaddress import IPv4Address, IPv6Address, ip_address
+from ipaddress import (
+    IPv4Address, IPv4Network, IPv6Address, IPv6Network, ip_address, ip_network,
+)
 from typing import Any, TypeAlias, Union
 
 PlainAddress: TypeAlias = Union[IPv4Address, IPv6Address]
@@ -188,3 +191,46 @@ def destination(
     if isinstance(plain, IPv4Address):
         return IPv4Destination(plain, port, route_domain)
     return IPv6Destination(plain, port, route_domain)
+
+
+def parse_address(text: str) -> Address:
+    """Return the address of a BIG-IP text, such as ``10.0.0.1%2`` or ``any6``."""
+    ip, _, domain = text.partition("%")
+    ip = {"any": "0.0.0.0", "any6": "::"}.get(ip, ip)
+    return scoped_address(ip, int(domain) if domain else None)
+
+
+@dataclass(frozen=True, slots=True)
+class Network:
+    """An address and the number of its fixed bits, such as ``10.0.0.0%5/8``.
+
+    It keeps the bits of a host. ``address in network`` compares the bits, and
+    does not compare the route domain.
+    """
+
+    address: Address
+    length: int
+
+    @classmethod
+    def parse(cls, text: str) -> Network:
+        """Return the network of a BIG-IP text. A text without a length is one
+        address, and ``any`` is every address."""
+        address, separator, length = text.partition("/")
+        parsed = parse_address(address)
+        most = parsed.max_prefixlen
+        if not separator:
+            return cls(parsed, 0 if address.startswith("any") else most)
+        if not length.isdecimal() or int(length) > most:
+            raise ValueError(f"{text!r} is not a network")
+        return cls(parsed, int(length))
+
+    @property
+    def network(self) -> IPv4Network | IPv6Network:
+        """The network without the route domain and without the bits of a host."""
+        return ip_network(f"{self.address.ip}/{self.length}", strict=False)
+
+    def __contains__(self, address: PlainAddress) -> bool:
+        return address in self.network
+
+    def __str__(self) -> str:
+        return f"{self.address}/{self.length}"

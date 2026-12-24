@@ -133,7 +133,7 @@ impl PyObservation {
     #[new]
     #[pyo3(signature = (key, *, source, revision = None, complete = true, presence = "present"))]
     fn new(
-        key: &PyKey,
+        key: PyKey,
         source: &str,
         revision: Option<u64>,
         complete: bool,

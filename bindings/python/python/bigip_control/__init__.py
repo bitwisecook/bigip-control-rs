@@ -18,6 +18,7 @@ from bigip_control._native import (
     invoke_json,
 )
 from bigip_control._native import (
+    Access,
     Adaptor,
     Allocations,
     ArchiveDriver,
@@ -35,6 +36,7 @@ from bigip_control._native import (
     Cohort,
     Connection,
     Device,
+    DeviceIdentity,
     Estate,
     EstateDefinition,
     EstateSnapshot,
@@ -93,6 +95,7 @@ def invoke(operation: str, input_data: object) -> dict[str, object]:
 
 
 __all__ = [
+    "Access",
     "Adaptor",
     "Allocations",
     "ArchiveDriver",
@@ -112,6 +115,7 @@ __all__ = [
     "BigipError",
     "ConflictError",
     "Device",
+    "DeviceIdentity",
     "Estate",
     "EstateDefinition",
     "EstateSnapshot",

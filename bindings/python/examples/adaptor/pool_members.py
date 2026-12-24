@@ -1,50 +1,70 @@
 # SPDX-License-Identifier: MIT
 
+"""Show the address and the port of each member of a pool.
+
+The program reads one pool from a device. It changes nothing. Set BIGIP_HOST,
+BIGIP_USERNAME and BIGIP_PASSWORD, then run:
+
+    python pool_members.py /Common/backend
+"""
+
 import argparse
 import re
-from ipaddress import ip_address
 from os import environ
 
-from bigip_control import Adaptor, Connection, Providers, RestDriver
-from bigip_control.model import ltm, parse_monitor_policy
+from bigip_control import Adaptor, Connection, Providers
+from bigip_control.model import addresses, ltm
 
 parser = argparse.ArgumentParser(description="Read configured BIG-IP pool members")
 parser.add_argument("pool", help="Qualified pool path")
 parser.add_argument("--with-monitor", action="store_true", help="Read membership and monitor policy together")
 args = parser.parse_args()
+
+# Connect through HTTPS to iControl REST. The environment has the address and the account.
 host = environ["BIGIP_HOST"]
 port = int(environ.get("BIGIP_REST_PORT", "443"))
 authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+# Always verify the certificate of a real device. Only the local test server has none.
 connection = Connection.https(
     authority, environ["BIGIP_USERNAME"],
     verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
     ca_file=environ.get("BIGIP_CA_FILE"),
 )
-driver = RestDriver(connection)
-providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
-device = Adaptor.open({"site": driver}, providers).device("site")
 
-# One load reads the pool with its members.
-key = device.key("ltm/pool", args.pool)
-observation = device.load(keys=[key]).get(key)
-if observation is None or observation.presence != "present":
+# The library asks for the password only when it logs in, and does not keep it.
+providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
+device = Adaptor.open({"site": connection}, providers).device("site")
+
+# One load reads the pool with its members, thus all the data has one revision.
+view = device.load(ltm.Pool, args.pool)
+pool = view.get(ltm.Pool, args.pool)
+if pool is None:
     raise SystemExit(f"{args.pool} is not present")
-if observation.field("members").state != "known":
+
+# The driver can be unable to prove that the list is complete. Do not show such a list.
+if pool.field_state("members").state != "known":
     raise SystemExit(f"the member list of {args.pool} is not known")
 
-pool = ltm.Pool(observation)
 for name, member in sorted(pool.members.items()):
-    # The node has the address in its name if the device does not give the address.
-    text, _, route_domain = str(member.address or member.node.rpartition("/")[2]).partition("%")
-    try:
-        address = ip_address(text)
-    except ValueError:
-        print(name, "-")
-        continue
-    print(name, address, route_domain or "-", re.split(r"[:.]", name)[-1])
+    address = member.address
+    if address is None:
+        # The device did not give the address. The name of the node is frequently the address.
+        node = (member.links.node.name or "").rpartition("/")[2]
+        try:
+            address = addresses.parse_address(node)
+        except ValueError:
+            # The node has a host name, and its address is not known here.
+            print(name, "-")
+            continue
+    route_domain = "-" if address.route_domain is None else address.route_domain
+    print(name, address.ip, route_domain, re.split(r"[:.]", name)[-1])
+
 if args.with_monitor:
-    policy = parse_monitor_policy(pool.monitor or "default")
-    print("policy", policy.mode if policy.minimum is None else f"{policy.mode}:{policy.minimum}")
-    print("revision", observation.revision)
-    for monitor in policy.monitors:
+    # The rule tells how many monitors must succeed before a member gets traffic.
+    rule = pool.monitor
+    mode = rule.mode if rule else "default"
+    print("policy", mode if rule is None or rule.minimum is None else f"{mode}:{rule.minimum}")
+    print("revision", pool.observation.revision if pool.observation else None)
+    # The program did not load the monitors. The names are in the rule.
+    for monitor in rule.monitors.names if rule else ():
         print("monitor", monitor)

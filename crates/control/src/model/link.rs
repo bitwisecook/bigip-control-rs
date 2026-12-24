@@ -40,6 +40,12 @@ impl<'v> Any<'v> {
         self.0.reference()
     }
 
+    /// The object in the graph of the view.
+    #[must_use]
+    pub fn object(&self) -> Object<'v> {
+        self.0
+    }
+
     /// Each object of the view that links to this one.
     #[must_use]
     pub fn used_by(&self) -> Vec<User<'v>> {

@@ -100,15 +100,29 @@ macro_rules! draft_methods {
                 Ok(())
             }
 
-            /// The typed edit handle of a pool.
-            fn edit(&self, key: &$crate::key::PyKey) -> PyResult<$crate::edit::PyPoolEdit> {
-                $crate::edit::pool_edit(&self.0, key)
+            /// The edit of one object: an object of a view, or a key. The class
+            /// is that of the kind, such as `ltm.PoolEdit`.
+            fn edit<'py>(slf: Bound<'py, Self>, target: $crate::key::PyKey) -> PyResult<Bound<'py, PyAny>> {
+                let kinds = slf.py().import("bigip_control.model._kinds")?;
+                kinds.call_method1("edit", (slf, target))
+            }
+
+            /// The value that this transaction sets at a path, or `None`.
+            fn edited<'py>(
+                &self,
+                py: Python<'py>,
+                key: $crate::key::PyKey,
+                path: Vec<String>,
+            ) -> PyResult<Option<Bound<'py, PyAny>>> {
+                let path: Vec<&str> = path.iter().map(String::as_str).collect();
+                let value = $crate::edit::edited(&*$crate::transaction::locked(&self.0)?, &key.0, &path);
+                value.map(|value| $crate::value::py_value(py, &value)).transpose()
             }
 
             /// The generic edit, for a kind that the program does not know.
             fn set(
                 &self,
-                key: &$crate::key::PyKey,
+                key: $crate::key::PyKey,
                 path: Vec<String>,
                 value: &Bound<'_, PyAny>,
             ) -> PyResult<()> {
@@ -119,7 +133,7 @@ macro_rules! draft_methods {
             }
 
             /// Gives a field back its default.
-            fn clear(&self, key: &$crate::key::PyKey, path: Vec<String>) -> PyResult<()> {
+            fn clear(&self, key: $crate::key::PyKey, path: Vec<String>) -> PyResult<()> {
                 let path: Vec<&str> = path.iter().map(String::as_str).collect();
                 $crate::transaction::locked(&self.0)?.clear(&key.0, &path);
                 Ok(())
@@ -129,7 +143,7 @@ macro_rules! draft_methods {
             /// Qualify refuses until a later edit gives the value.
             fn pending(
                 &self,
-                key: &$crate::key::PyKey,
+                key: $crate::key::PyKey,
                 path: Vec<String>,
                 source: &str,
             ) -> PyResult<()> {
@@ -139,7 +153,7 @@ macro_rules! draft_methods {
             }
 
             /// Creates an object with these fields.
-            fn add(&self, key: &$crate::key::PyKey, fields: &Bound<'_, pyo3::types::PyDict>) -> PyResult<()> {
+            fn add(&self, key: $crate::key::PyKey, fields: &Bound<'_, pyo3::types::PyDict>) -> PyResult<()> {
                 let mut values = Vec::new();
                 for (name, value) in fields.iter() {
                     values.push((name.extract::<String>()?, $crate::value::value_of(&value)?));
@@ -149,7 +163,7 @@ macro_rules! draft_methods {
             }
 
             /// Deletes an object.
-            fn delete(&self, key: &$crate::key::PyKey) -> PyResult<()> {
+            fn delete(&self, key: $crate::key::PyKey) -> PyResult<()> {
                 $crate::transaction::locked(&self.0)?.delete(&key.0);
                 Ok(())
             }
@@ -158,7 +172,7 @@ macro_rules! draft_methods {
             /// policy or an access profile, goes into effect: `copy` or
             /// `in-place`. With `in-place` the store and the apply run
             /// before the switch, and `preview().in_place` lists the owner.
-            fn activation(&self, key: &$crate::key::PyKey, mode: &str) -> PyResult<()> {
+            fn activation(&self, key: $crate::key::PyKey, mode: &str) -> PyResult<()> {
                 let mode = bigip_control::Activation::parse(mode).ok_or_else(|| {
                     pyo3::exceptions::PyValueError::new_err(format!(
                         "no activation {mode}: copy or in-place"
@@ -175,7 +189,7 @@ macro_rules! draft_methods {
             #[pyo3(signature = (key, desired, managed = None))]
             fn converge(
                 &self,
-                key: &$crate::key::PyKey,
+                key: $crate::key::PyKey,
                 desired: &Bound<'_, pyo3::types::PyDict>,
                 managed: Option<Vec<String>>,
             ) -> PyResult<()> {
@@ -193,7 +207,7 @@ macro_rules! draft_methods {
             /// the driver, which gets it from the resolver of the providers.
             fn secret(
                 &self,
-                key: &$crate::key::PyKey,
+                key: $crate::key::PyKey,
                 path: Vec<String>,
                 token: &Bound<'_, PyAny>,
             ) -> PyResult<()> {
