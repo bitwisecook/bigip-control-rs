@@ -515,6 +515,14 @@ impl Unit {
     /// UUID, so the readback names it.
     #[must_use]
     pub fn engine_instance(&self, readback: &Evidence) -> Option<EngineInstance> {
+        if self.route == crate::codec::AS3_ROUTE {
+            let request = self.operations.first();
+            let request = request.and_then(bigip_planner::as3::of_operation)?;
+            return Some(match request.action {
+                bigip_planner::as3::Action::Remove => EngineInstance::Removed(self.key.clone()),
+                _ => EngineInstance::Made(self.key.clone()),
+            });
+        }
         if !matches!(
             self.route.as_str(),
             crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
@@ -1621,8 +1629,8 @@ pub fn next_check() -> SystemTime {
     SystemTime::now() + IN_DOUBT_CHECK
 }
 
-/// A change of the instances of a workload engine: a classic iApp service or
-/// an iApps LX block.
+/// A change of the instances of a workload engine: a classic iApp service, an
+/// iApps LX block or an AS3 tenant.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineInstance {
     /// The engine made this instance.

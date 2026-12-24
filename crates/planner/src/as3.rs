@@ -41,6 +41,23 @@ pub fn tenant(of: &ObjectRef) -> Option<&str> {
     (key(name).as_ref() == Some(of)).then_some(name)
 }
 
+/// The tenant whose partition an object is in, or that partition itself. `None`
+/// for an object in `/Common` or in no partition.
+#[must_use]
+pub fn partition_of(object: &ObjectRef) -> Option<ObjectRef> {
+    let object = crate::root(object);
+    let name = object.name.as_deref()?;
+    let partition = match object.kind.path().as_str() {
+        KIND => return None,
+        "auth/partition" => name.trim_start_matches('/'),
+        _ => name.strip_prefix('/')?.split('/').next()?,
+    };
+    // A bare name after `/`, such as a module, is of a folder at most.
+    let is_inside = name.trim_start_matches('/').contains('/')
+        || matches!(object.kind.path().as_str(), "auth/partition" | "sys/folder");
+    is_inside.then(|| key(partition)).flatten()
+}
+
 /// What a deployment does with an object.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]

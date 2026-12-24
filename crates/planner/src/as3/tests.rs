@@ -217,3 +217,31 @@ fn two_tenants_are_two_operations_and_one_tenant_has_one_request() {
     let plan = super::plan(&BTreeMap::new(), &[other]);
     assert_eq!(plan.blockers[0].code, "bigip.preview.path");
 }
+
+#[test]
+fn an_object_is_in_the_partition_of_its_tenant() {
+    let of = |kind: &str, name: &str| {
+        let found = partition_of(&ObjectRef::new(kind, name))?;
+        tenant(&found).map(str::to_owned)
+    };
+    for (kind, name) in [
+        ("ltm/pool", "/Shop/A1/web"),
+        ("ltm/pool", "/Shop/web"),
+        ("auth/partition", "Shop"),
+        ("sys/folder", "/Shop"),
+    ] {
+        assert_eq!(of(kind, name).as_deref(), Some("Shop"), "{kind} {name}");
+    }
+    for (kind, name) in [
+        ("ltm/pool", "/Common/web"),
+        ("auth/partition", "Common"),
+        ("sys/provision", "/ltm"),
+        ("sys/db", "ui.advisory.enabled"),
+        (KIND, "/Shop"),
+    ] {
+        assert_eq!(of(kind, name), None, "{kind} {name}");
+    }
+    let pool = ObjectRef::new("ltm/pool", "/Shop/web");
+    let member = pool.part("ltm/pool/members", "/Other/web1:80");
+    assert_eq!(partition_of(&member), key("Shop"));
+}
