@@ -137,6 +137,13 @@ pub(super) fn refusal(reason: &str) -> Problem {
     )
 }
 
+/// Whether the text of a failed save is about the export rule of the device.
+/// Any other failure must not point to the db variable.
+pub(super) fn is_about_export(text: &str) -> bool {
+    let text = text.to_ascii_lowercase();
+    text.contains("export") || text.contains("encrypt")
+}
+
 /// The bytes that [`is_encrypted`] needs. They have the first line of the data
 /// after the header lines of a text form.
 pub(super) const START: usize = 512;
@@ -164,6 +171,14 @@ pub(super) fn is_encrypted(start: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_text_about_the_export_points_to_the_variable() {
+        assert!(is_about_export("The file is not allowed for export."));
+        assert!(!is_about_export(
+            "policy_versions/203/6.plc does not exist\nOperation aborted."
+        ));
+    }
 
     #[test]
     fn only_a_message_with_a_passphrase_is_encrypted() {

@@ -709,8 +709,8 @@ fn a_device_that_forbids_the_export_saves_nothing() {
     assert!(get().unwrap().unencrypted_export);
     device.state().fault = Some(Fault::Save);
     let refused = get().unwrap_err();
-    assert!(matches!(refused, SshError::ExportRefused(_)), "{refused}");
-    assert!(refused.to_string().contains("security.configexport"));
+    // The text of this failure is not about the export.
+    assert!(matches!(refused, SshError::Command { .. }), "{refused}");
 }
 
 #[test]
