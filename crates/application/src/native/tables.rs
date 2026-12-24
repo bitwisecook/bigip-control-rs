@@ -26,7 +26,7 @@ const GROUP: &str = "ltm/data-group/internal";
 const UNPROVEN: [char; 5] = ['\n', '\r', '\0', '"', '\\'];
 
 /// The fields of a kind that a component states as a map of entries.
-fn tables(kind: &Kind) -> &'static [&'static str] {
+pub(super) fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],

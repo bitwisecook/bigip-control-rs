@@ -13,6 +13,7 @@ use bigip_control::application::document::{
     Finding, Level, Schema,
     read::{Entries, Form, Object, Problem as Reason, Value},
 };
+use bigip_control::model::native_objects;
 use bigip_control::{Class, Problem};
 use serde_json::Value as Json;
 
@@ -237,6 +238,7 @@ pub struct CUser {
 pub struct CBlock {
     path: *const c_char,
     shown: *const c_char,
+    native: *const c_char,
     name: *const c_char,
     class: *const c_char,
     parent: *const c_char,
@@ -269,8 +271,9 @@ impl BlockHandle {
         let users: Box<[_]> = users.collect();
         let mut or_null =
             |text: &Option<String>| text.as_ref().map_or(ptr::null(), |text| memory.text(text));
-        let (shown, class, parent) = (
+        let (shown, native, class, parent) = (
             or_null(&object.shown),
+            or_null(&object.native),
             or_null(&object.class),
             or_null(&object.parent),
         );
@@ -281,6 +284,7 @@ impl BlockHandle {
                 .collect(),
             facts: CBlock {
                 shown: if shown.is_null() { path } else { shown },
+                native: if native.is_null() { path } else { native },
                 path,
                 name: memory.text(&name),
                 class,
@@ -345,7 +349,7 @@ pub struct DocumentHandle {
     blocks: Vec<BlockHandle>,
     positions: HashMap<String, usize>,
     findings: Vec<CFinding>,
-    view: Option<ViewHandle>,
+    view: Result<Option<ViewHandle>, Problem>,
     document: Json,
     _memory: Memory,
 }
@@ -389,7 +393,12 @@ pub unsafe extern "C" fn bigip_document_parse(
         let findings = findings.collect();
         let read = schema.objects_as(&root, &document);
         let blocks = read.objects.iter();
-        let is_declared = engine == "declarative-api" && class.is_none();
+        // An object that is not in a whole document has no name.
+        let view = match class {
+            Some(_) => Ok(None),
+            None => native_objects(engine, &document),
+        };
+        let view = view.map(|found| found.map(ViewHandle::native));
         Ok(DocumentHandle {
             engine: text(engine),
             version: text(&schema.version),
@@ -404,9 +413,7 @@ pub unsafe extern "C" fn bigip_document_parse(
                 .map(|(at, object)| (object.path, at))
                 .collect(),
             findings,
-            view: is_declared
-                .then(|| ViewHandle::declared("", &document).ok())
-                .flatten(),
+            view,
             document,
             _memory: memory,
         })
@@ -496,12 +503,20 @@ pub extern "C" fn bigip_document_finding_at(
     document?.findings.get(index)
 }
 
-/// The native objects of a document of the Declarative API, or NULL.
+/// The native objects of a document, or NULL for a document that has none and
+/// for a failure.
 #[unsafe(no_mangle)]
-pub extern "C" fn bigip_document_native_view(
-    document: Option<&DocumentHandle>,
-) -> Option<&ViewHandle> {
-    document?.view.as_ref()
+pub extern "C" fn bigip_document_native_view<'d>(
+    document: Option<&'d DocumentHandle>,
+    error: ErrorOut<'_>,
+) -> Option<&'d ViewHandle> {
+    let mut view = None;
+    done(error, || {
+        let document = document.ok_or_else(|| invalid("missing document"))?;
+        view = document.view.as_ref().map_err(Clone::clone)?.as_ref();
+        Ok(())
+    });
+    view
 }
 
 /// The JSON of a value of the document, with its secrets.

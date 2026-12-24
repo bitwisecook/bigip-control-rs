@@ -75,6 +75,21 @@ impl Stub<'_> {
         names
     }
 
+    /// The classes of some native kinds.
+    fn kinds(&mut self, kinds: &[&str]) -> String {
+        let kinds = self.interface.linked(kinds);
+        if kinds.is_empty() || kinds.len() > MOST {
+            return "Object".into();
+        }
+        let names = kinds.iter().map(|kind| {
+            let module = bigip_control_generator::module_name(PY, &kind.module);
+            let name = format!("_{module}.{}", kind.class(PY));
+            self.imports.insert(module);
+            name
+        });
+        names.collect::<Vec<_>>().join(" | ")
+    }
+
     /// The members of the type of a link.
     fn link(&mut self, link: &Target) -> Vec<String> {
         let mut members = Vec::new();
@@ -82,18 +97,7 @@ impl Stub<'_> {
             members.extend(self.classes(&link.classes));
         }
         if link.device {
-            let kinds = self.interface.linked(&link.kinds);
-            let names = if kinds.is_empty() || kinds.len() > MOST {
-                "Object".into()
-            } else {
-                let names = kinds.iter().map(|kind| {
-                    let module = bigip_control_generator::module_name(PY, &kind.module);
-                    let name = format!("_{module}.{}", kind.class(PY));
-                    self.imports.insert(module);
-                    name
-                });
-                names.collect::<Vec<_>>().join(" | ")
-            };
+            let names = self.kinds(&link.kinds);
             members.push(format!("DeviceLink[{names}]"));
         }
         if !link.words.is_empty() {
@@ -182,16 +186,23 @@ impl Stub<'_> {
             }
             None => {}
         }
-        match document.native(class) {
-            Native::Object => {
-                let text = "The resource as an object of its native kind, with its links.";
-                self.property("object", "Object", text);
+        let object = "The native object that the block sets, with its types and its links.";
+        let native = document.native(class);
+        match native {
+            Native::Object(kind) | Native::Objects(kind @ Some(_)) => {
+                let kind = kind.map_or_else(|| "Object".into(), |kind| self.kinds(&[kind]));
+                self.property("object", &kind, object);
             }
             Native::View => {
-                let text = "The native object of each resource, as a view of a device has them.";
+                let text =
+                    "The native objects that the document sets, as a view of a device has them.";
                 self.property("view", "View", text);
             }
-            Native::None => {}
+            _ => {}
+        }
+        if matches!(native, Native::Objects(_)) {
+            let text = "Each native object that the block sets, the main one first.";
+            self.property("native_objects", "tuple[Object, ...]", text);
         }
         for member in &members {
             let mut result = self.sort(&member.sort, member.words.as_deref());

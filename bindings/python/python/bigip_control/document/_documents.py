@@ -74,11 +74,12 @@ def _step(path: str) -> str:
 class _Block:
     """The answer of the library for one block."""
 
-    __slots__ = ("given", "id", "others", "parent", "path", "shown", "unknown", "users", "values")
+    __slots__ = ("given", "id", "native", "others", "parent", "path", "shown", "unknown", "users", "values")
 
     def __init__(self, reply: dict[str, Any]) -> None:
         self.path: str = reply["path"]
         self.shown: str = reply.get("shown", self.path)
+        self.native: str = reply.get("native", self.path)
         self.id: str | None = reply["class"]
         self.parent: str | None = reply["parent"]
         self.values: dict[str, Any] = dict(reply["values"])
@@ -96,6 +97,8 @@ class _Source:
     ) -> None:
         payload = {"engine": engine, "class": root, "objects": True, "document": json.loads(text)}
         reply = request("document_read", payload)
+        self.engine = engine
+        self.is_whole = root is None
         self.text = text
         self.version: str = reply["version"]
         self.root = reply["root"]
@@ -128,11 +131,20 @@ class _Source:
         return copy.deepcopy(value)
 
     @cached_property
-    def native(self) -> tuple[View, list[Key[Any] | BigipError]]:
-        """The view of the native objects of the document."""
+    def native(self) -> tuple[View, dict[str, list[Key[Any] | BigipError]]]:
+        """The view of the native objects of the document, and those of each block."""
         from bigip_control import _native
 
-        return _native.declared_view(self.text)
+        if not self.is_whole:
+            raise ValueError("a block has native objects only in its whole document")
+        return _native.document_natives(self.engine, self.text)
+
+    def native_at(self, block: _Block) -> Iterator[Object]:
+        view, blocks = self.native
+        for key in blocks.get(block.native, ()):
+            if isinstance(key, errors.BigipError):
+                raise key
+            yield cast(Object, view[key])
 
     def value(self, value: Any, word: type[Word] | None) -> Any:
         """A value as its type in Python."""
@@ -391,14 +403,11 @@ def _entries(self: DocumentObject) -> Mapping[str, Any]:
 
 
 def _object(self: DocumentObject) -> Object:
-    path = self.node.path
-    if not path.startswith("/resources/"):
-        raise ValueError("a resource has an object only in its whole document")
-    view, objects = self.node._source.native
-    key = objects[int(path.rpartition("/")[2])]
-    if isinstance(key, errors.BigipError):
-        raise key
-    return cast(Object, view[key])
+    return next(self.node._source.native_at(self.node._block))
+
+
+def _native_objects(self: DocumentObject) -> tuple[Object, ...]:
+    return tuple(self.node._source.native_at(self.node._block))
 
 
 def _view(self: DocumentObject) -> View:
@@ -410,8 +419,9 @@ _OTHERS: dict[str, tuple[Callable[[Any], object], str]] = {
     "entries": (_entries, "The values with a name that the document gives."),
 }
 _NATIVE: dict[str, tuple[Callable[[Any], object], str]] = {
-    "object": (_object, "The resource as an object of its native kind, with its links."),
-    "view": (_view, "The native object of each resource, as a view of a device has them."),
+    "object": (_object, "The native object that the block sets, with its types and its links."),
+    "native_objects": (_native_objects, "Each native object that the block sets, the main one first."),
+    "view": (_view, "The native objects that the document sets, as a view of a device has them."),
 }
 
 
@@ -427,10 +437,11 @@ def build(namespace: dict[str, Any], engine: str) -> None:
         members: dict[str, Any] = {
             "__slots__": (), "__doc__": described["doc"], "__module__": where, "__qualname__": name,
         }
-        for own, (kind, table) in {"others": ("others", _OTHERS), "native": ("native", _NATIVE)}.items():
-            if (which := described[own]) is not None:  # type: ignore[literal-required]
-                get, doc = table[which]
-                members[which] = property(get, doc=doc)
+        own = [(which, *_NATIVE[which]) for which in described["native"]]
+        if (others := described["others"]) is not None:
+            own.append((others, *_OTHERS[others]))
+        for which, get, doc in own:
+            members[which] = property(get, doc=doc)
         for member in described["members"]:
             word: type[Word] | None = None
             if words := member.get("words"):

@@ -15,7 +15,7 @@ from bigip_control.document import (
     DeviceLink, DocumentObject, UnknownObject, as3, declarative_api, fast, iapps, iapps_lx, onboarding,
 )
 from bigip_control.errors import BigipError, InvalidError, NotFoundError, NotLoadedError, UnsupportedError
-from bigip_control.model import ltm
+from bigip_control.model import auth, ltm, net
 from bigip_control.model.addresses import Network
 
 FIXTURES = Path(__file__).parents[4] / "fixtures"
@@ -138,6 +138,30 @@ class OnboardingTest(unittest.TestCase):
         self.assertEqual((own.address.length, own.address.address.route_domain), (24, 2))
         assert isinstance(own.traffic_group, DeviceLink)
         self.assertEqual(own.traffic_group.path, "/Common/traffic-group-local-only")
+
+    def test_a_block_gives_its_native_object(self) -> None:
+        document = onboarding.parse(read("do.json"), onboarding.Device)
+        whole = onboarding.parse(read("do.json"))
+        (own,) = whole.all(onboarding.SelfIp)
+        address = own.object
+        self.assertIsInstance(address, net.Self)
+        self.assertEqual(address.name, "/Common/internal-self")
+        assert isinstance(own.vlan, onboarding.Vlan)
+        self.assertEqual(address.vlan, own.vlan.object)
+        self.assertEqual(own.vlan.object.tag, 4094)
+        (admin,) = whole.all(onboarding.User)
+        self.assertIsInstance(admin.object, auth.User)
+        assert isinstance(whole.root, onboarding.Device)
+        self.assertEqual(len(whole.root.view.all(net.Vlan)), 2)
+        # A document that is only one object has no names for its native objects.
+        with self.assertRaises(ValueError):
+            _ = document.all(onboarding.Vlan)[0].object
+
+    def test_a_block_with_a_secret_name_gives_its_native_object(self) -> None:
+        (community,) = onboarding.parse(read("do-faults.json")).all(onboarding.SnmpCommunity)
+        self.assertEqual(community.node.name, "fixture-hush-community")
+        (first, *_) = community.native_objects
+        self.assertNotIn("hush", str(first))
 
     def test_a_fault_is_an_error_at_the_read(self) -> None:
         document = onboarding.parse(read("do-faults.json"))

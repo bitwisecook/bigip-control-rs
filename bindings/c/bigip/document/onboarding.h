@@ -4798,6 +4798,14 @@ static inline bigip_got bigip_onboarding_analytics_find_in(bigip_document_object
                                                            bigip_onboarding_analytics *object) {
     return bigip_document_model_find_in(parent, "Analytics", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `analytics/global-settings`.
+ */
+static inline bigip_got bigip_onboarding_analytics_native(bigip_onboarding_analytics object,
+                                                          bigip_object *native,
+                                                          bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_analytics_get_class(bigip_onboarding_analytics object,
                                                              const char **value,
@@ -5563,6 +5571,14 @@ bigip_onboarding_authentication_find_in(bigip_document_object parent, const char
                                         bigip_onboarding_authentication *object) {
     return bigip_document_model_find_in(parent, "Authentication", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `auth/source`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got
+bigip_onboarding_authentication_native(bigip_onboarding_authentication object, bigip_object *native,
+                                       bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_authentication_get_class(bigip_onboarding_authentication object,
@@ -5670,6 +5686,14 @@ static inline bigip_onboarding_authentication bigip_onboarding_authentication_ac
     const bigip_onboarding_authentication base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `auth/source`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got bigip_onboarding_authentication_active_directory_native(
+    bigip_onboarding_authentication_active_directory object, bigip_object *native,
+    bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 
 // Authentication:ldap
 
@@ -5705,6 +5729,14 @@ static inline bigip_onboarding_authentication
 bigip_onboarding_authentication_with_ldap_base(bigip_onboarding_authentication_with_ldap object) {
     const bigip_onboarding_authentication base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `auth/source`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got
+bigip_onboarding_authentication_with_ldap_native(bigip_onboarding_authentication_with_ldap object,
+                                                 bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 
 // Authentication:local
@@ -5742,6 +5774,14 @@ bigip_onboarding_authentication_local_base(bigip_onboarding_authentication_local
     const bigip_onboarding_authentication base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `auth/source`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got
+bigip_onboarding_authentication_local_native(bigip_onboarding_authentication_local object,
+                                             bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 
 // Authentication:radius
 
@@ -5777,6 +5817,13 @@ static inline bigip_onboarding_authentication bigip_onboarding_authentication_wi
     const bigip_onboarding_authentication base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `auth/source`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got bigip_onboarding_authentication_with_radius_native(
+    bigip_onboarding_authentication_with_radius object, bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 
 // Authentication:tacacs
 
@@ -5811,6 +5858,13 @@ static inline bigip_onboarding_authentication bigip_onboarding_authentication_wi
     bigip_onboarding_authentication_with_tacacs object) {
     const bigip_onboarding_authentication base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `auth/source`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got bigip_onboarding_authentication_with_tacacs_native(
+    bigip_onboarding_authentication_with_tacacs object, bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 
 // CertificateSource
@@ -5885,6 +5939,13 @@ static inline bigip_got bigip_onboarding_config_sync_find_in(bigip_document_obje
                                                              bigip_onboarding_config_sync *object) {
     return bigip_document_model_find_in(parent, "ConfigSync", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `cm/device`. */
+static inline bigip_got bigip_onboarding_config_sync_native(bigip_onboarding_config_sync object,
+                                                            bigip_object *native,
+                                                            bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_config_sync_get_class(bigip_onboarding_config_sync object,
                                                                const char **value,
@@ -5924,6 +5985,12 @@ static inline bigip_got bigip_onboarding_dns_next_in(bigip_document_object paren
 static inline bigip_got bigip_onboarding_dns_find_in(bigip_document_object parent, const char *name,
                                                      bigip_onboarding_dns *object) {
     return bigip_document_model_find_in(parent, "DNS", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/dns`. */
+static inline bigip_got bigip_onboarding_dns_native(bigip_onboarding_dns object,
+                                                    bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_dns_get_class(bigip_onboarding_dns object,
@@ -6054,6 +6121,13 @@ static inline bigip_got
 bigip_onboarding_dns_resolver_find_in(bigip_document_object parent, const char *name,
                                       bigip_onboarding_dns_resolver *object) {
     return bigip_document_model_find_in(parent, "DNS_Resolver", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/dns-resolver`. */
+static inline bigip_got bigip_onboarding_dns_resolver_native(bigip_onboarding_dns_resolver object,
+                                                             bigip_object *native,
+                                                             bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `false`. */
 static inline bigip_got
@@ -6515,6 +6589,13 @@ static inline bigip_got bigip_onboarding_dag_globals_find_in(bigip_document_obje
                                                              const char *name,
                                                              bigip_onboarding_dag_globals *object) {
     return bigip_document_model_find_in(parent, "DagGlobals", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/dag-globals`. */
+static inline bigip_got bigip_onboarding_dag_globals_native(bigip_onboarding_dag_globals object,
+                                                            bigip_object *native,
+                                                            bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_dag_globals_get_class(bigip_onboarding_dag_globals object,
@@ -7522,6 +7603,14 @@ static inline bigip_got bigip_onboarding_device_dos_find_in(bigip_document_objec
                                                             bigip_onboarding_device_dos *object) {
     return bigip_document_model_find_in(parent, "DeviceDOS", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `security/dos/device-config`.
+ */
+static inline bigip_got bigip_onboarding_device_dos_native(bigip_onboarding_device_dos object,
+                                                           bigip_object *native,
+                                                           bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `50`. From 0 to 100. */
 static inline bigip_got
 bigip_onboarding_device_dos_get_auto_threshold_sensitivity(bigip_onboarding_device_dos object,
@@ -7728,6 +7817,13 @@ bigip_onboarding_device_group_find_in(bigip_document_object parent, const char *
                                       bigip_onboarding_device_group *object) {
     return bigip_document_model_find_in(parent, "DeviceGroup", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `cm/device-group`. */
+static inline bigip_got bigip_onboarding_device_group_native(bigip_onboarding_device_group object,
+                                                             bigip_object *native,
+                                                             bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `false`. */
 static inline bigip_got
 bigip_onboarding_device_group_get_asm_sync(bigip_onboarding_device_group object, bool *value,
@@ -7919,6 +8015,12 @@ static inline bigip_got bigip_onboarding_disk_find_in(bigip_document_object pare
                                                       bigip_onboarding_disk *object) {
     return bigip_document_model_find_in(parent, "Disk", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `sys/disk/directory`. */
+static inline bigip_got bigip_onboarding_disk_native(bigip_onboarding_disk object,
+                                                     bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** At least 0. Unit: kilobytes. */
 static inline bigip_got bigip_onboarding_disk_get_application_data(bigip_onboarding_disk object,
                                                                    int64_t *value,
@@ -7962,6 +8064,13 @@ static inline bigip_got
 bigip_onboarding_failover_multicast_find_in(bigip_document_object parent, const char *name,
                                             bigip_onboarding_failover_multicast *object) {
     return bigip_document_model_find_in(parent, "FailoverMulticast", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `cm/device`. */
+static inline bigip_got
+bigip_onboarding_failover_multicast_native(bigip_onboarding_failover_multicast object,
+                                           bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"any6"`. */
 static inline bigip_got
@@ -8066,6 +8175,13 @@ bigip_onboarding_failover_unicast_find_in(bigip_document_object parent, const ch
                                           bigip_onboarding_failover_unicast *object) {
     return bigip_document_model_find_in(parent, "FailoverUnicast", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `cm/device`. */
+static inline bigip_got
+bigip_onboarding_failover_unicast_native(bigip_onboarding_failover_unicast object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `address`. */
 static inline bigip_got
 bigip_onboarding_failover_unicast_get_address(bigip_onboarding_failover_unicast object,
@@ -8138,6 +8254,14 @@ static inline bigip_got
 bigip_onboarding_firewall_address_list_find_in(bigip_document_object parent, const char *name,
                                                bigip_onboarding_firewall_address_list *object) {
     return bigip_document_model_find_in(parent, "FirewallAddressList", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind
+ * `security/firewall/address-list`. */
+static inline bigip_got
+bigip_onboarding_firewall_address_list_native(bigip_onboarding_firewall_address_list object,
+                                              bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `addresses`. */
 static inline bigip_got
@@ -8452,6 +8576,13 @@ bigip_onboarding_firewall_policy_find_in(bigip_document_object parent, const cha
                                          bigip_onboarding_firewall_policy *object) {
     return bigip_document_model_find_in(parent, "FirewallPolicy", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `security/firewall/policy`. */
+static inline bigip_got
+bigip_onboarding_firewall_policy_native(bigip_onboarding_firewall_policy object,
+                                        bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_firewall_policy_get_class(bigip_onboarding_firewall_policy object,
@@ -8523,6 +8654,14 @@ static inline bigip_got
 bigip_onboarding_firewall_port_list_find_in(bigip_document_object parent, const char *name,
                                             bigip_onboarding_firewall_port_list *object) {
     return bigip_document_model_find_in(parent, "FirewallPortList", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `security/firewall/port-list`.
+ */
+static inline bigip_got
+bigip_onboarding_firewall_port_list_native(bigip_onboarding_firewall_port_list object,
+                                           bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -8667,6 +8806,13 @@ static inline bigip_got
 bigip_onboarding_gslb_data_center_find_in(bigip_document_object parent, const char *name,
                                           bigip_onboarding_gslb_data_center *object) {
     return bigip_document_model_find_in(parent, "GSLBDataCenter", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `gtm/datacenter`. */
+static inline bigip_got
+bigip_onboarding_gslb_data_center_native(bigip_onboarding_gslb_data_center object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -9016,6 +9162,13 @@ bigip_onboarding_gslb_monitor_gateway_icmp_base(bigip_onboarding_gslb_monitor_ga
     const bigip_onboarding_gslb_monitor base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `gtm/monitor/gateway-icmp`. */
+static inline bigip_got
+bigip_onboarding_gslb_monitor_gateway_icmp_native(bigip_onboarding_gslb_monitor_gateway_icmp object,
+                                                  bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `3`. At least 0. */
 static inline bigip_got bigip_onboarding_gslb_monitor_gateway_icmp_get_probe_attempts(
     bigip_onboarding_gslb_monitor_gateway_icmp object, int64_t *value, bigip_error **error) {
@@ -9065,6 +9218,13 @@ static inline bigip_onboarding_gslb_monitor
 bigip_onboarding_gslb_monitor_http_base(bigip_onboarding_gslb_monitor_http object) {
     const bigip_onboarding_gslb_monitor base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `gtm/monitor/http`. */
+static inline bigip_got
+bigip_onboarding_gslb_monitor_http_native(bigip_onboarding_gslb_monitor_http object,
+                                          bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"HTTP/1."`. */
 static inline bigip_got
@@ -9123,6 +9283,13 @@ static inline bigip_onboarding_gslb_monitor
 bigip_onboarding_gslb_monitor_https_base(bigip_onboarding_gslb_monitor_https object) {
     const bigip_onboarding_gslb_monitor base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `gtm/monitor/https`. */
+static inline bigip_got
+bigip_onboarding_gslb_monitor_https_native(bigip_onboarding_gslb_monitor_https object,
+                                           bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"DEFAULT"`. */
 static inline bigip_got
@@ -9196,6 +9363,13 @@ bigip_onboarding_gslb_monitor_tcp_base(bigip_onboarding_gslb_monitor_tcp object)
     const bigip_onboarding_gslb_monitor base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `gtm/monitor/tcp`. */
+static inline bigip_got
+bigip_onboarding_gslb_monitor_tcp_native(bigip_onboarding_gslb_monitor_tcp object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `""`. */
 static inline bigip_got
 bigip_onboarding_gslb_monitor_tcp_get_receive(bigip_onboarding_gslb_monitor_tcp object,
@@ -9252,6 +9426,13 @@ static inline bigip_onboarding_gslb_monitor
 bigip_onboarding_gslb_monitor_udp_base(bigip_onboarding_gslb_monitor_udp object) {
     const bigip_onboarding_gslb_monitor base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `gtm/monitor/udp`. */
+static inline bigip_got
+bigip_onboarding_gslb_monitor_udp_native(bigip_onboarding_gslb_monitor_udp object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `false`. */
 static inline bigip_got
@@ -9390,6 +9571,13 @@ static inline bigip_got
 bigip_onboarding_gslb_prober_pool_find_in(bigip_document_object parent, const char *name,
                                           bigip_onboarding_gslb_prober_pool *object) {
     return bigip_document_model_find_in(parent, "GSLBProberPool", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `gtm/prober-pool`. */
+static inline bigip_got
+bigip_onboarding_gslb_prober_pool_native(bigip_onboarding_gslb_prober_pool object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -9648,6 +9836,13 @@ static inline bigip_got bigip_onboarding_gslb_server_find_in(bigip_document_obje
                                                              const char *name,
                                                              bigip_onboarding_gslb_server *object) {
     return bigip_document_model_find_in(parent, "GSLBServer", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `gtm/server`. */
+static inline bigip_got bigip_onboarding_gslb_server_native(bigip_onboarding_gslb_server object,
+                                                            bigip_object *native,
+                                                            bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `0`. At least 0. Unit: bits per second. */
 static inline bigip_got
@@ -9978,6 +10173,12 @@ static inline bigip_got bigip_onboarding_httpd_find_in(bigip_document_object par
                                                        const char *name,
                                                        bigip_onboarding_httpd *object) {
     return bigip_document_model_find_in(parent, "HTTPD", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/httpd`. */
+static inline bigip_got bigip_onboarding_httpd_native(bigip_onboarding_httpd object,
+                                                      bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"all"`. */
 static inline bigip_got bigip_onboarding_httpd_get_allow(bigip_onboarding_httpd object,
@@ -10486,6 +10687,13 @@ bigip_onboarding_mac_masquerade_find_in(bigip_document_object parent, const char
                                         bigip_onboarding_mac_masquerade *object) {
     return bigip_document_model_find_in(parent, "MAC_Masquerade", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `cm/traffic-group`. */
+static inline bigip_got
+bigip_onboarding_mac_masquerade_native(bigip_onboarding_mac_masquerade object, bigip_object *native,
+                                       bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_mac_masquerade_get_class(bigip_onboarding_mac_masquerade object,
@@ -10549,6 +10757,13 @@ static inline bigip_got
 bigip_onboarding_management_ip_find_in(bigip_document_object parent, const char *name,
                                        bigip_onboarding_management_ip *object) {
     return bigip_document_model_find_in(parent, "ManagementIp", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/management-ip`. */
+static inline bigip_got bigip_onboarding_management_ip_native(bigip_onboarding_management_ip object,
+                                                              bigip_object *native,
+                                                              bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `address`. */
 static inline bigip_got
@@ -10709,6 +10924,14 @@ bigip_onboarding_management_ip_firewall_find_in(bigip_document_object parent, co
                                                 bigip_onboarding_management_ip_firewall *object) {
     return bigip_document_model_find_in(parent, "ManagementIpFirewall", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind
+ * `security/firewall/management-ip-rules`. */
+static inline bigip_got
+bigip_onboarding_management_ip_firewall_native(bigip_onboarding_management_ip_firewall object,
+                                               bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_management_ip_firewall_get_class(bigip_onboarding_management_ip_firewall object,
@@ -10778,6 +11001,13 @@ static inline bigip_got
 bigip_onboarding_management_route_find_in(bigip_document_object parent, const char *name,
                                           bigip_onboarding_management_route *object) {
     return bigip_document_model_find_in(parent, "ManagementRoute", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/management-route`. */
+static inline bigip_got
+bigip_onboarding_management_route_native(bigip_onboarding_management_route object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -10862,6 +11092,13 @@ static inline bigip_got bigip_onboarding_mirror_ip_find_in(bigip_document_object
                                                            bigip_onboarding_mirror_ip *object) {
     return bigip_document_model_find_in(parent, "MirrorIp", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `cm/device`. */
+static inline bigip_got bigip_onboarding_mirror_ip_native(bigip_onboarding_mirror_ip object,
+                                                          bigip_object *native,
+                                                          bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_mirror_ip_get_class(bigip_onboarding_mirror_ip object,
                                                              const char **value,
@@ -10908,6 +11145,12 @@ static inline bigip_got bigip_onboarding_ntp_next_in(bigip_document_object paren
 static inline bigip_got bigip_onboarding_ntp_find_in(bigip_document_object parent, const char *name,
                                                      bigip_onboarding_ntp *object) {
     return bigip_document_model_find_in(parent, "NTP", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/ntp`. */
+static inline bigip_got bigip_onboarding_ntp_native(bigip_onboarding_ntp object,
+                                                    bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_ntp_get_class(bigip_onboarding_ntp object,
@@ -10968,6 +11211,13 @@ static inline bigip_got
 bigip_onboarding_net_address_list_find_in(bigip_document_object parent, const char *name,
                                           bigip_onboarding_net_address_list *object) {
     return bigip_document_model_find_in(parent, "NetAddressList", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/address-list`. */
+static inline bigip_got
+bigip_onboarding_net_address_list_native(bigip_onboarding_net_address_list object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `addresses`. */
 static inline bigip_got
@@ -11032,6 +11282,13 @@ static inline bigip_got
 bigip_onboarding_net_port_list_find_in(bigip_document_object parent, const char *name,
                                        bigip_onboarding_net_port_list *object) {
     return bigip_document_model_find_in(parent, "NetPortList", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/port-list`. */
+static inline bigip_got bigip_onboarding_net_port_list_native(bigip_onboarding_net_port_list object,
+                                                              bigip_object *native,
+                                                              bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -11140,6 +11397,13 @@ static inline bigip_got
 bigip_onboarding_password_policy_find_in(bigip_document_object parent, const char *name,
                                          bigip_onboarding_password_policy *object) {
     return bigip_document_model_find_in(parent, "PasswordPolicy", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `auth/password-policy`. */
+static inline bigip_got
+bigip_onboarding_password_policy_native(bigip_onboarding_password_policy object,
+                                        bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -11399,6 +11663,14 @@ bigip_onboarding_remote_auth_role_find_in(bigip_document_object parent, const ch
                                           bigip_onboarding_remote_auth_role *object) {
     return bigip_document_model_find_in(parent, "RemoteAuthRole", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `auth/remote-role/role-info`.
+ */
+static inline bigip_got
+bigip_onboarding_remote_auth_role_native(bigip_onboarding_remote_auth_role object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `attribute`. */
 static inline bigip_got
 bigip_onboarding_remote_auth_role_get_attribute(bigip_onboarding_remote_auth_role object,
@@ -11467,10 +11739,11 @@ bigip_onboarding_remote_auth_role_get_role(bigip_onboarding_remote_auth_role obj
 /** Default: `"Common"`. At least 1 characters. */
 static inline bigip_got
 bigip_onboarding_remote_auth_role_get_user_partition(bigip_onboarding_remote_auth_role object,
-                                                     const char **value, bigip_error **error) {
+                                                     const bigip_document_value **value,
+                                                     bigip_error **error) {
     const bigip_document_value *const found =
         bigip_block_value(object.object.block, "userPartition");
-    return bigip_document_as_text(object.object, "userPartition", found, value, error);
+    return bigip_document_as_value(object.object, "userPartition", found, value, error);
 }
 
 // Route
@@ -11498,6 +11771,12 @@ static inline bigip_got bigip_onboarding_route_find_in(bigip_document_object par
                                                        const char *name,
                                                        bigip_onboarding_route *object) {
     return bigip_document_model_find_in(parent, "Route", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/route`. */
+static inline bigip_got bigip_onboarding_route_native(bigip_onboarding_route object,
+                                                      bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_route_get_class(bigip_onboarding_route object,
@@ -11573,6 +11852,13 @@ static inline bigip_got
 bigip_onboarding_route_domain_find_in(bigip_document_object parent, const char *name,
                                       bigip_onboarding_route_domain *object) {
     return bigip_document_model_find_in(parent, "RouteDomain", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/route-domain`. */
+static inline bigip_got bigip_onboarding_route_domain_native(bigip_onboarding_route_domain object,
+                                                             bigip_object *native,
+                                                             bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `bandWidthControllerPolicy`. */
 static inline bigip_got bigip_onboarding_route_domain_get_band_width_controller_policy(
@@ -11871,6 +12157,13 @@ static inline bigip_got bigip_onboarding_route_map_find_in(bigip_document_object
                                                            bigip_onboarding_route_map *object) {
     return bigip_document_model_find_in(parent, "RouteMap", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `net/routing/route-map`. */
+static inline bigip_got bigip_onboarding_route_map_native(bigip_onboarding_route_map object,
+                                                          bigip_object *native,
+                                                          bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_route_map_get_class(bigip_onboarding_route_map object,
                                                              const char **value,
@@ -12103,6 +12396,13 @@ bigip_onboarding_routing_access_list_find_in(bigip_document_object parent, const
                                              bigip_onboarding_routing_access_list *object) {
     return bigip_document_model_find_in(parent, "RoutingAccessList", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `net/routing/access-list`. */
+static inline bigip_got
+bigip_onboarding_routing_access_list_native(bigip_onboarding_routing_access_list object,
+                                            bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_routing_access_list_get_class(bigip_onboarding_routing_access_list object,
@@ -12217,6 +12517,13 @@ static inline bigip_got
 bigip_onboarding_routing_as_path_find_in(bigip_document_object parent, const char *name,
                                          bigip_onboarding_routing_as_path *object) {
     return bigip_document_model_find_in(parent, "RoutingAsPath", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/routing/as-path`. */
+static inline bigip_got
+bigip_onboarding_routing_as_path_native(bigip_onboarding_routing_as_path object,
+                                        bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -12813,6 +13120,13 @@ static inline bigip_got bigip_onboarding_routing_bgp_find_in(bigip_document_obje
                                                              bigip_onboarding_routing_bgp *object) {
     return bigip_document_model_find_in(parent, "RoutingBGP", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `net/routing/bgp`. */
+static inline bigip_got bigip_onboarding_routing_bgp_native(bigip_onboarding_routing_bgp object,
+                                                            bigip_object *native,
+                                                            bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `addressFamilies`. */
 static inline bigip_got bigip_onboarding_routing_bgp_get_address_families(
     bigip_onboarding_routing_bgp object, const bigip_document_value **value, bigip_error **error) {
@@ -13030,6 +13344,13 @@ bigip_onboarding_routing_prefix_list_find_in(bigip_document_object parent, const
                                              bigip_onboarding_routing_prefix_list *object) {
     return bigip_document_model_find_in(parent, "RoutingPrefixList", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `net/routing/prefix-list`. */
+static inline bigip_got
+bigip_onboarding_routing_prefix_list_native(bigip_onboarding_routing_prefix_list object,
+                                            bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_routing_prefix_list_get_class(bigip_onboarding_routing_prefix_list object,
@@ -13100,6 +13421,12 @@ static inline bigip_got bigip_onboarding_sshd_find_in(bigip_document_object pare
                                                       const char *name,
                                                       bigip_onboarding_sshd *object) {
     return bigip_document_model_find_in(parent, "SSHD", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/sshd`. */
+static inline bigip_got bigip_onboarding_sshd_native(bigip_onboarding_sshd object,
+                                                     bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `MACS`. */
 static inline bigip_got bigip_onboarding_sshd_get_macs(bigip_onboarding_sshd object,
@@ -13461,6 +13788,14 @@ static inline bigip_got
 bigip_onboarding_security_analytics_find_in(bigip_document_object parent, const char *name,
                                             bigip_onboarding_security_analytics *object) {
     return bigip_document_model_find_in(parent, "SecurityAnalytics", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `security/analytics/settings`.
+ */
+static inline bigip_got
+bigip_onboarding_security_analytics_native(bigip_onboarding_security_analytics object,
+                                           bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `aclRules`. */
 static inline bigip_got bigip_onboarding_security_analytics_get_acl_rules(
@@ -16352,6 +16687,12 @@ static inline bigip_got bigip_onboarding_self_ip_find_in(bigip_document_object p
                                                          bigip_onboarding_self_ip *object) {
     return bigip_document_model_find_in(parent, "SelfIp", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `net/self`. */
+static inline bigip_got bigip_onboarding_self_ip_native(bigip_onboarding_self_ip object,
+                                                        bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `address`. */
 static inline bigip_got bigip_onboarding_self_ip_get_address(bigip_onboarding_self_ip object,
                                                              const bigip_network **value,
@@ -16461,6 +16802,13 @@ static inline bigip_got bigip_onboarding_snmp_agent_find_in(bigip_document_objec
                                                             bigip_onboarding_snmp_agent *object) {
     return bigip_document_model_find_in(parent, "SnmpAgent", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `sys/snmp`. */
+static inline bigip_got bigip_onboarding_snmp_agent_native(bigip_onboarding_snmp_agent object,
+                                                           bigip_object *native,
+                                                           bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `allowList`. */
 static inline bigip_got bigip_onboarding_snmp_agent_get_allow_list(
     bigip_onboarding_snmp_agent object, const bigip_document_value **value, bigip_error **error) {
@@ -16540,6 +16888,13 @@ static inline bigip_got
 bigip_onboarding_snmp_community_find_in(bigip_document_object parent, const char *name,
                                         bigip_onboarding_snmp_community *object) {
     return bigip_document_model_find_in(parent, "SnmpCommunity", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/snmp/communities`. */
+static inline bigip_got
+bigip_onboarding_snmp_community_native(bigip_onboarding_snmp_community object, bigip_object *native,
+                                       bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"ro"`. */
 static inline bigip_got
@@ -16623,6 +16978,13 @@ static inline bigip_got
 bigip_onboarding_snmp_trap_destination_find_in(bigip_document_object parent, const char *name,
                                                bigip_onboarding_snmp_trap_destination *object) {
     return bigip_document_model_find_in(parent, "SnmpTrapDestination", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/snmp/traps`. */
+static inline bigip_got
+bigip_onboarding_snmp_trap_destination_native(bigip_onboarding_snmp_trap_destination object,
+                                              bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got
@@ -16714,6 +17076,13 @@ bigip_onboarding_snmp_trap_destination1_base(bigip_onboarding_snmp_trap_destinat
     const bigip_onboarding_snmp_trap_destination base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `sys/snmp/traps`. */
+static inline bigip_got
+bigip_onboarding_snmp_trap_destination1_native(bigip_onboarding_snmp_trap_destination1 object,
+                                               bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** A secret. */
 static inline bigip_got bigip_onboarding_snmp_trap_destination1_get_community(
     bigip_onboarding_snmp_trap_destination1 object, const char **value, bigip_error **error) {
@@ -16755,6 +17124,13 @@ static inline bigip_onboarding_snmp_trap_destination
 bigip_onboarding_snmp_trap_destination2c_base(bigip_onboarding_snmp_trap_destination2c object) {
     const bigip_onboarding_snmp_trap_destination base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `sys/snmp/traps`. */
+static inline bigip_got
+bigip_onboarding_snmp_trap_destination2c_native(bigip_onboarding_snmp_trap_destination2c object,
+                                                bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** A secret. */
 static inline bigip_got bigip_onboarding_snmp_trap_destination2c_get_community(
@@ -16916,6 +17292,13 @@ bigip_onboarding_snmp_trap_destination3_base(bigip_onboarding_snmp_trap_destinat
     const bigip_onboarding_snmp_trap_destination base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `sys/snmp/traps`. */
+static inline bigip_got
+bigip_onboarding_snmp_trap_destination3_native(bigip_onboarding_snmp_trap_destination3 object,
+                                               bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `authentication`. */
 static inline bigip_got bigip_onboarding_snmp_trap_destination3_get_authentication(
     bigip_onboarding_snmp_trap_destination3 object,
@@ -16974,6 +17357,13 @@ static inline bigip_got
 bigip_onboarding_snmp_trap_events_find_in(bigip_document_object parent, const char *name,
                                           bigip_onboarding_snmp_trap_events *object) {
     return bigip_document_model_find_in(parent, "SnmpTrapEvents", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/snmp`. */
+static inline bigip_got
+bigip_onboarding_snmp_trap_events_native(bigip_onboarding_snmp_trap_events object,
+                                         bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `true`. */
 static inline bigip_got
@@ -17143,6 +17533,13 @@ static inline bigip_got bigip_onboarding_snmp_user_find_in(bigip_document_object
                                                            bigip_onboarding_snmp_user *object) {
     return bigip_document_model_find_in(parent, "SnmpUser", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `sys/snmp/users`. */
+static inline bigip_got bigip_onboarding_snmp_user_native(bigip_onboarding_snmp_user object,
+                                                          bigip_object *native,
+                                                          bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `"ro"`. */
 static inline bigip_got
 bigip_onboarding_snmp_user_get_access_text(bigip_onboarding_snmp_user object, const char **value,
@@ -17231,6 +17628,13 @@ bigip_onboarding_syslog_remote_server_find_in(bigip_document_object parent, cons
                                               bigip_onboarding_syslog_remote_server *object) {
     return bigip_document_model_find_in(parent, "SyslogRemoteServer", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `sys/syslog`. */
+static inline bigip_got
+bigip_onboarding_syslog_remote_server_native(bigip_onboarding_syslog_remote_server object,
+                                             bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `class`. */
 static inline bigip_got
 bigip_onboarding_syslog_remote_server_get_class(bigip_onboarding_syslog_remote_server object,
@@ -17287,6 +17691,13 @@ static inline bigip_got bigip_onboarding_system_find_in(bigip_document_object pa
                                                         const char *name,
                                                         bigip_onboarding_system *object) {
     return bigip_document_model_find_in(parent, "System", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `sys/global-settings`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got bigip_onboarding_system_native(bigip_onboarding_system object,
+                                                       bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `true`. */
 static inline bigip_got bigip_onboarding_system_get_auto_check(bigip_onboarding_system object,
@@ -17483,6 +17894,14 @@ bigip_onboarding_traffic_control_find_in(bigip_document_object parent, const cha
                                          bigip_onboarding_traffic_control *object) {
     return bigip_document_model_find_in(parent, "TrafficControl", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind
+ * `ltm/global-settings/traffic-control`. */
+static inline bigip_got
+bigip_onboarding_traffic_control_native(bigip_onboarding_traffic_control object,
+                                        bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `false`. */
 static inline bigip_got
 bigip_onboarding_traffic_control_get_accept_ip_options(bigip_onboarding_traffic_control object,
@@ -17635,6 +18054,13 @@ bigip_onboarding_traffic_group_find_in(bigip_document_object parent, const char 
                                        bigip_onboarding_traffic_group *object) {
     return bigip_document_model_find_in(parent, "TrafficGroup", name, &object->object);
 }
+/** The native object that the block sets, with its links of the kind `cm/traffic-group`. */
+static inline bigip_got bigip_onboarding_traffic_group_native(bigip_onboarding_traffic_group object,
+                                                              bigip_object *native,
+                                                              bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `false`. */
 static inline bigip_got
 bigip_onboarding_traffic_group_get_auto_failback_enabled(bigip_onboarding_traffic_group object,
@@ -17686,13 +18112,14 @@ bigip_onboarding_traffic_group_get_ha_order(bigip_onboarding_traffic_group objec
  */
 static inline bigip_got
 bigip_onboarding_traffic_group_next_ha_order(bigip_onboarding_traffic_group object, size_t *cursor,
-                                             const char **value, bigip_error **error) {
+                                             const bigip_document_value **value,
+                                             bigip_error **error) {
     const bigip_document_value *list = NULL;
     const bigip_got got = bigip_onboarding_traffic_group_get_ha_order(object, &list, error);
     if (got != BIGIP_GOT_VALUE)
         return got;
     const bigip_document_value *const found = bigip_document_model_item(list, cursor, NULL);
-    return bigip_document_as_text(object.object, "haOrder", found, value, error);
+    return bigip_document_as_value(object.object, "haOrder", found, value, error);
 }
 
 // Trunk
@@ -17720,6 +18147,12 @@ static inline bigip_got bigip_onboarding_trunk_find_in(bigip_document_object par
                                                        const char *name,
                                                        bigip_onboarding_trunk *object) {
     return bigip_document_model_find_in(parent, "Trunk", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/trunk`. */
+static inline bigip_got bigip_onboarding_trunk_native(bigip_onboarding_trunk object,
+                                                      bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `class`. */
 static inline bigip_got bigip_onboarding_trunk_get_class(bigip_onboarding_trunk object,
@@ -17756,14 +18189,15 @@ static inline bigip_got bigip_onboarding_trunk_get_interfaces(bigip_onboarding_t
 /** The next item of `interfaces`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
  * last. */
 static inline bigip_got bigip_onboarding_trunk_next_interfaces(bigip_onboarding_trunk object,
-                                                               size_t *cursor, const char **value,
+                                                               size_t *cursor,
+                                                               const bigip_document_value **value,
                                                                bigip_error **error) {
     const bigip_document_value *list = NULL;
     const bigip_got got = bigip_onboarding_trunk_get_interfaces(object, &list, error);
     if (got != BIGIP_GOT_VALUE)
         return got;
     const bigip_document_value *const found = bigip_document_model_item(list, cursor, NULL);
-    return bigip_document_as_text(object.object, "interfaces", found, value, error);
+    return bigip_document_as_value(object.object, "interfaces", found, value, error);
 }
 /** Default: `false`. */
 static inline bigip_got bigip_onboarding_trunk_get_lacp_enabled(bigip_onboarding_trunk object,
@@ -17868,6 +18302,12 @@ static inline bigip_got bigip_onboarding_tunnel_find_in(bigip_document_object pa
                                                         const char *name,
                                                         bigip_onboarding_tunnel *object) {
     return bigip_document_model_find_in(parent, "Tunnel", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/tunnels/tunnel`. */
+static inline bigip_got bigip_onboarding_tunnel_native(bigip_onboarding_tunnel object,
+                                                       bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"default"`. */
 static inline bigip_got
@@ -18038,6 +18478,13 @@ bigip_onboarding_tunnel_geneve_base(bigip_onboarding_tunnel_geneve object) {
     const bigip_onboarding_tunnel base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `net/tunnels/tunnel`. */
+static inline bigip_got bigip_onboarding_tunnel_geneve_native(bigip_onboarding_tunnel_geneve object,
+                                                              bigip_object *native,
+                                                              bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 
 // Tunnel:gre
 
@@ -18072,6 +18519,13 @@ static inline bigip_onboarding_tunnel
 bigip_onboarding_tunnel_gre_base(bigip_onboarding_tunnel_gre object) {
     const bigip_onboarding_tunnel base = {object.object};
     return base;
+}
+/** The native object that the block sets, with its links of the kind `net/tunnels/tunnel`. */
+static inline bigip_got bigip_onboarding_tunnel_gre_native(bigip_onboarding_tunnel_gre object,
+                                                           bigip_object *native,
+                                                           bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 
 // Tunnel:tcp-forward
@@ -18109,6 +18563,13 @@ bigip_onboarding_tunnel_tcp_forward_base(bigip_onboarding_tunnel_tcp_forward obj
     const bigip_onboarding_tunnel base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `net/tunnels/tunnel`. */
+static inline bigip_got
+bigip_onboarding_tunnel_tcp_forward_native(bigip_onboarding_tunnel_tcp_forward object,
+                                           bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 
 // Tunnel:vxlan
 
@@ -18144,13 +18605,20 @@ bigip_onboarding_tunnel_vxlan_base(bigip_onboarding_tunnel_vxlan object) {
     const bigip_onboarding_tunnel base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `net/tunnels/tunnel`.
+ * bigip_document_next_native() gives each one. */
+static inline bigip_got bigip_onboarding_tunnel_vxlan_native(bigip_onboarding_tunnel_vxlan object,
+                                                             bigip_object *native,
+                                                             bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** Default: `"vxlan"`. */
-static inline bigip_got
-bigip_onboarding_tunnel_vxlan_get_defaults_from(bigip_onboarding_tunnel_vxlan object,
-                                                const char **value, bigip_error **error) {
+static inline bigip_got bigip_onboarding_tunnel_vxlan_get_defaults_from(
+    bigip_onboarding_tunnel_vxlan object, const bigip_document_value **value, bigip_error **error) {
     const bigip_document_value *const found =
         bigip_block_value(object.object.block, "defaultsFrom");
-    return bigip_document_as_text(object.object, "defaultsFrom", found, value, error);
+    return bigip_document_as_value(object.object, "defaultsFrom", found, value, error);
 }
 /** Default: `"vxlan"`. */
 static inline bigip_got
@@ -18359,6 +18827,13 @@ bigip_onboarding_user_regular_base(bigip_onboarding_user_regular object) {
     const bigip_onboarding_user base = {object.object};
     return base;
 }
+/** The native object that the block sets, with its links of the kind `auth/user`. */
+static inline bigip_got bigip_onboarding_user_regular_native(bigip_onboarding_user_regular object,
+                                                             bigip_object *native,
+                                                             bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
+}
 /** The property `partitionAccess`. */
 static inline bigip_got bigip_onboarding_user_regular_get_partition_access(
     bigip_onboarding_user_regular object, bigip_onboarding_user_regular_partition_access *value,
@@ -18482,9 +18957,9 @@ bigip_onboarding_vlan_interfaces_find_in(bigip_document_object parent, const cha
 /** The property `name`. */
 static inline bigip_got
 bigip_onboarding_vlan_interfaces_get_name(bigip_onboarding_vlan_interfaces object,
-                                          const char **value, bigip_error **error) {
+                                          const bigip_document_value **value, bigip_error **error) {
     const bigip_document_value *const found = bigip_block_value(object.object.block, "name");
-    return bigip_document_as_text(object.object, "name", found, value, error);
+    return bigip_document_as_value(object.object, "name", found, value, error);
 }
 /** The property `tagged`. */
 static inline bigip_got
@@ -18519,6 +18994,12 @@ static inline bigip_got bigip_onboarding_vlan_find_in(bigip_document_object pare
                                                       const char *name,
                                                       bigip_onboarding_vlan *object) {
     return bigip_document_model_find_in(parent, "VLAN", name, &object->object);
+}
+/** The native object that the block sets, with its links of the kind `net/vlan`. */
+static inline bigip_got bigip_onboarding_vlan_native(bigip_onboarding_vlan object,
+                                                     bigip_object *native, bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** Default: `"default"`. */
 static inline bigip_got bigip_onboarding_vlan_get_auto_last_hop_text(bigip_onboarding_vlan object,

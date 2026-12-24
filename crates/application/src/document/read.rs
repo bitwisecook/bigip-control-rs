@@ -35,6 +35,10 @@ pub struct Object {
     /// name that is a secret.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shown: Option<String>,
+    /// The pointer of the block among the native objects of the document, if it
+    /// is another one. A name that is a secret is `hidden-1` there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub native: Option<String>,
     /// The ID of the class, as in [`super::Block`]. A block whose class the
     /// types do not have has none.
     pub class: Option<String>,
@@ -216,6 +220,8 @@ struct Reader<'a> {
     /// The text of each value of a wrong type, by the path for a person.
     wrong: HashMap<String, String>,
     objects: Vec<Object>,
+    /// The number of blocks whose name is a secret.
+    hidden: usize,
 }
 
 impl Schema {
@@ -376,6 +382,7 @@ impl<'a> Reader<'a> {
             links: HashMap::new(),
             wrong: HashMap::new(),
             objects: Vec::new(),
+            hidden: 0,
         }
     }
 
@@ -664,6 +671,7 @@ impl<'a> Reader<'a> {
         self.objects.push(Object {
             path: place.path.clone(),
             shown: (place.shown != place.path).then(|| place.shown.clone()),
+            native: None,
             class,
             parent: parent.map(str::to_owned),
             values: Entries::default(),
@@ -752,16 +760,24 @@ impl<'a> Reader<'a> {
                 {
                     let class = self.schema.class_of(shape, map);
                     let class = class.and_then(|name| self.schema.classes.get(name));
-                    let place = if class.is_some_and(|class| class.secret_name) {
+                    let is_hidden = class.is_some_and(|class| class.secret_name);
+                    let below = if is_hidden {
                         place.hidden(name)
                     } else {
                         place.below(name)
                     };
-                    if self.class(shape, map, &place).is_some() {
-                        self.object(shape, map, &place, own)
+                    let next = self.objects.len();
+                    let value = if self.class(shape, map, &below).is_some() {
+                        self.object(shape, map, &below, own)
                     } else {
-                        self.unknown(map, &place, own)
+                        self.unknown(map, &below, own)
+                    };
+                    if is_hidden {
+                        self.hidden += 1;
+                        let name = format!("hidden-{}", self.hidden);
+                        self.objects[next].native = Some(join(&place.path, &name));
                     }
+                    value
                 }
                 (Some(shape), value) if shape.sort != Type::Block => {
                     self.value(shape, value, &place.below(name), own)

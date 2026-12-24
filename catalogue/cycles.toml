@@ -90,6 +90,8 @@ rest = "field:isModified"
 # the lab, on 21.1.0.4 in on-demand mode, a change of the content of a list
 # waits for an apply under both names. A change of a description does not wait,
 # and neither does an address list that no rule uses.
+# A device without AFM has no compiler, so a change of a `net` list needs no
+# apply there.
 [[cycle]]
 owner = "security/firewall/current-state"
 members = "security/firewall/current-state,security/firewall/policy,security/firewall/rule-list,security/firewall/address-list,security/firewall/port-list,security/firewall/schedule,net/address-list,net/port-list"

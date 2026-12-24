@@ -29,7 +29,7 @@ class Application(DocumentObject):
 
     @property
     def view(self) -> View:
-        """The native object of each resource, as a view of a device has them."""
+        """The native objects that the document sets, as a view of a device has them."""
     @property
     def name(self) -> str: ...
     @property
@@ -48,7 +48,7 @@ class Resource(DocumentObject):
 
     @property
     def object(self) -> Object:
-        """The resource as an object of its native kind, with its links."""
+        """The native object that the block sets, with its types and its links."""
     @property
     def kind(self) -> ResourceKind: ...
     @property

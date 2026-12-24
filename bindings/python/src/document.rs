@@ -5,7 +5,7 @@
 //! `bigip_control.document._documents.build`, and the native objects of a
 //! document of the Declarative API.
 
-use bigip_control::{application::declared::document_view, model::dynamic};
+use bigip_control::model::{dynamic, native_objects};
 use bigip_control_generator::{
     Language, constant_name,
     documents::{Class, Document, Member, Native, Sort, plain},
@@ -53,9 +53,11 @@ fn described<'py>(
     out.set_item(
         "native",
         match document.native(class) {
-            Native::None => None,
-            Native::Object => Some("object"),
-            Native::View => Some("view"),
+            Native::None => vec![],
+            Native::Object(_) => vec!["object"],
+            Native::Objects(Some(_)) => vec!["object", "native_objects"],
+            Native::Objects(None) => vec!["native_objects"],
+            Native::View => vec!["view"],
         },
     )?;
     let members = PyList::empty(py);
@@ -81,26 +83,31 @@ fn property<'py>(py: Python<'py>, member: &Member) -> PyResult<Bound<'py, PyDict
     Ok(out)
 }
 
-/// The view of a document of the Declarative API, and for each resource its key
-/// or its error.
+/// The view of the native objects that a document sets. For each block that has
+/// one, it also has the key of each object, or its error.
 #[pyfunction]
-pub(crate) fn declared_view<'py>(
+pub(crate) fn document_natives<'py>(
     py: Python<'py>,
+    engine: &str,
     document: &str,
-) -> PyResult<(PyView, Vec<Bound<'py, PyAny>>)> {
+) -> PyResult<(PyView, Bound<'py, PyDict>)> {
     // The error of the parser can have a value of the document.
     let document = serde_json::from_str(document)
         .map_err(|_| PyValueError::new_err("the document is not JSON"))?;
-    let found = core(py, document_view("", &document).map_err(Into::into))?;
-    let objects = found.objects.into_iter().map(|object| match object {
-        Ok(key) => Ok(PyKey(key).into_pyobject(py)?.into_any()),
-        Err(problem) => Ok(raise(py, &problem.into())
-            .into_value(py)
-            .into_bound(py)
-            .into_any()),
-    });
-    let objects = objects.collect::<PyResult<_>>()?;
-    Ok((PyView(found.view), objects))
+    let found = core(py, native_objects(engine, &document).map_err(Into::into))?
+        .ok_or_else(|| PyLookupError::new_err(format!("no native objects for {engine}")))?;
+    let blocks = PyDict::new(py);
+    for (block, own) in found.blocks {
+        let own = own.into_iter().map(|object| match object {
+            Ok(key) => Ok(PyKey(key).into_pyobject(py)?.into_any()),
+            Err(problem) => Ok(raise(py, &problem.into())
+                .into_value(py)
+                .into_bound(py)
+                .into_any()),
+        });
+        blocks.set_item(block, own.collect::<PyResult<Vec<_>>>()?)?;
+    }
+    Ok((PyView(found.view), blocks))
 }
 
 /// The object of a view with a path and one of some kinds.

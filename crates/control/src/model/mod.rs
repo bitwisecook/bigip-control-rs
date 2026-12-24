@@ -48,6 +48,7 @@ mod tls;
 #[cfg(feature = "model-sys")]
 mod variables;
 
+pub use bigip_adaptor::document_view::{NativeObjects, native_objects};
 pub use bigip_object::{Address, Endpoint};
 pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};
 pub use network::Network;

@@ -16,6 +16,9 @@ from pathlib import Path
 NAME = re.compile(r"[a-z][a-z0-9]*([-_.][a-z0-9]+)*$", re.I)
 TOKEN = re.compile(r"\.\.\.|[][{}()|]|\"[^\"]*\"|[^][{}()|\s]+")
 COMMAND = re.compile(r"^\s*(create|modify)\s+\S")
+# The start of a block that takes a list.
+VERB_BLOCK = re.compile(r"\[[^\]]*\b(add|replace-all-with)\b[^\]]*\]\s*\{\s*$")
+REPORT = re.compile(r"^\s*(show|save|send-mail)\s+report\s+(?=view-by)")
 # The text after the options of `create` and `modify`.
 END = re.compile(
     r"^\s*(edit|list|show|delete|reset-stats|generate|mv|cp|run|load|save|publish|install|start|stop|restart|send-mail|help|tmsh)\s"
@@ -145,6 +148,8 @@ def options_of(tokens: list[str]) -> dict[str, Option]:
 
 def add_block(option: Option, inside: list[str]) -> None:
     """Adds the content of braces: a list of values, a block, or a list of blocks."""
+    # `{ { ... } ... }` is a list of blocks without a name.
+    option.is_list = inside[:1] == ["{"] and inside[-1:] == ["..."]
     inside = [token for token in inside if token != "..."]
     while inside[:1] == ["{"] and group(inside, 0)[1] == len(inside):
         inside = group(inside, 0)[0]
@@ -216,22 +221,73 @@ def closed_blocks(text: str) -> str:
     return "\n".join(kept + ["}"] * len(opened))
 
 
+def closed_lists(text: str) -> str:
+    """Closes a list of values that has no `}` before the next option of its block."""
+    kept: list[str] = []
+    owner, content = None, []
+    for line in text.splitlines():
+        indent = len(line) - len(line.lstrip())
+        if owner is not None and re.match(r"\s*[a-z][\w-]*(\s|$)", line):
+            values = "\n".join(content).strip()
+            is_list = values.startswith("[") and values.endswith("]")
+            if indent == owner and is_list and values.count("[") == values.count("]"):
+                kept.append("}")
+                owner = None
+        if VERB_BLOCK.search(line):
+            owner, content = indent, []
+        elif "}" in line or "{" in line:
+            owner = None
+        else:
+            content.append(line)
+        kept.append(line)
+    return "\n".join(kept)
+
+
 def body_of(syntax: str) -> str:
     """The text of the options of `create` and `modify`."""
     kept, is_inside = [], False
+    depth = start = 0
     for line in syntax.splitlines():
+        indent = len(line) - len(line.lstrip())
         if COMMAND.match(line):
             is_inside = True
+            depth, start = 0, indent
             kept.append("\n")
             # The options can be on the line of the command.
             kept.append(
                 re.sub(r"^\s*(create|modify)(\s+[^\s\[{(]+)+(\s+\[[^]{]*\])?", "", line)
             )
-        elif END.match(line):
+        # An option can have the name of a command, such as `list`.
+        elif END.match(line) and (depth <= 0 or indent <= start):
+            is_inside = False
+        elif is_inside:
+            depth += line.count("{") - line.count("}")
+            kept.append(line)
+    return closed_brackets("\n".join(kept).replace("options:", ""))
+
+
+def report_of(syntax: str) -> str:
+    """The text of the options of a report, which no command creates."""
+    kept, is_inside = [], False
+    for line in syntax.splitlines():
+        if REPORT.match(line):
+            is_inside = True
+            kept.append(REPORT.sub("", line))
+        elif re.match(r"\s*[A-Z][A-Z/ -]{3,}\s*$", line):
             is_inside = False
         elif is_inside:
             kept.append(line)
-    return closed_brackets("\n".join(kept).replace("options:", ""))
+    # Some pages write two words as `asc / desc`.
+    return "\n".join(kept).replace("options:", "").replace(" / ", " | ")
+
+
+def with_entities(options: dict[str, Option]) -> dict[str, Option]:
+    """The options of a report. An entity such as `domain-name` is a word there."""
+    drilldown = options.get("drilldown", Option()).members
+    for option in (options.get("view-by"), drilldown.get("entity")):
+        if option:
+            option.words, option.values = [*option.words, *option.values], []
+    return options
 
 
 def pages(folder: Path) -> Iterator[tuple[str, str, dict[str, Option]]]:
@@ -243,10 +299,13 @@ def pages(folder: Path) -> Iterator[tuple[str, str, dict[str, Option]]]:
             continue
         # The folder of a page has the words of the component, such as `apm_aaa_ldap`.
         kind = path.parent.name.replace("_", "/")
+        is_report = kind.endswith("/report")
+        body = report_of(syntax) if is_report else body_of(syntax)
+        options = options_of(tokens_of(closed_blocks(closed_lists(body))))
         yield (
             kind,
             page.get("source_url", ""),
-            options_of(tokens_of(closed_blocks(body_of(syntax)))),
+            with_entities(options) if is_report else options,
         )
 
 

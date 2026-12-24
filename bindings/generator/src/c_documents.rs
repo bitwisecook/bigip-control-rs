@@ -274,13 +274,22 @@ fn class_functions(out: &mut String, document: &Document, module: &str, class: &
             above.id
         );
     }
-    if matches!(document.native(class), Native::Object) {
-        let _ = writeln!(
-            out,
-            "/** The resource as an object of its native kind, with its links. */\n\
-             static inline bigip_got {name}_native({name} resource, bigip_object *object, bigip_error **error) {{\n    \
-             return bigip_document_native(resource.object, object, error);\n}}"
-        );
+    match document.native(class) {
+        Native::Object(kind) | Native::Objects(kind @ Some(_)) => {
+            let of = kind.map_or_else(String::new, |kind| format!(" of the kind `{kind}`"));
+            let of = if matches!(document.native(class), Native::Objects(_)) {
+                format!("{of}. bigip_document_next_native() gives each one")
+            } else {
+                of
+            };
+            let _ = writeln!(
+                out,
+                "/** The native object that the block sets, with its links{of}. */\n\
+                 static inline bigip_got {name}_native({name} object, bigip_object *native, bigip_error **error) {{\n    \
+                 size_t cursor = 0;\n    return bigip_document_next_native(object.object, &cursor, native, error);\n}}"
+            );
+        }
+        _ => {}
     }
     for member in document.members(class) {
         getters(out, document, module, class, &member);

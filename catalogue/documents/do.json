@@ -4,6 +4,11 @@
  "source": "https://github.com/F5Networks/f5-declarative-onboarding/tree/5ca2c8de90f6391d4850019b7eb665269404ff22/src/schema/latest",
  "sha256": "d151f62fd6f6c0bc923ba9aba27fd76afae4a27c06bb5e95f126716a337e20e7",
  "license": "Apache-2.0",
+ "native": {
+  "source": "https://github.com/F5Networks/f5-declarative-onboarding/blob/5ca2c8de90f6391d4850019b7eb665269404ff22/src/lib/configItems.json",
+  "sha256": "12f245007775abf079fabed273e0bdff72ef3d5022edebc86e23d03779378eef",
+  "license": "Apache-2.0"
+ },
  "root": {
   "type": "choice",
   "of": [
@@ -37,20 +42,28 @@
     },
     "debugEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "analytics/global-settings#avrd-debug-mode",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "interval": {
      "type": "integer",
      "minimum": 20,
      "maximum": 300,
      "default": 300,
+     "field": "analytics/global-settings#avrd-interval",
      "unit": "seconds"
     },
     "sourceId": {
-     "type": "text"
+     "type": "text",
+     "field": "analytics/global-settings#source-id"
     },
     "tenantId": {
-     "type": "text"
+     "type": "text",
+     "field": "analytics/global-settings#tenant-id"
     },
     "offboxProtocol": {
      "type": "word",
@@ -58,29 +71,43 @@
       "https",
       "tcp"
      ],
-     "closed": true
+     "closed": true,
+     "field": "analytics/global-settings#offbox-protocol"
     },
     "offboxTcpAddresses": {
      "type": "list",
      "of": {
       "type": "address"
-     }
+     },
+     "field": "analytics/global-settings#offbox-tcp-addresses"
     },
     "offboxTcpPort": {
      "type": "integer",
      "minimum": 0,
-     "maximum": 65535
+     "maximum": 65535,
+     "field": "analytics/global-settings#offbox-tcp-port"
     },
     "offboxEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "analytics/global-settings#use-offbox",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "analytics/global-settings",
+     "name": "only"
+    }
+   ]
   },
   "Authentication": {
    "type": "block",
@@ -103,7 +130,11 @@
       "activeDirectory"
      ],
      "closed": true,
-     "default": "local"
+     "default": "local",
+     "field": "auth/source#type",
+     "as": {
+      "activeDirectory": "active-directory"
+     }
     },
     "remoteUsersDefaults": {
      "type": "block",
@@ -129,7 +160,8 @@
         "web-application-security-editor"
        ],
        "closed": true,
-       "default": "no-access"
+       "default": "no-access",
+       "field": "auth/remote-user#default-role"
       },
       "partitionAccess": {
        "type": "word",
@@ -138,7 +170,8 @@
         "all"
        ],
        "closed": true,
-       "default": "all"
+       "default": "all",
+       "field": "auth/remote-user#default-partition"
       },
       "terminalAccess": {
        "type": "word",
@@ -147,7 +180,8 @@
         "disabled"
        ],
        "closed": true,
-       "default": "disabled"
+       "default": "disabled",
+       "field": "auth/remote-user#remote-console-access"
       }
      },
      "required": [
@@ -159,7 +193,12 @@
     },
     "fallback": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "auth/source#fallback",
+     "flag": [
+      "true",
+      "false"
+     ]
     },
     "radius": {
      "type": "block",
@@ -181,7 +220,8 @@
         "outbound"
        ],
        "closed": true,
-       "default": "default"
+       "default": "default",
+       "field": "auth/radius#service-type"
       },
       "servers": {
        "type": "block",
@@ -215,7 +255,8 @@
         "send-to-first-server"
        ],
        "closed": true,
-       "default": "send-to-first-server"
+       "default": "send-to-first-server",
+       "field": "auth/tacacs#accounting"
       },
       "authentication": {
        "type": "word",
@@ -224,15 +265,26 @@
         "use-first-server"
        ],
        "closed": true,
-       "default": "use-first-server"
+       "default": "use-first-server",
+       "field": "auth/tacacs#authentication"
       },
       "debug": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "auth/tacacs#debug",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "encryption": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "auth/tacacs#encryption",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "protocol": {
        "type": "word",
@@ -255,17 +307,20 @@
         "osicp",
         "unknown"
        ],
-       "closed": true
+       "closed": true,
+       "field": "auth/tacacs#protocol"
       },
       "secret": {
        "type": "text",
+       "field": "auth/tacacs#secret",
        "secret": true
       },
       "servers": {
        "type": "list",
        "of": {
         "type": "text"
-       }
+       },
+       "field": "auth/tacacs#servers"
       },
       "service": {
        "type": "word",
@@ -279,7 +334,8 @@
         "system",
         "firewall"
        ],
-       "closed": true
+       "closed": true,
+       "field": "auth/tacacs#service"
       }
      },
      "required": [
@@ -292,10 +348,12 @@
      "type": "block",
      "properties": {
       "bindDn": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#bind-dn"
       },
       "bindPassword": {
        "type": "text",
+       "field": "auth/ldap#bind-pw",
        "secret": true
       },
       "bindTimeout": {
@@ -303,52 +361,84 @@
        "minimum": 0,
        "maximum": 4294967295,
        "default": 30,
+       "field": "auth/ldap#bind-timeout",
        "unit": "seconds"
       },
       "checkBindPassword": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "auth/ldap#check-host-attr",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "checkRemoteRole": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "auth/ldap#check-roles-group",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "filter": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#filter"
       },
       "groupDn": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#group-dn"
       },
       "groupMemberAttribute": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#group-member-attribute"
       },
       "idleTimeout": {
        "type": "integer",
        "minimum": 0,
        "maximum": 4294967295,
        "default": 3600,
+       "field": "auth/ldap#idle-timeout",
        "unit": "seconds"
       },
       "ignoreAuthInfoUnavailable": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "auth/ldap#ignore-auth-info-unavail",
+       "flag": [
+        "yes",
+        "no"
+       ]
       },
       "ignoreUnknownUser": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "auth/ldap#ignore-unknown-user",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "loginAttribute": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#login-attribute"
       },
       "port": {
        "type": "integer",
        "minimum": 0,
        "maximum": 65535,
-       "default": 389
+       "default": 389,
+       "field": "auth/ldap#port"
       },
       "referrals": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "auth/ldap#referrals",
+       "flag": [
+        "yes",
+        "no"
+       ]
       },
       "searchScope": {
        "type": "word",
@@ -358,23 +448,27 @@
         "sub"
        ],
        "closed": true,
-       "default": "sub"
+       "default": "sub",
+       "field": "auth/ldap#scope"
       },
       "searchBaseDn": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#search-base-dn"
       },
       "searchTimeout": {
        "type": "integer",
        "minimum": 0,
        "maximum": 4294967295,
        "default": 30,
+       "field": "auth/ldap#search-timeout",
        "unit": "seconds"
       },
       "servers": {
        "type": "list",
        "of": {
         "type": "text"
-       }
+       },
+       "field": "auth/ldap#servers"
       },
       "ssl": {
        "type": "word",
@@ -384,7 +478,8 @@
         "start-tls"
        ],
        "closed": true,
-       "default": "disabled"
+       "default": "disabled",
+       "field": "auth/ldap#ssl"
       },
       "sslCaCert": {
        "type": "block",
@@ -404,7 +499,12 @@
       },
       "sslCheckPeer": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "auth/ldap#ssl-check-peer",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "sslCiphers": {
        "type": "list",
@@ -489,16 +589,20 @@
          "NULL-MD5"
         ],
         "closed": true
-       }
+       },
+       "field": "auth/ldap#ssl-ciphers",
+       "join": ":"
       },
       "userTemplate": {
-       "type": "text"
+       "type": "text",
+       "field": "auth/ldap#user-template"
       },
       "version": {
        "type": "integer",
        "minimum": 2,
        "maximum": 3,
-       "default": 3
+       "default": 3,
+       "field": "auth/ldap#version"
       }
      },
      "required": [
@@ -549,7 +653,54 @@
      }
     }
    },
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "auth/source",
+     "name": "only"
+    },
+    {
+     "kind": "auth/remote-user",
+     "name": "only",
+     "at": "remoteUsersDefaults"
+    },
+    {
+     "kind": "auth/radius",
+     "name": "fixed",
+     "from": "system-auth",
+     "at": "radius"
+    },
+    {
+     "kind": "auth/radius-server",
+     "name": "fixed",
+     "from": "system_auth_name1",
+     "at": "radius.servers.primary"
+    },
+    {
+     "kind": "auth/radius-server",
+     "name": "fixed",
+     "from": "system_auth_name2",
+     "at": "radius.servers.secondary"
+    },
+    {
+     "kind": "auth/tacacs",
+     "name": "fixed",
+     "from": "system-auth",
+     "at": "tacacs"
+    },
+    {
+     "kind": "auth/ldap",
+     "name": "fixed",
+     "from": "system-auth",
+     "at": "ldap"
+    },
+    {
+     "kind": "sys/file/ssl-cert",
+     "name": "fixed",
+     "from": "do_ldapCaCert.crt",
+     "at": "ldap.sslCaCert"
+    }
+   ]
   },
   "CertificateSource": {
    "type": "block",
@@ -587,7 +738,9 @@
       {
        "type": "address"
       }
-     ]
+     ],
+     "field": "cm/device#configsync-ip",
+     "cut": "/"
     }
    },
    "required": [
@@ -595,7 +748,13 @@
     "configsyncIp"
    ],
    "closed": true,
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "cm/device",
+     "name": "device"
+    }
+   ]
   },
   "DNS": {
    "type": "block",
@@ -612,20 +771,28 @@
      "type": "list",
      "of": {
       "type": "address"
-     }
+     },
+     "field": "sys/dns#name-servers"
     },
     "search": {
      "type": "list",
      "of": {
       "type": "hostname"
-     }
+     },
+     "field": "sys/dns#search"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/dns",
+     "name": "only"
+    }
+   ]
   },
   "DNS_Resolver": {
    "type": "block",
@@ -640,13 +807,19 @@
     },
     "answerDefaultZones": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "net/dns-resolver#answer-default-zones",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "cacheSize": {
      "type": "integer",
      "minimum": 10,
      "maximum": 9437184,
      "default": 5767168,
+     "field": "net/dns-resolver#cache-size",
      "unit": "bytes"
     },
     "forwardZones": {
@@ -655,28 +828,37 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "hostname"
+        "type": "hostname",
+        "field": "net/dns-resolver#forward-zones/name"
        },
        "nameservers": {
         "type": "list",
         "of": {
          "type": "text"
-        }
+        },
+        "field": "net/dns-resolver#forward-zones/nameservers"
        }
       },
       "required": [
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "net/dns-resolver#forward-zones"
     },
     "randomizeQueryNameCase": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/dns-resolver#randomize-query-name-case",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "routeDomain": {
      "type": "text",
      "default": "0",
+     "field": "net/dns-resolver#route-domain",
      "link": {
       "classes": [
        "RouteDomain"
@@ -689,24 +871,50 @@
     },
     "useIpv4": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/dns-resolver#use-ipv4",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "useIpv6": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/dns-resolver#use-ipv6",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "useTcp": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/dns-resolver#use-tcp",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "useUdp": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/dns-resolver#use-udp",
+     "flag": [
+      "yes",
+      "no"
+     ]
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/dns-resolver",
+     "name": "key"
+    }
    ]
   },
   "DO": {
@@ -877,13 +1085,15 @@
       "ipicmp"
      ],
      "closed": true,
-     "default": "icmp"
+     "default": "icmp",
+     "field": "net/dag-globals#icmp-hash"
     },
     "ipv6PrefixLength": {
      "type": "integer",
      "minimum": 0,
      "maximum": 128,
-     "default": 128
+     "default": 128,
+     "field": "net/dag-globals#dag-ipv6-prefix-len"
     },
     "roundRobinMode": {
      "type": "word",
@@ -892,14 +1102,21 @@
       "local"
      ],
      "closed": true,
-     "default": "global"
+     "default": "global",
+     "field": "net/dag-globals#round-robin-mode"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "net/dag-globals",
+     "name": "only"
+    }
+   ]
   },
   "DbVariables": {
    "type": "block",
@@ -914,12 +1131,19 @@
     }
    },
    "others": {
-    "type": "any"
+    "type": "any",
+    "field": "sys/db#value"
    },
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/db",
+     "name": "property"
+    }
+   ]
   },
   "Device": {
    "type": "block",
@@ -1135,7 +1359,8 @@
           "disabled"
          ],
          "closed": true,
-         "default": "disabled"
+         "default": "disabled",
+         "field": "security/dos/device-config#dynamic-signatures/dns/detection"
         },
         "mitigation": {
          "type": "word",
@@ -1147,9 +1372,11 @@
           "manual-multiplier"
          ],
          "closed": true,
-         "default": "none"
+         "default": "none",
+         "field": "security/dos/device-config#dynamic-signatures/dns/mitigation"
         }
-       }
+       },
+       "field": "security/dos/device-config#dynamic-signatures/dns"
       },
       "network": {
        "type": "block",
@@ -1161,7 +1388,8 @@
           "disabled"
          ],
          "closed": true,
-         "default": "disabled"
+         "default": "disabled",
+         "field": "security/dos/device-config#dynamic-signatures/network/detection"
         },
         "mitigation": {
          "type": "word",
@@ -1173,13 +1401,15 @@
           "manual-multiplier"
          ],
          "closed": true,
-         "default": "none"
+         "default": "none",
+         "field": "security/dos/device-config#dynamic-signatures/network/mitigation"
         },
         "scrubberAdvertisementPeriod": {
          "type": "integer",
          "minimum": 0,
          "maximum": 4294967295,
          "default": 300,
+         "field": "security/dos/device-config#dynamic-signatures/network/scrubber-advertisement-period",
          "unit": "seconds"
         },
         "scrubberCategory": {
@@ -1204,7 +1434,8 @@
           "whitelist",
           "none"
          ],
-         "closed": true
+         "closed": true,
+         "field": "security/dos/device-config#dynamic-signatures/network/scrubber-category"
         },
         "scrubberEnable": {
          "type": "word",
@@ -1213,24 +1444,29 @@
           "no"
          ],
          "closed": true,
-         "default": "no"
+         "default": "no",
+         "field": "security/dos/device-config#dynamic-signatures/network/scrubber-enable"
         }
-       }
+       },
+       "field": "security/dos/device-config#dynamic-signatures/network"
       }
      },
-     "closed": true
+     "closed": true,
+     "field": "security/dos/device-config#dynamic-signatures"
     },
     "networkDosMitigationPercentage": {
      "type": "integer",
      "minimum": 0,
      "maximum": 4294967295,
-     "default": 500
+     "default": 500,
+     "field": "security/dos/device-config#network-dos-mitigation-percentage"
     },
     "sipDosMitigationPercentage": {
      "type": "integer",
      "minimum": 0,
      "maximum": 4294967295,
-     "default": 500
+     "default": 500,
+     "field": "security/dos/device-config#sip-dos-mitigation-percentage"
     },
     "synCookieDsrFlowResetBy": {
      "type": "word",
@@ -1240,7 +1476,8 @@
       "client"
      ],
      "closed": true,
-     "default": "none"
+     "default": "none",
+     "field": "security/dos/device-config#syn-cookie-dsr-flow-reset-by"
     },
     "synCookieWhitelist": {
      "type": "word",
@@ -1249,28 +1486,33 @@
       "disabled"
      ],
      "closed": true,
-     "default": "disabled"
+     "default": "disabled",
+     "field": "security/dos/device-config#syn-cookie-whitelist"
     },
     "tscookieVlans": {
      "type": "list",
      "of": {
       "type": "text"
-     }
+     },
+     "field": "security/dos/device-config#tscookie-vlans"
     },
     "autoThresholdSensitivity": {
      "type": "integer",
      "minimum": 0,
      "maximum": 100,
-     "default": 50
+     "default": 50,
+     "field": "security/dos/device-config#auto-threshold-sensitivity"
     },
     "customSignatures": {
      "type": "list",
      "of": {
       "type": "text"
-     }
+     },
+     "field": "security/dos/device-config#custom-signatures"
     },
     "logPublisher": {
      "type": "text",
+     "field": "security/dos/device-config#log-publisher",
      "link": {
       "kinds": [
        "sys/log-config/publisher"
@@ -1280,7 +1522,8 @@
     },
     "dnsDosMitigationPercentage": {
      "type": "integer",
-     "default": 500
+     "default": 500,
+     "field": "security/dos/device-config#dns-dos-mitigation-percentage"
     },
     "thresholdSensitivity": {
      "type": "word",
@@ -1290,10 +1533,12 @@
       "medium"
      ],
      "closed": true,
-     "default": "medium"
+     "default": "medium",
+     "field": "security/dos/device-config#threshold-sensitivity"
     },
     "dnsSecurity": {
-     "type": "text"
+     "type": "text",
+     "field": "security/dos/device-config#dns-security"
     },
     "dosDeviceVector": {
      "type": "list",
@@ -1417,41 +1662,50 @@
          "udp-flood",
          "unk-tcp-opt-type"
         ],
-        "closed": true
+        "closed": true,
+        "field": "security/dos/device-config#dos-device-vector/name"
        },
        "allowAdvertisement": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/allow-advertisement"
        },
        "allowUpstreamScrubbing": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/allow-upstream-scrubbing"
        },
        "attackedDst": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/attacked-dst"
        },
        "autoBlacklisting": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/auto-blacklisting"
        },
        "autoScrubbing": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/auto-scrubbing"
        },
        "autoThreshold": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/auto-threshold"
        },
        "badActor": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/bad-actor"
        },
        "blacklistDetectionSeconds": {
         "type": "integer",
         "minimum": 0,
         "maximum": 4294967295,
         "default": 60,
+        "field": "security/dos/device-config#dos-device-vector/blacklist-detection-seconds",
         "unit": "seconds"
        },
        "blacklistDuration": {
@@ -1459,6 +1713,7 @@
         "minimum": 0,
         "maximum": 4294967295,
         "default": 14400,
+        "field": "security/dos/device-config#dos-device-vector/blacklist-duration",
         "unit": "seconds"
        },
        "ceiling": {
@@ -1477,7 +1732,8 @@
           "closed": true
          }
         ],
-        "default": 200000
+        "default": 200000,
+        "field": "security/dos/device-config#dos-device-vector/ceiling"
        },
        "defaultInternalRateLimit": {
         "type": "choice",
@@ -1495,7 +1751,8 @@
           "closed": true
          }
         ],
-        "default": 100000
+        "default": 100000,
+        "field": "security/dos/device-config#dos-device-vector/default-internal-rate-limit"
        },
        "detectionThresholdPercent": {
         "type": "choice",
@@ -1513,7 +1770,8 @@
           "closed": true
          }
         ],
-        "default": 500
+        "default": 500,
+        "field": "security/dos/device-config#dos-device-vector/detection-threshold-percent"
        },
        "detectionThresholdPps": {
         "type": "choice",
@@ -1531,21 +1789,25 @@
           "closed": true
          }
         ],
-        "default": 10000
+        "default": 10000,
+        "field": "security/dos/device-config#dos-device-vector/detection-threshold-pps"
        },
        "enforce": {
         "type": "text",
-        "default": "enabled"
+        "default": "enabled",
+        "field": "security/dos/device-config#dos-device-vector/enforce"
        },
        "floor": {
         "type": "integer",
         "minimum": 0,
         "maximum": 4294967295,
-        "default": 5000
+        "default": 5000,
+        "field": "security/dos/device-config#dos-device-vector/floor"
        },
        "multiplierMitigationPercentage": {
         "type": "text",
-        "default": "inherited-default"
+        "default": "inherited-default",
+        "field": "security/dos/device-config#dos-device-vector/multiplier_mitigation_percentage"
        },
        "perDstIpDetectionPps": {
         "type": "choice",
@@ -1563,7 +1825,8 @@
           "closed": true
          }
         ],
-        "default": "infinite"
+        "default": "infinite",
+        "field": "security/dos/device-config#dos-device-vector/per-dst-ip-detection-pps"
        },
        "perDstIpLimitPps": {
         "type": "choice",
@@ -1581,7 +1844,8 @@
           "closed": true
          }
         ],
-        "default": "infinite"
+        "default": "infinite",
+        "field": "security/dos/device-config#dos-device-vector/per-dst-ip-limit-pps"
        },
        "perSourceIpDetectionPps": {
         "type": "choice",
@@ -1599,7 +1863,8 @@
           "closed": true
          }
         ],
-        "default": 1000
+        "default": 1000,
+        "field": "security/dos/device-config#dos-device-vector/per-source-ip-detection-pps"
        },
        "perSourceIpLimitPps": {
         "type": "choice",
@@ -1617,13 +1882,15 @@
           "closed": true
          }
         ],
-        "default": 10000
+        "default": 10000,
+        "field": "security/dos/device-config#dos-device-vector/per-source-ip-limit-pps"
        },
        "scrubbingDetectionSeconds": {
         "type": "integer",
         "minimum": 0,
         "maximum": 4294967295,
         "default": 10,
+        "field": "security/dos/device-config#dos-device-vector/scrubbing-detection-seconds",
         "unit": "seconds"
        },
        "scrubbingDuration": {
@@ -1631,27 +1898,33 @@
         "minimum": 0,
         "maximum": 4294967295,
         "default": 900,
+        "field": "security/dos/device-config#dos-device-vector/scrubbing-duration",
         "unit": "seconds"
        },
        "simulateAutoThreshold": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/simulate-auto-threshold"
        },
        "state": {
         "type": "text",
-        "default": "mitigate"
+        "default": "mitigate",
+        "field": "security/dos/device-config#dos-device-vector/state"
        },
        "suspicious": {
         "type": "text",
-        "default": "false"
+        "default": "false",
+        "field": "security/dos/device-config#dos-device-vector/suspicious"
        },
        "thresholdMode": {
         "type": "text",
-        "default": "manual"
+        "default": "manual",
+        "field": "security/dos/device-config#dos-device-vector/threshold-mode"
        },
        "tscookie": {
         "type": "text",
-        "default": "disabled"
+        "default": "disabled",
+        "field": "security/dos/device-config#dos-device-vector/tscookie"
        },
        "blacklistCategory": {
         "type": "word",
@@ -1659,7 +1932,8 @@
          "none"
         ],
         "closed": true,
-        "default": "none"
+        "default": "none",
+        "field": "security/dos/device-config#dos-device-vector/blacklist-category"
        },
        "packetTypes": {
         "type": "choice",
@@ -1734,7 +2008,8 @@
           "closed": true
          }
         ],
-        "default": "none"
+        "default": "none",
+        "field": "security/dos/device-config#dos-device-vector/packet-types"
        },
        "scrubbingCategory": {
         "type": "word",
@@ -1742,7 +2017,8 @@
          "none"
         ],
         "closed": true,
-        "default": "none"
+        "default": "none",
+        "field": "security/dos/device-config#dos-device-vector/scrubbing-category"
        },
        "validDomains": {
         "type": "word",
@@ -1750,17 +2026,26 @@
          "none"
         ],
         "closed": true,
-        "default": "none"
+        "default": "none",
+        "field": "security/dos/device-config#dos-device-vector/valid-domains"
        }
       }
-     }
+     },
+     "field": "security/dos/device-config#dos-device-vector"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "security/dos/device-config",
+     "name": "fixed",
+     "from": "dos-device-config"
+    }
+   ]
   },
   "DeviceGroup": {
    "type": "block",
@@ -1779,7 +2064,8 @@
       "sync-failover",
       "sync-only"
      ],
-     "closed": true
+     "closed": true,
+     "field": "cm/device-group#type"
     },
     "owner": {
      "type": "host"
@@ -1788,27 +2074,33 @@
      "type": "list",
      "of": {
       "type": "host"
-     }
+     },
+     "field": "cm/device-group#devices"
     },
     "autoSync": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "cm/device-group#auto-sync"
     },
     "saveOnAutoSync": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "cm/device-group#save-on-auto-sync"
     },
     "networkFailover": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "cm/device-group#network-failover"
     },
     "asmSync": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "cm/device-group#asm-sync"
     },
     "fullLoadOnSync": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "cm/device-group#full-load-on-sync"
     }
    },
    "required": [
@@ -1816,7 +2108,13 @@
     "owner",
     "type"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "cm/device-group",
+     "name": "key"
+    }
+   ]
   },
   "DeviceTrust": {
    "type": "block",
@@ -1871,6 +2169,8 @@
     "applicationData": {
      "type": "integer",
      "minimum": 0,
+     "field": "sys/disk/directory#api-raw-values/api-anonymous",
+     "packed": true,
      "unit": "kilobytes"
     }
    },
@@ -1878,7 +2178,13 @@
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/disk/directory",
+     "name": "only"
+    }
+   ]
   },
   "FailoverMulticast": {
    "type": "block",
@@ -1893,17 +2199,20 @@
     },
     "interface": {
      "type": "text",
-     "default": "none"
+     "default": "none",
+     "field": "cm/device#multicast-interface"
     },
     "address": {
      "type": "text",
-     "default": "any6"
+     "default": "any6",
+     "field": "cm/device#multicast-ip"
     },
     "port": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 0
+     "default": 0,
+     "field": "cm/device#multicast-port"
     }
    },
    "required": [
@@ -1912,7 +2221,13 @@
     "interface",
     "port"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "cm/device",
+     "name": "device"
+    }
+   ]
   },
   "FailoverUnicast": {
    "type": "block",
@@ -1926,12 +2241,15 @@
      "closed": true
     },
     "address": {
-     "type": "address"
+     "type": "address",
+     "field": "cm/device#unicast-address/ip",
+     "cut": "/"
     },
     "port": {
      "type": "integer",
      "minimum": 0,
-     "maximum": 65535
+     "maximum": 65535,
+     "field": "cm/device#unicast-address/port"
     },
     "addressPorts": {
      "type": "list",
@@ -1939,26 +2257,36 @@
       "type": "block",
       "properties": {
        "address": {
-        "type": "address"
+        "type": "address",
+        "field": "cm/device#unicast-address/ip",
+        "cut": "/"
        },
        "port": {
         "type": "integer",
         "minimum": 0,
         "maximum": 65535,
-        "default": 1026
+        "default": 1026,
+        "field": "cm/device#unicast-address/port"
        }
       },
       "required": [
        "address"
       ]
-     }
+     },
+     "field": "cm/device#unicast-address"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "cm/device",
+     "name": "device"
+    }
+   ]
   },
   "FirewallAddressList": {
    "type": "block",
@@ -1975,30 +2303,40 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "security/firewall/address-list#description"
     },
     "addresses": {
      "type": "list",
      "of": {
       "type": "text"
-     }
+     },
+     "field": "security/firewall/address-list#addresses"
     },
     "fqdns": {
      "type": "list",
      "of": {
       "type": "hostname"
-     }
+     },
+     "field": "security/firewall/address-list#fqdns"
     },
     "geo": {
      "type": "list",
      "of": {
       "type": "text"
-     }
+     },
+     "field": "security/firewall/address-list#geo"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "security/firewall/address-list",
+     "name": "key"
+    }
    ]
   },
   "FirewallPolicy": {
@@ -2016,7 +2354,8 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "security/firewall/policy#description"
     },
     "rules": {
      "type": "list",
@@ -2024,13 +2363,15 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "text"
+        "type": "text",
+        "field": "security/firewall/policy/rules#name"
        },
        "label": {
         "type": "text"
        },
        "remark": {
-        "type": "text"
+        "type": "text",
+        "field": "security/firewall/policy/rules#description"
        },
        "action": {
         "type": "word",
@@ -2040,7 +2381,8 @@
          "accept-decisively",
          "reject"
         ],
-        "closed": true
+        "closed": true,
+        "field": "security/firewall/policy/rules#action"
        },
        "protocol": {
         "type": "word",
@@ -2050,7 +2392,8 @@
          "udp"
         ],
         "closed": true,
-        "default": "any"
+        "default": "any",
+        "field": "security/firewall/policy/rules#ip-protocol"
        },
        "source": {
         "type": "block",
@@ -2069,7 +2412,8 @@
              "net/address-list"
             ]
            }
-          }
+          },
+          "field": "security/firewall/policy/rules#source/address-lists"
          },
          "portLists": {
           "type": "list",
@@ -2085,7 +2429,8 @@
              "net/port-list"
             ]
            }
-          }
+          },
+          "field": "security/firewall/policy/rules#source/port-lists"
          },
          "vlans": {
           "type": "list",
@@ -2099,17 +2444,25 @@
              "net/vlan"
             ]
            }
-          }
+          },
+          "field": "security/firewall/policy/rules#source/vlans"
          }
-        }
+        },
+        "field": "security/firewall/policy/rules#source"
        },
        "destination": {
         "type": "block",
-        "class": "FirewallRuleEnd"
+        "class": "FirewallRuleEnd",
+        "field": "security/firewall/policy/rules#destination"
        },
        "loggingEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "security/firewall/policy/rules#log",
+        "flag": [
+         "yes",
+         "no"
+        ]
        }
       },
       "required": [
@@ -2117,12 +2470,19 @@
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "security/firewall/policy#rules"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "security/firewall/policy",
+     "name": "key"
+    }
    ]
   },
   "FirewallPortList": {
@@ -2140,7 +2500,8 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "security/firewall/port-list#description"
     },
     "ports": {
      "type": "list",
@@ -2154,14 +2515,21 @@
         "type": "text"
        }
       ]
-     }
+     },
+     "field": "security/firewall/port-list#ports"
     }
    },
    "required": [
     "class",
     "ports"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "security/firewall/port-list",
+     "name": "key"
+    }
+   ]
   },
   "FirewallRuleEnd": {
    "type": "block",
@@ -2180,7 +2548,8 @@
         "net/address-list"
        ]
       }
-     }
+     },
+     "field": "/address-lists"
     },
     "portLists": {
      "type": "list",
@@ -2196,7 +2565,8 @@
         "net/port-list"
        ]
       }
-     }
+     },
+     "field": "/port-lists"
     }
    }
   },
@@ -2212,17 +2582,21 @@
      "closed": true
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "gtm/datacenter#description"
     },
     "enabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "gtm/datacenter#enabled"
     },
     "location": {
-     "type": "text"
+     "type": "text",
+     "field": "gtm/datacenter#location"
     },
     "contact": {
-     "type": "text"
+     "type": "text",
+     "field": "gtm/datacenter#contact"
     },
     "proberPreferred": {
      "type": "word",
@@ -2232,7 +2606,8 @@
       "pool"
      ],
      "closed": true,
-     "default": "inside-datacenter"
+     "default": "inside-datacenter",
+     "field": "gtm/datacenter#prober-preference"
     },
     "proberFallback": {
      "type": "word",
@@ -2244,10 +2619,12 @@
       "pool"
      ],
      "closed": true,
-     "default": "any-available"
+     "default": "any-available",
+     "field": "gtm/datacenter#prober-fallback"
     },
     "proberPool": {
      "type": "text",
+     "field": "gtm/datacenter#prober-pool",
      "link": {
       "classes": [
        "GSLBProberPool"
@@ -2262,6 +2639,12 @@
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "gtm/datacenter",
+     "name": "key"
+    }
    ]
   },
   "GSLBGlobals": {
@@ -2280,17 +2663,24 @@
      "properties": {
       "synchronizationEnabled": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "gtm/global-settings/general#synchronization",
+       "flag": [
+        "yes",
+        "no"
+       ]
       },
       "synchronizationGroupName": {
        "type": "text",
-       "default": "default"
+       "default": "default",
+       "field": "gtm/global-settings/general#synchronization-group-name"
       },
       "synchronizationTimeTolerance": {
        "type": "integer",
        "minimum": 0,
        "maximum": 600,
        "default": 10,
+       "field": "gtm/global-settings/general#synchronization-time-tolerance",
        "unit": "seconds"
       },
       "synchronizationTimeout": {
@@ -2298,11 +2688,17 @@
        "minimum": 0,
        "maximum": 4294967295,
        "default": 180,
+       "field": "gtm/global-settings/general#synchronization-timeout",
        "unit": "seconds"
       },
       "synchronizeZoneFiles": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "gtm/global-settings/general#synchronize-zone-files",
+       "flag": [
+        "yes",
+        "no"
+       ]
       }
      },
      "closed": true
@@ -2312,7 +2708,14 @@
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "gtm/global-settings/general",
+     "name": "only",
+     "at": "general"
+    }
+   ]
   },
   "GSLBMonitor": {
    "type": "block",
@@ -2329,7 +2732,14 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": [
+      "gtm/monitor/gateway-icmp#description",
+      "gtm/monitor/http#description",
+      "gtm/monitor/https#description",
+      "gtm/monitor/tcp#description",
+      "gtm/monitor/udp#description"
+     ]
     },
     "monitorType": {
      "type": "word",
@@ -2344,13 +2754,27 @@
     },
     "target": {
      "type": "text",
-     "default": "*:*"
+     "default": "*:*",
+     "field": [
+      "gtm/monitor/gateway-icmp#destination",
+      "gtm/monitor/http#destination",
+      "gtm/monitor/https#destination",
+      "gtm/monitor/tcp#destination",
+      "gtm/monitor/udp#destination"
+     ]
     },
     "interval": {
      "type": "integer",
      "minimum": 0,
      "maximum": 86399,
      "default": 30,
+     "field": [
+      "gtm/monitor/gateway-icmp#interval",
+      "gtm/monitor/http#interval",
+      "gtm/monitor/https#interval",
+      "gtm/monitor/tcp#interval",
+      "gtm/monitor/udp#interval"
+     ],
      "unit": "seconds"
     },
     "timeout": {
@@ -2358,6 +2782,13 @@
      "minimum": 0,
      "maximum": 86400,
      "default": 120,
+     "field": [
+      "gtm/monitor/gateway-icmp#timeout",
+      "gtm/monitor/http#timeout",
+      "gtm/monitor/https#timeout",
+      "gtm/monitor/tcp#timeout",
+      "gtm/monitor/udp#timeout"
+     ],
      "unit": "seconds"
     },
     "probeTimeout": {
@@ -2365,15 +2796,44 @@
      "minimum": 0,
      "maximum": 86400,
      "default": 5,
+     "field": [
+      "gtm/monitor/gateway-icmp#probe-timeout",
+      "gtm/monitor/http#probe-timeout",
+      "gtm/monitor/https#probe-timeout",
+      "gtm/monitor/tcp#probe-timeout",
+      "gtm/monitor/udp#probe-timeout"
+     ],
      "unit": "seconds"
     },
     "ignoreDownResponseEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": [
+      "gtm/monitor/gateway-icmp#ignore-down-response",
+      "gtm/monitor/http#ignore-down-response",
+      "gtm/monitor/https#ignore-down-response",
+      "gtm/monitor/tcp#ignore-down-response",
+      "gtm/monitor/udp#ignore-down-response"
+     ],
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "transparent": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": [
+      "gtm/monitor/gateway-icmp#transparent",
+      "gtm/monitor/http#transparent",
+      "gtm/monitor/https#transparent",
+      "gtm/monitor/tcp#transparent",
+      "gtm/monitor/udp#transparent"
+     ],
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     }
    },
    "required": [
@@ -2388,27 +2848,42 @@
       "properties": {
        "reverseEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "gtm/monitor/http#reverse",
+        "flag": [
+         "enabled",
+         "disabled"
+        ]
        },
        "send": {
         "type": "text",
-        "default": "HEAD / HTTP/1.0\\r\\n\\r\\n"
+        "default": "HEAD / HTTP/1.0\\r\\n\\r\\n",
+        "field": "gtm/monitor/http#send"
        },
        "receive": {
         "type": "text",
-        "default": "HTTP/1."
+        "default": "HTTP/1.",
+        "field": "gtm/monitor/http#recv"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "gtm/monitor/http",
+        "name": "key"
+       }
+      ]
      },
      "https": {
       "type": "block",
       "properties": {
        "ciphers": {
         "type": "text",
-        "default": "DEFAULT"
+        "default": "DEFAULT",
+        "field": "gtm/monitor/https#cipherlist"
        },
        "clientCertificate": {
         "type": "text",
+        "field": "gtm/monitor/https#cert",
         "link": {
          "kinds": [
           "sys/file/ssl-cert"
@@ -2418,17 +2893,30 @@
        },
        "reverseEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "gtm/monitor/https#reverse",
+        "flag": [
+         "enabled",
+         "disabled"
+        ]
        },
        "send": {
         "type": "text",
-        "default": "HEAD / HTTP/1.0\\r\\n\\r\\n"
+        "default": "HEAD / HTTP/1.0\\r\\n\\r\\n",
+        "field": "gtm/monitor/https#send"
        },
        "receive": {
         "type": "text",
-        "default": "HTTP/1."
+        "default": "HTTP/1.",
+        "field": "gtm/monitor/https#recv"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "gtm/monitor/https",
+        "name": "key"
+       }
+      ]
      },
      "gateway-icmp": {
       "type": "block",
@@ -2436,62 +2924,103 @@
        "probeInterval": {
         "type": "integer",
         "minimum": 0,
-        "default": 1
+        "default": 1,
+        "field": "gtm/monitor/gateway-icmp#probe-interval"
        },
        "probeAttempts": {
         "type": "integer",
         "minimum": 0,
-        "default": 3
+        "default": 3,
+        "field": "gtm/monitor/gateway-icmp#probe-attempts"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "gtm/monitor/gateway-icmp",
+        "name": "key"
+       }
+      ]
      },
      "tcp": {
       "type": "block",
       "properties": {
        "reverseEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "gtm/monitor/tcp#reverse",
+        "flag": [
+         "enabled",
+         "disabled"
+        ]
        },
        "send": {
         "type": "text",
-        "default": ""
+        "default": "",
+        "field": "gtm/monitor/tcp#send"
        },
        "receive": {
         "type": "text",
-        "default": ""
+        "default": "",
+        "field": "gtm/monitor/tcp#recv"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "gtm/monitor/tcp",
+        "name": "key"
+       }
+      ]
      },
      "udp": {
       "type": "block",
       "properties": {
        "debugEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "gtm/monitor/udp#debug",
+        "flag": [
+         "yes",
+         "no"
+        ]
        },
        "probeAttempts": {
         "type": "integer",
         "minimum": 0,
-        "default": 3
+        "default": 3,
+        "field": "gtm/monitor/udp#probe-attempts"
        },
        "probeInterval": {
         "type": "integer",
         "minimum": 0,
-        "default": 1
+        "default": 1,
+        "field": "gtm/monitor/udp#probe-interval"
        },
        "reverseEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "gtm/monitor/udp#reverse",
+        "flag": [
+         "enabled",
+         "disabled"
+        ]
        },
        "send": {
         "type": "text",
-        "default": "default send string"
+        "default": "default send string",
+        "field": "gtm/monitor/udp#send"
        },
        "receive": {
         "type": "text",
-        "default": ""
+        "default": "",
+        "field": "gtm/monitor/udp#recv"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "gtm/monitor/udp",
+        "name": "key"
+       }
+      ]
      }
     }
    }
@@ -2511,11 +3040,13 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "gtm/prober-pool#description"
     },
     "enabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "gtm/prober-pool#enabled"
     },
     "lbMode": {
      "type": "word",
@@ -2524,7 +3055,8 @@
       "round-robin"
      ],
      "closed": true,
-     "default": "global-availability"
+     "default": "global-availability",
+     "field": "gtm/prober-pool#load-balancing-mode"
     },
     "members": {
      "type": "list",
@@ -2533,6 +3065,7 @@
       "properties": {
        "server": {
         "type": "text",
+        "field": "gtm/prober-pool/members#name",
         "link": {
          "classes": [
           "GSLBServer"
@@ -2546,23 +3079,32 @@
         "type": "text"
        },
        "remark": {
-        "type": "text"
+        "type": "text",
+        "field": "gtm/prober-pool/members#description"
        },
        "enabled": {
         "type": "flag",
-        "default": true
+        "default": true,
+        "field": "gtm/prober-pool/members#enabled"
        }
       },
       "required": [
        "server"
       ],
       "closed": true
-     }
+     },
+     "field": "gtm/prober-pool#members"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "gtm/prober-pool",
+     "name": "key"
+    }
    ]
   },
   "GSLBServer": {
@@ -2580,11 +3122,13 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "gtm/server#description"
     },
     "enabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "gtm/server#enabled"
     },
     "serverType": {
      "type": "word",
@@ -2593,7 +3137,8 @@
       "generic-host"
      ],
      "closed": true,
-     "default": "bigip"
+     "default": "bigip",
+     "field": "gtm/server#product"
     },
     "proberPreferred": {
      "type": "word",
@@ -2604,7 +3149,8 @@
       "pool"
      ],
      "closed": true,
-     "default": "inherit"
+     "default": "inherit",
+     "field": "gtm/server#prober-preference"
     },
     "proberFallback": {
      "type": "word",
@@ -2617,10 +3163,12 @@
       "pool"
      ],
      "closed": true,
-     "default": "inherit"
+     "default": "inherit",
+     "field": "gtm/server#prober-fallback"
     },
     "proberPool": {
      "type": "text",
+     "field": "gtm/server#prober-pool",
      "link": {
       "classes": [
        "GSLBProberPool"
@@ -2632,6 +3180,7 @@
     },
     "dataCenter": {
      "type": "text",
+     "field": "gtm/server#datacenter",
      "link": {
       "classes": [
        "GSLBDataCenter"
@@ -2650,24 +3199,28 @@
         "type": "text"
        },
        "remark": {
-        "type": "text"
+        "type": "text",
+        "field": "gtm/server/devices#description"
        },
        "address": {
         "type": "address",
         "prefix": "optional",
-        "route_domain": true
+        "route_domain": true,
+        "field": "gtm/server/devices#addresses/name"
        },
        "addressTranslation": {
         "type": "address",
         "prefix": "optional",
-        "route_domain": true
+        "route_domain": true,
+        "field": "gtm/server/devices#addresses/translation"
        }
       },
       "required": [
        "address"
       ],
       "closed": true
-     }
+     },
+     "field": "gtm/server#devices"
     },
     "virtualServers": {
      "type": "list",
@@ -2678,33 +3231,41 @@
         "type": "text"
        },
        "remark": {
-        "type": "text"
+        "type": "text",
+        "field": "gtm/server/virtual-servers#description"
        },
        "enabled": {
         "type": "flag",
-        "default": true
+        "default": true,
+        "field": "gtm/server/virtual-servers#enabled"
        },
        "port": {
         "type": "integer",
         "minimum": 0,
         "maximum": 65535,
-        "default": 0
+        "default": 0,
+        "field": "gtm/server/virtual-servers#destination",
+        "packed": true
        },
        "address": {
         "type": "address",
         "prefix": "optional",
-        "route_domain": true
+        "route_domain": true,
+        "field": "gtm/server/virtual-servers#destination",
+        "packed": true
        },
        "addressTranslation": {
         "type": "address",
         "prefix": "optional",
-        "route_domain": true
+        "route_domain": true,
+        "field": "gtm/server/virtual-servers#translation-address"
        },
        "addressTranslationPort": {
         "type": "integer",
         "minimum": 0,
         "maximum": 65535,
-        "default": 0
+        "default": 0,
+        "field": "gtm/server/virtual-servers#translation-port"
        },
        "monitors": {
         "type": "list",
@@ -2719,17 +3280,20 @@
           ],
           "source": "description"
          }
-        }
+        },
+        "field": "gtm/server/virtual-servers#monitor"
        },
        "name": {
-        "type": "text"
+        "type": "text",
+        "field": "gtm/server/virtual-servers#name"
        }
       },
       "required": [
        "address"
       ],
       "closed": true
-     }
+     },
+     "field": "gtm/server#virtual-servers"
     },
     "virtualServerDiscoveryMode": {
      "type": "word",
@@ -2739,72 +3303,123 @@
       "enabled-no-delete"
      ],
      "closed": true,
-     "default": "disabled"
+     "default": "disabled",
+     "field": "gtm/server#virtual-server-discovery"
     },
     "exposeRouteDomainsEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "gtm/server#expose-route-domains",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "bpsLimit": {
      "type": "integer",
      "minimum": 0,
      "default": 0,
+     "field": "gtm/server#limit-max-bps",
      "unit": "bits per second"
     },
     "bpsLimitEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "gtm/server#limit-max-bps-status",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "ppsLimit": {
      "type": "integer",
      "minimum": 0,
      "default": 0,
+     "field": "gtm/server#limit-max-pps",
      "unit": "packets per second"
     },
     "ppsLimitEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "gtm/server#limit-max-pps-status",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "connectionsLimit": {
      "type": "integer",
      "minimum": 0,
-     "default": 0
+     "default": 0,
+     "field": "gtm/server#limit-max-connections"
     },
     "connectionsLimitEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "gtm/server#limit-max-connections-status",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "cpuUsageLimit": {
      "type": "integer",
      "minimum": 0,
      "default": 0,
+     "field": "gtm/server#limit-cpu-usage",
      "unit": "percent"
     },
     "cpuUsageLimitEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "gtm/server#limit-cpu-usage-status",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "memoryLimit": {
      "type": "integer",
      "minimum": 0,
      "default": 0,
+     "field": "gtm/server#limit-mem-avail",
      "unit": "kilobytes"
     },
     "memoryLimitEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "gtm/server#limit-mem-avail-status",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "serviceCheckProbeEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "gtm/server#iq-allow-service-check",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "pathProbeEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "gtm/server#iq-allow-path",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "snmpProbeEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "gtm/server#iq-allow-snmp",
+     "flag": [
+      "yes",
+      "no"
+     ]
     },
     "monitors": {
      "type": "list",
@@ -2818,7 +3433,8 @@
         "gtm/monitor/*"
        ]
       }
-     }
+     },
+     "field": "gtm/server#monitor"
     }
    },
    "required": [
@@ -2826,7 +3442,13 @@
     "dataCenter",
     "devices"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "gtm/server",
+     "name": "key"
+    }
+   ]
   },
   "HTTPD": {
    "type": "block",
@@ -2870,37 +3492,52 @@
        "closed": true
       }
      ],
-     "default": "all"
+     "default": "all",
+     "field": "sys/httpd#allow",
+     "as": {
+      "all": "All"
+     }
     },
     "authPamIdleTimeout": {
      "type": "integer",
      "minimum": 120,
      "maximum": 2147483647,
      "default": 1200,
+     "field": "sys/httpd#auth-pam-idle-timeout",
      "unit": "seconds"
     },
     "maxClients": {
      "type": "integer",
      "minimum": 10,
      "maximum": 256,
-     "default": 10
+     "default": 10,
+     "field": "sys/httpd#max-clients"
     },
     "sslCiphersuite": {
      "type": "list",
      "of": {
       "type": "text"
-     }
+     },
+     "field": "sys/httpd#ssl-ciphersuite",
+     "join": ":"
     },
     "sslProtocol": {
      "type": "text",
-     "default": "all -SSLv2 -SSLv3 -TLSv1"
+     "default": "all -SSLv2 -SSLv3 -TLSv1",
+     "field": "sys/httpd#ssl-protocol"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/httpd",
+     "name": "only"
+    }
+   ]
   },
   "License": {
    "type": "block",
@@ -3095,6 +3732,7 @@
      ],
      "closed": true,
      "default": "traffic-group-1",
+     "field": "cm/traffic-group#name",
      "link": {
       "classes": [
        "TrafficGroup"
@@ -3109,6 +3747,13 @@
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "cm/traffic-group",
+     "name": "value",
+     "from": "trafficGroup"
+    }
    ]
   },
   "ManagementIp": {
@@ -3124,18 +3769,27 @@
     },
     "address": {
      "type": "address",
-     "prefix": "required"
+     "prefix": "required",
+     "field": "sys/management-ip#name"
     },
     "remark": {
      "type": "text",
-     "default": "configured-statically by DO"
+     "default": "configured-statically by DO",
+     "field": "sys/management-ip#description"
     }
    },
    "required": [
     "address",
     "class"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "sys/management-ip",
+     "name": "value",
+     "from": "address"
+    }
+   ]
   },
   "ManagementIpFirewall": {
    "type": "block",
@@ -3152,7 +3806,8 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "security/firewall/management-ip-rules#description"
     },
     "rules": {
      "type": "list",
@@ -3160,13 +3815,15 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "text"
+        "type": "text",
+        "field": "security/firewall/management-ip-rules/rules#name"
        },
        "label": {
         "type": "text"
        },
        "remark": {
-        "type": "text"
+        "type": "text",
+        "field": "security/firewall/management-ip-rules/rules#description"
        },
        "action": {
         "type": "word",
@@ -3176,7 +3833,8 @@
          "accept-decisively",
          "reject"
         ],
-        "closed": true
+        "closed": true,
+        "field": "security/firewall/management-ip-rules/rules#action"
        },
        "protocol": {
         "type": "word",
@@ -3186,19 +3844,27 @@
          "udp"
         ],
         "closed": true,
-        "default": "any"
+        "default": "any",
+        "field": "security/firewall/management-ip-rules/rules#ip-protocol"
        },
        "source": {
         "type": "block",
-        "class": "FirewallRuleEnd"
+        "class": "FirewallRuleEnd",
+        "field": "security/firewall/management-ip-rules/rules#source"
        },
        "destination": {
         "type": "block",
-        "class": "FirewallRuleEnd"
+        "class": "FirewallRuleEnd",
+        "field": "security/firewall/management-ip-rules/rules#destination"
        },
        "loggingEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "security/firewall/management-ip-rules/rules#log",
+        "flag": [
+         "yes",
+         "no"
+        ]
        }
       },
       "required": [
@@ -3206,14 +3872,21 @@
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "security/firewall/management-ip-rules#rules"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "security/firewall/management-ip-rules",
+     "name": "only"
+    }
+   ]
   },
   "ManagementRoute": {
    "type": "block",
@@ -3227,10 +3900,12 @@
      "closed": true
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/management-route#description"
     },
     "gw": {
-     "type": "address"
+     "type": "address",
+     "field": "sys/management-route#gateway"
     },
     "network": {
      "type": "choice",
@@ -3249,13 +3924,15 @@
        "route_domain": true
       }
      ],
-     "default": "default"
+     "default": "default",
+     "field": "sys/management-route#network"
     },
     "mtu": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 0
+     "default": 0,
+     "field": "sys/management-route#mtu"
     },
     "type": {
      "type": "word",
@@ -3263,12 +3940,19 @@
       "interface",
       "blackhole"
      ],
-     "closed": true
+     "closed": true,
+     "field": "sys/management-route#type"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "sys/management-route",
+     "name": "key"
+    }
    ]
   },
   "MirrorIp": {
@@ -3284,18 +3968,26 @@
     },
     "primaryIp": {
      "type": "text",
-     "default": "any6"
+     "default": "any6",
+     "field": "cm/device#mirror-ip"
     },
     "secondaryIp": {
      "type": "text",
-     "default": "any6"
+     "default": "any6",
+     "field": "cm/device#mirror-secondary-ip"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "cm/device",
+     "name": "device"
+    }
+   ]
   },
   "NTP": {
    "type": "block",
@@ -3312,18 +4004,26 @@
      "type": "list",
      "of": {
       "type": "host"
-     }
+     },
+     "field": "sys/ntp#servers"
     },
     "timezone": {
      "type": "text",
-     "default": "UTC"
+     "default": "UTC",
+     "field": "sys/ntp#timezone"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/ntp",
+     "name": "only"
+    }
+   ]
   },
   "NetAddressList": {
    "type": "block",
@@ -3337,20 +4037,28 @@
      "closed": true
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "net/address-list#description"
     },
     "addresses": {
      "type": "list",
      "of": {
       "type": "text"
-     }
+     },
+     "field": "net/address-list#addresses"
     }
    },
    "required": [
     "addresses",
     "class"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "net/address-list",
+     "name": "key"
+    }
+   ]
   },
   "NetPortList": {
    "type": "block",
@@ -3364,7 +4072,8 @@
      "closed": true
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "net/port-list#description"
     },
     "ports": {
      "type": "list",
@@ -3378,14 +4087,21 @@
         "type": "text"
        }
       ]
-     }
+     },
+     "field": "net/port-list#ports"
     }
    },
    "required": [
     "class",
     "ports"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "net/port-list",
+     "name": "key"
+    }
+   ]
   },
   "PartitionAccess": {
    "type": "block",
@@ -3405,7 +4121,8 @@
       "no-access",
       "resource-admin"
      ],
-     "closed": true
+     "closed": true,
+     "field": "/role"
     }
    },
    "required": [
@@ -3429,19 +4146,22 @@
      "minimum": 1,
      "maximum": 255,
      "default": 7,
+     "field": "auth/password-policy#expiration-warning",
      "unit": "days"
     },
     "minLength": {
      "type": "integer",
      "minimum": 6,
      "maximum": 255,
-     "default": 6
+     "default": 6,
+     "field": "auth/password-policy#minimum-length"
     },
     "minDurationDays": {
      "type": "integer",
      "minimum": 0,
      "maximum": 255,
      "default": 0,
+     "field": "auth/password-policy#min-duration",
      "unit": "days"
     },
     "maxDurationDays": {
@@ -3449,6 +4169,7 @@
      "minimum": 0,
      "maximum": 99999,
      "default": 99999,
+     "field": "auth/password-policy#max-duration",
      "unit": "days"
     },
     "lockoutDurationSeconds": {
@@ -3456,54 +4177,72 @@
      "minimum": 0,
      "maximum": 999999,
      "default": 0,
+     "field": "auth/password-policy#lockout-duration",
      "unit": "seconds"
     },
     "maxLoginFailures": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 0
+     "default": 0,
+     "field": "auth/password-policy#max-login-failures"
     },
     "passwordMemory": {
      "type": "integer",
      "minimum": 0,
      "maximum": 127,
-     "default": 0
+     "default": 0,
+     "field": "auth/password-policy#password-memory"
     },
     "policyEnforcementEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "auth/password-policy#policy-enforcement",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "requiredUppercase": {
      "type": "integer",
      "minimum": 0,
      "maximum": 127,
-     "default": 0
+     "default": 0,
+     "field": "auth/password-policy#required-uppercase"
     },
     "requiredLowercase": {
      "type": "integer",
      "minimum": 0,
      "maximum": 127,
-     "default": 0
+     "default": 0,
+     "field": "auth/password-policy#required-lowercase"
     },
     "requiredNumeric": {
      "type": "integer",
      "minimum": 0,
      "maximum": 127,
-     "default": 0
+     "default": 0,
+     "field": "auth/password-policy#required-numeric"
     },
     "requiredSpecial": {
      "type": "integer",
      "minimum": 0,
      "maximum": 127,
-     "default": 0
+     "default": 0,
+     "field": "auth/password-policy#required-special"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "auth/password-policy",
+     "name": "only"
+    }
+   ]
   },
   "PrivateKeySource": {
    "type": "block",
@@ -3538,25 +4277,35 @@
      "minimum",
      "none"
     ],
-    "closed": true
+    "closed": true,
+    "field": "sys/provision#level"
    },
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/provision",
+     "name": "property"
+    }
+   ]
   },
   "RadiusServer": {
    "type": "block",
    "properties": {
     "server": {
-     "type": "host"
+     "type": "host",
+     "field": "auth/radius-server#server"
     },
     "port": {
      "type": "integer",
-     "default": 1812
+     "default": 1812,
+     "field": "auth/radius-server#port"
     },
     "secret": {
      "type": "text",
+     "field": "auth/radius-server#secret",
      "secret": true
     }
    },
@@ -3577,7 +4326,8 @@
      "closed": true
     },
     "attribute": {
-     "type": "text"
+     "type": "text",
+     "field": "auth/remote-role/role-info#attribute"
     },
     "console": {
      "type": "word",
@@ -3585,16 +4335,23 @@
       "disabled",
       "tmsh"
      ],
-     "default": "disabled"
+     "default": "disabled",
+     "field": "auth/remote-role/role-info#console"
     },
     "remoteAccess": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "auth/remote-role/role-info#deny",
+     "flag": [
+      "disabled",
+      "enabled"
+     ]
     },
     "lineOrder": {
      "type": "integer",
      "minimum": 0,
-     "maximum": 4294967295
+     "maximum": 4294967295,
+     "field": "auth/remote-role/role-info#line-order"
     },
     "role": {
      "type": "word",
@@ -3615,12 +4372,26 @@
       "web-application-security-administrator",
       "web-application-security-editor"
      ],
-     "default": "no-access"
+     "default": "no-access",
+     "field": "auth/remote-role/role-info#role"
     },
     "userPartition": {
      "type": "text",
      "min_length": 1,
-     "default": "Common"
+     "default": "Common",
+     "field": "auth/remote-role/role-info#user-partition",
+     "as": {
+      "all": "All"
+     },
+     "link": {
+      "kinds": [
+       "auth/partition"
+      ],
+      "words": [
+       "all"
+      ],
+      "source": "description"
+     }
     }
    },
    "required": [
@@ -3629,7 +4400,13 @@
     "lineOrder",
     "userPartition"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "auth/remote-role/role-info",
+     "name": "key"
+    }
+   ]
   },
   "Route": {
    "type": "block",
@@ -3645,7 +4422,8 @@
     "gw": {
      "type": "address",
      "prefix": "optional",
-     "route_domain": true
+     "route_domain": true,
+     "field": "net/route#gw"
     },
     "network": {
      "type": "choice",
@@ -3664,16 +4442,19 @@
        "route_domain": true
       }
      ],
-     "default": "default"
+     "default": "default",
+     "field": "net/route#network"
     },
     "mtu": {
      "type": "integer",
      "minimum": 0,
-     "maximum": 9198
+     "maximum": 9198,
+     "field": "net/route#mtu"
     },
     "target": {
      "type": "text",
      "min_length": 0,
+     "field": "net/route#tm-interface",
      "link": {
       "classes": [
        "VLAN",
@@ -3693,6 +4474,15 @@
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/route",
+     "name": "key",
+     "folders": {
+      "localOnly": "LOCAL_ONLY"
+     }
+    }
    ]
   },
   "RouteDomain": {
@@ -3709,10 +4499,12 @@
     "id": {
      "type": "integer",
      "minimum": 0,
-     "maximum": 65534
+     "maximum": 65534,
+     "field": "net/route-domain#id"
     },
     "parent": {
      "type": "text",
+     "field": "net/route-domain#parent",
      "link": {
       "classes": [
        "RouteDomain"
@@ -3724,6 +4516,7 @@
     },
     "bandWidthControllerPolicy": {
      "type": "text",
+     "field": "net/route-domain#bwc-policy",
      "link": {
       "kinds": [
        "net/bwc/policy"
@@ -3735,10 +4528,12 @@
      "type": "integer",
      "minimum": 0,
      "maximum": 4294967295,
-     "default": 0
+     "default": 0,
+     "field": "net/route-domain#connection-limit"
     },
     "flowEvictionPolicy": {
      "type": "text",
+     "field": "net/route-domain#flow-eviction-policy",
      "link": {
       "kinds": [
        "ltm/eviction-policy"
@@ -3748,6 +4543,7 @@
     },
     "ipIntelligencePolicy": {
      "type": "text",
+     "field": "net/route-domain#ip-intelligence-policy",
      "link": {
       "kinds": [
        "security/ip-intelligence/policy"
@@ -3757,6 +4553,7 @@
     },
     "enforcedFirewallPolicy": {
      "type": "text",
+     "field": "net/route-domain#fw-enforced-policy",
      "link": {
       "classes": [
        "FirewallPolicy"
@@ -3769,6 +4566,7 @@
     },
     "stagedFirewallPolicy": {
      "type": "text",
+     "field": "net/route-domain#fw-staged-policy",
      "link": {
       "classes": [
        "FirewallPolicy"
@@ -3781,6 +4579,7 @@
     },
     "securityNatPolicy": {
      "type": "text",
+     "field": "net/route-domain#security-nat-policy",
      "link": {
       "kinds": [
        "security/nat/policy"
@@ -3790,6 +4589,7 @@
     },
     "servicePolicy": {
      "type": "text",
+     "field": "net/route-domain#service-policy",
      "link": {
       "kinds": [
        "net/service-policy"
@@ -3799,7 +4599,12 @@
     },
     "strict": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/route-domain#strict",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "routingProtocols": {
      "type": "list",
@@ -3816,7 +4621,8 @@
        "RIPng"
       ],
       "closed": true
-     }
+     },
+     "field": "net/route-domain#routing-protocol"
     },
     "vlans": {
      "type": "list",
@@ -3830,14 +4636,21 @@
         "net/vlan"
        ]
       }
-     }
+     },
+     "field": "net/route-domain#vlans"
     }
    },
    "required": [
     "class",
     "id"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "net/route-domain",
+     "name": "key"
+    }
+   ]
   },
   "RouteMap": {
    "type": "block",
@@ -3856,7 +4669,8 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "integer"
+        "type": "integer",
+        "field": "net/routing/route-map/entries#name"
        },
        "action": {
         "type": "word",
@@ -3864,13 +4678,15 @@
          "permit",
          "deny"
         ],
-        "closed": true
+        "closed": true,
+        "field": "net/routing/route-map/entries#action"
        },
        "match": {
         "type": "block",
         "properties": {
          "asPath": {
           "type": "text",
+          "field": "net/routing/route-map/entries#match/as-path",
           "link": {
            "classes": [
             "RoutingAsPath"
@@ -3879,14 +4695,17 @@
          },
          "ipv4": {
           "type": "block",
-          "class": "RouteMapFamilyMatch"
+          "class": "RouteMapFamilyMatch",
+          "field": "net/routing/route-map/entries#match/ipv4"
          },
          "ipv6": {
           "type": "block",
-          "class": "RouteMapFamilyMatch"
+          "class": "RouteMapFamilyMatch",
+          "field": "net/routing/route-map/entries#match/ipv6"
          }
         },
-        "closed": true
+        "closed": true,
+        "field": "net/routing/route-map/entries#match"
        }
       },
       "required": [
@@ -3894,11 +4713,13 @@
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/route-map#entries"
     },
     "routeDomain": {
      "type": "text",
      "default": "0",
+     "field": "net/routing/route-map#route-domain",
      "link": {
       "classes": [
        "RouteDomain"
@@ -3912,6 +4733,12 @@
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/routing/route-map",
+     "name": "key"
+    }
    ]
   },
   "RouteMapFamilyMatch": {
@@ -3919,11 +4746,13 @@
    "properties": {
     "address": {
      "type": "block",
-     "class": "RouteMapPrefixMatch"
+     "class": "RouteMapPrefixMatch",
+     "field": "/address"
     },
     "nextHop": {
      "type": "block",
-     "class": "RouteMapPrefixMatch"
+     "class": "RouteMapPrefixMatch",
+     "field": "/next-hop"
     }
    },
    "closed": true
@@ -3933,6 +4762,7 @@
    "properties": {
     "prefixList": {
      "type": "text",
+     "field": "/prefix-list",
      "link": {
       "classes": [
        "RoutingPrefixList"
@@ -3956,7 +4786,8 @@
      "type": "text"
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "net/routing/access-list#description"
     },
     "entries": {
      "type": "list",
@@ -3964,7 +4795,8 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "integer"
+        "type": "integer",
+        "field": "net/routing/access-list/entries#name"
        },
        "action": {
         "type": "word",
@@ -3972,21 +4804,29 @@
          "permit",
          "deny"
         ],
-        "closed": true
+        "closed": true,
+        "field": "net/routing/access-list/entries#action"
        },
        "destination": {
         "type": "address",
         "prefix": "optional",
-        "default": "::"
+        "default": "::",
+        "field": "net/routing/access-list/entries#destination"
        },
        "exactMatchEnabled": {
         "type": "flag",
-        "default": false
+        "default": false,
+        "field": "net/routing/access-list/entries#exact-match",
+        "flag": [
+         "enabled",
+         "disabled"
+        ]
        },
        "source": {
         "type": "address",
         "prefix": "optional",
-        "default": "::"
+        "default": "::",
+        "field": "net/routing/access-list/entries#source"
        }
       },
       "required": [
@@ -3994,12 +4834,19 @@
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/access-list#entries"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/routing/access-list",
+     "name": "key"
+    }
    ]
   },
   "RoutingAsPath": {
@@ -4019,10 +4866,12 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "integer"
+        "type": "integer",
+        "field": "net/routing/as-path/entries#name"
        },
        "regex": {
-        "type": "text"
+        "type": "text",
+        "field": "net/routing/as-path/entries#regex"
        }
       },
       "required": [
@@ -4030,12 +4879,19 @@
        "regex"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/as-path#entries"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/routing/as-path",
+     "name": "key"
+    }
    ]
   },
   "RoutingBGP": {
@@ -4052,7 +4908,8 @@
     "localAS": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 4294967295
+     "maximum": 4294967295,
+     "field": "net/routing/bgp#local-as"
     },
     "addressFamilies": {
      "type": "list",
@@ -4066,7 +4923,8 @@
          "ipv6",
          "all"
         ],
-        "closed": true
+        "closed": true,
+        "field": "net/routing/bgp#address-family/name"
        },
        "redistributionList": {
         "type": "list",
@@ -4083,10 +4941,12 @@
             "rip",
             "static"
            ],
-           "closed": true
+           "closed": true,
+           "field": "net/routing/bgp#address-family/redistribute/name"
           },
           "routeMap": {
            "type": "text",
+           "field": "net/routing/bgp#address-family/redistribute/route-map",
            "link": {
             "classes": [
              "RouteMap"
@@ -4098,27 +4958,35 @@
           "routingProtocol"
          ],
          "closed": true
-        }
+        },
+        "field": "net/routing/bgp#address-family/redistribute"
        }
       },
       "required": [
        "internetProtocol"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/bgp#address-family"
     },
     "gracefulRestart": {
      "type": "block",
      "properties": {
       "gracefulResetEnabled": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "net/routing/bgp#graceful-restart/graceful-reset",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "restartTime": {
        "type": "integer",
        "minimum": 0,
        "maximum": 3600,
        "default": 0,
+       "field": "net/routing/bgp#graceful-restart/restart-time",
        "unit": "seconds"
       },
       "stalePathTime": {
@@ -4126,22 +4994,26 @@
        "minimum": 0,
        "maximum": 3600,
        "default": 0,
+       "field": "net/routing/bgp#graceful-restart/stalepath-time",
        "unit": "seconds"
       }
      },
-     "closed": true
+     "closed": true,
+     "field": "net/routing/bgp#graceful-restart"
     },
     "holdTime": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 90
+     "default": 90,
+     "field": "net/routing/bgp#hold-time"
     },
     "keepAlive": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 30
+     "default": 30,
+     "field": "net/routing/bgp#keep-alive"
     },
     "neighbors": {
      "type": "list",
@@ -4151,7 +5023,8 @@
        "address": {
         "type": "address",
         "prefix": "optional",
-        "route_domain": true
+        "route_domain": true,
+        "field": "net/routing/bgp/neighbor#name"
        },
        "addressFamilies": {
         "type": "list",
@@ -4165,27 +5038,36 @@
             "ipv6",
             "all"
            ],
-           "closed": true
+           "closed": true,
+           "field": "net/routing/bgp/neighbor#address-family/name"
           },
           "asOverrideEnabled": {
            "type": "flag",
-           "default": false
+           "default": false,
+           "field": "net/routing/bgp/neighbor#address-family/as-override",
+           "flag": [
+            "enabled",
+            "disabled"
+           ]
           }
          },
          "required": [
           "internetProtocol"
          ],
          "closed": true
-        }
+        },
+        "field": "net/routing/bgp/neighbor#address-family"
        },
        "ebgpMultihop": {
         "type": "integer",
         "minimum": 1,
         "maximum": 255,
-        "default": 1
+        "default": 1,
+        "field": "net/routing/bgp/neighbor#ebgp-multihop"
        },
        "peerGroup": {
         "type": "text",
+        "field": "net/routing/bgp/neighbor#peer-group",
         "link": {
          "within": "RoutingBGP.peerGroups[].name"
         }
@@ -4196,7 +5078,8 @@
        "peerGroup"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/bgp#neighbor"
     },
     "peerGroups": {
      "type": "list",
@@ -4204,7 +5087,8 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "text"
+        "type": "text",
+        "field": "net/routing/bgp/peer-group#name"
        },
        "addressFamilies": {
         "type": "list",
@@ -4217,17 +5101,24 @@
             "ipv4",
             "ipv6"
            ],
-           "closed": true
+           "closed": true,
+           "field": "net/routing/bgp/peer-group#address-family/name"
           },
           "softReconfigurationInboundEnabled": {
            "type": "flag",
-           "default": false
+           "default": false,
+           "field": "net/routing/bgp/peer-group#address-family/soft-reconfiguration-inbound",
+           "flag": [
+            "enabled",
+            "disabled"
+           ]
           },
           "routeMap": {
            "type": "block",
            "properties": {
             "in": {
              "type": "text",
+             "field": "net/routing/bgp/peer-group#address-family/route-map/in",
              "link": {
               "classes": [
                "RouteMap"
@@ -4236,6 +5127,7 @@
             },
             "out": {
              "type": "text",
+             "field": "net/routing/bgp/peer-group#address-family/route-map/out",
              "link": {
               "classes": [
                "RouteMap"
@@ -4243,29 +5135,34 @@
              }
             }
            },
-           "closed": true
+           "closed": true,
+           "field": "net/routing/bgp/peer-group#address-family/route-map"
           }
          },
          "required": [
           "internetProtocol"
          ],
          "closed": true
-        }
+        },
+        "field": "net/routing/bgp/peer-group#address-family"
        },
        "remoteAS": {
         "type": "integer",
-        "default": 0
+        "default": 0,
+        "field": "net/routing/bgp/peer-group#remote-as"
        }
       },
       "required": [
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/bgp#peer-group"
     },
     "routeDomain": {
      "type": "text",
      "default": "0",
+     "field": "net/routing/bgp#route-domain",
      "link": {
       "classes": [
        "RouteDomain"
@@ -4277,14 +5174,21 @@
     },
     "routerId": {
      "type": "text",
-     "default": "any6"
+     "default": "any6",
+     "field": "net/routing/bgp#router-id"
     }
    },
    "required": [
     "class",
     "localAS"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "net/routing/bgp",
+     "name": "key"
+    }
+   ]
   },
   "RoutingPrefixList": {
    "type": "block",
@@ -4303,7 +5207,8 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "integer"
+        "type": "integer",
+        "field": "net/routing/prefix-list/entries#name"
        },
        "action": {
         "type": "word",
@@ -4311,16 +5216,19 @@
          "permit",
          "deny"
         ],
-        "closed": true
+        "closed": true,
+        "field": "net/routing/prefix-list/entries#action"
        },
        "prefix": {
         "type": "address",
         "prefix": "required",
-        "default": "::/0"
+        "default": "::/0",
+        "field": "net/routing/prefix-list/entries#prefix"
        },
        "prefixLengthRange": {
         "type": "text",
-        "default": "0"
+        "default": "0",
+        "field": "net/routing/prefix-list/entries#prefix-len-range"
        }
       },
       "required": [
@@ -4328,11 +5236,13 @@
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "net/routing/prefix-list#entries"
     },
     "routeDomain": {
      "type": "text",
      "default": "0",
+     "field": "net/routing/prefix-list#route-domain",
      "link": {
       "classes": [
        "RouteDomain"
@@ -4346,6 +5256,12 @@
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/routing/prefix-list",
+     "name": "key"
+    }
    ]
   },
   "SSHD": {
@@ -4376,10 +5292,15 @@
        ],
        "closed": true
       }
-     ]
+     ],
+     "field": "sys/sshd#allow",
+     "as": {
+      "all": "All"
+     }
     },
     "banner": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/sshd#banner-text"
     },
     "ciphers": {
      "type": "list",
@@ -4403,17 +5324,22 @@
        "chacha20-poly1305@openssh.com"
       ],
       "closed": true
-     }
+     },
+     "field": "sys/sshd#include",
+     "packed": true
     },
     "inactivityTimeout": {
      "type": "integer",
      "minimum": 0,
      "maximum": 2147483647,
      "default": 0,
+     "field": "sys/sshd#inactivity-timeout",
      "unit": "seconds"
     },
     "loginGraceTime": {
      "type": "integer",
+     "field": "sys/sshd#include",
+     "packed": true,
      "unit": "seconds"
     },
     "MACS": {
@@ -4441,7 +5367,9 @@
        "umac-128-etm@openssh.com"
       ],
       "closed": true
-     }
+     },
+     "field": "sys/sshd#include",
+     "packed": true
     },
     "kexAlgorithms": {
      "type": "list",
@@ -4465,25 +5393,39 @@
        "gss-group14-sha1-"
       ],
       "closed": true
-     }
+     },
+     "field": "sys/sshd#include",
+     "packed": true
     },
     "maxAuthTries": {
-     "type": "integer"
+     "type": "integer",
+     "field": "sys/sshd#include",
+     "packed": true
     },
     "maxStartups": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/sshd#include",
+     "packed": true
     },
     "protocol": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 2
+     "maximum": 2,
+     "field": "sys/sshd#include",
+     "packed": true
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/sshd",
+     "name": "only"
+    }
+   ]
   },
   "SecurityAnalytics": {
    "type": "block",
@@ -4501,99 +5443,199 @@
      "properties": {
       "collectClientIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#acl-rules/collect-client-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectClientPortEnabled": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "security/analytics/settings#acl-rules/collect-client-port",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectDestinationIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#acl-rules/collect-dest-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectDestinationPortEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#acl-rules/collect-dest-port",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectServerSideStatsEnabled": {
        "type": "flag",
-       "default": false
+       "default": false,
+       "field": "security/analytics/settings#acl-rules/collect-server-side-stats",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       }
-     }
+     },
+     "field": "security/analytics/settings#acl-rules"
     },
     "collectAllDosStatsEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "security/analytics/settings#collect-all-dos-statistic",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "collectedStatsExternalLoggingEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "security/analytics/settings#collected-stats-external-logging",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "collectedStatsInternalLoggingEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "security/analytics/settings#collected-stats-internal-logging",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "dns": {
      "type": "block",
      "properties": {
       "collectClientIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#dns/collect-client-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectDestinationIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#dns/collect-destination-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       }
-     }
+     },
+     "field": "security/analytics/settings#dns"
     },
     "collectDnsStatsEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "security/analytics/settings#dns-collect-stats",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "dosL2L4": {
      "type": "block",
      "properties": {
       "collectClientIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#dos-l2-l4/collect-client-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectDestinationGeoEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#dos-l2-l4/collect-dest-geo",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       }
-     }
+     },
+     "field": "security/analytics/settings#dos-l2-l4"
     },
     "collectDosL3StatsEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "security/analytics/settings#dosl3-collect-stats",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "collectFirewallAclStatsEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "security/analytics/settings#fw-acl-collect-stats",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "collectFirewallDropsStatsEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "security/analytics/settings#fw-drops-collect-stats",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "collectIpReputationStatsEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "security/analytics/settings#ip-reputation-collect-stats",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "l3L4Errors": {
      "type": "block",
      "properties": {
       "collectClientIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#l3-l4-errors/collect-client-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       },
       "collectDestinationIpEnabled": {
        "type": "flag",
-       "default": true
+       "default": true,
+       "field": "security/analytics/settings#l3-l4-errors/collect-dest-ip",
+       "flag": [
+        "enabled",
+        "disabled"
+       ]
       }
-     }
+     },
+     "field": "security/analytics/settings#l3-l4-errors"
     },
     "publisher": {
      "type": "text",
+     "field": "security/analytics/settings#publisher",
      "link": {
       "kinds": [
        "sys/log-config/publisher"
@@ -4606,10 +5648,16 @@
     },
     "collectSipStatsEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "security/analytics/settings#sip-collect-stats",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "smtpConfig": {
      "type": "text",
+     "field": "security/analytics/settings#smtp-config",
      "link": {
       "kinds": [
        "sys/smtp-server"
@@ -4622,14 +5670,25 @@
     },
     "collectStaleRulesEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "security/analytics/settings#stale-rules/collect",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "security/analytics/settings",
+     "name": "only"
+    }
+   ]
   },
   "SecurityWaf": {
    "type": "block",
@@ -4720,7 +5779,8 @@
          "total_umu_max_size",
          "total_xml_memory"
         ],
-        "closed": true
+        "closed": true,
+        "field": "asm/advanced-settings#name"
        }
       },
       "required": [
@@ -4736,7 +5796,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4745,7 +5806,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4754,7 +5816,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4763,7 +5826,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4772,7 +5836,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4781,7 +5846,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4790,7 +5856,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4799,7 +5866,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4808,7 +5876,8 @@
          "properties": {
           "value": {
            "type": "text",
-           "min_length": 1
+           "min_length": 1,
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4816,7 +5885,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4824,7 +5894,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4832,7 +5903,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4840,7 +5912,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4848,7 +5921,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4856,7 +5930,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4864,7 +5939,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4872,7 +5948,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4880,7 +5957,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4888,7 +5966,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4896,7 +5975,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4904,7 +5984,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4912,7 +5993,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4920,7 +6002,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4928,7 +6011,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4936,7 +6020,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4944,7 +6029,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4952,7 +6038,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4960,7 +6047,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4968,7 +6056,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4976,7 +6065,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4984,7 +6074,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -4992,7 +6083,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5000,7 +6092,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5008,7 +6101,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5016,7 +6110,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5024,7 +6119,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5032,7 +6128,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5040,7 +6137,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5048,7 +6146,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5056,7 +6155,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5064,7 +6164,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5072,7 +6173,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5080,7 +6182,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5088,7 +6191,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5096,7 +6200,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5104,7 +6209,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         },
@@ -5112,7 +6218,8 @@
          "type": "block",
          "properties": {
           "value": {
-           "type": "integer"
+           "type": "integer",
+           "field": "asm/advanced-settings#value"
           }
          }
         }
@@ -5125,7 +6232,15 @@
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "asm/advanced-settings",
+     "name": "value",
+     "from": "name",
+     "at": "advancedSettings[]"
+    }
+   ]
   },
   "SelfIp": {
    "type": "block",
@@ -5141,7 +6256,8 @@
     "address": {
      "type": "address",
      "prefix": "optional",
-     "route_domain": true
+     "route_domain": true,
+     "field": "net/self#address"
     },
     "trafficGroup": {
      "type": "word",
@@ -5151,6 +6267,7 @@
      ],
      "closed": true,
      "default": "traffic-group-local-only",
+     "field": "net/self#traffic-group",
      "link": {
       "classes": [
        "TrafficGroup"
@@ -5163,6 +6280,7 @@
     },
     "vlan": {
      "type": "text",
+     "field": "net/self#vlan",
      "link": {
       "classes": [
        "VLAN",
@@ -5193,10 +6311,12 @@
        "closed": true
       }
      ],
-     "default": "none"
+     "default": "none",
+     "field": "net/self#allow-service"
     },
     "enforcedFirewallPolicy": {
      "type": "text",
+     "field": "net/self#fw-enforced-policy",
      "link": {
       "classes": [
        "FirewallPolicy"
@@ -5208,6 +6328,7 @@
     },
     "stagedFirewallPolicy": {
      "type": "text",
+     "field": "net/self#fw-staged-policy",
      "link": {
       "classes": [
        "FirewallPolicy"
@@ -5223,7 +6344,13 @@
     "class",
     "vlan"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "net/self",
+     "name": "key"
+    }
+   ]
   },
   "SnmpAgent": {
    "type": "block",
@@ -5237,10 +6364,12 @@
      "closed": true
     },
     "contact": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/snmp#sys-contact"
     },
     "location": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/snmp#sys-location"
     },
     "allowList": {
      "type": "list",
@@ -5248,22 +6377,39 @@
       "type": "address",
       "prefix": "optional",
       "route_domain": true
-     }
+     },
+     "field": "sys/snmp#allowed-addresses"
     },
     "snmpV1": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/snmp#snmpv1",
+     "flag": [
+      "enable",
+      "disabled"
+     ]
     },
     "snmpV2c": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/snmp#snmpv2c",
+     "flag": [
+      "enable",
+      "disabled"
+     ]
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/snmp",
+     "name": "only"
+    }
+   ]
   },
   "SnmpCommunity": {
    "type": "block",
@@ -5278,13 +6424,20 @@
     },
     "ipv6": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "sys/snmp/communities#ipv6",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "source": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/snmp/communities#source"
     },
     "oid": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/snmp/communities#oid-subset"
     },
     "access": {
      "type": "word",
@@ -5293,16 +6446,24 @@
       "rw"
      ],
      "closed": true,
-     "default": "ro"
+     "default": "ro",
+     "field": "sys/snmp/communities#access"
     },
     "name": {
      "type": "text",
+     "field": "sys/snmp/communities#community-name",
      "secret": true
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "sys/snmp/communities",
+     "name": "key"
+    }
    ],
    "secret_name": true
   },
@@ -5325,16 +6486,19 @@
       "3"
      ],
      "closed": true,
-     "default": "2c"
+     "default": "2c",
+     "field": "sys/snmp/traps#version"
     },
     "destination": {
-     "type": "host"
+     "type": "host",
+     "field": "sys/snmp/traps#host"
     },
     "port": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 162
+     "default": 162,
+     "field": "sys/snmp/traps#port"
     },
     "network": {
      "type": "word",
@@ -5343,7 +6507,11 @@
       "other"
      ],
      "closed": true,
-     "default": "management"
+     "default": "management",
+     "field": "sys/snmp/traps#network",
+     "as": {
+      "management": "mgmt"
+     }
     }
    },
    "required": [
@@ -5361,6 +6529,7 @@
       "properties": {
        "community": {
         "type": "text",
+        "field": "sys/snmp/traps#community",
         "secret": true
        }
       },
@@ -5373,6 +6542,7 @@
       "properties": {
        "community": {
         "type": "text",
+        "field": "sys/snmp/traps#community",
         "secret": true
        }
       },
@@ -5384,7 +6554,8 @@
       "type": "block",
       "properties": {
        "securityName": {
-        "type": "text"
+        "type": "text",
+        "field": "sys/snmp/traps#security-name"
        },
        "authentication": {
         "type": "block",
@@ -5396,10 +6567,12 @@
            "md5",
            "sha256"
           ],
-          "closed": true
+          "closed": true,
+          "field": "sys/snmp/traps#auth-protocol"
          },
          "password": {
           "type": "text",
+          "field": "sys/snmp/traps#auth-password",
           "secret": true
          }
         },
@@ -5419,16 +6592,19 @@
            "des",
            "aes256"
           ],
-          "closed": true
+          "closed": true,
+          "field": "sys/snmp/traps#privacy-protocol"
          },
          "password": {
           "type": "text",
+          "field": "sys/snmp/traps#privacy-password",
           "secret": true
          }
         }
        },
        "engineId": {
-        "type": "text"
+        "type": "text",
+        "field": "sys/snmp/traps#engine-id"
        }
       },
       "required": [
@@ -5437,7 +6613,13 @@
       ]
      }
     }
-   }
+   },
+   "objects": [
+    {
+     "kind": "sys/snmp/traps",
+     "name": "key"
+    }
+   ]
   },
   "SnmpTrapEvents": {
    "type": "block",
@@ -5452,21 +6634,42 @@
     },
     "agentStartStop": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/snmp#agent-trap",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "authentication": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "sys/snmp#auth-trap",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "device": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/snmp#bigip-traps",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     }
    },
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/snmp",
+     "name": "only"
+    }
+   ]
   },
   "SnmpUser": {
    "type": "block",
@@ -5491,10 +6694,12 @@
         "md5"
        ],
        "closed": true,
-       "default": "sha"
+       "default": "sha",
+       "field": "sys/snmp/users#auth-protocol"
       },
       "password": {
        "type": "text",
+       "field": "sys/snmp/users#auth-password",
        "secret": true
       }
      },
@@ -5518,10 +6723,12 @@
         "des"
        ],
        "closed": true,
-       "default": "aes"
+       "default": "aes",
+       "field": "sys/snmp/users#privacy-protocol"
       },
       "password": {
        "type": "text",
+       "field": "sys/snmp/users#privacy-password",
        "secret": true
       }
      },
@@ -5532,7 +6739,8 @@
     },
     "oid": {
      "type": "text",
-     "default": ".1"
+     "default": ".1",
+     "field": "sys/snmp/users#oid-subset"
     },
     "access": {
      "type": "word",
@@ -5541,15 +6749,23 @@
       "rw"
      ],
      "closed": true,
-     "default": "ro"
+     "default": "ro",
+     "field": "sys/snmp/users#access"
     },
     "name": {
-     "type": "text"
+     "type": "text",
+     "field": "sys/snmp/users#username"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "sys/snmp/users",
+     "name": "key"
+    }
    ]
   },
   "SyslogRemoteServer": {
@@ -5564,23 +6780,33 @@
      "closed": true
     },
     "host": {
-     "type": "host"
+     "type": "host",
+     "field": "sys/syslog#remote-servers/host"
     },
     "localIp": {
-     "type": "address"
+     "type": "address",
+     "field": "sys/syslog#remote-servers/local-ip"
     },
     "remotePort": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 514
+     "default": 514,
+     "field": "sys/syslog#remote-servers/remote-port"
     }
    },
    "required": [
     "class",
     "host"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "sys/syslog",
+     "name": "only",
+     "entry": "remote-servers"
+    }
+   ]
   },
   "System": {
    "type": "block",
@@ -5595,13 +6821,15 @@
     },
     "hostname": {
      "type": "hostname",
-     "default": "bigip1"
+     "default": "bigip1",
+     "field": "sys/global-settings#hostname"
     },
     "consoleInactivityTimeout": {
      "type": "integer",
      "minimum": 0,
      "maximum": 2147483647,
      "default": 0,
+     "field": "sys/global-settings#console-inactivity-timeout",
      "unit": "seconds"
     },
     "cliInactivityTimeout": {
@@ -5609,23 +6837,45 @@
      "minimum": 0,
      "maximum": 128849018820,
      "default": 0,
+     "field": "cli/global-settings#idle-timeout",
+     "divide": 60,
      "unit": "seconds"
     },
     "autoPhonehome": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/software/update#auto-phonehome",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "autoCheck": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/software/update#auto-check",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "tmshAuditLog": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "cli/global-settings#audit",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "guiAuditLog": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "sys/global-settings#gui-audit",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "mcpAuditLog": {
      "type": "word",
@@ -5636,37 +6886,71 @@
       "all"
      ],
      "closed": true,
-     "default": "enable"
+     "default": "enable",
+     "field": "sys/db#value"
     },
     "preserveOrigDhcpRoutes": {
      "type": "flag",
      "default": false
     },
     "mgmtDhcpEnabled": {
-     "type": "flag"
+     "type": "flag",
+     "field": "sys/global-settings#mgmt-dhcp",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "guiSecurityBanner": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "sys/global-settings#gui-security-banner",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "guiSecurityBannerText": {
      "type": "text",
-     "default": "Welcome to the BIG-IP Configuration Utility.\n\nLog in with your username and password using the fields on the left."
+     "default": "Welcome to the BIG-IP Configuration Utility.\n\nLog in with your username and password using the fields on the left.",
+     "field": "sys/global-settings#gui-security-banner-text"
     },
     "usernamePrompt": {
      "type": "text",
-     "default": "Username"
+     "default": "Username",
+     "field": "sys/global-settings#username-prompt"
     },
     "passwordPrompt": {
      "type": "text",
-     "default": "Password"
+     "default": "Password",
+     "field": "sys/global-settings#password-prompt"
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "sys/global-settings",
+     "name": "only"
+    },
+    {
+     "kind": "cli/global-settings",
+     "name": "only"
+    },
+    {
+     "kind": "sys/software/update",
+     "name": "only"
+    },
+    {
+     "kind": "sys/db",
+     "name": "fixed",
+     "from": "config.auditing",
+     "at": "mcpAuditLog"
+    }
+   ]
   },
   "Tenant": {
    "type": "block",
@@ -5765,88 +7049,137 @@
     },
     "acceptIpOptions": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "ltm/global-settings/traffic-control#accept-ip-options",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "acceptIpSourceRoute": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "ltm/global-settings/traffic-control#accept-ip-source-route",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "allowIpSourceRoute": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "ltm/global-settings/traffic-control#allow-ip-source-route",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "continueMatching": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "ltm/global-settings/traffic-control#continue-matching",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "maxIcmpRate": {
      "type": "integer",
      "minimum": 0,
      "maximum": 2147483647,
-     "default": 100
+     "default": 100,
+     "field": "ltm/global-settings/traffic-control#max-icmp-rate"
     },
     "maxPortFindLinear": {
      "type": "integer",
      "minimum": 0,
      "maximum": 61439,
-     "default": 16
+     "default": 16,
+     "field": "ltm/global-settings/traffic-control#port-find-linear"
     },
     "maxPortFindRandom": {
      "type": "integer",
      "minimum": 0,
      "maximum": 1024,
-     "default": 16
+     "default": 16,
+     "field": "ltm/global-settings/traffic-control#port-find-random"
     },
     "maxRejectRate": {
      "type": "integer",
      "minimum": 1,
      "maximum": 1000,
-     "default": 250
+     "default": 250,
+     "field": "ltm/global-settings/traffic-control#max-reject-rate"
     },
     "maxRejectRateTimeout": {
      "type": "integer",
      "minimum": 0,
      "maximum": 300,
      "default": 30,
+     "field": "ltm/global-settings/traffic-control#max-reject-rate-timeout",
      "unit": "seconds"
     },
     "minPathMtu": {
      "type": "integer",
      "minimum": 68,
      "maximum": 1500,
-     "default": 296
+     "default": 296,
+     "field": "ltm/global-settings/traffic-control#min-path-mtu"
     },
     "pathMtuDiscovery": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "ltm/global-settings/traffic-control#path-mtu-discovery",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "portFindThresholdWarning": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "ltm/global-settings/traffic-control#port-find-threshold-warning",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "portFindThresholdTrigger": {
      "type": "integer",
      "minimum": 1,
      "maximum": 12,
-     "default": 8
+     "default": 8,
+     "field": "ltm/global-settings/traffic-control#port-find-threshold-trigger"
     },
     "portFindThresholdTimeout": {
      "type": "integer",
      "minimum": 0,
      "maximum": 300,
      "default": 30,
+     "field": "ltm/global-settings/traffic-control#port-find-threshold-timeout",
      "unit": "seconds"
     },
     "rejectUnmatched": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "ltm/global-settings/traffic-control#reject-unmatched",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     }
    },
    "closed": true,
    "required": [
     "class"
    ],
-   "single": true
+   "single": true,
+   "objects": [
+    {
+     "kind": "ltm/global-settings/traffic-control",
+     "name": "only"
+    }
+   ]
   },
   "TrafficGroup": {
    "type": "block",
@@ -5861,13 +7194,15 @@
     },
     "autoFailbackEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "cm/traffic-group#auto-failback-enabled"
     },
     "autoFailbackTime": {
      "type": "integer",
      "minimum": 0,
      "maximum": 300,
-     "default": 60
+     "default": 60,
+     "field": "cm/traffic-group#auto-failback-time"
     },
     "failoverMethod": {
      "type": "word",
@@ -5875,24 +7210,39 @@
       "ha-order"
      ],
      "closed": true,
-     "default": "ha-order"
+     "default": "ha-order",
+     "field": "cm/traffic-group#failover-method"
     },
     "haLoadFactor": {
      "type": "integer",
      "minimum": 1,
      "maximum": 1000,
-     "default": 1
+     "default": 1,
+     "field": "cm/traffic-group#ha-load-factor"
     },
     "haOrder": {
      "type": "list",
      "of": {
-      "type": "text"
-     }
+      "type": "text",
+      "link": {
+       "kinds": [
+        "cm/device"
+       ],
+       "source": "description"
+      }
+     },
+     "field": "cm/traffic-group#ha-order"
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "cm/traffic-group",
+     "name": "key"
+    }
    ]
   },
   "Trunk": {
@@ -5914,17 +7264,30 @@
       "src-dst-mac"
      ],
      "closed": true,
-     "default": "dst-mac"
+     "default": "dst-mac",
+     "field": "net/trunk#distribution-hash"
     },
     "interfaces": {
      "type": "list",
      "of": {
-      "type": "text"
-     }
+      "type": "text",
+      "link": {
+       "kinds": [
+        "net/interface"
+       ],
+       "source": "description"
+      }
+     },
+     "field": "net/trunk#interfaces"
     },
     "lacpEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "net/trunk#lacp",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "lacpMode": {
      "type": "word",
@@ -5933,7 +7296,8 @@
       "passive"
      ],
      "closed": true,
-     "default": "active"
+     "default": "active",
+     "field": "net/trunk#lacp-mode"
     },
     "lacpTimeout": {
      "type": "word",
@@ -5942,7 +7306,8 @@
       "short"
      ],
      "closed": true,
-     "default": "long"
+     "default": "long",
+     "field": "net/trunk#lacp-timeout"
     },
     "linkSelectPolicy": {
      "type": "word",
@@ -5951,20 +7316,33 @@
       "maximum-bandwidth"
      ],
      "closed": true,
-     "default": "auto"
+     "default": "auto",
+     "field": "net/trunk#link-select-policy"
     },
     "qinqEthertype": {
      "type": "text",
-     "default": "0x8100"
+     "default": "0x8100",
+     "field": "net/trunk#qinq-ethertype"
     },
     "spanningTreeEnabled": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/trunk#stp",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     }
    },
    "closed": true,
    "required": [
     "class"
+   ],
+   "objects": [
+    {
+     "kind": "net/trunk",
+     "name": "key"
+    }
    ]
   },
   "Tunnel": {
@@ -5979,7 +7357,8 @@
      "closed": true
     },
     "remark": {
-     "type": "text"
+     "type": "text",
+     "field": "net/tunnels/tunnel#description"
     },
     "tunnelType": {
      "type": "word",
@@ -5989,17 +7368,25 @@
       "tcp-forward",
       "vxlan"
      ],
-     "closed": true
+     "closed": true,
+     "field": "net/tunnels/tunnel#profile",
+     "packed": true
     },
     "mtu": {
      "type": "integer",
      "minimum": 0,
      "maximum": 65535,
-     "default": 0
+     "default": 0,
+     "field": "net/tunnels/tunnel#mtu"
     },
     "usePmtu": {
      "type": "flag",
-     "default": true
+     "default": true,
+     "field": "net/tunnels/tunnel#use-pmtu",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "typeOfService": {
      "type": "choice",
@@ -6017,7 +7404,8 @@
        "closed": true
       }
      ],
-     "default": "preserve"
+     "default": "preserve",
+     "field": "net/tunnels/tunnel#tos"
     },
     "autoLastHop": {
      "type": "word",
@@ -6027,12 +7415,14 @@
       "disabled"
      ],
      "closed": true,
-     "default": "default"
+     "default": "default",
+     "field": "net/tunnels/tunnel#auto-lasthop"
     },
     "key": {
      "type": "integer",
      "minimum": 0,
-     "default": 0
+     "default": 0,
+     "field": "net/tunnels/tunnel#key"
     },
     "localAddress": {
      "type": "choice",
@@ -6051,7 +7441,8 @@
        "route_domain": true
       }
      ],
-     "default": "any6"
+     "default": "any6",
+     "field": "net/tunnels/tunnel#local-address"
     },
     "remoteAddress": {
      "type": "choice",
@@ -6070,7 +7461,8 @@
        "route_domain": true
       }
      ],
-     "default": "any6"
+     "default": "any6",
+     "field": "net/tunnels/tunnel#remote-address"
     },
     "secondaryAddress": {
      "type": "choice",
@@ -6089,7 +7481,8 @@
        "route_domain": true
       }
      ],
-     "default": "any6"
+     "default": "any6",
+     "field": "net/tunnels/tunnel#secondary-address"
     },
     "mode": {
      "type": "word",
@@ -6099,11 +7492,17 @@
       "outbound"
      ],
      "closed": true,
-     "default": "bidirectional"
+     "default": "bidirectional",
+     "field": "net/tunnels/tunnel#mode"
     },
     "transparent": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "net/tunnels/tunnel#transparent",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "trafficGroup": {
      "type": "word",
@@ -6112,6 +7511,7 @@
      ],
      "closed": true,
      "default": "none",
+     "field": "net/tunnels/tunnel#traffic-group",
      "link": {
       "classes": [
        "TrafficGroup"
@@ -6150,13 +7550,21 @@
       "properties": {
        "defaultsFrom": {
         "type": "text",
-        "default": "vxlan"
+        "default": "vxlan",
+        "field": "net/tunnels/vxlan#defaults-from",
+        "link": {
+         "kinds": [
+          "net/tunnels/vxlan"
+         ],
+         "source": "description"
+        }
        },
        "port": {
         "type": "integer",
         "minimum": 0,
         "maximum": 65535,
-        "default": 4789
+        "default": 4789,
+        "field": "net/tunnels/vxlan#port"
        },
        "floodingType": {
         "type": "word",
@@ -6167,7 +7575,8 @@
          "replicator"
         ],
         "closed": true,
-        "default": "multicast"
+        "default": "multicast",
+        "field": "net/tunnels/vxlan#flooding-type"
        },
        "encapsulationType": {
         "type": "word",
@@ -6176,12 +7585,30 @@
          "vxlan-gpe"
         ],
         "closed": true,
-        "default": "vxlan"
+        "default": "vxlan",
+        "field": "net/tunnels/vxlan#encapsulation-type"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "net/tunnels/tunnel",
+        "name": "key"
+       },
+       {
+        "kind": "net/tunnels/vxlan",
+        "name": "key",
+        "suffix": "_vxlan"
+       }
+      ]
      }
     }
-   }
+   },
+   "objects": [
+    {
+     "kind": "net/tunnels/tunnel",
+     "name": "key"
+    }
+   ]
   },
   "User": {
    "type": "block",
@@ -6243,6 +7670,7 @@
       "properties": {
        "password": {
         "type": "text",
+        "field": "auth/user#password",
         "secret": true
        },
        "partitionAccess": {
@@ -6250,14 +7678,17 @@
         "properties": {
          "Common": {
           "type": "block",
-          "class": "PartitionAccess"
+          "class": "PartitionAccess",
+          "field": "auth/user#partition-access"
          },
          "all-partitions": {
           "type": "block",
-          "class": "PartitionAccess"
+          "class": "PartitionAccess",
+          "field": "auth/user#partition-access"
          }
         },
-        "closed": true
+        "closed": true,
+        "field": "auth/user#partition-access"
        },
        "shell": {
         "type": "word",
@@ -6267,9 +7698,16 @@
          "none"
         ],
         "closed": true,
-        "default": "tmsh"
+        "default": "tmsh",
+        "field": "auth/user#shell"
        }
-      }
+      },
+      "objects": [
+       {
+        "kind": "auth/user",
+        "name": "key"
+       }
+      ]
      }
     }
    }
@@ -6289,12 +7727,14 @@
      "type": "integer",
      "minimum": 576,
      "maximum": 9198,
-     "default": 1500
+     "default": 1500,
+     "field": "net/vlan#mtu"
     },
     "tag": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 4094
+     "maximum": 4094,
+     "field": "net/vlan#tag"
     },
     "interfaces": {
      "type": "list",
@@ -6302,17 +7742,26 @@
       "type": "block",
       "properties": {
        "name": {
-        "type": "text"
+        "type": "text",
+        "field": "net/vlan/interfaces#name",
+        "link": {
+         "kinds": [
+          "net/interface"
+         ],
+         "source": "description"
+        }
        },
        "tagged": {
-        "type": "flag"
+        "type": "flag",
+        "field": "net/vlan/interfaces#tagged"
        }
       },
       "required": [
        "name"
       ],
       "closed": true
-     }
+     },
+     "field": "net/vlan#interfaces"
     },
     "autoLastHop": {
      "type": "word",
@@ -6322,7 +7771,8 @@
       "disabled"
      ],
      "closed": true,
-     "default": "default"
+     "default": "default",
+     "field": "net/vlan#auto-lasthop"
     },
     "cmpHash": {
      "type": "word",
@@ -6332,11 +7782,17 @@
       "src-ip"
      ],
      "closed": true,
-     "default": "default"
+     "default": "default",
+     "field": "net/vlan#cmp-hash"
     },
     "failsafeEnabled": {
      "type": "flag",
-     "default": false
+     "default": false,
+     "field": "net/vlan#failsafe",
+     "flag": [
+      "enabled",
+      "disabled"
+     ]
     },
     "failsafeAction": {
      "type": "word",
@@ -6347,13 +7803,15 @@
       "restart-all"
      ],
      "closed": true,
-     "default": "failover-restart-tm"
+     "default": "failover-restart-tm",
+     "field": "net/vlan#failsafe-action"
     },
     "failsafeTimeout": {
      "type": "integer",
      "minimum": 10,
      "maximum": 3600,
      "default": 90,
+     "field": "net/vlan#failsafe-timeout",
      "unit": "seconds"
     }
    },
@@ -6361,7 +7819,13 @@
     "class",
     "interfaces"
    ],
-   "closed": true
+   "closed": true,
+   "objects": [
+    {
+     "kind": "net/vlan",
+     "name": "key"
+    }
+   ]
   }
  }
 }

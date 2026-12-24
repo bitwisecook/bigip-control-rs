@@ -224,6 +224,9 @@ impl Phase {
 pub(crate) trait Compiler {
     fn source(&self) -> &'static str;
     fn state(&self, call: &Call) -> Result<State, Problem>;
+    /// Whether the device has no firewall module, after `state` gave this
+    /// problem. Then nothing has to be put into effect.
+    fn is_missing(&self, call: &Call, problem: &Problem) -> bool;
     /// True when the phase waits for a `run`.
     fn on_demand(&self, call: &Call, phase: Phase) -> Result<bool, Problem>;
     fn start(&self, call: &Call, step: &Step) -> Result<(), Problem>;
@@ -261,6 +264,7 @@ fn covered(kind: &Kind) -> bool {
 /// Gives each object that the compiler covers the state of the compiler, and
 /// each name that is free for a new one. With a schedule comes the mode of the
 /// compile, because BIG-IP does not permit both: see [`check_schedules`].
+/// Without the firewall module, each object is its own owner.
 pub(crate) fn activations(compiler: &dyn Compiler, call: &Call, batch: &mut Batch) {
     let present = batch.inputs.iter().filter_map(|native| {
         let name = native.input.name.as_deref()?;
@@ -276,6 +280,20 @@ pub(crate) fn activations(compiler: &dyn Compiler, call: &Call, batch: &mut Batc
     let unapplied = match compiler.state(call) {
         Ok(State::Quiescent) => Unapplied::No,
         Ok(_) => Unapplied::Yes,
+        Err(problem) if compiler.is_missing(call, &problem) => {
+            for key in keys {
+                let activation = Activation {
+                    owner: key.clone(),
+                    stored: None,
+                    active: None,
+                    unapplied: Unapplied::No,
+                    applier: Applier::Device,
+                    source: compiler.source().into(),
+                };
+                batch.activations.insert(key, activation);
+            }
+            return;
+        }
         Err(_) => Unapplied::Unknown,
     };
     let modes = [Phase::Compile, Phase::Deploy].map(|phase| compiler.on_demand(call, phase));

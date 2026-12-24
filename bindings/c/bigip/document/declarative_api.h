@@ -158,11 +158,12 @@ bigip_declarative_api_resource_find_in(bigip_document_object parent, const char 
                                        bigip_declarative_api_resource *object) {
     return bigip_document_model_find_in(parent, "Resource", name, &object->object);
 }
-/** The resource as an object of its native kind, with its links. */
-static inline bigip_got
-bigip_declarative_api_resource_native(bigip_declarative_api_resource resource, bigip_object *object,
-                                      bigip_error **error) {
-    return bigip_document_native(resource.object, object, error);
+/** The native object that the block sets, with its links. */
+static inline bigip_got bigip_declarative_api_resource_native(bigip_declarative_api_resource object,
+                                                              bigip_object *native,
+                                                              bigip_error **error) {
+    size_t cursor = 0;
+    return bigip_document_next_native(object.object, &cursor, native, error);
 }
 /** The property `kind`. */
 static inline bigip_got

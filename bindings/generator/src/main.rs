@@ -31,6 +31,7 @@ mod cpp;
 mod go;
 mod java;
 mod js;
+mod js_components;
 mod js_documents;
 mod kotlin;
 mod python;

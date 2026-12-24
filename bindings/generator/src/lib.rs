@@ -149,6 +149,16 @@ pub struct Words {
     pub closed: bool,
 }
 
+/// The words that a language can tell apart by a name. The sources of `sys
+/// log-config filter` are `firewall-fqdn` and also `firewall-FQDN`: the second
+/// one stays a text that a program can read and write.
+fn distinct(words: impl Iterator<Item = Box<str>>) -> Vec<Box<str>> {
+    let mut names = std::collections::BTreeSet::new();
+    words
+        .filter(|word| names.insert(constant_name(word)))
+        .collect()
+}
+
 impl Words {
     /// The word that means true and the word that means false, if the field is
     /// a switch. Each language gives it as its boolean.
@@ -246,7 +256,7 @@ impl Field {
             Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
         };
         let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
-        let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
+        let known = distinct(field.keywords.iter().map(|word| (**word).into()));
         Self {
             to: family(&to, kinds),
             items: match field.form {
@@ -285,7 +295,7 @@ impl Field {
                 .and_then(Item::named)
                 .unwrap_or_default(),
             words: Words {
-                known: entry.keywords.clone(),
+                known: distinct(entry.keywords.iter().cloned()),
                 closed: entry.closed,
             },
             default: entry.default.clone(),

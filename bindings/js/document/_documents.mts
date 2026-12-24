@@ -87,8 +87,8 @@ interface More {
   readonly others?: Facts & { readonly as: "objects" | "entries" };
   readonly abstract?: true;
   readonly secretName?: true;
-  /** `view` is a document with native objects, and `object` is a block that gives one of them. */
-  readonly native?: "view" | "object";
+  /** `view` is a document with native objects. A block gives its main `object`, or each of its `nativeObjects`. */
+  readonly native?: readonly ("view" | "object" | "nativeObjects")[];
 }
 
 type ClassRow = readonly [name: string, id: string, parent: string | null, properties: Record<string, Facts>, more: More];
@@ -127,12 +127,15 @@ class Source {
   readonly #links: ReadonlyMap<string, Link>;
   readonly #objects = new Map<string, DocumentObject>();
   readonly #wrong: ReadonlyMap<string, Finding>;
+  /** The program read the whole document, and not one block. */
+  readonly #whole: boolean;
   #native: { readonly view: View; readonly handle: ViewHandle } | null = null;
   /** The links to each path. */
   #users: Map<string, Link[]> | null = null;
 
   constructor(engine: string, classes: ReadonlyMap<string, Built>, json: JsonValue, root?: string) {
     this.classes = classes;
+    this.#whole = root === undefined || classes.get(root)?.more.native?.includes("view") === true;
     this.json = json;
     this.reply = frozen(offline<Reply>("document_read", { engine, class: root, document: json }));
     this.#ids = new Map(this.reply.blocks.map(block => [block.path, block.class]));
@@ -179,18 +182,39 @@ class Source {
   /** The view of the native objects of the document. */
   native(): { readonly view: View; readonly handle: ViewHandle } {
     if (this.#native === null) {
-      const raw = unwrap(native().declaredView(JSON.stringify(this.json)));
+      if (!this.#whole) throw argumentError("a block has a native object only in its whole document");
+      const text = JSON.stringify(this.json);
+      const { engine } = this.reply;
+      const raw = unwrap(engine === "do" ? native().documentView(engine, text) : native().declaredView(text));
       this.#native = { view: viewOf(raw), handle: raw.handle as ViewHandle };
     }
     return this.#native;
   }
 
-  /** The native object of a resource of the document. */
-  nativeObject(path: string): KindObject {
+  /** The native object at an index of a block, the main one first, or null after the last one. */
+  nativeObject(path: string, at = 0): KindObject | null {
+    const { view, handle } = this.native();
+    if (this.reply.engine === "do") {
+      const key = unwrap(native().viewDocumentObject(handle, this.#nativePath(path), at));
+      return key && objectAt(view, keyFrom(key));
+    }
     const index = /^\/resources\/(\d+)$/.exec(path)?.[1];
     if (index === undefined) throw argumentError("a resource has an object only in its whole document");
-    const { view, handle } = this.native();
     return objectAt(view, keyFrom(unwrap(native().viewDeclared(handle, Number(index)))));
+  }
+
+  nativeObjects(path: string): readonly KindObject[] {
+    const objects: KindObject[] = [];
+    for (let object; (object = this.nativeObject(path, objects.length)) !== null;) objects.push(object);
+    return Object.freeze(objects);
+  }
+
+  /** The library gives a block with a secret name the name `hidden-1`, by its place among them. */
+  #nativePath(path: string): string {
+    const isHidden = (id: string): boolean => this.classes.get(id)?.more.secretName === true;
+    if (!isHidden(this.#ids.get(path) ?? "")) return path;
+    const hidden = this.reply.blocks.filter(block => isHidden(block.class));
+    return `${path.slice(0, path.lastIndexOf("/"))}/hidden-${hidden.findIndex(block => block.path === path) + 1}`;
   }
 
   usersOf(path: string): readonly Link[] {
@@ -404,7 +428,7 @@ function contentOf(object: DocumentObject): object {
       content[name] = mark("<unknown>");
       continue;
     }
-    if (built?.more.native === "object" && facts?.free) {
+    if (built?.more.native && facts?.free) {
       content[name] = mark("<the properties of object>");
       continue;
     }
@@ -567,11 +591,13 @@ function build([name, id, , rows, more]: ClassRow, above: Built | undefined): Bu
       get(this: DocumentObject) { return others.as === "objects" ? objectsOf(this) : entriesOf(this, others); },
     });
   }
-  if (more.native) {
-    const get = more.native === "view"
-      ? function (this: DocumentObject) { return source(this.node).native().view; }
-      : function (this: DocumentObject) { return source(this.node).nativeObject(this.node.path); };
-    Object.defineProperty(Class.prototype, more.native, { configurable: true, get });
+  for (const member of more.native ?? []) {
+    const get = {
+      view(this: DocumentObject) { return source(this.node).native().view; },
+      object(this: DocumentObject) { return source(this.node).nativeObject(this.node.path); },
+      nativeObjects(this: DocumentObject) { return source(this.node).nativeObjects(this.node.path); },
+    }[member];
+    Object.defineProperty(Class.prototype, member, { configurable: true, get });
   }
   const built = { id, Class, properties, more };
   builtOf.set(Class, built);

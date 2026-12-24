@@ -18,6 +18,8 @@ from bigip_control.document._documents import (
     Objects,
     UnknownObject,
 )
+from bigip_control.model import analytics as _analytics
+from bigip_control.model import auth as _auth
 from bigip_control.model import cm as _cm
 from bigip_control.model import gtm as _gtm
 from bigip_control.model import ltm as _ltm
@@ -36,6 +38,9 @@ class AnalyticsOffboxProtocol(Word):
 class Analytics(DocumentObject):
     """The class ``Analytics``."""
 
+    @property
+    def object(self) -> _analytics.GlobalSettings:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -364,6 +369,12 @@ class Authentication(DocumentObject):
     """The class ``Authentication``."""
 
     @property
+    def object(self) -> _auth.Source:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+    @property
     def class_(self) -> str: ...
     @property
     def enabled_source_type(self) -> AuthenticationEnabledSourceType:
@@ -383,17 +394,52 @@ class Authentication(DocumentObject):
 class AuthenticationActiveDirectory(Authentication):
     """A ``Authentication`` with the ``enabledSourceType`` ``activeDirectory``."""
 
+    @property
+    def object(self) -> _auth.Source:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+
 class AuthenticationWithLdap(Authentication):
     """A ``Authentication`` with the ``enabledSourceType`` ``ldap``."""
+
+    @property
+    def object(self) -> _auth.Source:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
 
 class AuthenticationLocal(Authentication):
     """A ``Authentication`` with the ``enabledSourceType`` ``local``."""
 
+    @property
+    def object(self) -> _auth.Source:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+
 class AuthenticationWithRadius(Authentication):
     """A ``Authentication`` with the ``enabledSourceType`` ``radius``."""
 
+    @property
+    def object(self) -> _auth.Source:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+
 class AuthenticationWithTacacs(Authentication):
     """A ``Authentication`` with the ``enabledSourceType`` ``tacacs``."""
+
+    @property
+    def object(self) -> _auth.Source:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
 
 class CertificateSource(DocumentObject):
     """The class ``CertificateSource``."""
@@ -407,6 +453,9 @@ class ConfigSync(DocumentObject):
     """The class ``ConfigSync``."""
 
     @property
+    def object(self) -> _cm.DeviceObject:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def configsync_ip(self) -> str | Network: ...
@@ -414,6 +463,9 @@ class ConfigSync(DocumentObject):
 class Dns(DocumentObject):
     """The class ``DNS``."""
 
+    @property
+    def object(self) -> _sys.Dns:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -432,6 +484,9 @@ class DnsResolverForwardZones(DocumentObject):
 class DnsResolver(DocumentObject):
     """The class ``DNS_Resolver``."""
 
+    @property
+    def object(self) -> _net.DnsResolver:
+        """The native object that the block sets, with its types and its links."""
     @property
     def answer_default_zones(self) -> bool:
         """Default: ``false``."""
@@ -527,6 +582,9 @@ class Do(DocumentObject):
     """The class ``DO``."""
 
     @property
+    def view(self) -> View:
+        """The native objects that the document sets, as a view of a device has them."""
+    @property
     def schema(self) -> str | None: ...
     @property
     def big_iq_settings(self) -> DoBigIqSettings | None: ...
@@ -566,6 +624,9 @@ class DagGlobals(DocumentObject):
     """The class ``DagGlobals``."""
 
     @property
+    def object(self) -> _net.DagGlobals:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def icmp_hash(self) -> DagGlobalsIcmpHash:
@@ -583,6 +644,9 @@ class DbVariables(DocumentObject):
     @property
     def entries(self) -> Mapping[str, JsonValue]:
         """The values with a name that the document gives."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
     @property
     def class_(self) -> str: ...
 
@@ -682,6 +746,9 @@ class DeviceSchemaVersion(Word):
 class Device(DocumentObject):
     """The class ``Device``."""
 
+    @property
+    def view(self) -> View:
+        """The native objects that the document sets, as a view of a device has them."""
     @property
     def schema(self) -> str | None: ...
     @property
@@ -1037,6 +1104,9 @@ class DeviceDos(DocumentObject):
     """The class ``DeviceDOS``."""
 
     @property
+    def object(self) -> _security.DosDeviceConfig:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def auto_threshold_sensitivity(self) -> int:
         """Default: ``50``. From 0 to 100."""
     @property
@@ -1079,6 +1149,9 @@ class DeviceGroupType(Word):
 class DeviceGroup(DocumentObject):
     """The class ``DeviceGroup``."""
 
+    @property
+    def object(self) -> _cm.DeviceGroup:
+        """The native object that the block sets, with its types and its links."""
     @property
     def asm_sync(self) -> bool:
         """Default: ``false``."""
@@ -1125,6 +1198,9 @@ class Disk(DocumentObject):
     """The class ``Disk``."""
 
     @property
+    def object(self) -> _sys.DiskDirectory:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def application_data(self) -> int | None:
         """At least 0. Unit: kilobytes."""
     @property
@@ -1133,6 +1209,9 @@ class Disk(DocumentObject):
 class FailoverMulticast(DocumentObject):
     """The class ``FailoverMulticast``."""
 
+    @property
+    def object(self) -> _cm.DeviceObject:
+        """The native object that the block sets, with its types and its links."""
     @property
     def address(self) -> str:
         """Default: ``"any6"``."""
@@ -1158,6 +1237,9 @@ class FailoverUnicast(DocumentObject):
     """The class ``FailoverUnicast``."""
 
     @property
+    def object(self) -> _cm.DeviceObject:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def address(self) -> Network | None: ...
     @property
     def address_ports(self) -> tuple[FailoverUnicastAddressPorts, ...] | None: ...
@@ -1170,6 +1252,9 @@ class FailoverUnicast(DocumentObject):
 class FirewallAddressList(DocumentObject):
     """The class ``FirewallAddressList``."""
 
+    @property
+    def object(self) -> _security.FirewallAddressList:
+        """The native object that the block sets, with its types and its links."""
     @property
     def addresses(self) -> tuple[str, ...] | None: ...
     @property
@@ -1250,6 +1335,9 @@ class FirewallPolicy(DocumentObject):
     """The class ``FirewallPolicy``."""
 
     @property
+    def object(self) -> _security.FirewallPolicy:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def label(self) -> str | None: ...
@@ -1261,6 +1349,9 @@ class FirewallPolicy(DocumentObject):
 class FirewallPortList(DocumentObject):
     """The class ``FirewallPortList``."""
 
+    @property
+    def object(self) -> _security.FirewallPortList:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -1314,6 +1405,9 @@ class GslbDataCenter(DocumentObject):
     """The class ``GSLBDataCenter``."""
 
     @property
+    def object(self) -> _gtm.Datacenter:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def contact(self) -> str | None: ...
@@ -1355,6 +1449,9 @@ class GslbGlobalsGeneral(DocumentObject):
 class GslbGlobals(DocumentObject):
     """The class ``GSLBGlobals``."""
 
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
     @property
     def class_(self) -> str: ...
     @property
@@ -1401,6 +1498,9 @@ class GslbMonitorGatewayIcmp(GslbMonitor):
     """A ``GSLBMonitor`` with the ``monitorType`` ``gateway-icmp``."""
 
     @property
+    def object(self) -> _gtm.MonitorGatewayIcmp:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def probe_attempts(self) -> int:
         """Default: ``3``. At least 0."""
     @property
@@ -1410,6 +1510,9 @@ class GslbMonitorGatewayIcmp(GslbMonitor):
 class GslbMonitorHttp(GslbMonitor):
     """A ``GSLBMonitor`` with the ``monitorType`` ``http``."""
 
+    @property
+    def object(self) -> _gtm.MonitorHttp:
+        """The native object that the block sets, with its types and its links."""
     @property
     def receive(self) -> str:
         """Default: ``"HTTP/1."``."""
@@ -1423,6 +1526,9 @@ class GslbMonitorHttp(GslbMonitor):
 class GslbMonitorHttps(GslbMonitor):
     """A ``GSLBMonitor`` with the ``monitorType`` ``https``."""
 
+    @property
+    def object(self) -> _gtm.MonitorHttps:
+        """The native object that the block sets, with its types and its links."""
     @property
     def ciphers(self) -> str:
         """Default: ``"DEFAULT"``."""
@@ -1442,6 +1548,9 @@ class GslbMonitorTcp(GslbMonitor):
     """A ``GSLBMonitor`` with the ``monitorType`` ``tcp``."""
 
     @property
+    def object(self) -> _gtm.MonitorTcp:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def receive(self) -> str:
         """Default: ``""``."""
     @property
@@ -1454,6 +1563,9 @@ class GslbMonitorTcp(GslbMonitor):
 class GslbMonitorUdp(GslbMonitor):
     """A ``GSLBMonitor`` with the ``monitorType`` ``udp``."""
 
+    @property
+    def object(self) -> _gtm.MonitorUdp:
+        """The native object that the block sets, with its types and its links."""
     @property
     def debug_enabled(self) -> bool:
         """Default: ``false``."""
@@ -1493,6 +1605,9 @@ class GslbProberPoolLbMode(Word):
 class GslbProberPool(DocumentObject):
     """The class ``GSLBProberPool``."""
 
+    @property
+    def object(self) -> _gtm.ProberPool:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -1572,6 +1687,9 @@ class GslbServer(DocumentObject):
     """The class ``GSLBServer``."""
 
     @property
+    def object(self) -> _gtm.Server:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def bps_limit(self) -> int:
         """Default: ``0``. At least 0. Unit: bits per second."""
     @property
@@ -1648,6 +1766,9 @@ class GslbServer(DocumentObject):
 class Httpd(DocumentObject):
     """The class ``HTTPD``."""
 
+    @property
+    def object(self) -> _sys.Httpd:
+        """The native object that the block sets, with its types and its links."""
     @property
     def allow(self) -> tuple[str | Network, ...] | str:
         """Default: ``"all"``."""
@@ -1779,6 +1900,9 @@ class MacMasquerade(DocumentObject):
     """The class ``MAC_Masquerade``."""
 
     @property
+    def object(self) -> _cm.TrafficGroup:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def source(self) -> MacMasqueradeSource | None: ...
@@ -1789,6 +1913,9 @@ class MacMasquerade(DocumentObject):
 class ManagementIp(DocumentObject):
     """The class ``ManagementIp``."""
 
+    @property
+    def object(self) -> _sys.ManagementIp:
+        """The native object that the block sets, with its types and its links."""
     @property
     def address(self) -> Network: ...
     @property
@@ -1834,6 +1961,9 @@ class ManagementIpFirewall(DocumentObject):
     """The class ``ManagementIpFirewall``."""
 
     @property
+    def object(self) -> _security.FirewallManagementIpRules:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def label(self) -> str | None: ...
@@ -1849,6 +1979,9 @@ class ManagementRouteType(Word):
 class ManagementRoute(DocumentObject):
     """The class ``ManagementRoute``."""
 
+    @property
+    def object(self) -> _sys.ManagementRoute:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -1868,6 +2001,9 @@ class MirrorIp(DocumentObject):
     """The class ``MirrorIp``."""
 
     @property
+    def object(self) -> _cm.DeviceObject:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def primary_ip(self) -> str:
@@ -1880,6 +2016,9 @@ class Ntp(DocumentObject):
     """The class ``NTP``."""
 
     @property
+    def object(self) -> _sys.Ntp:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def servers(self) -> tuple[str, ...] | None: ...
@@ -1891,6 +2030,9 @@ class NetAddressList(DocumentObject):
     """The class ``NetAddressList``."""
 
     @property
+    def object(self) -> _net.AddressList:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def addresses(self) -> tuple[str, ...]: ...
     @property
     def class_(self) -> str: ...
@@ -1900,6 +2042,9 @@ class NetAddressList(DocumentObject):
 class NetPortList(DocumentObject):
     """The class ``NetPortList``."""
 
+    @property
+    def object(self) -> _net.PortList:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -1929,6 +2074,9 @@ class PartitionAccess(DocumentObject):
 class PasswordPolicy(DocumentObject):
     """The class ``PasswordPolicy``."""
 
+    @property
+    def object(self) -> _auth.PasswordPolicy:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -1984,6 +2132,9 @@ class Provision(DocumentObject):
     def entries(self) -> Mapping[str, str]:
         """The values with a name that the document gives."""
     @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+    @property
     def class_(self) -> str: ...
 
 class RadiusServer(DocumentObject):
@@ -2023,6 +2174,9 @@ class RemoteAuthRole(DocumentObject):
     """The class ``RemoteAuthRole``."""
 
     @property
+    def object(self) -> _auth.RemoteRoleRoleInfo:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def attribute(self) -> str: ...
     @property
     def class_(self) -> str: ...
@@ -2039,12 +2193,15 @@ class RemoteAuthRole(DocumentObject):
     def role(self) -> RemoteAuthRoleRole:
         """Default: ``"no-access"``."""
     @property
-    def user_partition(self) -> str:
+    def user_partition(self) -> DeviceLink[_auth.Partition] | Literal["all"]:
         """Default: ``"Common"``. At least 1 characters."""
 
 class Route(DocumentObject):
     """The class ``Route``."""
 
+    @property
+    def object(self) -> _net.Route:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -2077,6 +2234,9 @@ class RouteDomainRoutingProtocols(Word):
 class RouteDomain(DocumentObject):
     """The class ``RouteDomain``."""
 
+    @property
+    def object(self) -> _net.RouteDomain:
+        """The native object that the block sets, with its types and its links."""
     @property
     def band_width_controller_policy(self) -> DeviceLink[_net.BwcPolicy] | None: ...
     @property
@@ -2143,6 +2303,9 @@ class RouteMap(DocumentObject):
     """The class ``RouteMap``."""
 
     @property
+    def object(self) -> _net.RoutingRouteMap:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def entries(self) -> tuple[RouteMapEntries, ...] | None: ...
@@ -2189,6 +2352,9 @@ class RoutingAccessList(DocumentObject):
     """The class ``RoutingAccessList``."""
 
     @property
+    def object(self) -> _net.RoutingAccessList:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def entries(self) -> tuple[RoutingAccessListEntries, ...] | None: ...
@@ -2208,6 +2374,9 @@ class RoutingAsPathEntries(DocumentObject):
 class RoutingAsPath(DocumentObject):
     """The class ``RoutingAsPath``."""
 
+    @property
+    def object(self) -> _net.RoutingAsPath:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -2332,6 +2501,9 @@ class RoutingBgp(DocumentObject):
     """The class ``RoutingBGP``."""
 
     @property
+    def object(self) -> _net.RoutingBgp:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def address_families(self) -> tuple[RoutingBgpAddressFamilies, ...] | None: ...
     @property
     def class_(self) -> str: ...
@@ -2378,6 +2550,9 @@ class RoutingPrefixListEntries(DocumentObject):
 class RoutingPrefixList(DocumentObject):
     """The class ``RoutingPrefixList``."""
 
+    @property
+    def object(self) -> _net.RoutingPrefixList:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -2443,6 +2618,9 @@ class SshdKexAlgorithms(Word):
 class Sshd(DocumentObject):
     """The class ``SSHD``."""
 
+    @property
+    def object(self) -> _sys.Sshd:
+        """The native object that the block sets, with its types and its links."""
     @property
     def macs(self) -> tuple[SshdMacs, ...] | None: ...
     @property
@@ -2521,6 +2699,9 @@ class SecurityAnalyticsL3L4Errors(DocumentObject):
 class SecurityAnalytics(DocumentObject):
     """The class ``SecurityAnalytics``."""
 
+    @property
+    def object(self) -> _security.AnalyticsSettings:
+        """The native object that the block sets, with its types and its links."""
     @property
     def acl_rules(self) -> SecurityAnalyticsAclRules | None: ...
     @property
@@ -2940,6 +3121,9 @@ class SecurityWaf(DocumentObject):
     """The class ``SecurityWaf``."""
 
     @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+    @property
     def advanced_settings(self) -> tuple[SecurityWafAdvancedSettings, ...] | None: ...
     @property
     def anti_virus_protection(self) -> SecurityWafAntiVirusProtection | None: ...
@@ -2949,6 +3133,9 @@ class SecurityWaf(DocumentObject):
 class SelfIp(DocumentObject):
     """The class ``SelfIp``."""
 
+    @property
+    def object(self) -> _net.Self:
+        """The native object that the block sets, with its types and its links."""
     @property
     def address(self) -> Network: ...
     @property
@@ -2974,6 +3161,9 @@ class SnmpAgent(DocumentObject):
     """The class ``SnmpAgent``."""
 
     @property
+    def object(self) -> _sys.Snmp:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def allow_list(self) -> tuple[Network, ...] | None: ...
     @property
     def class_(self) -> str: ...
@@ -2995,6 +3185,9 @@ class SnmpCommunityAccess(Word):
 class SnmpCommunity(DocumentObject):
     """The class ``SnmpCommunity``."""
 
+    @property
+    def object(self) -> _sys.SnmpCommunities:
+        """The native object that the block sets, with its types and its links."""
     @property
     def access(self) -> SnmpCommunityAccess:
         """Default: ``"ro"``."""
@@ -3024,6 +3217,9 @@ class SnmpTrapDestination(DocumentObject):
     """The class ``SnmpTrapDestination``."""
 
     @property
+    def object(self) -> _sys.SnmpTraps:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def destination(self) -> str: ...
@@ -3041,12 +3237,18 @@ class SnmpTrapDestination1(SnmpTrapDestination):
     """A ``SnmpTrapDestination`` with the ``version`` ``1``."""
 
     @property
+    def object(self) -> _sys.SnmpTraps:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def community(self) -> str:
         """A secret."""
 
 class SnmpTrapDestination2c(SnmpTrapDestination):
     """A ``SnmpTrapDestination`` with the ``version`` ``2c``."""
 
+    @property
+    def object(self) -> _sys.SnmpTraps:
+        """The native object that the block sets, with its types and its links."""
     @property
     def community(self) -> str:
         """A secret."""
@@ -3083,6 +3285,9 @@ class SnmpTrapDestination3(SnmpTrapDestination):
     """A ``SnmpTrapDestination`` with the ``version`` ``3``."""
 
     @property
+    def object(self) -> _sys.SnmpTraps:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def authentication(self) -> SnmpTrapDestination3Authentication: ...
     @property
     def engine_id(self) -> str | None: ...
@@ -3094,6 +3299,9 @@ class SnmpTrapDestination3(SnmpTrapDestination):
 class SnmpTrapEvents(DocumentObject):
     """The class ``SnmpTrapEvents``."""
 
+    @property
+    def object(self) -> _sys.Snmp:
+        """The native object that the block sets, with its types and its links."""
     @property
     def agent_start_stop(self) -> bool:
         """Default: ``true``."""
@@ -3148,6 +3356,9 @@ class SnmpUser(DocumentObject):
     """The class ``SnmpUser``."""
 
     @property
+    def object(self) -> _sys.SnmpUsers:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def access(self) -> SnmpUserAccess:
         """Default: ``"ro"``."""
     @property
@@ -3165,6 +3376,9 @@ class SnmpUser(DocumentObject):
 class SyslogRemoteServer(DocumentObject):
     """The class ``SyslogRemoteServer``."""
 
+    @property
+    def object(self) -> _sys.Syslog:
+        """The native object that the block sets, with its types and its links."""
     @property
     def class_(self) -> str: ...
     @property
@@ -3184,6 +3398,12 @@ class SystemMcpAuditLog(Word):
 class System(DocumentObject):
     """The class ``System``."""
 
+    @property
+    def object(self) -> _sys.GlobalSettings:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
     @property
     def auto_check(self) -> bool:
         """Default: ``true``."""
@@ -3243,6 +3463,9 @@ class TrafficControl(DocumentObject):
     """The class ``TrafficControl``."""
 
     @property
+    def object(self) -> _ltm.GlobalSettingsTrafficControl:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def accept_ip_options(self) -> bool:
         """Default: ``false``."""
     @property
@@ -3294,6 +3517,9 @@ class TrafficGroup(DocumentObject):
     """The class ``TrafficGroup``."""
 
     @property
+    def object(self) -> _cm.TrafficGroup:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def auto_failback_enabled(self) -> bool:
         """Default: ``false``."""
     @property
@@ -3308,7 +3534,7 @@ class TrafficGroup(DocumentObject):
     def ha_load_factor(self) -> int:
         """Default: ``1``. From 1 to 1000."""
     @property
-    def ha_order(self) -> tuple[str, ...] | None: ...
+    def ha_order(self) -> tuple[DeviceLink[_cm.DeviceObject], ...] | None: ...
 
 class TrunkDistributionHash(Word):
     DST_MAC = "dst-mac"
@@ -3331,12 +3557,15 @@ class Trunk(DocumentObject):
     """The class ``Trunk``."""
 
     @property
+    def object(self) -> _net.Trunk:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def class_(self) -> str: ...
     @property
     def distribution_hash(self) -> TrunkDistributionHash:
         """Default: ``"dst-mac"``."""
     @property
-    def interfaces(self) -> tuple[str, ...] | None: ...
+    def interfaces(self) -> tuple[DeviceLink[_net.Interface], ...] | None: ...
     @property
     def lacp_enabled(self) -> bool:
         """Default: ``false``."""
@@ -3375,6 +3604,9 @@ class TunnelTunnelType(Word):
 class Tunnel(DocumentObject):
     """The class ``Tunnel``."""
 
+    @property
+    def object(self) -> _net.TunnelsTunnel:
+        """The native object that the block sets, with its types and its links."""
     @property
     def auto_last_hop(self) -> TunnelAutoLastHop:
         """Default: ``"default"``."""
@@ -3420,11 +3652,23 @@ class Tunnel(DocumentObject):
 class TunnelGeneve(Tunnel):
     """A ``Tunnel`` with the ``tunnelType`` ``geneve``."""
 
+    @property
+    def object(self) -> _net.TunnelsTunnel:
+        """The native object that the block sets, with its types and its links."""
+
 class TunnelGre(Tunnel):
     """A ``Tunnel`` with the ``tunnelType`` ``gre``."""
 
+    @property
+    def object(self) -> _net.TunnelsTunnel:
+        """The native object that the block sets, with its types and its links."""
+
 class TunnelTcpForward(Tunnel):
     """A ``Tunnel`` with the ``tunnelType`` ``tcp-forward``."""
+
+    @property
+    def object(self) -> _net.TunnelsTunnel:
+        """The native object that the block sets, with its types and its links."""
 
 class TunnelVxlanEncapsulationType(Word):
     VXLAN = "vxlan"
@@ -3440,7 +3684,13 @@ class TunnelVxlan(Tunnel):
     """A ``Tunnel`` with the ``tunnelType`` ``vxlan``."""
 
     @property
-    def defaults_from(self) -> str:
+    def object(self) -> _net.TunnelsTunnel:
+        """The native object that the block sets, with its types and its links."""
+    @property
+    def native_objects(self) -> tuple[Object, ...]:
+        """Each native object that the block sets, the main one first."""
+    @property
+    def defaults_from(self) -> DeviceLink[_net.TunnelsVxlan]:
         """Default: ``"vxlan"``."""
     @property
     def encapsulation_type(self) -> TunnelVxlanEncapsulationType:
@@ -3486,6 +3736,9 @@ class UserRegular(User):
     """A ``User`` with the ``userType`` ``regular``."""
 
     @property
+    def object(self) -> _auth.User:
+        """The native object that the block sets, with its types and its links."""
+    @property
     def partition_access(self) -> UserRegularPartitionAccess | None: ...
     @property
     def password(self) -> str | None:
@@ -3511,7 +3764,7 @@ class VlanInterfaces(DocumentObject):
     """The block ``VLAN.interfaces``."""
 
     @property
-    def name(self) -> str: ...
+    def name(self) -> DeviceLink[_net.Interface]: ...
     @property
     def tagged(self) -> bool | None: ...
 
@@ -3534,6 +3787,9 @@ class VlanFailsafeAction(Word):
 class Vlan(DocumentObject):
     """The class ``VLAN``."""
 
+    @property
+    def object(self) -> _net.Vlan:
+        """The native object that the block sets, with its types and its links."""
     @property
     def auto_last_hop(self) -> VlanAutoLastHop:
         """Default: ``"default"``."""

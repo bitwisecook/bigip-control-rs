@@ -114,6 +114,7 @@ typedef struct {
 typedef struct bigip_block {
     const char *path; /**< The JSON pointer, such as `/web/app/pool`. */
     const char *shown; /**< The path for a person. It has `*` in the place of a name that is a secret. */
+    const char *native; /**< The path for bigip_view_document_object(). */
     const char *name; /**< The name that the document gives to the block, such as `pool`. */
     const char *class_id; /**< The class, such as `Monitor:http`. NULL if the types do not have it. */
     const char *parent; /**< The path of the block that has this one, or NULL. */
@@ -166,10 +167,11 @@ size_t bigip_document_finding_count(const bigip_document *document);
 /** Finding by index, or NULL. */
 const bigip_document_finding *bigip_document_finding_at(const bigip_document *document, size_t index);
 /**
- * The native objects of a document of the Declarative API, lent by the document. NULL for another
- * document. bigip_view_declared() gives the object of a resource.
+ * The native objects that a document of DO or of the Declarative API sets, lent by the document. No
+ * I/O. NULL without an error for a document of another engine. bigip_document_next_native() gives the
+ * objects of one block.
  */
-const bigip_view *bigip_document_native_view(const bigip_document *document);
+const bigip_view *bigip_document_native_view(const bigip_document *document, bigip_error **error);
 /** The JSON text of the value at a path, with its secrets. Free it with bigip_text_free(). */
 bigip_result bigip_document_json(const bigip_document *document, const char *path, char **json,
                                  bigip_error **error);
@@ -242,19 +244,29 @@ static inline bigip_got bigip_document_find(const bigip_document_value *value, c
     return BIGIP_GOT_VALUE;
 }
 
-/** The native object of a resource in a document of the Declarative API. */
-static inline bigip_got bigip_document_native(bigip_document_object resource, bigip_object *object,
-                                              bigip_error **error) {
-    static const char resources[] = "/resources/";
-    const bigip_view *view = bigip_document_native_view(resource.document);
-    const char *path = bigip_document_object_path(resource);
+/**
+ * The next native object that a block sets, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. The first one is the main object. An object that the document does not name completely fails,
+ * and does not hide the next one.
+ */
+static inline bigip_got bigip_document_next_native(bigip_document_object object, size_t *cursor,
+                                                   bigip_object *native, bigip_error **error) {
+    bigip_error *problem = NULL;
     const bigip_key *key = NULL;
-    if (error) *error = NULL;
-    if (!view || !path || strncmp(path, resources, sizeof resources - 1) != 0) return BIGIP_GOT_EMPTY;
-    const size_t index = strtoul(path + sizeof resources - 1, NULL, 10);
-    if (bigip_view_declared(view, index, &key, error) != BIGIP_SUCCEEDED) return BIGIP_GOT_FAILED;
-    object->view = view;
-    object->observation = bigip_view_get(view, key);
+    const bigip_view *view = bigip_document_native_view(object.document, &problem);
+    if (error) *error = problem;
+    if (problem) {
+        if (!error) bigip_error_free(problem);
+        *cursor = SIZE_MAX;
+        return BIGIP_GOT_FAILED;
+    }
+    if (!view || !object.block || *cursor == SIZE_MAX) return BIGIP_GOT_EMPTY;
+    if (bigip_view_document_object(view, object.block->native, (*cursor)++, &key, error) != BIGIP_SUCCEEDED) {
+        return BIGIP_GOT_FAILED;
+    }
+    if (!key) return BIGIP_GOT_EMPTY;
+    native->view = view;
+    native->observation = bigip_view_get(view, key);
     return BIGIP_GOT_VALUE;
 }
 

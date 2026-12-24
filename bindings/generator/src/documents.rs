@@ -16,7 +16,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_application::document::{By, LinkFacts, Schema, Shape, Type, property, read::beside};
+use bigip_application::document::{
+    By, LinkFacts, NameSource, ObjectFacts, Schema, Shape, Type, property, read::beside,
+};
 
 use crate::{Language, names};
 
@@ -46,6 +48,8 @@ pub struct Class {
     pub aliases: BTreeMap<&'static str, &'static str>,
     /// The name of an object of the class is a secret.
     pub secret_name: bool,
+    /// The native objects that a block of the class sets, the main one first.
+    pub objects: &'static [ObjectFacts],
 }
 
 /// What selects a variant.
@@ -461,18 +465,26 @@ impl Document {
     /// What a class gives of the native objects of its document.
     #[must_use]
     pub fn native(&self, class: &Class) -> Native {
-        let kind = |class: &Class| {
+        let words = |class: &Class| {
             let mut own = class.properties.values();
             own.any(|property| property.shape.native.is_some())
         };
-        if kind(class) {
-            Native::Object
-        } else if self.schema.root.class.as_deref() == Some(&*class.id)
-            && self.classes.iter().any(kind)
-        {
-            Native::View
-        } else {
-            Native::None
+        if words(class) {
+            return Native::Object(None);
+        }
+        let is_always =
+            |object: &ObjectFacts| object.at.is_none() && object.name != NameSource::Property;
+        match class.objects {
+            [main] if is_always(main) => Native::Object(Some(&main.kind)),
+            [main, ..] => Native::Objects(is_always(main).then_some(&*main.kind)),
+            [] => {
+                let has_native = |one: &Class| words(one) || !one.objects.is_empty();
+                if self.roots().contains(&class.id) && self.classes.iter().any(has_native) {
+                    Native::View
+                } else {
+                    Native::None
+                }
+            }
         }
     }
 
@@ -601,8 +613,12 @@ pub fn plain(word: &str) -> String {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Native {
     None,
-    /// The native object of the block.
-    Object,
+    /// Each block sets one native object. The kind is known for the engine of
+    /// the class, or the block has a word for it.
+    Object(Option<&'static str>),
+    /// A block can set more than one native object. If it always sets the main
+    /// one, its kind is here.
+    Objects(Option<&'static str>),
     /// The view with all of them.
     View,
 }
@@ -906,6 +922,11 @@ fn class(parts: &[Part], id: &str, chosen: &[Variant]) -> Class {
             .map(|(new, old)| (new.as_str(), old.as_str()))
             .collect(),
         secret_name: shapes.iter().any(|one| one.secret_name),
+        objects: shapes
+            .iter()
+            .rev()
+            .find(|one| !one.objects.is_empty())
+            .map_or(&[], |one| &one.objects),
     }
 }
 

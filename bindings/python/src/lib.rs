@@ -45,7 +45,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(interface::interface_module, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_class, module)?)?;
     module.add_function(wrap_pyfunction!(document::document_module, module)?)?;
-    module.add_function(wrap_pyfunction!(document::declared_view, module)?)?;
+    module.add_function(wrap_pyfunction!(document::document_natives, module)?)?;
     module.add_function(wrap_pyfunction!(document::view_named, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_class::<objects::ObjectView>()?;
