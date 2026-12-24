@@ -106,7 +106,7 @@ fn add_parts(device: &Device, default: serde_json::Value) {
         json!({"id": id, "protocol": "https", "name": name, "type": "explicit",
             "urlContentProfiles": [profile]})
     };
-    let named = |id: &str, name: &str| json!({"id": id, "name": name});
+    let entry = |id: &str, name: &str| json!({"id": id, "name": name});
     let end = |id: &str, name: &str| {
         let link = format!("https://localhost/mgmt/tm/asm/policies/{ID}/urls/{id}");
         json!({"link": link, "protocol": "https", "name": name})
@@ -121,8 +121,8 @@ fn add_parts(device: &Device, default: serde_json::Value) {
     let segment = json!({"id": "s1", "name": "seg", "level": "global", "type": "explicit"});
     let two = |id: &str, one: &str, other: &str| {
         vec![
-            named(&format!("{id}1"), one),
-            named(&format!("{id}2"), other),
+            entry(&format!("{id}1"), one),
+            entry(&format!("{id}2"), other),
         ]
     };
     let mut state = device.state();
@@ -159,6 +159,8 @@ fn add_parts(device: &Device, default: serde_json::Value) {
                 "Several Content-Length headers",
             ],
         ),
+        ("signature-systems", ["General Database", "ReactJS"]),
+        ("attack-types", ["XPath Injection", "Buffer Overflow"]),
         ("violations", ["VIOL_EVASION", "VIOL_HTTP_PROTOCOL"]),
     ] {
         let names = names.iter().enumerate();
@@ -312,6 +314,10 @@ fn rows(field: &str) -> Option<[&'static str; 2]> {
         "allowed-response-codes" => ["400\n404", "503"],
         "access-profile" => ["jwt1", "jwt2"],
         "json-profile" | "plain-text-profile" => ["Default", "two"],
+        "rule" => ["content:\"one two\"; nocase;", "content:\"two\"; nocase;"],
+        "attack-type" => ["XPath Injection", "Buffer Overflow"],
+        "systems" => ["General%20Database", "General%20Database\nReactJS"],
+        "signatures" => ["one word", "one word\ntwo"],
         "content-profiles" => [
             "* * form-data - disabled",
             "Content-Type *a%20b* json two required\n* * do-nothing - disabled",
@@ -571,7 +577,7 @@ fn the_cases_give_each_field_of_each_part() {
     let mut missing: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (kind, ..) in parts() {
         let fields = writable(&kind).map(|field| field.name.to_string());
-        missing.insert(kind.path().to_string(), fields.collect());
+        missing.insert(kind.path().clone(), fields.collect());
     }
     assert_eq!(missing.len(), 28);
     for (kind, _, on) in parts() {
@@ -1337,7 +1343,7 @@ fn a_change_that_the_service_would_drop_is_not_sent() {
         let refuse = |edit: &dyn Fn(&mut blocking::Transaction)| {
             let refused = change(&adaptor, |tx| edit(tx)).unwrap_err();
             assert_eq!(refused.problem().code, "bigip.units.field", "{carrier}");
-            refused.problem().message.to_string()
+            refused.problem().message.clone()
         };
         // One request cannot name a URL that it makes.
         let why = refuse(&|tx| {
@@ -1411,5 +1417,95 @@ fn the_headers_of_a_response_page_have_line_feeds_in_the_model() {
             .get("responseHeader")
             .cloned();
         assert_eq!(header, None);
+    }
+}
+
+/// Each writable field of an object.
+fn values_of(adaptor: &blocking::Adaptor, key: &ObjectRef) -> BTreeMap<String, String> {
+    let view = adaptor.device("east-a").unwrap();
+    let view = view.load(&Call::new(), std::slice::from_ref(key)).unwrap();
+    let found = view.observation(key).expect("a reading");
+    let given = found.fields.iter().filter_map(|(name, state)| {
+        let value = state.value()?;
+        Some((name.to_string(), value.to_string()))
+    });
+    given.collect()
+}
+
+#[test]
+fn a_signature_and_a_signature_set_change_and_come_back() {
+    for (carrier, device, adaptor) in carriers() {
+        let signature = |name: &str| ObjectRef::new("asm/signatures", name);
+        let sets = [
+            (
+                "By filter (High/Medium)",
+                vec![("type", "filter-based".into())],
+            ),
+            ("By hand", vec![("type", "manual".into())]),
+        ];
+        let sets = sets.map(|(name, on)| (ObjectRef::new("asm/signature-sets", name), on));
+        let applies = device.state().waf.applies;
+        let all = [(signature("one word"), vec![]), (signature("two"), vec![])];
+        for (key, on) in all.into_iter().chain(sets) {
+            assert!(values_of(&adaptor, &key).is_empty(), "{key}");
+            let mut fields: Vec<(String, Value)> =
+                settings(&key.kind, &on, 0).into_iter().collect();
+            fields.extend(
+                on.iter()
+                    .map(|(name, value)| ((*name).to_owned(), value.clone())),
+            );
+            let given: Vec<String> = fields.iter().map(|(name, _)| name.clone()).collect();
+            change(&adaptor, |tx| tx.add(&key, fields)).unwrap();
+            let made = values_of(&adaptor, &key);
+            for name in given {
+                assert!(made.contains_key(&name), "{carrier} {key} {name}");
+            }
+            assert_eq!(made["user-defined"], "true");
+
+            // The device sorts nothing here, and the second values name each entity.
+            let second = settings(&key.kind, &on, 1);
+            let changed = change(&adaptor, |tx| {
+                for (name, value) in &second {
+                    if name != "signatures" {
+                        tx.set(&key, &[name], value.clone());
+                    }
+                }
+            })
+            .unwrap();
+            assert_ne!(values_of(&adaptor, &key), made, "{key}");
+            revert(&changed);
+            assert_eq!(values_of(&adaptor, &key), made, "{carrier} {key}");
+
+            let deleted = change(&adaptor, |tx| tx.delete(&key)).unwrap();
+            assert!(values_of(&adaptor, &key).is_empty());
+            revert(&deleted);
+            assert_eq!(values_of(&adaptor, &key), made, "{carrier} {key}");
+        }
+        // They belong to no policy, so there is nothing to apply.
+        assert_eq!(device.state().waf.applies, applies);
+
+        let kind = Read::kind("asm/signature-sets");
+        let view = adaptor.device("east-a").unwrap();
+        let view = view.load(&Call::new(), kind).unwrap();
+        assert!(
+            view.observation(&ObjectRef::new("asm/signature-sets", "By hand"))
+                .is_some()
+        );
+
+        let refused = change(&adaptor, |tx| {
+            tx.set(&signature("two"), &["tag"], "a tag".into());
+        });
+        assert!(refused.is_err(), "{carrier}");
+        let manual = ObjectRef::new("asm/signature-sets", "By hand");
+        let refused = change(&adaptor, |tx| {
+            tx.set(&manual, &["systems"], "ReactJS".into());
+        });
+        assert_eq!(refused.unwrap_err().problem().code, "bigip.units.field");
+        let word = signature("one word");
+        let keywords = values_of(&adaptor, &word)["keywords"].clone();
+        assert!(
+            keywords.starts_with("string-match request false"),
+            "{keywords}"
+        );
     }
 }

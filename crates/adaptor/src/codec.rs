@@ -38,10 +38,11 @@ const NO_MONITOR: &str = "/Common/none";
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
-/// signature sets and the server technologies.
-const NO_FOLDER: [&str; 13] = [
+/// signatures, the signature sets and the server technologies.
+const NO_FOLDER: [&str; 14] = [
     "asm/server-technologies",
     "asm/signature-sets",
+    "asm/signatures",
     "auth/partition",
     "auth/user",
     "net/interface",

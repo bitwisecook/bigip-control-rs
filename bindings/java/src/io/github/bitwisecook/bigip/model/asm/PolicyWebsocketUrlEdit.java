@@ -153,7 +153,7 @@ public final class PolicyWebsocketUrlEdit extends Edit {
     }
 
     /**
-     * Sets: Allow plain text messages.
+     * Sets: Allow plain text messages. Default: <code>true</code>.
      *
      * @param value the value
      */
@@ -320,5 +320,78 @@ public final class PolicyWebsocketUrlEdit extends Edit {
     /** Clears <code>cors-enforcement-mode</code>: the field takes its default. */
     public void clearCorsEnforcementMode() {
         clearField("cors-enforcement-mode");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol,
+     * the name, the port and true for its subdomains, such as https one.example 8443 true. The
+     * order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsAllowedOrigins</code>
+     */
+    public void setCorsAllowedOrigins(String value) {
+        change("cors-allowed-origins", value, "clearCorsAllowedOrigins");
+    }
+
+    /** Clears <code>cors-allowed-origins</code>: the field takes its default. */
+    public void clearCorsAllowedOrigins() {
+        clearField("cors-allowed-origins");
+    }
+
+    /**
+     * Sets: Check characters on this URL. Only a wildcard has it.
+     *
+     * @param value the value
+     */
+    public void setMetacharsCheck(boolean value) {
+        change("metachars-check", Value.of(value));
+    }
+
+    /** Clears <code>metachars-check</code>: the field takes its default. */
+    public void clearMetacharsCheck() {
+        clearField("metachars-check");
+    }
+
+    /**
+     * Sets: Overridden characters. One character on each line, with true to allow it, such as 0x3c
+     * true. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearMetacharOverrides</code>
+     */
+    public void setMetacharOverrides(String value) {
+        change("metachar-overrides", value, "clearMetacharOverrides");
+    }
+
+    /** Clears <code>metachar-overrides</code>: the field takes its default. */
+    public void clearMetacharOverrides() {
+        clearField("metachar-overrides");
+    }
+
+    /**
+     * Sets: JSON profile.
+     *
+     * @param value the value. Null is refused: call <code>clearJsonProfile</code>
+     */
+    public void setJsonProfile(String value) {
+        change("json-profile", value, "clearJsonProfile");
+    }
+
+    /** Clears <code>json-profile</code>: the field takes its default. */
+    public void clearJsonProfile() {
+        clearField("json-profile");
+    }
+
+    /**
+     * Sets: Plain text profile.
+     *
+     * @param value the value. Null is refused: call <code>clearPlainTextProfile</code>
+     */
+    public void setPlainTextProfile(String value) {
+        change("plain-text-profile", value, "clearPlainTextProfile");
+    }
+
+    /** Clears <code>plain-text-profile</code>: the field takes its default. */
+    public void clearPlainTextProfile() {
+        clearField("plain-text-profile");
     }
 }

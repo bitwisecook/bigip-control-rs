@@ -513,13 +513,17 @@ pub fn plan_with(
     }
     waf::delete_with_url(baselines, &mut planner.plan);
     waf::clear_details(baselines, &mut planner.plan);
-    names::check(baselines, edits, &mut planner.plan);
-    parts::check_places(baselines, &mut planner.plan);
-    parts::check_waf_rules(baselines, &mut planner.plan);
-    parts::check_web_security(baselines, &mut planner.plan);
-    parts::check_servers(&mut planner.plan);
+    check(baselines, edits, &mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
+}
+
+fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
+    names::check(baselines, edits, plan);
+    parts::check_places(baselines, plan);
+    parts::check_waf_rules(baselines, plan);
+    parts::check_web_security(baselines, plan);
+    parts::check_servers(plan);
 }
 
 /// The part of an object that a field path names: by the field and the name

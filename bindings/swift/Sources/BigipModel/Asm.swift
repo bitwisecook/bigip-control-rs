@@ -430,25 +430,6 @@ extension Asm {
         }
     }
 
-    /// asm/policies/access-profiles.
-    ///
-    /// Kind `asm/policies/access-profiles`. Access: refer.
-    public struct PoliciesAccessProfiles: BigipModel.ModelObject {
-        public static let kind = "asm/policies/access-profiles"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesAccessProfiles")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
     /// asm/policies/action-items.
     ///
     /// Kind `asm/policies/action-items`. Access: refer.
@@ -602,44 +583,6 @@ extension Asm {
         }
     }
 
-    /// asm/policies/csrf-urls.
-    ///
-    /// Kind `asm/policies/csrf-urls`. Access: refer.
-    public struct PoliciesCsrfUrls: BigipModel.ModelObject {
-        public static let kind = "asm/policies/csrf-urls"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesCsrfUrls")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/deception-response-pages.
-    ///
-    /// Kind `asm/policies/deception-response-pages`. Access: refer.
-    public struct PoliciesDeceptionResponsePages: BigipModel.ModelObject {
-        public static let kind = "asm/policies/deception-response-pages"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesDeceptionResponsePages")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
     /// asm/policies/disabled-action-items.
     ///
     /// Kind `asm/policies/disabled-action-items`. Access: refer.
@@ -670,25 +613,6 @@ extension Asm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesExtractions")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/flows.
-    ///
-    /// Kind `asm/policies/flows`. Access: refer.
-    public struct PoliciesFlows: BigipModel.ModelObject {
-        public static let kind = "asm/policies/flows"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesFlows")
             self.observation = observation
         }
 
@@ -811,44 +735,6 @@ extension Asm {
         }
     }
 
-    /// asm/policies/microservices.
-    ///
-    /// Kind `asm/policies/microservices`. Access: refer.
-    public struct PoliciesMicroservices: BigipModel.ModelObject {
-        public static let kind = "asm/policies/microservices"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesMicroservices")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/navigation-parameters.
-    ///
-    /// Kind `asm/policies/navigation-parameters`. Access: refer.
-    public struct PoliciesNavigationParameters: BigipModel.ModelObject {
-        public static let kind = "asm/policies/navigation-parameters"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesNavigationParameters")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
     /// asm/policies/open-api-files.
     ///
     /// Kind `asm/policies/open-api-files`. Access: refer.
@@ -879,63 +765,6 @@ extension Asm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesPlainTextProfiles")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/redirection-protection-domains.
-    ///
-    /// Kind `asm/policies/redirection-protection-domains`. Access: refer.
-    public struct PoliciesRedirectionProtectionDomains: BigipModel.ModelObject {
-        public static let kind = "asm/policies/redirection-protection-domains"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesRedirectionProtectionDomains")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/response-pages.
-    ///
-    /// Kind `asm/policies/response-pages`. Access: refer.
-    public struct PoliciesResponsePages: BigipModel.ModelObject {
-        public static let kind = "asm/policies/response-pages"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesResponsePages")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/sections.
-    ///
-    /// Kind `asm/policies/sections`. Access: refer.
-    public struct PoliciesSections: BigipModel.ModelObject {
-        public static let kind = "asm/policies/sections"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSections")
             self.observation = observation
         }
 
@@ -1012,25 +841,6 @@ extension Asm {
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSignatures")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/ssrf-hosts.
-    ///
-    /// Kind `asm/policies/ssrf-hosts`. Access: refer.
-    public struct PoliciesSsrfHosts: BigipModel.ModelObject {
-        public static let kind = "asm/policies/ssrf-hosts"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesSsrfHosts")
             self.observation = observation
         }
 
@@ -1127,44 +937,6 @@ extension Asm {
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
             try BigipModel._Read.check(
                 observation, Self.kind, "BigipModel.Asm.PoliciesVulnerabilityAssessmentScannerSyncStatuses")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/webhooks.
-    ///
-    /// Kind `asm/policies/webhooks`. Access: refer.
-    public struct PoliciesWebhooks: BigipModel.ModelObject {
-        public static let kind = "asm/policies/webhooks"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWebhooks")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
-        }
-    }
-
-    /// asm/policies/whitelist-ips.
-    ///
-    /// Kind `asm/policies/whitelist-ips`. Access: refer.
-    public struct PoliciesWhitelistIps: BigipModel.ModelObject {
-        public static let kind = "asm/policies/whitelist-ips"
-        public static let access = BigipModel.KindAccess.refer
-        public let observation: BigipAdaptor.Observation
-
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PoliciesWhitelistIps")
             self.observation = observation
         }
 
@@ -1626,6 +1398,65 @@ extension Asm {
             }
         }
 
+        /// Data Guard: file formats. The name of one format on each line. The order has no meaning.
+        public var dataGuardFileContentFormats: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "data-guard-file-content-formats")
+            }
+        }
+
+        /// Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
+        public var logoutUrls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "logout-urls") }
+        }
+
+        /// IP address intelligence. Default: `false`.
+        public var ipIntelligence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "ip-intelligence") }
+        }
+
+        /// IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
+        public var ipIntelligenceCategories: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ip-intelligence-categories")
+            }
+        }
+
+        /// Redirection protection. Default: `false`.
+        public var redirectionProtection: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "redirection-protection")
+            }
+        }
+
+        /// Deception response pages by attack type.
+        public var deceptionByAttackType: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "deception-by-attack-type")
+            }
+        }
+
+        /// Custom deception response pages.
+        public var deceptionCustomResponses: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "deception-custom-responses")
+            }
+        }
+
+        /// Server technology of the deception response pages.
+        public var deceptionServerTechnology: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "deception-server-technology")
+            }
+        }
+
+        /// Status codes of the deception response pages. One code on each line. The order has no meaning.
+        public var deceptionStatusCodes: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "deception-status-codes")
+            }
+        }
+
         /// URLs.
         public var urls: [Swift.String: BigipModel.Asm.PolicyUrl] {
             BigipModel._Read.parts(
@@ -1710,6 +1541,95 @@ extension Asm {
         public var bruteForceProtections: [Swift.String: BigipModel.Asm.PolicyBruteForce] {
             BigipModel._Read.parts(
                 observation, BigipModel.Asm.PolicyBruteForce.kind, BigipModel.Asm.PolicyBruteForce.init(unchecked:))
+        }
+
+        /// Navigation parameters.
+        public var navigationParameters: [Swift.String: BigipModel.Asm.PolicyNavigationParameter] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyNavigationParameter.kind,
+                BigipModel.Asm.PolicyNavigationParameter.init(unchecked:))
+        }
+
+        /// Flows.
+        public var flows: [Swift.String: BigipModel.Asm.PolicyFlow] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyFlow.kind, BigipModel.Asm.PolicyFlow.init(unchecked:))
+        }
+
+        /// Parameters of a URL.
+        public var urlParameters: [Swift.String: BigipModel.Asm.PolicyUrlParameter] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyUrlParameter.kind, BigipModel.Asm.PolicyUrlParameter.init(unchecked:))
+        }
+
+        /// Parameters of a flow.
+        public var flowParameters: [Swift.String: BigipModel.Asm.PolicyFlowParameter] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyFlowParameter.kind,
+                BigipModel.Asm.PolicyFlowParameter.init(unchecked:))
+        }
+
+        /// Access profiles.
+        public var accessProfiles: [Swift.String: BigipModel.Asm.PolicyAccessProfile] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyAccessProfile.kind,
+                BigipModel.Asm.PolicyAccessProfile.init(unchecked:))
+        }
+
+        /// IP address exceptions.
+        public var ipExceptions: [Swift.String: BigipModel.Asm.PolicyIpException] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyIpException.kind, BigipModel.Asm.PolicyIpException.init(unchecked:))
+        }
+
+        /// Redirection domains.
+        public var redirectionDomains: [Swift.String: BigipModel.Asm.PolicyRedirectionDomain] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyRedirectionDomain.kind,
+                BigipModel.Asm.PolicyRedirectionDomain.init(unchecked:))
+        }
+
+        /// CSRF URLs.
+        public var csrfUrls: [Swift.String: BigipModel.Asm.PolicyCsrfUrl] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyCsrfUrl.kind, BigipModel.Asm.PolicyCsrfUrl.init(unchecked:))
+        }
+
+        /// SSRF hosts.
+        public var ssrfHosts: [Swift.String: BigipModel.Asm.PolicySsrfHost] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicySsrfHost.kind, BigipModel.Asm.PolicySsrfHost.init(unchecked:))
+        }
+
+        /// Webhooks.
+        public var webhooks: [Swift.String: BigipModel.Asm.PolicyWebhook] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyWebhook.kind, BigipModel.Asm.PolicyWebhook.init(unchecked:))
+        }
+
+        /// Response pages.
+        public var responsePages: [Swift.String: BigipModel.Asm.PolicyResponsePage] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyResponsePage.kind, BigipModel.Asm.PolicyResponsePage.init(unchecked:))
+        }
+
+        /// Deception response pages.
+        public var deceptionResponsePages: [Swift.String: BigipModel.Asm.PolicyDeceptionResponsePage] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyDeceptionResponsePage.kind,
+                BigipModel.Asm.PolicyDeceptionResponsePage.init(unchecked:))
+        }
+
+        /// Microservices.
+        public var microservices: [Swift.String: BigipModel.Asm.PolicyMicroservice] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicyMicroservice.kind, BigipModel.Asm.PolicyMicroservice.init(unchecked:))
+        }
+
+        /// Inheritance of the sections.
+        public var sections: [Swift.String: BigipModel.Asm.PolicySection] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Asm.PolicySection.kind, BigipModel.Asm.PolicySection.init(unchecked:))
         }
     }
 
@@ -2244,6 +2164,83 @@ extension Asm {
             try _target.clear("login-enforcement-expiration-time")
         }
 
+        /// Sets `data-guard-file-content-formats`.
+        public func set(dataGuardFileContentFormats value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-file-content-formats", .text(value))
+        }
+        /// Gives `data-guard-file-content-formats` back its default.
+        public func clearDataGuardFileContentFormats() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-file-content-formats")
+        }
+
+        /// Sets `logout-urls`.
+        public func set(logoutUrls value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("logout-urls", .text(value))
+        }
+        /// Gives `logout-urls` back its default.
+        public func clearLogoutUrls() throws(BigipErrors.BigipError) { try _target.clear("logout-urls") }
+
+        /// Sets `ip-intelligence`.
+        public func set(ipIntelligence value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("ip-intelligence", .flag(value))
+        }
+        /// Gives `ip-intelligence` back its default.
+        public func clearIpIntelligence() throws(BigipErrors.BigipError) { try _target.clear("ip-intelligence") }
+
+        /// Sets `ip-intelligence-categories`.
+        public func set(ipIntelligenceCategories value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ip-intelligence-categories", .text(value))
+        }
+        /// Gives `ip-intelligence-categories` back its default.
+        public func clearIpIntelligenceCategories() throws(BigipErrors.BigipError) {
+            try _target.clear("ip-intelligence-categories")
+        }
+
+        /// Sets `redirection-protection`.
+        public func set(redirectionProtection value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("redirection-protection", .flag(value))
+        }
+        /// Gives `redirection-protection` back its default.
+        public func clearRedirectionProtection() throws(BigipErrors.BigipError) {
+            try _target.clear("redirection-protection")
+        }
+
+        /// Sets `deception-by-attack-type`.
+        public func set(deceptionByAttackType value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("deception-by-attack-type", .flag(value))
+        }
+        /// Gives `deception-by-attack-type` back its default.
+        public func clearDeceptionByAttackType() throws(BigipErrors.BigipError) {
+            try _target.clear("deception-by-attack-type")
+        }
+
+        /// Sets `deception-custom-responses`.
+        public func set(deceptionCustomResponses value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("deception-custom-responses", .flag(value))
+        }
+        /// Gives `deception-custom-responses` back its default.
+        public func clearDeceptionCustomResponses() throws(BigipErrors.BigipError) {
+            try _target.clear("deception-custom-responses")
+        }
+
+        /// Sets `deception-server-technology`.
+        public func set(deceptionServerTechnology value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("deception-server-technology", .text(value))
+        }
+        /// Gives `deception-server-technology` back its default.
+        public func clearDeceptionServerTechnology() throws(BigipErrors.BigipError) {
+            try _target.clear("deception-server-technology")
+        }
+
+        /// Sets `deception-status-codes`.
+        public func set(deceptionStatusCodes value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("deception-status-codes", .text(value))
+        }
+        /// Gives `deception-status-codes` back its default.
+        public func clearDeceptionStatusCodes() throws(BigipErrors.BigipError) {
+            try _target.clear("deception-status-codes")
+        }
+
         /// The edits of the parts of `urls`, by name.
         public var urls: BigipModel.PartsEdit<BigipModel.Asm.PolicyUrlEdit> { BigipModel.PartsEdit(_target, "urls") }
 
@@ -2310,6 +2307,74 @@ extension Asm {
         /// The edits of the parts of `brute-force-protections`, by name.
         public var bruteForceProtections: BigipModel.PartsEdit<BigipModel.Asm.PolicyBruteForceEdit> {
             BigipModel.PartsEdit(_target, "brute-force-protections")
+        }
+
+        /// The edits of the parts of `navigation-parameters`, by name.
+        public var navigationParameters: BigipModel.PartsEdit<BigipModel.Asm.PolicyNavigationParameterEdit> {
+            BigipModel.PartsEdit(_target, "navigation-parameters")
+        }
+
+        /// The edits of the parts of `flows`, by name.
+        public var flows: BigipModel.PartsEdit<BigipModel.Asm.PolicyFlowEdit> { BigipModel.PartsEdit(_target, "flows") }
+
+        /// The edits of the parts of `url-parameters`, by name.
+        public var urlParameters: BigipModel.PartsEdit<BigipModel.Asm.PolicyUrlParameterEdit> {
+            BigipModel.PartsEdit(_target, "url-parameters")
+        }
+
+        /// The edits of the parts of `flow-parameters`, by name.
+        public var flowParameters: BigipModel.PartsEdit<BigipModel.Asm.PolicyFlowParameterEdit> {
+            BigipModel.PartsEdit(_target, "flow-parameters")
+        }
+
+        /// The edits of the parts of `access-profiles`, by name.
+        public var accessProfiles: BigipModel.PartsEdit<BigipModel.Asm.PolicyAccessProfileEdit> {
+            BigipModel.PartsEdit(_target, "access-profiles")
+        }
+
+        /// The edits of the parts of `ip-exceptions`, by name.
+        public var ipExceptions: BigipModel.PartsEdit<BigipModel.Asm.PolicyIpExceptionEdit> {
+            BigipModel.PartsEdit(_target, "ip-exceptions")
+        }
+
+        /// The edits of the parts of `redirection-domains`, by name.
+        public var redirectionDomains: BigipModel.PartsEdit<BigipModel.Asm.PolicyRedirectionDomainEdit> {
+            BigipModel.PartsEdit(_target, "redirection-domains")
+        }
+
+        /// The edits of the parts of `csrf-urls`, by name.
+        public var csrfUrls: BigipModel.PartsEdit<BigipModel.Asm.PolicyCsrfUrlEdit> {
+            BigipModel.PartsEdit(_target, "csrf-urls")
+        }
+
+        /// The edits of the parts of `ssrf-hosts`, by name.
+        public var ssrfHosts: BigipModel.PartsEdit<BigipModel.Asm.PolicySsrfHostEdit> {
+            BigipModel.PartsEdit(_target, "ssrf-hosts")
+        }
+
+        /// The edits of the parts of `webhooks`, by name.
+        public var webhooks: BigipModel.PartsEdit<BigipModel.Asm.PolicyWebhookEdit> {
+            BigipModel.PartsEdit(_target, "webhooks")
+        }
+
+        /// The edits of the parts of `response-pages`, by name.
+        public var responsePages: BigipModel.PartsEdit<BigipModel.Asm.PolicyResponsePageEdit> {
+            BigipModel.PartsEdit(_target, "response-pages")
+        }
+
+        /// The edits of the parts of `deception-response-pages`, by name.
+        public var deceptionResponsePages: BigipModel.PartsEdit<BigipModel.Asm.PolicyDeceptionResponsePageEdit> {
+            BigipModel.PartsEdit(_target, "deception-response-pages")
+        }
+
+        /// The edits of the parts of `microservices`, by name.
+        public var microservices: BigipModel.PartsEdit<BigipModel.Asm.PolicyMicroserviceEdit> {
+            BigipModel.PartsEdit(_target, "microservices")
+        }
+
+        /// The edits of the parts of `sections`, by name.
+        public var sections: BigipModel.PartsEdit<BigipModel.Asm.PolicySectionEdit> {
+            BigipModel.PartsEdit(_target, "sections")
         }
     }
 
@@ -2386,6 +2451,223 @@ extension Asm {
 
         init(unchecked observation: BigipAdaptor.Observation) {
             self.observation = observation
+        }
+    }
+
+    /// Access profile.
+    ///
+    /// Kind `asm/policy/access-profile`. Access: manage.
+    public struct PolicyAccessProfile: BigipModel.ModelObject {
+        public static let kind = "asm/policy/access-profile"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyAccessProfile")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Profile name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// Type. Default: `jwt`. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Description.
+        public var descriptionValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        }
+
+        /// Location of the access token.
+        public var locationIn: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-in") }
+        }
+
+        /// Name of the header or the parameter with the access token.
+        public var locationName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-name") }
+        }
+
+        /// Enforce the maximum length. Default: `true`.
+        public var enforceMaximumLength: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "enforce-maximum-length")
+            }
+        }
+
+        /// Maximum length.
+        public var maximumLength: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "maximum-length")
+            }
+        }
+
+        /// Enforce the validity period. Default: `true`.
+        public var enforceValidityPeriod: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "enforce-validity-period")
+            }
+        }
+
+        /// Verify the digital signature. Default: `true`.
+        public var verifyDigitalSignature: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "verify-digital-signature")
+            }
+        }
+
+        /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end.
+        public var keyFiles: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key-files") }
+        }
+
+        /// Extract the user name. Default: `true`.
+        public var usernameExtraction: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "username-extraction")
+            }
+        }
+
+        /// Claim with the user name. Default: `sub`.
+        public var usernameExtractionClaim: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "username-extraction-claim")
+            }
+        }
+
+        /// User name is mandatory. Default: `true`.
+        public var usernameExtractionMandatory: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "username-extraction-mandatory")
+            }
+        }
+    }
+
+    /// The changes to one `asm/policy/access-profile` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyAccessProfileEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/access-profile"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyAccessProfileEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `location-in`.
+        public func set(locationIn value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("location-in", .text(value))
+        }
+        /// Gives `location-in` back its default.
+        public func clearLocationIn() throws(BigipErrors.BigipError) { try _target.clear("location-in") }
+
+        /// Sets `location-name`.
+        public func set(locationName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("location-name", .text(value))
+        }
+        /// Gives `location-name` back its default.
+        public func clearLocationName() throws(BigipErrors.BigipError) { try _target.clear("location-name") }
+
+        /// Sets `enforce-maximum-length`.
+        public func set(enforceMaximumLength value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("enforce-maximum-length", .flag(value))
+        }
+        /// Gives `enforce-maximum-length` back its default.
+        public func clearEnforceMaximumLength() throws(BigipErrors.BigipError) {
+            try _target.clear("enforce-maximum-length")
+        }
+
+        /// Sets `maximum-length`.
+        public func set(maximumLength value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("maximum-length", .integer(value))
+        }
+        /// Gives `maximum-length` back its default.
+        public func clearMaximumLength() throws(BigipErrors.BigipError) { try _target.clear("maximum-length") }
+
+        /// Sets `enforce-validity-period`.
+        public func set(enforceValidityPeriod value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("enforce-validity-period", .flag(value))
+        }
+        /// Gives `enforce-validity-period` back its default.
+        public func clearEnforceValidityPeriod() throws(BigipErrors.BigipError) {
+            try _target.clear("enforce-validity-period")
+        }
+
+        /// Sets `verify-digital-signature`.
+        public func set(verifyDigitalSignature value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("verify-digital-signature", .flag(value))
+        }
+        /// Gives `verify-digital-signature` back its default.
+        public func clearVerifyDigitalSignature() throws(BigipErrors.BigipError) {
+            try _target.clear("verify-digital-signature")
+        }
+
+        /// Sets `key-files`.
+        public func set(keyFiles value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("key-files", .text(value))
+        }
+        /// Gives `key-files` back its default.
+        public func clearKeyFiles() throws(BigipErrors.BigipError) { try _target.clear("key-files") }
+
+        /// Sets `username-extraction`.
+        public func set(usernameExtraction value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("username-extraction", .flag(value))
+        }
+        /// Gives `username-extraction` back its default.
+        public func clearUsernameExtraction() throws(BigipErrors.BigipError) {
+            try _target.clear("username-extraction")
+        }
+
+        /// Sets `username-extraction-claim`.
+        public func set(usernameExtractionClaim value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("username-extraction-claim", .text(value))
+        }
+        /// Gives `username-extraction-claim` back its default.
+        public func clearUsernameExtractionClaim() throws(BigipErrors.BigipError) {
+            try _target.clear("username-extraction-claim")
+        }
+
+        /// Sets `username-extraction-mandatory`.
+        public func set(usernameExtractionMandatory value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("username-extraction-mandatory", .flag(value))
+        }
+        /// Gives `username-extraction-mandatory` back its default.
+        public func clearUsernameExtractionMandatory() throws(BigipErrors.BigipError) {
+            try _target.clear("username-extraction-mandatory")
         }
     }
 
@@ -3021,6 +3303,177 @@ extension Asm {
         public func clearMaskValueInLogs() throws(BigipErrors.BigipError) { try _target.clear("mask-value-in-logs") }
     }
 
+    /// CSRF URL.
+    ///
+    /// Kind `asm/policy/csrf-url`. Access: manage.
+    public struct PolicyCsrfUrl: BigipModel.ModelObject {
+        public static let kind = "asm/policy/csrf-url"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyCsrfUrl")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Method. Only a replacement of the object changes it.
+        public var method: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "method") }
+        }
+
+        /// URL. Only a replacement of the object changes it.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "url") }
+        }
+
+        /// Enforcement action.
+        public var enforcementAction: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "enforcement-action")
+            }
+        }
+
+        /// Required parameters. Default: `ignore`.
+        public var requiredParameters: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "required-parameters")
+            }
+        }
+
+        /// Parameters. One parameter on each line.
+        public var parametersList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "parameters-list") }
+        }
+    }
+
+    /// The changes to one `asm/policy/csrf-url` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyCsrfUrlEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/csrf-url"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyCsrfUrlEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `method`.
+        public func set(method value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("method", .text(value))
+        }
+        /// Gives `method` back its default.
+        public func clearMethod() throws(BigipErrors.BigipError) { try _target.clear("method") }
+
+        /// Sets `url`.
+        public func set(url value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("url", .text(value)) }
+        /// Gives `url` back its default.
+        public func clearUrl() throws(BigipErrors.BigipError) { try _target.clear("url") }
+
+        /// Sets `enforcement-action`.
+        public func set(enforcementAction value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("enforcement-action", .text(value))
+        }
+        /// Gives `enforcement-action` back its default.
+        public func clearEnforcementAction() throws(BigipErrors.BigipError) { try _target.clear("enforcement-action") }
+
+        /// Sets `required-parameters`.
+        public func set(requiredParameters value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("required-parameters", .text(value))
+        }
+        /// Gives `required-parameters` back its default.
+        public func clearRequiredParameters() throws(BigipErrors.BigipError) {
+            try _target.clear("required-parameters")
+        }
+
+        /// Sets `parameters-list`.
+        public func set(parametersList value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("parameters-list", .text(value))
+        }
+        /// Gives `parameters-list` back its default.
+        public func clearParametersList() throws(BigipErrors.BigipError) { try _target.clear("parameters-list") }
+    }
+
+    /// Deception response page.
+    ///
+    /// Kind `asm/policy/deception-response-page`. Access: manage.
+    public struct PolicyDeceptionResponsePage: BigipModel.ModelObject {
+        public static let kind = "asm/policy/deception-response-page"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyDeceptionResponsePage")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Status code. Only a replacement of the object changes it.
+        public var statusCode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "status-code") }
+        }
+
+        /// Response headers.
+        public var headers: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "headers") }
+        }
+
+        /// Response body.
+        public var body: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "body") }
+        }
+    }
+
+    /// The changes to one `asm/policy/deception-response-page` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyDeceptionResponsePageEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/deception-response-page"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(
+                transaction, key, Self.kind, "BigipModel.Asm.PolicyDeceptionResponsePageEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `status-code`.
+        public func set(statusCode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("status-code", .text(value))
+        }
+        /// Gives `status-code` back its default.
+        public func clearStatusCode() throws(BigipErrors.BigipError) { try _target.clear("status-code") }
+
+        /// Sets `headers`.
+        public func set(headers value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("headers", .text(value))
+        }
+        /// Gives `headers` back its default.
+        public func clearHeaders() throws(BigipErrors.BigipError) { try _target.clear("headers") }
+
+        /// Sets `body`.
+        public func set(body value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("body", .text(value))
+        }
+        /// Gives `body` back its default.
+        public func clearBody() throws(BigipErrors.BigipError) { try _target.clear("body") }
+    }
+
     /// Disallowed geolocation.
     ///
     /// Kind `asm/policy/disallowed-geolocation`. Access: manage.
@@ -3283,6 +3736,376 @@ extension Asm {
         public func clearResponseCheck() throws(BigipErrors.BigipError) { try _target.clear("response-check") }
     }
 
+    /// Flow to a URL.
+    ///
+    /// Kind `asm/policy/flow`. Access: manage.
+    public struct PolicyFlow: BigipModel.ModelObject {
+        public static let kind = "asm/policy/flow"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyFlow")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+        public var fromUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "from-url") }
+        }
+
+        /// To URL. Only a replacement of the object changes it.
+        public var toUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "to-url") }
+        }
+
+        /// Method. Only a replacement of the object changes it.
+        public var method: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "method") }
+        }
+
+        /// Allow a query string. Default: `true`.
+        public var allowQueryString: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "allow-query-string")
+            }
+        }
+
+        /// Check the query string. Default: `true`.
+        public var checkQueryString: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "check-query-string")
+            }
+        }
+
+        /// Allow POST data.
+        public var allowPostData: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "allow-post-data") }
+        }
+
+        /// Check POST data.
+        public var checkPostData: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "check-post-data") }
+        }
+
+        /// Frame target.
+        public var frameIndex: Swift.Int64? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "frame-index") }
+        }
+    }
+
+    /// The changes to one `asm/policy/flow` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyFlowEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/flow"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyFlowEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `from-url`.
+        public func set(fromUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("from-url", .text(value))
+        }
+        /// Gives `from-url` back its default.
+        public func clearFromUrl() throws(BigipErrors.BigipError) { try _target.clear("from-url") }
+
+        /// Sets `to-url`.
+        public func set(toUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("to-url", .text(value))
+        }
+        /// Gives `to-url` back its default.
+        public func clearToUrl() throws(BigipErrors.BigipError) { try _target.clear("to-url") }
+
+        /// Sets `method`.
+        public func set(method value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("method", .text(value))
+        }
+        /// Gives `method` back its default.
+        public func clearMethod() throws(BigipErrors.BigipError) { try _target.clear("method") }
+
+        /// Sets `allow-query-string`.
+        public func set(allowQueryString value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("allow-query-string", .flag(value))
+        }
+        /// Gives `allow-query-string` back its default.
+        public func clearAllowQueryString() throws(BigipErrors.BigipError) { try _target.clear("allow-query-string") }
+
+        /// Sets `check-query-string`.
+        public func set(checkQueryString value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-query-string", .flag(value))
+        }
+        /// Gives `check-query-string` back its default.
+        public func clearCheckQueryString() throws(BigipErrors.BigipError) { try _target.clear("check-query-string") }
+
+        /// Sets `allow-post-data`.
+        public func set(allowPostData value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("allow-post-data", .flag(value))
+        }
+        /// Gives `allow-post-data` back its default.
+        public func clearAllowPostData() throws(BigipErrors.BigipError) { try _target.clear("allow-post-data") }
+
+        /// Sets `check-post-data`.
+        public func set(checkPostData value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-post-data", .flag(value))
+        }
+        /// Gives `check-post-data` back its default.
+        public func clearCheckPostData() throws(BigipErrors.BigipError) { try _target.clear("check-post-data") }
+
+        /// Sets `frame-index`.
+        public func set(frameIndex value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("frame-index", .integer(value))
+        }
+        /// Gives `frame-index` back its default.
+        public func clearFrameIndex() throws(BigipErrors.BigipError) { try _target.clear("frame-index") }
+    }
+
+    /// Parameter of a flow.
+    ///
+    /// Kind `asm/policy/flow-parameter`. Access: manage.
+    public struct PolicyFlowParameter: BigipModel.ModelObject {
+        public static let kind = "asm/policy/flow-parameter"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyFlowParameter")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+        public var fromUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "from-url") }
+        }
+
+        /// To URL. Only a replacement of the object changes it.
+        public var toUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "to-url") }
+        }
+
+        /// Method. Only a replacement of the object changes it.
+        public var method: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "method") }
+        }
+
+        /// Parameter name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// Type. Default: `explicit`. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Mandatory. Only an explicit parameter has it. Default: `false`.
+        public var mandatory: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "mandatory") }
+        }
+
+        /// Parameter value type.
+        public var valueType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-type") }
+        }
+
+        /// Parameter location. Default: `any`.
+        public var parameterLocation: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "parameter-location")
+            }
+        }
+
+        /// Staging.
+        public var performStaging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "perform-staging") }
+        }
+
+        /// Sensitive parameter. Default: `false`.
+        public var sensitiveParameter: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "sensitive-parameter")
+            }
+        }
+
+        /// Allow empty value. Default: `true`.
+        public var allowEmptyValue: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "allow-empty-value")
+            }
+        }
+
+        /// Allow repeated occurrences.
+        public var allowRepeatedParameterName: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "allow-repeated-parameter-name")
+            }
+        }
+
+        /// Check attack signatures. Default: `true`.
+        public var attackSignaturesCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "attack-signatures-check")
+            }
+        }
+
+        /// Check maximum length. Default: `false`.
+        public var checkMaxValueLength: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "check-max-value-length")
+            }
+        }
+
+        /// Check characters on this parameter name. Only a wildcard has it. Default: `false`.
+        public var checkMetachars: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "check-metachars") }
+        }
+    }
+
+    /// The changes to one `asm/policy/flow-parameter` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyFlowParameterEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/flow-parameter"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyFlowParameterEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `from-url`.
+        public func set(fromUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("from-url", .text(value))
+        }
+        /// Gives `from-url` back its default.
+        public func clearFromUrl() throws(BigipErrors.BigipError) { try _target.clear("from-url") }
+
+        /// Sets `to-url`.
+        public func set(toUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("to-url", .text(value))
+        }
+        /// Gives `to-url` back its default.
+        public func clearToUrl() throws(BigipErrors.BigipError) { try _target.clear("to-url") }
+
+        /// Sets `method`.
+        public func set(method value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("method", .text(value))
+        }
+        /// Gives `method` back its default.
+        public func clearMethod() throws(BigipErrors.BigipError) { try _target.clear("method") }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `mandatory`.
+        public func set(mandatory value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("mandatory", .flag(value))
+        }
+        /// Gives `mandatory` back its default.
+        public func clearMandatory() throws(BigipErrors.BigipError) { try _target.clear("mandatory") }
+
+        /// Sets `value-type`.
+        public func set(valueType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("value-type", .text(value))
+        }
+        /// Gives `value-type` back its default.
+        public func clearValueType() throws(BigipErrors.BigipError) { try _target.clear("value-type") }
+
+        /// Sets `parameter-location`.
+        public func set(parameterLocation value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("parameter-location", .text(value))
+        }
+        /// Gives `parameter-location` back its default.
+        public func clearParameterLocation() throws(BigipErrors.BigipError) { try _target.clear("parameter-location") }
+
+        /// Sets `perform-staging`.
+        public func set(performStaging value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("perform-staging", .flag(value))
+        }
+        /// Gives `perform-staging` back its default.
+        public func clearPerformStaging() throws(BigipErrors.BigipError) { try _target.clear("perform-staging") }
+
+        /// Sets `sensitive-parameter`.
+        public func set(sensitiveParameter value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("sensitive-parameter", .flag(value))
+        }
+        /// Gives `sensitive-parameter` back its default.
+        public func clearSensitiveParameter() throws(BigipErrors.BigipError) {
+            try _target.clear("sensitive-parameter")
+        }
+
+        /// Sets `allow-empty-value`.
+        public func set(allowEmptyValue value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("allow-empty-value", .flag(value))
+        }
+        /// Gives `allow-empty-value` back its default.
+        public func clearAllowEmptyValue() throws(BigipErrors.BigipError) { try _target.clear("allow-empty-value") }
+
+        /// Sets `allow-repeated-parameter-name`.
+        public func set(allowRepeatedParameterName value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("allow-repeated-parameter-name", .flag(value))
+        }
+        /// Gives `allow-repeated-parameter-name` back its default.
+        public func clearAllowRepeatedParameterName() throws(BigipErrors.BigipError) {
+            try _target.clear("allow-repeated-parameter-name")
+        }
+
+        /// Sets `attack-signatures-check`.
+        public func set(attackSignaturesCheck value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("attack-signatures-check", .flag(value))
+        }
+        /// Gives `attack-signatures-check` back its default.
+        public func clearAttackSignaturesCheck() throws(BigipErrors.BigipError) {
+            try _target.clear("attack-signatures-check")
+        }
+
+        /// Sets `check-max-value-length`.
+        public func set(checkMaxValueLength value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-max-value-length", .flag(value))
+        }
+        /// Gives `check-max-value-length` back its default.
+        public func clearCheckMaxValueLength() throws(BigipErrors.BigipError) {
+            try _target.clear("check-max-value-length")
+        }
+
+        /// Sets `check-metachars`.
+        public func set(checkMetachars value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-metachars", .flag(value))
+        }
+        /// Gives `check-metachars` back its default.
+        public func clearCheckMetachars() throws(BigipErrors.BigipError) { try _target.clear("check-metachars") }
+    }
+
     /// Header.
     ///
     /// Kind `asm/policy/header`. Access: manage.
@@ -3543,6 +4366,163 @@ extension Asm {
         }
         /// Gives `include-subdomains` back its default.
         public func clearIncludeSubdomains() throws(BigipErrors.BigipError) { try _target.clear("include-subdomains") }
+    }
+
+    /// IP address exception.
+    ///
+    /// Kind `asm/policy/ip-exception`. Access: manage.
+    public struct PolicyIpException: BigipModel.ModelObject {
+        public static let kind = "asm/policy/ip-exception"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyIpException")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// IP address. Only a replacement of the object changes it.
+        public var address: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address") }
+        }
+
+        /// Netmask. Only a replacement of the object changes it.
+        public var mask: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mask") }
+        }
+
+        /// Description.
+        public var descriptionValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        }
+
+        /// Block this IP address. Default: `policy-default`.
+        public var blockRequests: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "block-requests") }
+        }
+
+        /// Ignore in anomaly detection. Default: `false`.
+        public var ignoreAnomalies: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "ignore-anomalies") }
+        }
+
+        /// Ignore the IP address intelligence. Default: `false`.
+        public var ignoreIpReputation: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "ignore-ip-reputation")
+            }
+        }
+
+        /// Never learn the traffic. Default: `false`.
+        public var neverLearnRequests: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "never-learn-requests")
+            }
+        }
+
+        /// Never log the traffic. Default: `false`.
+        public var neverLogRequests: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "never-log-requests")
+            }
+        }
+
+        /// Policy Builder trusted IP address. Default: `false`.
+        public var trustedByPolicyBuilder: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "trusted-by-policy-builder")
+            }
+        }
+    }
+
+    /// The changes to one `asm/policy/ip-exception` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyIpExceptionEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/ip-exception"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyIpExceptionEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `address`.
+        public func set(address value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("address", .text(value))
+        }
+        /// Gives `address` back its default.
+        public func clearAddress() throws(BigipErrors.BigipError) { try _target.clear("address") }
+
+        /// Sets `mask`.
+        public func set(mask value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("mask", .text(value))
+        }
+        /// Gives `mask` back its default.
+        public func clearMask() throws(BigipErrors.BigipError) { try _target.clear("mask") }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `block-requests`.
+        public func set(blockRequests value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("block-requests", .text(value))
+        }
+        /// Gives `block-requests` back its default.
+        public func clearBlockRequests() throws(BigipErrors.BigipError) { try _target.clear("block-requests") }
+
+        /// Sets `ignore-anomalies`.
+        public func set(ignoreAnomalies value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("ignore-anomalies", .flag(value))
+        }
+        /// Gives `ignore-anomalies` back its default.
+        public func clearIgnoreAnomalies() throws(BigipErrors.BigipError) { try _target.clear("ignore-anomalies") }
+
+        /// Sets `ignore-ip-reputation`.
+        public func set(ignoreIpReputation value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("ignore-ip-reputation", .flag(value))
+        }
+        /// Gives `ignore-ip-reputation` back its default.
+        public func clearIgnoreIpReputation() throws(BigipErrors.BigipError) {
+            try _target.clear("ignore-ip-reputation")
+        }
+
+        /// Sets `never-learn-requests`.
+        public func set(neverLearnRequests value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("never-learn-requests", .flag(value))
+        }
+        /// Gives `never-learn-requests` back its default.
+        public func clearNeverLearnRequests() throws(BigipErrors.BigipError) {
+            try _target.clear("never-learn-requests")
+        }
+
+        /// Sets `never-log-requests`.
+        public func set(neverLogRequests value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("never-log-requests", .flag(value))
+        }
+        /// Gives `never-log-requests` back its default.
+        public func clearNeverLogRequests() throws(BigipErrors.BigipError) { try _target.clear("never-log-requests") }
+
+        /// Sets `trusted-by-policy-builder`.
+        public func set(trustedByPolicyBuilder value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("trusted-by-policy-builder", .flag(value))
+        }
+        /// Gives `trusted-by-policy-builder` back its default.
+        public func clearTrustedByPolicyBuilder() throws(BigipErrors.BigipError) {
+            try _target.clear("trusted-by-policy-builder")
+        }
     }
 
     /// Login page.
@@ -3866,6 +4846,231 @@ extension Asm {
         public func clearActAsMethod() throws(BigipErrors.BigipError) { try _target.clear("act-as-method") }
     }
 
+    /// Microservice.
+    ///
+    /// Kind `asm/policy/microservice`. Access: manage.
+    public struct PolicyMicroservice: BigipModel.ModelObject {
+        public static let kind = "asm/policy/microservice"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyMicroservice")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Host name. Only a replacement of the object changes it.
+        public var hostName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host-name") }
+        }
+
+        /// Type of the host name. Default: `wildcard`. Only a replacement of the object changes it.
+        public var hostNameType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host-name-type") }
+        }
+
+        /// URL. Only a replacement of the object changes it.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "url") }
+        }
+
+        /// Type of the URL. Default: `wildcard`. Only a replacement of the object changes it.
+        public var urlType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "url-type") }
+        }
+
+        /// Wildcard matches a slash. Only a wildcard URL has it. Default: `true`.
+        public var wildcardIncludesSlash: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "wildcard-includes-slash")
+            }
+        }
+
+        /// Description.
+        public var descriptionValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        }
+
+        /// Enforcement mode. Default: `policy-default`.
+        public var enforcementMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "enforcement-mode") }
+        }
+
+        /// Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
+        public var violationOverrides: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "violation-overrides")
+            }
+        }
+
+        /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, such as maxDecodingPasses=3, or -. A space in a description is %20. The order has no meaning.
+        public var evasionOverrides: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "evasion-overrides")
+            }
+        }
+
+        /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, such as maxParams=500, or -. A space in a description is %20. The order has no meaning.
+        public var httpProtocolOverrides: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "http-protocol-overrides")
+            }
+        }
+    }
+
+    /// The changes to one `asm/policy/microservice` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyMicroserviceEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/microservice"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyMicroserviceEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `host-name`.
+        public func set(hostName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("host-name", .text(value))
+        }
+        /// Gives `host-name` back its default.
+        public func clearHostName() throws(BigipErrors.BigipError) { try _target.clear("host-name") }
+
+        /// Sets `host-name-type`.
+        public func set(hostNameType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("host-name-type", .text(value))
+        }
+        /// Gives `host-name-type` back its default.
+        public func clearHostNameType() throws(BigipErrors.BigipError) { try _target.clear("host-name-type") }
+
+        /// Sets `url`.
+        public func set(url value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("url", .text(value)) }
+        /// Gives `url` back its default.
+        public func clearUrl() throws(BigipErrors.BigipError) { try _target.clear("url") }
+
+        /// Sets `url-type`.
+        public func set(urlType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("url-type", .text(value))
+        }
+        /// Gives `url-type` back its default.
+        public func clearUrlType() throws(BigipErrors.BigipError) { try _target.clear("url-type") }
+
+        /// Sets `wildcard-includes-slash`.
+        public func set(wildcardIncludesSlash value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("wildcard-includes-slash", .flag(value))
+        }
+        /// Gives `wildcard-includes-slash` back its default.
+        public func clearWildcardIncludesSlash() throws(BigipErrors.BigipError) {
+            try _target.clear("wildcard-includes-slash")
+        }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `enforcement-mode`.
+        public func set(enforcementMode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("enforcement-mode", .text(value))
+        }
+        /// Gives `enforcement-mode` back its default.
+        public func clearEnforcementMode() throws(BigipErrors.BigipError) { try _target.clear("enforcement-mode") }
+
+        /// Sets `violation-overrides`.
+        public func set(violationOverrides value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("violation-overrides", .text(value))
+        }
+        /// Gives `violation-overrides` back its default.
+        public func clearViolationOverrides() throws(BigipErrors.BigipError) {
+            try _target.clear("violation-overrides")
+        }
+
+        /// Sets `evasion-overrides`.
+        public func set(evasionOverrides value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("evasion-overrides", .text(value))
+        }
+        /// Gives `evasion-overrides` back its default.
+        public func clearEvasionOverrides() throws(BigipErrors.BigipError) { try _target.clear("evasion-overrides") }
+
+        /// Sets `http-protocol-overrides`.
+        public func set(httpProtocolOverrides value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("http-protocol-overrides", .text(value))
+        }
+        /// Gives `http-protocol-overrides` back its default.
+        public func clearHttpProtocolOverrides() throws(BigipErrors.BigipError) {
+            try _target.clear("http-protocol-overrides")
+        }
+    }
+
+    /// Navigation parameter.
+    ///
+    /// Kind `asm/policy/navigation-parameter`. Access: manage.
+    public struct PolicyNavigationParameter: BigipModel.ModelObject {
+        public static let kind = "asm/policy/navigation-parameter"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyNavigationParameter")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "url") }
+        }
+
+        /// Navigation parameter. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+    }
+
+    /// The changes to one `asm/policy/navigation-parameter` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyNavigationParameterEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/navigation-parameter"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(
+                transaction, key, Self.kind, "BigipModel.Asm.PolicyNavigationParameterEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `url`.
+        public func set(url value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("url", .text(value)) }
+        /// Gives `url` back its default.
+        public func clearUrl() throws(BigipErrors.BigipError) { try _target.clear("url") }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+    }
+
     /// Parameter.
     ///
     /// Kind `asm/policy/parameter`. Access: manage.
@@ -3892,6 +5097,11 @@ extension Asm {
         /// Type. Default: `explicit`. Only a replacement of the object changes it.
         public var type: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Mandatory. Only an explicit parameter has it. Default: `false`.
+        public var mandatory: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "mandatory") }
         }
 
         /// Parameter level. Default: `global`. Only a replacement of the object changes it.
@@ -3986,6 +5196,13 @@ extension Asm {
         /// Gives `type` back its default.
         public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
 
+        /// Sets `mandatory`.
+        public func set(mandatory value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("mandatory", .flag(value))
+        }
+        /// Gives `mandatory` back its default.
+        public func clearMandatory() throws(BigipErrors.BigipError) { try _target.clear("mandatory") }
+
         /// Sets `level`.
         public func set(level value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("level", .text(value))
@@ -4063,6 +5280,332 @@ extension Asm {
         }
         /// Gives `check-metachars` back its default.
         public func clearCheckMetachars() throws(BigipErrors.BigipError) { try _target.clear("check-metachars") }
+    }
+
+    /// Redirection domain.
+    ///
+    /// Kind `asm/policy/redirection-domain`. Access: manage.
+    public struct PolicyRedirectionDomain: BigipModel.ModelObject {
+        public static let kind = "asm/policy/redirection-domain"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyRedirectionDomain")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Domain name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// Type. Default: `explicit`. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Include subdomains. Default: `false`.
+        public var includeSubdomains: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "include-subdomains")
+            }
+        }
+    }
+
+    /// The changes to one `asm/policy/redirection-domain` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyRedirectionDomainEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/redirection-domain"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(
+                transaction, key, Self.kind, "BigipModel.Asm.PolicyRedirectionDomainEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `include-subdomains`.
+        public func set(includeSubdomains value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("include-subdomains", .flag(value))
+        }
+        /// Gives `include-subdomains` back its default.
+        public func clearIncludeSubdomains() throws(BigipErrors.BigipError) { try _target.clear("include-subdomains") }
+    }
+
+    /// Response page.
+    ///
+    /// Kind `asm/policy/response-page`. Access: manage.
+    public struct PolicyResponsePage: BigipModel.ModelObject {
+        public static let kind = "asm/policy/response-page"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyResponsePage")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Type. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Response type.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "action") }
+        }
+
+        /// Response headers.
+        public var header: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "header") }
+        }
+
+        /// Response body.
+        public var content: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "content") }
+        }
+
+        /// Redirect URL.
+        public var redirectUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "redirect-url") }
+        }
+
+        /// AJAX blocking behaviour.
+        public var ajaxEnabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "ajax-enabled") }
+        }
+
+        /// AJAX response.
+        public var ajaxAction: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ajax-action") }
+        }
+
+        /// AJAX popup message.
+        public var ajaxPopupMessage: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ajax-popup-message")
+            }
+        }
+
+        /// AJAX custom response.
+        public var ajaxCustomContent: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ajax-custom-content")
+            }
+        }
+
+        /// AJAX redirect URL.
+        public var ajaxRedirectUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ajax-redirect-url")
+            }
+        }
+    }
+
+    /// The changes to one `asm/policy/response-page` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyResponsePageEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/response-page"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyResponsePageEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `action`.
+        public func set(action value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("action", .text(value))
+        }
+        /// Gives `action` back its default.
+        public func clearAction() throws(BigipErrors.BigipError) { try _target.clear("action") }
+
+        /// Sets `header`.
+        public func set(header value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("header", .text(value))
+        }
+        /// Gives `header` back its default.
+        public func clearHeader() throws(BigipErrors.BigipError) { try _target.clear("header") }
+
+        /// Sets `content`.
+        public func set(content value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("content", .text(value))
+        }
+        /// Gives `content` back its default.
+        public func clearContent() throws(BigipErrors.BigipError) { try _target.clear("content") }
+
+        /// Sets `redirect-url`.
+        public func set(redirectUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("redirect-url", .text(value))
+        }
+        /// Gives `redirect-url` back its default.
+        public func clearRedirectUrl() throws(BigipErrors.BigipError) { try _target.clear("redirect-url") }
+
+        /// Sets `ajax-enabled`.
+        public func set(ajaxEnabled value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("ajax-enabled", .flag(value))
+        }
+        /// Gives `ajax-enabled` back its default.
+        public func clearAjaxEnabled() throws(BigipErrors.BigipError) { try _target.clear("ajax-enabled") }
+
+        /// Sets `ajax-action`.
+        public func set(ajaxAction value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ajax-action", .text(value))
+        }
+        /// Gives `ajax-action` back its default.
+        public func clearAjaxAction() throws(BigipErrors.BigipError) { try _target.clear("ajax-action") }
+
+        /// Sets `ajax-popup-message`.
+        public func set(ajaxPopupMessage value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ajax-popup-message", .text(value))
+        }
+        /// Gives `ajax-popup-message` back its default.
+        public func clearAjaxPopupMessage() throws(BigipErrors.BigipError) { try _target.clear("ajax-popup-message") }
+
+        /// Sets `ajax-custom-content`.
+        public func set(ajaxCustomContent value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ajax-custom-content", .text(value))
+        }
+        /// Gives `ajax-custom-content` back its default.
+        public func clearAjaxCustomContent() throws(BigipErrors.BigipError) { try _target.clear("ajax-custom-content") }
+
+        /// Sets `ajax-redirect-url`.
+        public func set(ajaxRedirectUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ajax-redirect-url", .text(value))
+        }
+        /// Gives `ajax-redirect-url` back its default.
+        public func clearAjaxRedirectUrl() throws(BigipErrors.BigipError) { try _target.clear("ajax-redirect-url") }
+    }
+
+    /// Inheritance of a section.
+    ///
+    /// Kind `asm/policy/section`. Access: manage.
+    public struct PolicySection: BigipModel.ModelObject {
+        public static let kind = "asm/policy/section"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicySection")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Section. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Inheritance. A parent policy sets it.
+        public var parentInheritanceStatus: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "parent-inheritance-status")
+            }
+        }
+
+        /// Inheritance in the child policy. A child policy sets it.
+        public var childInheritanceStatus: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "child-inheritance-status")
+            }
+        }
+
+        /// Comment. Only a child policy has it.
+        public var comment: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "comment") }
+        }
+    }
+
+    /// The changes to one `asm/policy/section` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicySectionEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/section"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicySectionEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `parent-inheritance-status`.
+        public func set(parentInheritanceStatus value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("parent-inheritance-status", .text(value))
+        }
+        /// Gives `parent-inheritance-status` back its default.
+        public func clearParentInheritanceStatus() throws(BigipErrors.BigipError) {
+            try _target.clear("parent-inheritance-status")
+        }
+
+        /// Sets `child-inheritance-status`.
+        public func set(childInheritanceStatus value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("child-inheritance-status", .text(value))
+        }
+        /// Gives `child-inheritance-status` back its default.
+        public func clearChildInheritanceStatus() throws(BigipErrors.BigipError) {
+            try _target.clear("child-inheritance-status")
+        }
+
+        /// Sets `comment`.
+        public func set(comment value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("comment", .text(value))
+        }
+        /// Gives `comment` back its default.
+        public func clearComment() throws(BigipErrors.BigipError) { try _target.clear("comment") }
     }
 
     /// Server technology of a policy.
@@ -4198,6 +5741,65 @@ extension Asm {
         public func clearLearn() throws(BigipErrors.BigipError) { try _target.clear("learn") }
     }
 
+    /// SSRF host.
+    ///
+    /// Kind `asm/policy/ssrf-host`. Access: manage.
+    public struct PolicySsrfHost: BigipModel.ModelObject {
+        public static let kind = "asm/policy/ssrf-host"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicySsrfHost")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Host. Only a replacement of the object changes it.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host") }
+        }
+
+        /// Action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "action") }
+        }
+    }
+
+    /// The changes to one `asm/policy/ssrf-host` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicySsrfHostEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/ssrf-host"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicySsrfHostEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `host`.
+        public func set(host value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("host", .text(value))
+        }
+        /// Gives `host` back its default.
+        public func clearHost() throws(BigipErrors.BigipError) { try _target.clear("host") }
+
+        /// Sets `action`.
+        public func set(action value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("action", .text(value))
+        }
+        /// Gives `action` back its default.
+        public func clearAction() throws(BigipErrors.BigipError) { try _target.clear("action") }
+    }
+
     /// URL.
     ///
     /// Kind `asm/policy/url`. Access: manage.
@@ -4293,6 +5895,155 @@ extension Asm {
         public var corsEnforcementMode: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "cors-enforcement-mode")
+            }
+        }
+
+        /// Allow rendering in frames.
+        public var renderingInFrames: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rendering-in-frames")
+            }
+        }
+
+        /// Allow rendering in frames of this URL.
+        public var renderingInFramesOnlyFrom: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rendering-in-frames-only-from")
+            }
+        }
+
+        /// Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
+        public var methodOverrides: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "method-overrides") }
+        }
+
+        /// Check characters on this URL. Only a wildcard has it.
+        public var metacharsCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "metachars-check") }
+        }
+
+        /// Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+        public var metacharOverrides: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "metachar-overrides")
+            }
+        }
+
+        /// Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled.
+        public var contentProfiles: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "content-profiles") }
+        }
+
+        /// Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
+        public var positionalParameters: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "positional-parameters")
+            }
+        }
+
+        /// Check flows to this URL. Only an explicit URL has it.
+        public var flowsToThisUrlCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "flows-to-this-url-check")
+            }
+        }
+
+        /// Entry point.
+        public var isEntryPoint: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "is-entry-point") }
+        }
+
+        /// Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+        public var dynamicFlows: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dynamic-flows") }
+        }
+
+        /// Access profile.
+        public var accessProfile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-profile") }
+        }
+
+        /// HTML5 cross-domain requests: change of the allowed origins.
+        public var corsAllowOriginsMode: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cors-allow-origins-mode")
+            }
+        }
+
+        /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+        public var corsAllowedOrigins: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cors-allowed-origins")
+            }
+        }
+
+        /// HTML5 cross-domain requests: replace the allowed methods.
+        public var corsCheckAllowedMethods: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "cors-check-allowed-methods")
+            }
+        }
+
+        /// HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+        public var corsAllowedMethods: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cors-allowed-methods")
+            }
+        }
+
+        /// HTML5 cross-domain requests: replace the allowed headers.
+        public var corsCheckAllowedHeaders: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "cors-check-allowed-headers")
+            }
+        }
+
+        /// HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+        public var corsAllowedHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cors-allowed-headers")
+            }
+        }
+
+        /// HTML5 cross-domain requests: replace the exposed headers.
+        public var corsCheckExposedHeaders: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "cors-check-exposed-headers")
+            }
+        }
+
+        /// HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+        public var corsExposedHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cors-exposed-headers")
+            }
+        }
+
+        /// HTML5 cross-domain requests: replace the credentials.
+        public var corsCheckCredentials: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "cors-check-credentials")
+            }
+        }
+
+        /// HTML5 cross-domain requests: allow credentials.
+        public var corsAllowCredentials: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "cors-allow-credentials")
+            }
+        }
+
+        /// HTML5 cross-domain requests: replace the maximum age.
+        public var corsCheckMaximumAge: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "cors-check-maximum-age")
+            }
+        }
+
+        /// HTML5 cross-domain requests: maximum age, in seconds.
+        public var corsMaximumAge: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cors-maximum-age")
             }
         }
     }
@@ -4419,6 +6170,497 @@ extension Asm {
         public func clearCorsEnforcementMode() throws(BigipErrors.BigipError) {
             try _target.clear("cors-enforcement-mode")
         }
+
+        /// Sets `rendering-in-frames`.
+        public func set(renderingInFrames value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("rendering-in-frames", .text(value))
+        }
+        /// Gives `rendering-in-frames` back its default.
+        public func clearRenderingInFrames() throws(BigipErrors.BigipError) { try _target.clear("rendering-in-frames") }
+
+        /// Sets `rendering-in-frames-only-from`.
+        public func set(renderingInFramesOnlyFrom value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("rendering-in-frames-only-from", .text(value))
+        }
+        /// Gives `rendering-in-frames-only-from` back its default.
+        public func clearRenderingInFramesOnlyFrom() throws(BigipErrors.BigipError) {
+            try _target.clear("rendering-in-frames-only-from")
+        }
+
+        /// Sets `method-overrides`.
+        public func set(methodOverrides value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("method-overrides", .text(value))
+        }
+        /// Gives `method-overrides` back its default.
+        public func clearMethodOverrides() throws(BigipErrors.BigipError) { try _target.clear("method-overrides") }
+
+        /// Sets `metachars-check`.
+        public func set(metacharsCheck value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("metachars-check", .flag(value))
+        }
+        /// Gives `metachars-check` back its default.
+        public func clearMetacharsCheck() throws(BigipErrors.BigipError) { try _target.clear("metachars-check") }
+
+        /// Sets `metachar-overrides`.
+        public func set(metacharOverrides value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("metachar-overrides", .text(value))
+        }
+        /// Gives `metachar-overrides` back its default.
+        public func clearMetacharOverrides() throws(BigipErrors.BigipError) { try _target.clear("metachar-overrides") }
+
+        /// Sets `content-profiles`.
+        public func set(contentProfiles value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("content-profiles", .text(value))
+        }
+        /// Gives `content-profiles` back its default.
+        public func clearContentProfiles() throws(BigipErrors.BigipError) { try _target.clear("content-profiles") }
+
+        /// Sets `positional-parameters`.
+        public func set(positionalParameters value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("positional-parameters", .text(value))
+        }
+        /// Gives `positional-parameters` back its default.
+        public func clearPositionalParameters() throws(BigipErrors.BigipError) {
+            try _target.clear("positional-parameters")
+        }
+
+        /// Sets `flows-to-this-url-check`.
+        public func set(flowsToThisUrlCheck value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("flows-to-this-url-check", .flag(value))
+        }
+        /// Gives `flows-to-this-url-check` back its default.
+        public func clearFlowsToThisUrlCheck() throws(BigipErrors.BigipError) {
+            try _target.clear("flows-to-this-url-check")
+        }
+
+        /// Sets `is-entry-point`.
+        public func set(isEntryPoint value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("is-entry-point", .flag(value))
+        }
+        /// Gives `is-entry-point` back its default.
+        public func clearIsEntryPoint() throws(BigipErrors.BigipError) { try _target.clear("is-entry-point") }
+
+        /// Sets `dynamic-flows`.
+        public func set(dynamicFlows value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("dynamic-flows", .text(value))
+        }
+        /// Gives `dynamic-flows` back its default.
+        public func clearDynamicFlows() throws(BigipErrors.BigipError) { try _target.clear("dynamic-flows") }
+
+        /// Sets `access-profile`.
+        public func set(accessProfile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("access-profile", .text(value))
+        }
+        /// Gives `access-profile` back its default.
+        public func clearAccessProfile() throws(BigipErrors.BigipError) { try _target.clear("access-profile") }
+
+        /// Sets `cors-allow-origins-mode`.
+        public func set(corsAllowOriginsMode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cors-allow-origins-mode", .text(value))
+        }
+        /// Gives `cors-allow-origins-mode` back its default.
+        public func clearCorsAllowOriginsMode() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-allow-origins-mode")
+        }
+
+        /// Sets `cors-allowed-origins`.
+        public func set(corsAllowedOrigins value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cors-allowed-origins", .text(value))
+        }
+        /// Gives `cors-allowed-origins` back its default.
+        public func clearCorsAllowedOrigins() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-allowed-origins")
+        }
+
+        /// Sets `cors-check-allowed-methods`.
+        public func set(corsCheckAllowedMethods value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("cors-check-allowed-methods", .flag(value))
+        }
+        /// Gives `cors-check-allowed-methods` back its default.
+        public func clearCorsCheckAllowedMethods() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-check-allowed-methods")
+        }
+
+        /// Sets `cors-allowed-methods`.
+        public func set(corsAllowedMethods value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cors-allowed-methods", .text(value))
+        }
+        /// Gives `cors-allowed-methods` back its default.
+        public func clearCorsAllowedMethods() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-allowed-methods")
+        }
+
+        /// Sets `cors-check-allowed-headers`.
+        public func set(corsCheckAllowedHeaders value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("cors-check-allowed-headers", .flag(value))
+        }
+        /// Gives `cors-check-allowed-headers` back its default.
+        public func clearCorsCheckAllowedHeaders() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-check-allowed-headers")
+        }
+
+        /// Sets `cors-allowed-headers`.
+        public func set(corsAllowedHeaders value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cors-allowed-headers", .text(value))
+        }
+        /// Gives `cors-allowed-headers` back its default.
+        public func clearCorsAllowedHeaders() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-allowed-headers")
+        }
+
+        /// Sets `cors-check-exposed-headers`.
+        public func set(corsCheckExposedHeaders value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("cors-check-exposed-headers", .flag(value))
+        }
+        /// Gives `cors-check-exposed-headers` back its default.
+        public func clearCorsCheckExposedHeaders() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-check-exposed-headers")
+        }
+
+        /// Sets `cors-exposed-headers`.
+        public func set(corsExposedHeaders value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cors-exposed-headers", .text(value))
+        }
+        /// Gives `cors-exposed-headers` back its default.
+        public func clearCorsExposedHeaders() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-exposed-headers")
+        }
+
+        /// Sets `cors-check-credentials`.
+        public func set(corsCheckCredentials value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("cors-check-credentials", .flag(value))
+        }
+        /// Gives `cors-check-credentials` back its default.
+        public func clearCorsCheckCredentials() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-check-credentials")
+        }
+
+        /// Sets `cors-allow-credentials`.
+        public func set(corsAllowCredentials value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("cors-allow-credentials", .flag(value))
+        }
+        /// Gives `cors-allow-credentials` back its default.
+        public func clearCorsAllowCredentials() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-allow-credentials")
+        }
+
+        /// Sets `cors-check-maximum-age`.
+        public func set(corsCheckMaximumAge value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("cors-check-maximum-age", .flag(value))
+        }
+        /// Gives `cors-check-maximum-age` back its default.
+        public func clearCorsCheckMaximumAge() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-check-maximum-age")
+        }
+
+        /// Sets `cors-maximum-age`.
+        public func set(corsMaximumAge value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("cors-maximum-age", .integer(value))
+        }
+        /// Gives `cors-maximum-age` back its default.
+        public func clearCorsMaximumAge() throws(BigipErrors.BigipError) { try _target.clear("cors-maximum-age") }
+    }
+
+    /// Parameter of a URL.
+    ///
+    /// Kind `asm/policy/url-parameter`. Access: manage.
+    public struct PolicyUrlParameter: BigipModel.ModelObject {
+        public static let kind = "asm/policy/url-parameter"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyUrlParameter")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// URL. Only a replacement of the object changes it.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "url") }
+        }
+
+        /// Parameter name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// Type. Default: `explicit`. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Mandatory. Only an explicit parameter has it. Default: `false`.
+        public var mandatory: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "mandatory") }
+        }
+
+        /// Parameter value type.
+        public var valueType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-type") }
+        }
+
+        /// Parameter location. Default: `any`.
+        public var parameterLocation: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "parameter-location")
+            }
+        }
+
+        /// Staging.
+        public var performStaging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "perform-staging") }
+        }
+
+        /// Sensitive parameter. Default: `false`.
+        public var sensitiveParameter: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "sensitive-parameter")
+            }
+        }
+
+        /// Allow empty value. Default: `true`.
+        public var allowEmptyValue: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "allow-empty-value")
+            }
+        }
+
+        /// Allow repeated occurrences.
+        public var allowRepeatedParameterName: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "allow-repeated-parameter-name")
+            }
+        }
+
+        /// Check attack signatures. Default: `true`.
+        public var attackSignaturesCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "attack-signatures-check")
+            }
+        }
+
+        /// Check maximum length. Default: `false`.
+        public var checkMaxValueLength: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "check-max-value-length")
+            }
+        }
+
+        /// Check characters on this parameter name. Only a wildcard has it. Default: `false`.
+        public var checkMetachars: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "check-metachars") }
+        }
+    }
+
+    /// The changes to one `asm/policy/url-parameter` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyUrlParameterEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/url-parameter"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyUrlParameterEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `url`.
+        public func set(url value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("url", .text(value)) }
+        /// Gives `url` back its default.
+        public func clearUrl() throws(BigipErrors.BigipError) { try _target.clear("url") }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `mandatory`.
+        public func set(mandatory value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("mandatory", .flag(value))
+        }
+        /// Gives `mandatory` back its default.
+        public func clearMandatory() throws(BigipErrors.BigipError) { try _target.clear("mandatory") }
+
+        /// Sets `value-type`.
+        public func set(valueType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("value-type", .text(value))
+        }
+        /// Gives `value-type` back its default.
+        public func clearValueType() throws(BigipErrors.BigipError) { try _target.clear("value-type") }
+
+        /// Sets `parameter-location`.
+        public func set(parameterLocation value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("parameter-location", .text(value))
+        }
+        /// Gives `parameter-location` back its default.
+        public func clearParameterLocation() throws(BigipErrors.BigipError) { try _target.clear("parameter-location") }
+
+        /// Sets `perform-staging`.
+        public func set(performStaging value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("perform-staging", .flag(value))
+        }
+        /// Gives `perform-staging` back its default.
+        public func clearPerformStaging() throws(BigipErrors.BigipError) { try _target.clear("perform-staging") }
+
+        /// Sets `sensitive-parameter`.
+        public func set(sensitiveParameter value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("sensitive-parameter", .flag(value))
+        }
+        /// Gives `sensitive-parameter` back its default.
+        public func clearSensitiveParameter() throws(BigipErrors.BigipError) {
+            try _target.clear("sensitive-parameter")
+        }
+
+        /// Sets `allow-empty-value`.
+        public func set(allowEmptyValue value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("allow-empty-value", .flag(value))
+        }
+        /// Gives `allow-empty-value` back its default.
+        public func clearAllowEmptyValue() throws(BigipErrors.BigipError) { try _target.clear("allow-empty-value") }
+
+        /// Sets `allow-repeated-parameter-name`.
+        public func set(allowRepeatedParameterName value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("allow-repeated-parameter-name", .flag(value))
+        }
+        /// Gives `allow-repeated-parameter-name` back its default.
+        public func clearAllowRepeatedParameterName() throws(BigipErrors.BigipError) {
+            try _target.clear("allow-repeated-parameter-name")
+        }
+
+        /// Sets `attack-signatures-check`.
+        public func set(attackSignaturesCheck value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("attack-signatures-check", .flag(value))
+        }
+        /// Gives `attack-signatures-check` back its default.
+        public func clearAttackSignaturesCheck() throws(BigipErrors.BigipError) {
+            try _target.clear("attack-signatures-check")
+        }
+
+        /// Sets `check-max-value-length`.
+        public func set(checkMaxValueLength value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-max-value-length", .flag(value))
+        }
+        /// Gives `check-max-value-length` back its default.
+        public func clearCheckMaxValueLength() throws(BigipErrors.BigipError) {
+            try _target.clear("check-max-value-length")
+        }
+
+        /// Sets `check-metachars`.
+        public func set(checkMetachars value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-metachars", .flag(value))
+        }
+        /// Gives `check-metachars` back its default.
+        public func clearCheckMetachars() throws(BigipErrors.BigipError) { try _target.clear("check-metachars") }
+    }
+
+    /// Webhook.
+    ///
+    /// Kind `asm/policy/webhook`. Access: manage.
+    public struct PolicyWebhook: BigipModel.ModelObject {
+        public static let kind = "asm/policy/webhook"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Asm.PolicyWebhook")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// Name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// Trigger event.
+        public var triggerEvent: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "trigger-event") }
+        }
+
+        /// URL.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "url") }
+        }
+
+        /// Content type.
+        public var contentType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "content-type") }
+        }
+
+        /// Body.
+        public var body: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "body") }
+        }
+    }
+
+    /// The changes to one `asm/policy/webhook` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyWebhookEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/policy/webhook"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.PolicyWebhookEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `trigger-event`.
+        public func set(triggerEvent value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("trigger-event", .text(value))
+        }
+        /// Gives `trigger-event` back its default.
+        public func clearTriggerEvent() throws(BigipErrors.BigipError) { try _target.clear("trigger-event") }
+
+        /// Sets `url`.
+        public func set(url value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("url", .text(value)) }
+        /// Gives `url` back its default.
+        public func clearUrl() throws(BigipErrors.BigipError) { try _target.clear("url") }
+
+        /// Sets `content-type`.
+        public func set(contentType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("content-type", .text(value))
+        }
+        /// Gives `content-type` back its default.
+        public func clearContentType() throws(BigipErrors.BigipError) { try _target.clear("content-type") }
+
+        /// Sets `body`.
+        public func set(body value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("body", .text(value))
+        }
+        /// Gives `body` back its default.
+        public func clearBody() throws(BigipErrors.BigipError) { try _target.clear("body") }
     }
 
     /// WebSocket URL.
@@ -4481,7 +6723,7 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "check-payload") }
         }
 
-        /// Allow plain text messages.
+        /// Allow plain text messages. Default: `true`.
         public var allowTextMessage: Swift.Bool? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.flag(observation, Self.kind, "allow-text-message")
@@ -4562,6 +6804,37 @@ extension Asm {
         public var corsEnforcementMode: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "cors-enforcement-mode")
+            }
+        }
+
+        /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+        public var corsAllowedOrigins: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cors-allowed-origins")
+            }
+        }
+
+        /// Check characters on this URL. Only a wildcard has it.
+        public var metacharsCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "metachars-check") }
+        }
+
+        /// Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+        public var metacharOverrides: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "metachar-overrides")
+            }
+        }
+
+        /// JSON profile.
+        public var jsonProfile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "json-profile") }
+        }
+
+        /// Plain text profile.
+        public var plainTextProfile: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "plain-text-profile")
             }
         }
     }
@@ -4742,6 +7015,43 @@ extension Asm {
         public func clearCorsEnforcementMode() throws(BigipErrors.BigipError) {
             try _target.clear("cors-enforcement-mode")
         }
+
+        /// Sets `cors-allowed-origins`.
+        public func set(corsAllowedOrigins value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cors-allowed-origins", .text(value))
+        }
+        /// Gives `cors-allowed-origins` back its default.
+        public func clearCorsAllowedOrigins() throws(BigipErrors.BigipError) {
+            try _target.clear("cors-allowed-origins")
+        }
+
+        /// Sets `metachars-check`.
+        public func set(metacharsCheck value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("metachars-check", .flag(value))
+        }
+        /// Gives `metachars-check` back its default.
+        public func clearMetacharsCheck() throws(BigipErrors.BigipError) { try _target.clear("metachars-check") }
+
+        /// Sets `metachar-overrides`.
+        public func set(metacharOverrides value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("metachar-overrides", .text(value))
+        }
+        /// Gives `metachar-overrides` back its default.
+        public func clearMetacharOverrides() throws(BigipErrors.BigipError) { try _target.clear("metachar-overrides") }
+
+        /// Sets `json-profile`.
+        public func set(jsonProfile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("json-profile", .text(value))
+        }
+        /// Gives `json-profile` back its default.
+        public func clearJsonProfile() throws(BigipErrors.BigipError) { try _target.clear("json-profile") }
+
+        /// Sets `plain-text-profile`.
+        public func set(plainTextProfile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("plain-text-profile", .text(value))
+        }
+        /// Gives `plain-text-profile` back its default.
+        public func clearPlainTextProfile() throws(BigipErrors.BigipError) { try _target.clear("plain-text-profile") }
     }
 
     /// XML profile.
@@ -4968,12 +7278,12 @@ extension Asm {
         }
     }
 
-    /// asm/signature-sets.
+    /// Signature set.
     ///
-    /// Kind `asm/signature-sets`. Access: refer.
+    /// Kind `asm/signature-sets`. Access: manage.
     public struct SignatureSets: BigipModel.ModelObject {
         public static let kind = "asm/signature-sets"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -4985,6 +7295,211 @@ extension Asm {
         init(unchecked observation: BigipAdaptor.Observation) {
             self.observation = observation
         }
+
+        /// Name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// User-defined. The device sets it.
+        public var userDefined: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "user-defined") }
+        }
+
+        /// Type. Default: `filter-based`. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// Default blocking actions: alarm. Default: `true`.
+        public var defaultAlarm: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "default-alarm") }
+        }
+
+        /// Default blocking actions: block. Default: `true`.
+        public var defaultBlock: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "default-block") }
+        }
+
+        /// Default blocking actions: learn. Default: `true`.
+        public var defaultLearn: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "default-learn") }
+        }
+
+        /// Assign to policy by default.
+        public var assignToPolicyByDefault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "assign-to-policy-by-default")
+            }
+        }
+
+        /// Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
+        public var systems: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "systems") }
+        }
+
+        /// Filter: apply to.
+        public var filterSignatureType: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "filter-signature-type")
+            }
+        }
+
+        /// Filter: comparison of the risk.
+        public var filterRisk: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "filter-risk") }
+        }
+
+        /// Filter: risk.
+        public var filterRiskValue: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "filter-risk-value")
+            }
+        }
+
+        /// Filter: comparison of the accuracy.
+        public var filterAccuracy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "filter-accuracy") }
+        }
+
+        /// Filter: accuracy.
+        public var filterAccuracyValue: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "filter-accuracy-value")
+            }
+        }
+
+        /// Filter: user-defined.
+        public var filterUserDefined: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "filter-user-defined")
+            }
+        }
+
+        /// Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
+        public var signatures: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "signatures") }
+        }
+    }
+
+    /// The changes to one `asm/signature-sets` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct SignatureSetsEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/signature-sets"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.SignatureSetsEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `default-alarm`.
+        public func set(defaultAlarm value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("default-alarm", .flag(value))
+        }
+        /// Gives `default-alarm` back its default.
+        public func clearDefaultAlarm() throws(BigipErrors.BigipError) { try _target.clear("default-alarm") }
+
+        /// Sets `default-block`.
+        public func set(defaultBlock value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("default-block", .flag(value))
+        }
+        /// Gives `default-block` back its default.
+        public func clearDefaultBlock() throws(BigipErrors.BigipError) { try _target.clear("default-block") }
+
+        /// Sets `default-learn`.
+        public func set(defaultLearn value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("default-learn", .flag(value))
+        }
+        /// Gives `default-learn` back its default.
+        public func clearDefaultLearn() throws(BigipErrors.BigipError) { try _target.clear("default-learn") }
+
+        /// Sets `assign-to-policy-by-default`.
+        public func set(assignToPolicyByDefault value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("assign-to-policy-by-default", .flag(value))
+        }
+        /// Gives `assign-to-policy-by-default` back its default.
+        public func clearAssignToPolicyByDefault() throws(BigipErrors.BigipError) {
+            try _target.clear("assign-to-policy-by-default")
+        }
+
+        /// Sets `systems`.
+        public func set(systems value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("systems", .text(value))
+        }
+        /// Gives `systems` back its default.
+        public func clearSystems() throws(BigipErrors.BigipError) { try _target.clear("systems") }
+
+        /// Sets `filter-signature-type`.
+        public func set(filterSignatureType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("filter-signature-type", .text(value))
+        }
+        /// Gives `filter-signature-type` back its default.
+        public func clearFilterSignatureType() throws(BigipErrors.BigipError) {
+            try _target.clear("filter-signature-type")
+        }
+
+        /// Sets `filter-risk`.
+        public func set(filterRisk value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("filter-risk", .text(value))
+        }
+        /// Gives `filter-risk` back its default.
+        public func clearFilterRisk() throws(BigipErrors.BigipError) { try _target.clear("filter-risk") }
+
+        /// Sets `filter-risk-value`.
+        public func set(filterRiskValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("filter-risk-value", .text(value))
+        }
+        /// Gives `filter-risk-value` back its default.
+        public func clearFilterRiskValue() throws(BigipErrors.BigipError) { try _target.clear("filter-risk-value") }
+
+        /// Sets `filter-accuracy`.
+        public func set(filterAccuracy value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("filter-accuracy", .text(value))
+        }
+        /// Gives `filter-accuracy` back its default.
+        public func clearFilterAccuracy() throws(BigipErrors.BigipError) { try _target.clear("filter-accuracy") }
+
+        /// Sets `filter-accuracy-value`.
+        public func set(filterAccuracyValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("filter-accuracy-value", .text(value))
+        }
+        /// Gives `filter-accuracy-value` back its default.
+        public func clearFilterAccuracyValue() throws(BigipErrors.BigipError) {
+            try _target.clear("filter-accuracy-value")
+        }
+
+        /// Sets `filter-user-defined`.
+        public func set(filterUserDefined value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("filter-user-defined", .text(value))
+        }
+        /// Gives `filter-user-defined` back its default.
+        public func clearFilterUserDefined() throws(BigipErrors.BigipError) { try _target.clear("filter-user-defined") }
+
+        /// Sets `signatures`.
+        public func set(signatures value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("signatures", .text(value))
+        }
+        /// Gives `signatures` back its default.
+        public func clearSignatures() throws(BigipErrors.BigipError) { try _target.clear("signatures") }
     }
 
     /// asm/signature-statuses.
@@ -5044,12 +7559,12 @@ extension Asm {
         }
     }
 
-    /// asm/signatures.
+    /// Attack signature.
     ///
-    /// Kind `asm/signatures`. Access: refer.
+    /// Kind `asm/signatures`. Access: manage.
     public struct Signatures: BigipModel.ModelObject {
         public static let kind = "asm/signatures"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -5061,6 +7576,133 @@ extension Asm {
         init(unchecked observation: BigipAdaptor.Observation) {
             self.observation = observation
         }
+
+        /// Name. Only a replacement of the object changes it.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name") }
+        }
+
+        /// User-defined. The device sets it.
+        public var userDefined: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "user-defined") }
+        }
+
+        /// Apply to.
+        public var signatureType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "signature-type") }
+        }
+
+        /// Attack type.
+        public var attackType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "attack-type") }
+        }
+
+        /// Systems. One system on each line. A space in a name is %20. The order has no meaning.
+        public var systems: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "systems") }
+        }
+
+        /// Accuracy.
+        public var accuracy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "accuracy") }
+        }
+
+        /// Risk.
+        public var risk: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "risk") }
+        }
+
+        /// Description.
+        public var descriptionValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        }
+
+        /// Rule.
+        public var rule: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rule") }
+        }
+
+        /// Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20. The device sets it.
+        public var keywords: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "keywords") }
+        }
+
+        /// Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
+        public var tag: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tag") }
+        }
+    }
+
+    /// The changes to one `asm/signatures` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct SignaturesEdit: BigipModel.ModelEdit {
+        public static let kind = "asm/signatures"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Asm.SignaturesEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `name`.
+        public func set(nameValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name", .text(value))
+        }
+        /// Gives `name` back its default.
+        public func clearName() throws(BigipErrors.BigipError) { try _target.clear("name") }
+
+        /// Sets `signature-type`.
+        public func set(signatureType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("signature-type", .text(value))
+        }
+        /// Gives `signature-type` back its default.
+        public func clearSignatureType() throws(BigipErrors.BigipError) { try _target.clear("signature-type") }
+
+        /// Sets `attack-type`.
+        public func set(attackType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("attack-type", .text(value))
+        }
+        /// Gives `attack-type` back its default.
+        public func clearAttackType() throws(BigipErrors.BigipError) { try _target.clear("attack-type") }
+
+        /// Sets `systems`.
+        public func set(systems value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("systems", .text(value))
+        }
+        /// Gives `systems` back its default.
+        public func clearSystems() throws(BigipErrors.BigipError) { try _target.clear("systems") }
+
+        /// Sets `accuracy`.
+        public func set(accuracy value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("accuracy", .text(value))
+        }
+        /// Gives `accuracy` back its default.
+        public func clearAccuracy() throws(BigipErrors.BigipError) { try _target.clear("accuracy") }
+
+        /// Sets `risk`.
+        public func set(risk value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("risk", .text(value))
+        }
+        /// Gives `risk` back its default.
+        public func clearRisk() throws(BigipErrors.BigipError) { try _target.clear("risk") }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `rule`.
+        public func set(rule value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("rule", .text(value))
+        }
+        /// Gives `rule` back its default.
+        public func clearRule() throws(BigipErrors.BigipError) { try _target.clear("rule") }
     }
 
     /// asm/sub-violations/evasions.

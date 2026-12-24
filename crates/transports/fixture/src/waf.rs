@@ -40,6 +40,9 @@ pub struct Policies {
     /// The names of the other entities of the device that a part can name, by the
     /// route of the collection and by identifier.
     pub entities: parts::Entities,
+    /// The signatures and the signature sets in full, by the route of the
+    /// collection and by identifier.
+    pub own: BTreeMap<String, BTreeMap<String, Value>>,
     /// The number of applies that the service ran.
     pub applies: u32,
     next_part: u64,
@@ -101,6 +104,7 @@ const SETTINGS: [&str; 14] = [
     "signature-settings",
 ];
 const SIGNATURE_SETS: &str = "/mgmt/tm/asm/signature-sets";
+const SIGNATURES: &str = "/mgmt/tm/asm/signatures";
 const TECHNOLOGIES: &str = "/mgmt/tm/asm/server-technologies";
 
 /// The identifier at the end of the link of a reference.
@@ -207,17 +211,19 @@ impl Policies {
             let items: Vec<Value> = all
                 .iter()
                 .filter(|(_, name)| wanted.as_ref().is_none_or(|w| w == *name))
-                .map(|(id, name)| json!({"id": id, field: name}))
+                .map(|(id, name)| self.own_or(route, id, json!({"id": id, field: name})))
                 .collect();
             return Some(Ok(json!({"items": items})));
         }
-        if let Some(known) = self.entities.get(route) {
+        let none = BTreeMap::new();
+        let known = self.entities.get(route);
+        if let Some(known) = known.or((route == SIGNATURES).then_some(&none)) {
             let wanted = filter_path(query);
             let field = parts::name_field(route);
             let items: Vec<Value> = known
                 .iter()
                 .filter(|(_, name)| wanted.as_ref().is_none_or(|w| w == *name))
-                .map(|(id, name)| json!({"id": id, field: name}))
+                .map(|(id, name)| self.own_or(route, id, json!({"id": id, field: name})))
                 .collect();
             return Some(Ok(json!({"items": items})));
         }
@@ -287,6 +293,13 @@ impl Policies {
             policy.modified = std::mem::take(&mut policy.fresh);
             self.applies += 1;
             return Ok(());
+        }
+        let of_device = [SIGNATURES, SIGNATURE_SETS].into_iter().find_map(|all| {
+            let rest = route.strip_prefix(all)?;
+            (rest.is_empty() || rest.starts_with('/')).then(|| (all, rest.trim_start_matches('/')))
+        });
+        if let Some((all, id)) = of_device {
+            return self.own_command(method, all, id, body);
         }
         let rest = route
             .strip_prefix(POLICIES)
@@ -368,6 +381,68 @@ impl Policies {
 }
 
 impl Policies {
+    fn own_or(&self, route: &str, id: &str, short: Value) -> Value {
+        let own = self.own.get(route).and_then(|all| all.get(id));
+        own.cloned().unwrap_or(short)
+    }
+
+    /// The names of the signatures or of the signature sets, by identifier.
+    fn own_names(&mut self, route: &str) -> &mut BTreeMap<String, String> {
+        if route == SIGNATURE_SETS {
+            &mut self.signature_sets
+        } else {
+            self.entities.entry(route.into()).or_default()
+        }
+    }
+
+    /// A command for a signature or a signature set.
+    fn own_command(
+        &mut self,
+        method: &str,
+        route: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<(), String> {
+        let mut body = body.clone();
+        parts::resolve(&mut body, &BTreeMap::new(), &self.entities)?;
+        let missing = || format!("Could not find {route}/{id}");
+        match method {
+            "POST" => {
+                let name = body["name"].as_str().unwrap_or_default().to_owned();
+                if self.own_names(route).values().any(|known| *known == name) {
+                    return Err(format!("'{name}' already exists."));
+                }
+                self.next_part += 1;
+                let id = format!("own{}", self.next_part);
+                body["id"] = json!(id);
+                body["isUserDefined"] = json!(true);
+                parts::settle_own(route, &mut body);
+                self.own_names(route).insert(id.clone(), name);
+                let all = self.own.entry(route.into()).or_default();
+                all.insert(id, body);
+            }
+            "PATCH" => {
+                let all = self.own.get_mut(route);
+                let item = all.and_then(|all| all.get_mut(id)).ok_or_else(missing)?;
+                // The service answers 200 to a tag, and keeps the old one.
+                if let Some(fields) = body.as_object_mut() {
+                    fields.remove("tag");
+                }
+                if let Some(fields) = item.as_object_mut() {
+                    merge(fields, &body)?;
+                }
+                parts::settle_own(route, item);
+            }
+            "DELETE" => {
+                let all = self.own.get_mut(route);
+                all.and_then(|all| all.remove(id)).ok_or_else(missing)?;
+                self.own_names(route).remove(id);
+            }
+            _ => return Err(format!("unsupported command {method} {route}")),
+        }
+        Ok(())
+    }
+
     /// The ID of the policy with this full path.
     #[must_use]
     pub fn id_of(&self, full_path: &str) -> Option<String> {

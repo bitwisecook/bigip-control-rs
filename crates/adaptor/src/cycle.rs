@@ -525,7 +525,7 @@ fn switches(
         if let Some(cycle) = cycle_of(&original.kind) {
             pending(baselines, cycle, original)?;
         }
-        if crate::codec::asm::is_waf(&original.kind) {
+        if crate::codec::asm::is_policy(&original.kind) {
             out.extend(waf_switch(baselines, copy, original, tmsh)?);
         } else {
             out.extend(access_switch(baselines, copy, original, tmsh));

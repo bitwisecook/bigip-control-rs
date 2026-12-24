@@ -917,6 +917,138 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Data Guard: file formats. The name of one format on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardFileContentFormats</code>
+     */
+    public void setDataGuardFileContentFormats(String value) {
+        change("data-guard-file-content-formats", value, "clearDataGuardFileContentFormats");
+    }
+
+    /** Clears <code>data-guard-file-content-formats</code>: the field takes its default. */
+    public void clearDataGuardFileContentFormats() {
+        clearField("data-guard-file-content-formats");
+    }
+
+    /**
+     * Sets: Logout pages. One page on each line: the URL, then the text that the request has and
+     * the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20.
+     * The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearLogoutUrls</code>
+     */
+    public void setLogoutUrls(String value) {
+        change("logout-urls", value, "clearLogoutUrls");
+    }
+
+    /** Clears <code>logout-urls</code>: the field takes its default. */
+    public void clearLogoutUrls() {
+        clearField("logout-urls");
+    }
+
+    /**
+     * Sets: IP address intelligence. Default: <code>false</code>.
+     *
+     * @param value the value
+     */
+    public void setIpIntelligence(boolean value) {
+        change("ip-intelligence", Value.of(value));
+    }
+
+    /** Clears <code>ip-intelligence</code>: the field takes its default. */
+    public void clearIpIntelligence() {
+        clearField("ip-intelligence");
+    }
+
+    /**
+     * Sets: IP address intelligence: categories. One category on each line: its name, then alarm
+     * and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no
+     * line. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearIpIntelligenceCategories</code>
+     */
+    public void setIpIntelligenceCategories(String value) {
+        change("ip-intelligence-categories", value, "clearIpIntelligenceCategories");
+    }
+
+    /** Clears <code>ip-intelligence-categories</code>: the field takes its default. */
+    public void clearIpIntelligenceCategories() {
+        clearField("ip-intelligence-categories");
+    }
+
+    /**
+     * Sets: Redirection protection. Default: <code>false</code>.
+     *
+     * @param value the value
+     */
+    public void setRedirectionProtection(boolean value) {
+        change("redirection-protection", Value.of(value));
+    }
+
+    /** Clears <code>redirection-protection</code>: the field takes its default. */
+    public void clearRedirectionProtection() {
+        clearField("redirection-protection");
+    }
+
+    /**
+     * Sets: Deception response pages by attack type.
+     *
+     * @param value the value
+     */
+    public void setDeceptionByAttackType(boolean value) {
+        change("deception-by-attack-type", Value.of(value));
+    }
+
+    /** Clears <code>deception-by-attack-type</code>: the field takes its default. */
+    public void clearDeceptionByAttackType() {
+        clearField("deception-by-attack-type");
+    }
+
+    /**
+     * Sets: Custom deception response pages.
+     *
+     * @param value the value
+     */
+    public void setDeceptionCustomResponses(boolean value) {
+        change("deception-custom-responses", Value.of(value));
+    }
+
+    /** Clears <code>deception-custom-responses</code>: the field takes its default. */
+    public void clearDeceptionCustomResponses() {
+        clearField("deception-custom-responses");
+    }
+
+    /**
+     * Sets: Server technology of the deception response pages.
+     *
+     * @param value the value. Null is refused: call <code>clearDeceptionServerTechnology</code>
+     */
+    public void setDeceptionServerTechnology(String value) {
+        change("deception-server-technology", value, "clearDeceptionServerTechnology");
+    }
+
+    /** Clears <code>deception-server-technology</code>: the field takes its default. */
+    public void clearDeceptionServerTechnology() {
+        clearField("deception-server-technology");
+    }
+
+    /**
+     * Sets: Status codes of the deception response pages. One code on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearDeceptionStatusCodes</code>
+     */
+    public void setDeceptionStatusCodes(String value) {
+        change("deception-status-codes", value, "clearDeceptionStatusCodes");
+    }
+
+    /** Clears <code>deception-status-codes</code>: the field takes its default. */
+    public void clearDeceptionStatusCodes() {
+        clearField("deception-status-codes");
+    }
+
+    /**
      * URLs.
      *
      * @return the edits of the parts, by name
@@ -1040,5 +1172,131 @@ public final class PolicyEdit extends Edit {
      */
     public PartsEdit<PolicyBruteForceEdit> bruteForceProtections() {
         return parts("brute-force-protections", PolicyBruteForceEdit::new);
+    }
+
+    /**
+     * Navigation parameters.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyNavigationParameterEdit> navigationParameters() {
+        return parts("navigation-parameters", PolicyNavigationParameterEdit::new);
+    }
+
+    /**
+     * Flows.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyFlowEdit> flows() {
+        return parts("flows", PolicyFlowEdit::new);
+    }
+
+    /**
+     * Parameters of a URL.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyUrlParameterEdit> urlParameters() {
+        return parts("url-parameters", PolicyUrlParameterEdit::new);
+    }
+
+    /**
+     * Parameters of a flow.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyFlowParameterEdit> flowParameters() {
+        return parts("flow-parameters", PolicyFlowParameterEdit::new);
+    }
+
+    /**
+     * Access profiles.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyAccessProfileEdit> accessProfiles() {
+        return parts("access-profiles", PolicyAccessProfileEdit::new);
+    }
+
+    /**
+     * IP address exceptions.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyIpExceptionEdit> ipExceptions() {
+        return parts("ip-exceptions", PolicyIpExceptionEdit::new);
+    }
+
+    /**
+     * Redirection domains.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyRedirectionDomainEdit> redirectionDomains() {
+        return parts("redirection-domains", PolicyRedirectionDomainEdit::new);
+    }
+
+    /**
+     * CSRF URLs.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyCsrfUrlEdit> csrfUrls() {
+        return parts("csrf-urls", PolicyCsrfUrlEdit::new);
+    }
+
+    /**
+     * SSRF hosts.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicySsrfHostEdit> ssrfHosts() {
+        return parts("ssrf-hosts", PolicySsrfHostEdit::new);
+    }
+
+    /**
+     * Webhooks.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyWebhookEdit> webhooks() {
+        return parts("webhooks", PolicyWebhookEdit::new);
+    }
+
+    /**
+     * Response pages.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyResponsePageEdit> responsePages() {
+        return parts("response-pages", PolicyResponsePageEdit::new);
+    }
+
+    /**
+     * Deception response pages.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyDeceptionResponsePageEdit> deceptionResponsePages() {
+        return parts("deception-response-pages", PolicyDeceptionResponsePageEdit::new);
+    }
+
+    /**
+     * Microservices.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyMicroserviceEdit> microservices() {
+        return parts("microservices", PolicyMicroserviceEdit::new);
+    }
+
+    /**
+     * Inheritance of the sections.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicySectionEdit> sections() {
+        return parts("sections", PolicySectionEdit::new);
     }
 }

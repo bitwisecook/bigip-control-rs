@@ -2006,3 +2006,1663 @@ build = "21.1.0.4-0.0.3"
 page = "createPolicy"
 control = "selectedServerTechnologies"
 field = "asm/policy#server-technologies"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.description"
+field = "asm/policy/access-profile#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-enforceMaximumLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.enforceMaximumLength"
+field = "asm/policy/access-profile#enforce-maximum-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-enforceValidityPeriod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.enforceValidityPeriod"
+field = "asm/policy/access-profile#enforce-validity-period"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-location-in"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.location.in"
+field = "asm/policy/access-profile#location-in"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-location-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.location.name"
+field = "asm/policy/access-profile#location-name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-maximumLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.maximumLength"
+field = "asm/policy/access-profile#maximum-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.name"
+field = "asm/policy/access-profile#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-usernameExtraction-claimPropertyName"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.usernameExtraction.claimPropertyName"
+field = "asm/policy/access-profile#username-extraction-claim"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-usernameExtraction-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.usernameExtraction.enabled"
+field = "asm/policy/access-profile#username-extraction"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-usernameExtraction-isMandatory"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.usernameExtraction.isMandatory"
+field = "asm/policy/access-profile#username-extraction-mandatory"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/access-profile-modal/accessProfile-verifyDigitalSignature"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "access-profile-modal"
+control = "accessProfile.verifyDigitalSignature"
+field = "asm/policy/access-profile#verify-digital-signature"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrf-url-modal/csrfParameterInput"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrf-url-modal"
+control = "csrfParameterInput"
+field = "asm/policy/csrf-url#parameters-list"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrf-url-modal/csrfUrl-enforcementAction"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrf-url-modal"
+control = "csrfUrl.enforcementAction"
+field = "asm/policy/csrf-url#enforcement-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrf-url-modal/csrfUrl-method"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrf-url-modal"
+control = "csrfUrl.method"
+field = "asm/policy/csrf-url#method"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrf-url-modal/csrfUrl-requiredParameters"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrf-url-modal"
+control = "csrfUrl.requiredParameters"
+field = "asm/policy/csrf-url#required-parameters"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrf-url-modal/csrfUrl-url"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrf-url-modal"
+control = "csrfUrl.url"
+field = "asm/policy/csrf-url#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-fileContentDetectionFormatReferences"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "dataGuard.fileContentDetectionFormatReferences"
+field = "asm/policy#data-guard-file-content-formats"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/inheritanceSettings/section-comment"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "inheritanceSettings"
+control = "section.comment"
+field = "asm/policy/section#comment"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/inheritedPoliciesList/child-comment"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "inheritedPoliciesList"
+control = "child.comment"
+field = "asm/policy/section#comment"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-blockRequests"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.blockRequests"
+field = "asm/policy/ip-exception#block-requests"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.description"
+field = "asm/policy/ip-exception#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-ignoreAnomalies"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.ignoreAnomalies"
+field = "asm/policy/ip-exception#ignore-anomalies"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-ignoreIpReputation"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.ignoreIpReputation"
+field = "asm/policy/ip-exception#ignore-ip-reputation"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-ipAddress"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.ipAddress"
+field = "asm/policy/ip-exception#address"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-ipMask"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.ipMask"
+field = "asm/policy/ip-exception#mask"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-neverLearnRequests"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.neverLearnRequests"
+field = "asm/policy/ip-exception#never-learn-requests"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-neverLogRequests"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.neverLogRequests"
+field = "asm/policy/ip-exception#never-log-requests"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ip-address-exception-modal/ipAddressException-trustedByPolicyBuilder"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ip-address-exception-modal"
+control = "ipAddressException.trustedByPolicyBuilder"
+field = "asm/policy/ip-exception#trusted-by-policy-builder"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ipIntelligence/ipIntelligenceData-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ipIntelligence"
+control = "ipIntelligenceData.enabled"
+field = "asm/policy#ip-intelligence"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ipIntelligence/categoryObj-alarm"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ipIntelligence"
+control = "categoryObj.alarm"
+field = "asm/policy#ip-intelligence-categories"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ipIntelligence/categoryObj-block"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ipIntelligence"
+control = "categoryObj.block"
+field = "asm/policy#ip-intelligence-categories"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-urlReference-jsonProfile"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "loginPage.urlReference.jsonProfile"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/logout-page-modal/logoutPage-requestContains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "logout-page-modal"
+control = "logoutPage.requestContains"
+field = "asm/policy#logout-urls"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/logout-page-modal/logoutPage-requestOmits"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "logout-page-modal"
+control = "logoutPage.requestOmits"
+field = "asm/policy#logout-urls"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.description"
+field = "asm/policy/microservice#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-enforcementMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.enforcementMode"
+field = "asm/policy/microservice#enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-hostName"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.hostName"
+field = "asm/policy/microservice#host-name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-hostNameType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.hostNameType"
+field = "asm/policy/microservice#host-name-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-urlName"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.urlName"
+field = "asm/policy/microservice#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-urlType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.urlType"
+field = "asm/policy/microservice#url-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/microservice-wildcardUrlIncludesSlash"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "microservice.wildcardUrlIncludesSlash"
+field = "asm/policy/microservice#wildcard-includes-slash"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.enabled"
+field = "asm/policy/microservice#evasion-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-isOverriden"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.isOverriden"
+field = "asm/policy/microservice#evasion-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-learn"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.learn"
+field = "asm/policy/microservice#evasion-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-maxCookies"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.maxCookies"
+field = "asm/policy/microservice#http-protocol-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-maxDecodingPasses"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.maxDecodingPasses"
+field = "asm/policy/microservice#evasion-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-maxHeaders"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.maxHeaders"
+field = "asm/policy/microservice#http-protocol-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/subViol-maxParams"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "subViol.maxParams"
+field = "asm/policy/microservice#http-protocol-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/violation-alarm"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "violation.alarm"
+field = "asm/policy/microservice#violation-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/violation-block"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "violation.block"
+field = "asm/policy/microservice#violation-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/violation-isOverriden"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "violation.isOverriden"
+field = "asm/policy/microservice#violation-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/microservice-properties-modal/violation-learn"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "microservice-properties-modal"
+control = "violation.learn"
+field = "asm/policy/microservice#violation-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/entry_point"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "entry_point"
+field = "asm/policy/flow-parameter#from-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/flg_mandatory"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "flg_mandatory"
+field = "asm/policy/flow-parameter#mandatory"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/flowMethod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "flowMethod"
+field = "asm/policy/flow-parameter#method"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/from_method_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "from_method_name"
+field = "asm/policy/flow-parameter#from-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/from_object_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "from_object_name"
+field = "asm/policy/flow-parameter#from-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/from_object_protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "from_object_protocol"
+field = "asm/policy/flow-parameter#from-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/object_method_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "object_method_name"
+field = "asm/policy/url-parameter#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/object_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "object_name"
+field = "asm/policy/url-parameter#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/object_protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "object_protocol"
+field = "asm/policy/url-parameter#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/to_method_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "to_method_name"
+field = "asm/policy/flow-parameter#to-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/to_object_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "to_object_name"
+field = "asm/policy/flow-parameter#to-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/to_object_protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "to_object_protocol"
+field = "asm/policy/flow-parameter#to-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/redirectionProtectionForm/newDomain-domainName"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "redirectionProtectionForm"
+control = "newDomain.domainName"
+field = "asm/policy/redirection-domain#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/redirectionProtectionForm/newDomain-includeSubdomains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "redirectionProtectionForm"
+control = "newDomain.includeSubdomains"
+field = "asm/policy/redirection-domain#include-subdomains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/redirectionProtectionForm/redirectionProtection-redirectionProtectionEnabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "redirectionProtectionForm"
+control = "redirectionProtection.redirectionProtectionEnabled"
+field = "asm/policy#redirection-protection"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/ajaxObject-ajaxEnabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "ajaxObject.ajaxEnabled"
+field = "asm/policy/response-page#ajax-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/deceptionObj-enableResponsePageByAttackType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "deceptionObj.enableResponsePageByAttackType"
+field = "asm/policy#deception-by-attack-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/display-codes-item-code"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "display.codes[item.code]"
+field = "asm/policy#deception-status-codes"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/userSelectedCodes"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "userSelectedCodes"
+field = "asm/policy#deception-status-codes"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/deceptionItem-responseBody"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "deceptionItem.responseBody"
+field = "asm/policy/deception-response-page#body"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/deceptionItem-responseHeaders"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "deceptionItem.responseHeaders"
+field = "asm/policy/deception-response-page#headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/deceptionItem-responseStatusCode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "deceptionItem.responseStatusCode"
+field = "asm/policy/deception-response-page#status-code"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-ajaxActionType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.ajaxActionType"
+field = "asm/policy/response-page#ajax-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-ajaxCustomContent"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.ajaxCustomContent"
+field = "asm/policy/response-page#ajax-custom-content"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-ajaxPopupMessage"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.ajaxPopupMessage"
+field = "asm/policy/response-page#ajax-popup-message"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-ajaxRedirectUrl"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.ajaxRedirectUrl"
+field = "asm/policy/response-page#ajax-redirect-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-responseActionType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.responseActionType"
+field = "asm/policy/response-page#action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-responseContent"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.responseContent"
+field = "asm/policy/response-page#content"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-responseHeader"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.responseHeader"
+field = "asm/policy/response-page#header"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/response-pages/pageObj-responseRedirectUrl"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "response-pages"
+control = "pageObj.responseRedirectUrl"
+field = "asm/policy/response-page#redirect-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/displayConfig-signatureType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "displayConfig.signatureType"
+field = "asm/signatures#signature-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-accuracy"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.accuracy"
+field = "asm/signatures#accuracy"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-attackType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.attackType"
+field = "asm/signatures#attack-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.description"
+field = "asm/signatures#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.name"
+field = "asm/signatures#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-risk"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.risk"
+field = "asm/signatures#risk"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-rule"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.rule"
+field = "asm/signatures#rule"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-systems"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.systems"
+field = "asm/signatures#systems"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/signature-tag"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "signature.tag"
+field = "asm/signatures#tag"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/k-comparison"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "k.comparison"
+field = "asm/signatures#keywords"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/k-context"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "k.context"
+field = "asm/signatures#keywords"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/k-matchCase"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "k.matchCase"
+field = "asm/signatures#keywords"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-details-modal/k-value"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-details-modal"
+control = "k.value"
+field = "asm/signatures#keywords"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-assignToPolicyByDefault"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.assignToPolicyByDefault"
+field = "asm/signature-sets#assign-to-policy-by-default"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-defaultAlarm"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.defaultAlarm"
+field = "asm/signature-sets#default-alarm"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-defaultBlock"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.defaultBlock"
+field = "asm/signature-sets#default-block"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-defaultLearn"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.defaultLearn"
+field = "asm/signature-sets#default-learn"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.name"
+field = "asm/signature-sets#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-systems"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.systems"
+field = "asm/signature-sets#systems"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/signature-set-details-modal/signatureSet-type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "signature-set-details-modal"
+control = "signatureSet.type"
+field = "asm/signature-sets#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/ssrf-host-modal/ssrfHost-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "ssrf-host-modal"
+control = "ssrfHost.action"
+field = "asm/policy/ssrf-host#action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/access_profile"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "access_profile"
+field = "asm/policy/url#access-profile"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allow_credentials"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allow_credentials"
+field = "asm/policy/url#cors-check-credentials"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allow_credentials_replace_with"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allow_credentials_replace_with"
+field = "asm/policy/url#cors-allow-credentials"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allowed_headers"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allowed_headers"
+field = "asm/policy/url#cors-check-allowed-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allowed_headers_list"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allowed_headers_list[]"
+field = "asm/policy/url#cors-allowed-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allowed_headers_new"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allowed_headers_new"
+field = "asm/policy/url#cors-allowed-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allowed_methods"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allowed_methods"
+field = "asm/policy/url#cors-check-allowed-methods"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allowed_methods_list"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allowed_methods_list[]"
+field = "asm/policy/url#cors-allowed-methods"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/allowed_origins"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "allowed_origins"
+field = "asm/policy/url#cors-allow-origins-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/available_methods_list"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "available_methods_list[]"
+field = "asm/policy/url#cors-allowed-methods"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/clickjacking_from"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "clickjacking_from"
+field = "asm/policy/url#rendering-in-frames-only-from"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/clickjacking_type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "clickjacking_type"
+field = "asm/policy/url#rendering-in-frames"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/decode_base64"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "decode_base64"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/entry_point"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "entry_point"
+field = "asm/policy/url#is-entry-point"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/exposed_headers"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "exposed_headers"
+field = "asm/policy/url#cors-check-exposed-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/exposed_headers_list"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "exposed_headers_list[]"
+field = "asm/policy/url#cors-exposed-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/exposed_headers_new"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "exposed_headers_new"
+field = "asm/policy/url#cors-exposed-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flag_header_profiles"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flag_header_profiles"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flag_origins"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flag_origins"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg_nav_param"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_nav_param"
+field = "asm/policy/navigation-parameter"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg_positional_parameters"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_positional_parameters"
+field = "asm/policy/url#positional-parameters"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/graphql_profile"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "graphql_profile"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/graphql_profile_default"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "graphql_profile_default"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/gwt_profile"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "gwt_profile"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/gwt_profile_default"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "gwt_profile_default"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/header_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "header_name"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/header_value"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "header_value"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/json_profile"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "json_profile"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/json_profile_default"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "json_profile_default"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/max_age"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "max_age"
+field = "asm/policy/url#cors-maximum-age"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/max_age_select"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "max_age_select"
+field = "asm/policy/url#cors-check-maximum-age"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/meta"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "meta"
+field = "asm/policy/url#metachar-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/method_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "method_name"
+field = "asm/policy/url#method-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/method_state-method_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "method_state['+ method_name +']"
+field = "asm/policy/url#method-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/nav_param"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "nav_param"
+field = "asm/policy/navigation-parameter#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/origin-origin_id"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "origin['+origin_id+']"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/origin_include_subdomains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "origin_include_subdomains"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/origin_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "origin_name"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/origin_port"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "origin_port"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/origin_port_select"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "origin_port_select"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/origin_protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "origin_protocol"
+field = "asm/policy/url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/override_methods"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "override_methods"
+field = "asm/policy/url#method-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/override_methods_select"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "override_methods_select"
+field = "asm/policy/url#method-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/profile_type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "profile_type"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/profile_type_default"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "profile_type_default"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/segment_type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "segment_type"
+field = "asm/policy/url#positional-parameters"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/xml_profile"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "xml_profile"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/xml_profile_default"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "xml_profile_default"
+field = "asm/policy/url#content-profiles"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/webhook-modal/webhookModalConfig-body"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "webhook-modal"
+control = "webhookModalConfig.body"
+field = "asm/policy/webhook#body"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/webhook-modal/webhookModalConfig-contentType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "webhook-modal"
+control = "webhookModalConfig.contentType"
+field = "asm/policy/webhook#content-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/webhook-modal/webhookModalConfig-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "webhook-modal"
+control = "webhookModalConfig.name"
+field = "asm/policy/webhook#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/webhook-modal/webhookModalConfig-triggerEvent"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "webhook-modal"
+control = "webhookModalConfig.triggerEvent"
+field = "asm/policy/webhook#trigger-event"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/webhook-modal/webhookModalConfig-url"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "webhook-modal"
+control = "webhookModalConfig.url"
+field = "asm/policy/webhook#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/flag_origins"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "flag_origins"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/json_profile_websockets"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "json_profile_websockets"
+field = "asm/policy/websocket-url#json-profile"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/meta"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "meta"
+field = "asm/policy/websocket-url#metachar-overrides"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/origin-origin_id"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "origin['+origin_id+']"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/origin_include_subdomains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "origin_include_subdomains"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/origin_name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "origin_name"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/origin_port"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "origin_port"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/origin_port_select"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "origin_port_select"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/origin_protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "origin_protocol"
+field = "asm/policy/websocket-url#cors-allowed-origins"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_websocket_url_properties/plain_text_profile_websockets"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_websocket_url_properties"
+control = "plain_text_profile_websockets"
+field = "asm/policy/websocket-url#plain-text-profile"

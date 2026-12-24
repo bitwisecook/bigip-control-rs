@@ -683,6 +683,101 @@ public final class Policy extends TypedObject {
     }
 
     /**
+     * Data Guard: file formats. The name of one format on each line. The order has no meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dataGuardFileContentFormats() {
+        return readText("data-guard-file-content-formats");
+    }
+
+    /**
+     * Logout pages. One page on each line: the URL, then the text that the request has and the text
+     * that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order
+     * has no meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> logoutUrls() {
+        return readText("logout-urls");
+    }
+
+    /**
+     * IP address intelligence. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> ipIntelligence() {
+        return readFlag("ip-intelligence");
+    }
+
+    /**
+     * IP address intelligence: categories. One category on each line: its name, then alarm and
+     * block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line.
+     * The order has no meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ipIntelligenceCategories() {
+        return readText("ip-intelligence-categories");
+    }
+
+    /**
+     * Redirection protection. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> redirectionProtection() {
+        return readFlag("redirection-protection");
+    }
+
+    /**
+     * Deception response pages by attack type.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> deceptionByAttackType() {
+        return readFlag("deception-by-attack-type");
+    }
+
+    /**
+     * Custom deception response pages.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> deceptionCustomResponses() {
+        return readFlag("deception-custom-responses");
+    }
+
+    /**
+     * Server technology of the deception response pages.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> deceptionServerTechnology() {
+        return readText("deception-server-technology");
+    }
+
+    /**
+     * Status codes of the deception response pages. One code on each line. The order has no
+     * meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> deceptionStatusCodes() {
+        return readText("deception-status-codes");
+    }
+
+    /**
      * URLs.
      *
      * @return each part by its name, in order
@@ -806,5 +901,131 @@ public final class Policy extends TypedObject {
      */
     public Map<String, PolicyBruteForce> bruteForceProtections() {
         return readParts(PolicyBruteForce.KIND, PolicyBruteForce::new);
+    }
+
+    /**
+     * Navigation parameters.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyNavigationParameter> navigationParameters() {
+        return readParts(PolicyNavigationParameter.KIND, PolicyNavigationParameter::new);
+    }
+
+    /**
+     * Flows.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyFlow> flows() {
+        return readParts(PolicyFlow.KIND, PolicyFlow::new);
+    }
+
+    /**
+     * Parameters of a URL.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyUrlParameter> urlParameters() {
+        return readParts(PolicyUrlParameter.KIND, PolicyUrlParameter::new);
+    }
+
+    /**
+     * Parameters of a flow.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyFlowParameter> flowParameters() {
+        return readParts(PolicyFlowParameter.KIND, PolicyFlowParameter::new);
+    }
+
+    /**
+     * Access profiles.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyAccessProfile> accessProfiles() {
+        return readParts(PolicyAccessProfile.KIND, PolicyAccessProfile::new);
+    }
+
+    /**
+     * IP address exceptions.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyIpException> ipExceptions() {
+        return readParts(PolicyIpException.KIND, PolicyIpException::new);
+    }
+
+    /**
+     * Redirection domains.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyRedirectionDomain> redirectionDomains() {
+        return readParts(PolicyRedirectionDomain.KIND, PolicyRedirectionDomain::new);
+    }
+
+    /**
+     * CSRF URLs.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyCsrfUrl> csrfUrls() {
+        return readParts(PolicyCsrfUrl.KIND, PolicyCsrfUrl::new);
+    }
+
+    /**
+     * SSRF hosts.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicySsrfHost> ssrfHosts() {
+        return readParts(PolicySsrfHost.KIND, PolicySsrfHost::new);
+    }
+
+    /**
+     * Webhooks.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyWebhook> webhooks() {
+        return readParts(PolicyWebhook.KIND, PolicyWebhook::new);
+    }
+
+    /**
+     * Response pages.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyResponsePage> responsePages() {
+        return readParts(PolicyResponsePage.KIND, PolicyResponsePage::new);
+    }
+
+    /**
+     * Deception response pages.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyDeceptionResponsePage> deceptionResponsePages() {
+        return readParts(PolicyDeceptionResponsePage.KIND, PolicyDeceptionResponsePage::new);
+    }
+
+    /**
+     * Microservices.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyMicroservice> microservices() {
+        return readParts(PolicyMicroservice.KIND, PolicyMicroservice::new);
+    }
+
+    /**
+     * Inheritance of the sections.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicySection> sections() {
+        return readParts(PolicySection.KIND, PolicySection::new);
     }
 }

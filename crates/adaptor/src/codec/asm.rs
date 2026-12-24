@@ -37,6 +37,8 @@ use crate::port::{
 };
 use crate::{Batch, Native};
 
+mod entities;
+
 /// The route of a WAF bulk task: every request for one policy in one task.
 pub const ROUTE: &str = "route:waf-bulk:1";
 /// The collection of WAF bulk tasks.
@@ -65,9 +67,16 @@ pub fn is_final(task: &Json) -> bool {
     matches!(task["status"].as_str(), Some("COMPLETED" | "FAILURE"))
 }
 
-/// True for the WAF policy and its parts.
+/// True for the WAF policy and its parts, and for the signatures and the
+/// signature sets of the device.
 #[must_use]
 pub fn is_waf(kind: &Kind) -> bool {
+    is_policy(kind) || entities::is_entity(kind)
+}
+
+/// True for the WAF policy and its parts.
+#[must_use]
+pub fn is_policy(kind: &Kind) -> bool {
     kind.as_str() == "asm policy" || kind.as_str().starts_with("asm policy ")
 }
 
@@ -176,10 +185,13 @@ const LISTS: [(&str, bool); 9] = [
 
 /// The settings that are a list of references to an entity of the device, by
 /// REST name, with the collection of the entity.
-const REFERENCES: [(&str, &str); 1] = [(
-    "data-guard/fileContentDetectionFormatReferences",
-    "asm/file-content-detection-formats",
-)];
+const REFERENCES: [(&str, &str); 2] = [
+    (
+        "data-guard/fileContentDetectionFormatReferences",
+        "asm/file-content-detection-formats",
+    ),
+    ("signatureReferences", "asm/signatures"),
+];
 
 /// The headers of a response. The service has CRLF at the end of each line, and
 /// the model has a line feed.
@@ -187,7 +199,7 @@ const HEADERS: [&str; 2] = ["responseHeader", "responseHeaders"];
 
 /// The settings that are a table in the service, by REST name, with the columns
 /// of a line of the model.
-const TABLES: [(&str, &[(&str, Column)]); 15] = [
+const TABLES: [(&str, &[(&str, Column)]); 17] = [
     (
         "dynamicFlows",
         &[
@@ -248,6 +260,15 @@ const TABLES: [(&str, &[(&str, Column)]); 15] = [
         &[("fileName", Column::Text), ("contents", Column::Text)],
     ),
     (
+        "keywords",
+        &[
+            ("comparison", Column::Text),
+            ("context", Column::Text),
+            ("matchCase", Column::Flag),
+            ("value", Column::Text),
+        ],
+    ),
+    (
         "login-enforcement/logoutUrls",
         &[
             (URL_KEY, Column::Url),
@@ -269,6 +290,10 @@ const TABLES: [(&str, &[(&str, Column)]); 15] = [
             ("urlSegmentIndex", Column::Number),
             ("parameterReference", Column::Part("parameters")),
         ],
+    ),
+    (
+        "systems",
+        &[("systemReference", Column::Device("asm/signature-systems"))],
     ),
     (
         CONTENT_PROFILES,
@@ -331,7 +356,10 @@ const TECHNOLOGY_NAME: &str = "serverTechnologyName";
 
 /// The references to an entity of the device by its name, by REST name, with the
 /// collection of the entity.
-const DEVICE: [(&str, &str); 1] = [("deception-settings/serverTechnologyReference", TECHNOLOGIES)];
+const DEVICE: [(&str, &str); 2] = [
+    ("attackTypeReference", "asm/attack-types"),
+    ("deception-settings/serverTechnologyReference", TECHNOLOGIES),
+];
 
 /// The key of a part that belongs to a URL of the policy, such as a login page.
 /// The model has the name of the URL, such as `https:/login`.
@@ -757,7 +785,9 @@ fn route_of(kind: &Kind) -> &'static Route {
             _ => None,
         });
         parts
-            .map(|part| (part.path().clone(), read_route(part)))
+            .cloned()
+            .chain(entities::KINDS.map(Kind::new))
+            .map(|part| (part.path().clone(), read_route(&part)))
             .collect()
     });
     static NONE: Route = Route {
@@ -929,6 +959,25 @@ impl<X: HttpExchange> AsmCodec<X> {
             .map(str::to_owned))
     }
 
+    /// The flows of a policy, which give the parameters of a flow their names.
+    fn flows_of(
+        &self,
+        call: &Call,
+        base: &str,
+        paths: &[String],
+        pages: &[Option<Json>],
+    ) -> Result<Vec<Json>, Problem> {
+        let path = format!("{base}/flows");
+        let page = paths
+            .iter()
+            .position(|of| of.split('?').next() == Some(&path))
+            .and_then(|at| pages.get(at)?.as_ref()?["items"].as_array());
+        match page {
+            Some(flows) if flows.len() >= PAGE => self.driver.collection(call, &path),
+            flows => Ok(flows.cloned().unwrap_or_default()),
+        }
+    }
+
     /// Reads one policy with its parts into the batch, or records it absent.
     ///
     /// # Errors
@@ -939,6 +988,9 @@ impl<X: HttpExchange> AsmCodec<X> {
         key: &ObjectRef,
         batch: &mut Batch,
     ) -> Result<(), Problem> {
+        if entities::is_entity(&key.kind) {
+            return self.read_entity(call, key, batch);
+        }
         // A part is read with its policy.
         if let Some(owner) = key.parent.as_deref() {
             if !batch.inputs.iter().any(|n| {
@@ -975,13 +1027,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         plain_links(&key.kind, &mut reply);
         plain_texts(&key.kind, &mut reply);
         let mut missing = Vec::new();
-        let flows = parts.iter().zip(&pages);
-        let flows = flows.filter(|(part, _)| part.kind.path() == FLOW);
-        let flows: Vec<Json> = flows
-            .filter_map(|(_, page)| page.as_ref()?["items"].as_array())
-            .flatten()
-            .cloned()
-            .collect();
+        let flows = self.flows_of(call, &base, &paths[1..], &pages[..])?;
         for (part, page) in parts.iter().zip(pages) {
             let Some(mut page) = page else {
                 missing.push(&part.field);
@@ -1101,11 +1147,19 @@ impl<X: HttpExchange> AsmCodec<X> {
         Ok(found)
     }
 
-    /// Reads every policy into the batch.
+    /// Reads every object of a kind into the batch: the policies, the signatures or
+    /// the signature sets. A policy is read with its parts, so a kind of part gives
+    /// nothing.
     ///
     /// # Errors
     /// As [`Self::read_into`].
     pub fn read_all(&self, call: &Call, kind: &Kind, batch: &mut Batch) -> Result<(), Problem> {
+        if entities::is_entity(kind) {
+            return self.read_entities(call, kind, batch);
+        }
+        if kind.as_str() != "asm policy" {
+            return Ok(());
+        }
         let policies = self
             .driver
             .collection(call, &format!("{POLICIES}?%24select=fullPath"))?;
@@ -1503,7 +1557,8 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     let mut out = Vec::new();
     for owner in owners {
         let baseline = change.baselines.iter().find(|o| &o.key == owner);
-        if !baseline.is_some_and(|o| o.presence == bigip_object::Presence::Present) {
+        let is_entity = entities::is_entity(&owner.kind);
+        if !is_entity && !baseline.is_some_and(|o| o.presence == bigip_object::Presence::Present) {
             return Err(Problem::new(
                 Class::Unsupported,
                 "bigip.waf.create",
@@ -1517,7 +1572,12 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             .iter()
             .filter(|op| op.owner() == owner)
             .collect();
-        let steps = steps(owner, baseline, &under_switches(baseline, &ops)?)?;
+        let kept = under_switches(baseline, &ops)?;
+        let steps = if is_entity {
+            entities::steps(owner, baseline, &kept)?
+        } else {
+            steps(owner, baseline, &kept)?
+        };
         let digest = digest_of(baseline, &steps);
         let footprint = ops
             .iter()
@@ -1627,6 +1687,9 @@ impl<X: HttpExchange> AsmCodec<X> {
     /// The steps with the identifiers of the policy and its parts in place
     /// of the placeholders.
     fn resolved(&self, call: &Call, unit: &Unit) -> Result<Vec<Step>, Problem> {
+        if entities::is_entity(&unit.key.kind) {
+            return self.resolved_entity(call, unit);
+        }
         let needs_ids = unit.steps.iter().any(|s| s.native().contains(POLICY));
         if !needs_ids {
             return Ok(unit.steps.clone());
@@ -1670,6 +1733,19 @@ impl<X: HttpExchange> AsmCodec<X> {
             steps.push(rest_step(method, path, body));
         }
         Ok(steps)
+    }
+
+    fn resolved_entity(&self, call: &Call, unit: &Unit) -> Result<Vec<Step>, Problem> {
+        let steps = unit.steps.iter().map(|step| match step {
+            Step::Rest { method, path, body } => {
+                let path = self.entity_path(call, &unit.key, path)?;
+                let mut body = body.clone();
+                self.fill_links(call, unit, "", &mut body)?;
+                Ok(rest_step(method, path, body))
+            }
+            step => Ok(step.clone()),
+        });
+        steps.collect()
     }
 
     /// Fills each reference of a body.
@@ -2153,7 +2229,7 @@ impl<X: HttpExchange> crate::Source for AsmCodec<X> {
             self.read_into(call, key, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
-        for kind in plan.kinds.iter().filter(|k| k.as_str() == "asm policy") {
+        for kind in plan.kinds.iter().filter(|k| is_waf(k)) {
             self.read_all(call, kind, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }

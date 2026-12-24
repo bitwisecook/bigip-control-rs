@@ -2787,3 +2787,186 @@ name = "comment"
 form = "text"
 display = "Comment"
 summary = "Only a child policy has it."
+
+# The attack signatures and the signature sets of the device. The service finds one
+# by its name, which is in no partition.
+[[kind]]
+id = "asm/signatures"
+display = "Attack signature"
+tmsh = "asm signatures"
+rest = "/mgmt/tm/asm/signatures"
+tm = "tm:asm:signatures:signaturestate"
+unique = ["name"]
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Name"
+
+[[kind.field]]
+name = "user-defined"
+form = "flag"
+rest = "isUserDefined"
+device = true
+display = "User-defined"
+
+[[kind.field]]
+name = "signature-type"
+form = "text"
+rest = "signatureType"
+keywords = ["request", "response"]
+display = "Apply to"
+
+[[kind.field]]
+name = "attack-type"
+form = "text"
+rest = "attackTypeReference"
+display = "Attack type"
+
+[[kind.field]]
+name = "systems"
+form = "text"
+display = "Systems"
+summary = "One system on each line. A space in a name is %20. The order has no meaning."
+
+[[kind.field]]
+name = "accuracy"
+form = "text"
+keywords = ["low", "medium", "high"]
+display = "Accuracy"
+
+[[kind.field]]
+name = "risk"
+form = "text"
+keywords = ["low", "medium", "high"]
+display = "Risk"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "rule"
+form = "text"
+display = "Rule"
+
+[[kind.field]]
+name = "keywords"
+form = "text"
+device = true
+display = "Keywords of the rule"
+summary = "BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20."
+
+[[kind.field]]
+name = "tag"
+form = "text"
+device = true
+display = "Tag"
+summary = "BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one."
+
+[[kind]]
+id = "asm/signature-sets"
+display = "Signature set"
+tmsh = "asm signature-sets"
+rest = "/mgmt/tm/asm/signature-sets"
+tm = "tm:asm:signature-sets:signature-setstate"
+unique = ["name"]
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Name"
+
+[[kind.field]]
+name = "user-defined"
+form = "flag"
+rest = "isUserDefined"
+device = true
+display = "User-defined"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "filter-based"
+keywords = ["filter-based", "manual"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "default-alarm"
+form = "flag"
+default = "true"
+rest = "defaultAlarm"
+display = "Default blocking actions: alarm"
+
+[[kind.field]]
+name = "default-block"
+form = "flag"
+default = "true"
+rest = "defaultBlock"
+display = "Default blocking actions: block"
+
+[[kind.field]]
+name = "default-learn"
+form = "flag"
+default = "true"
+rest = "defaultLearn"
+display = "Default blocking actions: learn"
+
+[[kind.field]]
+name = "assign-to-policy-by-default"
+form = "flag"
+rest = "assignToPolicyByDefault"
+display = "Assign to policy by default"
+
+[[kind.field]]
+name = "systems"
+form = "text"
+display = "Systems"
+summary = "One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning."
+
+[[kind.field]]
+name = "filter-signature-type"
+form = "text"
+rest = "filter/signatureType"
+display = "Filter: apply to"
+
+[[kind.field]]
+name = "filter-risk"
+form = "text"
+rest = "filter/riskFilter"
+display = "Filter: comparison of the risk"
+
+[[kind.field]]
+name = "filter-risk-value"
+form = "text"
+rest = "filter/riskValue"
+display = "Filter: risk"
+
+[[kind.field]]
+name = "filter-accuracy"
+form = "text"
+rest = "filter/accuracyFilter"
+display = "Filter: comparison of the accuracy"
+
+[[kind.field]]
+name = "filter-accuracy-value"
+form = "text"
+rest = "filter/accuracyValue"
+display = "Filter: accuracy"
+
+[[kind.field]]
+name = "filter-user-defined"
+form = "text"
+rest = "filter/userDefinedFilter"
+display = "Filter: user-defined"
+
+[[kind.field]]
+name = "signatures"
+form = "text"
+rest = "signatureReferences"
+display = "Signatures"
+summary = "The name of one signature on each line. Only a manual set has it. The order has no meaning."

@@ -80,6 +80,13 @@ pub fn switches(kind: &Kind, field: &str) -> Vec<Switch> {
         "asm/policy/url" => of_url(field),
         "asm/policy/websocket-url" => of_websocket_url(field),
         "asm/policy/response-page" => of_response_page(field),
+        "asm/signature-sets" => match field {
+            "signatures" => vec![Switch::new("type", "manual")],
+            _ if field == "systems" || field.starts_with("filter-") => {
+                vec![Switch::new("type", "filter-based")]
+            }
+            _ => vec![],
+        },
         path => of_part(path, field),
     }
 }
@@ -204,15 +211,15 @@ fn of_url(field: &str) -> Vec<Switch> {
     let wildcard = Switch::new("type", "wildcard");
     let flows = "flows-to-this-url-check";
     let frames = "rendering-in-frames";
-    let framed = Switch::new("clickjacking-protection", true);
+    let protected = Switch::new("clickjacking-protection", true);
     let replace = Switch::new(CORS, REPLACE);
     match field {
         "wildcard-includes-slash" | "metachars-check" | "positional-parameters" => vec![wildcard],
         "metachar-overrides" => vec![wildcard, Switch::new("metachars-check", true)],
         _ if field == flows => vec![Switch::new("type", "explicit")],
         "is-entry-point" => vec![Switch::new(flows, true)],
-        _ if field == frames => vec![framed],
-        "rendering-in-frames-only-from" => vec![framed, Switch::new(frames, "only-from")],
+        _ if field == frames => vec![protected],
+        "rendering-in-frames-only-from" => vec![protected, Switch::new(frames, "only-from")],
         "method-overrides" => vec![Switch::new("override-methods", true)],
         "cors-allowed-origins" => vec![
             Switch {
@@ -289,6 +296,7 @@ pub(crate) fn is_set(kind: &Kind, field: &str) -> bool {
                 | "login-enforcement-authenticated-urls"
                 | LOGOUT
         ),
+        "asm/signature-sets" | "asm/signatures" => matches!(field, "signatures" | "systems"),
         "asm/policy/access-profile" => field == "key-files",
         "asm/policy/login-page" => field == "response-http-status-omits",
         "asm/policy/microservice" => field.ends_with("-overrides"),
@@ -514,7 +522,7 @@ pub(crate) fn clear_details(baselines: &BTreeMap<ObjectRef, Observation>, plan: 
             d.path.0.last() == Some(&name)
                 && (d.key == target
                     || target.parent.as_deref() == Some(&d.key)
-                        && part.is_some_and(|part| d.path.0.iter().any(|word| *word == *part)))
+                        && part.is_some_and(|part| d.path.0.contains(part)))
         };
         if plan.differences.iter().any(named) {
             plan.blockers.push(blocker(

@@ -127,7 +127,7 @@ public final class PolicyWebsocketUrl extends TypedObject {
     }
 
     /**
-     * Allow plain text messages.
+     * Allow plain text messages. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -246,5 +246,58 @@ public final class PolicyWebsocketUrl extends TypedObject {
      */
     public Optional<String> corsEnforcementMode() {
         return readText("cors-enforcement-mode");
+    }
+
+    /**
+     * HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the
+     * name, the port and true for its subdomains, such as https one.example 8443 true. The order
+     * has no meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> corsAllowedOrigins() {
+        return readText("cors-allowed-origins");
+    }
+
+    /**
+     * Check characters on this URL. Only a wildcard has it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> metacharsCheck() {
+        return readFlag("metachars-check");
+    }
+
+    /**
+     * Overridden characters. One character on each line, with true to allow it, such as 0x3c true.
+     * The order has no meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> metacharOverrides() {
+        return readText("metachar-overrides");
+    }
+
+    /**
+     * JSON profile.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> jsonProfile() {
+        return readText("json-profile");
+    }
+
+    /**
+     * Plain text profile.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> plainTextProfile() {
+        return readText("plain-text-profile");
     }
 }

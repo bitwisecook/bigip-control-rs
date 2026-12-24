@@ -117,13 +117,7 @@ fn each_control_of_the_lab_scan_has_a_field_or_is_a_known_gap() {
     assert_eq!(all.len(), FOUND);
     assert_eq!(
         count,
-        BTreeMap::from([
-            ("action", 9),
-            ("covered", 1),
-            ("page", 29),
-            ("setting", 170),
-            ("unclear", 7),
-        ])
+        BTreeMap::from([("action", 9), ("covered", 1), ("page", 29), ("unclear", 11),])
     );
 }
 

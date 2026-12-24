@@ -224,6 +224,46 @@ form = "text"
 [[record]]
 part = "model"
 record = "content"
+id = "asm/signatures#description"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/signatures#rule"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/signatures#systems"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/signature-sets#signatures"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/signature-sets#systems"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
 id = "asm/policy/url#content-profiles"
 
 [record.facts]

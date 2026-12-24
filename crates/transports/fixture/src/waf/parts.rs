@@ -164,34 +164,36 @@ fn details(segment: &str) -> Vec<Detail> {
             vec![("urlType", json!("wildcard"))],
             Some(on),
         )],
-        "response-pages" => {
-            let of = |field, action: &str, value| {
-                let value = json!(value);
-                (
-                    field,
-                    vec![("responseActionType", json!(action))],
-                    Some(value),
-                )
-            };
-            let ajax = |field, action: &str, value: &str| {
-                let value = json!(value);
-                (field, vec![("ajaxActionType", json!(action))], Some(value))
-            };
-            vec![
-                of("responseContent", "custom", "<html>rejected</html>"),
-                of(
-                    "responseHeader",
-                    "custom",
-                    "HTTP/1.1 200 OK\r\nPragma: no-cache",
-                ),
-                of("responseRedirectUrl", "redirect", ""),
-                ajax("ajaxPopupMessage", "alert-popup", "rejected"),
-                ajax("ajaxCustomContent", "custom", ""),
-                ajax("ajaxRedirectUrl", "redirect", ""),
-            ]
-        }
+        "response-pages" => response_pages(),
         _ => vec![],
     }
+}
+
+fn response_pages() -> Vec<Detail> {
+    let of = |field, action: &str, value| {
+        let value = json!(value);
+        (
+            field,
+            vec![("responseActionType", json!(action))],
+            Some(value),
+        )
+    };
+    let ajax = |field, action: &str, value: &str| {
+        let value = json!(value);
+        (field, vec![("ajaxActionType", json!(action))], Some(value))
+    };
+    vec![
+        of("responseContent", "custom", "<html>rejected</html>"),
+        of(
+            "responseHeader",
+            "custom",
+            "HTTP/1.1 200 OK\r\nPragma: no-cache",
+        ),
+        of("responseRedirectUrl", "redirect", ""),
+        ajax("ajaxPopupMessage", "alert-popup", "rejected"),
+        ajax("ajaxCustomContent", "custom", ""),
+        ajax("ajaxRedirectUrl", "redirect", ""),
+    ]
 }
 
 fn wildcard(name: &'static str, value: Option<Value>) -> Detail {
@@ -422,5 +424,38 @@ pub(super) fn document_form(value: &mut Value) {
             }
         }
         _ => {}
+    }
+}
+
+/// The values that the service gives a signature or a signature set.
+pub(super) fn settle_own(route: &str, item: &mut Value) {
+    let defaults = if route.ends_with("/signatures") {
+        // The service reads the keywords from the rule.
+        let value = item["rule"]
+            .as_str()
+            .and_then(|rule| rule.split('"').nth(1));
+        let value = value.unwrap_or_default();
+        item["keywords"] = json!([{"comparison": "string-match", "matchCase": false,
+            "value": value, "context": "request"}]);
+        json!({"tag": "", "description": ""})
+    } else {
+        json!({"type": "filter-based", "defaultAlarm": true, "defaultBlock": true,
+            "defaultLearn": true, "assignToPolicyByDefault": false, "category": "User-defined"})
+    };
+    for (name, value) in defaults.as_object().into_iter().flatten() {
+        if item.get(name).is_none() {
+            item[name] = value.clone();
+        }
+    }
+    if item["type"] == "filter-based" {
+        let filter = json!({"riskFilter": "all", "accuracyFilter": "all",
+            "signatureType": "all", "userDefinedFilter": "all"});
+        for (name, value) in filter.as_object().into_iter().flatten() {
+            if item["filter"].get(name).is_none() {
+                item["filter"][name] = value.clone();
+            }
+        }
+        // The service finds the signatures by the filter.
+        item["signatureReferences"] = json!([{"link": "https://localhost/x", "name": "found"}]);
     }
 }
