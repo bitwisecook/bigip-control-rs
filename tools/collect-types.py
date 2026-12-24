@@ -348,6 +348,9 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
         if form in ("reviewed", "device"):
             found[place][form] = True
             continue
+        if form == "mention":
+            found[place]["mention"] = "true"
+            form = "link"
         found[place]["form"] = form
         if items:
             found[place]["items"] = items
@@ -359,6 +362,8 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
 def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
     """The form that the texts of a property show."""
     shapes = shapes - {"none", "empty"}
+    if shapes == {"date-time"}:
+        return {"form": "time"}
     # The path of an address in a web page can be the name of a folder.
     if shapes == {"path"} and len(kinds) == 1 and kinds != {"sys/folder"}:
         return {"form": "link", "to": sorted(kinds)}
@@ -799,17 +804,17 @@ def main() -> None:
                     facts["unstated"] = "unread"
                 else:
                     facts = with_default(facts, default)
-                if ours.get("device"):
-                    facts["device"] = "true"
                 if kind in reviewed:
                     facts["reviewed"] = "true"
+            if ours.get("device") and known.get("device") != "true":
+                facts["device"] = "true"
             if (
                 default := stated.get(place, {}).get("default")
             ) and "default" not in known:
                 facts["default"] = default
                 facts.pop("unstated", None)
         else:
-            block = facts
+            block = facts | ({"device": "true"} if ours.get("device") else {})
         new = block or facts
         if (
             not known
