@@ -12,6 +12,7 @@ import {
   Adaptor, Connection, Draft, InvalidError, NotFoundError, RestDriver, SecretToken, TmshDriver,
   Transaction,
 } from "bigip-control";
+import { parse } from "bigip-control/document/do";
 import * as sync from "bigip-control/sync";
 import { skip, rejectsWith } from "./lab.mjs";
 
@@ -305,7 +306,7 @@ test("the reads of Declarative Onboarding give names and no values, in both entr
     for (const report of [extension, preview, preview.sideEffects[0], task]) assert.ok(Object.isFrozen(report));
   };
   const reads = baseline =>
-    [baseline.onboardingExtension(), baseline.onboardingPreview(document), baseline.onboardingTask(TASK)];
+    [baseline.onboardingExtension(), baseline.onboardingPreview(parse(document)), baseline.onboardingTask(TASK)];
   const device = onboarded();
   const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) });
   const { baseline } = adaptor.device("east-a");

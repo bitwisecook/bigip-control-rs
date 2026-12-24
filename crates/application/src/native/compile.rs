@@ -366,25 +366,8 @@ fn key_of(
             "read-only component {name} cannot declare writes"
         )));
     }
-    if managed && baseline_kind(&kind.path()) {
-        return Err(invalid(format!(
-            "component {name} must borrow its device baseline resource"
-        )));
-    }
-    if managed
-        && matches!(
-            kind.path().as_str(),
-            "sys/app-service" | bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE
-        )
-    {
-        return Err(invalid(format!(
-            "component {name} requires its application engine"
-        )));
-    }
-    if managed && kind.path() == crate::iapps_lx::KIND {
-        return Err(invalid(format!(
-            "component {name} requires its iApps LX workload codec"
-        )));
+    if managed && let Some(why) = only_borrowed(&kind) {
+        return Err(invalid(format!("component {name} {why}")));
     }
     Ok(ObjectRef::new(kind, native_name))
 }
@@ -400,6 +383,18 @@ pub(super) fn full_path(path: &str) -> bool {
                     .bytes()
                     .all(|byte| byte.is_ascii_alphanumeric() || b"_.-:".contains(&byte))
         })
+}
+
+/// Why no component can write an object of this kind.
+pub(super) fn only_borrowed(kind: &Kind) -> Option<&'static str> {
+    let path = kind.path();
+    match path.as_str() {
+        "sys/app-service" | bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE => {
+            Some("requires its application engine")
+        }
+        crate::iapps_lx::KIND => Some("requires its iApps LX workload codec"),
+        path => baseline_kind(path).then_some("must borrow its device baseline resource"),
+    }
 }
 
 fn baseline_kind(kind: &str) -> bool {
@@ -619,12 +614,7 @@ fn spec_value(
     if matches!(field.form, Form::Links(_) | Form::Monitors(_))
         && let Some(values) = value.as_array()
     {
-        let references = values
-            .iter()
-            .map(reference)
-            .collect::<Option<Vec<_>>>()
-            .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
-        return links.resolve(field, references);
+        return links.resolve_values(field, values);
     }
     if let (Form::List(item), Some(items)) = (&field.form, value.as_array()) {
         let words = items.iter().map(|value| match value {
@@ -743,11 +733,58 @@ impl Links<'_> {
         Ok(value.clone())
     }
 
+    /// The objects of a list. An item is a reference to a component or the full
+    /// path of an object that the document does not make. A member of a SNAT pool
+    /// can also be an address.
+    fn resolve_values(&mut self, field: &Field, values: &[Json]) -> Result<Desired, Problem> {
+        let kinds = field.form.targets();
+        let addresses = kinds
+            .iter()
+            .any(|kind| kind.path() == "ltm/snat-translation");
+        let mut names = Vec::new();
+        for value in values {
+            let text = value.as_str().filter(|name| {
+                name.starts_with('/') || addresses && name.parse::<std::net::IpAddr>().is_ok()
+            });
+            if let Some(name) = text {
+                self.names(kinds, name);
+                names.push(Value::from(name));
+                continue;
+            }
+            let name = reference(value).ok_or_else(|| {
+                invalid(format!(
+                    "{} needs component references or full paths",
+                    field.name
+                ))
+            })?;
+            names.extend(self.collect(field, [name])?.0);
+        }
+        joined(field, names)
+    }
+
     fn resolve<'a>(
         &mut self,
         field: &Field,
         targets: impl IntoIterator<Item = &'a str>,
     ) -> Result<Desired, Problem> {
+        let (values, selected) = self.collect(field, targets)?;
+        if matches!(field.form, Form::Link(_)) && values.len() != 1 {
+            return Err(invalid(format!(
+                "component {} slot {} needs exactly one component, collected [{}]",
+                self.consumer.id,
+                field.name,
+                selected.join(", ")
+            )));
+        }
+        joined(field, values)
+    }
+
+    /// The native name and the instance of each component that a field names.
+    fn collect<'a>(
+        &mut self,
+        field: &Field,
+        targets: impl IntoIterator<Item = &'a str>,
+    ) -> Result<(Vec<Value>, Vec<String>), Problem> {
         if !matches!(
             field.form,
             Form::Link(_) | Form::Links(_) | Form::Monitors(_)
@@ -793,24 +830,25 @@ impl Links<'_> {
                 )));
             }
         }
-        self.dependencies
-            .extend(selected.iter().map(|name| (*name).into()));
-        match field.form {
-            Form::Links(_) => Ok(Desired::Value(Value::List(values))),
-            // Each monitor must pass.
-            Form::Monitors(_) if !values.is_empty() => {
-                let names: Vec<_> = values.iter().map(Value::to_string).collect();
-                Ok(Desired::Value(Value::Text(names.join(" and ").into())))
-            }
-            _ if values.len() == 1 => Ok(Desired::Value(values.remove(0))),
-            _ => Err(invalid(format!(
-                "component {} slot {} needs exactly one component, collected [{}]",
-                self.consumer.id,
-                field.name,
-                selected.join(", ")
-            ))),
-        }
+        let selected: Vec<String> = selected.into_iter().map(str::to_owned).collect();
+        self.dependencies.extend(selected.iter().cloned());
+        Ok((values, selected))
     }
+}
+
+/// The value of a field with these objects.
+fn joined(field: &Field, mut names: Vec<Value>) -> Result<Desired, Problem> {
+    let value = match field.form {
+        Form::Links(_) => Value::List(names),
+        // Each monitor must pass.
+        Form::Monitors(_) if !names.is_empty() => {
+            let names: Vec<_> = names.iter().map(Value::to_string).collect();
+            Value::Text(names.join(" and ").into())
+        }
+        _ if names.len() == 1 => names.remove(0),
+        _ => return Err(invalid(format!("{} needs a component", field.name))),
+    };
+    Ok(Desired::Value(value))
 }
 
 fn dependency_order(components: &BTreeMap<String, Compiled<'_>>) -> Result<Vec<String>, Problem> {
