@@ -351,16 +351,16 @@ pub enum SshError {
         command: String,
         fault: &'static str,
     },
-    /// The device does not permit the export of an archive without a
-    /// passphrase, so nothing was saved.
+    /// The db variable `security.configexport` of the device is `false`, so
+    /// nothing was saved.
     #[error(
-        "the db variable security.configexport is false, so the device permits no export of a UCS or an SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export to send the save, which the device can refuse"
+        "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export"
     )]
     ExportForbidden,
     /// The caller permitted an export without encryption, and the device did
     /// not make the file.
     #[error(
-        "{0}; the db variable security.configexport is false, with which BIG-IP can refuse a UCS or an SCF without a passphrase"
+        "{0}; the db variable security.configexport of the device is false, and the SDK does not change it"
     )]
     ExportRefused(Box<SshError>),
     /// The device is in FIPS mode or Common Criteria mode, or its mode is not
