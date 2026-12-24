@@ -4,6 +4,7 @@
 
 pub mod archive;
 pub mod asm;
+pub(crate) mod blocks;
 pub mod declared;
 pub(crate) mod dns;
 mod exact;

@@ -1074,6 +1074,9 @@ pub(crate) fn rest_field(
     if let Some(property) = crate::codec::node::rest_property(kind, key, name, change) {
         return property;
     }
+    if let Some(value) = crate::codec::blocks::rest_value(kind, name, change) {
+        return Ok((name.to_owned(), value));
+    }
     Ok((
         rest_name_of(kind, name),
         rest_change(kind, key, name, change)?,
