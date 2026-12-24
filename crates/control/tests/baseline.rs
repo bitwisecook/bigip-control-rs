@@ -550,9 +550,15 @@ fn provisioning_previews_the_baseline_effect_and_requires_capability_evidence() 
     let mut transaction = device
         .provisioning("ltm", ProvisionLevel::Nominal, None)
         .unwrap();
-    assert_eq!(transaction.preview().requirements.len(), 1);
+    let unread = transaction.preview();
+    assert_eq!(unread.requirements.len(), 1);
+    assert_eq!(
+        unread.to_json()["requirements"],
+        serde_json::json!(["sys provision ltm"])
+    );
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
+    assert!(preview.to_json().get("requirements").is_none());
     unproven::check(&preview);
     assert_eq!(preview.units.len(), 1);
     assert_eq!(

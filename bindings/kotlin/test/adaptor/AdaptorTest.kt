@@ -136,6 +136,7 @@ suspend fun aLoadAndATransactionBlock() {
 
             val outcome = device.transaction("kotlin-1") {
                 set(pool, ratioPath(WEB1), 5L)
+                check(preview().json().contains("\"requirements\":[\"ltm pool $POOL\"]")) { preview().json() }
                 load()
                 check(preview().changes().size == 1)
                 commit()

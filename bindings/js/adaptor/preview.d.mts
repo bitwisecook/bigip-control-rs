@@ -76,7 +76,8 @@ export class Preview {
    */
   readonly groups: readonly OrderedGroup[];
   readonly units: readonly unknown[];
-  readonly requirements: readonly unknown[];
+  /** The objects that `tx.load()` must read before the change is ready, such as `ltm pool /P/web`. */
+  readonly requirements: readonly string[];
   /** The whole preview, as the library gives it. */
   toJSON(): Record<string, unknown>;
 }

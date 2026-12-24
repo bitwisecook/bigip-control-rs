@@ -210,10 +210,16 @@ static void a_transaction_commits_and_reverts(void) {
     assert(bigip_transaction_set(tx, pool, path, 3, &null, &error) == BIGIP_FAILED);
     expect_code(error, "bigip.c.argument");
 
-    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_preview *preview = NULL;
     assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(!bigip_preview_ready(preview) && bigip_preview_blocker_count(preview) == 0);
+    assert(strstr(bigip_preview_json(preview), "\"requirements\":[\"ltm pool /P/checkout\"]") != NULL);
+    bigip_preview_free(preview);
+
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_preview_ready(preview) && bigip_preview_change_count(preview) == 1);
+    assert(strstr(bigip_preview_json(preview), "\"requirements\"") == NULL);
     const bigip_change *change = bigip_preview_change_at(preview, 0);
     assert(strcmp(change->classification, "managed_change") == 0);
     assert(strcmp(bigip_key_kind(change->key), "ltm/pool") == 0 &&
