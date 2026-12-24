@@ -36,6 +36,8 @@ struct Fixture {
     sends: AtomicU8,
     reply: Reply,
     digest: Mutex<&'static str>,
+    /// The build that `show sys version` gives, or `None` if it fails.
+    build: Mutex<Option<&'static str>>,
     member: Mutex<&'static str>,
     volume_reads: AtomicU8,
     receipt: Mutex<Option<Receipt>>,
@@ -51,6 +53,7 @@ impl Fixture {
             sends: AtomicU8::new(0),
             reply,
             digest: Mutex::new(SHA256),
+            build: Mutex::new(Some("0.0.3")),
             member: Mutex::new(MEMBER),
             volume_reads: AtomicU8::new(0),
             receipt: Mutex::new(None),
@@ -71,7 +74,14 @@ impl TmshCarrier for Fixture {
         assert!(request.input.is_none());
         let stdout = match request.command.as_deref() {
             Some("show sys version") => {
-                "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
+                let Some(build) = *self.build.lock().unwrap() else {
+                    return Err(Problem::new(
+                        Class::Unavailable,
+                        "fixture.version",
+                        "no reply",
+                    ));
+                };
+                format!("Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    {build}\n")
             }
             Some("list /sys software image") => format!(
                 "sys software image {IMAGE} {{\n build 0.0.3\n product BIG-IP\n version 21.1.0.4\n verified yes\n}}\n"
@@ -173,6 +183,46 @@ fn draft_unit(fixture: &Arc<Fixture>) -> Unit {
     let preview = transaction.preview();
     unproven::check(&preview);
     preview.units_for_execution()[0].clone()
+}
+
+/// WB-087: a record that is for another build is no record.
+#[test]
+fn the_preview_refuses_an_install_on_a_build_without_a_record() {
+    let fixture = Fixture::new(Reply::Acknowledge);
+    let call = Call::new();
+    let mut install = device(&fixture)
+        .software_install(IMAGE, SHA256, "HD1.2", None)
+        .unwrap();
+    let recorded = {
+        install.load(&call).unwrap();
+        install.preview().blockers.is_empty()
+    };
+
+    *fixture.build.lock().unwrap() = Some("0.0.9");
+    install.load(&call).unwrap();
+    let preview = install.preview();
+    let [blocker] = &preview.blockers[..] else {
+        panic!("{:?}", preview.blockers)
+    };
+    assert_eq!(blocker.code, "bigip.qualify.capability");
+    assert_eq!(
+        blocker.message.contains("on 21.1.0.4 0.0.9"),
+        recorded,
+        "{blocker:?}"
+    );
+    install.accept_irreversible();
+    let refused = install.submit(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_eq!(fixture.sends.load(SeqCst), 0);
+
+    // A device that does not tell its build leaves the check to the commit.
+    *fixture.build.lock().unwrap() = None;
+    install.load(&call).unwrap();
+    assert_eq!(install.preview().blockers.is_empty(), recorded);
+
+    *fixture.build.lock().unwrap() = Some("0.0.3");
+    install.load(&call).unwrap();
+    assert_eq!(install.preview().blockers.is_empty(), recorded);
 }
 
 #[test]
