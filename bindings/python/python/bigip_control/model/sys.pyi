@@ -208,6 +208,9 @@ class ApplicationService(Object):
     @property
     def traffic_group(self) -> str | None:
         """traffic-group. Default: ``default``."""
+    @property
+    def state(self) -> str | None:
+        """state."""
 
 class ApplicationTemplate(Object):
     """sys/application/template.
@@ -262,6 +265,9 @@ class ApplicationTemplate(Object):
     @property
     def actions(self) -> str | None:
         """actions."""
+    @property
+    def state(self) -> str | None:
+        """state."""
 
 class ApplicationTemplateActions(Object):
     """sys/application/template/actions.
@@ -1655,8 +1661,8 @@ class FileApacheSslCert(Object):
     def email(self) -> str | None:
         """email."""
     @property
-    def expiration_date(self) -> int | None:
-        """expiration-date."""
+    def not_after(self) -> int | None:
+        """not-after."""
     @property
     def expiration_string(self) -> str | None:
         """expiration-string."""
@@ -2111,7 +2117,7 @@ class FileSslCert(Object):
     def issuer(self) -> str | None:
         """Issuer. The device sets it."""
     @property
-    def expiration_date(self) -> int | None:
+    def not_after(self) -> int | None:
         """Expires. Unit: seconds since 1970. The device sets it."""
     @property
     def key_type(self) -> str | None:
@@ -2134,6 +2140,18 @@ class FileSslCert(Object):
     @property
     def bundle_certificates(self) -> Mapping[str, FileSslCertBundleCertificates]:
         """Certificates in the bundle. The device sets it."""
+    @property
+    def serial_number(self) -> str | None:
+        """Serial number. The device sets it."""
+    @property
+    def subject_alternative_name(self) -> str | None:
+        """Subject alternative names. The device sets it."""
+    @property
+    def not_before(self) -> int | None:
+        """Valid from. Unit: seconds since 1970. The device sets it."""
+    @property
+    def public_key(self) -> str | None:
+        """Digest of the public key. The device sets it."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -2177,17 +2195,11 @@ class FileSslCert(Object):
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
     @property
-    def serial_number(self) -> str | None:
-        """serial-number."""
-    @property
     def size(self) -> int | None:
         """size."""
     @property
     def source_path(self) -> str | None:
         """source-path."""
-    @property
-    def subject_alternative_name(self) -> str | None:
-        """subject-alternative-name."""
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
@@ -2310,13 +2322,6 @@ class FileSslCertEdit(Edit):
     def clear_revision(self) -> None:
         """Clears ``revision``."""
     @property
-    def serial_number(self) -> str | None: ...
-    @serial_number.setter
-    def serial_number(self, value: str) -> None:
-        """serial-number."""
-    def clear_serial_number(self) -> None:
-        """Clears ``serial-number``."""
-    @property
     def size(self) -> int | None: ...
     @size.setter
     def size(self, value: int) -> None:
@@ -2330,13 +2335,6 @@ class FileSslCertEdit(Edit):
         """source-path."""
     def clear_source_path(self) -> None:
         """Clears ``source-path``."""
-    @property
-    def subject_alternative_name(self) -> str | None: ...
-    @subject_alternative_name.setter
-    def subject_alternative_name(self, value: str) -> None:
-        """subject-alternative-name."""
-    def clear_subject_alternative_name(self) -> None:
-        """Clears ``subject-alternative-name``."""
     @property
     def updated_by(self) -> str | None: ...
     @updated_by.setter
@@ -2374,8 +2372,8 @@ class FileSslCertBundleCertificates(Object):
     def issuer(self) -> str | None:
         """issuer. The device sets it."""
     @property
-    def expiration_date(self) -> int | None:
-        """expiration-date. The device sets it."""
+    def not_after(self) -> int | None:
+        """not-after. The device sets it."""
     @property
     def key_type(self) -> str | None:
         """key-type. The device sets it."""
@@ -2388,6 +2386,18 @@ class FileSslCertBundleCertificates(Object):
     @property
     def fingerprint(self) -> str | None:
         """fingerprint. The device sets it."""
+    @property
+    def serial_number(self) -> str | None:
+        """Serial number. The device sets it."""
+    @property
+    def subject_alternative_name(self) -> str | None:
+        """Subject alternative names. The device sets it."""
+    @property
+    def not_before(self) -> int | None:
+        """Valid from. Unit: seconds since 1970. The device sets it."""
+    @property
+    def public_key(self) -> str | None:
+        """Digest of the public key. The device sets it."""
 
 class FileSslCertBundleCertificatesEdit(Edit):
     """The changes to one ``sys/file/ssl-cert/bundle-certificates`` in a transaction. Assign a field to set it, and call
@@ -2543,11 +2553,26 @@ class FileSslKey(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
+    def key_type(self) -> str | None:
+        """Key type. Default: ``rsa-private``. The device sets it."""
+    @property
+    def key_size(self) -> int | None:
+        """Key size. Unit: bits. The device sets it."""
+    @property
+    def curve_name(self) -> str | None:
+        """Curve. Default: ``none``. The device sets it."""
     @property
     def cache_path(self) -> str | None:
-        """cache-path."""
+        """Cache path."""
+    @property
+    def system_path(self) -> str | None:
+        """System path. The device sets it."""
+    @property
+    def public_key(self) -> str | None:
+        """Digest of the public key. The device sets it."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
     @property
     def checksum(self) -> str | None:
         """checksum."""
@@ -2558,17 +2583,8 @@ class FileSslKey(Object):
     def created_by(self) -> str | None:
         """created-by."""
     @property
-    def curve_name(self) -> str | None:
-        """curve-name. Default: ``none``."""
-    @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
-    @property
-    def key_size(self) -> int | None:
-        """key-size."""
-    @property
-    def key_type(self) -> str | None:
-        """key-type. Default: ``rsa-private``."""
     @property
     def last_update_time(self) -> str | None:
         """last-update-time."""
@@ -2593,9 +2609,6 @@ class FileSslKey(Object):
     @property
     def source_path(self) -> str | None:
         """source-path."""
-    @property
-    def system_path(self) -> str | None:
-        """system-path."""
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
@@ -2651,8 +2664,8 @@ class FileSystemSslCert(Object):
     def email(self) -> str | None:
         """email."""
     @property
-    def expiration_date(self) -> int | None:
-        """expiration-date."""
+    def not_after(self) -> int | None:
+        """not-after."""
     @property
     def expiration_string(self) -> str | None:
         """expiration-string."""
@@ -3541,9 +3554,6 @@ class LogConfigDestinationIpfix(Object):
     @property
     def pool_name(self) -> str | None:
         """pool-name."""
-    @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
     @property
     def protocol_version(self) -> str | None:
         """protocol-version. Default: ``ipfix``."""

@@ -117,7 +117,6 @@
         kind ltm/auth/profile access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            null {null text 0 clear_null {} {}}
             configuration {configuration text 1 clear_configuration {} {}}
             cookie_key {cookie-key text 1 clear_cookie_key {} {}}
             cookie_name {cookie-name text 1 clear_cookie_name {} {}}
@@ -449,6 +448,13 @@
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
+            records {records parts 1 clear_records ::bigip::model::ltm::DataGroupInternalRecords {}}
+        }
+    }
+    DataGroupInternalRecords {
+        kind ltm/data-group/internal/records access read
+        fields {
+            data {data text 1 clear_data {} {}}
         }
     }
     DefaultNodeMonitor {
@@ -1914,6 +1920,11 @@
             ephemeral {ephemeral text 0 clear_ephemeral {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            fqdn {fqdn text 1 clear_fqdn {} {}}
+            fqdn_address_family {fqdn-address-family text 1 clear_fqdn_address_family {} {}}
+            fqdn_autopopulate {fqdn-autopopulate text 1 clear_fqdn_autopopulate {} {}}
+            fqdn_down_interval {fqdn-down-interval integer 1 clear_fqdn_down_interval {} {}}
+            fqdn_interval {fqdn-interval text 1 clear_fqdn_interval {} {}}
         }
     }
     PersistenceCookie {
@@ -2130,7 +2141,7 @@
             requires {requires text 1 clear_requires {} {}}
             status {status text 1 clear_status {} {}}
             strategy {strategy text 1 clear_strategy {} {}}
-            rules {rules structure 1 clear_rules {} {}}
+            rules {rules parts 1 clear_rules ::bigip::model::ltm::PolicyRules {}}
         }
     }
     PolicyStrategy {
@@ -2409,7 +2420,7 @@
             less_or_equal {less-or-equal flag 1 clear_less_or_equal {} {}}
             local {local flag 1 clear_local {} {}}
             major {major flag 1 clear_major {} {}}
-            matches {matches flag 1 clear_matches {} {}}
+            matches_value {matches flag 1 clear_matches {} {}}
             minor {minor flag 1 clear_minor {} {}}
             missing {missing flag 1 clear_missing {} {}}
             mss {mss flag 1 clear_mss {} {}}
@@ -2510,6 +2521,8 @@
             state {state text 1 clear_state {} {}}
             traffic_acceleration_status {traffic-acceleration-status text 1 clear_traffic_acceleration_status {} {}}
             profiles {profiles links 1 clear_profiles {} {}}
+            fqdn {fqdn text 1 clear_fqdn {} {}}
+            fqdn_autopopulate {fqdn-autopopulate text 1 clear_fqdn_autopopulate {} {}}
         }
     }
     ProfileAimcp {
@@ -2690,6 +2703,17 @@
             proxy_ca_passphrase {proxy-ca-passphrase text 1 clear_proxy_ca_passphrase {} {}}
             source_ip_blacklist {source-ip-blacklist text 1 clear_source_ip_blacklist {} {}}
             source_ip_whitelist {source-ip-whitelist text 1 clear_source_ip_whitelist {} {}}
+            cert_key_chain {cert-key-chain parts 1 clear_cert_key_chain ::bigip::model::ltm::ProfileClientSslCertKeyChain ::bigip::model::ltm::ProfileClientSslCertKeyChainEdit}
+        }
+    }
+    ProfileClientSslCertKeyChain {
+        kind ltm/profile/client-ssl/cert-key-chain access manage
+        fields {
+            cert {cert link 1 clear_cert {} {}}
+            key_value {key link 1 clear_key {} {}}
+            chain {chain link 1 clear_chain {} {}}
+            passphrase {passphrase text 1 clear_passphrase {} {}}
+            usage {usage text 1 clear_usage {} {}}
         }
     }
     ProfileConnector {
@@ -2839,7 +2863,7 @@
         }
     }
     ProfileFastl4 {
-        kind ltm/profile/fastl4 access read
+        kind ltm/profile/fastl4 access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             client_timeout {client-timeout integer 1 clear_client_timeout {} {}}
@@ -2953,7 +2977,7 @@
         }
     }
     ProfileHttp {
-        kind ltm/profile/http access read
+        kind ltm/profile/http access manage
         fields {
             accept_xff {accept-xff text 1 clear_accept_xff {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -2984,7 +3008,7 @@
         }
     }
     ProfileHttpCompression {
-        kind ltm/profile/http-compression access read
+        kind ltm/profile/http-compression access manage
         fields {
             allow_http_10 {allow-http-10 text 1 clear_allow_http_10 {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3021,7 +3045,7 @@
         }
     }
     ProfileHttp2 {
-        kind ltm/profile/http2 access read
+        kind ltm/profile/http2 access manage
         fields {
             activation_modes {activation-modes text 1 clear_activation_modes {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3236,7 +3260,7 @@
         }
     }
     ProfileOneConnect {
-        kind ltm/profile/one-connect access read
+        kind ltm/profile/one-connect access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
@@ -3668,7 +3692,7 @@
         }
     }
     ProfileStream {
-        kind ltm/profile/stream access read
+        kind ltm/profile/stream access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             chunk_size {chunk-size integer 1 clear_chunk_size {} {}}
@@ -3681,7 +3705,7 @@
         }
     }
     ProfileTcp {
-        kind ltm/profile/tcp access read
+        kind ltm/profile/tcp access manage
         fields {
             abc {abc text 1 clear_abc {} {}}
             ack_on_push {ack-on-push text 1 clear_ack_on_push {} {}}
@@ -3824,7 +3848,7 @@
         }
     }
     ProfileUdp {
-        kind ltm/profile/udp access read
+        kind ltm/profile/udp access manage
         fields {
             allow_no_payload {allow-no-payload text 1 clear_allow_no_payload {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3851,7 +3875,7 @@
         }
     }
     ProfileWebAcceleration {
-        kind ltm/profile/web-acceleration access read
+        kind ltm/profile/web-acceleration access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             applications {applications text 1 clear_applications {} {}}
@@ -4121,12 +4145,11 @@
             app_service {app-service text 1 clear_app_service {} {}}
             bwc_policy {bwc-policy text 1 clear_bwc_policy {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
-            null {null text 0 clear_null {} {}}
             ip_intelligence_policy {ip-intelligence-policy text 1 clear_ip_intelligence_policy {} {}}
             mobile_app_tunnel {mobile-app-tunnel text 1 clear_mobile_app_tunnel {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            snat {snat text 1 clear_snat {} {}}
-            snatpool {snatpool text 1 clear_snatpool {} {}}
+            snat {snat link 1 clear_snat {} {}}
+            snatpool {snatpool link 1 clear_snatpool {} {}}
             stateless {stateless flag 1 clear_stateless {} {}}
             syn_cookie_status {syn-cookie-status text 1 clear_syn_cookie_status {} {}}
             throughput_capacity {throughput-capacity integer 1 clear_throughput_capacity {} {}}
@@ -4137,8 +4160,8 @@
             fw_active {fw-active structure 0 clear_fw_active {} {}}
             fw_enforced_policy_rules {fw-enforced-policy-rules structure 1 clear_fw_enforced_policy_rules {} {}}
             fw_staged_policy_rules {fw-staged-policy-rules structure 1 clear_fw_staged_policy_rules {} {}}
-            policies {policies links 1 clear_policies {} {}}
-            profiles {profiles structure 1 clear_profiles {} {}}
+            policies {policies parts 1 clear_policies ::bigip::model::ltm::VirtualPolicies ::bigip::model::ltm::VirtualPoliciesEdit}
+            profiles {profiles parts 1 clear_profiles ::bigip::model::ltm::VirtualProfiles ::bigip::model::ltm::VirtualProfilesEdit}
             security_nat_rules {security-nat-rules structure 1 clear_security_nat_rules {} {}}
             auth {auth links 1 clear_auth {} {}}
             related_rules {related-rules links 1 clear_related_rules {} {}}
@@ -4226,15 +4249,15 @@
         }
     }
     VirtualPolicies {
-        kind ltm/virtual/policies access refer
+        kind ltm/virtual/policies access manage
         fields {
         }
     }
     VirtualProfiles {
-        kind ltm/virtual/profiles access read
+        kind ltm/virtual/profiles access manage
         fields {
+            profile {profile link 1 clear_profile {} {}}
             context {context text 1 clear_context {} {}}
-            null {null text 0 clear_null {} {}}
         }
     }
     VirtualSecurityNatRules {

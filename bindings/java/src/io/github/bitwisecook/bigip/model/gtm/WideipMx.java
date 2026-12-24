@@ -236,4 +236,13 @@ public final class WideipMx extends TypedObject {
     public Optional<List<String>> rules() {
         return readNames("rules");
     }
+
+    /**
+     * pools.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, WideipMxPools> pools() {
+        return readParts(WideipMxPools.KIND, WideipMxPools::new);
+    }
 }

@@ -232,8 +232,6 @@ export class AuthProfile extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** configuration. */
   get configuration(): string | null;
   /** cookie-key. Default: `abc123`. */
@@ -1005,6 +1003,20 @@ export class DataGroupInternal extends $kinds.KindObject {
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
+  /** records. */
+  get records(): $kinds.Parts<DataGroupInternalRecords>;
+}
+
+/**
+ * ltm/data-group/internal/records.
+ *
+ * Kind `ltm/data-group/internal/records`. Access: read.
+ */
+export class DataGroupInternalRecords extends $kinds.KindObject {
+  static readonly KIND: "ltm/data-group/internal/records";
+  static readonly ACCESS: "read";
+  /** data. */
+  get data(): string | null;
 }
 
 /**
@@ -3940,6 +3952,16 @@ export class Node extends $kinds.KindObject {
   get appService(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): string | null;
+  /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+  get fqdnAddressFamily(): string | null;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): string | null;
+  /** fqdn-down-interval. Default: `5`. */
+  get fqdnDownInterval(): bigint | null;
+  /** fqdn-interval. Default: `3600`. */
+  get fqdnInterval(): string | null;
 }
 
 /**
@@ -4008,6 +4030,31 @@ export class NodeEdit extends $kinds.KindEdit {
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): never;
+  set fqdn(value: string);
+  /** Clears `fqdn`. */
+  clearFqdn(): void;
+  /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+  get fqdnAddressFamily(): never;
+  set fqdnAddressFamily(value: string);
+  /** Clears `fqdn-address-family`. */
+  clearFqdnAddressFamily(): void;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): never;
+  set fqdnAutopopulate(value: string);
+  /** Clears `fqdn-autopopulate`. */
+  clearFqdnAutopopulate(): void;
+  /** fqdn-down-interval. Default: `5`. */
+  get fqdnDownInterval(): never;
+  set fqdnDownInterval(value: bigint | number);
+  /** Clears `fqdn-down-interval`. */
+  clearFqdnDownInterval(): void;
+  /** fqdn-interval. Default: `3600`. */
+  get fqdnInterval(): never;
+  set fqdnInterval(value: string);
+  /** Clears `fqdn-interval`. */
+  clearFqdnInterval(): void;
 }
 
 /**
@@ -4441,7 +4488,7 @@ export class Policy extends $kinds.KindObject {
   /** strategy. */
   get strategy(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<PolicyRules>;
 }
 
 /**
@@ -4999,7 +5046,7 @@ export class PolicyRulesConditions extends $kinds.KindObject {
   /** major. Default: `all`. */
   get major(): boolean | null;
   /** matches. Default: `equals`. */
-  get matches(): boolean | null;
+  get matchesValue(): boolean | null;
   /** minor. Default: `all`. */
   get minor(): boolean | null;
   /** missing. */
@@ -5340,6 +5387,10 @@ export class PoolMembers extends $kinds.KindObject {
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
   get profiles(): $kinds.Links | null;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): string | null;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): string | null;
 }
 
 /**
@@ -5428,6 +5479,16 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set profiles(value: readonly $kinds.LinkInput[]);
   /** Clears `profiles`. */
   clearProfiles(): void;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): never;
+  set fqdn(value: string);
+  /** Clears `fqdn`. */
+  clearFqdn(): void;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): never;
+  set fqdnAutopopulate(value: string);
+  /** Clears `fqdn-autopopulate`. */
+  clearFqdnAutopopulate(): void;
 }
 
 /**
@@ -5788,6 +5849,8 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get sourceIpBlacklist(): string | null;
   /** source-ip-whitelist. */
   get sourceIpWhitelist(): string | null;
+  /** cert-key-chain. */
+  get certKeyChain(): $kinds.Parts<ProfileClientSslCertKeyChain>;
 }
 
 /**
@@ -6181,6 +6244,61 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set sourceIpWhitelist(value: string);
   /** Clears `source-ip-whitelist`. */
   clearSourceIpWhitelist(): void;
+  /** cert-key-chain. */
+  get certKeyChain(): $kinds.PartsEdit<ProfileClientSslCertKeyChainEdit>;
+}
+
+/**
+ * ltm/profile/client-ssl/cert-key-chain.
+ *
+ * Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+ */
+export class ProfileClientSslCertKeyChain extends $kinds.KindObject {
+  static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
+  static readonly ACCESS: "manage";
+  /** cert. */
+  get cert(): string | null;
+  /** key. */
+  get keyValue(): string | null;
+  /** chain. Default: `none`. */
+  get chain(): string | null;
+  /** passphrase. */
+  get passphrase(): string | null;
+  /** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+  get usage(): string | null;
+}
+
+/**
+ * The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileClientSslCertKeyChainEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
+  /** cert. */
+  get cert(): never;
+  set cert(value: $kinds.LinkInput);
+  /** Clears `cert`. */
+  clearCert(): void;
+  /** key. */
+  get keyValue(): never;
+  set keyValue(value: $kinds.LinkInput);
+  /** Clears `key`. */
+  clearKey(): void;
+  /** chain. Default: `none`. */
+  get chain(): never;
+  set chain(value: $kinds.LinkInput);
+  /** Clears `chain`. */
+  clearChain(): void;
+  /** passphrase. */
+  get passphrase(): never;
+  set passphrase(value: string);
+  /** Clears `passphrase`. */
+  clearPassphrase(): void;
+  /** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+  get usage(): never;
+  set usage(value: string);
+  /** Clears `usage`. */
+  clearUsage(): void;
 }
 
 /**
@@ -6478,11 +6596,11 @@ export class ProfileFasthttp extends $kinds.KindObject {
 /**
  * ltm/profile/fastl4.
  *
- * Kind `ltm/profile/fastl4`. Access: read.
+ * Kind `ltm/profile/fastl4`. Access: manage.
  */
 export class ProfileFastl4 extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/fastl4";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** app-service. */
   get appService(): string | null;
   /** client-timeout. Default: `30`. */
@@ -6579,6 +6697,254 @@ export class ProfileFastl4 extends $kinds.KindObject {
   get tcpWscaleMode(): string | null;
   /** timeout-recovery. Default: `disconnect`. */
   get timeoutRecovery(): string | null;
+}
+
+/**
+ * The changes to one `ltm/profile/fastl4` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileFastl4Edit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/fastl4";
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** client-timeout. Default: `30`. */
+  get clientTimeout(): never;
+  set clientTimeout(value: bigint | number);
+  /** Clears `client-timeout`. */
+  clearClientTimeout(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** explicit-flow-migration. Default: `disabled`. */
+  get explicitFlowMigration(): never;
+  set explicitFlowMigration(value: string);
+  /** Clears `explicit-flow-migration`. */
+  clearExplicitFlowMigration(): void;
+  /** hardware-syn-cookie. Default: `disabled`. */
+  get hardwareSynCookie(): never;
+  set hardwareSynCookie(value: string);
+  /** Clears `hardware-syn-cookie`. */
+  clearHardwareSynCookie(): void;
+  /** idle-timeout. Default: `300`. */
+  get idleTimeout(): never;
+  set idleTimeout(value: string);
+  /** Clears `idle-timeout`. */
+  clearIdleTimeout(): void;
+  /** ip-df-mode. Default: `preserve`. */
+  get ipDfMode(): never;
+  set ipDfMode(value: string);
+  /** Clears `ip-df-mode`. */
+  clearIpDfMode(): void;
+  /** ip-tos-to-client. Default: `65535`. */
+  get ipTosToClient(): never;
+  set ipTosToClient(value: string);
+  /** Clears `ip-tos-to-client`. */
+  clearIpTosToClient(): void;
+  /** ip-tos-to-server. Default: `65535`. */
+  get ipTosToServer(): never;
+  set ipTosToServer(value: string);
+  /** Clears `ip-tos-to-server`. */
+  clearIpTosToServer(): void;
+  /** ip-ttl-mode. Default: `decrement`. */
+  get ipTtlMode(): never;
+  set ipTtlMode(value: string);
+  /** Clears `ip-ttl-mode`. */
+  clearIpTtlMode(): void;
+  /** ip-ttl-v4. Default: `255`. */
+  get ipTtlV4(): never;
+  set ipTtlV4(value: bigint | number);
+  /** Clears `ip-ttl-v4`. */
+  clearIpTtlV4(): void;
+  /** ip-ttl-v6. Default: `64`. */
+  get ipTtlV6(): never;
+  set ipTtlV6(value: bigint | number);
+  /** Clears `ip-ttl-v6`. */
+  clearIpTtlV6(): void;
+  /** keep-alive-interval. Default: `0`. */
+  get keepAliveInterval(): never;
+  set keepAliveInterval(value: string);
+  /** Clears `keep-alive-interval`. */
+  clearKeepAliveInterval(): void;
+  /** late-binding. Default: `disabled`. */
+  get lateBinding(): never;
+  set lateBinding(value: string);
+  /** Clears `late-binding`. */
+  clearLateBinding(): void;
+  /** link-qos-to-client. Default: `65535`. */
+  get linkQosToClient(): never;
+  set linkQosToClient(value: string);
+  /** Clears `link-qos-to-client`. */
+  clearLinkQosToClient(): void;
+  /** link-qos-to-server. Default: `65535`. */
+  get linkQosToServer(): never;
+  set linkQosToServer(value: string);
+  /** Clears `link-qos-to-server`. */
+  clearLinkQosToServer(): void;
+  /** loose-close. Default: `disabled`. */
+  get looseClose(): never;
+  set looseClose(value: string);
+  /** Clears `loose-close`. */
+  clearLooseClose(): void;
+  /** loose-initialization. Default: `disabled`. */
+  get looseInitialization(): never;
+  set looseInitialization(value: string);
+  /** Clears `loose-initialization`. */
+  clearLooseInitialization(): void;
+  /** mss-override. Default: `0`. */
+  get mssOverride(): never;
+  set mssOverride(value: bigint | number);
+  /** Clears `mss-override`. */
+  clearMssOverride(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** priority-to-client. Default: `65535`. */
+  get priorityToClient(): never;
+  set priorityToClient(value: string);
+  /** Clears `priority-to-client`. */
+  clearPriorityToClient(): void;
+  /** priority-to-server. Default: `65535`. */
+  get priorityToServer(): never;
+  set priorityToServer(value: string);
+  /** Clears `priority-to-server`. */
+  clearPriorityToServer(): void;
+  /** pva-acceleration. Default: `full`. */
+  get pvaAcceleration(): never;
+  set pvaAcceleration(value: string);
+  /** Clears `pva-acceleration`. */
+  clearPvaAcceleration(): void;
+  /** pva-dynamic-client-packets. Default: `1`. */
+  get pvaDynamicClientPackets(): never;
+  set pvaDynamicClientPackets(value: bigint | number);
+  /** Clears `pva-dynamic-client-packets`. */
+  clearPvaDynamicClientPackets(): void;
+  /** pva-dynamic-server-packets. Default: `0`. */
+  get pvaDynamicServerPackets(): never;
+  set pvaDynamicServerPackets(value: bigint | number);
+  /** Clears `pva-dynamic-server-packets`. */
+  clearPvaDynamicServerPackets(): void;
+  /** pva-flow-aging. Default: `enabled`. */
+  get pvaFlowAging(): never;
+  set pvaFlowAging(value: string);
+  /** Clears `pva-flow-aging`. */
+  clearPvaFlowAging(): void;
+  /** pva-flow-evict. Default: `enabled`. */
+  get pvaFlowEvict(): never;
+  set pvaFlowEvict(value: string);
+  /** Clears `pva-flow-evict`. */
+  clearPvaFlowEvict(): void;
+  /** pva-offload-dynamic. Default: `enabled`. */
+  get pvaOffloadDynamic(): never;
+  set pvaOffloadDynamic(value: string);
+  /** Clears `pva-offload-dynamic`. */
+  clearPvaOffloadDynamic(): void;
+  /** pva-offload-state. Default: `embryonic`. */
+  get pvaOffloadState(): never;
+  set pvaOffloadState(value: string);
+  /** Clears `pva-offload-state`. */
+  clearPvaOffloadState(): void;
+  /** reassemble-fragments. Default: `enabled`. */
+  get reassembleFragments(): never;
+  set reassembleFragments(value: string);
+  /** Clears `reassemble-fragments`. */
+  clearReassembleFragments(): void;
+  /** receive-window-size. */
+  get receiveWindowSize(): never;
+  set receiveWindowSize(value: bigint | number);
+  /** Clears `receive-window-size`. */
+  clearReceiveWindowSize(): void;
+  /** reset-on-timeout. */
+  get resetOnTimeout(): never;
+  set resetOnTimeout(value: string);
+  /** Clears `reset-on-timeout`. */
+  clearResetOnTimeout(): void;
+  /** rtt-from-client. Default: `disabled`. */
+  get rttFromClient(): never;
+  set rttFromClient(value: string);
+  /** Clears `rtt-from-client`. */
+  clearRttFromClient(): void;
+  /** rtt-from-server. Default: `disabled`. */
+  get rttFromServer(): never;
+  set rttFromServer(value: string);
+  /** Clears `rtt-from-server`. */
+  clearRttFromServer(): void;
+  /** server-sack. Default: `disabled`. */
+  get serverSack(): never;
+  set serverSack(value: string);
+  /** Clears `server-sack`. */
+  clearServerSack(): void;
+  /** server-timestamp. Default: `disabled`. */
+  get serverTimestamp(): never;
+  set serverTimestamp(value: string);
+  /** Clears `server-timestamp`. */
+  clearServerTimestamp(): void;
+  /** software-syn-cookie. Default: `disabled`. */
+  get softwareSynCookie(): never;
+  set softwareSynCookie(value: string);
+  /** Clears `software-syn-cookie`. */
+  clearSoftwareSynCookie(): void;
+  /** syn-cookie-enable. Default: `enabled`. */
+  get synCookieEnable(): never;
+  set synCookieEnable(value: string);
+  /** Clears `syn-cookie-enable`. */
+  clearSynCookieEnable(): void;
+  /** syn-cookie-whitelist. Default: `disabled`. */
+  get synCookieWhitelist(): never;
+  set synCookieWhitelist(value: string);
+  /** Clears `syn-cookie-whitelist`. */
+  clearSynCookieWhitelist(): void;
+  /** tcp-close-timeout. Default: `5`. */
+  get tcpCloseTimeout(): never;
+  set tcpCloseTimeout(value: string);
+  /** Clears `tcp-close-timeout`. */
+  clearTcpCloseTimeout(): void;
+  /** tcp-generate-isn. */
+  get tcpGenerateIsn(): never;
+  set tcpGenerateIsn(value: string);
+  /** Clears `tcp-generate-isn`. */
+  clearTcpGenerateIsn(): void;
+  /** tcp-handshake-timeout. Default: `5`. */
+  get tcpHandshakeTimeout(): never;
+  set tcpHandshakeTimeout(value: string);
+  /** Clears `tcp-handshake-timeout`. */
+  clearTcpHandshakeTimeout(): void;
+  /** tcp-strip-sack. */
+  get tcpStripSack(): never;
+  set tcpStripSack(value: string);
+  /** Clears `tcp-strip-sack`. */
+  clearTcpStripSack(): void;
+  /** tcp-time-wait-timeout. Default: `0`. */
+  get tcpTimeWaitTimeout(): never;
+  set tcpTimeWaitTimeout(value: bigint | number);
+  /** Clears `tcp-time-wait-timeout`. */
+  clearTcpTimeWaitTimeout(): void;
+  /** tcp-timestamp-mode. Default: `preserve`. */
+  get tcpTimestampMode(): never;
+  set tcpTimestampMode(value: string);
+  /** Clears `tcp-timestamp-mode`. */
+  clearTcpTimestampMode(): void;
+  /** tcp-wscale-mode. Default: `preserve`. */
+  get tcpWscaleMode(): never;
+  set tcpWscaleMode(value: string);
+  /** Clears `tcp-wscale-mode`. */
+  clearTcpWscaleMode(): void;
+  /** timeout-recovery. Default: `disconnect`. */
+  get timeoutRecovery(): never;
+  set timeoutRecovery(value: string);
+  /** Clears `timeout-recovery`. */
+  clearTimeoutRecovery(): void;
 }
 
 /**
@@ -6706,11 +7072,11 @@ export class ProfileHtml extends $kinds.KindObject {
 /**
  * ltm/profile/http.
  *
- * Kind `ltm/profile/http`. Access: read.
+ * Kind `ltm/profile/http`. Access: manage.
  */
 export class ProfileHttp extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/http";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** accept-xff. Default: `disabled`. */
   get acceptXff(): string | null;
   /** app-service. */
@@ -6766,13 +7132,151 @@ export class ProfileHttp extends $kinds.KindObject {
 }
 
 /**
+ * The changes to one `ltm/profile/http` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileHttpEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/http";
+  /** accept-xff. Default: `disabled`. */
+  get acceptXff(): never;
+  set acceptXff(value: string);
+  /** Clears `accept-xff`. */
+  clearAcceptXff(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** basic-auth-realm. */
+  get basicAuthRealm(): never;
+  set basicAuthRealm(value: string);
+  /** Clears `basic-auth-realm`. */
+  clearBasicAuthRealm(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** encrypt-cookie-secret. */
+  get encryptCookieSecret(): never;
+  set encryptCookieSecret(value: string);
+  /** Clears `encrypt-cookie-secret`. */
+  clearEncryptCookieSecret(): void;
+  /** encrypt-cookies. */
+  get encryptCookies(): never;
+  set encryptCookies(value: string);
+  /** Clears `encrypt-cookies`. */
+  clearEncryptCookies(): void;
+  /** fallback-host. */
+  get fallbackHost(): never;
+  set fallbackHost(value: string);
+  /** Clears `fallback-host`. */
+  clearFallbackHost(): void;
+  /** fallback-status-codes. */
+  get fallbackStatusCodes(): never;
+  set fallbackStatusCodes(value: string);
+  /** Clears `fallback-status-codes`. */
+  clearFallbackStatusCodes(): void;
+  /** header-erase. */
+  get headerErase(): never;
+  set headerErase(value: string);
+  /** Clears `header-erase`. */
+  clearHeaderErase(): void;
+  /** header-insert. */
+  get headerInsert(): never;
+  set headerInsert(value: string);
+  /** Clears `header-insert`. */
+  clearHeaderInsert(): void;
+  /** insert-xforwarded-for. Default: `disabled`. */
+  get insertXforwardedFor(): never;
+  set insertXforwardedFor(value: string);
+  /** Clears `insert-xforwarded-for`. */
+  clearInsertXforwardedFor(): void;
+  /** lws-separator. */
+  get lwsSeparator(): never;
+  set lwsSeparator(value: string);
+  /** Clears `lws-separator`. */
+  clearLwsSeparator(): void;
+  /** lws-width. Default: `80`. */
+  get lwsWidth(): never;
+  set lwsWidth(value: bigint | number);
+  /** Clears `lws-width`. */
+  clearLwsWidth(): void;
+  /** oneconnect-transformations. */
+  get oneconnectTransformations(): never;
+  set oneconnectTransformations(value: string);
+  /** Clears `oneconnect-transformations`. */
+  clearOneconnectTransformations(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** proxy-type. Default: `reverse`. */
+  get proxyType(): never;
+  set proxyType(value: string);
+  /** Clears `proxy-type`. */
+  clearProxyType(): void;
+  /** redirect-rewrite. Default: `none`. */
+  get redirectRewrite(): never;
+  set redirectRewrite(value: string);
+  /** Clears `redirect-rewrite`. */
+  clearRedirectRewrite(): void;
+  /** request-chunking. Default: `preserve`. */
+  get requestChunking(): never;
+  set requestChunking(value: string);
+  /** Clears `request-chunking`. */
+  clearRequestChunking(): void;
+  /** response-chunking. Default: `preserve`. */
+  get responseChunking(): never;
+  set responseChunking(value: string);
+  /** Clears `response-chunking`. */
+  clearResponseChunking(): void;
+  /** response-headers-permitted. */
+  get responseHeadersPermitted(): never;
+  set responseHeadersPermitted(value: string);
+  /** Clears `response-headers-permitted`. */
+  clearResponseHeadersPermitted(): void;
+  /** server-agent-name. Default: `BigIP`. */
+  get serverAgentName(): never;
+  set serverAgentName(value: string);
+  /** Clears `server-agent-name`. */
+  clearServerAgentName(): void;
+  /** via-host-name. */
+  get viaHostName(): never;
+  set viaHostName(value: string);
+  /** Clears `via-host-name`. */
+  clearViaHostName(): void;
+  /** via-request. Default: `preserve`. */
+  get viaRequest(): never;
+  set viaRequest(value: string);
+  /** Clears `via-request`. */
+  clearViaRequest(): void;
+  /** via-response. Default: `preserve`. */
+  get viaResponse(): never;
+  set viaResponse(value: string);
+  /** Clears `via-response`. */
+  clearViaResponse(): void;
+  /** xff-alternative-names. */
+  get xffAlternativeNames(): never;
+  set xffAlternativeNames(value: string);
+  /** Clears `xff-alternative-names`. */
+  clearXffAlternativeNames(): void;
+}
+
+/**
  * ltm/profile/http-compression.
  *
- * Kind `ltm/profile/http-compression`. Access: read.
+ * Kind `ltm/profile/http-compression`. Access: manage.
  */
 export class ProfileHttpCompression extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/http-compression";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** allow-http-10. */
   get allowHttp10(): string | null;
   /** app-service. */
@@ -6820,6 +7324,124 @@ export class ProfileHttpCompression extends $kinds.KindObject {
 }
 
 /**
+ * The changes to one `ltm/profile/http-compression` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileHttpCompressionEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/http-compression";
+  /** allow-http-10. */
+  get allowHttp10(): never;
+  set allowHttp10(value: string);
+  /** Clears `allow-http-10`. */
+  clearAllowHttp10(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** browser-workarounds. */
+  get browserWorkarounds(): never;
+  set browserWorkarounds(value: string);
+  /** Clears `browser-workarounds`. */
+  clearBrowserWorkarounds(): void;
+  /** buffer-size. */
+  get bufferSize(): never;
+  set bufferSize(value: bigint | number);
+  /** Clears `buffer-size`. */
+  clearBufferSize(): void;
+  /** content-type-exclude. */
+  get contentTypeExclude(): never;
+  set contentTypeExclude(value: string);
+  /** Clears `content-type-exclude`. */
+  clearContentTypeExclude(): void;
+  /** content-type-include. */
+  get contentTypeInclude(): never;
+  set contentTypeInclude(value: string);
+  /** Clears `content-type-include`. */
+  clearContentTypeInclude(): void;
+  /** cpu-saver. */
+  get cpuSaver(): never;
+  set cpuSaver(value: string);
+  /** Clears `cpu-saver`. */
+  clearCpuSaver(): void;
+  /** cpu-saver-high. Default: `90`. */
+  get cpuSaverHigh(): never;
+  set cpuSaverHigh(value: bigint | number);
+  /** Clears `cpu-saver-high`. */
+  clearCpuSaverHigh(): void;
+  /** cpu-saver-low. Default: `75`. */
+  get cpuSaverLow(): never;
+  set cpuSaverLow(value: bigint | number);
+  /** Clears `cpu-saver-low`. */
+  clearCpuSaverLow(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** gzip-level. */
+  get gzipLevel(): never;
+  set gzipLevel(value: bigint | number);
+  /** Clears `gzip-level`. */
+  clearGzipLevel(): void;
+  /** gzip-memory-level. */
+  get gzipMemoryLevel(): never;
+  set gzipMemoryLevel(value: bigint | number);
+  /** Clears `gzip-memory-level`. */
+  clearGzipMemoryLevel(): void;
+  /** gzip-window-size. */
+  get gzipWindowSize(): never;
+  set gzipWindowSize(value: bigint | number);
+  /** Clears `gzip-window-size`. */
+  clearGzipWindowSize(): void;
+  /** keep-accept-encoding. */
+  get keepAcceptEncoding(): never;
+  set keepAcceptEncoding(value: string);
+  /** Clears `keep-accept-encoding`. */
+  clearKeepAcceptEncoding(): void;
+  /** method-prefer. Default: `deflate`. */
+  get methodPrefer(): never;
+  set methodPrefer(value: string);
+  /** Clears `method-prefer`. */
+  clearMethodPrefer(): void;
+  /** min-size. */
+  get minSize(): never;
+  set minSize(value: bigint | number);
+  /** Clears `min-size`. */
+  clearMinSize(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** selective. */
+  get selective(): never;
+  set selective(value: string);
+  /** Clears `selective`. */
+  clearSelective(): void;
+  /** uri-exclude. */
+  get uriExclude(): never;
+  set uriExclude(value: string);
+  /** Clears `uri-exclude`. */
+  clearUriExclude(): void;
+  /** uri-include. */
+  get uriInclude(): never;
+  set uriInclude(value: string);
+  /** Clears `uri-include`. */
+  clearUriInclude(): void;
+  /** vary-header. */
+  get varyHeader(): never;
+  set varyHeader(value: string);
+  /** Clears `vary-header`. */
+  clearVaryHeader(): void;
+}
+
+/**
  * ltm/profile/http-proxy-connect.
  *
  * Kind `ltm/profile/http-proxy-connect`. Access: read.
@@ -6842,11 +7464,11 @@ export class ProfileHttpProxyConnect extends $kinds.KindObject {
 /**
  * ltm/profile/http2.
  *
- * Kind `ltm/profile/http2`. Access: read.
+ * Kind `ltm/profile/http2`. Access: manage.
  */
 export class ProfileHttp2 extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/http2";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** activation-modes. Default: `alpn npn`. */
   get activationModes(): string | null;
   /** app-service. */
@@ -6875,6 +7497,84 @@ export class ProfileHttp2 extends $kinds.KindObject {
   get receiveWindow(): bigint | null;
   /** write-size. Default: `16384`. */
   get writeSize(): bigint | null;
+}
+
+/**
+ * The changes to one `ltm/profile/http2` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileHttp2Edit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/http2";
+  /** activation-modes. Default: `alpn npn`. */
+  get activationModes(): never;
+  set activationModes(value: string);
+  /** Clears `activation-modes`. */
+  clearActivationModes(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** concurrent-streams-per-connection. Default: `10`. */
+  get concurrentStreamsPerConnection(): never;
+  set concurrentStreamsPerConnection(value: bigint | number);
+  /** Clears `concurrent-streams-per-connection`. */
+  clearConcurrentStreamsPerConnection(): void;
+  /** connection-idle-timeout. Default: `300`. */
+  get connectionIdleTimeout(): never;
+  set connectionIdleTimeout(value: bigint | number);
+  /** Clears `connection-idle-timeout`. */
+  clearConnectionIdleTimeout(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** enforce-tls-requirements. Default: `enabled`. */
+  get enforceTlsRequirements(): never;
+  set enforceTlsRequirements(value: string);
+  /** Clears `enforce-tls-requirements`. */
+  clearEnforceTlsRequirements(): void;
+  /** frame-size. Default: `2048`. */
+  get frameSize(): never;
+  set frameSize(value: bigint | number);
+  /** Clears `frame-size`. */
+  clearFrameSize(): void;
+  /** header-table-size. Default: `4096`. */
+  get headerTableSize(): never;
+  set headerTableSize(value: bigint | number);
+  /** Clears `header-table-size`. */
+  clearHeaderTableSize(): void;
+  /** insert-header. Default: `disabled`. */
+  get insertHeader(): never;
+  set insertHeader(value: string);
+  /** Clears `insert-header`. */
+  clearInsertHeader(): void;
+  /** insert-header-name. Default: `X-HTTP2-Enabled`. */
+  get insertHeaderName(): never;
+  set insertHeaderName(value: string);
+  /** Clears `insert-header-name`. */
+  clearInsertHeaderName(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** receive-window. Default: `32`. */
+  get receiveWindow(): never;
+  set receiveWindow(value: bigint | number);
+  /** Clears `receive-window`. */
+  clearReceiveWindow(): void;
+  /** write-size. Default: `16384`. */
+  get writeSize(): never;
+  set writeSize(value: bigint | number);
+  /** Clears `write-size`. */
+  clearWriteSize(): void;
 }
 
 /**
@@ -7272,11 +7972,11 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject {
 /**
  * ltm/profile/one-connect.
  *
- * Kind `ltm/profile/one-connect`. Access: read.
+ * Kind `ltm/profile/one-connect`. Access: manage.
  */
 export class ProfileOneConnect extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/one-connect";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** app-service. */
   get appService(): string | null;
   /** defaults-from. */
@@ -7299,6 +7999,69 @@ export class ProfileOneConnect extends $kinds.KindObject {
   get sharePools(): string | null;
   /** source-mask. */
   get sourceMask(): string | null;
+}
+
+/**
+ * The changes to one `ltm/profile/one-connect` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileOneConnectEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/one-connect";
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** idle-timeout-override. Default: `0`. */
+  get idleTimeoutOverride(): never;
+  set idleTimeoutOverride(value: string);
+  /** Clears `idle-timeout-override`. */
+  clearIdleTimeoutOverride(): void;
+  /** limit-type. Default: `none`. */
+  get limitType(): never;
+  set limitType(value: string);
+  /** Clears `limit-type`. */
+  clearLimitType(): void;
+  /** max-age. Default: `-1`. */
+  get maxAge(): never;
+  set maxAge(value: bigint | number);
+  /** Clears `max-age`. */
+  clearMaxAge(): void;
+  /** max-reuse. Default: `-1`. */
+  get maxReuse(): never;
+  set maxReuse(value: bigint | number);
+  /** Clears `max-reuse`. */
+  clearMaxReuse(): void;
+  /** max-size. Default: `-1`. */
+  get maxSize(): never;
+  set maxSize(value: bigint | number);
+  /** Clears `max-size`. */
+  clearMaxSize(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** share-pools. Default: `disabled`. */
+  get sharePools(): never;
+  set sharePools(value: string);
+  /** Clears `share-pools`. */
+  clearSharePools(): void;
+  /** source-mask. */
+  get sourceMask(): never;
+  set sourceMask(value: string);
+  /** Clears `source-mask`. */
+  clearSourceMask(): void;
 }
 
 /**
@@ -8384,11 +9147,11 @@ export class ProfileStatistics extends $kinds.KindObject {
 /**
  * ltm/profile/stream.
  *
- * Kind `ltm/profile/stream`. Access: read.
+ * Kind `ltm/profile/stream`. Access: manage.
  */
 export class ProfileStream extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/stream";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** app-service. */
   get appService(): string | null;
   /** chunk-size. Default: `4096`. */
@@ -8408,13 +9171,61 @@ export class ProfileStream extends $kinds.KindObject {
 }
 
 /**
+ * The changes to one `ltm/profile/stream` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileStreamEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/stream";
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** chunk-size. Default: `4096`. */
+  get chunkSize(): never;
+  set chunkSize(value: bigint | number);
+  /** Clears `chunk-size`. */
+  clearChunkSize(): void;
+  /** chunking. Default: `disabled`. */
+  get chunking(): never;
+  set chunking(value: string);
+  /** Clears `chunking`. */
+  clearChunking(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** source. */
+  get source(): never;
+  set source(value: string);
+  /** Clears `source`. */
+  clearSource(): void;
+  /** tm-target. */
+  get tmTarget(): never;
+  set tmTarget(value: string);
+  /** Clears `tm-target`. */
+  clearTmTarget(): void;
+}
+
+/**
  * ltm/profile/tcp.
  *
- * Kind `ltm/profile/tcp`. Access: read.
+ * Kind `ltm/profile/tcp`. Access: manage.
  */
 export class ProfileTcp extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/tcp";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** abc. Default: `enabled`. */
   get abc(): string | null;
   /** ack-on-push. Default: `disabled`. */
@@ -8582,6 +9393,424 @@ export class ProfileTcp extends $kinds.KindObject {
 }
 
 /**
+ * The changes to one `ltm/profile/tcp` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileTcpEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/tcp";
+  /** abc. Default: `enabled`. */
+  get abc(): never;
+  set abc(value: string);
+  /** Clears `abc`. */
+  clearAbc(): void;
+  /** ack-on-push. Default: `disabled`. */
+  get ackOnPush(): never;
+  set ackOnPush(value: string);
+  /** Clears `ack-on-push`. */
+  clearAckOnPush(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** auto-proxy-buffer-size. Default: `disabled`. */
+  get autoProxyBufferSize(): never;
+  set autoProxyBufferSize(value: string);
+  /** Clears `auto-proxy-buffer-size`. */
+  clearAutoProxyBufferSize(): void;
+  /** auto-receive-window-size. Default: `disabled`. */
+  get autoReceiveWindowSize(): never;
+  set autoReceiveWindowSize(value: string);
+  /** Clears `auto-receive-window-size`. */
+  clearAutoReceiveWindowSize(): void;
+  /** auto-send-buffer-size. Default: `disabled`. */
+  get autoSendBufferSize(): never;
+  set autoSendBufferSize(value: string);
+  /** Clears `auto-send-buffer-size`. */
+  clearAutoSendBufferSize(): void;
+  /** close-wait-timeout. */
+  get closeWaitTimeout(): never;
+  set closeWaitTimeout(value: bigint | number);
+  /** Clears `close-wait-timeout`. */
+  clearCloseWaitTimeout(): void;
+  /** cmetrics-cache. Default: `enabled`. */
+  get cmetricsCache(): never;
+  set cmetricsCache(value: string);
+  /** Clears `cmetrics-cache`. */
+  clearCmetricsCache(): void;
+  /** cmetrics-cache-timeout. Default: `0`. */
+  get cmetricsCacheTimeout(): never;
+  set cmetricsCacheTimeout(value: bigint | number);
+  /** Clears `cmetrics-cache-timeout`. */
+  clearCmetricsCacheTimeout(): void;
+  /** congestion-control. Default: `new-reno`. */
+  get congestionControl(): never;
+  set congestionControl(value: string);
+  /** Clears `congestion-control`. */
+  clearCongestionControl(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** deferred-accept. */
+  get deferredAccept(): never;
+  set deferredAccept(value: string);
+  /** Clears `deferred-accept`. */
+  clearDeferredAccept(): void;
+  /** delay-window-control. Default: `disabled`. */
+  get delayWindowControl(): never;
+  set delayWindowControl(value: string);
+  /** Clears `delay-window-control`. */
+  clearDelayWindowControl(): void;
+  /** delayed-acks. */
+  get delayedAcks(): never;
+  set delayedAcks(value: string);
+  /** Clears `delayed-acks`. */
+  clearDelayedAcks(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** dsack. */
+  get dsack(): never;
+  set dsack(value: string);
+  /** Clears `dsack`. */
+  clearDsack(): void;
+  /** early-retransmit. Default: `disabled`. */
+  get earlyRetransmit(): never;
+  set earlyRetransmit(value: string);
+  /** Clears `early-retransmit`. */
+  clearEarlyRetransmit(): void;
+  /** ecn. */
+  get ecn(): never;
+  set ecn(value: string);
+  /** Clears `ecn`. */
+  clearEcn(): void;
+  /** enhanced-loss-recovery. Default: `disabled`. */
+  get enhancedLossRecovery(): never;
+  set enhancedLossRecovery(value: string);
+  /** Clears `enhanced-loss-recovery`. */
+  clearEnhancedLossRecovery(): void;
+  /** fast-open. Default: `disabled`. */
+  get fastOpen(): never;
+  set fastOpen(value: string);
+  /** Clears `fast-open`. */
+  clearFastOpen(): void;
+  /** fast-open-cookie-expiration. Default: `21600`. */
+  get fastOpenCookieExpiration(): never;
+  set fastOpenCookieExpiration(value: bigint | number);
+  /** Clears `fast-open-cookie-expiration`. */
+  clearFastOpenCookieExpiration(): void;
+  /** fin-wait-2-timeout. Default: `300`. */
+  get finWait2Timeout(): never;
+  set finWait2Timeout(value: bigint | number);
+  /** Clears `fin-wait-2-timeout`. */
+  clearFinWait2Timeout(): void;
+  /** fin-wait-timeout. */
+  get finWaitTimeout(): never;
+  set finWaitTimeout(value: bigint | number);
+  /** Clears `fin-wait-timeout`. */
+  clearFinWaitTimeout(): void;
+  /** hardware-syn-cookie. Default: `enabled`. */
+  get hardwareSynCookie(): never;
+  set hardwareSynCookie(value: string);
+  /** Clears `hardware-syn-cookie`. */
+  clearHardwareSynCookie(): void;
+  /** idle-timeout. Default: `300`. */
+  get idleTimeout(): never;
+  set idleTimeout(value: bigint | number);
+  /** Clears `idle-timeout`. */
+  clearIdleTimeout(): void;
+  /** init-cwnd. Default: `0`. */
+  get initCwnd(): never;
+  set initCwnd(value: bigint | number);
+  /** Clears `init-cwnd`. */
+  clearInitCwnd(): void;
+  /** init-rwnd. Default: `0`. */
+  get initRwnd(): never;
+  set initRwnd(value: bigint | number);
+  /** Clears `init-rwnd`. */
+  clearInitRwnd(): void;
+  /** ip-df-mode. Default: `pmtu`. */
+  get ipDfMode(): never;
+  set ipDfMode(value: string);
+  /** Clears `ip-df-mode`. */
+  clearIpDfMode(): void;
+  /** ip-tos-to-client. Default: `0`. */
+  get ipTosToClient(): never;
+  set ipTosToClient(value: string);
+  /** Clears `ip-tos-to-client`. */
+  clearIpTosToClient(): void;
+  /** ip-ttl-mode. Default: `proxy`. */
+  get ipTtlMode(): never;
+  set ipTtlMode(value: string);
+  /** Clears `ip-ttl-mode`. */
+  clearIpTtlMode(): void;
+  /** ip-ttl-v4. Default: `255`. */
+  get ipTtlV4(): never;
+  set ipTtlV4(value: bigint | number);
+  /** Clears `ip-ttl-v4`. */
+  clearIpTtlV4(): void;
+  /** ip-ttl-v6. Default: `64`. */
+  get ipTtlV6(): never;
+  set ipTtlV6(value: bigint | number);
+  /** Clears `ip-ttl-v6`. */
+  clearIpTtlV6(): void;
+  /** keep-alive-interval. */
+  get keepAliveInterval(): never;
+  set keepAliveInterval(value: bigint | number);
+  /** Clears `keep-alive-interval`. */
+  clearKeepAliveInterval(): void;
+  /** limited-transmit. Default: `enabled`. */
+  get limitedTransmit(): never;
+  set limitedTransmit(value: string);
+  /** Clears `limited-transmit`. */
+  clearLimitedTransmit(): void;
+  /** link-qos-to-client. Default: `0`. */
+  get linkQosToClient(): never;
+  set linkQosToClient(value: string);
+  /** Clears `link-qos-to-client`. */
+  clearLinkQosToClient(): void;
+  /** max-retrans. */
+  get maxRetrans(): never;
+  set maxRetrans(value: bigint | number);
+  /** Clears `max-retrans`. */
+  clearMaxRetrans(): void;
+  /** max-segment-size. Default: `1460`. */
+  get maxSegmentSize(): never;
+  set maxSegmentSize(value: bigint | number);
+  /** Clears `max-segment-size`. */
+  clearMaxSegmentSize(): void;
+  /** md5-signature. Default: `disabled`. */
+  get md5Signature(): never;
+  set md5Signature(value: string);
+  /** Clears `md5-signature`. */
+  clearMd5Signature(): void;
+  /** md5-signature-passphrase. */
+  get md5SignaturePassphrase(): never;
+  set md5SignaturePassphrase(value: string);
+  /** Clears `md5-signature-passphrase`. */
+  clearMd5SignaturePassphrase(): void;
+  /** minimum-rto. Default: `0`. */
+  get minimumRto(): never;
+  set minimumRto(value: bigint | number);
+  /** Clears `minimum-rto`. */
+  clearMinimumRto(): void;
+  /** mptcp. Default: `disabled`. */
+  get mptcp(): never;
+  set mptcp(value: string);
+  /** Clears `mptcp`. */
+  clearMptcp(): void;
+  /** mptcp-csum. Default: `disabled`. */
+  get mptcpCsum(): never;
+  set mptcpCsum(value: string);
+  /** Clears `mptcp-csum`. */
+  clearMptcpCsum(): void;
+  /** mptcp-csum-verify. Default: `disabled`. */
+  get mptcpCsumVerify(): never;
+  set mptcpCsumVerify(value: string);
+  /** Clears `mptcp-csum-verify`. */
+  clearMptcpCsumVerify(): void;
+  /** mptcp-debug. Default: `disabled`. */
+  get mptcpDebug(): never;
+  set mptcpDebug(value: string);
+  /** Clears `mptcp-debug`. */
+  clearMptcpDebug(): void;
+  /** mptcp-fallback. Default: `reset`. */
+  get mptcpFallback(): never;
+  set mptcpFallback(value: string);
+  /** Clears `mptcp-fallback`. */
+  clearMptcpFallback(): void;
+  /** mptcp-fastjoin. Default: `disabled`. */
+  get mptcpFastjoin(): never;
+  set mptcpFastjoin(value: string);
+  /** Clears `mptcp-fastjoin`. */
+  clearMptcpFastjoin(): void;
+  /** mptcp-idle-timeout. Default: `300`. */
+  get mptcpIdleTimeout(): never;
+  set mptcpIdleTimeout(value: bigint | number);
+  /** Clears `mptcp-idle-timeout`. */
+  clearMptcpIdleTimeout(): void;
+  /** mptcp-join-max. Default: `5`. */
+  get mptcpJoinMax(): never;
+  set mptcpJoinMax(value: bigint | number);
+  /** Clears `mptcp-join-max`. */
+  clearMptcpJoinMax(): void;
+  /** mptcp-makeafterbreak. Default: `disabled`. */
+  get mptcpMakeafterbreak(): never;
+  set mptcpMakeafterbreak(value: string);
+  /** Clears `mptcp-makeafterbreak`. */
+  clearMptcpMakeafterbreak(): void;
+  /** mptcp-nojoindssack. Default: `disabled`. */
+  get mptcpNojoindssack(): never;
+  set mptcpNojoindssack(value: string);
+  /** Clears `mptcp-nojoindssack`. */
+  clearMptcpNojoindssack(): void;
+  /** mptcp-rtomax. Default: `5`. */
+  get mptcpRtomax(): never;
+  set mptcpRtomax(value: bigint | number);
+  /** Clears `mptcp-rtomax`. */
+  clearMptcpRtomax(): void;
+  /** mptcp-rxmitmin. Default: `1000`. */
+  get mptcpRxmitmin(): never;
+  set mptcpRxmitmin(value: bigint | number);
+  /** Clears `mptcp-rxmitmin`. */
+  clearMptcpRxmitmin(): void;
+  /** mptcp-subflowmax. Default: `6`. */
+  get mptcpSubflowmax(): never;
+  set mptcpSubflowmax(value: bigint | number);
+  /** Clears `mptcp-subflowmax`. */
+  clearMptcpSubflowmax(): void;
+  /** mptcp-timeout. Default: `3600`. */
+  get mptcpTimeout(): never;
+  set mptcpTimeout(value: bigint | number);
+  /** Clears `mptcp-timeout`. */
+  clearMptcpTimeout(): void;
+  /** nagle. Default: `disabled`. */
+  get nagle(): never;
+  set nagle(value: string);
+  /** Clears `nagle`. */
+  clearNagle(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** pkt-loss-ignore-burst. Default: `0`. */
+  get pktLossIgnoreBurst(): never;
+  set pktLossIgnoreBurst(value: bigint | number);
+  /** Clears `pkt-loss-ignore-burst`. */
+  clearPktLossIgnoreBurst(): void;
+  /** pkt-loss-ignore-rate. Default: `0`. */
+  get pktLossIgnoreRate(): never;
+  set pktLossIgnoreRate(value: bigint | number);
+  /** Clears `pkt-loss-ignore-rate`. */
+  clearPktLossIgnoreRate(): void;
+  /** proxy-buffer-high. Default: `16384`. */
+  get proxyBufferHigh(): never;
+  set proxyBufferHigh(value: bigint | number);
+  /** Clears `proxy-buffer-high`. */
+  clearProxyBufferHigh(): void;
+  /** proxy-buffer-low. Default: `4096`. */
+  get proxyBufferLow(): never;
+  set proxyBufferLow(value: bigint | number);
+  /** Clears `proxy-buffer-low`. */
+  clearProxyBufferLow(): void;
+  /** proxy-mss. Default: `enabled`. */
+  get proxyMss(): never;
+  set proxyMss(value: string);
+  /** Clears `proxy-mss`. */
+  clearProxyMss(): void;
+  /** proxy-options. Default: `enabled`. */
+  get proxyOptions(): never;
+  set proxyOptions(value: string);
+  /** Clears `proxy-options`. */
+  clearProxyOptions(): void;
+  /** rate-pace. Default: `disabled`. */
+  get ratePace(): never;
+  set ratePace(value: string);
+  /** Clears `rate-pace`. */
+  clearRatePace(): void;
+  /** rate-pace-max-rate. Default: `0`. */
+  get ratePaceMaxRate(): never;
+  set ratePaceMaxRate(value: bigint | number);
+  /** Clears `rate-pace-max-rate`. */
+  clearRatePaceMaxRate(): void;
+  /** receive-window-size. Default: `65535`. */
+  get receiveWindowSize(): never;
+  set receiveWindowSize(value: bigint | number);
+  /** Clears `receive-window-size`. */
+  clearReceiveWindowSize(): void;
+  /** reset-on-timeout. */
+  get resetOnTimeout(): never;
+  set resetOnTimeout(value: string);
+  /** Clears `reset-on-timeout`. */
+  clearResetOnTimeout(): void;
+  /** rexmt-thresh. Default: `3`. */
+  get rexmtThresh(): never;
+  set rexmtThresh(value: bigint | number);
+  /** Clears `rexmt-thresh`. */
+  clearRexmtThresh(): void;
+  /** selective-acks. */
+  get selectiveAcks(): never;
+  set selectiveAcks(value: string);
+  /** Clears `selective-acks`. */
+  clearSelectiveAcks(): void;
+  /** selective-nack. Default: `disabled`. */
+  get selectiveNack(): never;
+  set selectiveNack(value: string);
+  /** Clears `selective-nack`. */
+  clearSelectiveNack(): void;
+  /** send-buffer-size. Default: `65535`. */
+  get sendBufferSize(): never;
+  set sendBufferSize(value: bigint | number);
+  /** Clears `send-buffer-size`. */
+  clearSendBufferSize(): void;
+  /** slow-start. Default: `enabled`. */
+  get slowStart(): never;
+  set slowStart(value: string);
+  /** Clears `slow-start`. */
+  clearSlowStart(): void;
+  /** syn-cookie-enable. Default: `enabled`. */
+  get synCookieEnable(): never;
+  set synCookieEnable(value: string);
+  /** Clears `syn-cookie-enable`. */
+  clearSynCookieEnable(): void;
+  /** syn-cookie-whitelist. Default: `disabled`. */
+  get synCookieWhitelist(): never;
+  set synCookieWhitelist(value: string);
+  /** Clears `syn-cookie-whitelist`. */
+  clearSynCookieWhitelist(): void;
+  /** syn-max-retrans. */
+  get synMaxRetrans(): never;
+  set synMaxRetrans(value: bigint | number);
+  /** Clears `syn-max-retrans`. */
+  clearSynMaxRetrans(): void;
+  /** syn-rto-base. Default: `0`. */
+  get synRtoBase(): never;
+  set synRtoBase(value: bigint | number);
+  /** Clears `syn-rto-base`. */
+  clearSynRtoBase(): void;
+  /** tail-loss-probe. Default: `disabled`. */
+  get tailLossProbe(): never;
+  set tailLossProbe(value: string);
+  /** Clears `tail-loss-probe`. */
+  clearTailLossProbe(): void;
+  /** tcp-options. */
+  get tcpOptions(): never;
+  set tcpOptions(value: string);
+  /** Clears `tcp-options`. */
+  clearTcpOptions(): void;
+  /** time-wait-recycle. */
+  get timeWaitRecycle(): never;
+  set timeWaitRecycle(value: string);
+  /** Clears `time-wait-recycle`. */
+  clearTimeWaitRecycle(): void;
+  /** time-wait-timeout. Default: `2000`. */
+  get timeWaitTimeout(): never;
+  set timeWaitTimeout(value: string);
+  /** Clears `time-wait-timeout`. */
+  clearTimeWaitTimeout(): void;
+  /** timestamps. Default: `enabled`. */
+  get timestamps(): never;
+  set timestamps(value: string);
+  /** Clears `timestamps`. */
+  clearTimestamps(): void;
+  /** verified-accept. Default: `disabled`. */
+  get verifiedAccept(): never;
+  set verifiedAccept(value: string);
+  /** Clears `verified-accept`. */
+  clearVerifiedAccept(): void;
+  /** zero-window-timeout. Default: `20000`. */
+  get zeroWindowTimeout(): never;
+  set zeroWindowTimeout(value: bigint | number);
+  /** Clears `zero-window-timeout`. */
+  clearZeroWindowTimeout(): void;
+}
+
+/**
  * ltm/profile/tcp-analytics.
  *
  * Kind `ltm/profile/tcp-analytics`. Access: read.
@@ -8696,11 +9925,11 @@ export class ProfileTrafficAcceleration extends $kinds.KindObject {
 /**
  * ltm/profile/udp.
  *
- * Kind `ltm/profile/udp`. Access: read.
+ * Kind `ltm/profile/udp`. Access: manage.
  */
 export class ProfileUdp extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/udp";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** allow-no-payload. Default: `disabled`. */
   get allowNoPayload(): string | null;
   /** app-service. */
@@ -8738,6 +9967,99 @@ export class ProfileUdp extends $kinds.KindObject {
 }
 
 /**
+ * The changes to one `ltm/profile/udp` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileUdpEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/udp";
+  /** allow-no-payload. Default: `disabled`. */
+  get allowNoPayload(): never;
+  set allowNoPayload(value: string);
+  /** Clears `allow-no-payload`. */
+  clearAllowNoPayload(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** buffer-max-bytes. Default: `655350`. */
+  get bufferMaxBytes(): never;
+  set bufferMaxBytes(value: bigint | number);
+  /** Clears `buffer-max-bytes`. */
+  clearBufferMaxBytes(): void;
+  /** buffer-max-packets. Default: `0`. */
+  get bufferMaxPackets(): never;
+  set bufferMaxPackets(value: bigint | number);
+  /** Clears `buffer-max-packets`. */
+  clearBufferMaxPackets(): void;
+  /** datagram-load-balancing. Default: `disabled`. */
+  get datagramLoadBalancing(): never;
+  set datagramLoadBalancing(value: string);
+  /** Clears `datagram-load-balancing`. */
+  clearDatagramLoadBalancing(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** idle-timeout. Default: `60`. */
+  get idleTimeout(): never;
+  set idleTimeout(value: string);
+  /** Clears `idle-timeout`. */
+  clearIdleTimeout(): void;
+  /** ip-df-mode. Default: `pmtu`. */
+  get ipDfMode(): never;
+  set ipDfMode(value: string);
+  /** Clears `ip-df-mode`. */
+  clearIpDfMode(): void;
+  /** ip-tos-to-client. Default: `0`. */
+  get ipTosToClient(): never;
+  set ipTosToClient(value: string);
+  /** Clears `ip-tos-to-client`. */
+  clearIpTosToClient(): void;
+  /** ip-ttl-mode. Default: `proxy`. */
+  get ipTtlMode(): never;
+  set ipTtlMode(value: string);
+  /** Clears `ip-ttl-mode`. */
+  clearIpTtlMode(): void;
+  /** ip-ttl-v4. Default: `255`. */
+  get ipTtlV4(): never;
+  set ipTtlV4(value: bigint | number);
+  /** Clears `ip-ttl-v4`. */
+  clearIpTtlV4(): void;
+  /** ip-ttl-v6. Default: `64`. */
+  get ipTtlV6(): never;
+  set ipTtlV6(value: bigint | number);
+  /** Clears `ip-ttl-v6`. */
+  clearIpTtlV6(): void;
+  /** link-qos-to-client. Default: `0`. */
+  get linkQosToClient(): never;
+  set linkQosToClient(value: string);
+  /** Clears `link-qos-to-client`. */
+  clearLinkQosToClient(): void;
+  /** no-checksum. Default: `disabled`. */
+  get noChecksum(): never;
+  set noChecksum(value: string);
+  /** Clears `no-checksum`. */
+  clearNoChecksum(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** proxy-mss. */
+  get proxyMss(): never;
+  set proxyMss(value: string);
+  /** Clears `proxy-mss`. */
+  clearProxyMss(): void;
+}
+
+/**
  * ltm/profile/wa-cache.
  *
  * Kind `ltm/profile/wa-cache`. Access: refer.
@@ -8750,11 +10072,11 @@ export class ProfileWaCache extends $kinds.KindObject {
 /**
  * ltm/profile/web-acceleration.
  *
- * Kind `ltm/profile/web-acceleration`. Access: read.
+ * Kind `ltm/profile/web-acceleration`. Access: manage.
  */
 export class ProfileWebAcceleration extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/web-acceleration";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** app-service. */
   get appService(): string | null;
   /** applications. */
@@ -8789,6 +10111,99 @@ export class ProfileWebAcceleration extends $kinds.KindObject {
   get metadataCacheMaxSize(): bigint | null;
   /** tm-partition. */
   get tmPartition(): string | null;
+}
+
+/**
+ * The changes to one `ltm/profile/web-acceleration` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileWebAccelerationEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/web-acceleration";
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** applications. */
+  get applications(): never;
+  set applications(value: string);
+  /** Clears `applications`. */
+  clearApplications(): void;
+  /** cache-aging-rate. */
+  get cacheAgingRate(): never;
+  set cacheAgingRate(value: bigint | number);
+  /** Clears `cache-aging-rate`. */
+  clearCacheAgingRate(): void;
+  /** cache-client-cache-control-mode. Default: `none`. */
+  get cacheClientCacheControlMode(): never;
+  set cacheClientCacheControlMode(value: string);
+  /** Clears `cache-client-cache-control-mode`. */
+  clearCacheClientCacheControlMode(): void;
+  /** cache-insert-age-header. Default: `disabled`. */
+  get cacheInsertAgeHeader(): never;
+  set cacheInsertAgeHeader(value: string);
+  /** Clears `cache-insert-age-header`. */
+  clearCacheInsertAgeHeader(): void;
+  /** cache-max-age. */
+  get cacheMaxAge(): never;
+  set cacheMaxAge(value: bigint | number);
+  /** Clears `cache-max-age`. */
+  clearCacheMaxAge(): void;
+  /** cache-max-entries. */
+  get cacheMaxEntries(): never;
+  set cacheMaxEntries(value: bigint | number);
+  /** Clears `cache-max-entries`. */
+  clearCacheMaxEntries(): void;
+  /** cache-object-max-size. */
+  get cacheObjectMaxSize(): never;
+  set cacheObjectMaxSize(value: bigint | number);
+  /** Clears `cache-object-max-size`. */
+  clearCacheObjectMaxSize(): void;
+  /** cache-object-min-size. */
+  get cacheObjectMinSize(): never;
+  set cacheObjectMinSize(value: bigint | number);
+  /** Clears `cache-object-min-size`. */
+  clearCacheObjectMinSize(): void;
+  /** cache-size. */
+  get cacheSize(): never;
+  set cacheSize(value: bigint | number);
+  /** Clears `cache-size`. */
+  clearCacheSize(): void;
+  /** cache-uri-exclude. */
+  get cacheUriExclude(): never;
+  set cacheUriExclude(value: string);
+  /** Clears `cache-uri-exclude`. */
+  clearCacheUriExclude(): void;
+  /** cache-uri-include. */
+  get cacheUriInclude(): never;
+  set cacheUriInclude(value: string);
+  /** Clears `cache-uri-include`. */
+  clearCacheUriInclude(): void;
+  /** cache-uri-include-override. */
+  get cacheUriIncludeOverride(): never;
+  set cacheUriIncludeOverride(value: string);
+  /** Clears `cache-uri-include-override`. */
+  clearCacheUriIncludeOverride(): void;
+  /** cache-uri-pinned. */
+  get cacheUriPinned(): never;
+  set cacheUriPinned(value: string);
+  /** Clears `cache-uri-pinned`. */
+  clearCacheUriPinned(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** metadata-cache-max-size. Default: `25`. */
+  get metadataCacheMaxSize(): never;
+  set metadataCacheMaxSize(value: bigint | number);
+  /** Clears `metadata-cache-max-size`. */
+  clearMetadataCacheMaxSize(): void;
+  /** tm-partition. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
 }
 
 /**
@@ -9364,8 +10779,6 @@ export class Virtual extends $kinds.KindObject {
   get bwcPolicy(): string | null;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): boolean | null;
-  /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it. */
-  get null(): string | null;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   get ipIntelligencePolicy(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
@@ -9397,9 +10810,9 @@ export class Virtual extends $kinds.KindObject {
   /** fw-staged-policy-rules. */
   get fwStagedPolicyRules(): string | null;
   /** policies. */
-  get policies(): $kinds.Links | null;
+  get policies(): $kinds.Parts<VirtualPolicies>;
   /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-  get profiles(): string | null;
+  get profiles(): $kinds.Parts<VirtualProfiles>;
   /** security-nat-rules. */
   get securityNatRules(): string | null;
   /** auth. */
@@ -9665,12 +11078,12 @@ export class VirtualEdit extends $kinds.KindEdit {
   clearTmPartition(): void;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): never;
-  set snat(value: string);
+  set snat(value: $kinds.LinkInput);
   /** Clears `snat`. */
   clearSnat(): void;
   /** snatpool. Legacy SNAT pool name. See the source address translation group. */
   get snatpool(): never;
-  set snatpool(value: string);
+  set snatpool(value: $kinds.LinkInput);
   /** Clears `snatpool`. */
   clearSnatpool(): void;
   /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
@@ -9719,15 +11132,9 @@ export class VirtualEdit extends $kinds.KindEdit {
   /** Clears `fw-staged-policy-rules`. */
   clearFwStagedPolicyRules(): void;
   /** policies. */
-  get policies(): never;
-  set policies(value: readonly $kinds.LinkInput[]);
-  /** Clears `policies`. */
-  clearPolicies(): void;
+  get policies(): $kinds.PartsEdit<VirtualPoliciesEdit>;
   /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-  get profiles(): never;
-  set profiles(value: string);
-  /** Clears `profiles`. */
-  clearProfiles(): void;
+  get profiles(): $kinds.PartsEdit<VirtualProfilesEdit>;
   /** security-nat-rules. */
   get securityNatRules(): never;
   set securityNatRules(value: string);
@@ -9916,25 +11323,51 @@ export class VirtualFwStagedPolicyRules extends $kinds.KindObject {
 /**
  * ltm/virtual/policies.
  *
- * Kind `ltm/virtual/policies`. Access: refer.
+ * Kind `ltm/virtual/policies`. Access: manage.
  */
 export class VirtualPolicies extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual/policies";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "manage";
+}
+
+/**
+ * The changes to one `ltm/virtual/policies` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class VirtualPoliciesEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/virtual/policies";
 }
 
 /**
  * ltm/virtual/profiles.
  *
- * Kind `ltm/virtual/profiles`. Access: read.
+ * Kind `ltm/virtual/profiles`. Access: manage.
  */
 export class VirtualProfiles extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual/profiles";
-  static readonly ACCESS: "read";
-  /** context. Default: `all`. */
+  static readonly ACCESS: "manage";
+  /** Profile. */
+  get profile(): string | null;
+  /** Side of the connection. Default: `all`. */
   get context(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
+}
+
+/**
+ * The changes to one `ltm/virtual/profiles` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class VirtualProfilesEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/virtual/profiles";
+  /** Profile. */
+  get profile(): never;
+  set profile(value: $kinds.LinkInput);
+  /** Clears `profile`. */
+  clearProfile(): void;
+  /** Side of the connection. Default: `all`. */
+  get context(): never;
+  set context(value: string);
+  /** Clears `context`. */
+  clearContext(): void;
 }
 
 /**

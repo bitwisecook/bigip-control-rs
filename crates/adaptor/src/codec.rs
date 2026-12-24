@@ -201,6 +201,26 @@ pub(crate) fn leave_ungiven(input: &mut Input) {
     }
 }
 
+/// Writes a serial number as the archive codec does, and marks the facts of a
+/// certificate or of a key that only its file gives. No reply of a device has
+/// them.
+pub(crate) fn device_file(input: &mut Input) {
+    let fields: &[&str] = match input.kind.path().as_str() {
+        "sys/file/ssl-cert" | "sys/file/ssl-cert/bundle-certificates" => {
+            &["not-before", "public-key"]
+        }
+        "sys/file/ssl-key" => &["public-key"],
+        _ => return,
+    };
+    if let Some(serial) = input.words.get_mut("serial-number") {
+        *serial = serial.replace(':', "").to_uppercase().into();
+    }
+    input
+        .not_given
+        .extend(fields.iter().map(|field| (*field).into()));
+    input.parts.iter_mut().for_each(device_file);
+}
+
 /// Takes away the folder that the text reader puts before the bare name of an
 /// object that is in no partition, and before each reference to one.
 pub(crate) fn bare_names(input: &mut Input, folder: &str) {
@@ -281,4 +301,23 @@ pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> +
     fields
         .iter()
         .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_serial_number_has_one_form_and_file_facts_are_not_given() {
+        let mut input = Input {
+            words: [("serial-number".into(), "4a:0f:c3:01".into())].into(),
+            ..Input::new(
+                bigip_object::Kind::from("sys/file/ssl-cert"),
+                "/Common/www.crt",
+            )
+        };
+        device_file(&mut input);
+        assert_eq!(&*input.words["serial-number"], "4A0FC301");
+        assert!(input.not_given.contains("public-key"));
+    }
 }

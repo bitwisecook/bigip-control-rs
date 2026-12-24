@@ -3275,8 +3275,6 @@ export class PolicyAgentSsoConfigurationSelect extends $kinds.KindObject {
   get appService(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** sso-name. */
   get ssoName(): string | null;
 }
@@ -3768,8 +3766,6 @@ export class ProfileAccess extends $kinds.KindObject {
   get scope(): string | null;
   /** secure-cookie. Default: `true`. */
   get secureCookie(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** sso-name. */
   get ssoName(): string | null;
   /** type. Default: `all`. */
@@ -4094,8 +4090,6 @@ export class ProfileExchange extends $kinds.KindObject {
   get activeSyncAuthType(): string | null;
   /** active-sync-sso-config. */
   get activeSyncSsoConfig(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** active-sync-url. */
   get activeSyncUrl(): string | null;
   /** app-service. */

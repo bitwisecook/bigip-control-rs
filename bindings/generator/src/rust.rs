@@ -75,8 +75,9 @@ fn index_file(interface: &Interface) -> String {
          //! value never looks empty. A value that does not fit the field gives\n\
          //! `bigip.view.not-recognised`.\n\n",
     );
-    out.push_str("mod runtime;\n\n");
+    out.push_str("mod link;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n");
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
+    out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\n");
     out.push_str(
         "pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};\n\n",
     );
@@ -153,26 +154,107 @@ fn reference(module: &Module, kind: &Kind, suffix: &str) -> (String, Option<Stri
     }
 }
 
-/// The type and the call that read a field of a form.
-fn read(form: Form) -> (&'static str, &'static str) {
-    match form {
-        Form::Integer => ("i64", "integer"),
-        Form::Flag => ("bool", "flag"),
-        Form::Address => ("Address", "address"),
-        Form::Endpoint => ("Endpoint", "endpoint"),
-        Form::Links => ("Vec<Cow<'v, str>>", "names"),
-        Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("Cow<'v, str>", "text"),
+/// The unit of a field that holds a point in time.
+const SINCE_1970: &str = "seconds since 1970";
+
+/// The type of the words of a field that accepts no other value.
+fn words_type(module: &Module, kind: &Kind, field: &Field) -> Option<String> {
+    if !field.words.closed || field.words.switch().is_some() {
+        return None;
+    }
+    let name = names_of(&format!("{}/{}", kind.id, field.label));
+    let taken = module.kinds.iter().any(|kind| kind.class(RS) == name);
+    Some(if taken { format!("{name}Word") } else { name })
+}
+
+/// The class name of a path, as a kind of that path has it.
+fn names_of(path: &str) -> String {
+    bigip_control_generator::class_name(RS, path)
+}
+
+/// The target of a link: the type of its kind, or any kind, with the feature
+/// that the type needs.
+fn target(interface: &Interface, module: &Module, field: &Field) -> (String, Option<String>) {
+    match &*field.to {
+        [one] => interface
+            .kind(one)
+            .map(|kind| reference(module, kind, "<'v>")),
+        _ => None,
+    }
+    .unwrap_or_else(|| ("Any<'v>".into(), None))
+}
+
+/// How a field is read: the result, the call and the feature that it needs.
+struct Read {
+    result: String,
+    call: String,
+    feature: Option<String>,
+}
+
+fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> Read {
+    let id = &field.id;
+    let plain = |result: &str, call: &str| Read {
+        result: format!("Option<{result}>"),
+        call: format!("{call}(\"{id}\")"),
+        feature: None,
+    };
+    let words = &field.words;
+    match field.form {
+        Form::Integer if field.unit.as_deref() == Some(SINCE_1970) => plain("SystemTime", "time"),
+        Form::Integer if !words.known.is_empty() => plain("OrKeyword<'v, i64>", "integer_or"),
+        Form::Integer => plain("i64", "integer"),
+        Form::Flag => plain("bool", "flag"),
+        Form::Address => plain("Address", "address"),
+        Form::Endpoint => plain("Endpoint", "endpoint"),
+        Form::Monitors => plain("MonitorRule<'v>", "monitors"),
+        Form::Link => {
+            let (target, feature) = target(interface, module, field);
+            let other = words.known.iter().any(|word| **word != *"none");
+            let read = if other {
+                plain(&format!("OrKeyword<'v, {target}>"), "link_or")
+            } else {
+                plain(&target, "link")
+            };
+            Read { feature, ..read }
+        }
+        Form::Links => {
+            let (target, feature) = target(interface, module, field);
+            Read {
+                result: format!("Links<'v, {target}>"),
+                call: format!("links(\"{id}\")"),
+                feature,
+            }
+        }
+        Form::Text if words.switch().is_some() => plain("bool", "flag"),
+        Form::Text if words.closed => match words_type(module, kind, field) {
+            Some(name) => plain(&name, "word"),
+            None => plain("Cow<'v, str>", "text"),
+        },
+        Form::Parts | Form::Text | Form::Network | Form::Code | Form::Structure => {
+            plain("Cow<'v, str>", "text")
+        }
     }
 }
 
 /// The argument of a setter of a form, and the value that it gives.
-fn write(form: Form) -> (&'static str, &'static str) {
+fn write(module: &Module, kind: &Kind, field: &Field) -> (String, String) {
+    if let Some((on, off)) = field.words.switch() {
+        let value = format!("Value::Text(if value {{ \"{on}\" }} else {{ \"{off}\" }}.into())");
+        return ("value: bool".into(), value);
+    }
+    if let Some(name) = words_type(module, kind, field) {
+        let argument = format!("value: impl Into<{name}>");
+        return (argument, "Value::Text(value.into().as_str().into())".into());
+    }
+    if field.form == Form::Integer && !field.words.known.is_empty() {
+        let argument = "value: impl Into<OrKeyword<'s, i64>>".into();
+        return (argument, "number_or_word(value.into())".into());
+    }
+    let (argument, value) = write_form(field.form);
+    (argument.into(), value.into())
+}
+
+fn write_form(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("value: i64", "Value::Integer(value)"),
         Form::Flag => ("value: bool", "Value::Flag(value)"),
@@ -192,15 +274,6 @@ fn write(form: Form) -> (&'static str, &'static str) {
     }
 }
 
-/// True if a getter of the field borrows from the observation.
-fn borrows(interface: &Interface, field: &Field) -> bool {
-    match field.form {
-        Form::Integer | Form::Flag | Form::Address | Form::Endpoint => false,
-        Form::Parts => part(interface, field).is_some(),
-        _ => true,
-    }
-}
-
 fn module_file(interface: &Interface, module: &Module) -> String {
     let mut out = String::from(HEADER);
     let _ = writeln!(
@@ -210,10 +283,16 @@ fn module_file(interface: &Interface, module: &Module) -> String {
         module.name
     );
     out.push_str("#![allow(clippy::doc_markdown, unused_imports)]\n\n");
-    out.push_str("use std::borrow::Cow;\nuse std::collections::BTreeMap;\n\n");
+    out.push_str(
+        "use std::borrow::Cow;\nuse std::collections::BTreeMap;\nuse std::time::SystemTime;\n\n",
+    );
     out.push_str("use bigip_call::Error;\nuse bigip_object::Value;\n\n");
-    out.push_str("use super::runtime::{edit_kind, link, links, read_kind};\n");
-    out.push_str("use super::{Address, Endpoint, PartsEdit};\n");
+    out.push_str(
+        "use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};\n",
+    );
+    out.push_str(
+        "use super::{Address, Any, Endpoint, Links, MonitorRule, OrKeyword, PartsEdit};\n",
+    );
     for kind in &module.kinds {
         out.push('\n');
         read_type(&mut out, interface, module, kind);
@@ -253,44 +332,104 @@ fn read_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
     if kind.fields.is_empty() {
         return;
     }
-    let lifetime = if kind.fields.iter().any(|f| borrows(interface, f)) {
-        "<'v>"
-    } else {
-        ""
-    };
-    let used = if lifetime.is_empty() { "'_" } else { "'v" };
-    let _ = writeln!(out, "\nimpl{lifetime} {class}<{used}> {{");
+    let mut words = String::new();
+    let start = out.len();
     for field in &kind.fields {
         let name = field.name(RS);
+        separate(out);
+        out.push_str(&doc(&field.doc(), "    "));
         if field.form == Form::Parts {
             let Some(part) = part(interface, field) else {
                 continue;
             };
-            let (path, feature) = reference(module, part, "");
-            separate(out);
-            out.push_str(&doc(&field.doc(), "    "));
-            if let Some(feature) = feature {
-                let _ = writeln!(out, "    #[cfg(feature = \"{feature}\")]");
+            if let Some(link) = &field.through {
+                let link = part.fields.iter().find(|f| f.id == *link);
+                let link = link.expect("the part has its link");
+                let (target, feature) = target(interface, module, link);
+                gate(out, feature.as_deref());
+                let _ = writeln!(
+                    out,
+                    "    ///\n    /// [`{name}_links`](Self::{name}_links) has the settings of each link.\n    \
+                     #[must_use]\n    pub fn {name}(&self) -> Links<'v, {target}> {{\n        \
+                     self.0.through(\"{}\", \"{}\")\n    }}\n",
+                    field.id, link.id
+                );
+                out.push_str(&doc(&field.doc(), "    "));
+                out.push_str(
+                    "    ///\n    /// Each link with its settings, by the name of its target.\n",
+                );
             }
+            let suffix = if field.through.is_some() {
+                "_links"
+            } else {
+                ""
+            };
+            let (path, feature) = reference(module, part, "<'v>");
+            gate(out, feature.as_deref());
             let _ = writeln!(
                 out,
-                "    #[must_use]\n    pub fn {name}(&self) -> BTreeMap<&'v str, {path}<'v>> {{\n        \
+                "    #[must_use]\n    pub fn {name}{suffix}(&self) -> BTreeMap<&'v str, {path}> {{\n        \
                  self.0.parts()\n    }}"
             );
             continue;
         }
-        let (result, call) = read(field.form);
-        separate(out);
-        out.push_str(&doc(&field.doc(), "    "));
-        out.push_str("    ///\n    /// # Errors\n    /// `bigip.view.not-loaded` when the load did not read it.\n");
+        let read = read(interface, module, kind, field);
+        out.push_str(
+            "    ///\n    /// # Errors\n    /// The source does not give it, or the load did not read it.\n",
+        );
+        gate(out, read.feature.as_deref());
         let _ = writeln!(
             out,
-            "    pub fn {name}(&self) -> Result<Option<{result}>, Error> {{\n        \
-             self.0.{call}(\"{}\")\n    }}",
-            field.id
+            "    pub fn {name}(&self) -> Result<{}, Error> {{\n        self.0.{}\n    }}",
+            read.result, read.call
         );
+        if field.form == Form::Link {
+            let _ = writeln!(
+                out,
+                "\n    /// The full path of the target of [`{name}`](Self::{name}), also when the load did\n    \
+                 /// not read it.\n    ///\n    /// # Errors\n    \
+                 /// The source does not give it, or the load did not read this object.\n    \
+                 pub fn {name}_name(&self) -> Result<Option<Cow<'v, str>>, Error> {{\n        \
+                 self.0.text(\"{}\")\n    }}",
+                field.id
+            );
+        }
+        if let Some(name) = words_type(module, kind, field) {
+            words_of(&mut words, &name, kind, field);
+        }
     }
     out.push_str("}\n");
+    let (declared, used) = if out[start..].contains("'v") {
+        ("<'v>", "'v")
+    } else {
+        ("", "'_")
+    };
+    out.insert_str(start, &format!("\nimpl{declared} {class}<{used}> {{\n"));
+    out.push_str(&words);
+}
+
+/// The attribute of a method that needs the feature of another module.
+fn gate(out: &mut String, feature: Option<&str>) {
+    if let Some(feature) = feature {
+        let _ = writeln!(out, "    #[cfg(feature = \"{feature}\")]");
+    }
+}
+
+/// The choice of the words of a field.
+fn words_of(out: &mut String, name: &str, kind: &Kind, field: &Field) {
+    let _ = writeln!(
+        out,
+        "\nwords! {{\n    /// The words of `{}` of `{}`.\n    {name} {{",
+        field.label, kind.id
+    );
+    for word in &field.words.known {
+        let _ = writeln!(
+            out,
+            "        {} = \"{word}\",",
+            names_of(&format!("_/{word}"))
+        );
+    }
+    out.push_str("    }\n}\n");
 }
 
 fn edit_type(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
@@ -298,8 +437,8 @@ fn edit_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
     out.push_str("edit_kind! {\n");
     out.push_str(&doc(
         &format!(
-            "The changes to one ``{}`` in a transaction. A `set_` method sets a field,\n\
-             and a `clear_` method clears it.",
+            "The changes to one ``{}`` in a transaction. A ``set_`` method sets a field,\n\
+             and a ``clear_`` method clears it.",
             kind.id
         ),
         "    ",
@@ -328,19 +467,20 @@ fn edit_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
         }
         let clear = field.clear_name(RS);
         let set = format!("set{}", clear.strip_prefix("clear").unwrap_or(&clear));
-        let (argument, value) = write(field.form);
+        let (argument, value) = write(module, kind, field);
         separate(&mut body);
         let _ = writeln!(body, "    /// Sets `{}`.\n    ///", field.label);
         body.push_str(&doc(&field.doc(), "    "));
         let _ = writeln!(
             body,
-            "    pub fn {set}(&mut self, {argument}) -> &mut Self {{\n        \
+            "    pub fn {set}{generic}(&mut self, {argument}) -> &mut Self {{\n        \
              self.0.set(\"{id}\", {value});\n        self\n    }}\n\n    \
              /// Clears `{label}`.\n    \
              pub fn {clear}(&mut self) -> &mut Self {{\n        \
              self.0.clear(\"{id}\");\n        self\n    }}",
             id = field.id,
-            label = field.label
+            label = field.label,
+            generic = if argument.contains("'s") { "<'s>" } else { "" }
         );
     }
     if !body.is_empty() {

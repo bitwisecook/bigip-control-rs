@@ -3958,9 +3958,6 @@ class PolicyAgentSsoConfigurationSelect(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
-    @property
     def sso_name(self) -> str | None:
         """sso-name."""
 
@@ -4586,9 +4583,6 @@ class ProfileAccess(Object):
     def secure_cookie(self) -> str | None:
         """secure-cookie. Default: ``true``."""
     @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
-    @property
     def sso_name(self) -> str | None:
         """sso-name."""
     @property
@@ -5019,9 +5013,6 @@ class ProfileExchange(Object):
     @property
     def active_sync_sso_config(self) -> str | None:
         """active-sync-sso-config."""
-    @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
     @property
     def active_sync_url(self) -> str | None:
         """active-sync-url."""

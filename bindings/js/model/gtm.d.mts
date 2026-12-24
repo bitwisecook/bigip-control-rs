@@ -1737,17 +1737,27 @@ export class PoolA extends $kinds.KindObject {
   /** verify-member-availability. Default: `enabled`. */
   get verifyMemberAvailability(): string | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<PoolAMembers>;
 }
 
 /**
  * gtm/pool/a/members.
  *
- * Kind `gtm/pool/a/members`. Access: refer.
+ * Kind `gtm/pool/a/members`. Access: read.
  */
 export class PoolAMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/a/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** monitor. Default: `default`. */
+  get monitor(): string | null;
 }
 
 /**
@@ -1821,17 +1831,27 @@ export class PoolAaaa extends $kinds.KindObject {
   /** verify-member-availability. Default: `enabled`. */
   get verifyMemberAvailability(): string | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<PoolAaaaMembers>;
 }
 
 /**
  * gtm/pool/aaaa/members.
  *
- * Kind `gtm/pool/aaaa/members`. Access: refer.
+ * Kind `gtm/pool/aaaa/members`. Access: read.
  */
 export class PoolAaaaMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/aaaa/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** monitor. Default: `default`. */
+  get monitor(): string | null;
 }
 
 /**
@@ -1887,37 +1907,55 @@ export class PoolCname extends $kinds.KindObject {
   /** verify-member-availability. Default: `enabled`. */
   get verifyMemberAvailability(): string | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<PoolCnameMembers>;
 }
 
 /**
  * gtm/pool/cname/members.
  *
- * Kind `gtm/pool/cname/members`. Access: refer.
+ * Kind `gtm/pool/cname/members`. Access: read.
  */
 export class PoolCnameMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/cname/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
  * gtm/pool/https.
  *
- * Kind `gtm/pool/https`. Access: refer.
+ * Kind `gtm/pool/https`. Access: read.
  */
 export class PoolHttps extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/https";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** members. */
+  get members(): $kinds.Parts<PoolHttpsMembers>;
 }
 
 /**
  * gtm/pool/https/members.
  *
- * Kind `gtm/pool/https/members`. Access: refer.
+ * Kind `gtm/pool/https/members`. Access: read.
  */
 export class PoolHttpsMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/https/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1975,17 +2013,25 @@ export class PoolMx extends $kinds.KindObject {
   /** verify-member-availability. Default: `enabled`. */
   get verifyMemberAvailability(): string | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<PoolMxMembers>;
 }
 
 /**
  * gtm/pool/mx/members.
  *
- * Kind `gtm/pool/mx/members`. Access: refer.
+ * Kind `gtm/pool/mx/members`. Access: read.
  */
 export class PoolMxMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/mx/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2043,17 +2089,25 @@ export class PoolNaptr extends $kinds.KindObject {
   /** verify-member-availability. Default: `enabled`. */
   get verifyMemberAvailability(): string | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<PoolNaptrMembers>;
 }
 
 /**
  * gtm/pool/naptr/members.
  *
- * Kind `gtm/pool/naptr/members`. Access: refer.
+ * Kind `gtm/pool/naptr/members`. Access: read.
  */
 export class PoolNaptrMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/naptr/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2111,37 +2165,55 @@ export class PoolSrv extends $kinds.KindObject {
   /** verify-member-availability. Default: `enabled`. */
   get verifyMemberAvailability(): string | null;
   /** members. */
-  get members(): string | null;
+  get members(): $kinds.Parts<PoolSrvMembers>;
 }
 
 /**
  * gtm/pool/srv/members.
  *
- * Kind `gtm/pool/srv/members`. Access: refer.
+ * Kind `gtm/pool/srv/members`. Access: read.
  */
 export class PoolSrvMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/srv/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
  * gtm/pool/svcb.
  *
- * Kind `gtm/pool/svcb`. Access: refer.
+ * Kind `gtm/pool/svcb`. Access: read.
  */
 export class PoolSvcb extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/svcb";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** members. */
+  get members(): $kinds.Parts<PoolSvcbMembers>;
 }
 
 /**
  * gtm/pool/svcb/members.
  *
- * Kind `gtm/pool/svcb/members`. Access: refer.
+ * Kind `gtm/pool/svcb/members`. Access: read.
  */
 export class PoolSvcbMembers extends $kinds.KindObject {
   static readonly KIND: "gtm/pool/svcb/members";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** member-order. */
+  get memberOrder(): bigint | null;
+  /** ratio. Default: `1`. */
+  get ratio(): bigint | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2316,19 +2388,23 @@ export class Server extends $kinds.KindObject {
   /** virtual-server-discovery. Default: `disabled`. */
   get virtualServerDiscovery(): string | null;
   /** devices. */
-  get devices(): string | null;
+  get devices(): $kinds.Parts<ServerDevices>;
   /** virtual-servers. */
-  get virtualServers(): string | null;
+  get virtualServers(): $kinds.Parts<ServerVirtualServers>;
 }
 
 /**
  * gtm/server/devices.
  *
- * Kind `gtm/server/devices`. Access: refer.
+ * Kind `gtm/server/devices`. Access: read.
  */
 export class ServerDevices extends $kinds.KindObject {
   static readonly KIND: "gtm/server/devices";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** addresses. */
+  get addresses(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2447,6 +2523,22 @@ export class WideipA extends $kinds.KindObject {
   get undefined(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
+  /** pools. */
+  get pools(): $kinds.Parts<WideipAPools>;
+}
+
+/**
+ * gtm/wideip/a/pools.
+ *
+ * Kind `gtm/wideip/a/pools`. Access: read.
+ */
+export class WideipAPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/a/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
@@ -2495,6 +2587,22 @@ export class WideipAaaa extends $kinds.KindObject {
   get undefined(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
+  /** pools. */
+  get pools(): $kinds.Parts<WideipAaaaPools>;
+}
+
+/**
+ * gtm/wideip/aaaa/pools.
+ *
+ * Kind `gtm/wideip/aaaa/pools`. Access: read.
+ */
+export class WideipAaaaPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/aaaa/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
@@ -2543,16 +2651,48 @@ export class WideipCname extends $kinds.KindObject {
   get undefined(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
+  /** pools. */
+  get pools(): $kinds.Parts<WideipCnamePools>;
+}
+
+/**
+ * gtm/wideip/cname/pools.
+ *
+ * Kind `gtm/wideip/cname/pools`. Access: read.
+ */
+export class WideipCnamePools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/cname/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
  * gtm/wideip/https.
  *
- * Kind `gtm/wideip/https`. Access: refer.
+ * Kind `gtm/wideip/https`. Access: read.
  */
 export class WideipHttps extends $kinds.KindObject {
   static readonly KIND: "gtm/wideip/https";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** pools. */
+  get pools(): $kinds.Parts<WideipHttpsPools>;
+}
+
+/**
+ * gtm/wideip/https/pools.
+ *
+ * Kind `gtm/wideip/https/pools`. Access: read.
+ */
+export class WideipHttpsPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/https/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
@@ -2601,6 +2741,22 @@ export class WideipMx extends $kinds.KindObject {
   get undefined(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
+  /** pools. */
+  get pools(): $kinds.Parts<WideipMxPools>;
+}
+
+/**
+ * gtm/wideip/mx/pools.
+ *
+ * Kind `gtm/wideip/mx/pools`. Access: read.
+ */
+export class WideipMxPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/mx/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
@@ -2649,6 +2805,22 @@ export class WideipNaptr extends $kinds.KindObject {
   get undefined(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
+  /** pools. */
+  get pools(): $kinds.Parts<WideipNaptrPools>;
+}
+
+/**
+ * gtm/wideip/naptr/pools.
+ *
+ * Kind `gtm/wideip/naptr/pools`. Access: read.
+ */
+export class WideipNaptrPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/naptr/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
@@ -2697,14 +2869,46 @@ export class WideipSrv extends $kinds.KindObject {
   get undefined(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
+  /** pools. */
+  get pools(): $kinds.Parts<WideipSrvPools>;
+}
+
+/**
+ * gtm/wideip/srv/pools.
+ *
+ * Kind `gtm/wideip/srv/pools`. Access: read.
+ */
+export class WideipSrvPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/srv/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }
 
 /**
  * gtm/wideip/svcb.
  *
- * Kind `gtm/wideip/svcb`. Access: refer.
+ * Kind `gtm/wideip/svcb`. Access: read.
  */
 export class WideipSvcb extends $kinds.KindObject {
   static readonly KIND: "gtm/wideip/svcb";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** pools. */
+  get pools(): $kinds.Parts<WideipSvcbPools>;
+}
+
+/**
+ * gtm/wideip/svcb/pools.
+ *
+ * Kind `gtm/wideip/svcb/pools`. Access: read.
+ */
+export class WideipSvcbPools extends $kinds.KindObject {
+  static readonly KIND: "gtm/wideip/svcb/pools";
+  static readonly ACCESS: "read";
+  /** order. */
+  get order(): bigint | null;
+  /** ratio. */
+  get ratio(): bigint | null;
 }

@@ -181,6 +181,8 @@ export class ApplicationService extends $kinds.KindObject {
   get templatePrerequisiteErrors(): string | null;
   /** traffic-group. Default: `default`. */
   get trafficGroup(): string | null;
+  /** state. */
+  get state(): string | null;
 }
 
 /**
@@ -221,6 +223,8 @@ export class ApplicationTemplate extends $kinds.KindObject {
   get verificationStatus(): string | null;
   /** actions. */
   get actions(): string | null;
+  /** state. */
+  get state(): string | null;
 }
 
 /**
@@ -1413,8 +1417,8 @@ export class FileApacheSslCert extends $kinds.KindObject {
   get createdBy(): string | null;
   /** email. */
   get email(): string | null;
-  /** expiration-date. */
-  get expirationDate(): bigint | null;
+  /** not-after. */
+  get notAfter(): bigint | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */
@@ -1758,7 +1762,7 @@ export class FileSslCert extends $kinds.KindObject {
   /** Issuer. The device sets it. */
   get issuer(): string | null;
   /** Expires. Unit: seconds since 1970. The device sets it. */
-  get expirationDate(): bigint | null;
+  get notAfter(): bigint | null;
   /** Key type. Default: `rsa-private`. The device sets it. */
   get keyType(): string | null;
   /** Key size. Unit: bits. The device sets it. */
@@ -1773,6 +1777,14 @@ export class FileSslCert extends $kinds.KindObject {
   get systemPath(): string | null;
   /** Certificates in the bundle. The device sets it. */
   get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificates>;
+  /** Serial number. The device sets it. */
+  get serialNumber(): string | null;
+  /** Subject alternative names. The device sets it. */
+  get subjectAlternativeName(): string | null;
+  /** Valid from. Unit: seconds since 1970. The device sets it. */
+  get notBefore(): bigint | null;
+  /** Digest of the public key. The device sets it. */
+  get publicKey(): string | null;
   /** app-service. */
   get appService(): string | null;
   /** cert-validation-options. Default: `0`. */
@@ -1801,14 +1813,10 @@ export class FileSslCert extends $kinds.KindObject {
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
-  /** serial-number. */
-  get serialNumber(): string | null;
   /** size. */
   get size(): bigint | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** subject-alternative-name. */
-  get subjectAlternativeName(): string | null;
   /** updated-by. */
   get updatedBy(): string | null;
   /** version. */
@@ -1898,11 +1906,6 @@ export class FileSslCertEdit extends $kinds.KindEdit {
   set revision(value: bigint | number);
   /** Clears `revision`. */
   clearRevision(): void;
-  /** serial-number. */
-  get serialNumber(): never;
-  set serialNumber(value: string);
-  /** Clears `serial-number`. */
-  clearSerialNumber(): void;
   /** size. */
   get size(): never;
   set size(value: bigint | number);
@@ -1913,11 +1916,6 @@ export class FileSslCertEdit extends $kinds.KindEdit {
   set sourcePath(value: string);
   /** Clears `source-path`. */
   clearSourcePath(): void;
-  /** subject-alternative-name. */
-  get subjectAlternativeName(): never;
-  set subjectAlternativeName(value: string);
-  /** Clears `subject-alternative-name`. */
-  clearSubjectAlternativeName(): void;
   /** updated-by. */
   get updatedBy(): never;
   set updatedBy(value: string);
@@ -1947,8 +1945,8 @@ export class FileSslCertBundleCertificates extends $kinds.KindObject {
   get subject(): string | null;
   /** issuer. The device sets it. */
   get issuer(): string | null;
-  /** expiration-date. The device sets it. */
-  get expirationDate(): bigint | null;
+  /** not-after. The device sets it. */
+  get notAfter(): bigint | null;
   /** key-type. The device sets it. */
   get keyType(): string | null;
   /** certificate-key-size. The device sets it. */
@@ -1957,6 +1955,14 @@ export class FileSslCertBundleCertificates extends $kinds.KindObject {
   get certificateKeyCurveName(): string | null;
   /** fingerprint. The device sets it. */
   get fingerprint(): string | null;
+  /** Serial number. The device sets it. */
+  get serialNumber(): string | null;
+  /** Subject alternative names. The device sets it. */
+  get subjectAlternativeName(): string | null;
+  /** Valid from. Unit: seconds since 1970. The device sets it. */
+  get notBefore(): bigint | null;
+  /** Digest of the public key. The device sets it. */
+  get publicKey(): string | null;
 }
 
 /**
@@ -2079,24 +2085,28 @@ export class FileSslCsr extends $kinds.KindObject {
 export class FileSslKey extends $kinds.KindObject {
   static readonly KIND: "sys/file/ssl-key";
   static readonly ACCESS: "read";
+  /** Key type. Default: `rsa-private`. The device sets it. */
+  get keyType(): string | null;
+  /** Key size. Unit: bits. The device sets it. */
+  get keySize(): bigint | null;
+  /** Curve. Default: `none`. The device sets it. */
+  get curveName(): string | null;
+  /** Cache path. */
+  get cachePath(): string | null;
+  /** System path. The device sets it. */
+  get systemPath(): string | null;
+  /** Digest of the public key. The device sets it. */
+  get publicKey(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** cache-path. */
-  get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
   /** create-time. */
   get createTime(): string | null;
   /** created-by. */
   get createdBy(): string | null;
-  /** curve-name. Default: `none`. */
-  get curveName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** key-size. */
-  get keySize(): bigint | null;
-  /** key-type. Default: `rsa-private`. */
-  get keyType(): string | null;
   /** last-update-time. */
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
@@ -2113,8 +2123,6 @@ export class FileSslKey extends $kinds.KindObject {
   get size(): bigint | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** system-path. */
-  get systemPath(): string | null;
   /** updated-by. */
   get updatedBy(): string | null;
 }
@@ -2163,8 +2171,8 @@ export class FileSystemSslCert extends $kinds.KindObject {
   get createdBy(): string | null;
   /** email. */
   get email(): string | null;
-  /** expiration-date. */
-  get expirationDate(): bigint | null;
+  /** not-after. */
+  get notAfter(): bigint | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */
@@ -2917,8 +2925,6 @@ export class LogConfigDestinationIpfix extends $kinds.KindObject {
   get description(): string | null;
   /** pool-name. */
   get poolName(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** protocol-version. Default: `ipfix`. */
   get protocolVersion(): string | null;
   /** serverssl-profile. */

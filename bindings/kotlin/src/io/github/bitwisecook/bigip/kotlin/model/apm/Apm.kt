@@ -3527,10 +3527,6 @@ val PolicyAgentSsoConfigurationSelect.appService: String?
 val PolicyAgentSsoConfigurationSelect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** null. The device sets it. */
-val PolicyAgentSsoConfigurationSelect.null_: String?
-    get() = null_().orElse(null)
-
 /** sso-name. */
 val PolicyAgentSsoConfigurationSelect.ssoName: String?
     get() = ssoName().orElse(null)
@@ -4116,10 +4112,6 @@ val ProfileAccess.scope: String?
 val ProfileAccess.secureCookie: String?
     get() = secureCookie().orElse(null)
 
-/** null. The device sets it. */
-val ProfileAccess.null_: String?
-    get() = null_().orElse(null)
-
 /** sso-name. */
 val ProfileAccess.ssoName: String?
     get() = ssoName().orElse(null)
@@ -4455,10 +4447,6 @@ val ProfileExchange.activeSyncAuthType: String?
 /** active-sync-sso-config. */
 val ProfileExchange.activeSyncSsoConfig: String?
     get() = activeSyncSsoConfig().orElse(null)
-
-/** null. The device sets it. */
-val ProfileExchange.null_: String?
-    get() = null_().orElse(null)
 
 /** active-sync-url. */
 val ProfileExchange.activeSyncUrl: String?

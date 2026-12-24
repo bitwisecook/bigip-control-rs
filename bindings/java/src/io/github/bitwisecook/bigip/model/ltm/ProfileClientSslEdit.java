@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.PartsEdit;
 
 /**
  * The changes to one <code>ltm/profile/client-ssl</code> in a transaction. A setter sets a field,
@@ -1136,5 +1137,14 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>source-ip-whitelist</code>: the field takes its default. */
     public void clearSourceIpWhitelist() {
         clearField("source-ip-whitelist");
+    }
+
+    /**
+     * cert-key-chain.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<ProfileClientSslCertKeyChainEdit> certKeyChain() {
+        return parts("cert-key-chain", ProfileClientSslCertKeyChainEdit::new);
     }
 }

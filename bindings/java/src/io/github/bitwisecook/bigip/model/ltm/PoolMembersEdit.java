@@ -269,4 +269,33 @@ public final class PoolMembersEdit extends Edit {
     public void clearProfiles() {
         clearField("profiles");
     }
+
+    /**
+     * Sets: fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value. Null is refused: call <code>clearFqdn</code>
+     */
+    public void setFqdn(String value) {
+        change("fqdn", value, "clearFqdn");
+    }
+
+    /** Clears <code>fqdn</code>: the field takes its default. */
+    public void clearFqdn() {
+        clearField("fqdn");
+    }
+
+    /**
+     * Sets: fqdn-autopopulate. Default: <code>disabled</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value the value. Null is refused: call <code>clearFqdnAutopopulate</code>
+     */
+    public void setFqdnAutopopulate(String value) {
+        change("fqdn-autopopulate", value, "clearFqdnAutopopulate");
+    }
+
+    /** Clears <code>fqdn-autopopulate</code>: the field takes its default. */
+    public void clearFqdnAutopopulate() {
+        clearField("fqdn-autopopulate");
+    }
 }

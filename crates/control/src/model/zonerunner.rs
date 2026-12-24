@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, OrKeyword, PartsEdit};
 
 read_kind! {
     /// ZoneRunner options.
@@ -28,7 +29,7 @@ impl<'v> Options<'v> {
     /// Recursion.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn recursion(&self) -> Result<Option<bool>, Error> {
         self.0.flag("recursion")
     }
@@ -36,7 +37,7 @@ impl<'v> Options<'v> {
     /// Version answer.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
     }
@@ -44,7 +45,7 @@ impl<'v> Options<'v> {
     /// Maximum journal size.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_journal_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("max-journal-size")
     }
@@ -52,15 +53,15 @@ impl<'v> Options<'v> {
     /// Check integrity.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_integrity(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-integrity")
     }
 }
 
 edit_kind! {
-    /// The changes to one `zonerunner/options` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `zonerunner/options` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     OptionsEdit, "zonerunner/options"
 }
 
@@ -133,7 +134,7 @@ impl<'v> Record<'v> {
     /// TTL.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ttl(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl")
     }
@@ -141,15 +142,15 @@ impl<'v> Record<'v> {
     /// Data of each record, one on each line, in sorted order.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("data")
     }
 }
 
 edit_kind! {
-    /// The changes to one `zonerunner/record` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `zonerunner/record` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     RecordEdit, "zonerunner/record"
 }
 
@@ -194,7 +195,7 @@ impl<'v> ViewObject<'v> {
     /// Clients that the view matches, after its own address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn match_clients(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("match-clients")
     }
@@ -202,15 +203,15 @@ impl<'v> ViewObject<'v> {
     /// Loopback address of the view. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn address(&self) -> Result<Option<Address>, Error> {
         self.0.address("address")
     }
 }
 
 edit_kind! {
-    /// The changes to one `zonerunner/view` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `zonerunner/view` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     ViewObjectEdit, "zonerunner/view"
 }
 
@@ -241,7 +242,7 @@ impl<'v> Zone<'v> {
     /// Zone type. Default: `master`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -249,7 +250,7 @@ impl<'v> Zone<'v> {
     /// Clients that can send a dynamic update.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_update(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("allow-update")
     }
@@ -257,7 +258,7 @@ impl<'v> Zone<'v> {
     /// SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn soa(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("soa")
     }
@@ -265,7 +266,7 @@ impl<'v> Zone<'v> {
     /// Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_servers(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name-servers")
     }
@@ -273,15 +274,15 @@ impl<'v> Zone<'v> {
     /// Zone file. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
 }
 
 edit_kind! {
-    /// The changes to one `zonerunner/zone` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `zonerunner/zone` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     ZoneEdit, "zonerunner/zone"
 }
 

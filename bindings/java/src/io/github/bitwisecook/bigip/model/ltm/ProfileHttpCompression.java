@@ -17,14 +17,14 @@ import java.util.OptionalLong;
 /**
  * ltm/profile/http-compression.
  *
- * <p>Kind <code>ltm/profile/http-compression</code>. Access: read.
+ * <p>Kind <code>ltm/profile/http-compression</code>. Access: manage.
  */
 public final class ProfileHttpCompression extends TypedObject {
     /** The kind. */
     public static final String KIND = "ltm/profile/http-compression";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.

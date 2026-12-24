@@ -11,18 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * gtm/server/devices.
  *
- * <p>Kind <code>gtm/server/devices</code>. Access: refer.
+ * <p>Kind <code>gtm/server/devices</code>. Access: read.
  */
 public final class ServerDevices extends TypedObject {
     /** The kind. */
     public static final String KIND = "gtm/server/devices";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,5 +43,25 @@ public final class ServerDevices extends TypedObject {
      */
     public static Map<String, ServerDevices> allIn(View view) {
         return all(view, KIND, ServerDevices::new);
+    }
+
+    /**
+     * addresses.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> addresses() {
+        return readText("addresses");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> description() {
+        return readText("description");
     }
 }
