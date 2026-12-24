@@ -283,7 +283,8 @@ const fn reference(language: Language) -> &'static str {
         | Language::Go
         | Language::Java
         | Language::Kotlin
-        | Language::Swift => "ref",
+        | Language::Swift
+        | Language::Ruby => "ref",
         _ => "key",
     }
 }

@@ -84,7 +84,7 @@ EXAMPLE_FILES = {
     "ruby": ("bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",
              "bindings/ruby/examples/estate/estate.rb", "bindings/ruby/examples/estate.svg",
              "bindings/ruby/examples/orchestrator/rollout.rb", "bindings/ruby/examples/canary.svg", "bindings/ruby/examples/driver/rest.rb", "bindings/ruby/examples/driver/inspect_rest.rb", "bindings/ruby/examples/driver/rest_target.rb",
-             "bindings/ruby/examples/adaptor/archive.rb", "bindings/ruby/examples/driver/tmsh.rb",
+             "bindings/ruby/examples/adaptor/certificate_path.rb", "bindings/ruby/examples/adaptor/archive.rb", "bindings/ruby/examples/driver/tmsh.rb",
              "bindings/ruby/examples/profile/timing.rb", "fixtures/profiler/rule-timing.json",
              "bindings/ruby/examples/profile/sample_timing.rb",
              "bindings/ruby/examples/profile/sample_connections.rb",

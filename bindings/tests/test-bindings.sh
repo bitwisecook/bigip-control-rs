@@ -243,7 +243,11 @@ for language in "$@"; do
             for test in view drivers transaction secret wait run claim; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/adaptor/${test}_test.rb" >&2
             done
-            ruby -w -Ibindings/ruby/lib bindings/ruby/test/model/kinds_test.rb >&2
+            for test in kinds certificate_path; do
+                ruby -w -Ibindings/ruby/lib "bindings/ruby/test/model/${test}_test.rb" >&2
+            done
+            ruby -w -Ibindings/ruby/lib bindings/ruby/examples/adaptor/certificate_path.rb \
+                fixtures/tls-path/backup.ucs /Shop/checkout >&2
             python3 bindings/tests/test_abi_version.py bindings/ruby lib/bigip/adaptor/native.rb -- \
                 ruby -Ilib -e 'require "bigip"; BigIP::FixtureDevice.with_pool("/Common/web", [])' >&2
             python3 bindings/tests/test_errors.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/errors_fixture.rb >&2

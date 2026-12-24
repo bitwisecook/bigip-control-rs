@@ -172,17 +172,29 @@ module BigIP
     def recover: () -> Array[RunStatus]
   end
 
+  class AccountAccess
+    attr_reader account: String
+    attr_reader shell: String
+    attr_reader roles: Hash[String, String]
+
+    def sees_all_partitions?: () -> bool
+  end
+
+  type load_target = singleton(Model::KindObject) | String | Model::target
+
   class Device
     attr_reader authority: String
 
-    def key: (String kind, String path) -> Key
-    def load: (?kind: String?, ?keys: Array[Key], ?follow: Array[String], ?whole: bool, ?timeout: Numeric?) -> View
-    def statistics: (View view, String kind, ?timeout: Numeric?) -> Hash[String, untyped]
+    def key: (String | singleton(Model::KindObject) kind, ?String name) -> Key
+    def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> View
+    def identity: (?timeout: Numeric?) -> DeviceIdentity
+    def access: (?timeout: Numeric?) -> AccountAccess?
+    def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
     def transaction: (?request_id: String?, ?owner: String?) -> Transaction
     def restore: (Hash[String, untyped] | String stored) -> Transaction
-    def adopt: (Array[Key] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]
-    def claims: (Array[Key] keys) -> Array[Claim?]
-    def relinquish: (Array[Key] keys, owner: String, actor: String, approval: String) -> Array[Claim]
+    def adopt: (Model::target | Array[Model::target] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]
+    def claims: (Model::target | Array[Model::target] keys) -> Array[Claim?]
+    def relinquish: (Model::target | Array[Model::target] keys, owner: String, actor: String, approval: String) -> Array[Claim]
   end
 
   class Claim
@@ -248,20 +260,24 @@ module BigIP
   end
 
   class View
-    include Enumerable[Observation]
+    include Enumerable[Model::KindObject]
 
     attr_reader authority: String
+    attr_reader observations: Array[Observation]
     attr_reader differences: Array[SourceDifference]
 
-    def each: () { (Observation observation) -> void } -> self
-            | () -> Enumerator[Observation, self]
+    def all: [T] (Model::_Kind[T] type) -> Hash[String, T]
+    def []: [T] (Model::_Kind[T] type, ?String name) -> T?
+          | (Model::target target) -> Model::KindObject?
+    def fetch: [T] (Model::_Kind[T] type, ?String name) -> T
+             | (Model::target target) -> Model::KindObject
+             | [T, U] (Model::_Kind[T] type, ?String name) { () -> U } -> (T | U)
+    def observation: (Model::target target) -> Observation?
+    def refused: () -> Hash[String, Error]
+    def each: () { (Model::KindObject object) -> void } -> self
+            | () -> Enumerator[Model::KindObject, self]
     def size: () -> Integer
     def length: () -> Integer
-    def keys: () -> Array[Key]
-    def get: (Key key) -> Observation?
-    def []: (Key key) -> Observation?
-    def fetch: (Key key) -> Observation
-    def key?: (Key key) -> bool
   end
 
   class Pending
@@ -331,14 +347,18 @@ module BigIP
     attr_reader request_id: String
 
     def run: () -> Run?
-    def set: (Key key, Array[String] path, field_value value) -> self
-    def clear: (Key key, Array[String] path) -> self
-    def pending: (Key key, Array[String] path, String source) -> self
-    def add: (Key key, Hash[String | Symbol, field_value | Pending] fields) -> self
-    def delete: (Key key) -> self
-    def activation: (Key key, "copy" | "in-place" mode) -> self
-    def converge: (Key key, Hash[String | Symbol, field_value | Pending | nil] desired, ?managed: Array[String]?) -> self
-    def secret: (Key key, Array[String] path, SecretToken token) -> self
+    def set: (Model::target key, Array[String] path, field_value value) -> self
+    def clear: (Model::target key, Array[String] path) -> self
+    def pending: (Model::target key, Array[String] path, String source) -> self
+    def edit: [E] (Model::_Editable[E] target) { (E edit) -> void } -> self
+            | [E] (Model::_Editable[E] target) -> E
+            | (Key target) { (untyped edit) -> void } -> self
+            | (Key target) -> untyped
+    def add: (Model::target key, ?Hash[String | Symbol, field_value | Pending] fields) ?{ (untyped edit) -> void } -> self
+    def delete: (Model::target key) -> self
+    def activation: (Model::target key, "copy" | "in-place" mode) -> self
+    def converge: (Model::target key, Hash[String | Symbol, field_value | Pending | nil] desired, ?managed: Array[String]?) -> self
+    def secret: (Model::target key, Array[String] path, SecretToken token) -> self
     def stored: () -> Hash[String, untyped]
     def load: (?timeout: Numeric?) -> self
     def preview: () -> Preview
