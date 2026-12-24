@@ -546,6 +546,8 @@ type RunStatus struct {
 	State string
 	// Attempts is the number of attempts.
 	Attempts uint32
+	// Cause is why the run did not commit or is in doubt, or nil.
+	Cause error
 }
 
 // WaitError says that the context of a call ended its wait. It unwraps to the

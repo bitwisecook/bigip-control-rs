@@ -144,7 +144,8 @@ test("a sync prepared transaction switches on commit, or stops", { skip }, () =>
   second.set(item, ["caption"], "Again");
   second.set(pool, ["members", WEB1, "ratio"], 3);
   const held = second.prepare();
-  assert.equal(held.stop().state, "stopped");
+  const stopped = held.stop();
+  assert.deepEqual([stopped.state, stopped.cause.class], ["stopped", "cancelled"]);
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.locks, 0);
   held[Symbol.dispose ?? Symbol.for("nodejs.dispose")]();

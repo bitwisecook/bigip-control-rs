@@ -193,7 +193,7 @@ edit.clear_description
 | `preview.in_place` | Each owner that changes in place, before the switch, an `InPlaceOwner` with `target` and `reason` |
 | `preview.warnings` | What the plan cannot check and the program should, a `PreviewWarning` with `code`, `target` and `reason`. It blocks nothing |
 | `preview.groups` | Each group of an ordered plan, an `OrderedGroup` with `driver` and `keys`. Empty when one driver carries the change. |
-| `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
+| `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state`, `attempts` and `cause`. The cause is the error that says why the run did not commit or is in doubt, or nil |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |
 | `prepared.run`, `prepared.preview` | The `Run`, and the qualified `Preview` that it prepared |
 | `prepared.commit(timeout: nil)`, `prepared.stop` | Sends the switch and gives the `Outcome`, or aborts and gives the `RunStatus`. Each uses it up: a second one raises `ConflictError` with `bigip.prepare.done`. |
