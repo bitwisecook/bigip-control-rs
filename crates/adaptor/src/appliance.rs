@@ -1676,6 +1676,7 @@ fn planned(
     plan.blockers
         .extend(crate::codec::node::refuse_made(&edits, baselines));
     crate::codec::ssl::check(&edits, baselines, &mut plan);
+    crate::codec::firewall::check_schedules(&mut plan, baselines);
     if !tmsh {
         crate::codec::ssl::repeat_tokens(&edits, &mut plan);
     }
