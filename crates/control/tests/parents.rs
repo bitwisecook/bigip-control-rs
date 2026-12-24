@@ -110,7 +110,54 @@ fn warnings(device: &Device, names: &[&str]) -> Vec<String> {
             .all(|one| one.code == "bigip.preview.inherited")
     );
     let texts = preview.warnings.iter().map(|one| one.message.clone());
-    texts.collect()
+    let (own, texts): (Vec<_>, _) = texts.partition(|text| text.contains("an own one"));
+    assert_eq!(own.len(), names.len(), "{own:?}");
+    texts
+}
+
+/// The lab saw that a value of a profile that a write gives does not follow the
+/// parent again, also when it is the old one.
+#[test]
+fn a_change_warns_that_a_revert_ends_what_a_profile_follows() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        let base = ObjectRef::new("ltm/profile/client-ssl", "/P/base");
+        let child = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+        let mut tx = device.transaction(None);
+        tx.add(&base, [("alert-timeout".to_owned(), "20".into())]);
+        assert!(tx.commit(&call).unwrap().is_committed());
+        let mut tx = device.transaction(None);
+        tx.add(
+            &child,
+            [
+                ("alert-timeout".to_owned(), "20".into()),
+                ("defaults-from".to_owned(), "/P/base".into()),
+            ],
+        );
+        assert!(tx.commit(&call).unwrap().is_committed());
+
+        let warnings = |field: &str| {
+            let mut tx = device.transaction(None);
+            tx.set(&child, &[field], "30".into());
+            tx.load(&call).unwrap();
+            let texts = tx.preview().warnings.into_iter().map(|one| one.message);
+            texts
+                .filter(|text| text.contains("an own one"))
+                .collect::<Vec<_>>()
+        };
+        let found = warnings("alert-timeout");
+        assert_eq!(found.len(), 1, "{driver}: {found:?}");
+        let text = "the old value of alert-timeout an own one";
+        assert!(found[0].contains(text), "{found:?}");
+        assert_eq!(warnings("description"), [""; 0], "{driver}");
+
+        // Another value than that of the parent is an own one already.
+        let own = json!({"alertTimeout": "40", "defaultsFrom": "/P/base"});
+        fixture.add_object("ltm/profile/client-ssl", "/P/tls", &own);
+        assert_eq!(warnings("alert-timeout"), [""; 0], "{driver}");
+    }
 }
 
 #[test]
