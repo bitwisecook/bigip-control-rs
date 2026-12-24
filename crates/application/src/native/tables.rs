@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use bigip_call::Problem;
 use bigip_object::name::split_port;
 use bigip_object::{Address, Field, Form, Kind, ObjectRef, Schema, Value};
-use bigip_planner::{Desired, Edit};
+use bigip_planner::{Desired, Edit, root};
 use serde_json::{Map, Value as Json};
 
 use super::compile::{full_path, literal};
@@ -218,6 +218,28 @@ fn object(
         desired.insert("context".into(), Desired::Value(side.into()));
     }
     Ok(entry(key.clone().part(kind, name), desired))
+}
+
+/// The fields of a rule of an LTM policy that a bridge makes.
+pub(super) fn rule_fields(
+    rule: &ObjectRef,
+    fields: &Map<String, Json>,
+    schema: &Schema,
+) -> Result<BTreeMap<Box<str>, Value>, Problem> {
+    let policy = root(rule);
+    let name = rule.name.as_deref().unwrap_or_default().to_owned();
+    let fields = Json::Object(fields.clone());
+    let Edit::Converge { desired, .. } = object(policy, "rules", (&name, &fields), &[], schema)?
+    else {
+        unreachable!("an entry of a table converges")
+    };
+    desired
+        .into_iter()
+        .map(|(field, value)| match value {
+            Desired::Value(value) => Ok((field, value)),
+            _ => Err(invalid(format!("{rule} needs a value for {field}"))),
+        })
+        .collect()
 }
 
 /// The side of a virtual server that takes an SSL profile of the document.

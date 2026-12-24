@@ -297,7 +297,28 @@ listener:
     - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
 ```
 
-`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed, so it writes none of them. A REST, tmsh or archive read shows the rule.
+`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. A borrowed bridge writes none of them. A REST, tmsh or archive read shows the rule.
+
+A managed bridge makes the rule, the profile and the entry of the LTM policy in the virtual server, each one only if it is absent:
+
+```yaml
+  bridges:
+    - to: protection
+      through: ltm/policy/rules
+      name: /P/routing
+      entry: shop
+      management: managed
+      spec:
+        ordinal: 1
+        conditions: ['http-uri path starts-with values { /shop }']
+```
+
+- `spec` has the fields of the rule. The bridge gives the rule the action `asm enable policy` with the WAF policy, before the `actions` of `spec`. The rule needs its `ordinal`.
+- The LTM policy must exist, or be a component of the same document. A rule of the bridge cannot also be in the `rules` of that component.
+- BIG-IP publishes an LTM policy with an `asm` action only if each rule has one and one rule has no conditions. The preview refuses other rules. This is also true for `rules` of a component.
+- A rule that is present with other fields is a blocker, and the stage does not change it.
+- A revert removes only what the run made. The profile `ASM_<policy>` belongs to the device.
+- No device has qualified these writes, so the stage stops at the capability check until a lab record exists.
 
 A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
 
