@@ -9925,7 +9925,7 @@ facts = { keywords = ["best-effort", "controlled-load", "guaranteed"], closed = 
 part = "model"
 record = "field"
 id = "apm/resource/client-traffic-classifier#location-specific"
-facts = { closed = true, keywords = ["true", "false"] }
+facts = { keywords = ["true", "false"], closed = true }
 
 [[record]]
 part = "model"

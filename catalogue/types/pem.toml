@@ -762,18 +762,6 @@ facts = { name = "position" }
 [[record]]
 part = "model"
 record = "member"
-id = "pem/policy/rules#insert-content/tag-name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "pem/policy/rules#insert-content/tag-name"
-facts = { name = "tagName" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "pem/policy/rules#insert-content/value-content"
 facts = { form = "text" }
 

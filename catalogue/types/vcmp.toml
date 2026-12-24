@@ -62,3 +62,9 @@ part = "model"
 record = "field"
 id = "vcmp/guest#traffic-profile"
 facts = { to = ["vcmp/traffic-profile"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#virtual-disk"
+facts = { to = ["vcmp/virtual-disk"], form = "link" }

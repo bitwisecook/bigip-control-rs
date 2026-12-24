@@ -307,6 +307,9 @@ def reference_facts(
 
     def walk(kind: str, options: dict[str, Option], above: str) -> None:
         for name, option in options.items():
+            if PLACEHOLDER.search(name):
+                continue
+            name = RENAMED.get(name, name.replace("_", "-"))
             if name in COMMAND_ONLY or not above and kebab(camel(name)) in PLAIN_NAMES:
                 continue
             path = f"{above}{name}"
@@ -365,7 +368,11 @@ def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
     return {}
 
 
-INTEGER_OR_WORD = {"integer", "word", "switch"}
+# A page that names what stands at a place, not a property.
+PLACEHOLDER = re.compile(r"_(spec|aspect|name)$")
+# The name that a page has for a property of another name.
+RENAMED = {"dslite_tunnel": "dslite"}
+INTEGER_OR_WORD = {"integer", "word", "switch", "any"}
 
 
 def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dict:
