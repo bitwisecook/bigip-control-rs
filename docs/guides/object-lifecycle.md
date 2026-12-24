@@ -130,6 +130,10 @@ message names each one. The state is still `committed` or `satisfied`. Another
 writer removed the entry, or BIG-IP keeps it under another name: then remove it
 yourself.
 
+While BIG-IP still works on a commit, it can hold the read of its transaction for
+about 60 seconds, so `adaptor.recover()` can take a minute or more. If the run is
+then still in doubt, call it again later.
+
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 
