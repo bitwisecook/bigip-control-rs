@@ -1093,17 +1093,12 @@ fn change_waf(adaptor: &blocking::Adaptor) -> Result<blocking::Transaction, Erro
 }
 
 /// The program chose the way of the change, so its revert goes the same way: it
-/// makes no copy, and a synchronisation of WAF policies does not stop it.
+/// makes no copy, and a later synchronisation of WAF policies does not stop it.
 #[test]
 fn the_revert_of_a_waf_change_in_place_goes_in_place() -> Result<(), Error> {
     let call = Call::new();
     let policy = ObjectRef::new("asm/policy", WAF);
-    for (during, later) in [
-        ("disabled", "disabled"),
-        ("enabled", "enabled"),
-        ("enabled", "disabled"),
-        ("disabled", "enabled"),
-    ] {
+    for later in ["disabled", "enabled", ""] {
         for (device, adaptor) in each_carrier()? {
             let state = || {
                 let state = device.state();
@@ -1113,7 +1108,7 @@ fn the_revert_of_a_waf_change_in_place_goes_in_place() -> Result<(), Error> {
                 waf.fields["enforcementMode"].clone()
             };
             let first = state();
-            device.state().asm_sync = Some(during);
+            device.state().asm_sync = Some("disabled");
             let mut tx = change_waf(&adaptor)?;
             tx.activation(&policy, bigip_control::Activation::InPlace);
             let outcome = tx.commit(&call)?;
@@ -1127,6 +1122,66 @@ fn the_revert_of_a_waf_change_in_place_goes_in_place() -> Result<(), Error> {
             assert_eq!(state(), "transparent");
             let used = device.ltm_policy_waf("/P/lp", "r1", "0");
             assert_eq!(used.as_deref(), Some(WAF));
+        }
+    }
+    Ok(())
+}
+
+/// BIG-IP can give one unit the old policy of another one again, minutes after a
+/// commit that read back right.
+#[test]
+fn a_waf_change_in_place_is_refused_where_a_device_group_synchronises_waf_policies()
+-> Result<(), Error> {
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    for (setting, code) in [
+        ("enabled", "bigip.activation.synchronised"),
+        ("", "bigip.activation.sync-unread"),
+    ] {
+        for (device, adaptor) in each_carrier()? {
+            let change = || {
+                let mut tx = change_waf(&adaptor)?;
+                tx.activation(&policy, bigip_control::Activation::InPlace);
+                Ok::<_, Error>(tx)
+            };
+            device.state().asm_sync = Some(setting);
+            let mut tx = change()?;
+            tx.load(&call)?;
+            let blockers = tx.preview().blockers;
+            let codes: Vec<_> = blockers.iter().map(|one| &*one.code).collect();
+            assert_eq!(codes, [code]);
+            assert!(blockers[0].message.contains("changes in place"));
+            assert_eq!(tx.commit(&call).unwrap_err().problem().code, code);
+
+            // The setting changes after the preview.
+            device.state().asm_sync = Some("disabled");
+            let mut tx = change()?;
+            tx.load(&call)?;
+            assert!(tx.preview().is_ready());
+            device.state().asm_sync = Some(setting);
+            assert_eq!(tx.commit(&call).unwrap_err().problem().code, code);
+            assert_eq!(writes_of(&device), []);
+
+            // A stage changes one unit after another, so it is refused too.
+            device.add_virtual("/P/vs", &["/Common/http"]);
+            let estate = blocking::Estate::new(adaptor.clone(), vec![]);
+            let stage = blocking::Stage {
+                name: "one".into(),
+                devices: vec!["east-a".into()],
+            };
+            let mut tx = estate.transaction("in-place", &stage);
+            tx.edit_each(|_, tx| {
+                tx.set(
+                    &policy,
+                    &["enforcement-mode"],
+                    Value::Text("transparent".into()),
+                );
+                tx.activation(&policy, bigip_control::Activation::InPlace);
+                let server = ObjectRef::new("ltm/virtual", "/P/vs");
+                tx.set(&server, &["description"], Value::Text("new".into()));
+            })?;
+            assert_eq!(tx.prepare(&call).unwrap_err().problem().code, code);
+            assert_eq!(writes_of(&device), []);
         }
     }
     Ok(())
