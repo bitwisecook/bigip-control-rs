@@ -52,6 +52,7 @@ that you use.
 | [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
 | [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Only in Rust. |
 | [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |
+| [variable](../crates/adaptor/src/variable.rs) | A database variable in its own type, with its range, its default and its description | Rust and C. Node.js has `typedValue`, `typedDefault` and `permits` on `sys.Db`. The description is in Rust only. |
 
 The [binding protocol](protocol/src/lib.rs) is a separate package that uses these modules. Its offline operations are available in every binding. Native hosts can also observe through live drivers.
 
