@@ -56,6 +56,30 @@ form = "text"
 [[record]]
 part = "model"
 record = "content"
+id = "asm/policy#data-guard-custom-pattern-list"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#data-guard-enforcement-urls"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#data-guard-exception-pattern-list"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
 id = "ltm/monitor/http#send"
 
 [record.facts]

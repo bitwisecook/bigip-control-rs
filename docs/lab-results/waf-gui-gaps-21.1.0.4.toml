@@ -82,12 +82,7 @@ verdict = "setting"
 part = "data-guard"
 page = "dataGuardForm"
 controls = [
-  "addDataGuardUrlInput",
-  "addPatternInput_custom",
-  "addPatternInput_exception",
   "dataGuard.fileContentDetectionFormatReferences",
-  "dataGuard.firstCustomCharactersToExpose",
-  "dataGuard.lastCustomCharactersToExpose",
 ]
 
 [[gap]]

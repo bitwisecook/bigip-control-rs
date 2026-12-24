@@ -44,6 +44,14 @@ pub fn switches(kind: &Kind, field: &str) -> Vec<(&'static str, Value)> {
         "dynamic-session-id-in-url" | "dynamic-session-id-description" => {
             vec![(SESSION, true.into())]
         }
+        "data-guard-custom-pattern-list"
+        | "data-guard-first-custom-characters-to-expose"
+        | "data-guard-last-custom-characters-to-expose" => {
+            vec![("data-guard-custom-patterns", true.into())]
+        }
+        "data-guard-exception-pattern-list" => {
+            vec![("data-guard-exception-patterns", true.into())]
+        }
         _ => vec![],
     }
 }

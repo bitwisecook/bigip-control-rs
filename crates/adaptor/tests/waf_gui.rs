@@ -121,7 +121,7 @@ fn each_control_of_the_lab_scan_has_a_field_or_is_a_known_gap() {
             ("action", 9),
             ("covered", 1),
             ("page", 29),
-            ("setting", 250),
+            ("setting", 245),
             ("unclear", 7),
         ])
     );

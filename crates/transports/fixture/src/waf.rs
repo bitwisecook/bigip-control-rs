@@ -455,7 +455,7 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
     }
     let (kept, details) = match segment {
         "data-guard" => (
-            ["enabled", "enforcementMode"].as_slice(),
+            ["enabled", "enforcementMode", "enforcementUrls"].as_slice(),
             json!({"creditCardNumbers": true, "usSocialSecurityNumbers": true,
                 "customPatterns": false, "exceptionPatterns": false,
                 "fileContentDetection": false, "maskData": false,
@@ -473,6 +473,19 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
     }
     for (name, value) in details.as_object().into_iter().flatten() {
         settings.entry(name).or_insert_with(|| value.clone());
+    }
+    if segment == "data-guard" {
+        // The device gives the details of the patterns only while they are on
+        // (LAB-110).
+        let custom = settings["customPatterns"] == true;
+        let details = [
+            ("customPatternsList", json!([])),
+            ("firstCustomCharactersToExpose", json!(0)),
+            ("lastCustomCharactersToExpose", json!(0)),
+        ];
+        keep(settings, custom, details);
+        let exceptions = settings["exceptionPatterns"] == true;
+        keep(settings, exceptions, [("exceptionPatternsList", json!([]))]);
     }
 }
 

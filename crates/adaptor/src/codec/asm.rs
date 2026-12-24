@@ -129,7 +129,10 @@ fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
 
 /// The settings that are a list in the service, by REST name. The model has the
 /// text with one item on each line. True for a list of numbers.
-const LISTS: [(&str, bool); 2] = [
+const LISTS: [(&str, bool); 5] = [
+    ("data-guard/customPatternsList", false),
+    ("data-guard/enforcementUrls", false),
+    ("data-guard/exceptionPatternsList", false),
     ("general/allowedResponseCodes", true),
     ("general/customXffHeaders", false),
 ];

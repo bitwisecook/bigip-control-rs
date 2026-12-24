@@ -1206,3 +1206,53 @@ build = "21.1.0.4-0.0.3"
 page = "generalSettings"
 control = "$ctrl.policy['policy-builder'].autoApply.startTime"
 field = "asm/policy#auto-apply-start-time"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/addDataGuardUrlInput"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.addDataGuardUrlInput"
+field = "asm/policy#data-guard-enforcement-urls"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/addPatternInput_custom"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.addPatternInput_custom"
+field = "asm/policy#data-guard-custom-pattern-list"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/addPatternInput_exception"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.addPatternInput_exception"
+field = "asm/policy#data-guard-exception-pattern-list"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-firstCustomCharactersToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.firstCustomCharactersToExpose"
+field = "asm/policy#data-guard-first-custom-characters-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-lastCustomCharactersToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.lastCustomCharactersToExpose"
+field = "asm/policy#data-guard-last-custom-characters-to-expose"

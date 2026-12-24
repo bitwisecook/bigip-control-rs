@@ -378,6 +378,41 @@ form = "integer"
 rest = "data-guard/lastSsnDigitsToExpose"
 display = "Data guard: last digits of a social security number to show"
 
+[[kind.field]]
+name = "data-guard-enforcement-urls"
+form = "text"
+rest = "data-guard/enforcementUrls"
+display = "Data guard: URLs of the list"
+summary = "One URL on each line. data-guard-enforcement-mode tells what the list does."
+
+[[kind.field]]
+name = "data-guard-custom-pattern-list"
+form = "text"
+rest = "data-guard/customPatternsList"
+display = "Data guard: custom patterns to protect"
+summary = "One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true."
+
+[[kind.field]]
+name = "data-guard-first-custom-characters-to-expose"
+form = "integer"
+rest = "data-guard/firstCustomCharactersToExpose"
+display = "Data guard: first characters of a custom pattern to show"
+summary = "BIG-IP keeps it only while data-guard-custom-patterns is true."
+
+[[kind.field]]
+name = "data-guard-last-custom-characters-to-expose"
+form = "integer"
+rest = "data-guard/lastCustomCharactersToExpose"
+display = "Data guard: last characters of a custom pattern to show"
+summary = "BIG-IP keeps it only while data-guard-custom-patterns is true."
+
+[[kind.field]]
+name = "data-guard-exception-pattern-list"
+form = "text"
+rest = "data-guard/exceptionPatternsList"
+display = "Data guard: patterns that it does not protect"
+summary = "One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true."
+
 # While CSRF protection is off, 21.1.0.4 gives only `enabled`. A switch to on
 # gives the expiration `disabled` (LAB-95).
 [[kind.field]]

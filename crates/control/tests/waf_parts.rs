@@ -64,7 +64,7 @@ fn device() -> Device {
             "useDynamicSessionIdInUrl": false},
         "data-guard": {"enabled": true, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
             "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
-            "maskData": true, "enforcementMode": "ignore-urls-in-list",
+            "maskData": true, "enforcementMode": "ignore-urls-in-list", "enforcementUrls": [],
             "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4},
         "csrf-protection": {"enabled": true, "expirationTimeInSeconds": "disabled", "sslOnly": false},
         "behavioral-enforcement": {"enableBehavioralEnforcement": false},
@@ -218,9 +218,11 @@ fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     for field in writable(&key.kind) {
         // The device gives the details of these only at one value.
         let value = match &*field.name {
-            "data-guard-enabled" | "csrf-protection-enabled" | "use-dynamic-session-id-in-url" => {
-                true.into()
-            }
+            "data-guard-enabled"
+            | "data-guard-custom-patterns"
+            | "data-guard-exception-patterns"
+            | "csrf-protection-enabled"
+            | "use-dynamic-session-id-in-url" => true.into(),
             "auto-apply-on-all-days" | "auto-apply-at-all-times" => false.into(),
             "auto-apply-frequency" => "scheduled".into(),
             _ => values(field)[at].clone(),
@@ -402,7 +404,7 @@ fn data_guard_and_its_details_change_in_one_request() {
         };
         let (on, mask) = ("data-guard-enabled", "data-guard-mask-data");
         let held = || device.state().waf.by_id[ID].fields["data-guard"].clone();
-        let off = json!({"enabled": false, "enforcementMode": "ignore-urls-in-list"});
+        let off = json!({"enabled": false, "enforcementMode": "ignore-urls-in-list", "enforcementUrls": []});
         assert!(commit(&[(on, false)]).unwrap().is_committed());
         assert_eq!(held(), off, "{carrier}");
 
@@ -540,6 +542,39 @@ fn lists_and_patterns_go_to_the_service_in_its_own_form() {
             assert_eq!(refused.problem().code, "bigip.units.field", "{name}");
         }
         assert_eq!(held(), before);
+    }
+}
+
+#[test]
+fn a_revert_gives_the_patterns_of_data_guard_back() {
+    for (carrier, device, adaptor) in carriers() {
+        let held = || device.state().waf.by_id[ID].fields["data-guard"].clone();
+        let (on, list) = (
+            "data-guard-custom-patterns",
+            "data-guard-custom-pattern-list",
+        );
+        let last = "data-guard-last-custom-characters-to-expose";
+        let refused = commit(&adaptor, &[(list, "a".into())]).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.units.field");
+        assert!(refused.problem().message.contains(on), "{refused:?}");
+
+        let patterns = [r"\d{4}-\d{4}", r"id=\?(\w+) x"];
+        let fields = [
+            (on, true.into()),
+            (list, patterns.join("\n").as_str().into()),
+            (last, 2.into()),
+            ("data-guard-enforcement-urls", "/a\n/b*".into()),
+        ];
+        assert!(commit(&adaptor, &fields).unwrap().is_committed());
+        let before = held();
+        assert_eq!(before["customPatternsList"], json!(patterns), "{carrier}");
+        assert_eq!(before["enforcementUrls"], json!(["/a", "/b*"]));
+
+        let outcome = commit(&adaptor, &[(on, false.into())]).unwrap();
+        assert!(outcome.is_committed());
+        assert_eq!(held().get("customPatternsList"), None);
+        revert(&outcome);
+        assert_eq!(held(), before, "{carrier}");
     }
 }
 
