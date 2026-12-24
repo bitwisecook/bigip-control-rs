@@ -20,7 +20,7 @@ use crate::document::typed::escaped;
 
 mod secrets;
 
-pub use bigip_planner::as3::{Effect, ObjectChange};
+pub use bigip_planner::as3::{Effect, ObjectChange, StoredApplication};
 pub use secrets::{Form, Protected, fill};
 
 /// The tenant that all other tenants share.
@@ -378,6 +378,27 @@ impl StoredTenant {
     #[must_use]
     pub fn dry_run(&self) -> Value {
         traced(selective(&self.declaration), &self.tenant)
+    }
+
+    /// The declaration with one application put in or taken out. Each other one
+    /// stays as AS3 gave it, with its encrypted secrets.
+    #[must_use]
+    pub fn with_application(&self, name: &str, block: Option<&Value>) -> Self {
+        let mut changed = self.clone();
+        let tenant = super::map(&mut changed.declaration[&self.tenant]);
+        match block {
+            Some(block) => _ = tenant.insert(name.to_owned(), block.clone()),
+            None => _ = tenant.remove(name),
+        }
+        changed
+    }
+
+    /// The applications of the tenant, by name.
+    #[must_use]
+    pub fn applications(&self) -> BTreeMap<String, StoredApplication> {
+        bigip_planner::as3::applications(&self.tenant, &self.declaration, |one| {
+            secrets::check(one).is_err()
+        })
     }
 
     /// Whether the declaration has a secret, also in encrypted form.

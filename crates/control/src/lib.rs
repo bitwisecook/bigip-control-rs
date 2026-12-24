@@ -336,6 +336,10 @@ pub mod application {
         pub use bigip_planner::as3::{Effect, ObjectChange, Review};
     }
 
+    /// Templates of FAST. AS3 deploys what FAST renders.
+    #[cfg(feature = "document-types")]
+    pub use bigip_application::fast;
+
     pub use crate::blocking::{TrafficControl, TrafficScopes};
     pub use bigip_application::{document, iapps, iapps_lx};
     pub use bigip_orchestrator::application::{

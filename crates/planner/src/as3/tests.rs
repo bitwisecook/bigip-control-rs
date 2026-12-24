@@ -45,6 +45,7 @@ fn known(declaration: Option<Json>) -> Stored {
         partition: true,
         lock_key: Some("key-1".into()),
         declaration,
+        ..Stored::default()
     }
 }
 
@@ -244,4 +245,88 @@ fn an_object_is_in_the_partition_of_its_tenant() {
     let pool = ObjectRef::new("ltm/pool", "/Shop/web");
     let member = pool.part("ltm/pool/members", "/Other/web1:80");
     assert_eq!(partition_of(&member), key("Shop"));
+}
+
+/// A tenant with an application of FAST, one of a person and one with a secret.
+fn with_applications() -> Stored {
+    let fast = json!({"class": "Constants", "fast": {"template": "own/one"}});
+    let stored = json!({"class": "ADC", "schemaVersion": "3.0.0", "Shop": {
+        "class": "Tenant",
+        "web": {"class": "Application", "constants": fast},
+        "mail": {"class": "Application", "constants": fast, "hidden": true},
+        "own": {"class": "Application"},
+    }});
+    let has_secret = |one: &Json| one.to_string().contains("hidden");
+    Stored {
+        applications: applications("Shop", &stored, has_secret),
+        ..known(None)
+    }
+}
+
+fn application(name: &str, declaration: Option<Json>) -> Request {
+    let action = Action::Application {
+        name: name.into(),
+        declaration,
+    };
+    let changes = vec![pool(Effect::Change)];
+    request(action, review(Some("key-1"), changes, vec![]))
+}
+
+#[test]
+fn the_undo_of_one_application_leaves_the_others() {
+    let found = with_applications();
+    let new = json!({"class": "ADC"});
+    let undo = |name: &str, declaration: Option<Json>| {
+        let plan = planned(Some(&found), &application(name, declaration));
+        assert_eq!(plan.blockers, vec![], "{name}");
+        inverse(&plan).map(|request| request.action)
+    };
+    let Some(Action::Application { name, declaration }) = undo("web", Some(new.clone())) else {
+        panic!("a secret of another application does not stop the undo");
+    };
+    let shop = &declaration.unwrap()["Shop"];
+    assert_eq!(name, "web");
+    assert_eq!(shop["web"]["constants"]["fast"]["template"], "own/one");
+    assert_eq!(shop.get("own"), None);
+    let out = Action::Application {
+        name: "new".into(),
+        declaration: None,
+    };
+    assert_eq!(undo("new", Some(new.clone())), Some(out));
+    assert_eq!(undo("mail", Some(new.clone())), None, "it has a secret");
+
+    let first = planned(None, &deploy(review(None, vec![], vec![])));
+    assert_eq!(first, Plan::default());
+    let mut first = application("web", Some(new));
+    first.review.as_mut().unwrap().lock_key = None;
+    let back = inverse(&planned(None, &first)).unwrap();
+    assert_eq!(back.action, Action::Remove);
+}
+
+#[test]
+fn only_an_application_of_fast_goes_and_not_the_last_one() {
+    let found = with_applications();
+    let code = |found: &Stored, request: &Request| {
+        let plan = planned(Some(found), request);
+        plan.blockers.first().map(|one| one.code.clone())
+    };
+    let other = Some("bigip.ownership.other".into());
+    assert_eq!(code(&found, &application("own", None)), other);
+    assert_eq!(code(&found, &application("own", Some(json!({})))), other);
+    assert_eq!(code(&found, &application("web", None)), None);
+    assert_eq!(
+        planned(Some(&found), &application("absent", None)),
+        Plan::default()
+    );
+    let mut last = found;
+    last.applications.retain(|name, _| name == "web");
+    let state = Some("bigip.preview.state".into());
+    assert_eq!(code(&last, &application("web", None)), state);
+    let by_hand = Stored {
+        partition: true,
+        ..Stored::default()
+    };
+    let mut request = application("web", Some(json!({})));
+    request.review.as_mut().unwrap().lock_key = None;
+    assert_eq!(code(&by_hand, &request), state);
 }

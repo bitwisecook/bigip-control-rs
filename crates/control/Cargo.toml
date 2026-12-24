@@ -110,6 +110,10 @@ name = "as3_tenant"
 required-features = ["document-types"]
 
 [[example]]
+name = "fast_application"
+required-features = ["document-types"]
+
+[[example]]
 name = "cached_drivers"
 required-features = ["model-ltm", "ssh"]
 

@@ -941,6 +941,15 @@ impl Transactions for Watched {
         self.during("compare", || self.inner.compare_tenant(call, key, action))
     }
 
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        self.inner.render_fast(call, request)
+    }
+
     fn tidy(
         &self,
         call: &Call,

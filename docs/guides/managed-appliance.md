@@ -207,6 +207,29 @@ A device without AS3 gets one more read in ten minutes at most, and none for a c
 
 A deployment needs a record of the lab for the exact versions of AS3 and of BIG-IP. Without one, `commit` stops with `bigip.qualify.capability` before it sends the request. There is no such record yet.
 
+## Deploy an application of FAST
+
+FAST makes an AS3 application from a template and its parameters. The library uses FAST only to make the application, and AS3 deploys it as in the section before this one. So the comparison, the preview, the recovery and the undo are the same. The program is in [`fast_application.rs`](../../crates/control/examples/fast_application.rs).
+
+1. `RenderRequest::from_json(definition)` reads the name of the template and the parameters. A secret parameter is a token with a version.
+2. `device.fast_render(&call, &request)` sends them to FAST and gives the application. FAST makes nothing on the device, and gets a marker in place of each secret.
+3. `device.fast_workload(&rendered, owner, request_id)` makes the transaction. Then use `compare`, `preview` and `commit`.
+4. `device.fast_retirement(tenant, application, owner, request_id)` removes one application.
+
+**The other applications of the tenant** stay as AS3 has them. AS3 needs the full tenant in each request, so the driver reads the others immediately before the request and sends them back. The plan and the journal have only the one application. If someone changes the tenant after the comparison, the request is not sent.
+
+**One owner for each tenant.** The owner has the full partition. Two owners cannot each have an application in one tenant.
+
+**The page of FAST** shows the application, because the library writes the same data as FAST. It leaves out each secret parameter there, because FAST keeps the parameters as readable text. A person who changes the application on the page gives the secret again.
+
+**What is refused:**
+
+- a parameter that takes an address from an IPAM provider. Give an address.
+- a template that puts a secret in a place that is not for a secret
+- a parameter or a template with the text `&lt;` or `&gt;`, because the reply of FAST does not keep it apart from `<` or `>`
+- a change of an application that FAST did not make
+- the removal of the last application of a tenant. Use `device.as3_retirement`.
+
 ## Find a run that an earlier build reported as refused
 
 Builds before `bigip-control-v1` could report a tmsh transaction as `refused`

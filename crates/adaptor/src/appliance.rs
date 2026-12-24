@@ -812,6 +812,28 @@ impl Appliance {
         writes.transactions.compare_tenant(call, key, action)
     }
 
+    /// Renders a template of FAST on the device, through the route for writes.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without a route for writes or without FAST, or
+    /// the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes, and FAST renders a template only for an account that can deploy it",
+            )
+            .device(&self.authority)
+        })?;
+        writes.transactions.render_fast(call, request)
+    }
+
     /// What AS3 on the device means for a native change: a blocker for a partition
     /// that it has, and a warning if nothing can ask it. The keys are the tenants,
     /// each with an object of the change.
