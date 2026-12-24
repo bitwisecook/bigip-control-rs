@@ -1526,12 +1526,12 @@ static inline bigip_got bigip_gtm_listener_get_profiles(bigip_gtm_listener objec
 }
 /** rules. */
 static inline bigip_got bigip_gtm_listener_get_rules(bigip_gtm_listener object,
-                                                     bigip_links *value) {
+                                                     bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** vlans. */
 static inline bigip_got bigip_gtm_listener_get_vlans(bigip_gtm_listener object,
-                                                     bigip_links *value) {
+                                                     bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -6252,7 +6252,7 @@ static inline bigip_got bigip_gtm_wideip_a_get_undefined(bigip_gtm_wideip_a obje
 }
 /** rules. */
 static inline bigip_got bigip_gtm_wideip_a_get_rules(bigip_gtm_wideip_a object,
-                                                     bigip_links *value) {
+                                                     bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
@@ -6394,7 +6394,7 @@ static inline bigip_got bigip_gtm_wideip_aaaa_get_undefined(bigip_gtm_wideip_aaa
 }
 /** rules. */
 static inline bigip_got bigip_gtm_wideip_aaaa_get_rules(bigip_gtm_wideip_aaaa object,
-                                                        bigip_links *value) {
+                                                        bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
@@ -6538,7 +6538,7 @@ static inline bigip_got bigip_gtm_wideip_cname_get_undefined(bigip_gtm_wideip_cn
 }
 /** rules. */
 static inline bigip_got bigip_gtm_wideip_cname_get_rules(bigip_gtm_wideip_cname object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
@@ -6726,7 +6726,7 @@ static inline bigip_got bigip_gtm_wideip_mx_get_undefined(bigip_gtm_wideip_mx ob
 }
 /** rules. */
 static inline bigip_got bigip_gtm_wideip_mx_get_rules(bigip_gtm_wideip_mx object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
@@ -6869,7 +6869,7 @@ static inline bigip_got bigip_gtm_wideip_naptr_get_undefined(bigip_gtm_wideip_na
 }
 /** rules. */
 static inline bigip_got bigip_gtm_wideip_naptr_get_rules(bigip_gtm_wideip_naptr object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
@@ -7011,7 +7011,7 @@ static inline bigip_got bigip_gtm_wideip_srv_get_undefined(bigip_gtm_wideip_srv 
 }
 /** rules. */
 static inline bigip_got bigip_gtm_wideip_srv_get_rules(bigip_gtm_wideip_srv object,
-                                                       bigip_links *value) {
+                                                       bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */

@@ -85,7 +85,7 @@ fn reader(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("integer", "int64_t *"),
         Form::Flag => ("flag", "bool *"),
-        Form::Links => ("links", "bigip_links *"),
+        Form::Links => ("links", "bigip_names *"),
         Form::Address
         | Form::Endpoint
         | Form::Link

@@ -3263,7 +3263,7 @@ static inline bigip_got bigip_ltm_auth_radius_get_service_type(bigip_ltm_auth_ra
 }
 /** servers. */
 static inline bigip_got bigip_ltm_auth_radius_get_servers(bigip_ltm_auth_radius object,
-                                                          bigip_links *value) {
+                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "servers", value);
 }
 
@@ -3490,7 +3490,7 @@ static inline bigip_got bigip_ltm_auth_ssl_crldp_get_use_issuer(bigip_ltm_auth_s
 }
 /** servers. */
 static inline bigip_got bigip_ltm_auth_ssl_crldp_get_servers(bigip_ltm_auth_ssl_crldp object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "servers", value);
 }
 
@@ -3522,7 +3522,7 @@ static inline bigip_got bigip_ltm_auth_ssl_ocsp_get_tm_partition(bigip_ltm_auth_
 }
 /** responders. */
 static inline bigip_got bigip_ltm_auth_ssl_ocsp_get_responders(bigip_ltm_auth_ssl_ocsp object,
-                                                               bigip_links *value) {
+                                                               bigip_names *value) {
     return bigip_model_links(object.observation, "responders", value);
 }
 
@@ -3611,7 +3611,7 @@ static inline bool bigip_ltm_cipher_group_of(const bigip_observation *observatio
 }
 /** Allow. */
 static inline bigip_got bigip_ltm_cipher_group_get_allow(bigip_ltm_cipher_group object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "allow", value);
 }
 /** Description. */
@@ -3626,12 +3626,12 @@ static inline bigip_got bigip_ltm_cipher_group_get_ordering(bigip_ltm_cipher_gro
 }
 /** Require. */
 static inline bigip_got bigip_ltm_cipher_group_get_require(bigip_ltm_cipher_group object,
-                                                           bigip_links *value) {
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "require", value);
 }
 /** Exclude. */
 static inline bigip_got bigip_ltm_cipher_group_get_exclude(bigip_ltm_cipher_group object,
-                                                           bigip_links *value) {
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "exclude", value);
 }
 /** app-service. */
@@ -4034,7 +4034,7 @@ bigip_ltm_classification_ce_get_tm_partition(bigip_ltm_classification_ce object,
 }
 /** policies. */
 static inline bigip_got bigip_ltm_classification_ce_get_policies(bigip_ltm_classification_ce object,
-                                                                 bigip_links *value) {
+                                                                 bigip_names *value) {
     return bigip_model_links(object.observation, "policies", value);
 }
 
@@ -4314,7 +4314,7 @@ static inline bigip_got bigip_ltm_classification_url_cat_policy_get_tm_partition
 }
 /** feed-lists. */
 static inline bigip_got bigip_ltm_classification_url_cat_policy_get_feed_lists(
-    bigip_ltm_classification_url_cat_policy object, bigip_links *value) {
+    bigip_ltm_classification_url_cat_policy object, bigip_names *value) {
     return bigip_model_links(object.observation, "feed-lists", value);
 }
 
@@ -5570,7 +5570,7 @@ bigip_ltm_dns_dnssec_zone_get_xfr_soa_serial(bigip_ltm_dns_dnssec_zone object, i
 }
 /** keys. */
 static inline bigip_got bigip_ltm_dns_dnssec_zone_get_keys(bigip_ltm_dns_dnssec_zone object,
-                                                           bigip_links *value) {
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "keys", value);
 }
 
@@ -5746,7 +5746,7 @@ static inline bigip_got bigip_ltm_dns_zone_get_server_tsig_key(bigip_ltm_dns_zon
 }
 /** transfer-clients. */
 static inline bigip_got bigip_ltm_dns_zone_get_transfer_clients(bigip_ltm_dns_zone object,
-                                                                bigip_links *value) {
+                                                                bigip_names *value) {
     return bigip_model_links(object.observation, "transfer-clients", value);
 }
 
@@ -6401,7 +6401,7 @@ static inline bigip_got bigip_ltm_lsn_pool_get_undefined(bigip_ltm_lsn_pool obje
 }
 /** egress-interfaces. */
 static inline bigip_got bigip_ltm_lsn_pool_get_egress_interfaces(bigip_ltm_lsn_pool object,
-                                                                 bigip_links *value) {
+                                                                 bigip_names *value) {
     return bigip_model_links(object.observation, "egress-interfaces", value);
 }
 
@@ -10771,7 +10771,7 @@ static inline bigip_got bigip_ltm_nat_get_vlans_enabled(bigip_ltm_nat object, bo
     return bigip_model_flag(object.observation, "vlans-enabled", value);
 }
 /** vlans. */
-static inline bigip_got bigip_ltm_nat_get_vlans(bigip_ltm_nat object, bigip_links *value) {
+static inline bigip_got bigip_ltm_nat_get_vlans(bigip_ltm_nat object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -13962,7 +13962,7 @@ static inline bigip_got bigip_ltm_pool_get_traffic_acceleration_status(bigip_ltm
     return bigip_model_text(object.observation, "traffic-acceleration-status", value);
 }
 /** profiles. */
-static inline bigip_got bigip_ltm_pool_get_profiles(bigip_ltm_pool object, bigip_links *value) {
+static inline bigip_got bigip_ltm_pool_get_profiles(bigip_ltm_pool object, bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 
@@ -14349,7 +14349,7 @@ bigip_ltm_pool_members_get_traffic_acceleration_status(bigip_ltm_pool_members ob
 }
 /** profiles. */
 static inline bigip_got bigip_ltm_pool_members_get_profiles(bigip_ltm_pool_members object,
-                                                            bigip_links *value) {
+                                                            bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
@@ -18256,7 +18256,7 @@ static inline bigip_got bigip_ltm_profile_html_get_tm_partition(bigip_ltm_profil
 }
 /** rules. */
 static inline bigip_got bigip_ltm_profile_html_get_rules(bigip_ltm_profile_html object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -21321,7 +21321,7 @@ static inline bigip_got bigip_ltm_profile_sctp_get_transmit_chunks(bigip_ltm_pro
 }
 /** alternate-addresses. */
 static inline bigip_got
-bigip_ltm_profile_sctp_get_alternate_addresses(bigip_ltm_profile_sctp object, bigip_links *value) {
+bigip_ltm_profile_sctp_get_alternate_addresses(bigip_ltm_profile_sctp object, bigip_names *value) {
     return bigip_model_links(object.observation, "alternate-addresses", value);
 }
 
@@ -25540,7 +25540,7 @@ static inline bigip_got bigip_ltm_snat_get_vlans_enabled(bigip_ltm_snat object, 
     return bigip_model_flag(object.observation, "vlans-enabled", value);
 }
 /** vlans. */
-static inline bigip_got bigip_ltm_snat_get_vlans(bigip_ltm_snat object, bigip_links *value) {
+static inline bigip_got bigip_ltm_snat_get_vlans(bigip_ltm_snat object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -25670,7 +25670,7 @@ bigip_ltm_snatpool_get_traffic_acceleration_status(bigip_ltm_snatpool object, co
 }
 /** members. */
 static inline bigip_got bigip_ltm_snatpool_get_members(bigip_ltm_snatpool object,
-                                                       bigip_links *value) {
+                                                       bigip_names *value) {
     return bigip_model_links(object.observation, "members", value);
 }
 
@@ -26171,7 +26171,7 @@ static inline bigip_got bigip_ltm_virtual_get_flow_eviction_policy(bigip_ltm_vir
     return bigip_model_text(object.observation, "flow-eviction-policy", value);
 }
 /** iRules. */
-static inline bigip_got bigip_ltm_virtual_get_rules(bigip_ltm_virtual object, bigip_links *value) {
+static inline bigip_got bigip_ltm_virtual_get_rules(bigip_ltm_virtual object, bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** Enforced firewall policy. Firewall policy actively applied to traffic. */
@@ -26180,7 +26180,7 @@ static inline bigip_got bigip_ltm_virtual_get_fw_enforced_policy(bigip_ltm_virtu
     return bigip_model_text(object.observation, "fw-enforced-policy", value);
 }
 /** VLANs and tunnels. */
-static inline bigip_got bigip_ltm_virtual_get_vlans(bigip_ltm_virtual object, bigip_links *value) {
+static inline bigip_got bigip_ltm_virtual_get_vlans(bigip_ltm_virtual object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 /** Staged firewall policy. Firewall policy evaluated in staged mode. */
@@ -26440,22 +26440,22 @@ static inline bigip_got bigip_ltm_virtual_get_security_nat_rules(bigip_ltm_virtu
     return bigip_model_text(object.observation, "security-nat-rules", value);
 }
 /** auth. */
-static inline bigip_got bigip_ltm_virtual_get_auth(bigip_ltm_virtual object, bigip_links *value) {
+static inline bigip_got bigip_ltm_virtual_get_auth(bigip_ltm_virtual object, bigip_names *value) {
     return bigip_model_links(object.observation, "auth", value);
 }
 /** related-rules. */
 static inline bigip_got bigip_ltm_virtual_get_related_rules(bigip_ltm_virtual object,
-                                                            bigip_links *value) {
+                                                            bigip_names *value) {
     return bigip_model_links(object.observation, "related-rules", value);
 }
 /** security-log-profiles. */
 static inline bigip_got bigip_ltm_virtual_get_security_log_profiles(bigip_ltm_virtual object,
-                                                                    bigip_links *value) {
+                                                                    bigip_names *value) {
     return bigip_model_links(object.observation, "security-log-profiles", value);
 }
 /** traffic-classes. */
 static inline bigip_got bigip_ltm_virtual_get_traffic_classes(bigip_ltm_virtual object,
-                                                              bigip_links *value) {
+                                                              bigip_names *value) {
     return bigip_model_links(object.observation, "traffic-classes", value);
 }
 
