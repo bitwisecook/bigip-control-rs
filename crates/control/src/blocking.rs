@@ -625,6 +625,38 @@ impl Device {
         Ok(appliance.make_artefact(call, request, permit_save)?)
     }
 
+    /// Saves the running configuration of the named partitions, so that it
+    /// survives a restart of the device. It saves each change in them, also a
+    /// change of another writer, and has no inverse. No other call of a device
+    /// does this by itself. No run of this adaptor changes the device during
+    /// the save.
+    ///
+    /// The save is sent once. An error with the delivery `maybe-delivered`
+    /// does not say whether the device saved. The program can call it again.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, a call that forbids irreversible steps, a run that is not
+    /// settled, or a problem of the driver.
+    pub fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
+        if call.forbids_irreversible() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.irreversible",
+                "a save of the configuration has no inverse",
+            )
+            .into());
+        }
+        let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
+        let _local = gate.enter_exclusive(call)?;
+        let store = self.adaptor.0.store.as_ref();
+        let _shared = store.execution_lock(call, &self.authority, None)?;
+        bigip_execution::config_sync::check_pending(store, &self.authority)?;
+        bigip_execution::estate::check_reserved(store, &self.authority, None)?;
+        let partitions = partitions.iter().map(|name| (*name).into()).collect();
+        Ok(appliance.save_partitions(call, &partitions)?)
+    }
+
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.
     ///
     /// # Errors
