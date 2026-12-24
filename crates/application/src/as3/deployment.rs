@@ -20,6 +20,7 @@ use crate::document::typed::escaped;
 
 mod secrets;
 
+pub use bigip_planner::as3::{Effect, ObjectChange};
 pub use secrets::{Form, Protected, fill};
 
 /// The tenant that all other tenants share.
@@ -535,38 +536,6 @@ fn message_id(text: &str) -> Option<String> {
     let (id, _) = text.split_once(':')?;
     let is_id = id.len() == 8 && id.bytes().all(|byte| byte.is_ascii_hexdigit());
     is_id.then(|| id.to_owned())
-}
-
-/// What a deployment does with an object.
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Effect {
-    Create,
-    Change,
-    Delete,
-}
-
-/// One object of a difference, without a value.
-#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
-pub struct ObjectChange {
-    pub effect: Effect,
-    /// The kind in tmsh, such as `ltm virtual`.
-    pub kind: String,
-    /// The full path. A folder has no `/` at its end.
-    pub path: String,
-    /// The names of the properties that change, in tmsh.
-    pub properties: BTreeSet<String>,
-}
-
-impl ObjectChange {
-    /// Whether the object is in the partition of the tenant, or is that
-    /// partition.
-    #[must_use]
-    pub fn is_in(&self, tenant: &str) -> bool {
-        let rest = self.path.strip_prefix('/');
-        let rest = rest.and_then(|path| path.strip_prefix(tenant));
-        rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-    }
 }
 
 /// The objects in the traces of a reply, in the order of their paths.
