@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/policy/customization-group</code>. Access: read.
  */
-public final class PolicyCustomizationGroup extends TypedObject {
+public final class PolicyCustomizationGroup extends TypedObject
+        implements Named<PolicyCustomizationGroup> {
     /** The kind. */
     public static final String KIND = "apm/policy/customization-group";
 
@@ -27,30 +29,22 @@ public final class PolicyCustomizationGroup extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyCustomizationGroup(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyCustomizationGroup> allIn(View view) {
-        return all(view, KIND, PolicyCustomizationGroup::new);
+    public PolicyCustomizationGroup(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +53,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * cache-path.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cachePath() {
         return readText("cache-path");
@@ -69,8 +64,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * checksum.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> checksum() {
         return readText("checksum");
@@ -79,8 +75,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * create-time.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> createTime() {
         return readText("create-time");
@@ -89,8 +86,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * created-by.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> createdBy() {
         return readText("created-by");
@@ -99,8 +97,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * last-update-time.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastUpdateTime() {
         return readText("last-update-time");
@@ -109,8 +108,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * local-path.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> localPath() {
         return readText("local-path");
@@ -119,8 +119,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * mode. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong mode() {
         return readInteger("mode");
@@ -129,8 +130,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -139,8 +141,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * revision. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong revision() {
         return readInteger("revision");
@@ -149,8 +152,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * size.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong size() {
         return readInteger("size");
@@ -159,8 +163,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * type. Default: <code>logon</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -169,8 +174,9 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * updated-by.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> updatedBy() {
         return readText("updated-by");
@@ -179,10 +185,33 @@ public final class PolicyCustomizationGroup extends TypedObject {
     /**
      * templates.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> templates() {
         return readText("templates");
+    }
+
+    /**
+     * source.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyCustomizationSource> source() {
+        return sourceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #source}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationSource>> sourceLink() {
+        return readLink("source", PolicyCustomizationSource.class);
     }
 }

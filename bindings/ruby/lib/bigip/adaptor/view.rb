@@ -136,12 +136,15 @@ module BigIP
     end
   end
 
-  # A loaded view. It never changes, and access does no I/O. It is Enumerable over each
-  # Observation, in key order.
+  # A loaded view. It never changes, and access does no I/O. It is Enumerable over its objects, in
+  # key order. Each object has the class of its kind, such as BigIP::Model::Ltm::Pool.
   class View
     include Enumerable
 
     attr_reader :authority
+    # Each Observation, in key order: the facts of each object with the driver and the state of each
+    # field. An object that a read proved absent also has one.
+    attr_reader :observations
     # Each SourceDifference: each field that two drivers of the device give with different values,
     # in key order, the parts after their object.
     attr_reader :differences
@@ -149,52 +152,95 @@ module BigIP
     def initialize(authority, observations, differences, handle = nil)
       @authority = authority
       @observations = observations
-      @index = observations.map { |observation| [observation.key, observation] }.to_h.freeze
+      @index = {}
+      index(observations)
+      @index.freeze
       @differences = SourceDifference.from_entries(differences)
       @handle = handle
       freeze
     end
     private_class_method :new
 
-    # The native view for Device#adopt and Device#statistics. Requires a view from a load.
+    # The native view. Requires a view from a load.
     def native_handle # :nodoc:
       @handle or raise ArgumentError, "the view is not from a load"
     end
 
-    def each(&block)
-      return enum_for(:each) { size } unless block
+    # Each object of a kind, as a frozen Hash from its full name. An empty Hash is a proof that the
+    # device has none: a kind that the view does not have in full raises an error.
+    #
+    #   view.all(BigIP::Model::Ltm::Pool).each_value { |pool| puts pool.name }
+    def all(type)
+      native_handle.check_kind(type::KIND)
+      present.each_with_object({}) do |observation, found|
+        found[observation.key.name] = type.new(self, observation) if observation.key.kind == type::KIND
+      end.freeze
+    end
 
-      @observations.each(&block)
+    # One object, by its class and its full name, or by its Key. The only object of its kind needs
+    # no name. Nil if the device does not have it. Raises NotLoadedError if the view cannot tell.
+    #
+    #   view[BigIP::Model::Ltm::Pool, "/Common/web"]
+    def [](type, name = "")
+      key = type.is_a?(Class) ? type.ref(name) : Model::Kinds.key_of(type)
+      found = @index[key]
+      return Model::Kinds.object(self, key) if found && found.presence != :absent
+
+      owner = key
+      owner = owner.parent while owner.parent
+      native_handle.check_object(owner.kind, owner.name)
+      nil
+    end
+
+    # The same as #[], and an object that the device does not have raises NotFoundError, or gives
+    # the value of the block.
+    def fetch(type, name = "")
+      found = self[type, name]
+      return found if found
+      return yield if block_given?
+
+      shown = type.is_a?(Class) ? "#{type::KIND} #{name}".strip : type
+      raise Model::Kinds.error("bigip.view.not-found", "#{authority} has no #{shown}", "not-found")
+    end
+
+    # The Observation of a Key or of an object, also of a part, or nil if the view does not have it.
+    def observation(target)
+      @index[Model::Kinds.key_of(target)]
+    end
+
+    # Each kind that the device refused in a partial load, as a frozen Hash to its error.
+    def refused
+      native_handle.refused
+    end
+
+    def each
+      return enum_for(:each) { size } unless block_given?
+
+      present.each { |observation| yield Model::Kinds.object(self, observation.key) }
       self
     end
 
+    # The number of the objects.
     def size
-      @observations.size
+      present.size
     end
     alias length size
 
-    # Each Key, in order.
-    def keys
-      @index.keys
-    end
-
-    # The Observation of a key, or nil if the view does not have it.
-    def get(key)
-      @index[key]
-    end
-    alias [] get
-
-    # The Observation of a key. Raises KeyError if the view does not have it.
-    def fetch(key)
-      @index.fetch(key)
-    end
-
-    def key?(key)
-      @index.key?(key)
-    end
-
     def inspect
       "#<#{self.class} #{authority} size=#{size}>"
+    end
+
+    private
+
+    def present
+      @observations.reject { |observation| observation.presence == :absent }
+    end
+
+    def index(observations)
+      observations.each do |observation|
+        @index[observation.key] = observation
+        index(observation.parts.each_value)
+      end
     end
   end
 end

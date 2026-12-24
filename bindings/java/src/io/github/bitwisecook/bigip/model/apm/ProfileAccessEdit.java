@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.apm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 import java.util.List;
 
@@ -24,11 +23,10 @@ public final class ProfileAccessEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileAccessEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileAccessEdit(Draft tx, Named<ProfileAccess> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -45,560 +43,840 @@ public final class ProfileAccessEdit extends Edit {
     /**
      * Sets: Access policy.
      *
-     * @param value the value. Null is refused: call <code>clearAccessPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAccessPolicy(String value) {
-        change("access-policy", value, "clearAccessPolicy");
+    public ProfileAccessEdit setAccessPolicy(Named<PolicyAccessPolicy> value) {
+        change("access-policy", value);
+        return this;
     }
 
-    /** Clears <code>access-policy</code>: the field takes its default. */
-    public void clearAccessPolicy() {
+    /**
+     * Clears <code>access-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearAccessPolicy() {
         clearField("access-policy");
+        return this;
     }
 
     /**
      * Sets: Inactivity timeout. Default: <code>900</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setInactivityTimeout(long value) {
-        change("inactivity-timeout", Value.of(value));
+    public ProfileAccessEdit setInactivityTimeout(long value) {
+        change("inactivity-timeout", value);
+        return this;
     }
 
-    /** Clears <code>inactivity-timeout</code>: the field takes its default. */
-    public void clearInactivityTimeout() {
+    /**
+     * Clears <code>inactivity-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearInactivityTimeout() {
         clearField("inactivity-timeout");
+        return this;
     }
 
     /**
      * Sets: Access policy timeout. Default: <code>300</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAccessPolicyTimeout(long value) {
-        change("access-policy-timeout", Value.of(value));
+    public ProfileAccessEdit setAccessPolicyTimeout(long value) {
+        change("access-policy-timeout", value);
+        return this;
     }
 
-    /** Clears <code>access-policy-timeout</code>: the field takes its default. */
-    public void clearAccessPolicyTimeout() {
+    /**
+     * Clears <code>access-policy-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearAccessPolicyTimeout() {
         clearField("access-policy-timeout");
+        return this;
     }
 
     /**
      * Sets: Maximum session timeout. Default: <code>604800</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxSessionTimeout(long value) {
-        change("max-session-timeout", Value.of(value));
+    public ProfileAccessEdit setMaxSessionTimeout(long value) {
+        change("max-session-timeout", value);
+        return this;
     }
 
-    /** Clears <code>max-session-timeout</code>: the field takes its default. */
-    public void clearMaxSessionTimeout() {
+    /**
+     * Clears <code>max-session-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearMaxSessionTimeout() {
         clearField("max-session-timeout");
+        return this;
     }
 
     /**
      * Sets: accept-languages.
      *
-     * @param value the value. Null is refused: call <code>clearAcceptLanguages</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAcceptLanguages(String value) {
-        change("accept-languages", value, "clearAcceptLanguages");
+    public ProfileAccessEdit setAcceptLanguages(String value) {
+        change("accept-languages", value);
+        return this;
     }
 
-    /** Clears <code>accept-languages</code>: the field takes its default. */
-    public void clearAcceptLanguages() {
+    /**
+     * Clears <code>accept-languages</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearAcceptLanguages() {
         clearField("accept-languages");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileAccessEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: customization-group.
      *
-     * @param value the value. Null is refused: call <code>clearCustomizationGroup</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCustomizationGroup(String value) {
-        change("customization-group", value, "clearCustomizationGroup");
+    public ProfileAccessEdit setCustomizationGroup(Named<PolicyCustomizationGroup> value) {
+        change("customization-group", value);
+        return this;
     }
 
-    /** Clears <code>customization-group</code>: the field takes its default. */
-    public void clearCustomizationGroup() {
+    /**
+     * Clears <code>customization-group</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearCustomizationGroup() {
         clearField("customization-group");
+        return this;
     }
 
     /**
      * Sets: default-language.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultLanguage</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultLanguage(String value) {
-        change("default-language", value, "clearDefaultLanguage");
+    public ProfileAccessEdit setDefaultLanguage(String value) {
+        change("default-language", value);
+        return this;
     }
 
-    /** Clears <code>default-language</code>: the field takes its default. */
-    public void clearDefaultLanguage() {
+    /**
+     * Clears <code>default-language</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearDefaultLanguage() {
         clearField("default-language");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileAccessEdit setDefaultsFrom(Named<ProfileAccess> value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: domain-cookie.
      *
-     * @param value the value. Null is refused: call <code>clearDomainCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDomainCookie(String value) {
-        change("domain-cookie", value, "clearDomainCookie");
+    public ProfileAccessEdit setDomainCookie(String value) {
+        change("domain-cookie", value);
+        return this;
     }
 
-    /** Clears <code>domain-cookie</code>: the field takes its default. */
-    public void clearDomainCookie() {
+    /**
+     * Clears <code>domain-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearDomainCookie() {
         clearField("domain-cookie");
+        return this;
     }
 
     /**
      * Sets: domain-mode. Default: <code>single-domain</code>.
      *
-     * @param value the value. Null is refused: call <code>clearDomainMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDomainMode(String value) {
-        change("domain-mode", value, "clearDomainMode");
+    public ProfileAccessEdit setDomainMode(String value) {
+        change("domain-mode", value);
+        return this;
     }
 
-    /** Clears <code>domain-mode</code>: the field takes its default. */
-    public void clearDomainMode() {
+    /**
+     * Clears <code>domain-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearDomainMode() {
         clearField("domain-mode");
+        return this;
     }
 
     /**
      * Sets: eps-group.
      *
-     * @param value the value. Null is refused: call <code>clearEpsGroup</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEpsGroup(String value) {
-        change("eps-group", value, "clearEpsGroup");
+    public ProfileAccessEdit setEpsGroup(Named<PolicyCustomizationGroup> value) {
+        change("eps-group", value);
+        return this;
     }
 
-    /** Clears <code>eps-group</code>: the field takes its default. */
-    public void clearEpsGroup() {
+    /**
+     * Clears <code>eps-group</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearEpsGroup() {
         clearField("eps-group");
+        return this;
     }
 
     /**
      * Sets: errormap-group.
      *
-     * @param value the value. Null is refused: call <code>clearErrormapGroup</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setErrormapGroup(String value) {
-        change("errormap-group", value, "clearErrormapGroup");
+    public ProfileAccessEdit setErrormapGroup(Named<PolicyCustomizationGroup> value) {
+        change("errormap-group", value);
+        return this;
     }
 
-    /** Clears <code>errormap-group</code>: the field takes its default. */
-    public void clearErrormapGroup() {
+    /**
+     * Clears <code>errormap-group</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearErrormapGroup() {
         clearField("errormap-group");
+        return this;
     }
 
     /**
      * Sets: exchange-profile.
      *
-     * @param value the value. Null is refused: call <code>clearExchangeProfile</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setExchangeProfile(String value) {
-        change("exchange-profile", value, "clearExchangeProfile");
+    public ProfileAccessEdit setExchangeProfile(String value) {
+        change("exchange-profile", value);
+        return this;
     }
 
-    /** Clears <code>exchange-profile</code>: the field takes its default. */
-    public void clearExchangeProfile() {
+    /**
+     * Clears <code>exchange-profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearExchangeProfile() {
         clearField("exchange-profile");
+        return this;
     }
 
     /**
      * Sets: framework-installation-group.
      *
-     * @param value the value. Null is refused: call <code>clearFrameworkInstallationGroup</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFrameworkInstallationGroup(String value) {
-        change("framework-installation-group", value, "clearFrameworkInstallationGroup");
+    public ProfileAccessEdit setFrameworkInstallationGroup(Named<PolicyCustomizationGroup> value) {
+        change("framework-installation-group", value);
+        return this;
     }
 
-    /** Clears <code>framework-installation-group</code>: the field takes its default. */
-    public void clearFrameworkInstallationGroup() {
+    /**
+     * Clears <code>framework-installation-group</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearFrameworkInstallationGroup() {
         clearField("framework-installation-group");
+        return this;
     }
 
     /**
      * Sets: general-ui-group.
      *
-     * @param value the value. Null is refused: call <code>clearGeneralUiGroup</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setGeneralUiGroup(String value) {
-        change("general-ui-group", value, "clearGeneralUiGroup");
+    public ProfileAccessEdit setGeneralUiGroup(Named<PolicyCustomizationGroup> value) {
+        change("general-ui-group", value);
+        return this;
     }
 
-    /** Clears <code>general-ui-group</code>: the field takes its default. */
-    public void clearGeneralUiGroup() {
+    /**
+     * Clears <code>general-ui-group</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearGeneralUiGroup() {
         clearField("general-ui-group");
+        return this;
     }
 
     /**
      * Sets: generation-action. Default: <code>noop</code>.
      *
-     * @param value the value. Null is refused: call <code>clearGenerationAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setGenerationAction(String value) {
-        change("generation-action", value, "clearGenerationAction");
+    public ProfileAccessEdit setGenerationAction(String value) {
+        change("generation-action", value);
+        return this;
     }
 
-    /** Clears <code>generation-action</code>: the field takes its default. */
-    public void clearGenerationAction() {
+    /**
+     * Clears <code>generation-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearGenerationAction() {
         clearField("generation-action");
+        return this;
     }
 
     /**
      * Sets: httponly-cookie. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearHttponlyCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHttponlyCookie(String value) {
-        change("httponly-cookie", value, "clearHttponlyCookie");
+    public ProfileAccessEdit setHttponlyCookie(String value) {
+        change("httponly-cookie", value);
+        return this;
     }
 
-    /** Clears <code>httponly-cookie</code>: the field takes its default. */
-    public void clearHttponlyCookie() {
+    /**
+     * Clears <code>httponly-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearHttponlyCookie() {
         clearField("httponly-cookie");
+        return this;
     }
 
     /**
      * Sets: logout-uri-include.
      *
-     * @param value the value. Null is refused: call <code>clearLogoutUriInclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLogoutUriInclude(String value) {
-        change("logout-uri-include", value, "clearLogoutUriInclude");
+    public ProfileAccessEdit setLogoutUriInclude(String value) {
+        change("logout-uri-include", value);
+        return this;
     }
 
-    /** Clears <code>logout-uri-include</code>: the field takes its default. */
-    public void clearLogoutUriInclude() {
+    /**
+     * Clears <code>logout-uri-include</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearLogoutUriInclude() {
         clearField("logout-uri-include");
+        return this;
     }
 
     /**
      * Sets: logout-uri-timeout. Default: <code>5</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setLogoutUriTimeout(long value) {
-        change("logout-uri-timeout", Value.of(value));
+    public ProfileAccessEdit setLogoutUriTimeout(long value) {
+        change("logout-uri-timeout", value);
+        return this;
     }
 
-    /** Clears <code>logout-uri-timeout</code>: the field takes its default. */
-    public void clearLogoutUriTimeout() {
+    /**
+     * Clears <code>logout-uri-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearLogoutUriTimeout() {
         clearField("logout-uri-timeout");
+        return this;
     }
 
     /**
      * Sets: max-concurrent-sessions. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxConcurrentSessions(long value) {
-        change("max-concurrent-sessions", Value.of(value));
+    public ProfileAccessEdit setMaxConcurrentSessions(long value) {
+        change("max-concurrent-sessions", value);
+        return this;
     }
 
-    /** Clears <code>max-concurrent-sessions</code>: the field takes its default. */
-    public void clearMaxConcurrentSessions() {
+    /**
+     * Clears <code>max-concurrent-sessions</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearMaxConcurrentSessions() {
         clearField("max-concurrent-sessions");
+        return this;
     }
 
     /**
      * Sets: max-concurrent-users. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxConcurrentUsers(long value) {
-        change("max-concurrent-users", Value.of(value));
+    public ProfileAccessEdit setMaxConcurrentUsers(long value) {
+        change("max-concurrent-users", value);
+        return this;
     }
 
-    /** Clears <code>max-concurrent-users</code>: the field takes its default. */
-    public void clearMaxConcurrentUsers() {
+    /**
+     * Clears <code>max-concurrent-users</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearMaxConcurrentUsers() {
         clearField("max-concurrent-users");
+        return this;
     }
 
     /**
      * Sets: max-failure-delay. Default: <code>5</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxFailureDelay(long value) {
-        change("max-failure-delay", Value.of(value));
+    public ProfileAccessEdit setMaxFailureDelay(long value) {
+        change("max-failure-delay", value);
+        return this;
     }
 
-    /** Clears <code>max-failure-delay</code>: the field takes its default. */
-    public void clearMaxFailureDelay() {
+    /**
+     * Clears <code>max-failure-delay</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearMaxFailureDelay() {
         clearField("max-failure-delay");
+        return this;
     }
 
     /**
      * Sets: max-in-progress-sessions. Default: <code>128</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaxInProgressSessions(long value) {
-        change("max-in-progress-sessions", Value.of(value));
+    public ProfileAccessEdit setMaxInProgressSessions(long value) {
+        change("max-in-progress-sessions", value);
+        return this;
     }
 
-    /** Clears <code>max-in-progress-sessions</code>: the field takes its default. */
-    public void clearMaxInProgressSessions() {
+    /**
+     * Clears <code>max-in-progress-sessions</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearMaxInProgressSessions() {
         clearField("max-in-progress-sessions");
+        return this;
     }
 
     /**
      * Sets: min-failure-delay. Default: <code>2</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMinFailureDelay(long value) {
-        change("min-failure-delay", Value.of(value));
+    public ProfileAccessEdit setMinFailureDelay(long value) {
+        change("min-failure-delay", value);
+        return this;
     }
 
-    /** Clears <code>min-failure-delay</code>: the field takes its default. */
-    public void clearMinFailureDelay() {
+    /**
+     * Clears <code>min-failure-delay</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearMinFailureDelay() {
         clearField("min-failure-delay");
+        return this;
     }
 
     /**
      * Sets: modified-since-last-policy-sync. Default: <code>true</code>.
      *
-     * @param value the value. Null is refused: call <code>clearModifiedSinceLastPolicySync</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setModifiedSinceLastPolicySync(String value) {
-        change("modified-since-last-policy-sync", value, "clearModifiedSinceLastPolicySync");
+    public ProfileAccessEdit setModifiedSinceLastPolicySync(String value) {
+        change("modified-since-last-policy-sync", value);
+        return this;
     }
 
-    /** Clears <code>modified-since-last-policy-sync</code>: the field takes its default. */
-    public void clearModifiedSinceLastPolicySync() {
+    /**
+     * Clears <code>modified-since-last-policy-sync</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearModifiedSinceLastPolicySync() {
         clearField("modified-since-last-policy-sync");
+        return this;
     }
 
     /**
      * Sets: ntlm-auth-name.
      *
-     * @param value the value. Null is refused: call <code>clearNtlmAuthName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNtlmAuthName(String value) {
-        change("ntlm-auth-name", value, "clearNtlmAuthName");
+    public ProfileAccessEdit setNtlmAuthName(String value) {
+        change("ntlm-auth-name", value);
+        return this;
     }
 
-    /** Clears <code>ntlm-auth-name</code>: the field takes its default. */
-    public void clearNtlmAuthName() {
+    /**
+     * Clears <code>ntlm-auth-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearNtlmAuthName() {
         clearField("ntlm-auth-name");
+        return this;
     }
 
     /**
      * Sets: oauth-profile.
      *
-     * @param value the value. Null is refused: call <code>clearOauthProfile</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setOauthProfile(String value) {
-        change("oauth-profile", value, "clearOauthProfile");
+    public ProfileAccessEdit setOauthProfile(String value) {
+        change("oauth-profile", value);
+        return this;
     }
 
-    /** Clears <code>oauth-profile</code>: the field takes its default. */
-    public void clearOauthProfile() {
+    /**
+     * Clears <code>oauth-profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearOauthProfile() {
         clearField("oauth-profile");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileAccessEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: persistent-cookie. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPersistentCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPersistentCookie(String value) {
-        change("persistent-cookie", value, "clearPersistentCookie");
+    public ProfileAccessEdit setPersistentCookie(String value) {
+        change("persistent-cookie", value);
+        return this;
     }
 
-    /** Clears <code>persistent-cookie</code>: the field takes its default. */
-    public void clearPersistentCookie() {
+    /**
+     * Clears <code>persistent-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearPersistentCookie() {
         clearField("persistent-cookie");
+        return this;
     }
 
     /**
      * Sets: primary-auth-service.
      *
-     * @param value the value. Null is refused: call <code>clearPrimaryAuthService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPrimaryAuthService(String value) {
-        change("primary-auth-service", value, "clearPrimaryAuthService");
+    public ProfileAccessEdit setPrimaryAuthService(String value) {
+        change("primary-auth-service", value);
+        return this;
     }
 
-    /** Clears <code>primary-auth-service</code>: the field takes its default. */
-    public void clearPrimaryAuthService() {
+    /**
+     * Clears <code>primary-auth-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearPrimaryAuthService() {
         clearField("primary-auth-service");
+        return this;
     }
 
     /**
      * Sets: restrict-to-single-client-ip. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRestrictToSingleClientIp</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRestrictToSingleClientIp(String value) {
-        change("restrict-to-single-client-ip", value, "clearRestrictToSingleClientIp");
+    public ProfileAccessEdit setRestrictToSingleClientIp(String value) {
+        change("restrict-to-single-client-ip", value);
+        return this;
     }
 
-    /** Clears <code>restrict-to-single-client-ip</code>: the field takes its default. */
-    public void clearRestrictToSingleClientIp() {
+    /**
+     * Clears <code>restrict-to-single-client-ip</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearRestrictToSingleClientIp() {
         clearField("restrict-to-single-client-ip");
+        return this;
     }
 
     /**
      * Sets: scope. Default: <code>profile</code>.
      *
-     * @param value the value. Null is refused: call <code>clearScope</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setScope(String value) {
-        change("scope", value, "clearScope");
+    public ProfileAccessEdit setScope(String value) {
+        change("scope", value);
+        return this;
     }
 
-    /** Clears <code>scope</code>: the field takes its default. */
-    public void clearScope() {
+    /**
+     * Clears <code>scope</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearScope() {
         clearField("scope");
+        return this;
     }
 
     /**
      * Sets: secure-cookie. Default: <code>true</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSecureCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSecureCookie(String value) {
-        change("secure-cookie", value, "clearSecureCookie");
+    public ProfileAccessEdit setSecureCookie(String value) {
+        change("secure-cookie", value);
+        return this;
     }
 
-    /** Clears <code>secure-cookie</code>: the field takes its default. */
-    public void clearSecureCookie() {
+    /**
+     * Clears <code>secure-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearSecureCookie() {
         clearField("secure-cookie");
+        return this;
     }
 
     /**
      * Sets: sso-name.
      *
-     * @param value the value. Null is refused: call <code>clearSsoName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSsoName(String value) {
-        change("sso-name", value, "clearSsoName");
+    public ProfileAccessEdit setSsoName(String value) {
+        change("sso-name", value);
+        return this;
     }
 
-    /** Clears <code>sso-name</code>: the field takes its default. */
-    public void clearSsoName() {
+    /**
+     * Clears <code>sso-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearSsoName() {
         clearField("sso-name");
+        return this;
     }
 
     /**
      * Sets: type. Default: <code>all</code>.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public ProfileAccessEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: use-http-503-on-error. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearUseHttp503OnError</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUseHttp503OnError(String value) {
-        change("use-http-503-on-error", value, "clearUseHttp503OnError");
+    public ProfileAccessEdit setUseHttp503OnError(String value) {
+        change("use-http-503-on-error", value);
+        return this;
     }
 
-    /** Clears <code>use-http-503-on-error</code>: the field takes its default. */
-    public void clearUseHttp503OnError() {
+    /**
+     * Clears <code>use-http-503-on-error</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearUseHttp503OnError() {
         clearField("use-http-503-on-error");
+        return this;
     }
 
     /**
      * Sets: user-identity-method. Default: <code>http</code>.
      *
-     * @param value the value. Null is refused: call <code>clearUserIdentityMethod</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUserIdentityMethod(String value) {
-        change("user-identity-method", value, "clearUserIdentityMethod");
+    public ProfileAccessEdit setUserIdentityMethod(String value) {
+        change("user-identity-method", value);
+        return this;
     }
 
-    /** Clears <code>user-identity-method</code>: the field takes its default. */
-    public void clearUserIdentityMethod() {
+    /**
+     * Clears <code>user-identity-method</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearUserIdentityMethod() {
         clearField("user-identity-method");
+        return this;
     }
 
     /**
      * Sets: domain-groups.
      *
-     * @param value the value. Null is refused: call <code>clearDomainGroups</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDomainGroups(String value) {
-        change("domain-groups", value, "clearDomainGroups");
+    public ProfileAccessEdit setDomainGroups(String value) {
+        change("domain-groups", value);
+        return this;
     }
 
-    /** Clears <code>domain-groups</code>: the field takes its default. */
-    public void clearDomainGroups() {
+    /**
+     * Clears <code>domain-groups</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearDomainGroups() {
         clearField("domain-groups");
+        return this;
     }
 
     /**
      * Sets: log-settings.
      *
-     * @param value the value. Null is refused: call <code>clearLogSettings</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLogSettings(List<String> value) {
-        change("log-settings", value, "clearLogSettings");
+    public ProfileAccessEdit setLogSettings(List<? extends Named<LogSetting>> value) {
+        change("log-settings", value);
+        return this;
     }
 
-    /** Clears <code>log-settings</code>: the field takes its default. */
-    public void clearLogSettings() {
+    /**
+     * Clears <code>log-settings</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileAccessEdit clearLogSettings() {
         clearField("log-settings");
+        return this;
     }
 }

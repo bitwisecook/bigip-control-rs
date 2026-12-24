@@ -30,6 +30,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GuestLinks
+
         # allowed-slots.
         def allowed_slots: () -> Integer?
 
@@ -88,7 +91,12 @@ module BigIP
         def virtual_disk: () -> String?
 
         # vlans.
-        def vlans: () -> Array[String]?
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Vlan]
+      end
+
+      # The state of each link of a <tt>vcmp/guest</tt>.
+      class GuestLinks < ::BigIP::Model::ObjectLinks
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
       end
 
       # vcmp/health/ha-status.

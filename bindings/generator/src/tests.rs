@@ -30,7 +30,7 @@ fn a_reviewed_kind_is_managed_and_its_fields_have_the_names_of_each_language() {
     let pool = interface.kind("ltm/pool").unwrap();
     assert_eq!(pool.access, Access::Manage);
     assert_eq!(pool.class(Language::Python), "Pool");
-    assert_eq!(pool.class(Language::Go), "LtmPool");
+    assert_eq!(pool.class(Language::Go), "LTMPool");
     assert_eq!(pool.class(Language::C), "bigip_ltm_pool");
     let mode = pool
         .fields
@@ -79,6 +79,11 @@ fn names_of_members_reserved_words_and_runtime_types_change() {
     assert_eq!(names::class(Language::Python, "cm/device"), "DeviceObject");
     assert_eq!(names::class(Language::Go, "cm/device"), "CmDevice");
     assert_eq!(
+        names::class(Language::Go, "ltm/profile/client-ssl"),
+        "LTMProfileClientSSL"
+    );
+    assert_eq!(names::field(Language::Go, "vlans"), "VLANs");
+    assert_eq!(
         names::class(Language::Python, "ltm/monitor/http"),
         "MonitorHttp"
     );
@@ -87,6 +92,30 @@ fn names_of_members_reserved_words_and_runtime_types_change() {
         names::module(Language::Python, "live-update"),
         "live_update"
     );
+}
+
+#[test]
+fn the_class_of_a_part_is_in_the_singular() {
+    let interface = built();
+    for (id, class) in [
+        ("ltm/pool/members", "LTMPoolMember"),
+        ("ltm/virtual/profiles", "LTMVirtualProfile"),
+        ("ltm/policy/rules/actions", "LTMPolicyRuleAction"),
+        ("gtm/pool/https/members", "GTMPoolHTTPSMember"),
+    ] {
+        assert_eq!(interface.kind(id).unwrap().class(Language::Go), class);
+    }
+    for (path, one) in [
+        ("a/policies", "a/policy"),
+        ("a/risk-classes", "a/risk-class"),
+        ("a/statuses", "a/status"),
+        ("a/addresses", "a/address"),
+        ("a/prefixes", "a/prefix"),
+        ("a/status", "a/status"),
+        ("a/file", "a/file"),
+    ] {
+        assert_eq!(names::singular(path), one);
+    }
 }
 
 #[test]
@@ -163,7 +192,7 @@ fn the_words_of_a_field_tell_a_switch_a_closed_set_and_an_extra_word() {
 fn each_word_has_a_constant_of_its_own() {
     let interface = built();
     for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
-        for field in kind.fields.iter().filter(|f| f.shape() == Shape::Words) {
+        for field in kind.fields.iter().filter(|f| f.has_words()) {
             let names: BTreeSet<_> = field.words.known.iter().map(|w| constant_name(w)).collect();
             let place = format!("{} {}", kind.id, field.id);
             assert_eq!(names.len(), field.words.known.len(), "{place}");

@@ -3,14 +3,20 @@
 
 package io.github.bitwisecook.bigip.kotlin.adaptor
 
+import io.github.bitwisecook.bigip.adaptor.AccountAccess
 import io.github.bitwisecook.bigip.adaptor.Adoption
 import io.github.bitwisecook.bigip.adaptor.AsyncDevice
 import io.github.bitwisecook.bigip.adaptor.Claim
+import io.github.bitwisecook.bigip.adaptor.DeviceIdentity
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.View
+import io.github.bitwisecook.bigip.model.Kinds
+import io.github.bitwisecook.bigip.model.Target
+import io.github.bitwisecook.bigip.model.TypedObject
 import kotlinx.coroutines.future.await
 import java.util.Optional
+import kotlin.reflect.KClass
 
 /** A device of an adaptor. More than one coroutine can use it. */
 class Device internal constructor(private val device: AsyncDevice) {
@@ -23,11 +29,38 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Loads objects into a view. */
     suspend fun load(options: LoadOptions): View = device.load(options).await()
 
-    /** Loads every object of a kind. */
-    suspend fun load(kind: String): View = load(LoadOptions.kind(kind))
+    /**
+     * Loads every object of some classes, such as `load(Virtual::class, follow = listOf("pool"))`.
+     * [follow] has paths of links with the catalogue names of the fields: the view then also has the
+     * objects at their ends. Set [whole] if the account sees every partition: a missing object is
+     * then absent. With [partial], a kind that the device refuses does not fail the load, and
+     * `view.refused()` has it.
+     */
+    suspend fun load(
+        vararg types: KClass<out TypedObject>,
+        follow: List<String> = emptyList(),
+        whole: Boolean = false,
+        partial: Boolean = false,
+    ): View = load(LoadOptions(types.map { Kinds.of(it.java) }, emptyList(), follow, whole, partial))
+
+    /** Loads objects by name, such as `load(ref<Pool>("/Common/web"))`. */
+    suspend fun load(
+        vararg targets: Target,
+        follow: List<String> = emptyList(),
+        whole: Boolean = false,
+    ): View = load(LoadOptions(emptyList(), targets.map { it.ref() }, follow, whole, false))
+
+    /** Loads every object of some kinds by their catalogue names, such as `ltm/pool`. */
+    suspend fun load(vararg kinds: String): View = load(LoadOptions.kinds(*kinds))
 
     /** Loads objects by key. */
     suspend fun load(vararg keys: Key): View = load(LoadOptions.keys(keys.toList()))
+
+    /** Returns the version of the device, from one read. An archive throws `UnsupportedException`. */
+    suspend fun identity(): DeviceIdentity = device.identity().await()
+
+    /** Returns what the account of the driver can do, or null if the source has no account. */
+    suspend fun access(): AccountAccess? = device.access().await().orElse(null)
 
     /** Returns a JSON statistics facet joined to [view], a view loaded from this device. */
     suspend fun statistics(view: View, kind: String): String = device.statistics(view, kind).await()

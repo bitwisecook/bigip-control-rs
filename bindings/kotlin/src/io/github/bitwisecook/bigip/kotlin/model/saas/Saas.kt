@@ -9,3 +9,395 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.saas
+
+import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.saas.ApAiProfile
+import io.github.bitwisecook.bigip.model.saas.ApAiProfileProtectedEndpoint
+import io.github.bitwisecook.bigip.model.saas.AtiProfile
+import io.github.bitwisecook.bigip.model.saas.BdProfile
+import io.github.bitwisecook.bigip.model.saas.BdProfileBlockResponse
+import io.github.bitwisecook.bigip.model.saas.BdProfileMobileProtectedEndpoint
+import io.github.bitwisecook.bigip.model.saas.BdProfileProtectedEndpoint
+import io.github.bitwisecook.bigip.model.saas.BdProfileRedirectResponse
+import io.github.bitwisecook.bigip.model.saas.CsdProfile
+
+/** account-protection. */
+val ApAiProfile.accountProtection: String?
+    get() = accountProtection().orElse(null)
+
+/** add-connecting-ip. */
+val ApAiProfile.addConnectingIp: String?
+    get() = addConnectingIp().orElse(null)
+
+/** ai-header-name. */
+val ApAiProfile.aiHeaderName: String?
+    get() = aiHeaderName().orElse(null)
+
+/** ap-header-name. */
+val ApAiProfile.apHeaderName: String?
+    get() = apHeaderName().orElse(null)
+
+/** authentication-intelligence. */
+val ApAiProfile.authenticationIntelligence: String?
+    get() = authenticationIntelligence().orElse(null)
+
+/** block-response-body. */
+val ApAiProfile.blockResponseBody: String?
+    get() = blockResponseBody().orElse(null)
+
+/** block-response-code. */
+val ApAiProfile.blockResponseCode: Long?
+    get() = blockResponseCode().orNull()
+
+/** block-response-content-type. */
+val ApAiProfile.blockResponseContentType: String?
+    get() = blockResponseContentType().orElse(null)
+
+/** connecting-ip-header. */
+val ApAiProfile.connectingIpHeader: String?
+    get() = connectingIpHeader().orElse(null)
+
+/** decrypt-cookie. */
+val ApAiProfile.decryptCookie: String?
+    get() = decryptCookie().orElse(null)
+
+/** gui-advanced. */
+val ApAiProfile.guiAdvanced: String?
+    get() = guiAdvanced().orElse(null)
+
+/** hostname. */
+val ApAiProfile.hostname: String?
+    get() = hostname().orElse(null)
+
+/** js-inject-exclude-paths-enable. */
+val ApAiProfile.jsInjectExcludePathsEnable: String?
+    get() = jsInjectExcludePathsEnable().orElse(null)
+
+/** js-inject-include-paths-enable. */
+val ApAiProfile.jsInjectIncludePathsEnable: String?
+    get() = jsInjectIncludePathsEnable().orElse(null)
+
+/** js-inject-location. */
+val ApAiProfile.jsInjectLocation: String?
+    get() = jsInjectLocation().orElse(null)
+
+/** js-inject-script-attribute. */
+val ApAiProfile.jsInjectScriptAttribute: String?
+    get() = jsInjectScriptAttribute().orElse(null)
+
+/** protected-endpoints. */
+val ApAiProfile.protectedEndpoints: Map<String, ApAiProfileProtectedEndpoint>
+    get() = protectedEndpoints()
+
+/** proxy-destination. */
+val ApAiProfile.proxyDestination: String?
+    get() = proxyDestination().orElse(null)
+
+/** recommendation-cookie-name. */
+val ApAiProfile.recommendationCookieName: String?
+    get() = recommendationCookieName().orElse(null)
+
+/** redirect-response-code. */
+val ApAiProfile.redirectResponseCode: Long?
+    get() = redirectResponseCode().orNull()
+
+/** telemetry-path. */
+val ApAiProfile.telemetryPath: String?
+    get() = telemetryPath().orElse(null)
+
+/** use-proxy-server. */
+val ApAiProfile.useProxyServer: String?
+    get() = useProxyServer().orElse(null)
+
+/** use-sni. */
+val ApAiProfile.useSni: String?
+    get() = useSni().orElse(null)
+
+/** api-svc-add-connecting-ip. */
+val AtiProfile.apiSvcAddConnectingIp: String?
+    get() = apiSvcAddConnectingIp().orElse(null)
+
+/** api-svc-connecting-ip-header. */
+val AtiProfile.apiSvcConnectingIpHeader: String?
+    get() = apiSvcConnectingIpHeader().orElse(null)
+
+/** api-svc-hostname. */
+val AtiProfile.apiSvcHostname: String?
+    get() = apiSvcHostname().orElse(null)
+
+/** api-svc-telemetry-path. */
+val AtiProfile.apiSvcTelemetryPath: String?
+    get() = apiSvcTelemetryPath().orElse(null)
+
+/** api-svc-use-sni. */
+val AtiProfile.apiSvcUseSni: String?
+    get() = apiSvcUseSni().orElse(null)
+
+/** bas-enable. */
+val AtiProfile.basEnable: String?
+    get() = basEnable().orElse(null)
+
+/** bas-hostname. */
+val AtiProfile.basHostname: String?
+    get() = basHostname().orElse(null)
+
+/** bas-proxy-destination. */
+val AtiProfile.basProxyDestination: String?
+    get() = basProxyDestination().orElse(null)
+
+/** bas-telemetry-path. */
+val AtiProfile.basTelemetryPath: String?
+    get() = basTelemetryPath().orElse(null)
+
+/** gui-advanced. */
+val AtiProfile.guiAdvanced: String?
+    get() = guiAdvanced().orElse(null)
+
+/** js-inject-exclude-paths-enable. */
+val AtiProfile.jsInjectExcludePathsEnable: String?
+    get() = jsInjectExcludePathsEnable().orElse(null)
+
+/** js-inject-include-paths-enable. */
+val AtiProfile.jsInjectIncludePathsEnable: String?
+    get() = jsInjectIncludePathsEnable().orElse(null)
+
+/** js-inject-location. */
+val AtiProfile.jsInjectLocation: String?
+    get() = jsInjectLocation().orElse(null)
+
+/** js-inject-script-attribute. */
+val AtiProfile.jsInjectScriptAttribute: String?
+    get() = jsInjectScriptAttribute().orElse(null)
+
+/** proxy-destination. */
+val AtiProfile.proxyDestination: String?
+    get() = proxyDestination().orElse(null)
+
+/** use-proxy-server. */
+val AtiProfile.useProxyServer: String?
+    get() = useProxyServer().orElse(null)
+
+/** api-hostname. */
+val BdProfile.apiHostname: String?
+    get() = apiHostname().orElse(null)
+
+/** bigip-handles-js-injections. */
+val BdProfile.bigipHandlesJsInjections: String?
+    get() = bigipHandlesJsInjections().orElse(null)
+
+/** block-response-body. */
+val BdProfile.blockResponseBody: String?
+    get() = blockResponseBody().orElse(null)
+
+/** block-response-code. */
+val BdProfile.blockResponseCode: Long?
+    get() = blockResponseCode().orNull()
+
+/** block-response-content-type. */
+val BdProfile.blockResponseContentType: String?
+    get() = blockResponseContentType().orElse(null)
+
+/** block-responses. */
+val BdProfile.blockResponses: Map<String, BdProfileBlockResponse>
+    get() = blockResponses()
+
+/** cors-support. */
+val BdProfile.corsSupport: String?
+    get() = corsSupport().orElse(null)
+
+/** deployment-environment. */
+val BdProfile.deploymentEnvironment: String?
+    get() = deploymentEnvironment().orElse(null)
+
+/** exclude-js-injection-from-specific-url. */
+val BdProfile.excludeJsInjectionFromSpecificUrl: String?
+    get() = excludeJsInjectionFromSpecificUrl().orElse(null)
+
+/** include-post-body. */
+val BdProfile.includePostBody: String?
+    get() = includePostBody().orElse(null)
+
+/** inject-js-in-specific-url. */
+val BdProfile.injectJsInSpecificUrl: String?
+    get() = injectJsInSpecificUrl().orElse(null)
+
+/** inject-telemetry-js-in-body-tag. */
+val BdProfile.injectTelemetryJsInBodyTag: String?
+    get() = injectTelemetryJsInBodyTag().orElse(null)
+
+/** js-mode. */
+val BdProfile.jsMode: String?
+    get() = jsMode().orElse(null)
+
+/** location-for-shape-js-injection. */
+val BdProfile.locationForShapeJsInjection: String?
+    get() = locationForShapeJsInjection().orElse(null)
+
+/** log-level. */
+val BdProfile.logLevel: String?
+    get() = logLevel().orElse(null)
+
+/** log-publisher. */
+val BdProfile.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val BdProfile.logPublisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
+/** mitigation-handler. */
+val BdProfile.mitigationHandler: String?
+    get() = mitigationHandler().orElse(null)
+
+/** mobile-api-hostname. */
+val BdProfile.mobileApiHostname: String?
+    get() = mobileApiHostname().orElse(null)
+
+/** mobile-applications-in-scope. */
+val BdProfile.mobileApplicationsInScope: String?
+    get() = mobileApplicationsInScope().orElse(null)
+
+/** mobile-block-response-body. */
+val BdProfile.mobileBlockResponseBody: String?
+    get() = mobileBlockResponseBody().orElse(null)
+
+/** mobile-block-response-code. */
+val BdProfile.mobileBlockResponseCode: Long?
+    get() = mobileBlockResponseCode().orNull()
+
+/** mobile-block-response-content-type. */
+val BdProfile.mobileBlockResponseContentType: String?
+    get() = mobileBlockResponseContentType().orElse(null)
+
+/** mobile-include-post-body. */
+val BdProfile.mobileIncludePostBody: String?
+    get() = mobileIncludePostBody().orElse(null)
+
+/** mobile-mitigation-handler. */
+val BdProfile.mobileMitigationHandler: String?
+    get() = mobileMitigationHandler().orElse(null)
+
+/** mobile-protected-endpoints. */
+val BdProfile.mobileProtectedEndpoints: Map<String, BdProfileMobileProtectedEndpoint>
+    get() = mobileProtectedEndpoints()
+
+/** mobile-sdk-config-fetch-url-android. */
+val BdProfile.mobileSdkConfigFetchUrlAndroid: String?
+    get() = mobileSdkConfigFetchUrlAndroid().orElse(null)
+
+/** mobile-sdk-config-fetch-url-ios. */
+val BdProfile.mobileSdkConfigFetchUrlIos: String?
+    get() = mobileSdkConfigFetchUrlIos().orElse(null)
+
+/** protected-endpoints. */
+val BdProfile.protectedEndpoints: Map<String, BdProfileProtectedEndpoint>
+    get() = protectedEndpoints()
+
+/** redirect-response-code. */
+val BdProfile.redirectResponseCode: Long?
+    get() = redirectResponseCode().orNull()
+
+/** redirect-responses. */
+val BdProfile.redirectResponses: Map<String, BdProfileRedirectResponse>
+    get() = redirectResponses()
+
+/** report-transaction-result. */
+val BdProfile.reportTransactionResult: String?
+    get() = reportTransactionResult().orElse(null)
+
+/** service-level. */
+val BdProfile.serviceLevel: String?
+    get() = serviceLevel().orElse(null)
+
+/** shape-api-response-timeout. */
+val BdProfile.shapeApiResponseTimeout: Long?
+    get() = shapeApiResponseTimeout().orNull()
+
+/** shape-js-url-or-path. */
+val BdProfile.shapeJsUrlOrPath: String?
+    get() = shapeJsUrlOrPath().orElse(null)
+
+/** source-of-client-ip-address. */
+val BdProfile.sourceOfClientIpAddress: String?
+    get() = sourceOfClientIpAddress().orElse(null)
+
+/** telemetry-header-prefix. */
+val BdProfile.telemetryHeaderPrefix: String?
+    get() = telemetryHeaderPrefix().orElse(null)
+
+/** telemetry-request-body-size. */
+val BdProfile.telemetryRequestBodySize: Long?
+    get() = telemetryRequestBodySize().orNull()
+
+/** tls-fingerprint. */
+val BdProfile.tlsFingerprint: String?
+    get() = tlsFingerprint().orElse(null)
+
+/** use-proxy. */
+val BdProfile.useProxy: String?
+    get() = useProxy().orElse(null)
+
+/** use-sni. */
+val BdProfile.useSni: String?
+    get() = useSni().orElse(null)
+
+/** web-applications-in-scope. */
+val BdProfile.webApplicationsInScope: String?
+    get() = webApplicationsInScope().orElse(null)
+
+/** add-connecting-ip. */
+val CsdProfile.addConnectingIp: String?
+    get() = addConnectingIp().orElse(null)
+
+/** api-hostname. */
+val CsdProfile.apiHostname: String?
+    get() = apiHostname().orElse(null)
+
+/** api-proxy-destination. */
+val CsdProfile.apiProxyDestination: String?
+    get() = apiProxyDestination().orElse(null)
+
+/** connecting-ip-header. */
+val CsdProfile.connectingIpHeader: String?
+    get() = connectingIpHeader().orElse(null)
+
+/** gui-advanced. */
+val CsdProfile.guiAdvanced: String?
+    get() = guiAdvanced().orElse(null)
+
+/** js-inject-exclude-paths-enable. */
+val CsdProfile.jsInjectExcludePathsEnable: String?
+    get() = jsInjectExcludePathsEnable().orElse(null)
+
+/** js-inject-include-paths-enable. */
+val CsdProfile.jsInjectIncludePathsEnable: String?
+    get() = jsInjectIncludePathsEnable().orElse(null)
+
+/** js-inject-location. */
+val CsdProfile.jsInjectLocation: String?
+    get() = jsInjectLocation().orElse(null)
+
+/** js-inject-script-attribute. */
+val CsdProfile.jsInjectScriptAttribute: String?
+    get() = jsInjectScriptAttribute().orElse(null)
+
+/** telemetry-hostname. */
+val CsdProfile.telemetryHostname: String?
+    get() = telemetryHostname().orElse(null)
+
+/** telemetry-path. */
+val CsdProfile.telemetryPath: String?
+    get() = telemetryPath().orElse(null)
+
+/** telemetry-proxy-destination. */
+val CsdProfile.telemetryProxyDestination: String?
+    get() = telemetryProxyDestination().orElse(null)
+
+/** use-proxy-server. */
+val CsdProfile.useProxyServer: String?
+    get() = useProxyServer().orElse(null)
+
+/** use-sni. */
+val CsdProfile.useSni: String?
+    get() = useSni().orElse(null)

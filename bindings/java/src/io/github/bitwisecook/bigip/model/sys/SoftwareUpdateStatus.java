@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>sys/software/update-status</code>. Access: read.
  */
-public final class SoftwareUpdateStatus extends TypedObject {
+public final class SoftwareUpdateStatus extends TypedObject implements Named<SoftwareUpdateStatus> {
     /** The kind. */
     public static final String KIND = "sys/software/update-status";
 
@@ -26,30 +26,22 @@ public final class SoftwareUpdateStatus extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SoftwareUpdateStatus(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, SoftwareUpdateStatus> allIn(View view) {
-        return all(view, KIND, SoftwareUpdateStatus::new);
+    public SoftwareUpdateStatus(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -58,8 +50,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * available.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> available() {
         return readText("available");
@@ -68,8 +61,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * check-user.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> checkUser() {
         return readText("check-user");
@@ -78,8 +72,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * label.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> label() {
         return readText("label");
@@ -88,8 +83,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * last-checked.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastChecked() {
         return readText("last-checked");
@@ -98,8 +94,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * last-checked-auto-mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastCheckedAutoMode() {
         return readText("last-checked-auto-mode");
@@ -108,8 +105,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * last-checked-version.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastCheckedVersion() {
         return readText("last-checked-version");
@@ -118,8 +116,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * priority. Default: <code>optional</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> priority() {
         return readText("priority");
@@ -128,8 +127,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * progress-status. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> progressStatus() {
         return readText("progress-status");
@@ -138,8 +138,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * supplement.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> supplement() {
         return readText("supplement");
@@ -148,8 +149,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> url() {
         return readText("url");
@@ -158,8 +160,9 @@ public final class SoftwareUpdateStatus extends TypedObject {
     /**
      * url-supplement.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> urlSupplement() {
         return readText("url-supplement");

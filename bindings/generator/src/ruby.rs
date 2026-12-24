@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: MIT
 
 //! The Ruby modules of `BigIP::Model`. Each file of `lib/bigip/model` builds
-//! the classes of one module of the catalogue at the first require, with
+//! the classes of one module of the catalogue at its first use, with
 //! `BigIP::Model::Kinds.build`, and has generated RBS signatures in
 //! `sig/bigip/model`. The folder of the generator is `bindings/ruby`.
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, constant_name,
+};
 
 use crate::Files;
 
@@ -21,7 +23,7 @@ const HEADER: &str = "# Copyright (C) 2026 James Deucker (bitwisecook) <https://
 
 /// The files of the runtime in `lib/bigip/model`, which a module must not
 /// replace.
-const RUNTIME: &[&str] = &["kinds", "catalogue", "types"];
+const RUNTIME: &[&str] = &["kinds", "catalogue", "types", "values", "links", "edits"];
 
 /// The words of RBS that a method name can be only in backquotes.
 const RBS_WORDS: &[&str] = &[
@@ -80,22 +82,25 @@ pub(crate) fn files(interface: &Interface) -> Files {
             PathBuf::from(format!("sig/bigip/model/{file}.rbs")),
             signature_file(interface, module),
         );
-        names.push((module.name.to_string(), file));
+        names.push((module.name.to_string(), module.name(RB), file));
     }
     let mut index = String::from(HEADER);
     index.push_str("module BigIP\n  module Model\n    module Kinds # :nodoc:\n");
     index.push_str("      # The digest of the compiled catalogue of the generated signatures.\n");
     let _ = writeln!(index, "      CATALOGUE = {}", quote(&interface.digest));
     index.push_str(
-        "      # Each generated module: its name in the catalogue, and the name of its file in\n      \
-         # lib/bigip/model.\n      MODULES = {\n",
+        "      # Each generated module: its name in the catalogue, and its constant.\n      MODULES = {\n",
     );
     let last = names.len().saturating_sub(1);
-    for (index_of, (module, file)) in names.iter().enumerate() {
+    for (index_of, (module, constant, _)) in names.iter().enumerate() {
         let comma = if index_of == last { "" } else { "," };
-        let _ = writeln!(index, "        {} => {}{comma}", quote(module), quote(file));
+        let _ = writeln!(index, "        {} => :{constant}{comma}", quote(module));
     }
-    index.push_str("      }.freeze\n    end\n  end\nend\n");
+    index.push_str("      }.freeze\n    end\n\n");
+    for (_, constant, file) in &names {
+        let _ = writeln!(index, "    autoload :{constant}, \"#{{__dir__}}/{file}\"");
+    }
+    index.push_str("  end\nend\n");
     files.insert(PathBuf::from("lib/bigip/model/catalogue.rb"), index);
     files
 }
@@ -144,7 +149,7 @@ fn module_file(module: &Module) -> String {
     out.push_str(&comment(
         &format!(
             "The kinds of the module ``{}``: a class that reads each kind, and an edit class for each\n\
-             kind that the library can manage. The first require builds the classes from the compiled\n\
+             kind that the library can manage. The first use builds the classes from the compiled\n\
              catalogue; sig/bigip/model/{}.rbs has their signatures.",
             module.name,
             file_name(&module.name)
@@ -160,51 +165,131 @@ fn module_file(module: &Module) -> String {
     out
 }
 
-/// The part kind of a parts field.
+/// The part kind of a field with parts.
 fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
-    field.to.first().and_then(|id| interface.kind(id))
+    matches!(field.shape(), Shape::Parts | Shape::Attachments)
+        .then(|| field.to.first().and_then(|id| interface.kind(id)))
+        .flatten()
 }
 
-/// The type of a value that a field reads.
-fn read_type(form: Form) -> &'static str {
-    match form {
-        Form::Integer => "Integer",
-        Form::Flag => "bool",
-        Form::Links | Form::List => "Array[String]",
-        Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Address
-        | Form::Endpoint
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => "String",
+/// A symbol in RBS.
+fn symbol(word: &str) -> String {
+    let name = constant_name(word).to_lowercase();
+    if name.starts_with(|c: char| c.is_ascii_digit()) || name.is_empty() {
+        format!(":{}", quote(&name))
+    } else {
+        format!(":{name}")
     }
 }
 
-/// The type of a value that an edit sets.
-fn edit_type(form: Form) -> &'static str {
-    match form {
-        Form::Integer => "Integer",
-        Form::Flag => "bool",
-        Form::Link => "(::BigIP::Model::KindObject | String)",
-        Form::Links => "Array[::BigIP::Model::KindObject | String]",
-        Form::List => "Array[String]",
-        Form::Parts
-        | Form::Text
-        | Form::Address
-        | Form::Endpoint
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => "String",
+/// The words of a field as RBS symbols.
+fn symbols(field: &Field) -> String {
+    let words: Vec<_> = field.words.known.iter().map(|word| symbol(word)).collect();
+    words.join(" | ")
+}
+
+/// The most kinds that a type names one by one. A link to more kinds has the
+/// type of any object.
+const MOST: usize = 8;
+
+/// The type of the objects at the end of a link.
+fn target(interface: &Interface, field: &Field) -> String {
+    let through = field.through.as_ref().and_then(|through| {
+        let part = interface.kind(field.to.first()?)?;
+        part.fields.iter().find(|field| field.id == *through)
+    });
+    let to = &through.unwrap_or(field).to;
+    let kinds: Vec<_> = to.iter().filter_map(|id| interface.kind(id)).collect();
+    if kinds.is_empty() || kinds.len() != to.len() || kinds.len() > MOST {
+        return String::from("::BigIP::Model::KindObject");
+    }
+    let names: Vec<_> = kinds.iter().map(|kind| reference(kind, "")).collect();
+    names.join(" | ")
+}
+
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(field: &Field, item: Item) -> String {
+    match item {
+        Item::Text if field.has_words() => format!("{} | String", symbols(field)),
+        Item::Text => "String".into(),
+        Item::Integer => "Integer | String".into(),
+        Item::Address => "::BigIP::Address | String".into(),
+        Item::Network => "::BigIP::Network | String".into(),
+    }
+}
+
+/// The type of a value that a method of an object gives. Nil is a field that is
+/// not set.
+fn read_type(interface: &Interface, field: &Field) -> Option<String> {
+    Some(match field.shape() {
+        Shape::Integer => "Integer?".into(),
+        Shape::IntegerOrWord => format!("(Integer | {} | String)?", symbols(field)),
+        Shape::Flag | Shape::Switch(..) => "bool?".into(),
+        Shape::Words => format!("({} | String)?", symbols(field)),
+        Shape::Time => "Time?".into(),
+        Shape::Address => "::BigIP::Address?".into(),
+        Shape::Endpoint => "::BigIP::Endpoint?".into(),
+        Shape::Network => "::BigIP::Network?".into(),
+        Shape::Link => format!("({})?", target(interface, field)),
+        Shape::LinkOrWord => {
+            let target = target(interface, field);
+            format!("({target} | {} | String)?", symbols(field))
+        }
+        Shape::Links | Shape::Attachments => {
+            format!("::BigIP::Model::Links[{}]", target(interface, field))
+        }
+        Shape::Parts => format!("Hash[String, {}]", reference(part(interface, field)?, "")),
+        Shape::List(item) => format!("Array[{}]?", item_type(field, item)),
+        Shape::Monitors => "::BigIP::Model::MonitorRule?".into(),
+        Shape::Text => "String?".into(),
+    })
+}
+
+/// The type of a value that an edit takes.
+fn edit_type(interface: &Interface, field: &Field) -> String {
+    let object = || format!("{} | ::BigIP::Key | String", target(interface, field));
+    match field.shape() {
+        Shape::Integer => "Integer".into(),
+        Shape::IntegerOrWord => format!("Integer | {}", symbols(field)),
+        Shape::Flag | Shape::Switch(..) => "bool".into(),
+        Shape::Words if field.words.closed => symbols(field),
+        Shape::Words => format!("{} | String", symbols(field)),
+        Shape::List(_) if field.has_words() && field.words.closed => {
+            format!("Array[{}]", symbols(field))
+        }
+        Shape::List(item) => format!("Array[{}]", item_type(field, item)),
+        Shape::Time => "Time".into(),
+        Shape::Address => "::BigIP::Address | String".into(),
+        Shape::Endpoint => "::BigIP::Endpoint | String".into(),
+        Shape::Network => "::BigIP::Network | String".into(),
+        Shape::Link => object(),
+        Shape::LinkOrWord => format!("{} | {}", object(), symbols(field)),
+        Shape::Links => format!("Array[{}]", object()),
+        Shape::Monitors => {
+            "::BigIP::Model::MonitorRule | ::BigIP::Model::KindObject | ::BigIP::Key | String"
+                .into()
+        }
+        Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
+    }
+}
+
+/// The type of the state of a link.
+fn state_type(interface: &Interface, field: &Field) -> Option<String> {
+    let link = || format!("::BigIP::Model::Link[{}]", target(interface, field));
+    match field.shape() {
+        Shape::Link | Shape::LinkOrWord => Some(link()),
+        Shape::Links => Some(format!("Array[{}]", link())),
+        Shape::Attachments => Some(format!(
+            "Hash[String, {}]",
+            reference(part(interface, field)?, "")
+        )),
+        _ => None,
     }
 }
 
 /// The name of a method in RBS.
 fn method(name: &str) -> String {
-    let word = name.trim_end_matches('=');
+    let word = name.trim_end_matches(['=', '?']);
     if RBS_WORDS.contains(&word) {
         format!("`{name}`")
     } else {
@@ -235,7 +320,7 @@ fn signature_file(interface: &Interface, module: &Module) -> String {
             out.push('\n');
         }
         first = false;
-        read_signature(&mut out, interface, kind);
+        read_signature(&mut out, interface, module, kind);
         if kind.access == Access::Manage {
             out.push('\n');
             edit_signature(&mut out, interface, kind);
@@ -245,36 +330,64 @@ fn signature_file(interface: &Interface, module: &Module) -> String {
     out
 }
 
-fn read_signature(out: &mut String, interface: &Interface, kind: &Kind) {
-    const IN: &str = "        ";
+const IN: &str = "        ";
+
+fn read_signature(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
+    let links = module.links_class(RB, kind);
     out.push_str(&comment(&kind.doc(), "      "));
     let _ = writeln!(
         out,
         "      class {} < ::BigIP::Model::KindObject\n{IN}KIND: String\n{IN}ACCESS: String",
         kind.class(RB)
     );
+    if &*kind.id == "sys/file/ssl-cert" {
+        let _ = writeln!(out, "\n{IN}include ::BigIP::Model::Certificate");
+    }
+    if let Some(links) = &links {
+        let _ = writeln!(
+            out,
+            "\n{IN}# Each link of the object, with its state.\n{IN}def links: () -> {links}"
+        );
+    }
+    if kind.access == Access::Manage {
+        let _ = writeln!(
+            out,
+            "\n{IN}def _edit: (::BigIP::Transaction tx) -> {}Edit",
+            kind.class(RB)
+        );
+    }
     for field in &kind.fields {
-        let result = if field.form == Form::Parts {
-            let Some(part) = part(interface, field) else {
-                continue;
-            };
-            format!("Hash[String, {}]", reference(part, ""))
-        } else {
-            format!("{}?", read_type(field.form))
+        let Some(result) = read_type(interface, field) else {
+            continue;
         };
+        let name = field.name(RB);
         out.push('\n');
         out.push_str(&comment(&field.doc(), IN));
-        let _ = writeln!(out, "{IN}def {}: () -> {result}", method(&field.name(RB)));
+        let _ = writeln!(out, "{IN}def {}: () -> {result}", method(&name));
+        if matches!(field.shape(), Shape::Flag | Shape::Switch(..)) {
+            let _ = writeln!(out, "{IN}def {}: () -> bool", method(&format!("{name}?")));
+        }
+    }
+    out.push_str("      end\n");
+    let Some(links) = links else { return };
+    let _ = writeln!(
+        out,
+        "\n      # The state of each link of a <tt>{}</tt>.\n      class {links} < ::BigIP::Model::ObjectLinks",
+        kind.id
+    );
+    for field in &kind.fields {
+        if let Some(result) = state_type(interface, field) {
+            let _ = writeln!(out, "{IN}def {}: () -> {result}", method(&field.name(RB)));
+        }
     }
     out.push_str("      end\n");
 }
 
 fn edit_signature(out: &mut String, interface: &Interface, kind: &Kind) {
-    const IN: &str = "        ";
     out.push_str(&comment(
         &format!(
             "The changes to one ``{}`` in a transaction. Assign a field to set it, and call its\n\
-             ``clear_`` method to clear it.",
+             ``clear_`` method to give it its default.",
             kind.id
         ),
         "      ",
@@ -286,7 +399,7 @@ fn edit_signature(out: &mut String, interface: &Interface, kind: &Kind) {
     );
     for field in kind.fields.iter().filter(|f| f.editable()) {
         let name = field.name(RB);
-        if field.form == Form::Parts {
+        if matches!(field.shape(), Shape::Parts | Shape::Attachments) {
             let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
                 continue;
             };
@@ -300,17 +413,17 @@ fn edit_signature(out: &mut String, interface: &Interface, kind: &Kind) {
             );
             continue;
         }
-        let value = edit_type(field.form);
+        let value = edit_type(interface, field);
         out.push('\n');
         out.push_str(&comment(&field.doc(), IN));
         let _ = writeln!(
             out,
-            "{IN}def {}: ({value} value) -> {value}",
+            "{IN}def {}: (({value} | ::BigIP::Model::later) value) -> void",
             method(&format!("{name}="))
         );
         let _ = writeln!(
             out,
-            "{IN}# Clears <tt>{}</tt>.\n{IN}def {}: () -> self",
+            "{IN}# Gives <tt>{}</tt> its default.\n{IN}def {}: () -> self",
             field.label,
             method(&field.clear_name(RB))
         );

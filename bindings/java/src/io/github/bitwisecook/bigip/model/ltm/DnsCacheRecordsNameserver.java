@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/dns/cache/records/nameserver</code>. Access: read.
  */
-public final class DnsCacheRecordsNameserver extends TypedObject {
+public final class DnsCacheRecordsNameserver extends TypedObject
+        implements Named<DnsCacheRecordsNameserver> {
     /** The kind. */
     public static final String KIND = "ltm/dns/cache/records/nameserver";
 
@@ -27,30 +28,22 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsCacheRecordsNameserver(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DnsCacheRecordsNameserver> allIn(View view) {
-        return all(view, KIND, DnsCacheRecordsNameserver::new);
+    public DnsCacheRecordsNameserver(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> address() {
         return readText("address");
@@ -59,8 +52,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * cache.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cache() {
         return readText("cache");
@@ -69,8 +63,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * has-edns. Default: <code>-1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hasEdns() {
         return readText("has-edns");
@@ -79,8 +74,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * has-lame. Default: <code>-1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hasLame() {
         return readText("has-lame");
@@ -89,8 +85,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * rtt-range.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rttRange() {
         return readText("rtt-range");
@@ -99,8 +96,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * slot. Default: <code>0</code>. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong slot() {
         return readInteger("slot");
@@ -109,8 +107,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * tmm. Default: <code>-1</code>. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong tmm() {
         return readInteger("tmm");
@@ -119,8 +118,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * ttl-range.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ttlRange() {
         return readText("ttl-range");
@@ -129,8 +129,9 @@ public final class DnsCacheRecordsNameserver extends TypedObject {
     /**
      * zone-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> zoneName() {
         return readText("zone-name");

@@ -62,7 +62,7 @@ module BigIP
   end
 
   class DeviceIdentity
-    attr_reader member: String
+    attr_reader member: String?
     attr_reader version: String
     attr_reader build: String
   end

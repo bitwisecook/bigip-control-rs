@@ -31,7 +31,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Transfer,
+    Fetched, Permit, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
@@ -626,6 +626,8 @@ impl Device {
 
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
+    /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
+    /// SCF without encryption from a device in FIPS mode.
     ///
     /// # Errors
     /// The request is unqualified, the utility refused it, or readback failed.
@@ -633,10 +635,11 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Error> {
+        let permit = permit.into();
         let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
-        let _exclusive = if request.plan()?.saves && permit_save {
+        let _exclusive = if request.plan()?.saves && permit.save {
             let local = gate.enter_exclusive(call)?;
             let store = self.adaptor.0.store.as_ref();
             let shared = store.execution_lock(call, &self.authority, None)?;
@@ -646,7 +649,7 @@ impl Device {
         } else {
             None
         };
-        Ok(appliance.make_artefact(call, request, permit_save)?)
+        Ok(appliance.make_artefact(call, request, permit)?)
     }
 
     /// Saves the running configuration of the named partitions, so that it
@@ -726,26 +729,9 @@ impl Device {
     /// kind uses its own key function, such as [`crate::pool`].
     ///
     /// # Errors
-    /// `invalid` for a kind that is not catalogued or a name that is not a
-    /// full path. A `sys/provision` object is in no partition: its name is the
-    /// module, such as `ltm`, and the old form `/ltm` gives the same key.
+    /// The errors of [`object_key`].
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
-        let kind = bigip_object::Kind::new(kind);
-        if kind.path() == bigip_planner::baseline::PROVISION {
-            let key = ObjectRef::new(kind.clone(), path);
-            let module = bigip_planner::baseline::module(&key)
-                .ok_or_else(|| bigip_adaptor::no_module(&key))?;
-            return Ok(ObjectRef::new(kind, module));
-        }
-        if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.key.invalid",
-                format!("{} {path} is not a key of a catalogued kind", kind.path()),
-            )
-            .into());
-        }
-        Ok(ObjectRef::new(kind, path))
+        object_key(kind, path)
     }
 
     /// A transaction from the stored form of its preview, made by
@@ -941,6 +927,10 @@ impl Device {
     /// Previews the device-wide scope and possible restoration of omitted
     /// entries or properties. The preview contains no declaration values.
     ///
+    /// The document is JSON, such as `as_json` of a
+    /// [`Declaration`](crate::baseline::onboarding::declaration::Declaration).
+    /// A property that the types of the library know must have its type.
+    ///
     /// # Errors
     /// An invalid document or the problem of the driver.
     pub fn onboarding_preview(
@@ -980,7 +970,8 @@ impl Device {
     /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
-    /// An invalid local document or an unversioned document reference.
+    /// An invalid local document, also one with a known property of a wrong
+    /// type, or an unversioned document reference.
     pub fn onboarding_deployment(
         &self,
         reviewed: &Json,
@@ -2323,6 +2314,44 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
             ));
         }
     })
+}
+
+/// The modules whose objects are all in a partition. Of the WAF kinds, only
+/// the policy is: a signature and a signature set have a bare name.
+const PARTITIONED: [&str; 5] = ["apm", "gtm", "ltm", "pem", "security"];
+
+/// The key of an object of a kind that the program does not know. The only
+/// object of its kind has an empty name. No I/O.
+///
+/// # Errors
+/// `invalid` for a kind that is not catalogued, and for the name of an object
+/// in a partition that is not a full path. A `sys/provision` object is in no
+/// partition: its name is the module, such as `ltm`, and the old form `/ltm`
+/// gives the same key.
+pub fn object_key(kind: &str, name: &str) -> Result<ObjectRef, Error> {
+    let kind = bigip_object::Kind::new(kind);
+    if kind.path() == bigip_planner::baseline::PROVISION {
+        let key = ObjectRef::new(kind.clone(), name);
+        let module =
+            bigip_planner::baseline::module(&key).ok_or_else(|| bigip_adaptor::no_module(&key))?;
+        return Ok(ObjectRef::new(kind, module));
+    }
+    let path = kind.path();
+    let module = path.split('/').next().unwrap_or_default();
+    let partitioned = PARTITIONED.contains(&module) || path == "asm/policy";
+    let short = partitioned && !name.is_empty() && !name.starts_with('/');
+    if bigip_adaptor::schema().get(&kind).is_none() || short {
+        let text = format!("{path} {name} is not a key of a catalogued kind");
+        return Err(Problem::new(Class::Invalid, "bigip.key.invalid", text).into());
+    }
+    if name.is_empty() {
+        return Ok(ObjectRef {
+            parent: None,
+            kind,
+            name: None,
+        });
+    }
+    Ok(ObjectRef::new(kind, name))
 }
 
 /// The full name of a member: a short name resolves in the partition of the

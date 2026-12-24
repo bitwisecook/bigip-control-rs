@@ -3,12 +3,20 @@
 
 //! The C++ headers of the model: one header for each module, such as
 //! `bigip/model/ltm.hpp`, with a class for each kind in the namespace
-//! `bigip::model::ltm`, over the front door of `control.hpp`. The base,
+//! `bigip::model::ltm`, over the front door of `control.hpp`. A header declares
+//! the classes of the other modules that its links lead to, and does not
+//! include their headers. The base,
 //! `bigip/model/kinds.hpp`, is written by hand.
 
-use std::{fmt::Write as _, path::PathBuf};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write as _,
+    path::PathBuf,
+};
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Form, Interface, Item, Kind, Language, Module, Shape, field_name,
+};
 
 use crate::{
     Files,
@@ -69,43 +77,38 @@ fn namespace(module: &Module) -> String {
     }
 }
 
-/// The C++ type of a value that a field reads, and the helper of the base.
-fn read_type(form: Form) -> (&'static str, &'static str) {
-    match form {
-        Form::Integer => ("::std::int64_t", "integer_"),
-        Form::Flag => ("bool", "flag_"),
-        Form::Address => ("::bigip::AddressText", "address_"),
-        Form::Endpoint => ("::bigip::EndpointText", "endpoint_"),
-        Form::Links | Form::List => ("::std::vector<::std::string>", "links_"),
-        Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("::std::string", "text_"),
+/// The full name of the class of a kind.
+fn full(interface: &Interface, kind: &Kind) -> String {
+    let module = interface
+        .modules
+        .iter()
+        .find(|module| module.name == kind.module)
+        .map_or_default(namespace);
+    format!("::bigip::model::{module}::{}", kind.class(CPP))
+}
+
+const ANY: &str = "::bigip::model::Object";
+
+/// The kind of the target of a link, if it is one kind.
+fn target<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
+    match &*field.to {
+        [id] => interface.kind(id),
+        _ => None,
     }
 }
 
-/// The C++ parameter of a value that an edit sets, and its `bigip::Value`.
-fn edit_type(form: Form) -> (&'static str, &'static str) {
-    match form {
-        Form::Integer => ("::std::int64_t value", "::bigip::Value(value)"),
-        Form::Flag => ("bool value", "::bigip::Value(value)"),
-        Form::Links | Form::List => (
-            "const ::std::vector<::std::string_view> &names",
-            "::bigip::model::detail::names_value(names)",
-        ),
-        Form::Address
-        | Form::Endpoint
-        | Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("::std::string_view value", "::bigip::Value(value)"),
-    }
+/// The link field of the entries of a field of links with settings.
+fn through<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Field> {
+    let through = field.through.as_deref()?;
+    let entry = part(interface, field)?;
+    entry.fields.iter().find(|field| *field.id == *through)
+}
+
+/// The class of the target of a link.
+fn target_class(interface: &Interface, field: Option<&Field>) -> String {
+    field
+        .and_then(|field| target(interface, field))
+        .map_or_else(|| ANY.into(), |kind| full(interface, kind))
 }
 
 fn module_file(interface: &Interface, module: &Module) -> String {
@@ -118,12 +121,17 @@ fn module_file(interface: &Interface, module: &Module) -> String {
     let _ = write!(
         out,
         "#ifndef {guard}\n#define {guard}\n\n#include \"kinds.hpp\"\n\n\
-         /**\n * @file\n * The kinds of the module `{}`: a class that reads each kind from an observation, and an\n \
-         * edit class for each kind that the library can manage. kinds.hpp has the rules.\n */\n\n\
-         /** The kinds of the module `{}`. */\nnamespace bigip::model::{namespace} {{\n\n",
-        module.name, module.name
+         /**\n * @file\n * The kinds of the module `{}`: a class for the objects of each kind, and an edit class for\n \
+         * each kind that the library can manage. kinds.hpp has the rules.\n */\n\n",
+        module.name,
     );
-    // Declarations first, because a kind names the classes of its parts.
+    out.push_str(&others(interface, module));
+    let _ = write!(
+        out,
+        "/** The kinds of the module `{}`. */\nnamespace bigip::model::{namespace} {{\n\n",
+        module.name
+    );
+    // Declarations first, because the kinds name each other.
     for kind in &module.kinds {
         let _ = writeln!(out, "class {};", kind.class(CPP));
         if kind.access == Access::Manage {
@@ -131,79 +139,358 @@ fn module_file(interface: &Interface, module: &Module) -> String {
         }
     }
     out.push('\n');
-    let mut later = String::new();
     for kind in &module.kinds {
-        read_class(&mut out, &mut later, interface, kind);
+        words(&mut out, module, kind);
+        read_class(&mut out, interface, module, kind);
         if kind.access == Access::Manage {
-            edit_class(&mut out, interface, kind);
+            edit_class(&mut out, interface, module, kind);
         }
     }
-    out.push_str(&later);
     let _ = write!(out, "}}\n\n#endif\n");
     out
 }
 
-fn read_class(out: &mut String, later: &mut String, interface: &Interface, kind: &Kind) {
+/// The declarations of the classes of other modules that the links lead to.
+fn others(interface: &Interface, module: &Module) -> String {
+    let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut add = |kind: Option<&Kind>| {
+        let Some(kind) = kind.filter(|kind| kind.module != module.name) else {
+            return;
+        };
+        let class = full(interface, kind);
+        if let Some((namespace, class)) = class.rsplit_once("::") {
+            found
+                .entry(namespace.trim_start_matches(':').to_owned())
+                .or_default()
+                .insert(class.to_owned());
+        }
+    };
+    for field in module.kinds.iter().flat_map(|kind| &kind.fields) {
+        match field.shape() {
+            Shape::Link | Shape::LinkOrWord | Shape::Links => add(target(interface, field)),
+            Shape::Attachments => {
+                add(part(interface, field));
+                add(through(interface, field).and_then(|link| target(interface, link)));
+            }
+            Shape::Parts => add(part(interface, field)),
+            _ => {}
+        }
+    }
+    let mut out = String::new();
+    for (namespace, classes) in found {
+        let _ = writeln!(out, "namespace {namespace} {{");
+        for class in classes {
+            let _ = writeln!(out, "class {class};");
+        }
+        out.push_str("}\n");
+    }
+    if !out.is_empty() {
+        out.push('\n');
+    }
+    out
+}
+
+/// The enumerator of a word.
+fn word_name(word: &str) -> String {
+    let name = field_name(CPP, word);
+    if name == "unrecognised" {
+        format!("{name}_")
+    } else {
+        name
+    }
+}
+
+fn words(out: &mut String, module: &Module, kind: &Kind) {
+    for field in &kind.fields {
+        let Some(class) = module.words_class(CPP, kind, field) else {
+            continue;
+        };
+        let _ = writeln!(
+            out,
+            "/** The words of `{}` of `{}`. A field gives them as a bigip::model::Word. */\nenum class {class} {{",
+            field.label, kind.id
+        );
+        for word in &field.words.known {
+            let _ = writeln!(out, "    {}, /**< `{word}` */", word_name(word));
+        }
+        let _ = writeln!(
+            out,
+            "    unrecognised /**< A word that this version does not know. */\n}};\n\
+             /** The words of the BIG-IP, in the order of the enum. */\n\
+             constexpr ::std::array<::std::string_view, {}> catalogue_words({class}) noexcept {{",
+            field.words.known.len()
+        );
+        let texts: Vec<String> = field
+            .words
+            .known
+            .iter()
+            .map(|word| format!("\"{word}\""))
+            .collect();
+        let _ = writeln!(out, "    return {{{{{}}}}};\n}}\n", texts.join(", "));
+    }
+}
+
+fn read_class(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
     let class = kind.class(CPP);
     out.push_str(&block_doc(&kind.doc()));
+    let edit = if kind.access == Access::Manage {
+        format!(
+            "    /** The class that changes an object of the kind. */\n    using Edit = {class}Edit;\n"
+        )
+    } else {
+        String::new()
+    };
     let _ = writeln!(
         out,
-        "class {class} : public ::bigip::model::Object {{\npublic:\n    \
+        "class {class} : public ::bigip::model::Typed<{class}> {{\npublic:\n    \
          /** The kind. */\n    static constexpr ::std::string_view kind = \"{}\";\n    \
          /** What a program can do with the objects of the kind. */\n    \
-         static constexpr ::bigip::model::Access access = ::bigip::model::Access::{};\n    \
-         /** Reads an observation. @throws bigip::invalid_error If it has another kind. */\n    \
-         explicit {class}(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, \"{class}\") {{}}",
+         static constexpr ::bigip::model::Access access = ::bigip::model::Access::{};\n{edit}    \
+         /** Reads an observation of the kind. View::at() and View::all() do it. */\n    \
+         {class}(::bigip::View view, ::bigip::Observation observation)\n        \
+         : ::bigip::model::Typed<{class}>(::std::move(view), observation) {{}}",
         kind.id,
         kind.access.as_str()
     );
     for field in &kind.fields {
-        let name = field.name(CPP);
-        if field.form == Form::Parts {
-            let Some(part) = part(interface, field) else {
-                continue;
-            };
-            let part_class = part.class(CPP);
-            let _ = writeln!(
-                out,
-                "    /** {} Each part, by name. */\n    ::std::map<::std::string, {part_class}> {name}() const;",
-                line_doc(&field.doc())
-            );
-            let _ = writeln!(
-                later,
-                "inline ::std::map<::std::string, {part_class}> {class}::{name}() const {{ return parts_<{part_class}>(); }}"
-            );
-            continue;
-        }
-        let (value, helper) = read_type(field.form);
-        let _ = writeln!(
-            out,
-            "    /** {} @throws bigip::not_loaded_error If the load did not read it. */\n    \
-             ::std::optional<{value}> {name}() const {{ return {helper}(\"{}\"); }}",
-            line_doc(&field.doc()),
-            field.id
-        );
+        getter(out, interface, module, kind, field);
+    }
+    match &*kind.id {
+        "sys/file/ssl-cert" => out.push_str(
+            "    /**\n     * True if a key belongs to this certificate: both have the same public key.\n     \
+             * @throws bigip::unsupported_error If the source does not give one of the two public keys, such as\n     \
+             *     for a key with a passphrase.\n     */\n    \
+             bool matches(const ::bigip::model::Object &key) const { return is_pair_(key); }\n",
+        ),
+        "ltm/pool/members" => out.push_str(
+            "    /** The address and the port of the member, or std::nullopt if the source does not give its address. */\n    \
+             ::std::optional<::bigip::Endpoint> endpoint() const { return member_endpoint_(); }\n",
+        ),
+        _ => {}
     }
     out.push_str("};\n\n");
 }
 
-fn edit_class(out: &mut String, interface: &Interface, kind: &Kind) {
+fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind, field: &Field) {
+    let name = field.name(CPP);
+    let id = &field.id;
+    let mut function = |doc: &str, result: &str, name: &str, body: &str| {
+        let _ = writeln!(
+            out,
+            "    /** {} */\n    {result} {name}() const {{ return {body}; }}",
+            line_doc(doc)
+        );
+    };
+    let optional = |value: &str| format!("::std::optional<{value}>");
+    let parts = |part: &Kind| {
+        let class = full(interface, part);
+        (
+            format!("::bigip::model::Parts<{class}>"),
+            format!("parts_<{class}>(\"{id}\", \"{}\")", part.id),
+        )
+    };
+    let (value, reader) = match field.shape() {
+        Shape::Text => ("::std::string".into(), "text_".into()),
+        Shape::Integer => ("::std::int64_t".into(), "integer_".into()),
+        Shape::IntegerOrWord => ("::bigip::model::NumberOrWord".into(), "number_".into()),
+        Shape::Flag | Shape::Switch(..) => ("bool".into(), "flag_".into()),
+        Shape::Words => {
+            let words = module.words_class(CPP, kind, field).unwrap_or_default();
+            (
+                format!("::bigip::model::Word<{words}>"),
+                format!("word_<{words}>"),
+            )
+        }
+        Shape::List(item) => {
+            let item = item_type(module, kind, field, item);
+            (format!("::std::vector<{item}>"), format!("list_<{item}>"))
+        }
+        Shape::Time => ("::bigip::model::Time".into(), "time_".into()),
+        Shape::Address => ("::bigip::Address".into(), "address_".into()),
+        Shape::Endpoint => ("::bigip::Endpoint".into(), "endpoint_".into()),
+        Shape::Network => ("::bigip::Network".into(), "network_".into()),
+        Shape::Monitors => ("::bigip::model::MonitorRule".into(), "monitors_".into()),
+        Shape::Link | Shape::LinkOrWord => {
+            let to = target_class(interface, Some(field));
+            let (class, reader) = if field.shape() == Shape::Link {
+                ("Link", "link_")
+            } else {
+                ("LinkOrWord", "link_or_word_")
+            };
+            function(
+                &field.doc(),
+                &format!("::bigip::model::{class}<{to}>"),
+                &name,
+                &format!("{reader}<{to}>(\"{id}\")"),
+            );
+            return;
+        }
+        Shape::Links => {
+            let to = target_class(interface, Some(field));
+            function(
+                &field.doc(),
+                &format!("::bigip::model::Links<{to}>"),
+                &name,
+                &format!("links_<{to}>(\"{id}\")"),
+            );
+            return;
+        }
+        Shape::Attachments => {
+            // The entries are named after the targets of their link.
+            let to = target_class(interface, through(interface, field));
+            function(
+                &field.doc(),
+                &format!("::bigip::model::Links<{to}>"),
+                &name,
+                &format!(
+                    "links_<{to}>(\"{id}\", \"{}\")",
+                    field.through.as_deref().unwrap_or_default()
+                ),
+            );
+            if let Some(part) = part(interface, field) {
+                let (result, body) = parts(part);
+                let base = name.strip_suffix('_').unwrap_or(&name);
+                function(
+                    &format!("The links of `{base}` with the settings of each."),
+                    &result,
+                    &format!("{base}_entries"),
+                    &body,
+                );
+            }
+            return;
+        }
+        Shape::Parts => {
+            if let Some(part) = part(interface, field) {
+                let (result, body) = parts(part);
+                function(&field.doc(), &result, &name, &body);
+            }
+            return;
+        }
+    };
+    function(
+        &field.doc(),
+        &optional(&value),
+        &name,
+        &format!("{reader}(\"{id}\")"),
+    );
+}
+
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(module: &Module, kind: &Kind, field: &Field, item: Item) -> String {
+    match (module.words_class(CPP, kind, field), item) {
+        (Some(words), _) => format!("::bigip::model::Word<{words}>"),
+        (None, Item::Text) => "::std::string".into(),
+        (None, Item::Integer) => "::bigip::model::NumberOrWord".into(),
+        (None, Item::Address) => "::bigip::model::ValueOrText<::bigip::Address>".into(),
+        (None, Item::Network) => "::bigip::model::ValueOrText<::bigip::Network>".into(),
+    }
+}
+
+/// The parameter of a setter, and the call that sets the field.
+fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> (String, String) {
+    let id = &field.id;
+    let assign = |value: &str| format!("assign_(\"{id}\", ::bigip::Value({value}))");
+    let to = target_class(interface, Some(field));
+    let kinds: Vec<String> = field.to.iter().map(|kind| format!("\"{kind}\"")).collect();
+    let kinds = kinds.join(", ");
+    if field.secret {
+        return (
+            "const ::bigip::SecretToken &token".into(),
+            format!("secret_(\"{id}\", token)"),
+        );
+    }
+    match field.shape() {
+        Shape::Text | Shape::Parts | Shape::Attachments => {
+            ("::std::string_view value".into(), assign("value"))
+        }
+        Shape::Integer => ("::std::int64_t value".into(), assign("value")),
+        Shape::IntegerOrWord => (
+            "const ::bigip::model::NumberOrWord &value".into(),
+            format!("number_(\"{id}\", value)"),
+        ),
+        Shape::Flag => ("bool value".into(), assign("value")),
+        Shape::Switch(on, off) => (
+            "bool value".into(),
+            assign(&format!("value ? \"{on}\" : \"{off}\"")),
+        ),
+        Shape::Words => (
+            format!(
+                "const ::bigip::model::Word<{}> &value",
+                module.words_class(CPP, kind, field).unwrap_or_default()
+            ),
+            if field.words.closed {
+                format!("word_(\"{id}\", value)")
+            } else {
+                assign("value.text()")
+            },
+        ),
+        Shape::List(item) => (
+            format!(
+                "const ::std::vector<{}> &values",
+                item_type(module, kind, field, item)
+            ),
+            if field.has_words() && field.words.closed {
+                format!("words_(\"{id}\", values)")
+            } else {
+                format!("list_(\"{id}\", values)")
+            },
+        ),
+        Shape::Time => (
+            "::bigip::model::Time value".into(),
+            format!("time_(\"{id}\", value)"),
+        ),
+        Shape::Address => (
+            "const ::bigip::Address &value".into(),
+            assign("::bigip::AddressText{to_string(value)}"),
+        ),
+        Shape::Endpoint => (
+            "const ::bigip::Endpoint &value".into(),
+            assign("::bigip::EndpointText{to_string(value)}"),
+        ),
+        Shape::Network => (
+            "const ::bigip::Network &value".into(),
+            assign("to_string(value)"),
+        ),
+        Shape::Monitors => (
+            "const ::bigip::model::MonitorRule &rule".into(),
+            assign("rule.text()"),
+        ),
+        Shape::Link | Shape::LinkOrWord if to == ANY => (
+            "const ::bigip::Key &target".into(),
+            format!("target_(\"{id}\", target, {{{kinds}}})"),
+        ),
+        Shape::Link | Shape::LinkOrWord => (
+            format!("const ::bigip::model::Named<{to}> &target"),
+            assign("target.name()"),
+        ),
+        Shape::Links if to == ANY => (
+            "const ::std::vector<::bigip::Key> &targets".into(),
+            format!("targets_(\"{id}\", targets, {{{kinds}}})"),
+        ),
+        Shape::Links => (
+            format!("const ::std::vector<::bigip::model::Named<{to}>> &targets"),
+            format!("links_<{to}>(\"{id}\", targets)"),
+        ),
+    }
+}
+
+fn edit_class(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) {
     let class = kind.class(CPP);
     let _ = writeln!(
         out,
-        "/**\n * The changes to one `{}` in a transaction. Call a field to set it, and its `clear_` function\n \
-         * to give it back its default. It borrows the transaction and the key.\n */\n\
+        "/**\n * The changes to one `{}` in a transaction, from Transaction::edit(). Call a field to set it, and\n \
+         * its `clear_` function to give it back its default. It borrows the transaction.\n */\n\
          class {class}Edit : public ::bigip::model::Edit {{\npublic:\n    \
          /** The kind. */\n    static constexpr ::std::string_view kind = \"{}\";\n    \
          /**\n     * The changes to the object of a key, or with a path, to a part of it.\n     \
          * @throws bigip::invalid_error If the key has another kind.\n     */\n    \
-         {class}Edit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {{}})\n        \
-         : ::bigip::model::Edit(transaction, key, kind, \"{class}Edit\", ::std::move(path)) {{}}",
+         {class}Edit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {{}})\n        \
+         : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {{}}",
         kind.id, kind.id
     );
     for field in kind.fields.iter().filter(|f| f.editable()) {
         let name = field.name(CPP);
-        if field.form == Form::Parts {
+        if matches!(field.shape(), Shape::Parts | Shape::Attachments) {
             let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
                 continue;
             };
@@ -212,25 +499,35 @@ fn edit_class(out: &mut String, interface: &Interface, kind: &Kind) {
                 "    /** The edits of the parts of `{}`, by name. */\n    \
                  ::bigip::model::PartsEdit<{}Edit> {name}() const {{ return parts_<{}Edit>(\"{}\"); }}",
                 field.id,
-                part.class(CPP),
-                part.class(CPP),
+                full(interface, part),
+                full(interface, part),
                 field.id
             );
             continue;
         }
-        let (parameter, value) = edit_type(field.form);
-        let _ = writeln!(
-            out,
-            "    /** Sets `{}`. */\n    void {name}({parameter}) {{ assign_(\"{}\", {value}); }}",
-            field.label, field.id
-        );
-        if field.form == Form::Flag {
+        let mut setter = |doc: &str, parameter: &str, body: &str| {
+            let _ = writeln!(
+                out,
+                "    /** {} */\n    {class}Edit &{name}({parameter}) {{ {body}; return *this; }}",
+                line_doc(doc)
+            );
+        };
+        let (parameter, body) = setting(interface, module, kind, field);
+        setter(&field.doc(), &parameter, &body);
+        if field.shape() == Shape::LinkOrWord {
+            setter(
+                &format!("Sets a word in place of the link `{}`.", field.label),
+                "::std::string_view word",
+                &format!("assign_(\"{}\", ::bigip::Value(word))", field.id),
+            );
+        }
+        if parameter == "bool value" {
             // A text would convert to a flag.
-            let _ = writeln!(out, "    void {name}(const char *) = delete;");
+            let _ = writeln!(out, "    {class}Edit &{name}(const char *) = delete;");
         }
         let _ = writeln!(
             out,
-            "    /** Gives `{}` back its default. */\n    void {}() {{ unset_(\"{}\"); }}",
+            "    /** Gives `{}` back its default. */\n    {class}Edit &{}() {{ unset_(\"{}\"); return *this; }}",
             field.label,
             field.clear_name(CPP),
             field.id

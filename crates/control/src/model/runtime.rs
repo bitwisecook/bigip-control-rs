@@ -12,6 +12,7 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::marker::PhantomData;
+use std::str::FromStr;
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -89,15 +90,26 @@ pub(crate) fn is(kind: &Kind, id: &str) -> bool {
 /// object, such as the members of a pool, are on the object.
 pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, Error> {
     let found = dynamic::objects(view, T::KIND)?.into_iter();
+    // The one object of a kind without names has an empty name.
     Ok(found
-        .filter_map(|object| Some((object.name()?, T::of(object))))
+        .map(|object| (object.name().unwrap_or_default(), T::of(object)))
         .collect())
 }
 
 /// Refuses a kind if a list of its objects in the view would mislead: the
-/// source refused the kind, or the list is empty and the load did not read it.
+/// source refused the kind, or the list is empty and the load did not read it. A
+/// kind of parts is refused too, because their names are not unique in a view.
 pub(crate) fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
     let known = Kind::new(kind);
+    let entry = bigip_adaptor::catalogue().kind(kind);
+    if entry.is_some_and(|entry| entry.part_of.is_some())
+        || view
+            .objects()
+            .any(|o| *o.kind() == known && o.parent().is_some())
+    {
+        let text = format!("{kind} is a part: read it from its object");
+        return Err(Problem::new(Class::Invalid, "bigip.view.part", text).into());
+    }
     if let Some(refusal) = view.refusal(&known) {
         return Err(refused(&known, refusal).into());
     }
@@ -280,6 +292,22 @@ impl<'v> Fields<'v> {
         }
     }
 
+    /// A list whose items are words of the field.
+    pub fn words<T: for<'t> From<&'t str>>(self, field: &str) -> Result<Option<Vec<T>>, Error> {
+        let list = self.list(field)?;
+        Ok(list.map(|items| items.iter().map(|item| T::from(item)).collect()))
+    }
+
+    /// A list of values. An item that is not such a value stays a word.
+    pub fn items<T: FromStr>(self, field: &str) -> Result<Option<Vec<OrKeyword<'v, T>>>, Error> {
+        let item = |text: Cow<'v, str>| match text.parse() {
+            Ok(value) => OrKeyword::Value(value),
+            Err(_) => OrKeyword::Keyword(text),
+        };
+        let list = self.list(field)?;
+        Ok(list.map(|items| items.into_iter().map(item).collect()))
+    }
+
     pub fn list(self, field: &str) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         let word = |value: &'v Value| match value {
             Value::Text(text) => Cow::Borrowed(&**text),
@@ -455,6 +483,22 @@ where
     I::Item: AsRef<str>,
 {
     Value::List(paths.into_iter().map(|p| link(p.as_ref())).collect())
+}
+
+/// The value of an edit of a list whose items can also be words.
+#[expect(dead_code, reason = "no kind has such a field to edit yet")]
+pub(crate) fn items<'s, T: ToString>(
+    values: impl IntoIterator<Item = impl Into<OrKeyword<'s, T>>>,
+) -> Value {
+    let item = |value: OrKeyword<'s, T>| match value {
+        OrKeyword::Keyword(word) => Value::Text(word.into()),
+        OrKeyword::Value(value) => {
+            let text = value.to_string();
+            text.parse()
+                .map_or_else(|_| Value::Text(text.into()), Value::Integer)
+        }
+    };
+    Value::List(values.into_iter().map(|value| item(value.into())).collect())
 }
 
 /// The value of an edit of a number that can also be a word.

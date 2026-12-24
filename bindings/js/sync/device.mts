@@ -20,7 +20,8 @@ import { viewOf } from "../adaptor/view.mjs";
 import type { View } from "../adaptor/view.mjs";
 import { BaselineDrafts, baselineReads, reports } from "../baseline/baseline.mjs";
 import type {
-  FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, Readiness, SoftwareInventory,
+  FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, OnboardingExtension, OnboardingPreview, OnboardingTask,
+  Readiness, SoftwareInventory,
 } from "../baseline/baseline.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
@@ -62,6 +63,24 @@ export class Baseline extends BaselineDrafts<Draft> {
 
   /** Reads the images on the device and its boot volumes. It needs a driver with tmsh. */
   software(options?: SyncOptions): SoftwareInventory { return block(options, this.#reads.software(), reports.software); }
+
+  /** Reads which Declarative Onboarding extension the device has. A device without it gives a `NotFoundError`. */
+  onboardingExtension(options?: SyncOptions): OnboardingExtension {
+    return block(options, this.#reads.onboardingExtension(), reports.onboardingExtension);
+  }
+
+  /**
+   * Shows what a deployment of this JSON text would change. It changes nothing. Read `sideEffects`: Declarative
+   * Onboarding also removes objects that the document does not name.
+   */
+  onboardingPreview(document: string, options?: SyncOptions): OnboardingPreview {
+    return block(options, this.#reads.onboardingPreview(document), reports.onboardingPreview);
+  }
+
+  /** Reads the result of one Declarative Onboarding task, from the ID that the extension gave. */
+  onboardingTask(id: string, options?: SyncOptions): OnboardingTask {
+    return block(options, this.#reads.onboardingTask(id), reports.onboardingTask);
+  }
 }
 
 let workloadsOf: (device: DeviceHandle) => Workloads;

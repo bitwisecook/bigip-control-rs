@@ -21,7 +21,7 @@ extern "C" {
 /**
  * live-update/asm-attack-signatures/installations.
  *
- * Kind `live-update/asm-attack-signatures/installations`. Access: refer.
+ * Kind `live-update/asm-attack-signatures/installations`. Access: read.
  */
 typedef struct bigip_live_update_asm_attack_signatures_installations {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -30,7 +30,7 @@ typedef struct bigip_live_update_asm_attack_signatures_installations {
 /**
  * live-update/asm-attack-signatures/update-files.
  *
- * Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
+ * Kind `live-update/asm-attack-signatures/update-files`. Access: read.
  */
 typedef struct bigip_live_update_asm_attack_signatures_update_files {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -39,7 +39,7 @@ typedef struct bigip_live_update_asm_attack_signatures_update_files {
 /**
  * live-update/behavioral-waf/installations.
  *
- * Kind `live-update/behavioral-waf/installations`. Access: refer.
+ * Kind `live-update/behavioral-waf/installations`. Access: read.
  */
 typedef struct bigip_live_update_behavioral_waf_installations {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -48,7 +48,7 @@ typedef struct bigip_live_update_behavioral_waf_installations {
 /**
  * live-update/behavioral-waf/update-files.
  *
- * Kind `live-update/behavioral-waf/update-files`. Access: refer.
+ * Kind `live-update/behavioral-waf/update-files`. Access: read.
  */
 typedef struct bigip_live_update_behavioral_waf_update_files {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -57,7 +57,7 @@ typedef struct bigip_live_update_behavioral_waf_update_files {
 /**
  * live-update/bot-signatures/installations.
  *
- * Kind `live-update/bot-signatures/installations`. Access: refer.
+ * Kind `live-update/bot-signatures/installations`. Access: read.
  */
 typedef struct bigip_live_update_bot_signatures_installations {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -66,7 +66,7 @@ typedef struct bigip_live_update_bot_signatures_installations {
 /**
  * live-update/bot-signatures/update-files.
  *
- * Kind `live-update/bot-signatures/update-files`. Access: refer.
+ * Kind `live-update/bot-signatures/update-files`. Access: read.
  */
 typedef struct bigip_live_update_bot_signatures_update_files {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -75,7 +75,7 @@ typedef struct bigip_live_update_bot_signatures_update_files {
 /**
  * live-update/browser-challenges/installations.
  *
- * Kind `live-update/browser-challenges/installations`. Access: refer.
+ * Kind `live-update/browser-challenges/installations`. Access: read.
  */
 typedef struct bigip_live_update_browser_challenges_installations {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -84,7 +84,7 @@ typedef struct bigip_live_update_browser_challenges_installations {
 /**
  * live-update/browser-challenges/update-files.
  *
- * Kind `live-update/browser-challenges/update-files`. Access: refer.
+ * Kind `live-update/browser-challenges/update-files`. Access: read.
  */
 typedef struct bigip_live_update_browser_challenges_update_files {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -111,7 +111,7 @@ typedef struct bigip_live_update_file_transfer_uploads {
 /**
  * live-update/server-technologies/installations.
  *
- * Kind `live-update/server-technologies/installations`. Access: refer.
+ * Kind `live-update/server-technologies/installations`. Access: read.
  */
 typedef struct bigip_live_update_server_technologies_installations {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -120,7 +120,7 @@ typedef struct bigip_live_update_server_technologies_installations {
 /**
  * live-update/server-technologies/update-files.
  *
- * Kind `live-update/server-technologies/update-files`. Access: refer.
+ * Kind `live-update/server-technologies/update-files`. Access: read.
  */
 typedef struct bigip_live_update_server_technologies_update_files {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -149,8 +149,8 @@ typedef struct bigip_live_update_threat_campaigns_update_files {
 /** The kind `live-update/asm-attack-signatures/installations`. */
 #define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_INSTALLATIONS_KIND                                 \
     "live-update/asm-attack-signatures/installations"
-/** The access to `live-update/asm-attack-signatures/installations`: `refer`. */
-#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_INSTALLATIONS_ACCESS "refer"
+/** The access to `live-update/asm-attack-signatures/installations`: `read`. */
+#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_INSTALLATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/asm-attack-signatures/installations`. */
 static inline bool bigip_live_update_asm_attack_signatures_installations_of(
@@ -159,14 +159,35 @@ static inline bool bigip_live_update_asm_attack_signatures_installations_of(
     return bigip_model_of(observation, "live-update/asm-attack-signatures/installations",
                           &object->observation);
 }
+/** id. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_installations_get_id(
+    bigip_live_update_asm_attack_signatures_installations object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_live_update_asm_attack_signatures_installations_get_last_update_micros(
+    bigip_live_update_asm_attack_signatures_installations object, int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** load-date-time. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_installations_get_load_date_time(
+    bigip_live_update_asm_attack_signatures_installations object, const char **value) {
+    return bigip_model_text(object.observation, "load-date-time", value);
+}
+/** status. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_installations_get_status(
+    bigip_live_update_asm_attack_signatures_installations object, const char **value) {
+    return bigip_model_text(object.observation, "status", value);
+}
 
 // live-update/asm-attack-signatures/update-files
 
 /** The kind `live-update/asm-attack-signatures/update-files`. */
 #define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_UPDATE_FILES_KIND                                  \
     "live-update/asm-attack-signatures/update-files"
-/** The access to `live-update/asm-attack-signatures/update-files`: `refer`. */
-#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_UPDATE_FILES_ACCESS "refer"
+/** The access to `live-update/asm-attack-signatures/update-files`: `read`. */
+#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_UPDATE_FILES_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/asm-attack-signatures/update-files`. */
 static inline bool bigip_live_update_asm_attack_signatures_update_files_of(
@@ -175,14 +196,50 @@ static inline bool bigip_live_update_asm_attack_signatures_update_files_of(
     return bigip_model_of(observation, "live-update/asm-attack-signatures/update-files",
                           &object->observation);
 }
+/** create-date-time. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_create_date_time(
+    bigip_live_update_asm_attack_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "create-date-time", value);
+}
+/** filename. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_filename(
+    bigip_live_update_asm_attack_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "filename", value);
+}
+/** id. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_id(
+    bigip_live_update_asm_attack_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-file-available. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_is_file_available(
+    bigip_live_update_asm_attack_signatures_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-available", value);
+}
+/** is-file-manually-uploaded. */
+static inline bigip_got
+bigip_live_update_asm_attack_signatures_update_files_get_is_file_manually_uploaded(
+    bigip_live_update_asm_attack_signatures_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-manually-uploaded", value);
+}
+/** is-genesis. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_is_genesis(
+    bigip_live_update_asm_attack_signatures_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-genesis", value);
+}
+/** md5. */
+static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_md5(
+    bigip_live_update_asm_attack_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "md5", value);
+}
 
 // live-update/behavioral-waf/installations
 
 /** The kind `live-update/behavioral-waf/installations`. */
 #define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_INSTALLATIONS_KIND                                        \
     "live-update/behavioral-waf/installations"
-/** The access to `live-update/behavioral-waf/installations`: `refer`. */
-#define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_INSTALLATIONS_ACCESS "refer"
+/** The access to `live-update/behavioral-waf/installations`: `read`. */
+#define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_INSTALLATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/behavioral-waf/installations`. */
 static inline bool bigip_live_update_behavioral_waf_installations_of(
@@ -190,13 +247,33 @@ static inline bool bigip_live_update_behavioral_waf_installations_of(
     return bigip_model_of(observation, "live-update/behavioral-waf/installations",
                           &object->observation);
 }
+/** id. */
+static inline bigip_got bigip_live_update_behavioral_waf_installations_get_id(
+    bigip_live_update_behavioral_waf_installations object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_live_update_behavioral_waf_installations_get_last_update_micros(
+    bigip_live_update_behavioral_waf_installations object, int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** load-date-time. */
+static inline bigip_got bigip_live_update_behavioral_waf_installations_get_load_date_time(
+    bigip_live_update_behavioral_waf_installations object, const char **value) {
+    return bigip_model_text(object.observation, "load-date-time", value);
+}
+/** status. */
+static inline bigip_got bigip_live_update_behavioral_waf_installations_get_status(
+    bigip_live_update_behavioral_waf_installations object, const char **value) {
+    return bigip_model_text(object.observation, "status", value);
+}
 
 // live-update/behavioral-waf/update-files
 
 /** The kind `live-update/behavioral-waf/update-files`. */
 #define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_UPDATE_FILES_KIND "live-update/behavioral-waf/update-files"
-/** The access to `live-update/behavioral-waf/update-files`: `refer`. */
-#define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_UPDATE_FILES_ACCESS "refer"
+/** The access to `live-update/behavioral-waf/update-files`: `read`. */
+#define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_UPDATE_FILES_ACCESS "read"
 /** True, and the object, if the observation has the kind `live-update/behavioral-waf/update-files`.
  */
 static inline bool bigip_live_update_behavioral_waf_update_files_of(
@@ -204,14 +281,49 @@ static inline bool bigip_live_update_behavioral_waf_update_files_of(
     return bigip_model_of(observation, "live-update/behavioral-waf/update-files",
                           &object->observation);
 }
+/** create-date-time. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_create_date_time(
+    bigip_live_update_behavioral_waf_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "create-date-time", value);
+}
+/** filename. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_filename(
+    bigip_live_update_behavioral_waf_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "filename", value);
+}
+/** id. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_id(
+    bigip_live_update_behavioral_waf_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-file-available. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_is_file_available(
+    bigip_live_update_behavioral_waf_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-available", value);
+}
+/** is-file-manually-uploaded. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_is_file_manually_uploaded(
+    bigip_live_update_behavioral_waf_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-manually-uploaded", value);
+}
+/** is-genesis. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_is_genesis(
+    bigip_live_update_behavioral_waf_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-genesis", value);
+}
+/** md5. */
+static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_md5(
+    bigip_live_update_behavioral_waf_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "md5", value);
+}
 
 // live-update/bot-signatures/installations
 
 /** The kind `live-update/bot-signatures/installations`. */
 #define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_INSTALLATIONS_KIND                                        \
     "live-update/bot-signatures/installations"
-/** The access to `live-update/bot-signatures/installations`: `refer`. */
-#define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_INSTALLATIONS_ACCESS "refer"
+/** The access to `live-update/bot-signatures/installations`: `read`. */
+#define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_INSTALLATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/bot-signatures/installations`. */
 static inline bool bigip_live_update_bot_signatures_installations_of(
@@ -219,13 +331,33 @@ static inline bool bigip_live_update_bot_signatures_installations_of(
     return bigip_model_of(observation, "live-update/bot-signatures/installations",
                           &object->observation);
 }
+/** id. */
+static inline bigip_got bigip_live_update_bot_signatures_installations_get_id(
+    bigip_live_update_bot_signatures_installations object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_live_update_bot_signatures_installations_get_last_update_micros(
+    bigip_live_update_bot_signatures_installations object, int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** load-date-time. */
+static inline bigip_got bigip_live_update_bot_signatures_installations_get_load_date_time(
+    bigip_live_update_bot_signatures_installations object, const char **value) {
+    return bigip_model_text(object.observation, "load-date-time", value);
+}
+/** status. */
+static inline bigip_got bigip_live_update_bot_signatures_installations_get_status(
+    bigip_live_update_bot_signatures_installations object, const char **value) {
+    return bigip_model_text(object.observation, "status", value);
+}
 
 // live-update/bot-signatures/update-files
 
 /** The kind `live-update/bot-signatures/update-files`. */
 #define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_UPDATE_FILES_KIND "live-update/bot-signatures/update-files"
-/** The access to `live-update/bot-signatures/update-files`: `refer`. */
-#define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_UPDATE_FILES_ACCESS "refer"
+/** The access to `live-update/bot-signatures/update-files`: `read`. */
+#define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_UPDATE_FILES_ACCESS "read"
 /** True, and the object, if the observation has the kind `live-update/bot-signatures/update-files`.
  */
 static inline bool bigip_live_update_bot_signatures_update_files_of(
@@ -233,14 +365,49 @@ static inline bool bigip_live_update_bot_signatures_update_files_of(
     return bigip_model_of(observation, "live-update/bot-signatures/update-files",
                           &object->observation);
 }
+/** create-date-time. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_create_date_time(
+    bigip_live_update_bot_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "create-date-time", value);
+}
+/** filename. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_filename(
+    bigip_live_update_bot_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "filename", value);
+}
+/** id. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_id(
+    bigip_live_update_bot_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-file-available. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_is_file_available(
+    bigip_live_update_bot_signatures_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-available", value);
+}
+/** is-file-manually-uploaded. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_is_file_manually_uploaded(
+    bigip_live_update_bot_signatures_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-manually-uploaded", value);
+}
+/** is-genesis. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_is_genesis(
+    bigip_live_update_bot_signatures_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-genesis", value);
+}
+/** md5. */
+static inline bigip_got bigip_live_update_bot_signatures_update_files_get_md5(
+    bigip_live_update_bot_signatures_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "md5", value);
+}
 
 // live-update/browser-challenges/installations
 
 /** The kind `live-update/browser-challenges/installations`. */
 #define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_INSTALLATIONS_KIND                                    \
     "live-update/browser-challenges/installations"
-/** The access to `live-update/browser-challenges/installations`: `refer`. */
-#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_INSTALLATIONS_ACCESS "refer"
+/** The access to `live-update/browser-challenges/installations`: `read`. */
+#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_INSTALLATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/browser-challenges/installations`. */
 static inline bool bigip_live_update_browser_challenges_installations_of(
@@ -249,14 +416,34 @@ static inline bool bigip_live_update_browser_challenges_installations_of(
     return bigip_model_of(observation, "live-update/browser-challenges/installations",
                           &object->observation);
 }
+/** id. */
+static inline bigip_got bigip_live_update_browser_challenges_installations_get_id(
+    bigip_live_update_browser_challenges_installations object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_live_update_browser_challenges_installations_get_last_update_micros(
+    bigip_live_update_browser_challenges_installations object, int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** load-date-time. */
+static inline bigip_got bigip_live_update_browser_challenges_installations_get_load_date_time(
+    bigip_live_update_browser_challenges_installations object, const char **value) {
+    return bigip_model_text(object.observation, "load-date-time", value);
+}
+/** status. */
+static inline bigip_got bigip_live_update_browser_challenges_installations_get_status(
+    bigip_live_update_browser_challenges_installations object, const char **value) {
+    return bigip_model_text(object.observation, "status", value);
+}
 
 // live-update/browser-challenges/update-files
 
 /** The kind `live-update/browser-challenges/update-files`. */
 #define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_UPDATE_FILES_KIND                                     \
     "live-update/browser-challenges/update-files"
-/** The access to `live-update/browser-challenges/update-files`: `refer`. */
-#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_UPDATE_FILES_ACCESS "refer"
+/** The access to `live-update/browser-challenges/update-files`: `read`. */
+#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_UPDATE_FILES_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/browser-challenges/update-files`. */
 static inline bool bigip_live_update_browser_challenges_update_files_of(
@@ -264,6 +451,42 @@ static inline bool bigip_live_update_browser_challenges_update_files_of(
     bigip_live_update_browser_challenges_update_files *object) {
     return bigip_model_of(observation, "live-update/browser-challenges/update-files",
                           &object->observation);
+}
+/** create-date-time. */
+static inline bigip_got bigip_live_update_browser_challenges_update_files_get_create_date_time(
+    bigip_live_update_browser_challenges_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "create-date-time", value);
+}
+/** filename. */
+static inline bigip_got bigip_live_update_browser_challenges_update_files_get_filename(
+    bigip_live_update_browser_challenges_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "filename", value);
+}
+/** id. */
+static inline bigip_got bigip_live_update_browser_challenges_update_files_get_id(
+    bigip_live_update_browser_challenges_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-file-available. */
+static inline bigip_got bigip_live_update_browser_challenges_update_files_get_is_file_available(
+    bigip_live_update_browser_challenges_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-available", value);
+}
+/** is-file-manually-uploaded. */
+static inline bigip_got
+bigip_live_update_browser_challenges_update_files_get_is_file_manually_uploaded(
+    bigip_live_update_browser_challenges_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-manually-uploaded", value);
+}
+/** is-genesis. */
+static inline bigip_got bigip_live_update_browser_challenges_update_files_get_is_genesis(
+    bigip_live_update_browser_challenges_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-genesis", value);
+}
+/** md5. */
+static inline bigip_got bigip_live_update_browser_challenges_update_files_get_md5(
+    bigip_live_update_browser_challenges_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "md5", value);
 }
 
 // live-update/file-transfer/downloads
@@ -297,8 +520,8 @@ bigip_live_update_file_transfer_uploads_of(const bigip_observation *observation,
 /** The kind `live-update/server-technologies/installations`. */
 #define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_INSTALLATIONS_KIND                                   \
     "live-update/server-technologies/installations"
-/** The access to `live-update/server-technologies/installations`: `refer`. */
-#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_INSTALLATIONS_ACCESS "refer"
+/** The access to `live-update/server-technologies/installations`: `read`. */
+#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_INSTALLATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/server-technologies/installations`. */
 static inline bool bigip_live_update_server_technologies_installations_of(
@@ -307,14 +530,34 @@ static inline bool bigip_live_update_server_technologies_installations_of(
     return bigip_model_of(observation, "live-update/server-technologies/installations",
                           &object->observation);
 }
+/** id. */
+static inline bigip_got bigip_live_update_server_technologies_installations_get_id(
+    bigip_live_update_server_technologies_installations object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_live_update_server_technologies_installations_get_last_update_micros(
+    bigip_live_update_server_technologies_installations object, int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** load-date-time. */
+static inline bigip_got bigip_live_update_server_technologies_installations_get_load_date_time(
+    bigip_live_update_server_technologies_installations object, const char **value) {
+    return bigip_model_text(object.observation, "load-date-time", value);
+}
+/** status. */
+static inline bigip_got bigip_live_update_server_technologies_installations_get_status(
+    bigip_live_update_server_technologies_installations object, const char **value) {
+    return bigip_model_text(object.observation, "status", value);
+}
 
 // live-update/server-technologies/update-files
 
 /** The kind `live-update/server-technologies/update-files`. */
 #define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_UPDATE_FILES_KIND                                    \
     "live-update/server-technologies/update-files"
-/** The access to `live-update/server-technologies/update-files`: `refer`. */
-#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_UPDATE_FILES_ACCESS "refer"
+/** The access to `live-update/server-technologies/update-files`: `read`. */
+#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_UPDATE_FILES_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `live-update/server-technologies/update-files`. */
 static inline bool bigip_live_update_server_technologies_update_files_of(
@@ -322,6 +565,42 @@ static inline bool bigip_live_update_server_technologies_update_files_of(
     bigip_live_update_server_technologies_update_files *object) {
     return bigip_model_of(observation, "live-update/server-technologies/update-files",
                           &object->observation);
+}
+/** create-date-time. */
+static inline bigip_got bigip_live_update_server_technologies_update_files_get_create_date_time(
+    bigip_live_update_server_technologies_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "create-date-time", value);
+}
+/** filename. */
+static inline bigip_got bigip_live_update_server_technologies_update_files_get_filename(
+    bigip_live_update_server_technologies_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "filename", value);
+}
+/** id. */
+static inline bigip_got bigip_live_update_server_technologies_update_files_get_id(
+    bigip_live_update_server_technologies_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "id", value);
+}
+/** is-file-available. */
+static inline bigip_got bigip_live_update_server_technologies_update_files_get_is_file_available(
+    bigip_live_update_server_technologies_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-available", value);
+}
+/** is-file-manually-uploaded. */
+static inline bigip_got
+bigip_live_update_server_technologies_update_files_get_is_file_manually_uploaded(
+    bigip_live_update_server_technologies_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-file-manually-uploaded", value);
+}
+/** is-genesis. */
+static inline bigip_got bigip_live_update_server_technologies_update_files_get_is_genesis(
+    bigip_live_update_server_technologies_update_files object, bool *value) {
+    return bigip_model_flag(object.observation, "is-genesis", value);
+}
+/** md5. */
+static inline bigip_got bigip_live_update_server_technologies_update_files_get_md5(
+    bigip_live_update_server_technologies_update_files object, const char **value) {
+    return bigip_model_text(object.observation, "md5", value);
 }
 
 // live-update/threat-campaigns/installations

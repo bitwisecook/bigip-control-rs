@@ -36,8 +36,10 @@ final class Native {
 
     static native void deviceFree(long device);
     static native byte[][] deviceKey(long device, byte[][] key);
-    static native Object[] deviceLoad(long device, byte[] kind, byte[][][] keys,
-                                      byte[][] follow, boolean whole, long call);
+    static native Object[] deviceLoad(long device, byte[][] kinds, byte[][][] keys,
+                                      byte[][] follow, boolean whole, boolean partial, long call);
+    static native byte[] deviceIdentity(long device, long call);
+    static native byte[] deviceAccess(long device, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
@@ -49,6 +51,14 @@ final class Native {
                                             byte[] actor, byte[] approval);
 
     static native void viewFree(long view);
+    static native Object[] viewLinks(long view, byte[][] key, byte[] field, byte[] through, byte[] kind);
+    static native Object[] viewUsers(long view, byte[][] key);
+    static native void viewCheckField(long view, byte[][] key, byte[] field);
+    static native void viewCheckParts(long view, byte[][] key, byte[] field, byte[] kind);
+    static native void viewCheckKind(long view, byte[] kind);
+    static native void viewCheckObject(long view, byte[] kind, byte[] name);
+    static native boolean viewIsPair(long view, byte[][] certificate, long keyView, byte[][] key);
+    static native Object[] viewRefused(long view);
 
     static native void transactionFree(long tx);
     static native byte[] transactionRequestId(long tx);

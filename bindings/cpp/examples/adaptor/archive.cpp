@@ -1,75 +1,71 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Reads a virtual server with its pool, monitors and iRules from an archive.
+// Show a virtual server with its iRules, its pool and its monitors, and some BIG-IP DNS objects.
+//
+// The program reads an SCF, a UCS or a QKView file. It does not connect to a device.
+//
+//   ./archive ucs backup.ucs /Tenant/App
 
 #include "../connect.hpp"
 #include "cpp/bigip/model/gtm.hpp"
 #include "cpp/bigip/model/ltm.hpp"
 
-#include <algorithm>
-
 namespace {
-template <typename Type>
-Type value(const bigip::Observation &object, std::string_view name) {
-    const auto field = object.at(name);
-    if (const auto *found = field.value.get_if<Type>(); found && field.state == bigip::FieldState::known) return *found;
-    throw std::domain_error(std::string(name) + " is not known");
-}
+namespace ltm = bigip::model::ltm;
+namespace gtm = bigip::model::gtm;
 
-// The mode of a wide IP or a DNS pool, and the names of its pools or members.
-void print_answers(const bigip::Observation &found, const std::string &mode) {
-    std::cout << found.key().kind() << ' ' << mode;
-    for (std::size_t i = 0; i < found.part_count(); ++i) std::cout << ' ' << found.part(i).key().name();
-    std::cout << '\n';
+// Shows the interval and the timeout of a monitor of a type. False if the monitor has another type.
+template <typename Monitor>
+bool print_monitor(const bigip::model::Object &object, const char *type) {
+    const auto monitor = object.as<Monitor>();
+    if (!monitor) return false;
+    std::cout << type << ' ' << monitor->interval().value() << ' ' << monitor->timeout().value() << '\n';
+    return true;
 }
 
 void print(const bigip::Device &device, const std::string &folder) {
-    namespace ltm = bigip::model::ltm;
-    bigip::LoadOptions options;
-    options.kind = ltm::Virtual::kind;
-    options.follow = {"default-pool.monitor", "rules"};
-    const auto view = device.load(options);
-    const auto object = [&](std::string_view kind, std::string_view name) { return view.at(device.key(kind, name)); };
+    // Load all the virtual servers, and follow the links to their pools, monitors and iRules.
+    // The steps after this one use the view, and do not read the file again.
+    const auto view = device.load<ltm::Virtual>({"default-pool.monitor", "rules"});
+    const auto server = view.at<ltm::Virtual>(folder + "/checkout");
 
-    const ltm::Virtual server(object(ltm::Virtual::kind, folder + "/checkout"));
-    const ltm::Pool pool(object(ltm::Pool::kind, server.default_pool().value()));
-    std::cout << server.destination().value().text << '\n' << pool.name() << '\n';
-    const auto rules = server.rules().value();
-    for (const auto &rule : rules) {
-        std::cout << rule << '\n' << value<std::string>(object(ltm::Rule::kind, rule), "code") << '\n';
-    }
-    for (const auto &[name, member] : pool.members()) std::cout << name << ' ' << member.node().value() << '\n';
+    // Follow the link to the default pool. The library parses the destination.
+    const auto pool = *server.default_pool();
+    std::cout << to_string(server.destination().value()) << '\n' << pool.name() << '\n';
 
-    const auto policy = bigip::parse_monitor_policy(pool.monitor().value());
-    std::cout << mode_text(policy.mode) << '\n';
-    const std::string prefix = "ltm/monitor/";
-    for (const auto &found : view) {
-        // A monitor name does not tell its kind.
-        const auto kind = found.key().kind();
-        if (kind.substr(0, prefix.size()) != prefix ||
-            std::find(policy.monitors.begin(), policy.monitors.end(), found.key().name()) == policy.monitors.end()) {
-            continue;
-        }
-        std::cout << kind.substr(prefix.size()) << ' ' << value<std::int64_t>(found, "interval") << ' '
-                  << value<std::int64_t>(found, "timeout") << '\n';
+    // Show each iRule with its code. The order is the order in which the device runs them.
+    for (const auto &rule : server.rules().objects()) {
+        std::cout << rule.name() << '\n' << rule.definition().value() << '\n';
     }
 
-    namespace gtm = bigip::model::gtm;
-    const auto key = device.key(gtm::WideipA::kind, folder + "/checkout.example.test");
-    const auto wide_ips = device.load(key);
-    const auto wide_ip = wide_ips.at(key);
-    print_answers(wide_ip, gtm::WideipA(wide_ip).pool_lb_mode().value());
-    bigip::LoadOptions pools;
-    pools.kind = gtm::PoolA::kind;
-    const auto dns = device.load(pools);
-    for (const auto &found : dns) {
-        if (found.key().kind() != gtm::PoolA::kind) continue; // a load gives other kinds too
-        print_answers(found, gtm::PoolA(found).load_balancing_mode().value());
+    // Show each member of the pool with its node.
+    for (const auto &member : pool.members()) std::cout << member.name() << ' ' << member.node().name() << '\n';
+
+    // Show the rule for the monitors, and follow the link to each monitor.
+    // A monitor has a class for its type, for example MonitorHttp.
+    const auto rule = pool.monitor().value();
+    std::cout << mode_text(bigip::parse_monitor_policy(rule.text()).mode) << '\n';
+    for (const auto &monitor : rule.monitors()->objects()) {
+        print_monitor<ltm::MonitorHttp>(monitor, "http") || print_monitor<ltm::MonitorTcp>(monitor, "tcp");
     }
 
-    // A QKView can leave data out. Then the field is unread, and Virtual::rules() throws.
-    const auto omitted = object(ltm::Virtual::kind, folder + "/without-rules").field("rules");
-    const bool unset = omitted && omitted->state == bigip::FieldState::unset;
+    // Show a wide IP and each DNS pool, with the load balancing mode and the names of the entries.
+    const std::string name = folder + "/checkout.example.test";
+    const auto wide_ip = device.load(gtm::WideipA::named(name)).at<gtm::WideipA>(name);
+    std::cout << gtm::WideipA::kind << ' ' << wide_ip.pool_lb_mode().value();
+    for (const auto &entry : wide_ip.pools()) std::cout << ' ' << entry.name();
+    std::cout << '\n';
+    for (const auto &dns : device.load<gtm::PoolA>().all<gtm::PoolA>()) {
+        std::cout << gtm::PoolA::kind << ' ' << dns.load_balancing_mode().value();
+        for (const auto &member : dns.members()) std::cout << ' ' << member.name();
+        std::cout << '\n';
+    }
+
+    // A QKView can leave data out. The field is then unread, and rules() gives an error.
+    // An empty list of iRules is different: it shows that the virtual server has none.
+    const auto omitted = view.at<ltm::Virtual>(folder + "/without-rules");
+    const bool unset = omitted.field_state("rules") == bigip::FieldState::unset;
     std::cout << (unset ? "no rules\n" : "rules are unread\n");
 }
 }
@@ -77,6 +73,8 @@ void print(const bigip::Device &device, const std::string &folder) {
 int main(int argc, char **argv) {
     return run_example([&] {
         if (argc != 3 && argc != 4) throw std::invalid_argument("usage: archive scf|ucs|qkview PATH [FOLDER]");
+
+        // Open the file as a device. The first load reads it.
         bigip::ArchiveOptions options;
         options.format = argv[1];
         print(open_device(bigip::Driver::archive(bigip::transport::Connection::file(argv[2]), options)),

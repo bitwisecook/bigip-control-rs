@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.cli
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.cli.AdminPartitions
 import io.github.bitwisecook.bigip.model.cli.AliasPrivate
 import io.github.bitwisecook.bigip.model.cli.AliasShared
@@ -119,7 +122,7 @@ val Preference.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** prompt. */
-val Preference.prompt: String?
+val Preference.prompt: List<String>?
     get() = prompt().orElse(null)
 
 /** show-aliases. Default: `enabled`. */
@@ -167,7 +170,7 @@ val Script.description: String?
     get() = description().orElse(null)
 
 /** Signature is not checked. Default: `false`. */
-val Script.ignoreVerification: String?
+val Script.ignoreVerification: Boolean?
     get() = ignoreVerification().orElse(null)
 
 /** Signing status. Default: `init`. The device sets it. */
@@ -207,66 +210,95 @@ val Script.signingAction: String?
     get() = signingAction().orElse(null)
 
 /** signing-key. */
-val Script.signingKey: String?
+val Script.signingKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
     get() = signingKey().orElse(null)
 
-/** Returns the edit of a `cli/script` in this transaction. No I/O. */
-fun Transaction.edit(target: Script): ScriptEdit = edit(target.key(), ::ScriptEdit)
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val Script.signingKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = signingKeyLink().orElse(null)
+
+/**
+ * Edits a `cli/script` in this transaction, in a block or with the edit that it returns. No I/O.
+ */
+fun Transaction.edit(target: Named<Script>, block: ScriptEdit.() -> Unit = {}): ScriptEdit =
+    ScriptEdit(draft, target).apply(block)
 
 /** Definition. */
 var ScriptEdit.definition: String
-    get() = writeOnly("definition")
-    set(value) = setDefinition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("definition")
+    set(value) {
+        setDefinition(value)
+    }
 
 /** Description. */
 var ScriptEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Signature is not checked. Default: `false`. */
-var ScriptEdit.ignoreVerification: String
-    get() = writeOnly("ignore-verification")
-    set(value) = setIgnoreVerification(value)
+var ScriptEdit.ignoreVerification: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ignore-verification")
+    set(value) {
+        setIgnoreVerification(value)
+    }
 
 /** app-service. */
 var ScriptEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** tm-partition. */
 var ScriptEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** proc. */
 var ScriptEdit.proc: String
-    get() = writeOnly("proc")
-    set(value) = setProc(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proc")
+    set(value) {
+        setProc(value)
+    }
 
 /** public-cert. */
 var ScriptEdit.publicCert: String
-    get() = writeOnly("public-cert")
-    set(value) = setPublicCert(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("public-cert")
+    set(value) {
+        setPublicCert(value)
+    }
 
 /** script-checksum. */
 var ScriptEdit.scriptChecksum: String
-    get() = writeOnly("script-checksum")
-    set(value) = setScriptChecksum(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("script-checksum")
+    set(value) {
+        setScriptChecksum(value)
+    }
 
 /** script-signature. */
 var ScriptEdit.scriptSignature: String
-    get() = writeOnly("script-signature")
-    set(value) = setScriptSignature(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("script-signature")
+    set(value) {
+        setScriptSignature(value)
+    }
 
 /** signing-action. Default: `none`. */
 var ScriptEdit.signingAction: String
-    get() = writeOnly("signing-action")
-    set(value) = setSigningAction(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signing-action")
+    set(value) {
+        setSigningAction(value)
+    }
 
 /** signing-key. */
-var ScriptEdit.signingKey: String
-    get() = writeOnly("signing-key")
-    set(value) = setSigningKey(value)
+var ScriptEdit.signingKey: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signing-key")
+    set(value) {
+        setSigningKey(value)
+    }
 
 /** active. */
 val Version.active: String?

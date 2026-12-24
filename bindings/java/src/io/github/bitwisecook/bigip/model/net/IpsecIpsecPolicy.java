@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/ipsec/ipsec-policy</code>. Access: read.
  */
-public final class IpsecIpsecPolicy extends TypedObject {
+public final class IpsecIpsecPolicy extends TypedObject implements Named<IpsecIpsecPolicy> {
     /** The kind. */
     public static final String KIND = "net/ipsec/ipsec-policy";
 
@@ -27,30 +28,22 @@ public final class IpsecIpsecPolicy extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpsecIpsecPolicy(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, IpsecIpsecPolicy> allIn(View view) {
-        return all(view, KIND, IpsecIpsecPolicy::new);
+    public IpsecIpsecPolicy(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +52,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -69,8 +63,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * ike-phase2-auth-algorithm. Default: <code>aes-gcm128</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ikePhase2AuthAlgorithm() {
         return readText("ike-phase2-auth-algorithm");
@@ -79,8 +74,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * ike-phase2-encrypt-algorithm. Default: <code>aes-gcm128</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ikePhase2EncryptAlgorithm() {
         return readText("ike-phase2-encrypt-algorithm");
@@ -89,8 +85,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * ike-phase2-lifetime. Default: <code>1440</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ikePhase2Lifetime() {
         return readInteger("ike-phase2-lifetime");
@@ -99,8 +96,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * ike-phase2-lifetime-kilobytes. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ikePhase2LifetimeKilobytes() {
         return readInteger("ike-phase2-lifetime-kilobytes");
@@ -109,8 +107,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * ike-phase2-perfect-forward-secrecy. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ikePhase2PerfectForwardSecrecy() {
         return readText("ike-phase2-perfect-forward-secrecy");
@@ -119,8 +118,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * ipcomp. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipcomp() {
         return readText("ipcomp");
@@ -129,8 +129,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * mode. Default: <code>transport</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> mode() {
         return readText("mode");
@@ -139,8 +140,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -149,8 +151,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * protocol. Default: <code>esp</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> protocol() {
         return readText("protocol");
@@ -159,8 +162,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * tunnel-local-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tunnelLocalAddress() {
         return readText("tunnel-local-address");
@@ -169,10 +173,55 @@ public final class IpsecIpsecPolicy extends TypedObject {
     /**
      * tunnel-remote-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tunnelRemoteAddress() {
         return readText("tunnel-remote-address");
+    }
+
+    /**
+     * ike-phase2-auth-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2AuthAlgorithms() {
+        return readList("ike-phase2-auth-algorithms", text -> text);
+    }
+
+    /**
+     * ike-phase2-encrypt-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2EncryptAlgorithms() {
+        return readList("ike-phase2-encrypt-algorithms", text -> text);
+    }
+
+    /**
+     * ike-phase2-perfect-forward-secrecies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2PerfectForwardSecrecies() {
+        return readList("ike-phase2-perfect-forward-secrecies", text -> text);
+    }
+
+    /**
+     * is-access-ipsec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> isAccessIpsec() {
+        return readText("is-access-ipsec");
     }
 }

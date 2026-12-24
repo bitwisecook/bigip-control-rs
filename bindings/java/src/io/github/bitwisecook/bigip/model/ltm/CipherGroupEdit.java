@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 import java.util.List;
 
@@ -23,11 +23,10 @@ public final class CipherGroupEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public CipherGroupEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public CipherGroupEdit(Draft tx, Named<CipherGroup> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -44,98 +43,147 @@ public final class CipherGroupEdit extends Edit {
     /**
      * Sets: Allow.
      *
-     * @param value the value. Null is refused: call <code>clearAllow</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllow(List<String> value) {
-        change("allow", value, "clearAllow");
+    public CipherGroupEdit setAllow(List<? extends Named<CipherRule>> value) {
+        change("allow", value);
+        return this;
     }
 
-    /** Clears <code>allow</code>: the field takes its default. */
-    public void clearAllow() {
+    /**
+     * Clears <code>allow</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearAllow() {
         clearField("allow");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public CipherGroupEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Order of the ciphers. Default: <code>default</code>.
      *
-     * @param value the value. Null is refused: call <code>clearOrdering</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setOrdering(String value) {
-        change("ordering", value, "clearOrdering");
+    public CipherGroupEdit setOrdering(CipherGroup.Ordering value) {
+        change("ordering", value);
+        return this;
     }
 
-    /** Clears <code>ordering</code>: the field takes its default. */
-    public void clearOrdering() {
+    /**
+     * Clears <code>ordering</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearOrdering() {
         clearField("ordering");
+        return this;
     }
 
     /**
      * Sets: Require.
      *
-     * @param value the value. Null is refused: call <code>clearRequire</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRequire(List<String> value) {
-        change("require", value, "clearRequire");
+    public CipherGroupEdit setRequire(List<? extends Named<CipherRule>> value) {
+        change("require", value);
+        return this;
     }
 
-    /** Clears <code>require</code>: the field takes its default. */
-    public void clearRequire() {
+    /**
+     * Clears <code>require</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearRequire() {
         clearField("require");
+        return this;
     }
 
     /**
      * Sets: Exclude.
      *
-     * @param value the value. Null is refused: call <code>clearExclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setExclude(List<String> value) {
-        change("exclude", value, "clearExclude");
+    public CipherGroupEdit setExclude(List<? extends Named<CipherRule>> value) {
+        change("exclude", value);
+        return this;
     }
 
-    /** Clears <code>exclude</code>: the field takes its default. */
-    public void clearExclude() {
+    /**
+     * Clears <code>exclude</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearExclude() {
         clearField("exclude");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public CipherGroupEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public CipherGroupEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherGroupEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 }

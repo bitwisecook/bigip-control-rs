@@ -52,12 +52,14 @@ module BigIP
 
         # disabled. Default: <tt>enabled</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # disk-space.
         def disk_space: () -> Integer?
 
         # enabled. Default: <tt>enabled</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # from-workspace.
         def from_workspace: () -> String?
@@ -84,7 +86,7 @@ module BigIP
       # ilx/plugin/extensions.
       #
       # Kind <tt>ilx/plugin/extensions</tt>. Access: read.
-      class PluginExtensions < ::BigIP::Model::KindObject
+      class PluginExtension < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

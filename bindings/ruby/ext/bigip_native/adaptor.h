@@ -77,7 +77,7 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE
+    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE
 };
 
 typedef struct {
@@ -191,6 +191,7 @@ void define_key_methods(void);
 /* view.c */
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
+void define_view_methods(void);
 
 /* claim.c */
 VALUE claims_value(bigip_claims *claims);

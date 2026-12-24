@@ -9,7 +9,9 @@ The destination of a virtual server or the endpoint of a pool member, in the con
 ```python
 from bigip_control import Endpoint
 
+# Parse an IPv6 address in a folder, with route domain 7 and port 443.
 endpoint = Endpoint.parse("/Common/App/[2001:db8::10%7]:443")
+# Each part has its own Python type. The address is an IPv6Address.
 print(endpoint.address, endpoint.route_domain, endpoint.port, endpoint.folder)
 ```
 

@@ -1,0 +1,367 @@
+{
+ "document": "iapps-lx",
+ "version": "14.0",
+ "source": "https://clouddocs.f5.com/products/iapp/iapp-lx/tmos-14_0/icontrollx_reference_appendix/iapplx-block-reference.html https://clouddocs.f5.com/products/iapp/iapp-lx/tmos-14_0/icontrollx_rest_api_appendix/block_api.html",
+ "license": "MIT",
+ "root": {
+  "type": "block",
+  "class": "Block"
+ },
+ "classes": {
+  "Block": {
+   "type": "block",
+   "properties": {
+    "id": {
+     "type": "text",
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+     "read_only": true
+    },
+    "name": {
+     "type": "text"
+    },
+    "state": {
+     "type": "word",
+     "words": [
+      "TEMPLATE",
+      "UNBOUND",
+      "BINDING",
+      "UNBINDING",
+      "BOUND",
+      "ERROR"
+     ],
+     "closed": true
+    },
+    "baseReference": {
+     "type": "block",
+     "link": {
+      "by": [
+       "link"
+      ],
+      "kinds": [
+       "sys/iapps-lx-block"
+      ]
+     }
+    },
+    "configurationProcessorReference": {
+     "type": "block",
+     "link": {
+      "by": [
+       "link"
+      ]
+     }
+    },
+    "auditProcessorReference": {
+     "type": "block",
+     "link": {
+      "by": [
+       "link"
+      ]
+     }
+    },
+    "statsProcessorReference": {
+     "type": "block",
+     "link": {
+      "by": [
+       "link"
+      ]
+     }
+    },
+    "statsProcessorReferences": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "link": {
+       "by": [
+        "link"
+       ]
+      }
+     }
+    },
+    "presentationHtmlReference": {
+     "type": "block",
+     "link": {
+      "by": [
+       "link"
+      ]
+     }
+    },
+    "inputProperties": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Property"
+     }
+    },
+    "dataProperties": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Property"
+     }
+    },
+    "transientProperties": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Property"
+     }
+    },
+    "restrictedProperties": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Property"
+     }
+    },
+    "restrictedId": {
+     "type": "text"
+    },
+    "restrictedHash": {
+     "type": "text",
+     "secret": true
+    },
+    "configProcessorTimeoutSeconds": {
+     "type": "integer",
+     "default": 30,
+     "unit": "seconds"
+    },
+    "statsProcessorTimeoutSeconds": {
+     "type": "integer",
+     "default": 15,
+     "unit": "seconds"
+    },
+    "configProcessorAffinity": {
+     "type": "block",
+     "properties": {
+      "processorPolicy": {
+       "type": "word",
+       "words": [
+        "LOAD_BALANCED"
+       ]
+      },
+      "affinityProcessorReference": {
+       "type": "block",
+       "link": {
+        "by": [
+         "link"
+        ]
+       }
+      }
+     }
+    },
+    "audit": {
+     "type": "block",
+     "properties": {
+      "intervalSeconds": {
+       "type": "integer",
+       "unit": "seconds"
+      },
+      "policy": {
+       "type": "word",
+       "words": [
+        "ENFORCE_CONFIGURED",
+        "NOTIFY_ONLY"
+       ]
+      }
+     }
+    },
+    "sourcePackage": {
+     "type": "block",
+     "properties": {
+      "packageName": {
+       "type": "text"
+      }
+     }
+    },
+    "subBlocks": {
+     "type": "block",
+     "properties": {
+      "blocks": {
+       "type": "list",
+       "of": {
+        "type": "block",
+        "link": {
+         "by": [
+          "link"
+         ],
+         "kinds": [
+          "sys/iapps-lx-block"
+         ]
+        }
+       }
+      },
+      "initialBlocks": {
+       "type": "list",
+       "of": {
+        "type": "block",
+        "link": {
+         "by": [
+          "link"
+         ],
+         "kinds": [
+          "sys/iapps-lx-block"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "error": {
+     "type": "text",
+     "secret": true,
+     "read_only": true
+    },
+    "generation": {
+     "type": "integer",
+     "read_only": true
+    },
+    "lastUpdateMicros": {
+     "type": "integer",
+     "read_only": true
+    },
+    "kind": {
+     "type": "text",
+     "read_only": true
+    },
+    "selfLink": {
+     "type": "url",
+     "read_only": true
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "Property": {
+   "type": "block",
+   "properties": {
+    "id": {
+     "type": "text"
+    },
+    "type": {
+     "type": "word",
+     "words": [
+      "STRING",
+      "NUMBER",
+      "BOOLEAN",
+      "JSON",
+      "REFERENCE",
+      "PROPERTIES"
+     ],
+     "closed": true
+    },
+    "value": {
+     "type": "any",
+     "secret": true
+    },
+    "metaData": {
+     "type": "block",
+     "class": "PropertyMetaData"
+    }
+   },
+   "required": [
+    "id",
+    "type"
+   ],
+   "variants": {
+    "by": "type",
+    "of": {
+     "STRING": {
+      "type": "block",
+      "properties": {
+       "value": {
+        "type": "text",
+        "secret": true
+       }
+      }
+     },
+     "NUMBER": {
+      "type": "block",
+      "properties": {
+       "value": {
+        "type": "number",
+        "secret": true
+       }
+      }
+     },
+     "BOOLEAN": {
+      "type": "block",
+      "properties": {
+       "value": {
+        "type": "flag",
+        "secret": true
+       }
+      }
+     },
+     "REFERENCE": {
+      "type": "block",
+      "properties": {
+       "value": {
+        "type": "block",
+        "link": {
+         "by": [
+          "link"
+         ]
+        }
+       }
+      }
+     },
+     "PROPERTIES": {
+      "type": "block",
+      "properties": {
+       "value": {
+        "type": "list",
+        "of": {
+         "type": "block",
+         "class": "Property"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "PropertyMetaData": {
+   "type": "block",
+   "properties": {
+    "description": {
+     "type": "text"
+    },
+    "displayName": {
+     "type": "text"
+    },
+    "isRequired": {
+     "type": "flag"
+    },
+    "uiType": {
+     "type": "word",
+     "words": [
+      "dropdown"
+     ]
+    },
+    "uiHints": {
+     "type": "block",
+     "properties": {
+      "list": {
+       "type": "block",
+       "properties": {
+        "dataList": {
+         "type": "list",
+         "of": {
+          "type": "text"
+         }
+        },
+        "uiType": {
+         "type": "word",
+         "words": [
+          "dropdown"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

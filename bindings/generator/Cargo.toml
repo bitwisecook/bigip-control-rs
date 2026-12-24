@@ -17,6 +17,8 @@ path = "src/main.rs"
 
 [dependencies]
 bigip-adaptor.workspace = true
+bigip-application = { workspace = true, features = ["document-types"] }
+serde_json.workspace = true
 bigip-call.workspace = true
 bigip-object.workspace = true
 html-escape.workspace = true

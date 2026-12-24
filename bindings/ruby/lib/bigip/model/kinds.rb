@@ -2,284 +2,451 @@
 # SPDX-License-Identifier: MIT
 
 require "json"
-require_relative "../adaptor/adaptor"
-require_relative "catalogue"
+require_relative "../adaptor/native"
+require_relative "types"
+require_relative "values"
+require_relative "links"
+require_relative "edits"
 
 module BigIP
   # The generated classes of the model.
   #
   # <tt>bigip-control-generate ruby</tt> writes one file for each module of the catalogue, such as
-  # <tt>bigip/model/ltm</tt>, with the module BigIP::Model::Ltm. Each kind has a class that reads an
-  # Observation of a View, and each kind that the library can manage also has an edit class that
-  # changes it through a Transaction:
+  # <tt>bigip/model/ltm</tt> with the module BigIP::Model::Ltm. Ruby loads the file at the first use
+  # of the module. Each kind has a class, and each kind that the library can manage also has an edit
+  # class:
   #
-  #   require "bigip"
-  #   require "bigip/model/ltm"
+  #   ltm = BigIP::Model::Ltm
+  #   view = device.load(ltm::Virtual, follow: ["default_pool"])
+  #   pool = view.fetch(ltm::Virtual, "/Common/web").default_pool
+  #   pool.members["/Common/web1:80"].ratio     # an Integer, or nil when it is not set
   #
-  #   pool = BigIP::Model::Ltm::Pool.new(view.get(device.key("ltm/pool", "/Common/web")))
-  #   pool.load_balancing_mode                  # a String, or nil when it is not set
+  #   tx.edit(pool) do |edit|
+  #     edit.description = "checkout"
+  #     edit.members["web1:80"].ratio = 5
+  #     edit.clear_min_active_members
+  #   end
   #
-  #   edit = BigIP::Model::Ltm::PoolEdit.new(tx, pool.key)
-  #   edit.description = "checkout"
-  #   edit.members["/Common/web1:80"].ratio = 5
-  #   edit.clear_description
-  #
-  # A field gives nil when it is not set or is null. A field that the load did not read raises
-  # NotLoadedError, so an absent value never looks empty. Each field is a real method, and each
-  # object is frozen: there is no method_missing and no dynamic attribute. The first require of a
-  # module builds its classes from the compiled catalogue of the native module, and
-  # sig/bigip/model has their signatures.
+  # A field gives nil when it is not set. A field that the load did not read, or that the source does
+  # not give, raises a BigIP::Error, so an absent value never looks empty. A word of the catalogue is
+  # a Symbol, such as <tt>:round_robin</tt>, and a word that this version does not know is a String.
+  # Each field is a real method, and each object is frozen: there is no method_missing.
+  # sig/bigip/model has the signatures.
   module Model
-    # An object of one kind, read from an Observation of a View.
+    # An object of a View. View#all, View#[] and the links give it.
     class KindObject
       # The kind, such as "ltm/pool".
       KIND = ""
       # "manage", "read" or "refer".
       ACCESS = "refer"
 
-      # The Key of the object of this kind at the path. No I/O.
-      def self.key_of(device, path)
-        device.key(self::KIND, path)
+      # The Key of the object of this kind with the full name. It needs no device, and the object does
+      # not have to exist.
+      def self.ref(name = "")
+        AdaptorNative.load_native
+        AdaptorNative.key(self::KIND, name)
       end
 
-      # Each object of this kind in the View, as a Hash from its full path.
-      def self.all_in(view)
-        view.each_with_object({}) do |observation, found|
-          found[observation.key.name] = new(observation) if observation.key.kind == self::KIND
-        end
-      end
-
-      # Reads an Observation of the kind of the class. Raises TypeError for another kind.
-      def initialize(observation)
-        raise TypeError, "#{self.class} reads an Observation of a View" unless observation.is_a?(Observation)
-        unless observation.key.kind == self.class::KIND
-          raise TypeError, "#{self.class} reads #{self.class::KIND}, not #{observation.key.kind}"
+      def initialize(view, observation) # :nodoc:
+        unless self.class::KIND.empty? || observation.key.kind == self.class::KIND
+          Kernel.raise TypeError, "#{self.class} reads #{self.class::KIND}, not #{observation.key.kind}"
         end
 
+        @view = view
         @observation = observation
         freeze
       end
 
-      # The Observation that the object reads.
+      # The View that the object came from.
+      attr_reader :view
+      # The Observation: the facts, with the driver and the state of each field.
       attr_reader :observation
 
-      # The Key.
-      def key
+      # The Key: the kind and the name. Each call that takes a Key also takes the object.
+      def ref
         @observation.key
       end
 
-      # The full path, such as "/Common/web".
+      # The kind, such as "ltm/pool".
+      def kind
+        @observation.key.kind
+      end
+
+      # The full name, such as "/Common/web". It is empty for the only object of its kind.
       def name
         @observation.key.name
       end
 
+      # The object that has this one as a part, or nil.
+      def parent
+        key = @observation.key.parent
+        key && Kinds.object(@view, key)
+      end
+
+      # Each object of the view that links to this one, as Users.
+      def used_by
+        entries, complete = @view.native_handle.users(@observation.key)
+        users = entries.map { |_, key, field| User.new(Kinds.object(@view, key), field) }
+        Users.new(users, complete)
+      end
+
       # The Field of a catalogue name, such as "default-pool". A Field that the source did not give
-      # has the state :unread.
+      # has the state :unread. It never raises.
       def field_state(field)
         @observation.field(field) || Kinds.unread(field)
       end
 
+      # The edit of the object, for Transaction#edit.
+      def _edit(tx) # :nodoc:
+        Kinds.edit_class(kind).new(tx, self)
+      end
+
+      # Two objects are equal if they have the same key and the same facts.
       def ==(other)
-        other.class == self.class && other.key == key
+        other.class == self.class && other.ref == ref && other.observation.fields == @observation.fields
       end
       alias eql? ==
 
       def hash
-        [self.class, key].hash
+        [self.class, @observation.key].hash
       end
 
       def inspect
-        "#<#{self.class} #{name}>"
+        owner = @observation.key.parent
+        "#<#{self.class} #{name}#{" of #{owner.name}" if owner}>"
       end
     end
 
-    # The changes to one object, held in a Transaction.
-    class KindEdit
-      # The kind, such as "ltm/pool".
-      KIND = ""
+    # Each link of an object, with its state. No method here raises for a link that leads to no
+    # object.
+    class ObjectLinks
+      def initialize(object) # :nodoc:
+        @object = object
+        freeze
+      end
 
-      # Edits the object of a Key, of the kind of the class.
-      def initialize(tx, key, path = [])
-        raise TypeError, "expected a BigIP::Key, not #{key.class}" unless key.is_a?(Key)
-        if path.empty? && key.kind != self.class::KIND
-          raise TypeError, "#{self.class} edits #{self.class::KIND}, not #{key.kind}"
+      def inspect
+        "#<#{self.class} #{@object.name}>"
+      end
+    end
+
+    # The method of Sys::FileSslCert that no field has.
+    module Certificate
+      # Whether the key belongs to the certificate: both have the same public key. Raises if the
+      # source does not give one of the two public keys, or if the key has a passphrase.
+      def matches?(key)
+        unless key.is_a?(KindObject) && key.kind == "sys/file/ssl-key"
+          Kernel.raise TypeError, "matches? takes a BigIP::Model::Sys::FileSslKey, not #{key.inspect}"
         end
 
-        @tx = tx
-        @key = key
-        @path = path.dup.freeze
-        freeze
-      end
-
-      # The Key of the object.
-      attr_reader :key
-
-      def inspect
-        "#<#{self.class} #{key.name}>"
-      end
-
-      private
-
-      # The names of these methods start with "_": no field has such a name.
-
-      def _set_field(id, to, value)
-        raise ArgumentError, "nil cannot set #{id}: call the clear_ method of the field" if value.nil?
-
-        @tx.set(@key, @path + [id], Kinds.plain(value, id, to))
-      end
-
-      def _clear_field(id)
-        @tx.clear(@key, @path + [id])
-        self
-      end
-
-      def _part(id, name, part)
-        Kinds.class_of(part, "Edit").new(@tx, @key, @path + [id, name.to_s])
+        view.native_handle.pair?(ref, key.view.native_handle, key.ref)
       end
     end
 
-    # The parts of an edited object, such as the members of a pool, by name.
-    class PartsEdit
-      def initialize(owner, id, part)
-        @owner = owner
-        @id = id
-        @part = part
-        freeze
-      end
-
-      # The edit of one part.
-      def [](name)
-        @owner.__send__(:_part, @id, name, @part)
-      end
-
-      def inspect
-        "#<#{self.class} #{@owner.key.name} #{@id}>"
-      end
-    end
-
-    # Builds the classes of each module. The generated files call it.
+    # Builds the classes of each module, and reads and writes their fields. The generated files call it.
     module Kinds # :nodoc:
-      TRUE = %w[true yes enabled enable].freeze
+      TRUE = %w[true yes enabled enable 1].freeze
+      BASES = { "sys/file/ssl-cert" => Certificate }.freeze
+      @classes = {}
+      @edits = {}
 
-      def self.text(field)
-        value = field.value
-        value.is_a?(Array) ? value.join(" ") : value.to_s
-      end
-
-      def self.integer(field)
-        case field.type
-        when :integer then field.value
-        when :flag then field.value ? 1 : 0
-        else Integer(text(field), 10)
+      class << self
+        # The class of a kind. A kind that the catalogue does not have gives KindObject.
+        def class_of(kind)
+          open(kind)
+          @classes.fetch(kind, KindObject)
         end
-      end
 
-      def self.flag(field)
-        field.type == :flag ? field.value : TRUE.include?(text(field).downcase)
-      end
-
-      def self.names(field)
-        return field.value.map(&:to_s).freeze if field.value.is_a?(Array)
-
-        found = text(field)
-        (found.empty? || found == "none" ? [] : [found]).freeze
-      end
-
-      # The conversion of each form that is not text.
-      READ = {
-        "integer" => method(:integer), "flag" => method(:flag), "links" => method(:names),
-        "list" => method(:names)
-      }.freeze
-
-      # The Field of a name that the source did not give.
-      def self.unread(name)
-        Field.__send__(:new, name.to_s.freeze, :unread, nil, nil)
-      end
-
-      def self.not_loaded(kind, field, why)
-        ErrorRecord.build({ "kind" => "error", "class" => "invalid", "code" => "bigip.view.not-loaded",
-                            "message" => "#{kind} #{field}: #{why}; load it with device.load",
-                            "retry" => "refresh", "delivery" => "not-sent", "retryable" => false }, nil)
-      end
-
-      def self.read(object, id, convert)
-        field = object.observation.field(id)
-        state = field.nil? ? :unread : field.state
-        case state
-        when :known then convert.call(field)
-        when :null, :unset then nil
-        when :unread then raise not_loaded(object.class::KIND, id, "the load did not read it")
-        else raise not_loaded(object.class::KIND, id, "its value is opaque")
-        end
-      end
-
-      def self.parts(object, part)
-        type = class_of(part)
-        object.observation.parts.each_with_object({}) do |(name, observation), found|
-          found[name] = type.new(observation) if observation.key.kind == type::KIND
-        end.freeze
-      end
-
-      # The value that a transaction takes. An object must have a kind that the field can name.
-      def self.plain(value, id, to)
-        case value
-        when KindObject, Key
-          kind = (value.is_a?(Key) ? value : value.key).kind
-          raise TypeError, "#{id} takes #{to.join(' or ')}, not #{kind}" unless to.empty? || to.include?(kind)
-
-          value.name
-        when Array then value.map { |item| plain(item, id, to) }
-        when String, Numeric, true, false then value
-        else value.to_s
-        end
-      end
-
-      # The class of a part kind, which can be in another module.
-      def self.class_of(part, suffix = "")
-        require_relative MODULES.fetch(part["module"])
-        Model.const_get(part["module_name"], false).const_get("#{part['class']}#{suffix}", false)
-      end
-
-      # Builds the classes of one module of the catalogue into a namespace.
-      def self.build(namespace, module_name)
-        AdaptorNative.load_native
-        found = JSON.parse(AdaptorNative.catalogue_module(module_name))
-        found.fetch("kinds").each { |kind| build_kind(namespace, kind) }
-        namespace
-      end
-
-      def self.build_kind(namespace, kind)
-        read = Class.new(KindObject)
-        read.const_set(:KIND, kind.fetch("kind").freeze)
-        read.const_set(:ACCESS, kind.fetch("access").freeze)
-        edit = Class.new(KindEdit)
-        edit.const_set(:KIND, kind.fetch("kind").freeze)
-        kind.fetch("fields").each { |field| add_field(read, edit, field) }
-        namespace.const_set(kind.fetch("class"), read)
-        namespace.const_set("#{kind.fetch('class')}Edit", edit) if kind.fetch("access") == "manage"
-      end
-
-      def self.add_field(read, edit, field)
-        name = field.fetch("name")
-        id = field.fetch("id").freeze
-        part = field["part"]
-        if field.fetch("form") == "parts"
-          part = AdaptorNative.deep_freeze(part)
-          read.__send__(:define_method, name) { Kinds.parts(self, part) }
-          if field.fetch("editable") && part.fetch("access") == "manage"
-            edit.__send__(:define_method, name) { PartsEdit.new(self, id, part) }
+        def edit_class(kind)
+          open(kind)
+          @edits.fetch(kind) do
+            raise TypeError, "the library cannot change #{kind}: use Transaction#set for a field of it"
           end
-          return
         end
-        convert = READ.fetch(field.fetch("form"), method(:text))
-        read.__send__(:define_method, name) { Kinds.read(self, id, convert) }
-        return unless field.fetch("editable")
 
-        to = AdaptorNative.deep_freeze(field.fetch("to"))
-        edit.__send__(:define_method, "#{name}=") { |value| _set_field(id, to, value) }
-        edit.__send__(:define_method, field.fetch("clear")) { _clear_field(id) }
+        def object(view, key)
+          class_of(key.kind).new(view, view.observation(key))
+        end
+
+        # The Key of an object, or the Key itself.
+        def key_of(target)
+          case target
+          when KindObject then target.ref
+          when Key then target
+          else raise TypeError, "expected a BigIP::Key or an object of a View, not #{target.class}"
+          end
+        end
+
+        # The full name of an object, a Key or a text.
+        def name_of(target)
+          target.is_a?(KindObject) || target.is_a?(Key) ? target.name : target.to_s
+        end
+
+        def links(view, key, field, through, kind)
+          entries, = view.native_handle.links(key, field, through, kind)
+          entries.reject { |entry| entry[3] == "not-configured" }
+                 .map { |name, target, _, reason, error| Link.new(view, name, target, reason, error) }.freeze
+        end
+
+        # The Field of a name that the source did not give.
+        def unread(name)
+          Field.__send__(:new, name.to_s.freeze, :unread, nil, nil)
+        end
+
+        # The value of a field, or nil if it is not set. Raises if the view does not have it.
+        def value(object, id)
+          field = object.observation.field(id)
+          return field.value if field&.known?
+
+          object.view.native_handle.check_field(object.ref, id)
+          nil
+        end
+
+        def read(object, id, convert)
+          found = value(object, id)
+          return nil if found.nil?
+
+          begin
+            convert.call(found)
+          rescue ArgumentError, TypeError, BindingError
+            raise error("bigip.view.not-recognised", "#{object.ref} #{id}: #{text(found)} does not fit the field")
+          end
+        end
+
+        def link(object, id)
+          name, key, _, reason, error = object.view.native_handle.links(object.ref, id, nil, nil).first.first
+          Link.new(object.view, name, key, reason || (key ? nil : "not-configured"), error)
+        end
+
+        def target(object, id, words)
+          found = link(object, id)
+          return found.object unless found.reason == :not_configured
+          return nil unless words
+
+          word = value(object, id)
+          word.nil? || word == "none" ? nil : words.fetch(word.to_s, word)
+        end
+
+        def monitors(object, id)
+          found = value(object, id)
+          found && MonitorRule.new(text(found), Links.new(object.view, object.ref, id))
+        end
+
+        def parts(object, id, kind)
+          object.view.native_handle.check_parts(object.ref, id, kind)
+          type = class_of(kind)
+          object.observation.parts.each_value.with_object({}) do |observation, found|
+            found[observation.key.name] = type.new(object.view, observation) if observation.key.kind == kind
+          end.freeze
+        end
+
+        def text(value)
+          value.is_a?(Array) ? value.map { |item| text(item) }.join(" ") : value.to_s
+        end
+
+        def error(code, message, type = "invalid")
+          ErrorRecord.build({ "kind" => "error", "class" => type, "code" => code, "message" => message,
+                              "retry" => "never", "delivery" => "not-sent", "retryable" => false }, nil)
+        end
+
+        # The conversion from the value of an Observation, for a shape with a value.
+        def reader(field, words)
+          case field.fetch("shape")
+          when "integer" then method(:integer)
+          when "integer-or-word"
+            ->(value) { value.is_a?(Integer) || text(value).match?(/\A-?\d+\z/) ? integer(value) : words.fetch(text(value), text(value)) }
+          when "flag", "switch" then ->(value) { value == true || TRUE.include?(text(value).downcase) }
+          when "words" then ->(value) { words.fetch(text(value), text(value)) }
+          when "time" then ->(value) { Time.at(integer(value)).utc }
+          when "address" then ->(value) { Address.parse(text(value)) }
+          when "endpoint" then ->(value) { Endpoint.parse(text(value)) }
+          when "network" then ->(value) { Network.parse(text(value)) }
+          when "list" then list(field.fetch("items"), words)
+          else method(:text)
+          end
+        end
+
+        # The conversion to the value of a Transaction.
+        def writer(field, words)
+          id = field.fetch("id").freeze
+          to = field.fetch("to")
+          closed = field.fetch("closed")
+          case field.fetch("shape")
+          when "flag" then ->(value) { boolean(id, value) }
+          when "switch"
+            on, off = field.values_at("on", "off")
+            ->(value) { boolean(id, value) ? on : off }
+          when "integer" then ->(value) { check(id, value, Integer) }
+          when "integer-or-word" then ->(value) { value.is_a?(Integer) ? value : word(id, words, value) }
+          when "words" then ->(value) { word(id, words, value, closed) }
+          when "list"
+            lambda do |value|
+              raise TypeError, "#{id} takes an Array" unless value.respond_to?(:map)
+
+              value.map { |item| words.empty? ? plain(item) : word(id, words, item, closed) }
+            end
+          when "time" then ->(value) { check(id, value, Time).to_i }
+          when "link" then ->(value) { linked(id, to, value) }
+          when "link-or-word"
+            ->(value) { value.is_a?(Symbol) ? word(id, words, value) : linked(id, to, value) }
+          when "links"
+            lambda do |value|
+              raise TypeError, "#{id} takes an Array" unless value.respond_to?(:each)
+
+              value.map { |item| linked(id, to, item) }
+            end
+          when "monitors"
+            ->(value) { value.is_a?(Array) ? MonitorRule.all(value).to_s : linked(id, to, value) }
+          else method(:plain)
+          end
+        end
+
+        # Builds the classes of one module of the catalogue into a namespace.
+        def build(namespace, module_name)
+          AdaptorNative.load_native
+          found = JSON.parse(AdaptorNative.catalogue_module(module_name))
+          found.fetch("kinds").each { |kind| build_kind(namespace, kind) }
+          namespace
+        end
+
+        private
+
+        # The first use of the module of a kind loads its classes.
+        def open(kind)
+          name = MODULES[kind.split("/", 2).first]
+          Model.const_get(name, false) if name
+        end
+
+        def plain(value)
+          value.is_a?(Integer) || value == true || value == false ? value : value.to_s
+        end
+
+        # The conversion of a list. An item that does not fit stays text, such as ALL between networks.
+        def list(items, words)
+          item = case items
+                 when "integer" then ->(text) { Integer(text, 10) }
+                 when "address" then Address.method(:parse)
+                 when "network" then Network.method(:parse)
+                 else ->(text) { words.fetch(text, text) }
+                 end
+          lambda do |value|
+            texts = value.is_a?(Array) ? value.map { |one| text(one) } : [text(value)] - ["", "none"]
+            texts.map do |text|
+              item.call(text)
+            rescue ArgumentError
+              text
+            end.freeze
+          end
+        end
+
+        def integer(value)
+          value.is_a?(Integer) ? value : Integer(text(value), 10)
+        end
+
+        def check(id, value, type)
+          raise TypeError, "#{id} takes #{type.name =~ /\A[AEIOU]/ ? 'an' : 'a'} #{type}, not #{value.inspect}" unless value.is_a?(type)
+
+          value
+        end
+
+        def boolean(id, value)
+          raise TypeError, "#{id} takes true or false, not #{value.inspect}" unless [true, false].include?(value)
+
+          value
+        end
+
+        def word(id, words, value, closed = true)
+          return words.key(value) if value.is_a?(Symbol) && words.value?(value)
+          return value if value.is_a?(String) && (words.key?(value) || !closed)
+
+          raise ArgumentError, "#{id} takes one of #{words.values.map(&:inspect).join(', ')}, not #{value.inspect}"
+        end
+
+        # The name of an object. An object must have a kind that the field can name.
+        def linked(id, to, value)
+          if value.is_a?(KindObject) || value.is_a?(Key)
+            kind = value.kind
+            raise TypeError, "#{id} takes #{to.join(' or ')}, not #{kind}" unless to.empty? || to.include?(kind)
+          end
+          name_of(value)
+        end
+
+        def build_kind(namespace, kind)
+          id = kind.fetch("kind").freeze
+          name = kind.fetch("class")
+          manage = kind.fetch("access") == "manage"
+          read = Class.new(KindObject)
+          read.const_set(:KIND, id)
+          read.const_set(:ACCESS, kind.fetch("access").freeze)
+          read.include(BASES[id]) if BASES.key?(id)
+          edit = Class.new(KindEdit)
+          edit.const_set(:KIND, id)
+          states = Class.new(ObjectLinks)
+          kind.fetch("fields").each do |field|
+            words = field.fetch("words").zip(field.fetch("word_names").map { |word| word.downcase.to_sym }).to_h.freeze
+            add_reader(read, field, words)
+            add_link(states, field)
+            add_writer(edit, field, words) if manage && field.fetch("editable")
+          end
+          unless states.instance_methods(false).empty?
+            namespace.const_set(kind.fetch("links_class"), states)
+            read.__send__(:define_method, :links) { states.new(self) }
+          end
+          @classes[id] = namespace.const_set(name, read)
+          @edits[id] = namespace.const_set("#{name}Edit", edit) if manage
+        end
+
+        def add_reader(type, field, words)
+          name = field.fetch("name")
+          id = field.fetch("id").freeze
+          through = field["through"]&.freeze
+          part = field["part"] && field["part"].fetch("kind").freeze
+          body = case field.fetch("shape")
+                 when "link" then -> { Kinds.target(self, id, nil) }
+                 when "link-or-word" then -> { Kinds.target(self, id, words) }
+                 when "links" then -> { Links.new(view, ref, id) }
+                 when "attachments" then -> { Links.new(view, ref, id, through) }
+                 when "parts" then -> { Kinds.parts(self, id, part) }
+                 when "monitors" then -> { Kinds.monitors(self, id) }
+                 else
+                   convert = reader(field, words)
+                   -> { Kinds.read(self, id, convert) }
+                 end
+          type.__send__(:define_method, name, &body)
+          return unless %w[flag switch].include?(field.fetch("shape"))
+
+          type.__send__(:define_method, "#{name}?") { __send__(name) == true }
+        end
+
+        def add_link(states, field)
+          id = field.fetch("id").freeze
+          part = field["part"] && field["part"].fetch("kind").freeze
+          body = case field.fetch("shape")
+                 when "link", "link-or-word" then -> { Kinds.link(@object, id) }
+                 when "links" then -> { Kinds.links(@object.view, @object.ref, id, nil, nil) }
+                 when "attachments" then -> { Kinds.parts(@object, id, part) }
+                 else return
+                 end
+          states.__send__(:define_method, field.fetch("name"), &body)
+        end
+
+        def add_writer(type, field, words)
+          name = field.fetch("name")
+          id = field.fetch("id").freeze
+          if field["part"]
+            return unless field["part"].fetch("access") == "manage"
+
+            part = field["part"].fetch("kind").freeze
+            type.__send__(:define_method, name) { _parts(id, part) }
+            return
+          end
+          write = writer(field, words)
+          type.__send__(:define_method, "#{name}=") { |value| _set(id, write, value) }
+          type.__send__(:define_method, field.fetch("clear")) { _clear(id) }
+        end
       end
-      private_class_method :build_kind, :add_field
     end
   end
 end
+
+require_relative "catalogue"

@@ -15,63 +15,431 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// live-update/asm-attack-signatures/installations.
     ///
-    /// Kind `live-update/asm-attack-signatures/installations`. Access: refer.
-    AsmAttackSignaturesInstallations, "live-update/asm-attack-signatures/installations", Refer
+    /// Kind `live-update/asm-attack-signatures/installations`. Access: read.
+    AsmAttackSignaturesInstallations, "live-update/asm-attack-signatures/installations", Read
+}
+
+impl<'v> AsmAttackSignaturesInstallations<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// load-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("load-date-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
 }
 
 read_kind! {
     /// live-update/asm-attack-signatures/update-files.
     ///
-    /// Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
-    AsmAttackSignaturesUpdateFiles, "live-update/asm-attack-signatures/update-files", Refer
+    /// Kind `live-update/asm-attack-signatures/update-files`. Access: read.
+    AsmAttackSignaturesUpdateFiles, "live-update/asm-attack-signatures/update-files", Read
+}
+
+impl<'v> AsmAttackSignaturesUpdateFiles<'v> {
+    /// create-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("create-date-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-file-available.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_available(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-available")
+    }
+
+    /// is-file-manually-uploaded.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_manually_uploaded(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-manually-uploaded")
+    }
+
+    /// is-genesis.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_genesis(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-genesis")
+    }
+
+    /// md5.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn md5(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("md5")
+    }
 }
 
 read_kind! {
     /// live-update/behavioral-waf/installations.
     ///
-    /// Kind `live-update/behavioral-waf/installations`. Access: refer.
-    BehavioralWafInstallations, "live-update/behavioral-waf/installations", Refer
+    /// Kind `live-update/behavioral-waf/installations`. Access: read.
+    BehavioralWafInstallations, "live-update/behavioral-waf/installations", Read
+}
+
+impl<'v> BehavioralWafInstallations<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// load-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("load-date-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
 }
 
 read_kind! {
     /// live-update/behavioral-waf/update-files.
     ///
-    /// Kind `live-update/behavioral-waf/update-files`. Access: refer.
-    BehavioralWafUpdateFiles, "live-update/behavioral-waf/update-files", Refer
+    /// Kind `live-update/behavioral-waf/update-files`. Access: read.
+    BehavioralWafUpdateFiles, "live-update/behavioral-waf/update-files", Read
+}
+
+impl<'v> BehavioralWafUpdateFiles<'v> {
+    /// create-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("create-date-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-file-available.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_available(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-available")
+    }
+
+    /// is-file-manually-uploaded.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_manually_uploaded(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-manually-uploaded")
+    }
+
+    /// is-genesis.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_genesis(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-genesis")
+    }
+
+    /// md5.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn md5(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("md5")
+    }
 }
 
 read_kind! {
     /// live-update/bot-signatures/installations.
     ///
-    /// Kind `live-update/bot-signatures/installations`. Access: refer.
-    BotSignaturesInstallations, "live-update/bot-signatures/installations", Refer
+    /// Kind `live-update/bot-signatures/installations`. Access: read.
+    BotSignaturesInstallations, "live-update/bot-signatures/installations", Read
+}
+
+impl<'v> BotSignaturesInstallations<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// load-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("load-date-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
 }
 
 read_kind! {
     /// live-update/bot-signatures/update-files.
     ///
-    /// Kind `live-update/bot-signatures/update-files`. Access: refer.
-    BotSignaturesUpdateFiles, "live-update/bot-signatures/update-files", Refer
+    /// Kind `live-update/bot-signatures/update-files`. Access: read.
+    BotSignaturesUpdateFiles, "live-update/bot-signatures/update-files", Read
+}
+
+impl<'v> BotSignaturesUpdateFiles<'v> {
+    /// create-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("create-date-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-file-available.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_available(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-available")
+    }
+
+    /// is-file-manually-uploaded.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_manually_uploaded(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-manually-uploaded")
+    }
+
+    /// is-genesis.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_genesis(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-genesis")
+    }
+
+    /// md5.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn md5(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("md5")
+    }
 }
 
 read_kind! {
     /// live-update/browser-challenges/installations.
     ///
-    /// Kind `live-update/browser-challenges/installations`. Access: refer.
-    BrowserChallengesInstallations, "live-update/browser-challenges/installations", Refer
+    /// Kind `live-update/browser-challenges/installations`. Access: read.
+    BrowserChallengesInstallations, "live-update/browser-challenges/installations", Read
+}
+
+impl<'v> BrowserChallengesInstallations<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// load-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("load-date-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
 }
 
 read_kind! {
     /// live-update/browser-challenges/update-files.
     ///
-    /// Kind `live-update/browser-challenges/update-files`. Access: refer.
-    BrowserChallengesUpdateFiles, "live-update/browser-challenges/update-files", Refer
+    /// Kind `live-update/browser-challenges/update-files`. Access: read.
+    BrowserChallengesUpdateFiles, "live-update/browser-challenges/update-files", Read
+}
+
+impl<'v> BrowserChallengesUpdateFiles<'v> {
+    /// create-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("create-date-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-file-available.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_available(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-available")
+    }
+
+    /// is-file-manually-uploaded.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_manually_uploaded(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-manually-uploaded")
+    }
+
+    /// is-genesis.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_genesis(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-genesis")
+    }
+
+    /// md5.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn md5(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("md5")
+    }
 }
 
 read_kind! {
@@ -91,15 +459,107 @@ read_kind! {
 read_kind! {
     /// live-update/server-technologies/installations.
     ///
-    /// Kind `live-update/server-technologies/installations`. Access: refer.
-    ServerTechnologiesInstallations, "live-update/server-technologies/installations", Refer
+    /// Kind `live-update/server-technologies/installations`. Access: read.
+    ServerTechnologiesInstallations, "live-update/server-technologies/installations", Read
+}
+
+impl<'v> ServerTechnologiesInstallations<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// load-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("load-date-time")
+    }
+
+    /// status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
 }
 
 read_kind! {
     /// live-update/server-technologies/update-files.
     ///
-    /// Kind `live-update/server-technologies/update-files`. Access: refer.
-    ServerTechnologiesUpdateFiles, "live-update/server-technologies/update-files", Refer
+    /// Kind `live-update/server-technologies/update-files`. Access: read.
+    ServerTechnologiesUpdateFiles, "live-update/server-technologies/update-files", Read
+}
+
+impl<'v> ServerTechnologiesUpdateFiles<'v> {
+    /// create-date-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn create_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("create-date-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-file-available.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_available(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-available")
+    }
+
+    /// is-file-manually-uploaded.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_file_manually_uploaded(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-file-manually-uploaded")
+    }
+
+    /// is-genesis.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_genesis(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-genesis")
+    }
+
+    /// md5.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn md5(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("md5")
+    }
 }
 
 read_kind! {

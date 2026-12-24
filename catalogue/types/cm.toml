@@ -1,0 +1,430 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-types.py. Types and links for reading.
+
+[source]
+name = "types-cm"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#is-bundle"
+facts = { keywords = ["false"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#alternate-ip"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cm/device#alternate-ip"
+facts = { name = "alternateIp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#cert"
+facts = { to = ["cm/cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#chassis-type"
+facts = { keywords = ["individual", "viprion"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#configsync-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#failover-state"
+facts = { keywords = ["active", "standby", "unknown"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#key"
+facts = { to = ["cm/key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#management-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#mgmt-unicast-mode"
+facts = { form = "text", keywords = ["both", "ipv4", "ipv6"], closed = true, default = "both" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cm/device#mgmt-unicast-mode"
+facts = { name = "mgmtUnicastMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#mirror-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#mirror-secondary-ip"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#multicast-ip"
+facts = { keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#self-device"
+facts = { keywords = ["true", "false"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/device#unicast-address"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/device#unicast-address"
+facts = { name = "unicastAddress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/device#unicast-address/effective-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/device#unicast-address/effective-ip"
+facts = { name = "effectiveIp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/device#unicast-address/effective-port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/device#unicast-address/effective-port"
+facts = { name = "effectivePort" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/device#unicast-address/ip"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/device#unicast-address/ip"
+facts = { name = "ip" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/device#unicast-address/port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/device#unicast-address/port"
+facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#asm-sync"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#auto-sync"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#full-load-on-sync"
+facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#network-failover"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#save-on-auto-sync"
+facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device-group#type"
+facts = { keywords = ["sync-only", "sync-failover"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#key-type"
+facts = { keywords = ["rsa-private", "dsa-private"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#security-type"
+facts = { keywords = ["normal", "fips", "password", "nethsm"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/traffic-group#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/traffic-group#auto-failback-enabled"
+facts = { keywords = ["enabled", "disabled", "false"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/traffic-group#failover-method"
+facts = { keywords = ["ha-score", "ha-order"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/traffic-group#ha-group"
+facts = { to = ["sys/ha-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/traffic-group#is-floating"
+facts = { keywords = ["false", "true"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/traffic-group#monitor"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/traffic-group#monitor"
+facts = { name = "monitor" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/traffic-group#monitor/ha-group"
+facts = { form = "link", to = ["sys/ha-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/traffic-group#monitor/ha-group"
+facts = { name = "haGroup" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device"
+facts = { name = "addDevice" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device/ca-device"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device/ca-device"
+facts = { name = "caDevice" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device/device-ip"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device/device-ip"
+facts = { name = "deviceIp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device/device-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device/device-name"
+facts = { name = "deviceName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device/device-port"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device/device-port"
+facts = { name = "devicePort" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device/sha1-fingerprint"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device/sha1-fingerprint"
+facts = { name = "sha1Fingerprint" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "cm/trust-domain#add-device/username"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "cm/trust-domain#add-device/username"
+facts = { name = "username" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#ca-cert"
+facts = { to = ["cm/cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#ca-cert-bundle"
+facts = { to = ["cm/cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#ca-devices"
+facts = { to = ["cm/device"], form = "links" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#ca-key"
+facts = { to = ["cm/key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#delete"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cm/trust-domain#delete"
+facts = { name = "delete" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#non-ca-devices"
+facts = { to = ["cm/device"], form = "links" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#status"
+facts = { keywords = ["initialized", "not-set"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/trust-domain#trust-group"
+facts = { to = ["cm/device-group"], form = "link" }

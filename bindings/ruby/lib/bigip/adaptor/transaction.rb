@@ -37,55 +37,71 @@ module BigIP
       native_run
     end
 
-    # Sets a field. The path names the field, such as ["members", "/Common/web1:80", "ratio"]. The
+    # Changes one object with the methods of its class. It gives the edit to the block, and returns
+    # the transaction. Without a block, it returns the edit.
+    #
+    #   tx.edit(pool) { |edit| edit.members["web1:80"].ratio = 5 }
+    def edit(target)
+      edit = target.is_a?(Model::KindObject) ? target._edit(self) : edit_of(target)
+      return edit unless block_given?
+
+      yield edit
+      self
+    end
+
+    # Sets a field by its catalogue name. The path names the field, such as ["members", "/Common/web1:80", "ratio"]. The
     # value is a String, an Integer, true, false or an Array of them. Clear gives a field its
     # default.
     def set(key, path, value)
       raise ArgumentError, "nil is not a value: clear gives the field its default" if value.nil?
 
-      native_set(key, path, value)
+      native_set(Model::Kinds.key_of(key), path, value)
     end
 
     # Gives a field back its default.
     def clear(key, path)
-      native_clear(key, path)
+      native_clear(Model::Kinds.key_of(key), path)
     end
 
     # A value that another resource gives later.
     def pending(key, path, source)
-      native_pending(key, path, source)
+      native_pending(Model::Kinds.key_of(key), path, source)
     end
 
-    # Creates an object with these fields: a Hash from each catalogue name to a value or a
-    # Pending.
-    def add(key, fields)
+    # Creates an object. The block sets its fields, as with #edit. Or give a Hash from each
+    # catalogue name to a value or a Pending.
+    #
+    #   tx.add(BigIP::Model::Ltm::Pool.ref("/Common/new")) { |pool| pool.description = "new" }
+    def add(key, fields = {}, &block)
+      key = Model::Kinds.key_of(key)
       native_add(key, fields)
+      block ? edit(key, &block) : self
     end
 
     # Deletes an object.
     def delete(key)
-      native_delete(key)
+      native_delete(Model::Kinds.key_of(key))
     end
 
     # Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
     # into effect: "copy" or "in-place". With "in-place" the store and the apply run before the
     # switch, and Preview#in_place lists the owner. Another mode raises an InvalidError.
     def activation(key, mode)
-      native_activation(key, mode)
+      native_activation(Model::Kinds.key_of(key), mode)
     end
 
     # Makes each managed field have its desired value: a value, a Pending, or nil for a null. A
     # managed field with no desired value is cleared. Without +managed+, the transaction manages
     # exactly the fields given.
     def converge(key, desired, managed: nil)
-      native_converge(key, desired, managed)
+      native_converge(Model::Kinds.key_of(key), desired, managed)
     end
 
     # Sets a field for a secret to a SecretToken. Only the driver gets the value, from the
     # resolver of the providers, just before the send, and only through a driver that verifies
     # the device.
     def secret(key, path, token)
-      native_secret(key, path, token)
+      native_secret(Model::Kinds.key_of(key), path, token)
     end
 
     # The stored form of the preview, as a frozen Hash with no secret. Device#restore takes it.
@@ -159,6 +175,12 @@ module BigIP
 
     def inspect
       "#<#{self.class} #{request_id}>"
+    end
+
+    private
+
+    def edit_of(key)
+      Model::Kinds.edit_class(Model::Kinds.key_of(key).kind).new(self, key)
     end
   end
 

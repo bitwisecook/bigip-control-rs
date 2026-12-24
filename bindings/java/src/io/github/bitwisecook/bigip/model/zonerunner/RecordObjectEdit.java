@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.zonerunner;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>zonerunner/record</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class RecordObjectEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public RecordObjectEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public RecordObjectEdit(Draft tx, Named<RecordObject> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -44,27 +42,41 @@ public final class RecordObjectEdit extends Edit {
      * Sets: TTL.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setTtl(long value) {
-        change("ttl", Value.of(value));
+    public RecordObjectEdit setTtl(long value) {
+        change("ttl", value);
+        return this;
     }
 
-    /** Clears <code>ttl</code>: the field takes its default. */
-    public void clearTtl() {
+    /**
+     * Clears <code>ttl</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RecordObjectEdit clearTtl() {
         clearField("ttl");
+        return this;
     }
 
     /**
      * Sets: Data of each record, one on each line, in sorted order.
      *
-     * @param value the value. Null is refused: call <code>clearData</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setData(String value) {
-        change("data", value, "clearData");
+    public RecordObjectEdit setData(String value) {
+        change("data", value);
+        return this;
     }
 
-    /** Clears <code>data</code>: the field takes its default. */
-    public void clearData() {
+    /**
+     * Clears <code>data</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RecordObjectEdit clearData() {
         clearField("data");
+        return this;
     }
 }

@@ -25,6 +25,7 @@ import (
 // bigip.transaction.busy.
 type Transaction struct {
 	h         *handle
+	problem   error
 	device    *handle
 	requestID string
 }
@@ -39,16 +40,40 @@ func (tx *Transaction) Close() error {
 // RequestID returns the request ID.
 func (tx *Transaction) RequestID() string { return tx.requestID }
 
-// edit runs one edit. It does no I/O.
-func (tx *Transaction) edit(key Key, path []string, work func(*C.bigip_transaction, *C.bigip_key, *memory, **C.char, C.size_t, **C.bigip_error) C.bigip_result) error {
+// Fail stops the transaction with an error of the program: every later edit,
+// preview, qualification and commit returns the first such error. The edits of
+// the package objects use it, so a program can ignore the result of each edit.
+func (tx *Transaction) Fail(err error) {
+	if tx.problem == nil {
+		tx.problem = err
+	}
+}
+
+// Err returns the error of [Transaction.Fail], or nil.
+func (tx *Transaction) Err() error { return tx.problem }
+
+// open returns the transaction of the library.
+func (tx *Transaction) open() (unsafe.Pointer, error) {
+	if tx.problem != nil {
+		return nil, tx.problem
+	}
 	ptr, ok := tx.h.use()
 	if !ok {
-		return closedError("transaction")
+		return nil, closedError("transaction")
+	}
+	return ptr, nil
+}
+
+// edit runs one edit. It does no I/O.
+func (tx *Transaction) edit(key Key, path []string, work func(*C.bigip_transaction, *C.bigip_key, *memory, **C.char, C.size_t, **C.bigip_error) C.bigip_result) error {
+	ptr, err := tx.open()
+	if err != nil {
+		return err
 	}
 	defer tx.h.done()
 	var args memory
 	defer args.release()
-	made := cKey(tx.device.pointer(), &args, key)
+	made := cKey(&args, key)
 	names := args.texts(path, "path")
 	if args.err != nil {
 		return args.err
@@ -198,9 +223,9 @@ func (tx *Transaction) Secret(key Key, path []string, token secret.SecretToken) 
 // Stored returns the stored form of the preview, as JSON with no secret.
 // [Device.Restore] makes a transaction from it again.
 func (tx *Transaction) Stored() ([]byte, error) {
-	ptr, ok := tx.h.use()
-	if !ok {
-		return nil, closedError("transaction")
+	ptr, err := tx.open()
+	if err != nil {
+		return nil, err
 	}
 	defer tx.h.done()
 	var stored *C.char
@@ -214,9 +239,9 @@ func (tx *Transaction) Stored() ([]byte, error) {
 
 // Preview returns the pure preview. It does no I/O.
 func (tx *Transaction) Preview() (*Preview, error) {
-	ptr, ok := tx.h.use()
-	if !ok {
-		return nil, closedError("transaction")
+	ptr, err := tx.open()
+	if err != nil {
+		return nil, err
 	}
 	defer tx.h.done()
 	var made *C.bigip_preview
@@ -230,9 +255,9 @@ func (tx *Transaction) Preview() (*Preview, error) {
 // Check returns every reason why the end result of the edits is not valid. It
 // does no I/O.
 func (tx *Transaction) Check() ([]error, error) {
-	ptr, ok := tx.h.use()
-	if !ok {
-		return nil, closedError("transaction")
+	ptr, err := tx.open()
+	if err != nil {
+		return nil, err
 	}
 	defer tx.h.done()
 	var list *C.bigip_errors
@@ -289,9 +314,9 @@ func (tx *Transaction) ForbidIrreversible() error {
 }
 
 func (tx *Transaction) setting(work func(*C.bigip_transaction, **C.bigip_error) C.bigip_result) error {
-	ptr, ok := tx.h.use()
-	if !ok {
-		return closedError("transaction")
+	ptr, err := tx.open()
+	if err != nil {
+		return err
 	}
 	defer tx.h.done()
 	var problem *C.bigip_error
@@ -303,6 +328,9 @@ func (tx *Transaction) setting(work func(*C.bigip_transaction, **C.bigip_error) 
 
 // lent returns the error for a C error that another object lends.
 func lent(problem *C.bigip_error) error {
+	if problem == nil {
+		return nil
+	}
 	return wire.Failure([]byte(C.GoString(C.bigip_error_record(problem))))
 }
 
@@ -310,9 +338,9 @@ func lent(problem *C.bigip_error) error {
 func (tx *Transaction) wait(ctx context.Context,
 	work func(ptr *C.bigip_transaction, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result,
 ) (unsafe.Pointer, error) {
-	ptr, ok := tx.h.use()
-	if !ok {
-		return nil, closedError("transaction")
+	ptr, err := tx.open()
+	if err != nil {
+		return nil, err
 	}
 	return wait(ctx, []*handle{tx.h}, &memory{},
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {

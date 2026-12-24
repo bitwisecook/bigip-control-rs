@@ -553,8 +553,8 @@ configuration as text.
    bigip_control.model.ltm.VirtualEdit
    bigip_control.model.ltm.Pool
    bigip_control.model.ltm.PoolEdit
-   bigip_control.model.ltm.PoolMembers
-   bigip_control.model.ltm.PoolMembersEdit
+   bigip_control.model.ltm.PoolMember
+   bigip_control.model.ltm.PoolMemberEdit
    bigip_control.model.ltm.Node
    bigip_control.model.ltm.NodeEdit
    bigip_control.model.ltm.Rule

@@ -522,7 +522,7 @@ class AaaOam(Object):
     def accessgates(self) -> str | None:
         """accessgates."""
 
-class AaaOamAccessgates(Object):
+class AaaOamAccessgate(Object):
     """apm/aaa/oam/accessgates.
 
     Kind ``apm/aaa/oam/accessgates``. Access: refer.
@@ -555,6 +555,39 @@ class AaaOauthProvider(Object):
     @property
     def type(self) -> str | None:
         """type. Default: ``f5``."""
+    @property
+    def allow_self_signed_jwk_cert(self) -> str | None:
+        """allow-self-signed-jwk-cert."""
+    @property
+    def discovery_interval(self) -> int | None:
+        """discovery-interval."""
+    @property
+    def ignore_expired_cert(self) -> str | None:
+        """ignore-expired-cert."""
+    @property
+    def introspect(self) -> str | None:
+        """introspect."""
+    @property
+    def last_discovery_time(self) -> str | None:
+        """last-discovery-time."""
+    @property
+    def max_json_nesting_layers(self) -> int | None:
+        """max-json-nesting-layers."""
+    @property
+    def max_response_size(self) -> int | None:
+        """max-response-size."""
+    @property
+    def openid_cfg_uri(self) -> str | None:
+        """openid-cfg-uri."""
+    @property
+    def save_json_payload(self) -> str | None:
+        """save-json-payload."""
+    @property
+    def use_auto_jwt_config(self) -> str | None:
+        """use-auto-jwt-config."""
+    @property
+    def userinfo_request_uri(self) -> str | None:
+        """userinfo-request-uri."""
 
 class AaaOauthRequest(Object):
     """apm/aaa/oauth-request.
@@ -1113,7 +1146,7 @@ class AaaSecurid(Object):
     def config_files(self) -> str | None:
         """config-files."""
 
-class AaaSecuridConfigFiles(Object):
+class AaaSecuridConfigFile(Object):
     """apm/aaa/securid/config-files.
 
     Kind ``apm/aaa/securid/config-files``. Access: refer.
@@ -1234,6 +1267,13 @@ class ApmAvrConfig(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ApplicationLinks(ObjectLinks):
+    """The state of each link of a ``apm/application``."""
+
+    @property
+    def app_family(self) -> Link[ApplicationFamily]:
+        """app-family."""
+
 class Application(Object):
     """apm/application.
 
@@ -1241,7 +1281,10 @@ class Application(Object):
     """
 
     @property
-    def app_family(self) -> str | None:
+    def links(self) -> ApplicationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_family(self) -> ApplicationFamily | None:
         """app-family."""
     @property
     def app_family_id(self) -> int | None:
@@ -1325,8 +1368,21 @@ class ClientPackaging(Object):
 class ClientImage(Object):
     """apm/client/image.
 
-    Kind ``apm/client/image``. Access: refer.
+    Kind ``apm/client/image``. Access: read.
     """
+
+    @property
+    def checksum(self) -> str | None:
+        """checksum."""
+    @property
+    def config_source(self) -> str | None:
+        """config-source."""
+    @property
+    def file_size(self) -> str | None:
+        """file-size."""
+    @property
+    def last_modified(self) -> str | None:
+        """last-modified."""
 
 class ConfigurationCaptcha(Object):
     """apm/configuration/captcha.
@@ -1413,7 +1469,7 @@ class EphemeralAuthRadiusAuthClient(Object):
     Kind ``apm/ephemeral-auth/radius-auth/client``. Access: refer.
     """
 
-class EphemeralAuthRadiusAuthClientHostGroups(Object):
+class EphemeralAuthRadiusAuthClientHostGroup(Object):
     """apm/ephemeral-auth/radius-auth/client/host-groups.
 
     Kind ``apm/ephemeral-auth/radius-auth/client/host-groups``. Access: refer.
@@ -1422,10 +1478,20 @@ class EphemeralAuthRadiusAuthClientHostGroups(Object):
 class EphemeralAuthRadiusAuthProfile(Object):
     """apm/ephemeral-auth/radius-auth/profile.
 
-    Kind ``apm/ephemeral-auth/radius-auth/profile``. Access: refer.
+    Kind ``apm/ephemeral-auth/radius-auth/profile``. Access: read.
     """
 
-class EphemeralAuthRadiusAuthProfileClients(Object):
+    @property
+    def clients(self) -> Mapping[str, EphemeralAuthRadiusAuthProfileClient]:
+        """clients."""
+    @property
+    def enable_radius_attributes(self) -> str | None:
+        """enable-radius-attributes."""
+    @property
+    def radius_user_groups_sess_var(self) -> str | None:
+        """radius-user-groups-sess-var."""
+
+class EphemeralAuthRadiusAuthProfileClient(Object):
     """apm/ephemeral-auth/radius-auth/profile/clients.
 
     Kind ``apm/ephemeral-auth/radius-auth/profile/clients``. Access: refer.
@@ -1629,13 +1695,13 @@ class OauthJwtConfig(Object):
     Kind ``apm/oauth/jwt-config``. Access: refer.
     """
 
-class OauthJwtConfigAllowedKeys(Object):
+class OauthJwtConfigAllowedKey(Object):
     """apm/oauth/jwt-config/allowed-keys.
 
     Kind ``apm/oauth/jwt-config/allowed-keys``. Access: refer.
     """
 
-class OauthJwtConfigBlockedKeys(Object):
+class OauthJwtConfigBlockedKey(Object):
     """apm/oauth/jwt-config/blocked-keys.
 
     Kind ``apm/oauth/jwt-config/blocked-keys``. Access: refer.
@@ -1647,7 +1713,7 @@ class OauthJwtProviderList(Object):
     Kind ``apm/oauth/jwt-provider-list``. Access: refer.
     """
 
-class OauthJwtProviderListProviders(Object):
+class OauthJwtProviderListProvider(Object):
     """apm/oauth/jwt-provider-list/providers.
 
     Kind ``apm/oauth/jwt-provider-list/providers``. Access: refer.
@@ -1760,25 +1826,25 @@ class OauthOauthClientApp(Object):
     def scopes(self) -> Links[OauthOauthScope]:
         """scopes."""
 
-class OauthOauthClientAppIdTokenClaims(Object):
+class OauthOauthClientAppIdTokenClaim(Object):
     """apm/oauth/oauth-client-app/id-token-claims.
 
     Kind ``apm/oauth/oauth-client-app/id-token-claims``. Access: refer.
     """
 
-class OauthOauthClientAppJwtAccessTokenClaims(Object):
+class OauthOauthClientAppJwtAccessTokenClaim(Object):
     """apm/oauth/oauth-client-app/jwt-access-token-claims.
 
     Kind ``apm/oauth/oauth-client-app/jwt-access-token-claims``. Access: refer.
     """
 
-class OauthOauthClientAppScopes(Object):
+class OauthOauthClientAppScope(Object):
     """apm/oauth/oauth-client-app/scopes.
 
     Kind ``apm/oauth/oauth-client-app/scopes``. Access: refer.
     """
 
-class OauthOauthClientAppUserinfoClaims(Object):
+class OauthOauthClientAppUserinfoClaim(Object):
     """apm/oauth/oauth-client-app/userinfo-claims.
 
     Kind ``apm/oauth/oauth-client-app/userinfo-claims``. Access: refer.
@@ -2705,6 +2771,13 @@ class PolicyAgentEndingAllow(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class PolicyAgentEndingDenyLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ending-deny``."""
+
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+
 class PolicyAgentEndingDeny(Object):
     """apm/policy/agent/ending-deny.
 
@@ -2712,10 +2785,13 @@ class PolicyAgentEndingDeny(Object):
     """
 
     @property
+    def links(self) -> PolicyAgentEndingDenyLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def tm_partition(self) -> str | None:
@@ -2824,7 +2900,7 @@ class PolicyAgentEndpointCheckSoftware(Object):
     def items(self) -> str | None:
         """items."""
 
-class PolicyAgentEndpointCheckSoftwareItems(Object):
+class PolicyAgentEndpointCheckSoftwareItem(Object):
     """apm/policy/agent/endpoint-check-software/items.
 
     Kind ``apm/policy/agent/endpoint-check-software/items``. Access: refer.
@@ -3171,6 +3247,12 @@ class PolicyAgentKerberos(Object):
     @property
     def server(self) -> str | None:
         """server."""
+    @property
+    def extract_group_sids(self) -> str | None:
+        """extract-group-sids."""
+    @property
+    def group_sids_sess_var(self) -> str | None:
+        """group-sids-sess-var."""
 
 class PolicyAgentL7ProtocolLookup(Object):
     """apm/policy/agent/l7-protocol-lookup.
@@ -3707,12 +3789,22 @@ class PolicyAgentVariableAssign(Object):
     def variables(self) -> str | None:
         """variables."""
 
+class PolicyCustomizationGroupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/customization-group``."""
+
+    @property
+    def source(self) -> Link[PolicyCustomizationSource]:
+        """source."""
+
 class PolicyCustomizationGroup(Object):
     """apm/policy/customization-group.
 
     Kind ``apm/policy/customization-group``. Access: read.
     """
 
+    @property
+    def links(self) -> PolicyCustomizationGroupLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -3755,6 +3847,9 @@ class PolicyCustomizationGroup(Object):
     @property
     def templates(self) -> str | None:
         """templates."""
+    @property
+    def source(self) -> PolicyCustomizationSource | None:
+        """source."""
 
 class PolicyCustomizationGroupSet(Object):
     """apm/policy/customization-group-set.
@@ -3762,7 +3857,7 @@ class PolicyCustomizationGroupSet(Object):
     Kind ``apm/policy/customization-group-set``. Access: refer.
     """
 
-class PolicyCustomizationGroupTemplates(Object):
+class PolicyCustomizationGroupTemplate(Object):
     """apm/policy/customization-group/templates.
 
     Kind ``apm/policy/customization-group/templates``. Access: refer.
@@ -4133,6 +4228,24 @@ class ProfileAccessLinks(ObjectLinks):
     def access_policy(self) -> Link[PolicyAccessPolicy]:
         """Access policy."""
     @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def defaults_from(self) -> Link[ProfileAccess]:
+        """defaults-from."""
+    @property
+    def eps_group(self) -> Link[PolicyCustomizationGroup]:
+        """eps-group."""
+    @property
+    def errormap_group(self) -> Link[PolicyCustomizationGroup]:
+        """errormap-group."""
+    @property
+    def framework_installation_group(self) -> Link[PolicyCustomizationGroup]:
+        """framework-installation-group."""
+    @property
+    def general_ui_group(self) -> Link[PolicyCustomizationGroup]:
+        """general-ui-group."""
+    @property
     def log_settings(self) -> tuple[Link[LogSetting], ...]:
         """log-settings."""
 
@@ -4167,13 +4280,13 @@ class ProfileAccess(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def default_language(self) -> str | None:
         """default-language."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileAccess | None:
         """defaults-from."""
     @property
     def domain_cookie(self) -> str | None:
@@ -4182,19 +4295,19 @@ class ProfileAccess(Object):
     def domain_mode(self) -> str | None:
         """domain-mode. Default: ``single-domain``."""
     @property
-    def eps_group(self) -> str | None:
+    def eps_group(self) -> PolicyCustomizationGroup | None:
         """eps-group."""
     @property
-    def errormap_group(self) -> str | None:
+    def errormap_group(self) -> PolicyCustomizationGroup | None:
         """errormap-group."""
     @property
     def exchange_profile(self) -> str | None:
         """exchange-profile."""
     @property
-    def framework_installation_group(self) -> str | None:
+    def framework_installation_group(self) -> PolicyCustomizationGroup | None:
         """framework-installation-group."""
     @property
-    def general_ui_group(self) -> str | None:
+    def general_ui_group(self) -> PolicyCustomizationGroup | None:
         """general-ui-group."""
     @property
     def generation_action(self) -> str | None:
@@ -4317,7 +4430,9 @@ class ProfileAccessEdit(Edit):
     def customization_group(self) -> str | None:
         """customization-group."""
     @customization_group.setter
-    def customization_group(self, value: str) -> None: ...
+    def customization_group(
+        self, value: PolicyCustomizationGroup | Key[PolicyCustomizationGroup] | str
+    ) -> None: ...
     def clear_customization_group(self) -> None: ...
     @property
     def default_language(self) -> str | None:
@@ -4329,7 +4444,9 @@ class ProfileAccessEdit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(
+        self, value: ProfileAccess | Key[ProfileAccess] | str
+    ) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def domain_cookie(self) -> str | None:
@@ -4347,13 +4464,17 @@ class ProfileAccessEdit(Edit):
     def eps_group(self) -> str | None:
         """eps-group."""
     @eps_group.setter
-    def eps_group(self, value: str) -> None: ...
+    def eps_group(
+        self, value: PolicyCustomizationGroup | Key[PolicyCustomizationGroup] | str
+    ) -> None: ...
     def clear_eps_group(self) -> None: ...
     @property
     def errormap_group(self) -> str | None:
         """errormap-group."""
     @errormap_group.setter
-    def errormap_group(self, value: str) -> None: ...
+    def errormap_group(
+        self, value: PolicyCustomizationGroup | Key[PolicyCustomizationGroup] | str
+    ) -> None: ...
     def clear_errormap_group(self) -> None: ...
     @property
     def exchange_profile(self) -> str | None:
@@ -4365,13 +4486,17 @@ class ProfileAccessEdit(Edit):
     def framework_installation_group(self) -> str | None:
         """framework-installation-group."""
     @framework_installation_group.setter
-    def framework_installation_group(self, value: str) -> None: ...
+    def framework_installation_group(
+        self, value: PolicyCustomizationGroup | Key[PolicyCustomizationGroup] | str
+    ) -> None: ...
     def clear_framework_installation_group(self) -> None: ...
     @property
     def general_ui_group(self) -> str | None:
         """general-ui-group."""
     @general_ui_group.setter
-    def general_ui_group(self, value: str) -> None: ...
+    def general_ui_group(
+        self, value: PolicyCustomizationGroup | Key[PolicyCustomizationGroup] | str
+    ) -> None: ...
     def clear_general_ui_group(self) -> None: ...
     @property
     def generation_action(self) -> str | None:
@@ -4520,11 +4645,18 @@ class ProfileAccessEdit(Edit):
     ) -> None: ...
     def clear_log_settings(self) -> None: ...
 
-class ProfileAccessDomainGroups(Object):
+class ProfileAccessDomainGroup(Object):
     """apm/profile/access/domain-groups.
 
     Kind ``apm/profile/access/domain-groups``. Access: refer.
     """
+
+class ProfileConnectivityLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/connectivity``."""
+
+    @property
+    def citrix_client_bundle(self) -> Link[ResourceRemoteDesktopCitrixClientBundle]:
+        """citrix-client-bundle. Default: ``default-citrix-client-bundle``."""
 
 class ProfileConnectivity(Object):
     """apm/profile/connectivity.
@@ -4533,13 +4665,16 @@ class ProfileConnectivity(Object):
     """
 
     @property
+    def links(self) -> ProfileConnectivityLinks:
+        """Each link of the object with its state."""
+    @property
     def adaptive_compression(self) -> str | None:
         """adaptive-compression. Default: ``enabled``."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def citrix_client_bundle(self) -> str | None:
+    def citrix_client_bundle(self) -> ResourceRemoteDesktopCitrixClientBundle | None:
         """citrix-client-bundle. Default: ``default-citrix-client-bundle``."""
     @property
     def compress_buffer_size(self) -> int | None:
@@ -4572,7 +4707,7 @@ class ProfileConnectivity(Object):
     def compression(self) -> str | None:
         """compression. Default: ``enabled``."""
     @property
-    def compression_codecs(self) -> str | None:
+    def compression_codecs(self) -> tuple[str, ...] | None:
         """compression-codecs."""
     @property
     def customization_group(self) -> str | None:
@@ -4601,12 +4736,25 @@ class ProfileConnectivity(Object):
     @property
     def client_policy(self) -> str | None:
         """client-policy."""
+    @property
+    def allow_tls_fallback(self) -> str | None:
+        """allow-tls-fallback."""
+    @property
+    def apm_clients_log_level(self) -> str | None:
+        """apm-clients-log-level."""
+    @property
+    def vpn_profile_type(self) -> str | None:
+        """vpn-profile-type."""
 
 class ProfileConnectivityClientPolicy(Object):
     """apm/profile/connectivity/client-policy.
 
-    Kind ``apm/profile/connectivity/client-policy``. Access: refer.
+    Kind ``apm/profile/connectivity/client-policy``. Access: read.
     """
+
+    @property
+    def location_specific(self) -> str | None:
+        """location-specific."""
 
 class ProfileEca(Object):
     """apm/profile/eca.
@@ -4695,6 +4843,9 @@ class ProfileOauthLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/oauth``."""
 
     @property
+    def db_instance(self) -> Link[OauthDbInstance]:
+        """db-instance."""
+    @property
     def client_apps(self) -> tuple[Link[OauthOauthClientApp], ...]:
         """client-apps."""
     @property
@@ -4723,7 +4874,7 @@ class ProfileOauth(Object):
     def auth_url(self) -> str | None:
         """auth-url. Default: ``/f5-oauth2/v1/authorize``."""
     @property
-    def db_instance(self) -> str | None:
+    def db_instance(self) -> OauthDbInstance | None:
         """db-instance."""
     @property
     def defaults_from(self) -> str | None:
@@ -4764,50 +4915,128 @@ class ProfileOauth(Object):
     @property
     def resource_servers(self) -> Links[OauthOauthResourceServer]:
         """resource-servers."""
+    @property
+    def allow_plain_code_challenge(self) -> str | None:
+        """allow-plain-code-challenge."""
+    @property
+    def client_registration_url(self) -> str | None:
+        """client-registration-url."""
+    @property
+    def dynamic_client_auth_type_cert(self) -> str | None:
+        """dynamic-client-auth-type-cert."""
+    @property
+    def dynamic_client_auth_type_none(self) -> str | None:
+        """dynamic-client-auth-type-none."""
+    @property
+    def dynamic_client_grant_code(self) -> str | None:
+        """dynamic-client-grant-code."""
+    @property
+    def dynamic_client_openid_connect(self) -> str | None:
+        """dynamic-client-openid-connect."""
+    @property
+    def dynamic_client_registration(self) -> str | None:
+        """dynamic-client-registration."""
+    @property
+    def dynamic_client_scopes(self) -> Mapping[str, ProfileOauthDynamicClientScope]:
+        """dynamic-client-scopes."""
+    @property
+    def dynamic_client_secret_expires_in(self) -> int | None:
+        """dynamic-client-secret-expires-in."""
+    @property
+    def iat_client_apps(self) -> Mapping[str, ProfileOauthIatClientApp]:
+        """iat-client-apps."""
+    @property
+    def id_token_claims(self) -> Mapping[str, ProfileOauthIdTokenClaim]:
+        """id-token-claims."""
+    @property
+    def id_token_lifetime(self) -> int | None:
+        """id-token-lifetime."""
+    @property
+    def ignore_expired_cert(self) -> str | None:
+        """ignore-expired-cert."""
+    @property
+    def jwks_url(self) -> str | None:
+        """jwks-url."""
+    @property
+    def jwt_access_token_claims(self) -> Mapping[str, ProfileOauthJwtAccessTokenClaim]:
+        """jwt-access-token-claims."""
+    @property
+    def jwt_access_token_lifetime(self) -> int | None:
+        """jwt-access-token-lifetime."""
+    @property
+    def jwt_ec_signature_format(self) -> str | None:
+        """jwt-ec-signature-format."""
+    @property
+    def jwt_refresh_token_lifetime(self) -> int | None:
+        """jwt-refresh-token-lifetime."""
+    @property
+    def jwt_type(self) -> str | None:
+        """jwt-type."""
+    @property
+    def openid_cfg_url(self) -> str | None:
+        """openid-cfg-url."""
+    @property
+    def openid_connect(self) -> str | None:
+        """openid-connect."""
+    @property
+    def require_pkce(self) -> str | None:
+        """require-pkce."""
+    @property
+    def rotation_keys(self) -> Mapping[str, ProfileOauthRotationKey]:
+        """rotation-keys."""
+    @property
+    def subject(self) -> str | None:
+        """subject."""
+    @property
+    def userinfo_claims(self) -> Mapping[str, ProfileOauthUserinfoClaim]:
+        """userinfo-claims."""
+    @property
+    def userinfo_url(self) -> str | None:
+        """userinfo-url."""
 
-class ProfileOauthClientApps(Object):
+class ProfileOauthClientApp(Object):
     """apm/profile/oauth/client-apps.
 
     Kind ``apm/profile/oauth/client-apps``. Access: refer.
     """
 
-class ProfileOauthDynamicClientScopes(Object):
+class ProfileOauthDynamicClientScope(Object):
     """apm/profile/oauth/dynamic-client-scopes.
 
     Kind ``apm/profile/oauth/dynamic-client-scopes``. Access: refer.
     """
 
-class ProfileOauthIatClientApps(Object):
+class ProfileOauthIatClientApp(Object):
     """apm/profile/oauth/iat-client-apps.
 
     Kind ``apm/profile/oauth/iat-client-apps``. Access: refer.
     """
 
-class ProfileOauthIdTokenClaims(Object):
+class ProfileOauthIdTokenClaim(Object):
     """apm/profile/oauth/id-token-claims.
 
     Kind ``apm/profile/oauth/id-token-claims``. Access: refer.
     """
 
-class ProfileOauthJwtAccessTokenClaims(Object):
+class ProfileOauthJwtAccessTokenClaim(Object):
     """apm/profile/oauth/jwt-access-token-claims.
 
     Kind ``apm/profile/oauth/jwt-access-token-claims``. Access: refer.
     """
 
-class ProfileOauthResourceServers(Object):
+class ProfileOauthResourceServer(Object):
     """apm/profile/oauth/resource-servers.
 
     Kind ``apm/profile/oauth/resource-servers``. Access: refer.
     """
 
-class ProfileOauthRotationKeys(Object):
+class ProfileOauthRotationKey(Object):
     """apm/profile/oauth/rotation-keys.
 
     Kind ``apm/profile/oauth/rotation-keys``. Access: refer.
     """
 
-class ProfileOauthUserinfoClaims(Object):
+class ProfileOauthUserinfoClaim(Object):
     """apm/profile/oauth/userinfo-claims.
 
     Kind ``apm/profile/oauth/userinfo-claims``. Access: refer.
@@ -4894,6 +5123,9 @@ class ProfileVdi(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
+    @property
+    def vmware_view_udp_transport(self) -> str | None:
+        """vmware-view-udp-transport."""
 
 class ProfileVmwareView(Object):
     """apm/profile/vmware-view.
@@ -5011,8 +5243,33 @@ class ReportFavoriteReport(Object):
 class ResourceAddressSpace(Object):
     """apm/resource/address-space.
 
-    Kind ``apm/resource/address-space``. Access: refer.
+    Kind ``apm/resource/address-space``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def discovery_interval(self) -> int | None:
+        """discovery-interval."""
+    @property
+    def dns(self) -> tuple[str, ...] | None:
+        """dns."""
+    @property
+    def ipv4(self) -> tuple[str, ...] | None:
+        """ipv4."""
+    @property
+    def ipv6(self) -> tuple[str, ...] | None:
+        """ipv6."""
+    @property
+    def last_discovery_time(self) -> str | None:
+        """last-discovery-time."""
+    @property
+    def max_response_size(self) -> int | None:
+        """max-response-size."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class ResourceAppTunnel(Object):
     """apm/resource/app-tunnel.
@@ -5051,7 +5308,7 @@ class ResourceAppTunnel(Object):
     def apps(self) -> str | None:
         """apps."""
 
-class ResourceAppTunnelApps(Object):
+class ResourceAppTunnelApp(Object):
     """apm/resource/app-tunnel/apps.
 
     Kind ``apm/resource/app-tunnel/apps``. Access: refer.
@@ -5113,7 +5370,7 @@ class ResourceClientTrafficClassifier(Object):
     def entries(self) -> str | None:
         """entries."""
 
-class ResourceClientTrafficClassifierEntries(Object):
+class ResourceClientTrafficClassifierEntry(Object):
     """apm/resource/client-traffic-classifier/entries.
 
     Kind ``apm/resource/client-traffic-classifier/entries``. Access: refer.
@@ -5456,7 +5713,7 @@ class ResourcePortalAccess(Object):
     def items(self) -> str | None:
         """items."""
 
-class ResourcePortalAccessItems(Object):
+class ResourcePortalAccessItem(Object):
     """apm/resource/portal-access/items.
 
     Kind ``apm/resource/portal-access/items``. Access: refer.
@@ -5791,7 +6048,7 @@ class ResourceSandbox(Object):
     def files(self) -> str | None:
         """files."""
 
-class ResourceSandboxFiles(Object):
+class ResourceSandboxFile(Object):
     """apm/resource/sandbox/files.
 
     Kind ``apm/resource/sandbox/files``. Access: refer.
@@ -5982,7 +6239,7 @@ class SamlAttributeConsumingService(Object):
     Kind ``apm/saml/attribute-consuming-service``. Access: refer.
     """
 
-class SamlAttributeConsumingServiceAttributes(Object):
+class SamlAttributeConsumingServiceAttribute(Object):
     """apm/saml/attribute-consuming-service/attributes.
 
     Kind ``apm/saml/attribute-consuming-service/attributes``. Access: refer.
@@ -6130,7 +6387,7 @@ class SsoFormBasedv2(Object):
     def forms(self) -> str | None:
         """forms."""
 
-class SsoFormBasedv2Forms(Object):
+class SsoFormBasedv2Form(Object):
     """apm/sso/form-basedv2/forms.
 
     Kind ``apm/sso/form-basedv2/forms``. Access: refer.
@@ -6293,7 +6550,7 @@ class SsoOauthBearer(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
-class SsoOauthBearerJwtAccessTokenClaims(Object):
+class SsoOauthBearerJwtAccessTokenClaim(Object):
     """apm/sso/oauth-bearer/jwt-access-token-claims.
 
     Kind ``apm/sso/oauth-bearer/jwt-access-token-claims``. Access: refer.
@@ -6434,7 +6691,7 @@ class SsoSamlSpAutomation(Object):
     Kind ``apm/sso/saml-sp-automation``. Access: refer.
     """
 
-class SsoSamlSpAutomationMetadataUrls(Object):
+class SsoSamlSpAutomationMetadataUrl(Object):
     """apm/sso/saml-sp-automation/metadata-urls.
 
     Kind ``apm/sso/saml-sp-automation/metadata-urls``. Access: refer.
@@ -6536,6 +6793,12 @@ class SsoSamlSpConnector(Object):
     @property
     def want_response_signed(self) -> str | None:
         """want-response-signed. Default: ``false``."""
+    @property
+    def single_logout_uri_path(self) -> str | None:
+        """single-logout-uri-path."""
+    @property
+    def sp_location(self) -> str | None:
+        """sp-location."""
 
 class SwgContentType(Object):
     """apm/swg-content-type.
@@ -6637,7 +6900,7 @@ __all__ = [
     "AaaLdap",
     "AaaLocaldb",
     "AaaOam",
-    "AaaOamAccessgates",
+    "AaaOamAccessgate",
     "AaaOauthProvider",
     "AaaOauthRequest",
     "AaaOauthServer",
@@ -6651,7 +6914,7 @@ __all__ = [
     "AaaSamlIdpAutomation",
     "AaaSamlIdpConnector",
     "AaaSecurid",
-    "AaaSecuridConfigFiles",
+    "AaaSecuridConfigFile",
     "AaaTacacsplus",
     "AccessInfo",
     "Acl",
@@ -6660,6 +6923,7 @@ __all__ = [
     "Application",
     "ApplicationFamily",
     "ApplicationFilter",
+    "ApplicationLinks",
     "ClientImage",
     "ClientPackaging",
     "ConfigurationCaptcha",
@@ -6667,9 +6931,9 @@ __all__ = [
     "EphemeralAuthAuthConfig",
     "EphemeralAuthLdapAuthProfile",
     "EphemeralAuthRadiusAuthClient",
-    "EphemeralAuthRadiusAuthClientHostGroups",
+    "EphemeralAuthRadiusAuthClientHostGroup",
     "EphemeralAuthRadiusAuthProfile",
-    "EphemeralAuthRadiusAuthProfileClients",
+    "EphemeralAuthRadiusAuthProfileClient",
     "EphemeralAuthSshSecurityConfig",
     "EpsecEpsecPackage",
     "EpsecSoftwareStatus",
@@ -6681,17 +6945,17 @@ __all__ = [
     "OauthDbInstance",
     "OauthJwkConfig",
     "OauthJwtConfig",
-    "OauthJwtConfigAllowedKeys",
-    "OauthJwtConfigBlockedKeys",
+    "OauthJwtConfigAllowedKey",
+    "OauthJwtConfigBlockedKey",
     "OauthJwtProviderList",
-    "OauthJwtProviderListProviders",
+    "OauthJwtProviderListProvider",
     "OauthOauthClaim",
     "OauthOauthClientApp",
-    "OauthOauthClientAppIdTokenClaims",
-    "OauthOauthClientAppJwtAccessTokenClaims",
+    "OauthOauthClientAppIdTokenClaim",
+    "OauthOauthClientAppJwtAccessTokenClaim",
     "OauthOauthClientAppLinks",
-    "OauthOauthClientAppScopes",
-    "OauthOauthClientAppUserinfoClaims",
+    "OauthOauthClientAppScope",
+    "OauthOauthClientAppUserinfoClaim",
     "OauthOauthResourceServer",
     "OauthOauthScope",
     "OauthPurgedEntries",
@@ -6733,11 +6997,12 @@ __all__ = [
     "PolicyAgentEndingAbort",
     "PolicyAgentEndingAllow",
     "PolicyAgentEndingDeny",
+    "PolicyAgentEndingDenyLinks",
     "PolicyAgentEndingRedirect",
     "PolicyAgentEndingReject",
     "PolicyAgentEndpointCheckMachineCert",
     "PolicyAgentEndpointCheckSoftware",
-    "PolicyAgentEndpointCheckSoftwareItems",
+    "PolicyAgentEndpointCheckSoftwareItem",
     "PolicyAgentEndpointLinuxCheckFile",
     "PolicyAgentEndpointLinuxCheckProcess",
     "PolicyAgentEndpointMacCheckFile",
@@ -6787,8 +7052,9 @@ __all__ = [
     "PolicyAgentUrlFilterLookup",
     "PolicyAgentVariableAssign",
     "PolicyCustomizationGroup",
+    "PolicyCustomizationGroupLinks",
     "PolicyCustomizationGroupSet",
-    "PolicyCustomizationGroupTemplates",
+    "PolicyCustomizationGroupTemplate",
     "PolicyCustomizationLanguages",
     "PolicyCustomizationSource",
     "PolicyImageFile",
@@ -6802,23 +7068,24 @@ __all__ = [
     "PolicyPsyncStatus",
     "PolicyWindowsGroupPolicyFile",
     "ProfileAccess",
-    "ProfileAccessDomainGroups",
+    "ProfileAccessDomainGroup",
     "ProfileAccessEdit",
     "ProfileAccessLinks",
     "ProfileConnectivity",
     "ProfileConnectivityClientPolicy",
+    "ProfileConnectivityLinks",
     "ProfileEca",
     "ProfileExchange",
     "ProfileOauth",
-    "ProfileOauthClientApps",
-    "ProfileOauthDynamicClientScopes",
-    "ProfileOauthIatClientApps",
-    "ProfileOauthIdTokenClaims",
-    "ProfileOauthJwtAccessTokenClaims",
+    "ProfileOauthClientApp",
+    "ProfileOauthDynamicClientScope",
+    "ProfileOauthIatClientApp",
+    "ProfileOauthIdTokenClaim",
+    "ProfileOauthJwtAccessTokenClaim",
     "ProfileOauthLinks",
-    "ProfileOauthResourceServers",
-    "ProfileOauthRotationKeys",
-    "ProfileOauthUserinfoClaims",
+    "ProfileOauthResourceServer",
+    "ProfileOauthRotationKey",
+    "ProfileOauthUserinfoClaim",
     "ProfileOauthplugin",
     "ProfilePingAccess",
     "ProfileRemoteDesktop",
@@ -6831,10 +7098,10 @@ __all__ = [
     "ReportFavoriteReport",
     "ResourceAddressSpace",
     "ResourceAppTunnel",
-    "ResourceAppTunnelApps",
+    "ResourceAppTunnelApp",
     "ResourceClientRateClass",
     "ResourceClientTrafficClassifier",
-    "ResourceClientTrafficClassifierEntries",
+    "ResourceClientTrafficClassifierEntry",
     "ResourceIpv6Leasepool",
     "ResourceLeasepool",
     "ResourceNetworkAccess",
@@ -6842,7 +7109,7 @@ __all__ = [
     "ResourceNetworkAccessAddressSpaceInclude",
     "ResourceNetworkAccessOptimizedApp",
     "ResourcePortalAccess",
-    "ResourcePortalAccessItems",
+    "ResourcePortalAccessItem",
     "ResourceRemoteDesktopCitrix",
     "ResourceRemoteDesktopCitrixClientBundle",
     "ResourceRemoteDesktopCitrixClientPackageFile",
@@ -6850,7 +7117,7 @@ __all__ = [
     "ResourceRemoteDesktopRdp",
     "ResourceRemoteDesktopVmwareView",
     "ResourceSandbox",
-    "ResourceSandboxFiles",
+    "ResourceSandboxFile",
     "ResourceWebsshResource",
     "ResourceWebtop",
     "ResourceWebtopLink",
@@ -6858,23 +7125,23 @@ __all__ = [
     "RiskClass",
     "SamlArtifactResolutionService",
     "SamlAttributeConsumingService",
-    "SamlAttributeConsumingServiceAttributes",
+    "SamlAttributeConsumingServiceAttribute",
     "SamlAuthContextClassList",
     "Session",
     "SsoBasic",
     "SsoFormBased",
     "SsoFormBasedv2",
-    "SsoFormBasedv2Forms",
+    "SsoFormBasedv2Form",
     "SsoKerberos",
     "SsoNtlmv1",
     "SsoNtlmv2",
     "SsoOauthBearer",
-    "SsoOauthBearerJwtAccessTokenClaims",
+    "SsoOauthBearerJwtAccessTokenClaim",
     "SsoSaml",
     "SsoSamlLinks",
     "SsoSamlResource",
     "SsoSamlSpAutomation",
-    "SsoSamlSpAutomationMetadataUrls",
+    "SsoSamlSpAutomationMetadataUrl",
     "SsoSamlSpConnector",
     "SwgContentType",
     "SwgScheme",

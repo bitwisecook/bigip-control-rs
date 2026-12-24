@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * apm/sso/saml-sp-automation.
  *
  * <p>Kind <code>apm/sso/saml-sp-automation</code>. Access: refer.
  */
-public final class SsoSamlSpAutomation extends TypedObject {
+public final class SsoSamlSpAutomation extends TypedObject implements Named<SsoSamlSpAutomation> {
     /** The kind. */
     public static final String KIND = "apm/sso/saml-sp-automation";
 
@@ -25,22 +24,13 @@ public final class SsoSamlSpAutomation extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SsoSamlSpAutomation(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, SsoSamlSpAutomation> allIn(View view) {
-        return all(view, KIND, SsoSamlSpAutomation::new);
+    public SsoSamlSpAutomation(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

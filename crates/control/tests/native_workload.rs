@@ -2307,7 +2307,8 @@ fn a_managed_bridge_takes_the_destination_of_its_target_and_keeps_the_order() {
         panic!("one bridge")
     };
     let [entry, member] = bridge.creates.as_ref().unwrap();
-    assert_eq!(entry["destination"], "192.0.2.10:443".into());
+    let destination = "192.0.2.10:443".parse().unwrap();
+    assert_eq!(entry["destination"], Value::Endpoint(destination));
     assert_eq!(member["ratio"], 2.into());
     let edits: Vec<_> = plan.edits().iter().map(|edit| edit.key().clone()).collect();
     let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");
@@ -3934,16 +3935,16 @@ fn the_same_address_as_text_is_no_change() {
 #[test]
 fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
     let call = Call::new();
-    let (device, _) = fixture();
+    let (device, fixture) = fixture();
     let node = ObjectRef::new("ltm/node", "/P/web1");
     let monitor = ObjectRef::new("ltm/monitor/tcp", "/P/tcp");
-    let tls = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
+    let answers = ObjectRef::new("gtm/pool/a", "/P/answers");
     let mut tx = device.transaction(None);
     tx.add(&node, [("address".into(), "192.0.2.11".into())]);
     tx.add(&monitor, []);
-    tx.add(&tls, []);
     tx.load(&call).unwrap();
     assert!(tx.commit(&call).unwrap().is_committed());
+    fixture.add_object("gtm/pool/a", "/P/answers", &serde_json::json!({}));
 
     // A description that was empty is empty again after the revert.
     let mut tx = device.transaction(None);
@@ -3966,9 +3967,9 @@ fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
             .contains("interval cannot be undone")
     );
 
-    // No record shows that this device clears a field of a server SSL profile.
+    // No record shows that this device clears a field of a DNS pool.
     let mut tx = device.transaction(None);
-    tx.set(&tls, &["description"], "one".into());
+    tx.set(&answers, &["description"], "one".into());
     tx.load(&call).unwrap();
     let preview = tx.preview();
     assert_eq!(preview.irreversible, []);

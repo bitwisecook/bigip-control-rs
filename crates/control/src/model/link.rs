@@ -14,6 +14,7 @@ use std::marker::PhantomData;
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{Kind, LinkError, Object, ObjectRef, Presence, Reason, Value, Via, View};
 
+use super::Network;
 use super::runtime::{ReadKind, is, refused, to_kind};
 
 /// An object of a kind that the program finds out when it runs, such as the
@@ -109,6 +110,18 @@ impl From<i64> for OrKeyword<'_, i64> {
 }
 
 impl<'v> From<&'v str> for OrKeyword<'v, i64> {
+    fn from(word: &'v str) -> Self {
+        Self::Keyword(word.into())
+    }
+}
+
+impl From<Network> for OrKeyword<'_, Network> {
+    fn from(value: Network) -> Self {
+        Self::Value(value)
+    }
+}
+
+impl<'v> From<&'v str> for OrKeyword<'v, Network> {
     fn from(word: &'v str) -> Self {
         Self::Keyword(word.into())
     }

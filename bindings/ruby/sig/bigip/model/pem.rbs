@@ -145,6 +145,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsSubscriberActivityLogLinks
+
         # tm-name.
         def tm_name: () -> String?
 
@@ -152,7 +155,12 @@ module BigIP
         def publisher: () -> String?
 
         # static-subscriber-ids.
-        def static_subscriber_ids: () -> Array[String]?
+        def static_subscriber_ids: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Subscriber]
+      end
+
+      # The state of each link of a <tt>pem/global-settings/subscriber-activity-log</tt>.
+      class GlobalSettingsSubscriberActivityLogLinks < ::BigIP::Model::ObjectLinks
+        def static_subscriber_ids: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Subscriber]]
       end
 
       # pem/interception-endpoint.
@@ -202,6 +210,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ListenerLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -218,7 +229,12 @@ module BigIP
         def profile_subscriber_mgmt: () -> String?
 
         # virtual-servers.
-        def virtual_servers: () -> Array[String]?
+        def virtual_servers: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Listener]
+      end
+
+      # The state of each link of a <tt>pem/listener</tt>.
+      class ListenerLinks < ::BigIP::Model::ObjectLinks
+        def virtual_servers: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Listener]]
       end
 
       # pem/policy.
@@ -250,7 +266,7 @@ module BigIP
       # pem/policy/rules.
       #
       # Kind <tt>pem/policy/rules</tt>. Access: read.
-      class PolicyRules < ::BigIP::Model::KindObject
+      class PolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -309,7 +325,7 @@ module BigIP
       # pem/policy/rules/flow-info-filters.
       #
       # Kind <tt>pem/policy/rules/flow-info-filters</tt>. Access: read.
-      class PolicyRulesFlowInfoFilters < ::BigIP::Model::KindObject
+      class PolicyRuleFlowInfoFilter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -430,6 +446,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileSpmLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -449,13 +468,20 @@ module BigIP
         def tm_partition: () -> String?
 
         # global-policies-high-precedence.
-        def global_policies_high_precedence: () -> Array[String]?
+        def global_policies_high_precedence: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Policy]
 
         # global-policies-low-precedence.
-        def global_policies_low_precedence: () -> Array[String]?
+        def global_policies_low_precedence: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Policy]
 
         # unknown-subscriber-policies.
-        def unknown_subscriber_policies: () -> Array[String]?
+        def unknown_subscriber_policies: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Policy]
+      end
+
+      # The state of each link of a <tt>pem/profile/spm</tt>.
+      class ProfileSpmLinks < ::BigIP::Model::ObjectLinks
+        def global_policies_high_precedence: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
+        def global_policies_low_precedence: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
+        def unknown_subscriber_policies: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
       end
 
       # pem/profile/subscriber-mgmt.
@@ -746,6 +772,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        def _edit: (::BigIP::Transaction tx) -> SfcMetadataFormatEdit
+
         # Description.
         def description: () -> String?
 
@@ -754,18 +782,18 @@ module BigIP
       end
 
       # The changes to one <tt>pem/sfc/metadata-format</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class SfcMetadataFormatEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
+        def description=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>description</tt> its default.
         def clear_description: () -> self
 
         # Definition of the format.
-        def definition=: (String value) -> String
-        # Clears <tt>definition</tt>.
+        def definition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>definition</tt> its default.
         def clear_definition: () -> self
       end
 
@@ -872,6 +900,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SubscriberLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -885,7 +916,12 @@ module BigIP
         def subscriber_id_type: () -> String?
 
         # policies.
-        def policies: () -> Array[String]?
+        def policies: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Policy]
+      end
+
+      # The state of each link of a <tt>pem/subscriber</tt>.
+      class SubscriberLinks < ::BigIP::Model::ObjectLinks
+        def policies: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
       end
 
       # pem/subscriber-attribute.

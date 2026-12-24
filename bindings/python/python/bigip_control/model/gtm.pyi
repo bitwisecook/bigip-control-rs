@@ -449,7 +449,7 @@ class ListenerDohProxy(Object):
     Kind ``gtm/listener-doh-proxy``. Access: refer.
     """
 
-class ListenerDohProxyProfiles(Object):
+class ListenerDohProxyProfile(Object):
     """gtm/listener-doh-proxy/profiles.
 
     Kind ``gtm/listener-doh-proxy/profiles``. Access: refer.
@@ -461,13 +461,13 @@ class ListenerDohServer(Object):
     Kind ``gtm/listener-doh-server``. Access: refer.
     """
 
-class ListenerDohServerProfiles(Object):
+class ListenerDohServerProfile(Object):
     """gtm/listener-doh-server/profiles.
 
     Kind ``gtm/listener-doh-server/profiles``. Access: refer.
     """
 
-class ListenerProfiles(Object):
+class ListenerProfile(Object):
     """gtm/listener/profiles.
 
     Kind ``gtm/listener/profiles``. Access: read.
@@ -2212,10 +2212,10 @@ class PoolA(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> Mapping[str, PoolAMembers]:
+    def members(self) -> Mapping[str, PoolAMember]:
         """members."""
 
-class PoolAMembers(Object):
+class PoolAMember(Object):
     """gtm/pool/a/members.
 
     Kind ``gtm/pool/a/members``. Access: read.
@@ -2337,10 +2337,10 @@ class PoolAaaa(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> Mapping[str, PoolAaaaMembers]:
+    def members(self) -> Mapping[str, PoolAaaaMember]:
         """members."""
 
-class PoolAaaaMembers(Object):
+class PoolAaaaMember(Object):
     """gtm/pool/aaaa/members.
 
     Kind ``gtm/pool/aaaa/members``. Access: read.
@@ -2435,10 +2435,10 @@ class PoolCname(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> Mapping[str, PoolCnameMembers]:
+    def members(self) -> Mapping[str, PoolCnameMember]:
         """members."""
 
-class PoolCnameMembers(Object):
+class PoolCnameMember(Object):
     """gtm/pool/cname/members.
 
     Kind ``gtm/pool/cname/members``. Access: read.
@@ -2464,10 +2464,10 @@ class PoolHttps(Object):
     """
 
     @property
-    def members(self) -> Mapping[str, PoolHttpsMembers]:
+    def members(self) -> Mapping[str, PoolHttpsMember]:
         """members."""
 
-class PoolHttpsMembers(Object):
+class PoolHttpsMember(Object):
     """gtm/pool/https/members.
 
     Kind ``gtm/pool/https/members``. Access: read.
@@ -2562,10 +2562,10 @@ class PoolMx(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> Mapping[str, PoolMxMembers]:
+    def members(self) -> Mapping[str, PoolMxMember]:
         """members."""
 
-class PoolMxMembers(Object):
+class PoolMxMember(Object):
     """gtm/pool/mx/members.
 
     Kind ``gtm/pool/mx/members``. Access: read.
@@ -2660,10 +2660,10 @@ class PoolNaptr(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> Mapping[str, PoolNaptrMembers]:
+    def members(self) -> Mapping[str, PoolNaptrMember]:
         """members."""
 
-class PoolNaptrMembers(Object):
+class PoolNaptrMember(Object):
     """gtm/pool/naptr/members.
 
     Kind ``gtm/pool/naptr/members``. Access: read.
@@ -2758,10 +2758,10 @@ class PoolSrv(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> Mapping[str, PoolSrvMembers]:
+    def members(self) -> Mapping[str, PoolSrvMember]:
         """members."""
 
-class PoolSrvMembers(Object):
+class PoolSrvMember(Object):
     """gtm/pool/srv/members.
 
     Kind ``gtm/pool/srv/members``. Access: read.
@@ -2787,10 +2787,10 @@ class PoolSvcb(Object):
     """
 
     @property
-    def members(self) -> Mapping[str, PoolSvcbMembers]:
+    def members(self) -> Mapping[str, PoolSvcbMember]:
         """members."""
 
-class PoolSvcbMembers(Object):
+class PoolSvcbMember(Object):
     """gtm/pool/svcb/members.
 
     Kind ``gtm/pool/svcb/members``. Access: read.
@@ -2834,7 +2834,7 @@ class ProberPool(Object):
     def members(self) -> str | None:
         """members."""
 
-class ProberPoolMembers(Object):
+class ProberPoolMember(Object):
     """gtm/prober-pool/members.
 
     Kind ``gtm/prober-pool/members``. Access: read.
@@ -3016,13 +3016,13 @@ class Server(Object):
     def virtual_server_discovery(self) -> str | None:
         """virtual-server-discovery. Default: ``disabled``."""
     @property
-    def devices(self) -> Mapping[str, ServerDevices]:
+    def devices(self) -> Mapping[str, ServerDevice]:
         """devices."""
     @property
-    def virtual_servers(self) -> Mapping[str, ServerVirtualServers]:
+    def virtual_servers(self) -> Mapping[str, ServerVirtualServer]:
         """virtual-servers."""
 
-class ServerDevices(Object):
+class ServerDevice(Object):
     """gtm/server/devices.
 
     Kind ``gtm/server/devices``. Access: read.
@@ -3035,7 +3035,7 @@ class ServerDevices(Object):
     def description(self) -> str | None:
         """description."""
 
-class ServerVirtualServers(Object):
+class ServerVirtualServer(Object):
     """gtm/server/virtual-servers.
 
     Kind ``gtm/server/virtual-servers``. Access: read.
@@ -3189,10 +3189,10 @@ class WideipA(Object):
     def rules(self) -> Links[Rule]:
         """rules."""
     @property
-    def pools(self) -> Mapping[str, WideipAPools]:
+    def pools(self) -> Mapping[str, WideipAPool]:
         """pools."""
 
-class WideipAPools(Object):
+class WideipAPool(Object):
     """gtm/wideip/a/pools.
 
     Kind ``gtm/wideip/a/pools``. Access: read.
@@ -3279,10 +3279,10 @@ class WideipAaaa(Object):
     def rules(self) -> Links[Rule]:
         """rules."""
     @property
-    def pools(self) -> Mapping[str, WideipAaaaPools]:
+    def pools(self) -> Mapping[str, WideipAaaaPool]:
         """pools."""
 
-class WideipAaaaPools(Object):
+class WideipAaaaPool(Object):
     """gtm/wideip/aaaa/pools.
 
     Kind ``gtm/wideip/aaaa/pools``. Access: read.
@@ -3369,10 +3369,10 @@ class WideipCname(Object):
     def rules(self) -> Links[Rule]:
         """rules."""
     @property
-    def pools(self) -> Mapping[str, WideipCnamePools]:
+    def pools(self) -> Mapping[str, WideipCnamePool]:
         """pools."""
 
-class WideipCnamePools(Object):
+class WideipCnamePool(Object):
     """gtm/wideip/cname/pools.
 
     Kind ``gtm/wideip/cname/pools``. Access: read.
@@ -3392,10 +3392,10 @@ class WideipHttps(Object):
     """
 
     @property
-    def pools(self) -> Mapping[str, WideipHttpsPools]:
+    def pools(self) -> Mapping[str, WideipHttpsPool]:
         """pools."""
 
-class WideipHttpsPools(Object):
+class WideipHttpsPool(Object):
     """gtm/wideip/https/pools.
 
     Kind ``gtm/wideip/https/pools``. Access: read.
@@ -3482,10 +3482,10 @@ class WideipMx(Object):
     def rules(self) -> Links[Rule]:
         """rules."""
     @property
-    def pools(self) -> Mapping[str, WideipMxPools]:
+    def pools(self) -> Mapping[str, WideipMxPool]:
         """pools."""
 
-class WideipMxPools(Object):
+class WideipMxPool(Object):
     """gtm/wideip/mx/pools.
 
     Kind ``gtm/wideip/mx/pools``. Access: read.
@@ -3572,10 +3572,10 @@ class WideipNaptr(Object):
     def rules(self) -> Links[Rule]:
         """rules."""
     @property
-    def pools(self) -> Mapping[str, WideipNaptrPools]:
+    def pools(self) -> Mapping[str, WideipNaptrPool]:
         """pools."""
 
-class WideipNaptrPools(Object):
+class WideipNaptrPool(Object):
     """gtm/wideip/naptr/pools.
 
     Kind ``gtm/wideip/naptr/pools``. Access: read.
@@ -3662,10 +3662,10 @@ class WideipSrv(Object):
     def rules(self) -> Links[Rule]:
         """rules."""
     @property
-    def pools(self) -> Mapping[str, WideipSrvPools]:
+    def pools(self) -> Mapping[str, WideipSrvPool]:
         """pools."""
 
-class WideipSrvPools(Object):
+class WideipSrvPool(Object):
     """gtm/wideip/srv/pools.
 
     Kind ``gtm/wideip/srv/pools``. Access: read.
@@ -3685,10 +3685,10 @@ class WideipSvcb(Object):
     """
 
     @property
-    def pools(self) -> Mapping[str, WideipSvcbPools]:
+    def pools(self) -> Mapping[str, WideipSvcbPool]:
         """pools."""
 
-class WideipSvcbPools(Object):
+class WideipSvcbPool(Object):
     """gtm/wideip/svcb/pools.
 
     Kind ``gtm/wideip/svcb/pools``. Access: read.
@@ -3714,11 +3714,11 @@ __all__ = [
     "LinkObject",
     "Listener",
     "ListenerDohProxy",
-    "ListenerDohProxyProfiles",
+    "ListenerDohProxyProfile",
     "ListenerDohServer",
-    "ListenerDohServerProfiles",
+    "ListenerDohServerProfile",
     "ListenerLinks",
-    "ListenerProfiles",
+    "ListenerProfile",
     "MonitorBigip",
     "MonitorBigipLink",
     "MonitorExternal",
@@ -3754,51 +3754,51 @@ __all__ = [
     "Path",
     "Persist",
     "PoolA",
-    "PoolAMembers",
+    "PoolAMember",
     "PoolAaaa",
-    "PoolAaaaMembers",
+    "PoolAaaaMember",
     "PoolCname",
-    "PoolCnameMembers",
+    "PoolCnameMember",
     "PoolHttps",
-    "PoolHttpsMembers",
+    "PoolHttpsMember",
     "PoolMx",
-    "PoolMxMembers",
+    "PoolMxMember",
     "PoolNaptr",
-    "PoolNaptrMembers",
+    "PoolNaptrMember",
     "PoolSrv",
-    "PoolSrvMembers",
+    "PoolSrvMember",
     "PoolSvcb",
-    "PoolSvcbMembers",
+    "PoolSvcbMember",
     "ProberPool",
-    "ProberPoolMembers",
+    "ProberPoolMember",
     "Region",
     "Rule",
     "RuleEdit",
     "Server",
-    "ServerDevices",
-    "ServerVirtualServers",
+    "ServerDevice",
+    "ServerVirtualServer",
     "Topology",
     "Traffic",
     "WideipA",
     "WideipALinks",
-    "WideipAPools",
+    "WideipAPool",
     "WideipAaaa",
     "WideipAaaaLinks",
-    "WideipAaaaPools",
+    "WideipAaaaPool",
     "WideipCname",
     "WideipCnameLinks",
-    "WideipCnamePools",
+    "WideipCnamePool",
     "WideipHttps",
-    "WideipHttpsPools",
+    "WideipHttpsPool",
     "WideipMx",
     "WideipMxLinks",
-    "WideipMxPools",
+    "WideipMxPool",
     "WideipNaptr",
     "WideipNaptrLinks",
-    "WideipNaptrPools",
+    "WideipNaptrPool",
     "WideipSrv",
     "WideipSrvLinks",
-    "WideipSrvPools",
+    "WideipSrvPool",
     "WideipSvcb",
-    "WideipSvcbPools",
+    "WideipSvcbPool",
 ]

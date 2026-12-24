@@ -878,9 +878,37 @@ pub fn is_made(object: &Observation) -> bool {
     )
 }
 
+/// Whether the defense attributes of an XML profile are those that the WAF
+/// service gives to a new one (lab reads of 21.1.0.4).
+fn is_new_defense(text: &str) -> bool {
+    let new = serde_json::json!({
+        "allowCDATA": false,
+        "allowDTDs": false,
+        "allowExternalReferences": false,
+        "allowProcessingInstructions": true,
+        "maximumAttributeValueLength": 1024,
+        "maximumAttributesPerElement": 16,
+        "maximumChildrenPerElement": 1024,
+        "maximumDocumentDepth": 32,
+        "maximumDocumentSize": 1_024_000,
+        "maximumElements": 65536,
+        "maximumNSDeclarations": 64,
+        "maximumNameLength": 256,
+        "maximumNamespaceLength": 256,
+        "tolerateCloseTagShorthand": false,
+        "tolerateLeadingWhiteSpace": false,
+        "tolerateNumericNames": false
+    });
+    serde_json::from_str::<serde_json::Value>(text).is_ok_and(|held| held == new)
+}
+
 /// Whether a field that the catalogue does not describe has the value that
-/// the device gives to each new pool member. A create gives it again.
+/// the device gives to each new pool member or XML profile. A create gives it
+/// again.
 pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
+    if kind.path() == "asm/policy/xml-profile" {
+        return name == "defenseAttributes" && is_new_defense(text);
+    }
     if kind.path() != "ltm/pool/members" {
         return false;
     }

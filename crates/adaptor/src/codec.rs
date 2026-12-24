@@ -25,7 +25,7 @@ pub mod zonerunner;
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
-use std::sync::OnceLock;
+use std::sync::{LazyLock, OnceLock};
 
 use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
@@ -38,9 +38,11 @@ const NO_MONITOR: &str = "/Common/none";
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
-/// signature sets.
-const NO_FOLDER: [&str; 12] = [
+/// signatures, the signature sets and the server technologies.
+const NO_FOLDER: [&str; 14] = [
+    "asm/server-technologies",
     "asm/signature-sets",
+    "asm/signatures",
     "auth/partition",
     "auth/user",
     "net/interface",
@@ -149,7 +151,7 @@ pub(crate) fn no_configuration(kind: &Kind) -> Problem {
     )
 }
 
-fn in_no_folder(kinds: &[Kind]) -> bool {
+pub(crate) fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
 }
 
@@ -249,6 +251,35 @@ fn serial_number(given: &str) -> Option<String> {
     let known = !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_hexdigit());
     let zero = if digits.len() % 2 == 1 { "0" } else { "" };
     known.then(|| format!("{zero}{digits}"))
+}
+
+/// Whether text can leave out a field that has no known default. A catalogue
+/// record has `unstated = "unread"` for it.
+pub(crate) fn is_unstated(kind: &Kind, name: &str) -> bool {
+    static UNSTATED: LazyLock<BTreeSet<&str>> = LazyLock::new(|| {
+        crate::catalogue()
+            .records_of(Part::Model, "field")
+            .filter(|field| field.get("unstated") == Some("unread"))
+            .map(|field| &*field.id)
+            .collect()
+    });
+    UNSTATED.contains(format!("{}#{name}", kind.path()).as_str())
+}
+
+/// Marks each field that text left out and that has no known default, in an
+/// object and in its parts.
+pub(crate) fn leave_unstated(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = input.words.contains_key(name)
+            || input.lists.contains_key(name)
+            || input.collections.contains_key(name);
+        if !given && is_unstated(&input.kind, name) {
+            input.not_given.insert(name.into());
+        }
+    }
+    input.parts.iter_mut().for_each(leave_unstated);
 }
 
 /// Takes away the folder that the text reader puts before the bare name of an

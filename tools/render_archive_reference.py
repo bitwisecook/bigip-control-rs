@@ -64,7 +64,7 @@ API = {
     "C": ("C API for bigip_driver_archive_with_options", "control_8h", "archive_driver_c"),
     "C++": ("C++ API for Driver::archive", "classbigip_1_1Driver", "archive_driver_cpp"),
     "Java": ("Java API for ArchiveDriver", "io/github/bitwisecook/bigip/driver/ArchiveDriver", ""),
-    "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
+    "JavaScript": ("JavaScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
     "Ruby": ("Ruby API for ArchiveDriver", "BigIP/ArchiveDriver", ""),
     "Python": ("Python API for ArchiveDriver", "bigip_control.ArchiveDriver", ""),

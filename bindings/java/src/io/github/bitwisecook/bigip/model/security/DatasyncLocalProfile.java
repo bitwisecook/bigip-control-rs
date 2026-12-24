@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>security/datasync/local-profile</code>. Access: read.
  */
-public final class DatasyncLocalProfile extends TypedObject {
+public final class DatasyncLocalProfile extends TypedObject implements Named<DatasyncLocalProfile> {
     /** The kind. */
     public static final String KIND = "security/datasync/local-profile";
 
@@ -27,30 +27,22 @@ public final class DatasyncLocalProfile extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DatasyncLocalProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DatasyncLocalProfile> allIn(View view) {
-        return all(view, KIND, DatasyncLocalProfile::new);
+    public DatasyncLocalProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +51,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * buf-size.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong bufSize() {
         return readInteger("buf-size");
@@ -69,8 +62,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * ds-area. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dsArea() {
         return readText("ds-area");
@@ -79,8 +73,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * gen-pause-sec.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong genPauseSec() {
         return readInteger("gen-pause-sec");
@@ -89,8 +84,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * gen-timeout-sec.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong genTimeoutSec() {
         return readInteger("gen-timeout-sec");
@@ -99,8 +95,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * keep-conf-files.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong keepConfFiles() {
         return readInteger("keep-conf-files");
@@ -109,8 +106,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * max-gen-rows.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maxGenRows() {
         return readText("max-gen-rows");
@@ -119,8 +117,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * min-cpu-percent.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minCpuPercent() {
         return readInteger("min-cpu-percent");
@@ -129,8 +128,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * min-mem-mb.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minMemMb() {
         return readInteger("min-mem-mb");
@@ -139,8 +139,9 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * offline-until-gen.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> offlineUntilGen() {
         return readText("offline-until-gen");
@@ -149,10 +150,22 @@ public final class DatasyncLocalProfile extends TypedObject {
     /**
      * rows-bulk.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong rowsBulk() {
         return readInteger("rows-bulk");
+    }
+
+    /**
+     * max-iowait-percent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxIowaitPercent() {
+        return readInteger("max-iowait-percent");
     }
 }

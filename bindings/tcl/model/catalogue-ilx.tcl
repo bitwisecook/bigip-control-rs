@@ -41,7 +41,7 @@
             extensions {extensions structure 1 clear_extensions {} {}}
         }
     }
-    PluginExtensions {
+    PluginExtension {
         kind ilx/plugin/extensions access read
         fields {
             allowed_route_domains {allowed-route-domains text 1 clear_allowed_route_domains {} {}}

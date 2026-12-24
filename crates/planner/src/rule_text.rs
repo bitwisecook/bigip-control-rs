@@ -31,6 +31,9 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         (Value::Text(one), Value::Text(other)) if policy_text::is_policy_text(kind, field) => {
             policy_text::same(field, one, other)
         }
+        (Value::Text(one), Value::Text(other)) if crate::waf::is_set(kind, field) => {
+            crate::waf::same_lines(one, other)
+        }
         // The device gives the first for the second when a monitor tests the
         // member (LAB-86).
         (Value::Text(one), Value::Text(other))

@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * saas.
@@ -25,13 +26,59 @@ export class Saas extends $kinds.KindObject<
 /**
  * saas/ap-ai/profile.
  *
- * Kind `saas/ap-ai/profile`. Access: refer.
+ * Kind `saas/ap-ai/profile`. Access: read.
  */
 export class ApAiProfile extends $kinds.KindObject<
   "saas/ap-ai/profile"
 > {
   static readonly KIND: "saas/ap-ai/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** account-protection. */
+  get accountProtection(): string | null;
+  /** add-connecting-ip. */
+  get addConnectingIp(): string | null;
+  /** ai-header-name. */
+  get aiHeaderName(): string | null;
+  /** ap-header-name. */
+  get apHeaderName(): string | null;
+  /** authentication-intelligence. */
+  get authenticationIntelligence(): string | null;
+  /** block-response-body. */
+  get blockResponseBody(): string | null;
+  /** block-response-code. */
+  get blockResponseCode(): number | null;
+  /** block-response-content-type. */
+  get blockResponseContentType(): string | null;
+  /** connecting-ip-header. */
+  get connectingIpHeader(): string | null;
+  /** decrypt-cookie. */
+  get decryptCookie(): string | null;
+  /** gui-advanced. */
+  get guiAdvanced(): string | null;
+  /** hostname. */
+  get hostname(): string | null;
+  /** js-inject-exclude-paths-enable. */
+  get jsInjectExcludePathsEnable(): string | null;
+  /** js-inject-include-paths-enable. */
+  get jsInjectIncludePathsEnable(): string | null;
+  /** js-inject-location. */
+  get jsInjectLocation(): string | null;
+  /** js-inject-script-attribute. */
+  get jsInjectScriptAttribute(): string | null;
+  /** protected-endpoints. */
+  get protectedEndpoints(): $kinds.Parts<ApAiProfileProtectedEndpoint>;
+  /** proxy-destination. */
+  get proxyDestination(): string | null;
+  /** recommendation-cookie-name. */
+  get recommendationCookieName(): string | null;
+  /** redirect-response-code. */
+  get redirectResponseCode(): number | null;
+  /** telemetry-path. */
+  get telemetryPath(): string | null;
+  /** use-proxy-server. */
+  get useProxyServer(): string | null;
+  /** use-sni. */
+  get useSni(): string | null;
 }
 
 /**
@@ -39,35 +86,155 @@ export class ApAiProfile extends $kinds.KindObject<
  *
  * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
  */
-export class ApAiProfileProtectedEndpoints extends $kinds.KindObject<
+export class ApAiProfileProtectedEndpoint extends $kinds.KindObject<
   "saas/ap-ai/profile/protected-endpoints"
 > {
   static readonly KIND: "saas/ap-ai/profile/protected-endpoints";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): ApAiProfile;
 }
 
 /**
  * saas/ati/profile.
  *
- * Kind `saas/ati/profile`. Access: refer.
+ * Kind `saas/ati/profile`. Access: read.
  */
 export class AtiProfile extends $kinds.KindObject<
   "saas/ati/profile"
 > {
   static readonly KIND: "saas/ati/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-svc-add-connecting-ip. */
+  get apiSvcAddConnectingIp(): string | null;
+  /** api-svc-connecting-ip-header. */
+  get apiSvcConnectingIpHeader(): string | null;
+  /** api-svc-hostname. */
+  get apiSvcHostname(): string | null;
+  /** api-svc-telemetry-path. */
+  get apiSvcTelemetryPath(): string | null;
+  /** api-svc-use-sni. */
+  get apiSvcUseSni(): string | null;
+  /** bas-enable. */
+  get basEnable(): string | null;
+  /** bas-hostname. */
+  get basHostname(): string | null;
+  /** bas-proxy-destination. */
+  get basProxyDestination(): string | null;
+  /** bas-telemetry-path. */
+  get basTelemetryPath(): string | null;
+  /** gui-advanced. */
+  get guiAdvanced(): string | null;
+  /** js-inject-exclude-paths-enable. */
+  get jsInjectExcludePathsEnable(): string | null;
+  /** js-inject-include-paths-enable. */
+  get jsInjectIncludePathsEnable(): string | null;
+  /** js-inject-location. */
+  get jsInjectLocation(): string | null;
+  /** js-inject-script-attribute. */
+  get jsInjectScriptAttribute(): string | null;
+  /** proxy-destination. */
+  get proxyDestination(): string | null;
+  /** use-proxy-server. */
+  get useProxyServer(): string | null;
 }
 
 /**
  * saas/bd/profile.
  *
- * Kind `saas/bd/profile`. Access: refer.
+ * Kind `saas/bd/profile`. Access: read.
  */
 export class BdProfile extends $kinds.KindObject<
   "saas/bd/profile"
 > {
   static readonly KIND: "saas/bd/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-hostname. */
+  get apiHostname(): string | null;
+  /** bigip-handles-js-injections. */
+  get bigipHandlesJsInjections(): string | null;
+  /** block-response-body. */
+  get blockResponseBody(): string | null;
+  /** block-response-code. */
+  get blockResponseCode(): number | null;
+  /** block-response-content-type. */
+  get blockResponseContentType(): string | null;
+  /** block-responses. */
+  get blockResponses(): $kinds.Parts<BdProfileBlockResponse>;
+  /** cors-support. */
+  get corsSupport(): string | null;
+  /** deployment-environment. */
+  get deploymentEnvironment(): string | null;
+  /** exclude-js-injection-from-specific-url. */
+  get excludeJsInjectionFromSpecificUrl(): string | null;
+  /** include-post-body. */
+  get includePostBody(): string | null;
+  /** inject-js-in-specific-url. */
+  get injectJsInSpecificUrl(): string | null;
+  /** inject-telemetry-js-in-body-tag. */
+  get injectTelemetryJsInBodyTag(): string | null;
+  /** js-mode. */
+  get jsMode(): string | null;
+  /** location-for-shape-js-injection. */
+  get locationForShapeJsInjection(): string | null;
+  /** log-level. */
+  get logLevel(): string | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** mitigation-handler. */
+  get mitigationHandler(): string | null;
+  /** mobile-api-hostname. */
+  get mobileApiHostname(): string | null;
+  /** mobile-applications-in-scope. */
+  get mobileApplicationsInScope(): string | null;
+  /** mobile-block-response-body. */
+  get mobileBlockResponseBody(): string | null;
+  /** mobile-block-response-code. */
+  get mobileBlockResponseCode(): number | null;
+  /** mobile-block-response-content-type. */
+  get mobileBlockResponseContentType(): string | null;
+  /** mobile-include-post-body. */
+  get mobileIncludePostBody(): string | null;
+  /** mobile-mitigation-handler. */
+  get mobileMitigationHandler(): string | null;
+  /** mobile-protected-endpoints. */
+  get mobileProtectedEndpoints(): $kinds.Parts<
+    BdProfileMobileProtectedEndpoint
+  >;
+  /** mobile-sdk-config-fetch-url-android. */
+  get mobileSdkConfigFetchUrlAndroid(): string | null;
+  /** mobile-sdk-config-fetch-url-ios. */
+  get mobileSdkConfigFetchUrlIos(): string | null;
+  /** protected-endpoints. */
+  get protectedEndpoints(): $kinds.Parts<BdProfileProtectedEndpoint>;
+  /** redirect-response-code. */
+  get redirectResponseCode(): number | null;
+  /** redirect-responses. */
+  get redirectResponses(): $kinds.Parts<BdProfileRedirectResponse>;
+  /** report-transaction-result. */
+  get reportTransactionResult(): string | null;
+  /** service-level. */
+  get serviceLevel(): string | null;
+  /** shape-api-response-timeout. */
+  get shapeApiResponseTimeout(): number | null;
+  /** shape-js-url-or-path. */
+  get shapeJsUrlOrPath(): string | null;
+  /** source-of-client-ip-address. */
+  get sourceOfClientIpAddress(): string | null;
+  /** telemetry-header-prefix. */
+  get telemetryHeaderPrefix(): string | null;
+  /** telemetry-request-body-size. */
+  get telemetryRequestBodySize(): number | null;
+  /** tls-fingerprint. */
+  get tlsFingerprint(): string | null;
+  /** use-proxy. */
+  get useProxy(): string | null;
+  /** use-sni. */
+  get useSni(): string | null;
+  /** web-applications-in-scope. */
+  get webApplicationsInScope(): string | null;
 }
 
 /**
@@ -75,11 +242,13 @@ export class BdProfile extends $kinds.KindObject<
  *
  * Kind `saas/bd/profile/block-responses`. Access: refer.
  */
-export class BdProfileBlockResponses extends $kinds.KindObject<
+export class BdProfileBlockResponse extends $kinds.KindObject<
   "saas/bd/profile/block-responses"
 > {
   static readonly KIND: "saas/bd/profile/block-responses";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BdProfile;
 }
 
 /**
@@ -87,11 +256,13 @@ export class BdProfileBlockResponses extends $kinds.KindObject<
  *
  * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
  */
-export class BdProfileMobileProtectedEndpoints extends $kinds.KindObject<
+export class BdProfileMobileProtectedEndpoint extends $kinds.KindObject<
   "saas/bd/profile/mobile-protected-endpoints"
 > {
   static readonly KIND: "saas/bd/profile/mobile-protected-endpoints";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BdProfile;
 }
 
 /**
@@ -99,11 +270,13 @@ export class BdProfileMobileProtectedEndpoints extends $kinds.KindObject<
  *
  * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
  */
-export class BdProfileProtectedEndpoints extends $kinds.KindObject<
+export class BdProfileProtectedEndpoint extends $kinds.KindObject<
   "saas/bd/profile/protected-endpoints"
 > {
   static readonly KIND: "saas/bd/profile/protected-endpoints";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BdProfile;
 }
 
 /**
@@ -111,21 +284,51 @@ export class BdProfileProtectedEndpoints extends $kinds.KindObject<
  *
  * Kind `saas/bd/profile/redirect-responses`. Access: refer.
  */
-export class BdProfileRedirectResponses extends $kinds.KindObject<
+export class BdProfileRedirectResponse extends $kinds.KindObject<
   "saas/bd/profile/redirect-responses"
 > {
   static readonly KIND: "saas/bd/profile/redirect-responses";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BdProfile;
 }
 
 /**
  * saas/csd/profile.
  *
- * Kind `saas/csd/profile`. Access: refer.
+ * Kind `saas/csd/profile`. Access: read.
  */
 export class CsdProfile extends $kinds.KindObject<
   "saas/csd/profile"
 > {
   static readonly KIND: "saas/csd/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** add-connecting-ip. */
+  get addConnectingIp(): string | null;
+  /** api-hostname. */
+  get apiHostname(): string | null;
+  /** api-proxy-destination. */
+  get apiProxyDestination(): string | null;
+  /** connecting-ip-header. */
+  get connectingIpHeader(): string | null;
+  /** gui-advanced. */
+  get guiAdvanced(): string | null;
+  /** js-inject-exclude-paths-enable. */
+  get jsInjectExcludePathsEnable(): string | null;
+  /** js-inject-include-paths-enable. */
+  get jsInjectIncludePathsEnable(): string | null;
+  /** js-inject-location. */
+  get jsInjectLocation(): string | null;
+  /** js-inject-script-attribute. */
+  get jsInjectScriptAttribute(): string | null;
+  /** telemetry-hostname. */
+  get telemetryHostname(): string | null;
+  /** telemetry-path. */
+  get telemetryPath(): string | null;
+  /** telemetry-proxy-destination. */
+  get telemetryProxyDestination(): string | null;
+  /** use-proxy-server. */
+  get useProxyServer(): string | null;
+  /** use-sni. */
+  get useSni(): string | null;
 }

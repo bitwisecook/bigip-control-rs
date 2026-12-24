@@ -43,6 +43,46 @@ func (estate *Estate) Close() error {
 	return nil
 }
 
+// DeviceView is the result of [Estate.Load] for one device: a view, or the
+// error of the device.
+type DeviceView struct {
+	Authority string
+	View      *View
+	Err       error
+}
+
+// Load reads the same objects from every device, some devices at the same time.
+// A device that fails has its error in place of its view, and does not stop the
+// others. The results are in the order of the names.
+func (estate *Estate) Load(ctx context.Context, options LoadOptions) ([]DeviceView, error) {
+	ptr, ok := estate.h.use()
+	if !ok {
+		return nil, closedError("estate")
+	}
+	args := &memory{}
+	settings := loadSettings(args, options)
+	found, err := wait(ctx, []*handle{estate.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			settings.call = call
+			return C.bigip_estate_load((*C.bigip_estate)(ptr), settings, (**C.bigip_estate_views)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return nil, err
+	}
+	views := (*C.bigip_estate_views)(found)
+	defer C.bigip_estate_views_free(views)
+	results := make([]DeviceView, C.bigip_estate_views_count(views))
+	for index := range results {
+		at := C.size_t(index)
+		results[index].Authority = goText(C.bigip_estate_views_authority_at(views, at))
+		results[index].Err = lent(C.bigip_estate_views_error_at(views, at))
+		if view := C.bigip_estate_views_take(views, at); view != nil {
+			results[index].View = newView(view)
+		}
+	}
+	return results, nil
+}
+
 // CloseStage ends a stage that no recovery can finish, such as one
 // whose revert stopped because another writer changed the device. The state
 // becomes "partial", and other work can change the devices again. It changes no

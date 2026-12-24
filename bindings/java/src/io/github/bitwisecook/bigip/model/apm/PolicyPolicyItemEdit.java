@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.apm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Target;
 
 import java.util.List;
 
@@ -24,11 +24,10 @@ public final class PolicyPolicyItemEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyPolicyItemEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyPolicyItemEdit(Draft tx, Named<PolicyPolicyItem> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -45,126 +44,277 @@ public final class PolicyPolicyItemEdit extends Edit {
     /**
      * Sets: Caption.
      *
-     * @param value the value. Null is refused: call <code>clearCaption</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCaption(String value) {
-        change("caption", value, "clearCaption");
+    public PolicyPolicyItemEdit setCaption(String value) {
+        change("caption", value);
+        return this;
     }
 
-    /** Clears <code>caption</code>: the field takes its default. */
-    public void clearCaption() {
+    /**
+     * Clears <code>caption</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearCaption() {
         clearField("caption");
+        return this;
     }
 
     /**
      * Sets: Colour. Default: <code>1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setColor(long value) {
-        change("color", Value.of(value));
+    public PolicyPolicyItemEdit setColor(long value) {
+        change("color", value);
+        return this;
     }
 
-    /** Clears <code>color</code>: the field takes its default. */
-    public void clearColor() {
+    /**
+     * Clears <code>color</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearColor() {
         clearField("color");
+        return this;
     }
 
     /**
      * Sets: Item type. Default: <code>action</code>.
      *
-     * @param value the value. Null is refused: call <code>clearItemType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setItemType(String value) {
-        change("item-type", value, "clearItemType");
+    public PolicyPolicyItemEdit setItemType(String value) {
+        change("item-type", value);
+        return this;
     }
 
-    /** Clears <code>item-type</code>: the field takes its default. */
-    public void clearItemType() {
+    /**
+     * Clears <code>item-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearItemType() {
         clearField("item-type");
+        return this;
     }
 
     /**
      * Sets: Agents.
      *
-     * @param value the value. Null is refused: call <code>clearAgents</code>
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
+     * @return this edit
      */
-    public void setAgents(List<String> value) {
-        change("agents", value, "clearAgents");
+    public PolicyPolicyItemEdit setAgents(List<? extends Target> value) {
+        change(
+                "agents",
+                value,
+                "apm/policy/agent/aaa-active-directory",
+                "apm/policy/agent/aaa-client-cert",
+                "apm/policy/agent/aaa-crldp",
+                "apm/policy/agent/aaa-f5-mfa-device-registration",
+                "apm/policy/agent/aaa-f5-mfa-user-verification",
+                "apm/policy/agent/aaa-http",
+                "apm/policy/agent/aaa-identity",
+                "apm/policy/agent/aaa-ldap",
+                "apm/policy/agent/aaa-localdb",
+                "apm/policy/agent/aaa-madm",
+                "apm/policy/agent/aaa-managed-endpoint-notification",
+                "apm/policy/agent/aaa-managed-endpoint-query",
+                "apm/policy/agent/aaa-managed-endpoint-status",
+                "apm/policy/agent/aaa-oauth",
+                "apm/policy/agent/aaa-ocsp",
+                "apm/policy/agent/aaa-radius",
+                "apm/policy/agent/aaa-rsa-aa",
+                "apm/policy/agent/aaa-saml",
+                "apm/policy/agent/aaa-securid",
+                "apm/policy/agent/acct-radius",
+                "apm/policy/agent/acct-tacacsplus",
+                "apm/policy/agent/api-authentication",
+                "apm/policy/agent/api-rate-limiting",
+                "apm/policy/agent/api-server-selection",
+                "apm/policy/agent/application-filter-lookup",
+                "apm/policy/agent/application-lookup",
+                "apm/policy/agent/category-lookup",
+                "apm/policy/agent/client-information",
+                "apm/policy/agent/decision-box",
+                "apm/policy/agent/dynamic-acl",
+                "apm/policy/agent/email",
+                "apm/policy/agent/ending-abort",
+                "apm/policy/agent/ending-allow",
+                "apm/policy/agent/ending-deny",
+                "apm/policy/agent/ending-redirect",
+                "apm/policy/agent/ending-reject",
+                "apm/policy/agent/endpoint-check-machine-cert",
+                "apm/policy/agent/endpoint-check-software",
+                "apm/policy/agent/endpoint-linux-check-file",
+                "apm/policy/agent/endpoint-linux-check-process",
+                "apm/policy/agent/endpoint-mac-check-file",
+                "apm/policy/agent/endpoint-mac-check-process",
+                "apm/policy/agent/endpoint-machine-info",
+                "apm/policy/agent/endpoint-windows-browser-cache-cleaner",
+                "apm/policy/agent/endpoint-windows-check-file",
+                "apm/policy/agent/endpoint-windows-check-process",
+                "apm/policy/agent/endpoint-windows-check-registry",
+                "apm/policy/agent/endpoint-windows-group-policy",
+                "apm/policy/agent/endpoint-windows-info-os",
+                "apm/policy/agent/endpoint-windows-protected-workspace",
+                "apm/policy/agent/event-wait",
+                "apm/policy/agent/external-logon-page",
+                "apm/policy/agent/http-connector",
+                "apm/policy/agent/http-header-modify",
+                "apm/policy/agent/ip-geolocation-lookup",
+                "apm/policy/agent/ip-reputation-lookup",
+                "apm/policy/agent/irule-event",
+                "apm/policy/agent/kerberos",
+                "apm/policy/agent/l7-protocol-lookup",
+                "apm/policy/agent/localdb",
+                "apm/policy/agent/logging",
+                "apm/policy/agent/logon-page",
+                "apm/policy/agent/message-box",
+                "apm/policy/agent/oam",
+                "apm/policy/agent/oauth-authz",
+                "apm/policy/agent/okta-mfa",
+                "apm/policy/agent/otp-generate",
+                "apm/policy/agent/otp-verify",
+                "apm/policy/agent/protocol-lookup",
+                "apm/policy/agent/proxy-select",
+                "apm/policy/agent/request-classification",
+                "apm/policy/agent/resource-assign",
+                "apm/policy/agent/response-analytics",
+                "apm/policy/agent/response-selection",
+                "apm/policy/agent/route-domain-selection",
+                "apm/policy/agent/server-cert-response-control",
+                "apm/policy/agent/server-cert-status",
+                "apm/policy/agent/service-connect",
+                "apm/policy/agent/session-check",
+                "apm/policy/agent/ssl-bypass-lookup",
+                "apm/policy/agent/ssl-bypass-set",
+                "apm/policy/agent/ssl-check",
+                "apm/policy/agent/sso-configuration-select",
+                "apm/policy/agent/tacacsplus",
+                "apm/policy/agent/url-filter-lookup",
+                "apm/policy/agent/variable-assign");
+        return this;
     }
 
-    /** Clears <code>agents</code>: the field takes its default. */
-    public void clearAgents() {
+    /**
+     * Clears <code>agents</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearAgents() {
         clearField("agents");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public PolicyPolicyItemEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: loop. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLoop</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLoop(String value) {
-        change("loop", value, "clearLoop");
+    public PolicyPolicyItemEdit setLoop(String value) {
+        change("loop", value);
+        return this;
     }
 
-    /** Clears <code>loop</code>: the field takes its default. */
-    public void clearLoop() {
+    /**
+     * Clears <code>loop</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearLoop() {
         clearField("loop");
+        return this;
     }
 
     /**
      * Sets: macro.
      *
-     * @param value the value. Null is refused: call <code>clearMacro</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMacro(String value) {
-        change("macro", value, "clearMacro");
+    public PolicyPolicyItemEdit setMacro(String value) {
+        change("macro", value);
+        return this;
     }
 
-    /** Clears <code>macro</code>: the field takes its default. */
-    public void clearMacro() {
+    /**
+     * Clears <code>macro</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearMacro() {
         clearField("macro");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public PolicyPolicyItemEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: rules.
      *
-     * @param value the value. Null is refused: call <code>clearRules</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRules(String value) {
-        change("rules", value, "clearRules");
+    public PolicyPolicyItemEdit setRules(String value) {
+        change("rules", value);
+        return this;
     }
 
-    /** Clears <code>rules</code>: the field takes its default. */
-    public void clearRules() {
+    /**
+     * Clears <code>rules</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit clearRules() {
         clearField("rules");
+        return this;
     }
 }

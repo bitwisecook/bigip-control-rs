@@ -9,66 +9,210 @@ module BigIP
     module LiveUpdate
       # live-update/asm-attack-signatures/installations.
       #
-      # Kind <tt>live-update/asm-attack-signatures/installations</tt>. Access: refer.
+      # Kind <tt>live-update/asm-attack-signatures/installations</tt>. Access: read.
       class AsmAttackSignaturesInstallations < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # load-date-time.
+        def load_date_time: () -> String?
+
+        # status.
+        def status: () -> String?
       end
 
       # live-update/asm-attack-signatures/update-files.
       #
-      # Kind <tt>live-update/asm-attack-signatures/update-files</tt>. Access: refer.
+      # Kind <tt>live-update/asm-attack-signatures/update-files</tt>. Access: read.
       class AsmAttackSignaturesUpdateFiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # create-date-time.
+        def create_date_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-file-available.
+        def is_file_available: () -> bool?
+        def is_file_available?: () -> bool
+
+        # is-file-manually-uploaded.
+        def is_file_manually_uploaded: () -> bool?
+        def is_file_manually_uploaded?: () -> bool
+
+        # is-genesis.
+        def is_genesis: () -> bool?
+        def is_genesis?: () -> bool
+
+        # md5.
+        def md5: () -> String?
       end
 
       # live-update/behavioral-waf/installations.
       #
-      # Kind <tt>live-update/behavioral-waf/installations</tt>. Access: refer.
+      # Kind <tt>live-update/behavioral-waf/installations</tt>. Access: read.
       class BehavioralWafInstallations < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # load-date-time.
+        def load_date_time: () -> String?
+
+        # status.
+        def status: () -> String?
       end
 
       # live-update/behavioral-waf/update-files.
       #
-      # Kind <tt>live-update/behavioral-waf/update-files</tt>. Access: refer.
+      # Kind <tt>live-update/behavioral-waf/update-files</tt>. Access: read.
       class BehavioralWafUpdateFiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # create-date-time.
+        def create_date_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-file-available.
+        def is_file_available: () -> bool?
+        def is_file_available?: () -> bool
+
+        # is-file-manually-uploaded.
+        def is_file_manually_uploaded: () -> bool?
+        def is_file_manually_uploaded?: () -> bool
+
+        # is-genesis.
+        def is_genesis: () -> bool?
+        def is_genesis?: () -> bool
+
+        # md5.
+        def md5: () -> String?
       end
 
       # live-update/bot-signatures/installations.
       #
-      # Kind <tt>live-update/bot-signatures/installations</tt>. Access: refer.
+      # Kind <tt>live-update/bot-signatures/installations</tt>. Access: read.
       class BotSignaturesInstallations < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # load-date-time.
+        def load_date_time: () -> String?
+
+        # status.
+        def status: () -> String?
       end
 
       # live-update/bot-signatures/update-files.
       #
-      # Kind <tt>live-update/bot-signatures/update-files</tt>. Access: refer.
+      # Kind <tt>live-update/bot-signatures/update-files</tt>. Access: read.
       class BotSignaturesUpdateFiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # create-date-time.
+        def create_date_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-file-available.
+        def is_file_available: () -> bool?
+        def is_file_available?: () -> bool
+
+        # is-file-manually-uploaded.
+        def is_file_manually_uploaded: () -> bool?
+        def is_file_manually_uploaded?: () -> bool
+
+        # is-genesis.
+        def is_genesis: () -> bool?
+        def is_genesis?: () -> bool
+
+        # md5.
+        def md5: () -> String?
       end
 
       # live-update/browser-challenges/installations.
       #
-      # Kind <tt>live-update/browser-challenges/installations</tt>. Access: refer.
+      # Kind <tt>live-update/browser-challenges/installations</tt>. Access: read.
       class BrowserChallengesInstallations < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # load-date-time.
+        def load_date_time: () -> String?
+
+        # status.
+        def status: () -> String?
       end
 
       # live-update/browser-challenges/update-files.
       #
-      # Kind <tt>live-update/browser-challenges/update-files</tt>. Access: refer.
+      # Kind <tt>live-update/browser-challenges/update-files</tt>. Access: read.
       class BrowserChallengesUpdateFiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # create-date-time.
+        def create_date_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-file-available.
+        def is_file_available: () -> bool?
+        def is_file_available?: () -> bool
+
+        # is-file-manually-uploaded.
+        def is_file_manually_uploaded: () -> bool?
+        def is_file_manually_uploaded?: () -> bool
+
+        # is-genesis.
+        def is_genesis: () -> bool?
+        def is_genesis?: () -> bool
+
+        # md5.
+        def md5: () -> String?
       end
 
       # live-update/file-transfer/downloads.
@@ -89,18 +233,54 @@ module BigIP
 
       # live-update/server-technologies/installations.
       #
-      # Kind <tt>live-update/server-technologies/installations</tt>. Access: refer.
+      # Kind <tt>live-update/server-technologies/installations</tt>. Access: read.
       class ServerTechnologiesInstallations < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # id.
+        def id: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # load-date-time.
+        def load_date_time: () -> String?
+
+        # status.
+        def status: () -> String?
       end
 
       # live-update/server-technologies/update-files.
       #
-      # Kind <tt>live-update/server-technologies/update-files</tt>. Access: refer.
+      # Kind <tt>live-update/server-technologies/update-files</tt>. Access: read.
       class ServerTechnologiesUpdateFiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # create-date-time.
+        def create_date_time: () -> String?
+
+        # filename.
+        def filename: () -> String?
+
+        # id.
+        def id: () -> String?
+
+        # is-file-available.
+        def is_file_available: () -> bool?
+        def is_file_available?: () -> bool
+
+        # is-file-manually-uploaded.
+        def is_file_manually_uploaded: () -> bool?
+        def is_file_manually_uploaded?: () -> bool
+
+        # is-genesis.
+        def is_genesis: () -> bool?
+        def is_genesis?: () -> bool
+
+        # md5.
+        def md5: () -> String?
       end
 
       # live-update/threat-campaigns/installations.

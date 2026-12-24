@@ -215,6 +215,35 @@ class VaultSecretResolver implements SecretResolver {
 }
 ```
 
+## Types of a document
+
+A document of AS3, FAST or DO has types in two directions. A class such as `as3.Pool` is for a
+read. An interface such as `as3.PoolJson` is for a document that your program writes:
+
+```typescript
+import * as as3 from "bigip-control/document/as3";
+
+// The compiler checks each name and each word, and the editor completes them.
+const pool = {
+  class: "Pool",
+  loadBalancingMode: "least-connections-member",
+  members: [{ servicePort: 8080, serverAddresses: ["198.51.100.1"] }],
+} satisfies as3.PoolJson;
+
+/** The text that a monitor waits for. The word in monitorType selects the class. */
+function expected(monitor: as3.AnyMonitor): string | null {
+  return monitor.monitorType === "http" ? monitor.receive : null;
+}
+```
+
+- Use `satisfies`, not a type annotation. It keeps the exact type, so `parse(declaration).root`
+  has the class of your document.
+- A text or a JSON import gives the union of all roots. Test it with `instanceof as3.Adc`.
+- `AnyMonitor` is the union of the variants. It exists if the engine gives a complete set of
+  words. For an open set, such as the templates of FAST, use `instanceof`.
+- The interfaces take only the preferred form. DO also accepts `"4094"` for a number, and `parse`
+  reads it, but `VlanJson` asks for a number or a pointer.
+
 ## Examples
 
 Run each program from the repository root. Each section has a link to its explanation in
@@ -251,6 +280,16 @@ node bindings/js/examples/model/endpoint.mts
 ```
 
 <!-- example: source bindings/js/examples/model/endpoint.mts -->
+
+### Read an AS3 declaration
+
+[What the program does](README.md#read-an-as3-fast-or-do-document)
+
+```sh
+node bindings/js/examples/document/as3.mts
+```
+
+<!-- example: source bindings/js/examples/document/as3.mts -->
 
 ### Read a pool monitor policy
 

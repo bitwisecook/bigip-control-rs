@@ -1,0 +1,65 @@
+{
+ "document": "as3-settings",
+ "version": "3.56.0",
+ "source": "https://github.com/F5Networks/f5-appsvcs-extension/blob/b44d5a039cb95df31cc94408329c27dbd17d47bf/src/schema/latest/settings-schema.json",
+ "sha256": "f17a92e4c11191168f43527518de313694bb381cb9b9e408b1455b42b3eac0c8",
+ "license": "Apache-2.0",
+ "root": {
+  "type": "block",
+  "class": "as3-settings"
+ },
+ "classes": {
+  "as3-settings": {
+   "type": "block",
+   "properties": {
+    "asyncTaskStorage": {
+     "type": "word",
+     "words": [
+      "data-group",
+      "memory"
+     ],
+     "default": "data-group",
+     "closed": true
+    },
+    "burstHandlingEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "encodeDeclarationMetadata": {
+     "type": "flag",
+     "default": false
+    },
+    "perAppDeploymentAllowed": {
+     "type": "flag",
+     "default": true
+    },
+    "performanceTracingEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "performanceTracingEndpoint": {
+     "type": "text",
+     "default": ""
+    },
+    "serializeFileUploads": {
+     "type": "flag",
+     "default": false
+    },
+    "serviceDiscoveryEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "webhook": {
+     "type": "word",
+     "words": [
+      ""
+     ],
+     "constant": "",
+     "default": "",
+     "closed": true
+    }
+   },
+   "closed": true
+  }
+ }
+}

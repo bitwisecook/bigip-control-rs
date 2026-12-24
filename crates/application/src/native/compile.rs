@@ -638,13 +638,16 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
             field.name
         )));
     }
+    // The full path of an object that the document does not make, such as a strategy
+    // of BIG-IP.
+    if let (Form::Link(kinds), Some(name)) = (&field.form, value.as_str())
+        && name.starts_with('/')
+    {
+        links.names(kinds, name);
+        return Ok(Desired::Value(name.into()));
+    }
     let candidate = match value {
-        Json::String(text)
-            if field
-                .keywords
-                .iter()
-                .any(|keyword| keyword.as_ref() == text) =>
-        {
+        Json::String(text) if keyword(text) => {
             return Ok(Desired::Value(Value::from(text.as_str())));
         }
         // The device writes a service, such as `https`, as its number.

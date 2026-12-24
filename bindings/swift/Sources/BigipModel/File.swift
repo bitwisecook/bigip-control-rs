@@ -5,27 +5,37 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `file`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum File {}
+/// The kinds of the module `file`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum File {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        ApmAaaKerberosKeytabFile.self,
+        ApmAaaPingAccessPropertiesFiles.self,
+        ApmAaaSecuridConfigFiles.self,
+        ApmEpsecEpsecFileObject.self,
+        ApmPolicyCustomizationGroup.self,
+        ApmPolicyCustomizationImageFile.self,
+        ApmPolicyCustomizationTemplateFile.self,
+        ApmResourceSandboxFile.self,
+    ]
+}
 
 extension File {
     /// file/apm/aaa/kerberos-keytab-file.
     ///
     /// Kind `file/apm/aaa/kerberos-keytab-file`. Access: refer.
-    public struct ApmAaaKerberosKeytabFile: BigipModel.ModelObject {
+    public struct ApmAaaKerberosKeytabFile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/aaa/kerberos-keytab-file"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmAaaKerberosKeytabFile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,18 +43,15 @@ extension File {
     /// file/apm/aaa/ping-access-properties-files.
     ///
     /// Kind `file/apm/aaa/ping-access-properties-files`. Access: refer.
-    public struct ApmAaaPingAccessPropertiesFiles: BigipModel.ModelObject {
+    public struct ApmAaaPingAccessPropertiesFiles: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/aaa/ping-access-properties-files"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmAaaPingAccessPropertiesFiles")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -52,18 +59,15 @@ extension File {
     /// file/apm/aaa/securid-config-files.
     ///
     /// Kind `file/apm/aaa/securid-config-files`. Access: refer.
-    public struct ApmAaaSecuridConfigFiles: BigipModel.ModelObject {
+    public struct ApmAaaSecuridConfigFiles: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/aaa/securid-config-files"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmAaaSecuridConfigFiles")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -71,18 +75,15 @@ extension File {
     /// file/apm/epsec/epsec-file-object.
     ///
     /// Kind `file/apm/epsec/epsec-file-object`. Access: refer.
-    public struct ApmEpsecEpsecFileObject: BigipModel.ModelObject {
+    public struct ApmEpsecEpsecFileObject: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/epsec/epsec-file-object"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmEpsecEpsecFileObject")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -90,18 +91,15 @@ extension File {
     /// file/apm/policy/customization-group.
     ///
     /// Kind `file/apm/policy/customization-group`. Access: refer.
-    public struct ApmPolicyCustomizationGroup: BigipModel.ModelObject {
+    public struct ApmPolicyCustomizationGroup: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/policy/customization-group"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmPolicyCustomizationGroup")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -109,18 +107,15 @@ extension File {
     /// file/apm/policy/customization-image-file.
     ///
     /// Kind `file/apm/policy/customization-image-file`. Access: refer.
-    public struct ApmPolicyCustomizationImageFile: BigipModel.ModelObject {
+    public struct ApmPolicyCustomizationImageFile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/policy/customization-image-file"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmPolicyCustomizationImageFile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -128,18 +123,15 @@ extension File {
     /// file/apm/policy/customization-template-file.
     ///
     /// Kind `file/apm/policy/customization-template-file`. Access: refer.
-    public struct ApmPolicyCustomizationTemplateFile: BigipModel.ModelObject {
+    public struct ApmPolicyCustomizationTemplateFile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/policy/customization-template-file"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmPolicyCustomizationTemplateFile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -147,18 +139,15 @@ extension File {
     /// file/apm/resource/sandbox-file.
     ///
     /// Kind `file/apm/resource/sandbox-file`. Access: refer.
-    public struct ApmResourceSandboxFile: BigipModel.ModelObject {
+    public struct ApmResourceSandboxFile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "file/apm/resource/sandbox-file"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.File.ApmResourceSandboxFile")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }

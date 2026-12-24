@@ -63,6 +63,7 @@ mod tests {
         let mut fetched = Fetched {
             digest: Digest::of(&bytes),
             bytes,
+            unencrypted_export: false,
         };
         fetched.bytes.push(b'!');
         assert_eq!(
