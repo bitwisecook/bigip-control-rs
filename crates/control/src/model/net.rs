@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -1496,8 +1496,8 @@ impl<'v> IpsecIkePeer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("version")
+    pub fn version(&self) -> Result<Option<Vec<IpsecIkePeerVersion>>, Error> {
+        self.0.words("version")
     }
 
     /// ip4-dhcp.
@@ -1588,12 +1588,52 @@ impl<'v> IpsecIkePeer<'v> {
         self.0.text("peer-dynamic-ip")
     }
 
+    /// phase1-encrypt-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn phase1_encrypt_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("phase1-encrypt-algorithms")
+    }
+
+    /// phase1-hash-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn phase1_hash_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("phase1-hash-algorithms")
+    }
+
+    /// phase1-perfect-forward-secrecies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn phase1_perfect_forward_secrecies(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("phase1-perfect-forward-secrecies")
+    }
+
+    /// prfs.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prfs(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("prfs")
+    }
+
     /// remote-port.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn remote_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("remote-port")
+    }
+}
+
+words! {
+    /// The words of `version` of `net/ipsec/ike-peer`.
+    IpsecIkePeerVersion {
+        V1 = "v1",
+        V2 = "v2",
     }
 }
 
@@ -1748,6 +1788,30 @@ impl<'v> IpsecIpsecPolicy<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tunnel_remote_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tunnel-remote-address")
+    }
+
+    /// ike-phase2-auth-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ike_phase2_auth_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ike-phase2-auth-algorithms")
+    }
+
+    /// ike-phase2-encrypt-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ike_phase2_encrypt_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ike-phase2-encrypt-algorithms")
+    }
+
+    /// ike-phase2-perfect-forward-secrecies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ike_phase2_perfect_forward_secrecies(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ike-phase2-perfect-forward-secrecies")
     }
 
     /// is-access-ipsec.
@@ -4254,8 +4318,8 @@ impl<'v> SelfAllow<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("defaults")
+    pub fn defaults(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("defaults")
     }
 }
 

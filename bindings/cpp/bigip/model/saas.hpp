@@ -10,9 +10,13 @@
 
 /**
  * @file
- * The kinds of the module `saas`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `saas`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::sys {
+class LogConfigPublisher;
+}
 
 /** The kinds of the module `saas`. */
 namespace bigip::model::saas {
@@ -33,14 +37,15 @@ class CsdProfile;
  *
  * Kind `saas`. Access: refer.
  */
-class Saas : public ::bigip::model::Object {
+class Saas : public ::bigip::model::Typed<Saas> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Saas(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Saas") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Saas(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Saas>(::std::move(view), observation) {}
 };
 
 /**
@@ -48,63 +53,67 @@ class Saas : public ::bigip::model::Object {
  *
  * Kind `saas/ap-ai/profile`. Access: read.
  */
-class ApAiProfile : public ::bigip::model::Object {
+class ApAiProfile : public ::bigip::model::Typed<ApAiProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ap-ai/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApAiProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ApAiProfile") {}
-    /** account-protection. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApAiProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApAiProfile>(::std::move(view), observation) {}
+    /** account-protection. */
     ::std::optional<::std::string> account_protection() const { return text_("account-protection"); }
-    /** add-connecting-ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** add-connecting-ip. */
     ::std::optional<::std::string> add_connecting_ip() const { return text_("add-connecting-ip"); }
-    /** ai-header-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ai-header-name. */
     ::std::optional<::std::string> ai_header_name() const { return text_("ai-header-name"); }
-    /** ap-header-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ap-header-name. */
     ::std::optional<::std::string> ap_header_name() const { return text_("ap-header-name"); }
-    /** authentication-intelligence. @throws bigip::not_loaded_error If the load did not read it. */
+    /** authentication-intelligence. */
     ::std::optional<::std::string> authentication_intelligence() const { return text_("authentication-intelligence"); }
-    /** block-response-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-response-body. */
     ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
-    /** block-response-code. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-response-code. */
     ::std::optional<::std::int64_t> block_response_code() const { return integer_("block-response-code"); }
-    /** block-response-content-type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-response-content-type. */
     ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
-    /** connecting-ip-header. @throws bigip::not_loaded_error If the load did not read it. */
+    /** connecting-ip-header. */
     ::std::optional<::std::string> connecting_ip_header() const { return text_("connecting-ip-header"); }
-    /** decrypt-cookie. @throws bigip::not_loaded_error If the load did not read it. */
+    /** decrypt-cookie. */
     ::std::optional<::std::string> decrypt_cookie() const { return text_("decrypt-cookie"); }
-    /** gui-advanced. @throws bigip::not_loaded_error If the load did not read it. */
+    /** gui-advanced. */
     ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
-    /** hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hostname. */
     ::std::optional<::std::string> hostname() const { return text_("hostname"); }
-    /** js-inject-exclude-paths-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-exclude-paths-enable. */
     ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
         return text_("js-inject-exclude-paths-enable");
     }
-    /** js-inject-include-paths-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-include-paths-enable. */
     ::std::optional<::std::string> js_inject_include_paths_enable() const {
         return text_("js-inject-include-paths-enable");
     }
-    /** js-inject-location. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-location. */
     ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
-    /** js-inject-script-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-script-attribute. */
     ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
-    /** protected-endpoints. Each part, by name. */
-    ::std::map<::std::string, ApAiProfileProtectedEndpoint> protected_endpoints() const;
-    /** proxy-destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** protected-endpoints. */
+    ::bigip::model::Parts<::bigip::model::saas::ApAiProfileProtectedEndpoint> protected_endpoints() const {
+        return parts_<::bigip::model::saas::ApAiProfileProtectedEndpoint>("protected-endpoints",
+                                                                          "saas/ap-ai/profile/protected-endpoints");
+    }
+    /** proxy-destination. */
     ::std::optional<::std::string> proxy_destination() const { return text_("proxy-destination"); }
-    /** recommendation-cookie-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recommendation-cookie-name. */
     ::std::optional<::std::string> recommendation_cookie_name() const { return text_("recommendation-cookie-name"); }
-    /** redirect-response-code. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-response-code. */
     ::std::optional<::std::int64_t> redirect_response_code() const { return integer_("redirect-response-code"); }
-    /** telemetry-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** telemetry-path. */
     ::std::optional<::std::string> telemetry_path() const { return text_("telemetry-path"); }
-    /** use-proxy-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-proxy-server. */
     ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
-    /** use-sni. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-sni. */
     ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
 };
 
@@ -113,15 +122,15 @@ class ApAiProfile : public ::bigip::model::Object {
  *
  * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
  */
-class ApAiProfileProtectedEndpoint : public ::bigip::model::Object {
+class ApAiProfileProtectedEndpoint : public ::bigip::model::Typed<ApAiProfileProtectedEndpoint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ap-ai/profile/protected-endpoints";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApAiProfileProtectedEndpoint(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApAiProfileProtectedEndpoint") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApAiProfileProtectedEndpoint(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApAiProfileProtectedEndpoint>(::std::move(view), observation) {}
 };
 
 /**
@@ -129,51 +138,52 @@ class ApAiProfileProtectedEndpoint : public ::bigip::model::Object {
  *
  * Kind `saas/ati/profile`. Access: read.
  */
-class AtiProfile : public ::bigip::model::Object {
+class AtiProfile : public ::bigip::model::Typed<AtiProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ati/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AtiProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AtiProfile") {}
-    /** api-svc-add-connecting-ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AtiProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AtiProfile>(::std::move(view), observation) {}
+    /** api-svc-add-connecting-ip. */
     ::std::optional<::std::string> api_svc_add_connecting_ip() const { return text_("api-svc-add-connecting-ip"); }
-    /** api-svc-connecting-ip-header. @throws bigip::not_loaded_error If the load did not read it. */
+    /** api-svc-connecting-ip-header. */
     ::std::optional<::std::string> api_svc_connecting_ip_header() const {
         return text_("api-svc-connecting-ip-header");
     }
-    /** api-svc-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** api-svc-hostname. */
     ::std::optional<::std::string> api_svc_hostname() const { return text_("api-svc-hostname"); }
-    /** api-svc-telemetry-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** api-svc-telemetry-path. */
     ::std::optional<::std::string> api_svc_telemetry_path() const { return text_("api-svc-telemetry-path"); }
-    /** api-svc-use-sni. @throws bigip::not_loaded_error If the load did not read it. */
+    /** api-svc-use-sni. */
     ::std::optional<::std::string> api_svc_use_sni() const { return text_("api-svc-use-sni"); }
-    /** bas-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bas-enable. */
     ::std::optional<::std::string> bas_enable() const { return text_("bas-enable"); }
-    /** bas-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bas-hostname. */
     ::std::optional<::std::string> bas_hostname() const { return text_("bas-hostname"); }
-    /** bas-proxy-destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bas-proxy-destination. */
     ::std::optional<::std::string> bas_proxy_destination() const { return text_("bas-proxy-destination"); }
-    /** bas-telemetry-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bas-telemetry-path. */
     ::std::optional<::std::string> bas_telemetry_path() const { return text_("bas-telemetry-path"); }
-    /** gui-advanced. @throws bigip::not_loaded_error If the load did not read it. */
+    /** gui-advanced. */
     ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
-    /** js-inject-exclude-paths-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-exclude-paths-enable. */
     ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
         return text_("js-inject-exclude-paths-enable");
     }
-    /** js-inject-include-paths-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-include-paths-enable. */
     ::std::optional<::std::string> js_inject_include_paths_enable() const {
         return text_("js-inject-include-paths-enable");
     }
-    /** js-inject-location. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-location. */
     ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
-    /** js-inject-script-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-script-attribute. */
     ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
-    /** proxy-destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** proxy-destination. */
     ::std::optional<::std::string> proxy_destination() const { return text_("proxy-destination"); }
-    /** use-proxy-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-proxy-server. */
     ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
 };
 
@@ -182,115 +192,130 @@ class AtiProfile : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile`. Access: read.
  */
-class BdProfile : public ::bigip::model::Object {
+class BdProfile : public ::bigip::model::Typed<BdProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BdProfile") {}
-    /** api-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BdProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BdProfile>(::std::move(view), observation) {}
+    /** api-hostname. */
     ::std::optional<::std::string> api_hostname() const { return text_("api-hostname"); }
-    /** bigip-handles-js-injections. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bigip-handles-js-injections. */
     ::std::optional<::std::string> bigip_handles_js_injections() const { return text_("bigip-handles-js-injections"); }
-    /** block-response-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-response-body. */
     ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
-    /** block-response-code. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-response-code. */
     ::std::optional<::std::int64_t> block_response_code() const { return integer_("block-response-code"); }
-    /** block-response-content-type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-response-content-type. */
     ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
-    /** block-responses. Each part, by name. */
-    ::std::map<::std::string, BdProfileBlockResponse> block_responses() const;
-    /** cors-support. @throws bigip::not_loaded_error If the load did not read it. */
+    /** block-responses. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileBlockResponse> block_responses() const {
+        return parts_<::bigip::model::saas::BdProfileBlockResponse>("block-responses",
+                                                                    "saas/bd/profile/block-responses");
+    }
+    /** cors-support. */
     ::std::optional<::std::string> cors_support() const { return text_("cors-support"); }
-    /** deployment-environment. @throws bigip::not_loaded_error If the load did not read it. */
+    /** deployment-environment. */
     ::std::optional<::std::string> deployment_environment() const { return text_("deployment-environment"); }
-    /** exclude-js-injection-from-specific-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** exclude-js-injection-from-specific-url. */
     ::std::optional<::std::string> exclude_js_injection_from_specific_url() const {
         return text_("exclude-js-injection-from-specific-url");
     }
-    /** include-post-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-post-body. */
     ::std::optional<::std::string> include_post_body() const { return text_("include-post-body"); }
-    /** inject-js-in-specific-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** inject-js-in-specific-url. */
     ::std::optional<::std::string> inject_js_in_specific_url() const { return text_("inject-js-in-specific-url"); }
-    /** inject-telemetry-js-in-body-tag. @throws bigip::not_loaded_error If the load did not read it. */
+    /** inject-telemetry-js-in-body-tag. */
     ::std::optional<::std::string> inject_telemetry_js_in_body_tag() const {
         return text_("inject-telemetry-js-in-body-tag");
     }
-    /** js-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-mode. */
     ::std::optional<::std::string> js_mode() const { return text_("js-mode"); }
-    /** location-for-shape-js-injection. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-for-shape-js-injection. */
     ::std::optional<::std::string> location_for_shape_js_injection() const {
         return text_("location-for-shape-js-injection");
     }
-    /** log-level. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log-level. */
     ::std::optional<::std::string> log_level() const { return text_("log-level"); }
-    /** log-publisher. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
-    /** mitigation-handler. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
+    /** mitigation-handler. */
     ::std::optional<::std::string> mitigation_handler() const { return text_("mitigation-handler"); }
-    /** mobile-api-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-api-hostname. */
     ::std::optional<::std::string> mobile_api_hostname() const { return text_("mobile-api-hostname"); }
-    /** mobile-applications-in-scope. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-applications-in-scope. */
     ::std::optional<::std::string> mobile_applications_in_scope() const {
         return text_("mobile-applications-in-scope");
     }
-    /** mobile-block-response-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-block-response-body. */
     ::std::optional<::std::string> mobile_block_response_body() const { return text_("mobile-block-response-body"); }
-    /** mobile-block-response-code. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-block-response-code. */
     ::std::optional<::std::int64_t> mobile_block_response_code() const {
         return integer_("mobile-block-response-code");
     }
-    /** mobile-block-response-content-type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-block-response-content-type. */
     ::std::optional<::std::string> mobile_block_response_content_type() const {
         return text_("mobile-block-response-content-type");
     }
-    /** mobile-include-post-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-include-post-body. */
     ::std::optional<::std::string> mobile_include_post_body() const { return text_("mobile-include-post-body"); }
-    /** mobile-mitigation-handler. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-mitigation-handler. */
     ::std::optional<::std::string> mobile_mitigation_handler() const { return text_("mobile-mitigation-handler"); }
-    /** mobile-protected-endpoints. Each part, by name. */
-    ::std::map<::std::string, BdProfileMobileProtectedEndpoint> mobile_protected_endpoints() const;
-    /** mobile-sdk-config-fetch-url-android. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-protected-endpoints. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileMobileProtectedEndpoint> mobile_protected_endpoints() const {
+        return parts_<::bigip::model::saas::BdProfileMobileProtectedEndpoint>(
+            "mobile-protected-endpoints", "saas/bd/profile/mobile-protected-endpoints");
+    }
+    /** mobile-sdk-config-fetch-url-android. */
     ::std::optional<::std::string> mobile_sdk_config_fetch_url_android() const {
         return text_("mobile-sdk-config-fetch-url-android");
     }
-    /** mobile-sdk-config-fetch-url-ios. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mobile-sdk-config-fetch-url-ios. */
     ::std::optional<::std::string> mobile_sdk_config_fetch_url_ios() const {
         return text_("mobile-sdk-config-fetch-url-ios");
     }
-    /** protected-endpoints. Each part, by name. */
-    ::std::map<::std::string, BdProfileProtectedEndpoint> protected_endpoints() const;
-    /** redirect-response-code. @throws bigip::not_loaded_error If the load did not read it. */
+    /** protected-endpoints. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileProtectedEndpoint> protected_endpoints() const {
+        return parts_<::bigip::model::saas::BdProfileProtectedEndpoint>("protected-endpoints",
+                                                                        "saas/bd/profile/protected-endpoints");
+    }
+    /** redirect-response-code. */
     ::std::optional<::std::int64_t> redirect_response_code() const { return integer_("redirect-response-code"); }
-    /** redirect-responses. Each part, by name. */
-    ::std::map<::std::string, BdProfileRedirectResponse> redirect_responses() const;
-    /** report-transaction-result. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-responses. */
+    ::bigip::model::Parts<::bigip::model::saas::BdProfileRedirectResponse> redirect_responses() const {
+        return parts_<::bigip::model::saas::BdProfileRedirectResponse>("redirect-responses",
+                                                                       "saas/bd/profile/redirect-responses");
+    }
+    /** report-transaction-result. */
     ::std::optional<::std::string> report_transaction_result() const { return text_("report-transaction-result"); }
-    /** service-level. @throws bigip::not_loaded_error If the load did not read it. */
+    /** service-level. */
     ::std::optional<::std::string> service_level() const { return text_("service-level"); }
-    /** shape-api-response-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** shape-api-response-timeout. */
     ::std::optional<::std::int64_t> shape_api_response_timeout() const {
         return integer_("shape-api-response-timeout");
     }
-    /** shape-js-url-or-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** shape-js-url-or-path. */
     ::std::optional<::std::string> shape_js_url_or_path() const { return text_("shape-js-url-or-path"); }
-    /** source-of-client-ip-address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-of-client-ip-address. */
     ::std::optional<::std::string> source_of_client_ip_address() const { return text_("source-of-client-ip-address"); }
-    /** telemetry-header-prefix. @throws bigip::not_loaded_error If the load did not read it. */
+    /** telemetry-header-prefix. */
     ::std::optional<::std::string> telemetry_header_prefix() const { return text_("telemetry-header-prefix"); }
-    /** telemetry-request-body-size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** telemetry-request-body-size. */
     ::std::optional<::std::int64_t> telemetry_request_body_size() const {
         return integer_("telemetry-request-body-size");
     }
-    /** tls-fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tls-fingerprint. */
     ::std::optional<::std::string> tls_fingerprint() const { return text_("tls-fingerprint"); }
-    /** use-proxy. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-proxy. */
     ::std::optional<::std::string> use_proxy() const { return text_("use-proxy"); }
-    /** use-sni. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-sni. */
     ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
-    /** web-applications-in-scope. @throws bigip::not_loaded_error If the load did not read it. */
+    /** web-applications-in-scope. */
     ::std::optional<::std::string> web_applications_in_scope() const { return text_("web-applications-in-scope"); }
 };
 
@@ -299,15 +324,15 @@ class BdProfile : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/block-responses`. Access: refer.
  */
-class BdProfileBlockResponse : public ::bigip::model::Object {
+class BdProfileBlockResponse : public ::bigip::model::Typed<BdProfileBlockResponse> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/block-responses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileBlockResponse(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileBlockResponse") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BdProfileBlockResponse(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BdProfileBlockResponse>(::std::move(view), observation) {}
 };
 
 /**
@@ -315,15 +340,15 @@ class BdProfileBlockResponse : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
  */
-class BdProfileMobileProtectedEndpoint : public ::bigip::model::Object {
+class BdProfileMobileProtectedEndpoint : public ::bigip::model::Typed<BdProfileMobileProtectedEndpoint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/mobile-protected-endpoints";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileMobileProtectedEndpoint(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileMobileProtectedEndpoint") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BdProfileMobileProtectedEndpoint(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BdProfileMobileProtectedEndpoint>(::std::move(view), observation) {}
 };
 
 /**
@@ -331,15 +356,15 @@ class BdProfileMobileProtectedEndpoint : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
  */
-class BdProfileProtectedEndpoint : public ::bigip::model::Object {
+class BdProfileProtectedEndpoint : public ::bigip::model::Typed<BdProfileProtectedEndpoint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/protected-endpoints";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileProtectedEndpoint(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileProtectedEndpoint") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BdProfileProtectedEndpoint(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BdProfileProtectedEndpoint>(::std::move(view), observation) {}
 };
 
 /**
@@ -347,15 +372,15 @@ class BdProfileProtectedEndpoint : public ::bigip::model::Object {
  *
  * Kind `saas/bd/profile/redirect-responses`. Access: refer.
  */
-class BdProfileRedirectResponse : public ::bigip::model::Object {
+class BdProfileRedirectResponse : public ::bigip::model::Typed<BdProfileRedirectResponse> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/redirect-responses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BdProfileRedirectResponse(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BdProfileRedirectResponse") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BdProfileRedirectResponse(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BdProfileRedirectResponse>(::std::move(view), observation) {}
 };
 
 /**
@@ -363,63 +388,49 @@ class BdProfileRedirectResponse : public ::bigip::model::Object {
  *
  * Kind `saas/csd/profile`. Access: read.
  */
-class CsdProfile : public ::bigip::model::Object {
+class CsdProfile : public ::bigip::model::Typed<CsdProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/csd/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CsdProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CsdProfile") {}
-    /** add-connecting-ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CsdProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CsdProfile>(::std::move(view), observation) {}
+    /** add-connecting-ip. */
     ::std::optional<::std::string> add_connecting_ip() const { return text_("add-connecting-ip"); }
-    /** api-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** api-hostname. */
     ::std::optional<::std::string> api_hostname() const { return text_("api-hostname"); }
-    /** api-proxy-destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** api-proxy-destination. */
     ::std::optional<::std::string> api_proxy_destination() const { return text_("api-proxy-destination"); }
-    /** connecting-ip-header. @throws bigip::not_loaded_error If the load did not read it. */
+    /** connecting-ip-header. */
     ::std::optional<::std::string> connecting_ip_header() const { return text_("connecting-ip-header"); }
-    /** gui-advanced. @throws bigip::not_loaded_error If the load did not read it. */
+    /** gui-advanced. */
     ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
-    /** js-inject-exclude-paths-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-exclude-paths-enable. */
     ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
         return text_("js-inject-exclude-paths-enable");
     }
-    /** js-inject-include-paths-enable. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-include-paths-enable. */
     ::std::optional<::std::string> js_inject_include_paths_enable() const {
         return text_("js-inject-include-paths-enable");
     }
-    /** js-inject-location. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-location. */
     ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
-    /** js-inject-script-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** js-inject-script-attribute. */
     ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
-    /** telemetry-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** telemetry-hostname. */
     ::std::optional<::std::string> telemetry_hostname() const { return text_("telemetry-hostname"); }
-    /** telemetry-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** telemetry-path. */
     ::std::optional<::std::string> telemetry_path() const { return text_("telemetry-path"); }
-    /** telemetry-proxy-destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** telemetry-proxy-destination. */
     ::std::optional<::std::string> telemetry_proxy_destination() const { return text_("telemetry-proxy-destination"); }
-    /** use-proxy-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-proxy-server. */
     ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
-    /** use-sni. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-sni. */
     ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
 };
 
-inline ::std::map<::std::string, ApAiProfileProtectedEndpoint> ApAiProfile::protected_endpoints() const {
-    return parts_<ApAiProfileProtectedEndpoint>();
-}
-inline ::std::map<::std::string, BdProfileBlockResponse> BdProfile::block_responses() const {
-    return parts_<BdProfileBlockResponse>();
-}
-inline ::std::map<::std::string, BdProfileMobileProtectedEndpoint> BdProfile::mobile_protected_endpoints() const {
-    return parts_<BdProfileMobileProtectedEndpoint>();
-}
-inline ::std::map<::std::string, BdProfileProtectedEndpoint> BdProfile::protected_endpoints() const {
-    return parts_<BdProfileProtectedEndpoint>();
-}
-inline ::std::map<::std::string, BdProfileRedirectResponse> BdProfile::redirect_responses() const {
-    return parts_<BdProfileRedirectResponse>();
-}
 } // namespace bigip::model::saas
 
 #endif

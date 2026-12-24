@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -55,8 +56,8 @@ public final class PolicyWebhook extends TypedObject implements Named<PolicyWebh
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<TriggerEvent> triggerEvent() {
-        return readWord("trigger-event", TriggerEvent.values());
+    public Optional<ValueOrText<TriggerEvent>> triggerEvent() {
+        return readOpenWord("trigger-event", TriggerEvent.values());
     }
 
     /**
@@ -108,8 +109,7 @@ public final class PolicyWebhook extends TypedObject implements Named<PolicyWebh
         INCIDENT_START("incident-start"),
         /** <code>incident-end</code>. */
         INCIDENT_END("incident-end"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

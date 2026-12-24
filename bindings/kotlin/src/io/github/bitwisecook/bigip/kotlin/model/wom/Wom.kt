@@ -220,7 +220,7 @@ val ProfileIsession.compression: String?
     get() = compression().orElse(null)
 
 /** compression-codecs. */
-val ProfileIsession.compressionCodecs: String?
+val ProfileIsession.compressionCodecs: List<String>?
     get() = compressionCodecs().orElse(null)
 
 /** data-encryption. Default: `disabled`. */

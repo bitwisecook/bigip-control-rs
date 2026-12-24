@@ -4423,7 +4423,7 @@ export class ProfileConnectivity extends $kinds.KindObject<
   /** compression. Default: `enabled`. */
   get compression(): string | null;
   /** compression-codecs. */
-  get compressionCodecs(): string | null;
+  get compressionCodecs(): readonly string[] | null;
   /** customization-group. */
   get customizationGroup(): string | null;
   /** defaults-from. */
@@ -4964,6 +4964,12 @@ export class ResourceAddressSpace extends $kinds.KindObject<
   get description(): string | null;
   /** discovery-interval. */
   get discoveryInterval(): number | null;
+  /** dns. */
+  get dns(): readonly string[] | null;
+  /** ipv4. */
+  get ipv4(): readonly string[] | null;
+  /** ipv6. */
+  get ipv6(): readonly string[] | null;
   /** last-discovery-time. */
   get lastDiscoveryTime(): string | null;
   /** max-response-size. */

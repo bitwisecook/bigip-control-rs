@@ -2392,6 +2392,15 @@ module BigIP
         # acct-application-id.
         def acct_application_id: () -> Integer?
 
+        # array-acct-application-id.
+        def array_acct_application_id: () -> Array[Integer | String]?
+
+        # array-auth-application-id.
+        def array_auth_application_id: () -> Array[Integer | String]?
+
+        # array-retransmission-result-codes.
+        def array_retransmission_result_codes: () -> Array[Integer | String]?
+
         # auth-application-id.
         def auth_application_id: () -> Integer?
 
@@ -6090,7 +6099,7 @@ module BigIP
         def app_service: () -> String?
 
         # controls.
-        def controls: () -> String?
+        def controls: () -> Array[String]?
 
         # copy-from.
         def copy_from: () -> String?
@@ -6122,7 +6131,7 @@ module BigIP
         def published_copy: () -> String?
 
         # requires.
-        def requires: () -> String?
+        def requires: () -> Array[String]?
 
         # status. Default: <tt>uninitialized</tt>.
         def status: () -> String?
@@ -8215,14 +8224,17 @@ module BigIP
         def unclean_shutdown: () -> bool?
         def unclean_shutdown?: () -> bool
 
+        # Extensions of a made certificate.
+        def cert_extension_includes: () -> Array[String]?
+
+        # Extensions of the hello message.
+        def hello_extension_includes: () -> Array[String]?
+
         # alert-timeout.
         def alert_timeout: () -> String?
 
         # app-service.
         def app_service: () -> String?
-
-        # cert-extension-includes.
-        def cert_extension_includes: () -> String?
 
         # crl-file.
         def crl_file: () -> String?
@@ -8589,6 +8601,16 @@ module BigIP
         # Gives <tt>unclean-shutdown</tt> its default.
         def clear_unclean_shutdown: () -> self
 
+        # Extensions of a made certificate.
+        def cert_extension_includes=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>cert-extension-includes</tt> its default.
+        def clear_cert_extension_includes: () -> self
+
+        # Extensions of the hello message.
+        def hello_extension_includes=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>hello-extension-includes</tt> its default.
+        def clear_hello_extension_includes: () -> self
+
         # alert-timeout.
         def alert_timeout=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>alert-timeout</tt> its default.
@@ -8598,11 +8620,6 @@ module BigIP
         def app_service=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
-
-        # cert-extension-includes.
-        def cert_extension_includes=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>cert-extension-includes</tt> its default.
-        def clear_cert_extension_includes: () -> self
 
         # crl-file.
         def crl_file=: ((String | ::BigIP::Model::later) value) -> void
@@ -9715,7 +9732,7 @@ module BigIP
         def response_parsing: () -> String?
 
         # sender-tag-class.
-        def sender_tag_class: () -> String?
+        def sender_tag_class: () -> Array[String]?
 
         # statistics-sample-interval. Default: <tt>20</tt>.
         def statistics_sample_interval: () -> Integer?
@@ -9805,6 +9822,9 @@ module BigIP
         # metadata-refresh-interval-ms.
         def metadata_refresh_interval_ms: () -> Integer?
 
+        # prefix.
+        def prefix: () -> Array[String]?
+
         # read-broker-list.
         def read_broker_list: () -> String?
 
@@ -9858,7 +9878,7 @@ module BigIP
         def content_detection: () -> String?
 
         # content-selection.
-        def content_selection: () -> String?
+        def content_selection: () -> Array[String]?
 
         # defaults-from.
         def defaults_from: () -> String?
@@ -9906,13 +9926,13 @@ module BigIP
         def encrypt_cookie_secret: () -> String?
 
         # encrypt-cookies.
-        def encrypt_cookies: () -> String?
+        def encrypt_cookies: () -> Array[String]?
 
         # fallback-host.
         def fallback_host: () -> String?
 
         # fallback-status-codes.
-        def fallback_status_codes: () -> String?
+        def fallback_status_codes: () -> Array[String]?
 
         # header-erase.
         def header_erase: () -> String?
@@ -9948,7 +9968,7 @@ module BigIP
         def response_chunking: () -> String?
 
         # response-headers-permitted.
-        def response_headers_permitted: () -> String?
+        def response_headers_permitted: () -> Array[String]?
 
         # server-agent-name. Default: <tt>BigIP</tt>.
         def server_agent_name: () -> String?
@@ -9963,7 +9983,7 @@ module BigIP
         def via_response: () -> String?
 
         # xff-alternative-names.
-        def xff_alternative_names: () -> String?
+        def xff_alternative_names: () -> Array[String]?
 
         # oneconnect-status-reuse.
         def oneconnect_status_reuse: () -> String?
@@ -10005,7 +10025,7 @@ module BigIP
         def clear_encrypt_cookie_secret: () -> self
 
         # encrypt-cookies.
-        def encrypt_cookies=: ((String | ::BigIP::Model::later) value) -> void
+        def encrypt_cookies=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>encrypt-cookies</tt> its default.
         def clear_encrypt_cookies: () -> self
 
@@ -10015,7 +10035,7 @@ module BigIP
         def clear_fallback_host: () -> self
 
         # fallback-status-codes.
-        def fallback_status_codes=: ((String | ::BigIP::Model::later) value) -> void
+        def fallback_status_codes=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>fallback-status-codes</tt> its default.
         def clear_fallback_status_codes: () -> self
 
@@ -10075,7 +10095,7 @@ module BigIP
         def clear_response_chunking: () -> self
 
         # response-headers-permitted.
-        def response_headers_permitted=: ((String | ::BigIP::Model::later) value) -> void
+        def response_headers_permitted=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>response-headers-permitted</tt> its default.
         def clear_response_headers_permitted: () -> self
 
@@ -10100,7 +10120,7 @@ module BigIP
         def clear_via_response: () -> self
 
         # xff-alternative-names.
-        def xff_alternative_names=: ((String | ::BigIP::Model::later) value) -> void
+        def xff_alternative_names=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>xff-alternative-names</tt> its default.
         def clear_xff_alternative_names: () -> self
 
@@ -10135,10 +10155,10 @@ module BigIP
         def buffer_size: () -> Integer?
 
         # content-type-exclude.
-        def content_type_exclude: () -> String?
+        def content_type_exclude: () -> Array[String]?
 
         # content-type-include.
-        def content_type_include: () -> String?
+        def content_type_include: () -> Array[String]?
 
         # cpu-saver.
         def cpu_saver: () -> String?
@@ -10180,10 +10200,10 @@ module BigIP
         def selective: () -> String?
 
         # uri-exclude.
-        def uri_exclude: () -> String?
+        def uri_exclude: () -> Array[String]?
 
         # uri-include.
-        def uri_include: () -> String?
+        def uri_include: () -> Array[String]?
 
         # vary-header.
         def vary_header: () -> String?
@@ -10220,12 +10240,12 @@ module BigIP
         def clear_buffer_size: () -> self
 
         # content-type-exclude.
-        def content_type_exclude=: ((String | ::BigIP::Model::later) value) -> void
+        def content_type_exclude=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>content-type-exclude</tt> its default.
         def clear_content_type_exclude: () -> self
 
         # content-type-include.
-        def content_type_include=: ((String | ::BigIP::Model::later) value) -> void
+        def content_type_include=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>content-type-include</tt> its default.
         def clear_content_type_include: () -> self
 
@@ -10295,12 +10315,12 @@ module BigIP
         def clear_selective: () -> self
 
         # uri-exclude.
-        def uri_exclude=: ((String | ::BigIP::Model::later) value) -> void
+        def uri_exclude=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>uri-exclude</tt> its default.
         def clear_uri_exclude: () -> self
 
         # uri-include.
-        def uri_include=: ((String | ::BigIP::Model::later) value) -> void
+        def uri_include=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>uri-include</tt> its default.
         def clear_uri_include: () -> self
 
@@ -10343,7 +10363,7 @@ module BigIP
         def _edit: (::BigIP::Transaction tx) -> ProfileHttp2Edit
 
         # activation-modes. Default: <tt>alpn npn</tt>.
-        def activation_modes: () -> String?
+        def activation_modes: () -> Array[:alpn | :npn | :always | String]?
 
         # app-service.
         def app_service: () -> String?
@@ -10394,7 +10414,7 @@ module BigIP
         KIND: String
 
         # activation-modes. Default: <tt>alpn npn</tt>.
-        def activation_modes=: ((String | ::BigIP::Model::later) value) -> void
+        def activation_modes=: ((Array[:alpn | :npn | :always | String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>activation-modes</tt> its default.
         def clear_activation_modes: () -> self
 
@@ -11288,7 +11308,7 @@ module BigIP
         def app_service: () -> String?
 
         # clients.
-        def clients: () -> String?
+        def clients: () -> Array[::BigIP::Network | String]?
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Ltm::ProfileRadius)?
@@ -11499,7 +11519,7 @@ module BigIP
         def app_service: () -> String?
 
         # bypass-list.
-        def bypass_list: () -> String?
+        def bypass_list: () -> Array[String]?
 
         # client-caching-type. Default: <tt>cache-css-js</tt>.
         def client_caching_type: () -> String?
@@ -11532,7 +11552,7 @@ module BigIP
         def tm_partition: () -> String?
 
         # rewrite-list.
-        def rewrite_list: () -> String?
+        def rewrite_list: () -> Array[String]?
 
         # rewrite-mode. Default: <tt>portal</tt>.
         def rewrite_mode: () -> String?
@@ -11823,6 +11843,12 @@ module BigIP
         # Untrusted server certificate. Default: <tt>drop</tt>.
         def untrusted_cert_response_control: () -> (:drop | :ignore | :mask | String)?
 
+        # Extensions of a delegated certificate.
+        def c3d_cert_extension_includes: () -> Array[String]?
+
+        # Custom extensions of a delegated certificate.
+        def c3d_cert_extension_custom_oids: () -> Array[String]?
+
         # alert-timeout.
         def alert_timeout: () -> String?
 
@@ -11969,7 +11995,7 @@ module BigIP
         def clear_ciphers: () -> self
 
         # Frequency of server authentication.
-        def authenticate=: ((:always | :once | ::BigIP::Model::later) value) -> void
+        def authenticate=: ((:always | :once | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>authenticate</tt> its default.
         def clear_authenticate: () -> self
 
@@ -11994,12 +12020,12 @@ module BigIP
         def clear_ca_file: () -> self
 
         # Expired server certificate. Default: <tt>drop</tt>.
-        def expire_cert_response_control=: ((:drop | :ignore | :mask | ::BigIP::Model::later) value) -> void
+        def expire_cert_response_control=: ((:drop | :ignore | :mask | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>expire-cert-response-control</tt> its default.
         def clear_expire_cert_response_control: () -> self
 
         # Server certificate. Default: <tt>ignore</tt>.
-        def peer_cert_mode=: ((:ignore | :require | ::BigIP::Model::later) value) -> void
+        def peer_cert_mode=: ((:ignore | :require | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>peer-cert-mode</tt> its default.
         def clear_peer_cert_mode: () -> self
 
@@ -12009,9 +12035,19 @@ module BigIP
         def clear_server_name: () -> self
 
         # Untrusted server certificate. Default: <tt>drop</tt>.
-        def untrusted_cert_response_control=: ((:drop | :ignore | :mask | ::BigIP::Model::later) value) -> void
+        def untrusted_cert_response_control=: ((:drop | :ignore | :mask | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>untrusted-cert-response-control</tt> its default.
         def clear_untrusted_cert_response_control: () -> self
+
+        # Extensions of a delegated certificate.
+        def c3d_cert_extension_includes=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-cert-extension-includes</tt> its default.
+        def clear_c3d_cert_extension_includes: () -> self
+
+        # Custom extensions of a delegated certificate.
+        def c3d_cert_extension_custom_oids=: ((Array[String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>c3d-cert-extension-custom-oids</tt> its default.
+        def clear_c3d_cert_extension_custom_oids: () -> self
 
         # alert-timeout.
         def alert_timeout=: ((String | ::BigIP::Model::later) value) -> void
@@ -12345,7 +12381,7 @@ module BigIP
         def tm_partition: () -> String?
 
         # protocol-versions. Default: <tt>socks4 socks4a socks5</tt>.
-        def protocol_versions: () -> String?
+        def protocol_versions: () -> Array[:socks4 | :socks4a | :socks5 | String]?
 
         # route-domain.
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
@@ -13734,16 +13770,16 @@ module BigIP
         def cache_size: () -> Integer?
 
         # cache-uri-exclude.
-        def cache_uri_exclude: () -> String?
+        def cache_uri_exclude: () -> Array[String]?
 
         # cache-uri-include.
-        def cache_uri_include: () -> String?
+        def cache_uri_include: () -> Array[String]?
 
         # cache-uri-include-override.
-        def cache_uri_include_override: () -> String?
+        def cache_uri_include_override: () -> Array[String]?
 
         # cache-uri-pinned.
-        def cache_uri_pinned: () -> String?
+        def cache_uri_pinned: () -> Array[String]?
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Ltm::ProfileWebAcceleration)?
@@ -13816,22 +13852,22 @@ module BigIP
         def clear_cache_size: () -> self
 
         # cache-uri-exclude.
-        def cache_uri_exclude=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_exclude=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-exclude</tt> its default.
         def clear_cache_uri_exclude: () -> self
 
         # cache-uri-include.
-        def cache_uri_include=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_include=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-include</tt> its default.
         def clear_cache_uri_include: () -> self
 
         # cache-uri-include-override.
-        def cache_uri_include_override=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_include_override=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-include-override</tt> its default.
         def clear_cache_uri_include_override: () -> self
 
         # cache-uri-pinned.
-        def cache_uri_pinned=: ((String | ::BigIP::Model::later) value) -> void
+        def cache_uri_pinned=: ((Array[String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>cache-uri-pinned</tt> its default.
         def clear_cache_uri_pinned: () -> self
 
@@ -13926,13 +13962,13 @@ module BigIP
         def multiple_query_matches: () -> String?
 
         # namespace-mappings.
-        def namespace_mappings: () -> String?
+        def namespace_mappings: () -> Array[String]?
 
         # tm-partition.
         def tm_partition: () -> String?
 
         # xpath-queries.
-        def xpath_queries: () -> String?
+        def xpath_queries: () -> Array[String]?
       end
 
       # iRule.
@@ -14533,7 +14569,7 @@ module BigIP
         def last_hop_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # Mask. Address mask for matching a network virtual destination.
-        def mask: () -> String?
+        def mask: () -> (:any | :any6 | String)?
 
         # Connection mirroring. Controls connection state mirroring to the standby member. Default: <tt>disabled</tt>.
         def mirror: () -> bool?
@@ -14824,7 +14860,7 @@ module BigIP
         def clear_last_hop_pool: () -> self
 
         # Mask. Address mask for matching a network virtual destination.
-        def mask=: ((String | ::BigIP::Model::later) value) -> void
+        def mask=: ((:any | :any6 | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>mask</tt> its default.
         def clear_mask: () -> self
 

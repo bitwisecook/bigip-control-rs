@@ -250,8 +250,8 @@ module BigIP
         end
 
         # The conversion from the value of an Observation, for a shape with a value.
-        def reader(shape, words)
-          case shape
+        def reader(field, words)
+          case field.fetch("shape")
           when "integer" then method(:integer)
           when "integer-or-word"
             ->(value) { value.is_a?(Integer) || text(value).match?(/\A-?\d+\z/) ? integer(value) : words.fetch(text(value), text(value)) }
@@ -261,6 +261,7 @@ module BigIP
           when "address" then ->(value) { Address.parse(text(value)) }
           when "endpoint" then ->(value) { Endpoint.parse(text(value)) }
           when "network" then ->(value) { Network.parse(text(value)) }
+          when "list" then list(field.fetch("items"), words)
           else method(:text)
           end
         end
@@ -269,6 +270,7 @@ module BigIP
         def writer(field, words)
           id = field.fetch("id").freeze
           to = field.fetch("to")
+          closed = field.fetch("closed")
           case field.fetch("shape")
           when "flag" then ->(value) { boolean(id, value) }
           when "switch"
@@ -276,7 +278,13 @@ module BigIP
             ->(value) { boolean(id, value) ? on : off }
           when "integer" then ->(value) { check(id, value, Integer) }
           when "integer-or-word" then ->(value) { value.is_a?(Integer) ? value : word(id, words, value) }
-          when "words" then ->(value) { word(id, words, value) }
+          when "words" then ->(value) { word(id, words, value, closed) }
+          when "list"
+            lambda do |value|
+              raise TypeError, "#{id} takes an Array" unless value.respond_to?(:map)
+
+              value.map { |item| words.empty? ? plain(item) : word(id, words, item, closed) }
+            end
           when "time" then ->(value) { check(id, value, Time).to_i }
           when "link" then ->(value) { linked(id, to, value) }
           when "link-or-word"
@@ -289,7 +297,7 @@ module BigIP
             end
           when "monitors"
             ->(value) { value.is_a?(Array) ? MonitorRule.all(value).to_s : linked(id, to, value) }
-          else ->(value) { value.is_a?(Integer) || value == true || value == false ? value : value.to_s }
+          else method(:plain)
           end
         end
 
@@ -309,6 +317,28 @@ module BigIP
           Model.const_get(name, false) if name
         end
 
+        def plain(value)
+          value.is_a?(Integer) || value == true || value == false ? value : value.to_s
+        end
+
+        # The conversion of a list. An item that does not fit stays text, such as ALL between networks.
+        def list(items, words)
+          item = case items
+                 when "integer" then ->(text) { Integer(text, 10) }
+                 when "address" then Address.method(:parse)
+                 when "network" then Network.method(:parse)
+                 else ->(text) { words.fetch(text, text) }
+                 end
+          lambda do |value|
+            texts = value.is_a?(Array) ? value.map { |one| text(one) } : [text(value)] - ["", "none"]
+            texts.map do |text|
+              item.call(text)
+            rescue ArgumentError
+              text
+            end.freeze
+          end
+        end
+
         def integer(value)
           value.is_a?(Integer) ? value : Integer(text(value), 10)
         end
@@ -325,9 +355,9 @@ module BigIP
           value
         end
 
-        def word(id, words, value)
+        def word(id, words, value, closed = true)
           return words.key(value) if value.is_a?(Symbol) && words.value?(value)
-          return value if value.is_a?(String) && words.key?(value)
+          return value if value.is_a?(String) && (words.key?(value) || !closed)
 
           raise ArgumentError, "#{id} takes one of #{words.values.map(&:inspect).join(', ')}, not #{value.inspect}"
         end
@@ -379,7 +409,7 @@ module BigIP
                  when "parts" then -> { Kinds.parts(self, id, part) }
                  when "monitors" then -> { Kinds.monitors(self, id) }
                  else
-                   convert = reader(field.fetch("shape"), words)
+                   convert = reader(field, words)
                    -> { Kinds.read(self, id, convert) }
                  end
           type.__send__(:define_method, name, &body)

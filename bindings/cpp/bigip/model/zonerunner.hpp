@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `zonerunner`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `zonerunner`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `zonerunner`. */
@@ -31,27 +31,30 @@ class ZoneEdit;
  *
  * Kind `zonerunner/options`. Access: manage.
  */
-class Options : public ::bigip::model::Object {
+class Options : public ::bigip::model::Typed<Options> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/options";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Options(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Options") {}
-    /** Recursion. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = OptionsEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Options(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Options>(::std::move(view), observation) {}
+    /** Recursion. */
     ::std::optional<bool> recursion() const { return flag_("recursion"); }
-    /** Version answer. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Version answer. */
     ::std::optional<::std::string> version() const { return text_("version"); }
-    /** Maximum journal size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Maximum journal size. */
     ::std::optional<::std::string> max_journal_size() const { return text_("max-journal-size"); }
-    /** Check integrity. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Check integrity. */
     ::std::optional<bool> check_integrity() const { return flag_("check-integrity"); }
 };
 
 /**
- * The changes to one `zonerunner/options` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `zonerunner/options` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class OptionsEdit : public ::bigip::model::Edit {
   public:
@@ -61,26 +64,50 @@ class OptionsEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    OptionsEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "OptionsEdit", ::std::move(path)) {}
-    /** Sets `recursion`. */
-    void recursion(bool value) { assign_("recursion", ::bigip::Value(value)); }
-    void recursion(const char *) = delete;
+    OptionsEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Recursion. */
+    OptionsEdit &recursion(bool value) {
+        assign_("recursion", ::bigip::Value(value));
+        return *this;
+    }
+    OptionsEdit &recursion(const char *) = delete;
     /** Gives `recursion` back its default. */
-    void clear_recursion() { unset_("recursion"); }
-    /** Sets `version`. */
-    void version(::std::string_view value) { assign_("version", ::bigip::Value(value)); }
+    OptionsEdit &clear_recursion() {
+        unset_("recursion");
+        return *this;
+    }
+    /** Version answer. */
+    OptionsEdit &version(::std::string_view value) {
+        assign_("version", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `version` back its default. */
-    void clear_version() { unset_("version"); }
-    /** Sets `max-journal-size`. */
-    void max_journal_size(::std::string_view value) { assign_("max-journal-size", ::bigip::Value(value)); }
+    OptionsEdit &clear_version() {
+        unset_("version");
+        return *this;
+    }
+    /** Maximum journal size. */
+    OptionsEdit &max_journal_size(::std::string_view value) {
+        assign_("max-journal-size", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-journal-size` back its default. */
-    void clear_max_journal_size() { unset_("max-journal-size"); }
-    /** Sets `check-integrity`. */
-    void check_integrity(bool value) { assign_("check-integrity", ::bigip::Value(value)); }
-    void check_integrity(const char *) = delete;
+    OptionsEdit &clear_max_journal_size() {
+        unset_("max-journal-size");
+        return *this;
+    }
+    /** Check integrity. */
+    OptionsEdit &check_integrity(bool value) {
+        assign_("check-integrity", ::bigip::Value(value));
+        return *this;
+    }
+    OptionsEdit &check_integrity(const char *) = delete;
     /** Gives `check-integrity` back its default. */
-    void clear_check_integrity() { unset_("check-integrity"); }
+    OptionsEdit &clear_check_integrity() {
+        unset_("check-integrity");
+        return *this;
+    }
 };
 
 /**
@@ -88,24 +115,26 @@ class OptionsEdit : public ::bigip::model::Edit {
  *
  * Kind `zonerunner/record`. Access: manage.
  */
-class Record : public ::bigip::model::Object {
+class Record : public ::bigip::model::Typed<Record> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/record";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Record(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Record") {}
-    /** TTL. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = RecordEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Record(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Record>(::std::move(view), observation) {}
+    /** TTL. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** Data of each record, one on each line, in sorted order. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** Data of each record, one on each line, in sorted order. */
     ::std::optional<::std::string> data() const { return text_("data"); }
 };
 
 /**
- * The changes to one `zonerunner/record` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `zonerunner/record` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class RecordEdit : public ::bigip::model::Edit {
   public:
@@ -115,16 +144,28 @@ class RecordEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    RecordEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "RecordEdit", ::std::move(path)) {}
-    /** Sets `ttl`. */
-    void ttl(::std::int64_t value) { assign_("ttl", ::bigip::Value(value)); }
+    RecordEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** TTL. */
+    RecordEdit &ttl(::std::int64_t value) {
+        assign_("ttl", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `ttl` back its default. */
-    void clear_ttl() { unset_("ttl"); }
-    /** Sets `data`. */
-    void data(::std::string_view value) { assign_("data", ::bigip::Value(value)); }
+    RecordEdit &clear_ttl() {
+        unset_("ttl");
+        return *this;
+    }
+    /** Data of each record, one on each line, in sorted order. */
+    RecordEdit &data(::std::string_view value) {
+        assign_("data", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `data` back its default. */
-    void clear_data() { unset_("data"); }
+    RecordEdit &clear_data() {
+        unset_("data");
+        return *this;
+    }
 };
 
 /**
@@ -132,25 +173,26 @@ class RecordEdit : public ::bigip::model::Edit {
  *
  * Kind `zonerunner/view`. Access: manage.
  */
-class ViewObject : public ::bigip::model::Object {
+class ViewObject : public ::bigip::model::Typed<ViewObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/view";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ViewObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ViewObject") {}
-    /** Clients that the view matches, after its own address. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** The class that changes an object of the kind. */
+    using Edit = ViewObjectEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ViewObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ViewObject>(::std::move(view), observation) {}
+    /** Clients that the view matches, after its own address. */
     ::std::optional<::std::string> match_clients() const { return text_("match-clients"); }
-    /** Loopback address of the view. The device sets it. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::bigip::AddressText> address() const { return address_("address"); }
+    /** Loopback address of the view. The device sets it. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
 };
 
 /**
- * The changes to one `zonerunner/view` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `zonerunner/view` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class ViewObjectEdit : public ::bigip::model::Edit {
   public:
@@ -160,12 +202,18 @@ class ViewObjectEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    ViewObjectEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "ViewObjectEdit", ::std::move(path)) {}
-    /** Sets `match-clients`. */
-    void match_clients(::std::string_view value) { assign_("match-clients", ::bigip::Value(value)); }
+    ViewObjectEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Clients that the view matches, after its own address. */
+    ViewObjectEdit &match_clients(::std::string_view value) {
+        assign_("match-clients", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `match-clients` back its default. */
-    void clear_match_clients() { unset_("match-clients"); }
+    ViewObjectEdit &clear_match_clients() {
+        unset_("match-clients");
+        return *this;
+    }
 };
 
 /**
@@ -173,32 +221,33 @@ class ViewObjectEdit : public ::bigip::model::Edit {
  *
  * Kind `zonerunner/zone`. Access: manage.
  */
-class Zone : public ::bigip::model::Object {
+class Zone : public ::bigip::model::Typed<Zone> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/zone";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Zone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Zone") {}
-    /** Zone type. Default: `master`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If
-     * the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = ZoneEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Zone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Zone>(::std::move(view), observation) {}
+    /** Zone type. Default: `master`. Only a replacement of the object changes it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** Clients that can send a dynamic update. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Clients that can send a dynamic update. */
     ::std::optional<::std::string> allow_update() const { return text_("allow-update"); }
     /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the
-     * object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+     * object changes it. */
     ::std::optional<::std::string> soa() const { return text_("soa"); }
-    /** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. @throws
-     * bigip::not_loaded_error If the load did not read it. */
+    /** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. */
     ::std::optional<::std::string> name_servers() const { return text_("name-servers"); }
-    /** Zone file. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Zone file. The device sets it. */
     ::std::optional<::std::string> file() const { return text_("file"); }
 };
 
 /**
- * The changes to one `zonerunner/zone` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `zonerunner/zone` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class ZoneEdit : public ::bigip::model::Edit {
   public:
@@ -208,24 +257,49 @@ class ZoneEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    ZoneEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "ZoneEdit", ::std::move(path)) {}
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    ZoneEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Zone type. Default: `master`. Only a replacement of the object changes it. */
+    ZoneEdit &type(::std::string_view value) {
+        assign_("type", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `allow-update`. */
-    void allow_update(::std::string_view value) { assign_("allow-update", ::bigip::Value(value)); }
+    ZoneEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** Clients that can send a dynamic update. */
+    ZoneEdit &allow_update(::std::string_view value) {
+        assign_("allow-update", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `allow-update` back its default. */
-    void clear_allow_update() { unset_("allow-update"); }
-    /** Sets `soa`. */
-    void soa(::std::string_view value) { assign_("soa", ::bigip::Value(value)); }
+    ZoneEdit &clear_allow_update() {
+        unset_("allow-update");
+        return *this;
+    }
+    /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the
+     * object changes it. */
+    ZoneEdit &soa(::std::string_view value) {
+        assign_("soa", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `soa` back its default. */
-    void clear_soa() { unset_("soa"); }
-    /** Sets `name-servers`. */
-    void name_servers(::std::string_view value) { assign_("name-servers", ::bigip::Value(value)); }
+    ZoneEdit &clear_soa() {
+        unset_("soa");
+        return *this;
+    }
+    /** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. */
+    ZoneEdit &name_servers(::std::string_view value) {
+        assign_("name-servers", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `name-servers` back its default. */
-    void clear_name_servers() { unset_("name-servers"); }
+    ZoneEdit &clear_name_servers() {
+        unset_("name-servers");
+        return *this;
+    }
 };
 
 } // namespace bigip::model::zonerunner

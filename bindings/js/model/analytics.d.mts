@@ -2345,7 +2345,7 @@ export class PredefinedReport extends $kinds.KindObject<
   /** limit. Default: `10`. */
   get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly string[] | null;
   /** module. Default: `asm`. */
   get module(): string | null;
   /** module-name. */

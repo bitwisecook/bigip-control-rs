@@ -1257,12 +1257,19 @@ class DosIpUncommonProtolist(Object):
     @property
     def description(self) -> str | None:
         """description."""
+    @property
+    def entries(self) -> tuple[str, ...] | None:
+        """entries."""
 
 class DosIpv6ExtHdr(Object):
     """security/dos/ipv6-ext-hdr.
 
-    Kind ``security/dos/ipv6-ext-hdr``. Access: refer.
+    Kind ``security/dos/ipv6-ext-hdr``. Access: read.
     """
+
+    @property
+    def frame_types(self) -> tuple[str, ...] | None:
+        """frame-types."""
 
 class DosL4bdosFileObject(Object):
     """security/dos/l4bdos-file-object.

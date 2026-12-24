@@ -2435,8 +2435,8 @@ bigip_sys_application_template_get_requires_bigip_version_min(bigip_sys_applicat
 /** requires-modules. */
 static inline bigip_got
 bigip_sys_application_template_get_requires_modules(bigip_sys_application_template object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "requires-modules", value);
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "requires-modules", value);
 }
 /** signing-action. Default: `none`. */
 static inline bigip_got
@@ -2890,6 +2890,12 @@ static inline bigip_got
 bigip_sys_crypto_ca_bundle_manager_get_include_bundle(bigip_sys_crypto_ca_bundle_manager object,
                                                       bigip_names *value) {
     return bigip_model_links(object.observation, "include-bundle", value);
+}
+/** include-url. */
+static inline bigip_got
+bigip_sys_crypto_ca_bundle_manager_get_include_url(bigip_sys_crypto_ca_bundle_manager object,
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "include-url", value);
 }
 
 // sys/crypto/cert
@@ -7125,8 +7131,8 @@ static inline bool bigip_sys_httpd_of(const bigip_observation *observation,
     return bigip_model_of(observation, "sys/httpd", &object->observation);
 }
 /** allow. */
-static inline bigip_got bigip_sys_httpd_get_allow(bigip_sys_httpd object, const char **value) {
-    return bigip_model_text(object.observation, "allow", value);
+static inline bigip_got bigip_sys_httpd_get_allow(bigip_sys_httpd object, bigip_names *value) {
+    return bigip_model_links(object.observation, "allow", value);
 }
 /** auth-name. */
 static inline bigip_got bigip_sys_httpd_get_auth_name(bigip_sys_httpd object, const char **value) {
@@ -7678,8 +7684,8 @@ static inline bool bigip_sys_icontrol_soap_of(const bigip_observation *observati
 }
 /** allow. */
 static inline bigip_got bigip_sys_icontrol_soap_get_allow(bigip_sys_icontrol_soap object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "allow", value);
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "allow", value);
 }
 
 // sys/integrity/status-check
@@ -8532,8 +8538,8 @@ static inline bigip_got bigip_sys_management_dhcp_get_hostname(bigip_sys_managem
 /** request-options. */
 static inline bigip_got
 bigip_sys_management_dhcp_get_request_options(bigip_sys_management_dhcp object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "request-options", value);
+                                              bigip_names *value) {
+    return bigip_model_links(object.observation, "request-options", value);
 }
 /** send-options. */
 static inline bigip_got bigip_sys_management_dhcp_get_send_options(bigip_sys_management_dhcp object,
@@ -9686,8 +9692,8 @@ static inline bool bigip_sys_snmp_of(const bigip_observation *observation, bigip
 }
 /** agent-addresses. */
 static inline bigip_got bigip_sys_snmp_get_agent_addresses(bigip_sys_snmp object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "agent-addresses", value);
+                                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "agent-addresses", value);
 }
 /** agent-trap. */
 static inline bigip_got bigip_sys_snmp_get_agent_trap(bigip_sys_snmp object, const char **value) {
@@ -9695,8 +9701,8 @@ static inline bigip_got bigip_sys_snmp_get_agent_trap(bigip_sys_snmp object, con
 }
 /** allowed-addresses. */
 static inline bigip_got bigip_sys_snmp_get_allowed_addresses(bigip_sys_snmp object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "allowed-addresses", value);
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "allowed-addresses", value);
 }
 /** auth-trap. */
 static inline bigip_got bigip_sys_snmp_get_auth_trap(bigip_sys_snmp object, const char **value) {
@@ -10467,8 +10473,8 @@ static inline bool bigip_sys_sshd_of(const bigip_observation *observation, bigip
     return bigip_model_of(observation, "sys/sshd", &object->observation);
 }
 /** allow. */
-static inline bigip_got bigip_sys_sshd_get_allow(bigip_sys_sshd object, const char **value) {
-    return bigip_model_text(object.observation, "allow", value);
+static inline bigip_got bigip_sys_sshd_get_allow(bigip_sys_sshd object, bigip_names *value) {
+    return bigip_model_links(object.observation, "allow", value);
 }
 /** banner. */
 static inline bigip_got bigip_sys_sshd_get_banner(bigip_sys_sshd object, const char **value) {

@@ -75,14 +75,19 @@ pub fn range(variable: &Observation) -> Option<ValueRange> {
 /// Whether a field of an object holds a secret.
 #[must_use]
 pub fn is_secret(object: &Observation, field: &str) -> bool {
-    if !is_variable(&object.key.kind) {
+    let name = object.key.name.as_deref().unwrap_or_default();
+    is_secret_of(&object.key.kind, name, range(object).as_ref(), field)
+}
+
+/// Whether a field of an object with this kind and name holds a secret. The
+/// range is that of a variable, if the source gave it.
+#[must_use]
+pub fn is_secret_of(kind: &Kind, name: &str, range: Option<&ValueRange>, field: &str) -> bool {
+    if !is_variable(kind) {
         return is_secret_field(field);
     }
-    let text = || {
-        range(object).map(|range| matches!(range, ValueRange::Text { .. } | ValueRange::Other(_)))
-    };
-    matches!(field, VALUE | DEFAULT)
-        && is_secret_variable(object.key.name.as_deref().unwrap_or_default(), text())
+    let text = range.map(|range| matches!(range, ValueRange::Text { .. } | ValueRange::Other(_)));
+    matches!(field, VALUE | DEFAULT) && is_secret_variable(name, text)
 }
 
 /// The change of an edit. A reset writes the default that the device gave, so

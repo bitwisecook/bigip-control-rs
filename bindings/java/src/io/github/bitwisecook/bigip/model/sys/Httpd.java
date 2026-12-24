@@ -9,8 +9,11 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,8 +47,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allow() {
-        return readText("allow");
+    public Optional<List<ValueOrText<Network>>> allow() {
+        return readList("allow", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**

@@ -37,6 +37,10 @@ path = "variables.toml"
 form = "pack"
 
 [[input]]
+path = "lists.toml"
+form = "pack"
+
+[[input]]
 path = "declared.toml"
 form = "pack"
 

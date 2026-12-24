@@ -882,6 +882,25 @@ func (o NetIpsecIkeDaemon) LogPublisher() (SysLogConfigPublisher, error) {
 // NattKeepAlive returns natt-keep-alive. natt-keep-alive. Default: 0.
 func (o NetIpsecIkeDaemon) NattKeepAlive() (int64, error) { return integer(o.node, "natt-keep-alive") }
 
+// NetIpsecIkePeerVersion is a word of the method Version of [NetIpsecIkePeer]. A device of a later version
+// can give another word.
+type NetIpsecIkePeerVersion string
+
+// The words that the catalogue has.
+const (
+	NetIpsecIkePeerVersionV1 NetIpsecIkePeerVersion = "v1"
+	NetIpsecIkePeerVersionV2 NetIpsecIkePeerVersion = "v2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetIpsecIkePeerVersion) Known() bool {
+	switch word {
+	case NetIpsecIkePeerVersionV1, NetIpsecIkePeerVersionV2:
+		return true
+	}
+	return false
+}
+
 // NetIpsecIkePeer is an object of the kind net/ipsec/ike-peer.
 //
 // net/ipsec/ike-peer.
@@ -1019,7 +1038,9 @@ func (o NetIpsecIkePeer) TrafficSelector() (string, error) { return text(o.node,
 func (o NetIpsecIkePeer) VerifyCert() (string, error) { return text(o.node, "verify-cert") }
 
 // Version returns version. version. Default: v1.
-func (o NetIpsecIkePeer) Version() (string, error) { return text(o.node, "version") }
+func (o NetIpsecIkePeer) Version() ([]NetIpsecIkePeerVersion, error) {
+	return list(o.node, "version", asWord[NetIpsecIkePeerVersion])
+}
 
 // Ip4DHCP returns ip4-dhcp. ip4-dhcp.
 func (o NetIpsecIkePeer) Ip4DHCP() (string, error) { return text(o.node, "ip4-dhcp") }
@@ -1057,6 +1078,24 @@ func (o NetIpsecIkePeer) OCSPReauthFailOpen() (string, error) {
 
 // PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip.
 func (o NetIpsecIkePeer) PeerDynamicIP() (string, error) { return text(o.node, "peer-dynamic-ip") }
+
+// Phase1EncryptAlgorithms returns phase1-encrypt-algorithms. phase1-encrypt-algorithms.
+func (o NetIpsecIkePeer) Phase1EncryptAlgorithms() ([]string, error) {
+	return list(o.node, "phase1-encrypt-algorithms", asWord[string])
+}
+
+// Phase1HashAlgorithms returns phase1-hash-algorithms. phase1-hash-algorithms.
+func (o NetIpsecIkePeer) Phase1HashAlgorithms() ([]string, error) {
+	return list(o.node, "phase1-hash-algorithms", asWord[string])
+}
+
+// Phase1PerfectForwardSecrecies returns phase1-perfect-forward-secrecies. phase1-perfect-forward-secrecies.
+func (o NetIpsecIkePeer) Phase1PerfectForwardSecrecies() ([]string, error) {
+	return list(o.node, "phase1-perfect-forward-secrecies", asWord[string])
+}
+
+// Prfs returns prfs. prfs.
+func (o NetIpsecIkePeer) Prfs() ([]string, error) { return list(o.node, "prfs", asWord[string]) }
 
 // RemotePort returns remote-port. remote-port.
 func (o NetIpsecIkePeer) RemotePort() (int64, error) { return integer(o.node, "remote-port") }
@@ -1158,6 +1197,21 @@ func (o NetIpsecIpsecPolicy) TunnelLocalAddress() (string, error) {
 // TunnelRemoteAddress returns tunnel-remote-address. tunnel-remote-address.
 func (o NetIpsecIpsecPolicy) TunnelRemoteAddress() (string, error) {
 	return text(o.node, "tunnel-remote-address")
+}
+
+// IkePhase2AuthAlgorithms returns ike-phase2-auth-algorithms. ike-phase2-auth-algorithms.
+func (o NetIpsecIpsecPolicy) IkePhase2AuthAlgorithms() ([]string, error) {
+	return list(o.node, "ike-phase2-auth-algorithms", asWord[string])
+}
+
+// IkePhase2EncryptAlgorithms returns ike-phase2-encrypt-algorithms. ike-phase2-encrypt-algorithms.
+func (o NetIpsecIpsecPolicy) IkePhase2EncryptAlgorithms() ([]string, error) {
+	return list(o.node, "ike-phase2-encrypt-algorithms", asWord[string])
+}
+
+// IkePhase2PerfectForwardSecrecies returns ike-phase2-perfect-forward-secrecies. ike-phase2-perfect-forward-secrecies.
+func (o NetIpsecIpsecPolicy) IkePhase2PerfectForwardSecrecies() ([]string, error) {
+	return list(o.node, "ike-phase2-perfect-forward-secrecies", asWord[string])
 }
 
 // IsAccessIpsec returns is-access-ipsec. is-access-ipsec.
@@ -3057,7 +3111,7 @@ func (NetSelfAllow) Kind() string { return KindNetSelfAllow }
 func (o NetSelfAllow) Ref() Ref[NetSelfAllow] { return Ref[NetSelfAllow]{o.NativeKey()} }
 
 // Defaults returns defaults. defaults.
-func (o NetSelfAllow) Defaults() (string, error) { return text(o.node, "defaults") }
+func (o NetSelfAllow) Defaults() ([]string, error) { return list(o.node, "defaults", asWord[string]) }
 
 // NetSelfFwActive is an object of the kind net/self/fw-active.
 //

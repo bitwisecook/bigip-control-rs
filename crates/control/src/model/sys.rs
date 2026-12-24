@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -490,8 +490,8 @@ impl<'v> ApplicationTemplate<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn requires_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("requires-modules")
+    pub fn requires_modules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("requires-modules")
     }
 
     /// signing-action. Default: `none`.
@@ -1014,6 +1014,14 @@ impl<'v> CryptoCaBundleManager<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn include_bundle(&self) -> Result<Links<'v, FileSslCert<'v>>, Error> {
         self.0.links("include-bundle")
+    }
+
+    /// include-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_url(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("include-url")
     }
 }
 
@@ -6467,8 +6475,8 @@ impl<'v> Httpd<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow")
+    pub fn allow(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allow")
     }
 
     /// auth-name.
@@ -7174,8 +7182,8 @@ impl<'v> IcontrolSoap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow")
+    pub fn allow(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allow")
     }
 }
 
@@ -8182,8 +8190,8 @@ impl<'v> ManagementDhcp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn request_options(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("request-options")
+    pub fn request_options(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("request-options")
     }
 
     /// send-options.
@@ -9514,8 +9522,8 @@ impl<'v> Snmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn agent_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("agent-addresses")
+    pub fn agent_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("agent-addresses")
     }
 
     /// agent-trap.
@@ -9530,8 +9538,8 @@ impl<'v> Snmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allowed_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allowed-addresses")
+    pub fn allowed_addresses(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allowed-addresses")
     }
 
     /// auth-trap.
@@ -10577,8 +10585,8 @@ impl<'v> Sshd<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow")
+    pub fn allow(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("allow")
     }
 
     /// banner.

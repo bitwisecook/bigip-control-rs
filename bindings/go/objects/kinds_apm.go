@@ -7842,8 +7842,8 @@ func (o APMProfileConnectivity) CompressPreferredMethod() (string, error) {
 func (o APMProfileConnectivity) Compression() (string, error) { return text(o.node, "compression") }
 
 // CompressionCodecs returns compression-codecs. compression-codecs.
-func (o APMProfileConnectivity) CompressionCodecs() (string, error) {
-	return text(o.node, "compression-codecs")
+func (o APMProfileConnectivity) CompressionCodecs() ([]string, error) {
+	return list(o.node, "compression-codecs", asWord[string])
 }
 
 // CustomizationGroup returns customization-group. customization-group.
@@ -8760,6 +8760,19 @@ func (o APMResourceAddressSpace) Description() (string, error) { return text(o.n
 // DiscoveryInterval returns discovery-interval. discovery-interval.
 func (o APMResourceAddressSpace) DiscoveryInterval() (int64, error) {
 	return integer(o.node, "discovery-interval")
+}
+
+// DNS returns dns. dns.
+func (o APMResourceAddressSpace) DNS() ([]string, error) { return list(o.node, "dns", asWord[string]) }
+
+// Ipv4 returns ipv4. ipv4.
+func (o APMResourceAddressSpace) Ipv4() ([]string, error) {
+	return list(o.node, "ipv4", asWord[string])
+}
+
+// Ipv6 returns ipv6. ipv6.
+func (o APMResourceAddressSpace) Ipv6() ([]string, error) {
+	return list(o.node, "ipv6", asWord[string])
 }
 
 // LastDiscoveryTime returns last-discovery-time. last-discovery-time.

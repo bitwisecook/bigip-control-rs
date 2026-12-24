@@ -4,6 +4,7 @@
 package objects
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -59,6 +60,71 @@ func plain(value native.Value) string {
 	return value.String()
 }
 
+// ValueOrText is an item of a list, or a text that is not such a value, such as
+// ALL between networks.
+type ValueOrText[T fmt.Stringer] struct {
+	value  T
+	text   string
+	isText bool
+}
+
+// OfValue returns a value for a list.
+func OfValue[T fmt.Stringer](value T) ValueOrText[T] { return ValueOrText[T]{value: value} }
+
+// OfText returns a text in place of a value.
+func OfText[T fmt.Stringer](text string) ValueOrText[T] {
+	return ValueOrText[T]{text: text, isText: true}
+}
+
+// Value returns the value. It is false for a text.
+func (item ValueOrText[T]) Value() (T, bool) { return item.value, !item.isText }
+
+// Text returns the text. It is false for a value.
+func (item ValueOrText[T]) Text() (string, bool) { return item.text, item.isText }
+
+// String returns the text of the item, as the device writes it.
+func (item ValueOrText[T]) String() string {
+	if item.isText {
+		return item.text
+	}
+	return item.value.String()
+}
+
+func asWord[T ~string](text string) T { return T(text) }
+
+func asNumber(text string) Number {
+	if integer, err := strconv.ParseInt(text, 10, 64); err == nil {
+		return Int(integer)
+	}
+	return Word(text)
+}
+
+func orText[T fmt.Stringer](parse func(string) (T, error)) func(string) ValueOrText[T] {
+	return func(text string) ValueOrText[T] {
+		if value, err := parse(text); err == nil {
+			return OfValue(value)
+		}
+		return OfText[T](text)
+	}
+}
+
+// list returns the items of a field. One word is a list with one item.
+func list[T any](object node, field string, item func(string) T) ([]T, error) {
+	found, err := value(object, field)
+	if err != nil {
+		return nil, err
+	}
+	values := found.Items()
+	if text := plain(found); found.Kind() != native.ListValue && text != "" && text != "none" {
+		values = []native.Value{found}
+	}
+	items := make([]T, len(values))
+	for index, value := range values {
+		items[index] = item(plain(value))
+	}
+	return items, nil
+}
+
 func text(object node, field string) (string, error) {
 	found, err := value(object, field)
 	if err != nil {
@@ -88,10 +154,7 @@ func integer(object node, field string) (int64, error) {
 
 func number(object node, field string) (Number, error) {
 	return read(object, field, func(text string) (Number, error) {
-		if integer, err := strconv.ParseInt(text, 10, 64); err == nil {
-			return Int(integer), nil
-		}
-		return Word(text), nil
+		return asNumber(text), nil
 	})
 }
 

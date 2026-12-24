@@ -195,6 +195,7 @@ JSON has names, and never a value of a document:
 | `side_effects` | The changes outside the document. Each has `kind` and a sentence in `text`. |
 | `side_effects_known` | False if `side_effects` has only the classes that the document names |
 | `unknown_variables` | Database variables that the device does not have. A deployment refuses them. |
+| `wrong_variables` | Each database variable whose value the device does not permit, with the reason. A deployment refuses them. |
 
 The `kind` of a side effect gives its other members:
 

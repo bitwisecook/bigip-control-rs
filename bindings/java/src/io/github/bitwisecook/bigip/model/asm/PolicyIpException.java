@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -77,8 +78,8 @@ public final class PolicyIpException extends TypedObject implements Named<Policy
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<BlockRequests> blockRequests() {
-        return readWord("block-requests", BlockRequests.values());
+    public Optional<ValueOrText<BlockRequests>> blockRequests() {
+        return readOpenWord("block-requests", BlockRequests.values());
     }
 
     /**
@@ -144,8 +145,7 @@ public final class PolicyIpException extends TypedObject implements Named<Policy
         NEVER("never"),
         /** <code>always</code>. */
         ALWAYS("always"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

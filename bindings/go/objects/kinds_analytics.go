@@ -4356,7 +4356,9 @@ func (o AnalyticsPredefinedReport) IsProxyLogFilter() (string, error) {
 func (o AnalyticsPredefinedReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsPredefinedReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsPredefinedReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // Module returns module. module. Default: asm.
 func (o AnalyticsPredefinedReport) Module() (string, error) { return text(o.node, "module") }

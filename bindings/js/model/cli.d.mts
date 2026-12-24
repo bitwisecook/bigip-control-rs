@@ -142,7 +142,7 @@ export class Preference extends $kinds.KindObject<
   /** tm-partition. */
   get tmPartition(): string | null;
   /** prompt. */
-  get prompt(): string | null;
+  get prompt(): readonly string[] | null;
   /** show-aliases. Default: `enabled`. */
   get showAliases(): string | null;
   /** show-imported-versions. Default: `disabled`. */

@@ -5982,8 +5982,8 @@ bigip_analytics_predefined_report_get_limit(bigip_analytics_predefined_report ob
 /** measures. */
 static inline bigip_got
 bigip_analytics_predefined_report_get_measures(bigip_analytics_predefined_report object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "measures", value);
+                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "measures", value);
 }
 /** module. Default: `asm`. */
 static inline bigip_got

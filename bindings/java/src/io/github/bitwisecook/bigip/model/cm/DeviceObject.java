@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -45,8 +46,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activeModules() {
-        return readText("active-modules");
+    public Optional<List<String>> activeModules() {
+        return readList("active-modules", text -> text);
     }
 
     /**
@@ -342,8 +343,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> optionalModules() {
-        return readText("optional-modules");
+    public Optional<List<String>> optionalModules() {
+        return readList("optional-modules", text -> text);
     }
 
     /**
@@ -397,8 +398,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timeLimitedModules() {
-        return readText("time-limited-modules");
+    public Optional<List<String>> timeLimitedModules() {
+        return readList("time-limited-modules", text -> text);
     }
 
     /**

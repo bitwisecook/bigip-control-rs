@@ -166,7 +166,7 @@ module BigIP
         def links: () -> DeviceObjectLinks
 
         # active-modules.
-        def active_modules: () -> String?
+        def active_modules: () -> Array[String]?
 
         # app-service.
         def app_service: () -> String?
@@ -241,7 +241,7 @@ module BigIP
         def multicast_port: () -> Integer?
 
         # optional-modules.
-        def optional_modules: () -> String?
+        def optional_modules: () -> Array[String]?
 
         # tm-partition.
         def tm_partition: () -> String?
@@ -256,7 +256,7 @@ module BigIP
         def self_device: () -> String?
 
         # time-limited-modules.
-        def time_limited_modules: () -> String?
+        def time_limited_modules: () -> Array[String]?
 
         # time-zone.
         def time_zone: () -> String?

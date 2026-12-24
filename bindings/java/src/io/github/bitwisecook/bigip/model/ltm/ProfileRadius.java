@@ -10,8 +10,11 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -55,8 +58,8 @@ public final class ProfileRadius extends TypedObject implements Named<ProfileRad
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clients() {
-        return readText("clients");
+    public Optional<List<ValueOrText<Network>>> clients() {
+        return readList("clients", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**

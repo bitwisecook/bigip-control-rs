@@ -9,7 +9,7 @@
 use std::{fmt::Write as _, path::PathBuf};
 
 use bigip_control_generator::{
-    Access, Field, Interface, Kind, Language, Module, Shape, constant_name,
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, constant_name,
 };
 
 use crate::Files;
@@ -207,6 +207,17 @@ fn target(interface: &Interface, field: &Field) -> String {
     names.join(" | ")
 }
 
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(field: &Field, item: Item) -> String {
+    match item {
+        Item::Text if field.has_words() => format!("{} | String", symbols(field)),
+        Item::Text => "String".into(),
+        Item::Integer => "Integer | String".into(),
+        Item::Address => "::BigIP::Address | String".into(),
+        Item::Network => "::BigIP::Network | String".into(),
+    }
+}
+
 /// The type of a value that a method of an object gives. Nil is a field that is
 /// not set.
 fn read_type(interface: &Interface, field: &Field) -> Option<String> {
@@ -228,6 +239,7 @@ fn read_type(interface: &Interface, field: &Field) -> Option<String> {
             format!("::BigIP::Model::Links[{}]", target(interface, field))
         }
         Shape::Parts => format!("Hash[String, {}]", reference(part(interface, field)?, "")),
+        Shape::List(item) => format!("Array[{}]?", item_type(field, item)),
         Shape::Monitors => "::BigIP::Model::MonitorRule?".into(),
         Shape::Text => "String?".into(),
     })
@@ -240,7 +252,12 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
         Shape::Integer => "Integer".into(),
         Shape::IntegerOrWord => format!("Integer | {}", symbols(field)),
         Shape::Flag | Shape::Switch(..) => "bool".into(),
-        Shape::Words => symbols(field),
+        Shape::Words if field.words.closed => symbols(field),
+        Shape::Words => format!("{} | String", symbols(field)),
+        Shape::List(_) if field.has_words() && field.words.closed => {
+            format!("Array[{}]", symbols(field))
+        }
+        Shape::List(item) => format!("Array[{}]", item_type(field, item)),
         Shape::Time => "Time".into(),
         Shape::Address => "::BigIP::Address | String".into(),
         Shape::Endpoint => "::BigIP::Endpoint | String".into(),

@@ -1414,18 +1414,22 @@ export class DosIpUncommonProtolist extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
+  /** entries. */
+  get entries(): readonly string[] | null;
 }
 
 /**
  * security/dos/ipv6-ext-hdr.
  *
- * Kind `security/dos/ipv6-ext-hdr`. Access: refer.
+ * Kind `security/dos/ipv6-ext-hdr`. Access: read.
  */
 export class DosIpv6ExtHdr extends $kinds.KindObject<
   "security/dos/ipv6-ext-hdr"
 > {
   static readonly KIND: "security/dos/ipv6-ext-hdr";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** frame-types. */
+  get frameTypes(): readonly string[] | null;
 }
 
 /**

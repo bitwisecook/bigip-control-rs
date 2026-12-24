@@ -2221,8 +2221,8 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_verify_cert(bigip_net_ipsec
 }
 /** version. Default: `v1`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_version(bigip_net_ipsec_ike_peer object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "version", value);
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "version", value);
 }
 /** ip4-dhcp. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dhcp(bigip_net_ipsec_ike_peer object,
@@ -2279,6 +2279,29 @@ bigip_net_ipsec_ike_peer_get_ocsp_reauth_fail_open(bigip_net_ipsec_ike_peer obje
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_peer_dynamic_ip(bigip_net_ipsec_ike_peer object, const char **value) {
     return bigip_model_text(object.observation, "peer-dynamic-ip", value);
+}
+/** phase1-encrypt-algorithms. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_phase1_encrypt_algorithms(bigip_net_ipsec_ike_peer object,
+                                                       bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-encrypt-algorithms", value);
+}
+/** phase1-hash-algorithms. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_phase1_hash_algorithms(bigip_net_ipsec_ike_peer object,
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-hash-algorithms", value);
+}
+/** phase1-perfect-forward-secrecies. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_phase1_perfect_forward_secrecies(bigip_net_ipsec_ike_peer object,
+                                                              bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-perfect-forward-secrecies", value);
+}
+/** prfs. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_prfs(bigip_net_ipsec_ike_peer object,
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "prfs", value);
 }
 /** remote-port. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_remote_port(bigip_net_ipsec_ike_peer object,
@@ -2402,6 +2425,23 @@ static inline bigip_got
 bigip_net_ipsec_ipsec_policy_get_tunnel_remote_address(bigip_net_ipsec_ipsec_policy object,
                                                        const char **value) {
     return bigip_model_text(object.observation, "tunnel-remote-address", value);
+}
+/** ike-phase2-auth-algorithms. */
+static inline bigip_got
+bigip_net_ipsec_ipsec_policy_get_ike_phase2_auth_algorithms(bigip_net_ipsec_ipsec_policy object,
+                                                            bigip_names *value) {
+    return bigip_model_links(object.observation, "ike-phase2-auth-algorithms", value);
+}
+/** ike-phase2-encrypt-algorithms. */
+static inline bigip_got
+bigip_net_ipsec_ipsec_policy_get_ike_phase2_encrypt_algorithms(bigip_net_ipsec_ipsec_policy object,
+                                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "ike-phase2-encrypt-algorithms", value);
+}
+/** ike-phase2-perfect-forward-secrecies. */
+static inline bigip_got bigip_net_ipsec_ipsec_policy_get_ike_phase2_perfect_forward_secrecies(
+    bigip_net_ipsec_ipsec_policy object, bigip_names *value) {
+    return bigip_model_links(object.observation, "ike-phase2-perfect-forward-secrecies", value);
 }
 /** is-access-ipsec. */
 static inline bigip_got
@@ -4431,8 +4471,8 @@ static inline bool bigip_net_self_allow_of(const bigip_observation *observation,
 }
 /** defaults. */
 static inline bigip_got bigip_net_self_allow_get_defaults(bigip_net_self_allow object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "defaults", value);
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "defaults", value);
 }
 
 // net/self/fw-active

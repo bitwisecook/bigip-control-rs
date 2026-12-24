@@ -116,6 +116,32 @@ def _endpoint(value: object) -> addresses.Destination:
     return addresses.destination(ip, int(port), int(domain) if domain else None)
 
 
+def _list(item: Callable[[str], object]) -> Callable[[object], tuple[object, ...]]:
+    # An item that does not fit stays text, such as ``ALL`` between networks.
+    def convert(text: str) -> object:
+        try:
+            return item(text)
+        except ValueError:
+            return text
+
+    def read(value: object) -> tuple[object, ...]:
+        if isinstance(value, (list, tuple)):
+            return tuple(convert(_text(item)) for item in value)
+        text = _text(value)
+        return () if text in ("", "none") else (convert(text),)
+
+    return read
+
+
+_ITEMS: dict[str, Callable[[str], object]] = {
+    "text": str,
+    "integer": int,
+    "address": addresses.parse_address,
+    "network": addresses.Network.parse,
+}
+"""The conversion of an item of a list."""
+
+
 _READ: dict[str, Callable[[object], object]] = {
     "integer": _integer,
     "integer-or-word": _integer_or_word,
@@ -531,6 +557,13 @@ def _name(id: str, to: Sequence[str], value: object) -> str:
     return value.name or ""
 
 
+def _known(field: InterfaceField, words: type[Word], value: str) -> str:
+    member = words(value)
+    if field["closed"] and not member.is_known:
+        raise ValueError(f"{field['id']} takes one of {', '.join(words)}, not {value!r}")
+    return member.value
+
+
 def _writer(field: InterfaceField, word: type[Word] | None) -> Callable[[Any], object]:
     """The conversion of the value of a property to that of a transaction."""
     id = field["id"]
@@ -551,13 +584,7 @@ def _writer(field: InterfaceField, word: type[Word] | None) -> Callable[[Any], o
             assert word is not None
             words = word
 
-            def known(value: str) -> str:
-                if not (member := words(value)).is_known:
-                    known = ", ".join(words)
-                    raise ValueError(f"{id} takes one of {known}, not {value!r}")
-                return member.value
-
-            return known
+            return lambda value: _known(field, words, value)
         case "link" | "link-or-word":
             return lambda value: _name(id, to, value)
         case "links":
@@ -568,6 +595,16 @@ def _writer(field: InterfaceField, word: type[Word] | None) -> Callable[[Any], o
                 return [_name(id, to, item) for item in value]
 
             return names
+        case "list":
+
+            def items(value: Iterable[object]) -> list[object]:
+                if isinstance(value, str):
+                    raise TypeError(f"{id} takes a list")
+                if word is not None:
+                    return [_known(field, word, _text(item)) for item in value]
+                return [item if isinstance(item, int) else _text(item) for item in value]
+
+            return items
         case "monitors":
             return lambda value: _name(id, to, value)
         case "time":
@@ -696,6 +733,16 @@ def _clearer(id: str, name: str, owner: str) -> Callable[[Edit], None]:
     return clear
 
 
+def _reader(field: InterfaceField, word: type[Word] | None) -> Callable[[object], Any]:
+    match field["shape"]:
+        case "list":
+            return _list(word if word is not None else _ITEMS[field["items"]])
+        case "links":
+            return _names
+        case shape:
+            return word if word is not None else _READ.get(shape, _text)
+
+
 def _property(field: InterfaceField, word: type[Word] | None) -> _Property[Any]:
     id, doc, shape = field["id"], field["doc"], field["shape"]
     match shape:
@@ -707,11 +754,8 @@ def _property(field: InterfaceField, word: type[Word] | None) -> _Property[Any]:
             return _Monitors(id, doc)
         case "parts":
             return _Parts(id, doc, field["part"])
-        case "words":
-            assert word is not None
-            return _Value(id, doc, word)
         case _:
-            return _Value(id, doc, _READ.get(shape, _text))
+            return _Value(id, doc, _reader(field, word))
 
 
 def _link_property(field: InterfaceField) -> _Property[Any] | None:
@@ -769,8 +813,7 @@ def build(namespace: dict[str, Any], module: str) -> None:
                 if field["managed"]:
                     edits[name] = _PartsEditProperty(id, field["doc"], field["part"])
                 continue
-            read = word if word is not None else _READ.get(shape, _names if shape == "links" else _text)
-            edits[name] = _EditProperty(id, field["doc"], read, _writer(field, word))
+            edits[name] = _EditProperty(id, field["doc"], _reader(field, word), _writer(field, word))
             edits[clear] = _clearer(id, clear, f"{class_name}Edit")
         if links_name is not None:
             text = f"The state of each link of a ``{kind}``."

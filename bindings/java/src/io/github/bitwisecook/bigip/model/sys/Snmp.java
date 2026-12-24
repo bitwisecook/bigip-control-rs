@@ -9,8 +9,11 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,8 +47,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> agentAddresses() {
-        return readText("agent-addresses");
+    public Optional<List<String>> agentAddresses() {
+        return readList("agent-addresses", text -> text);
     }
 
     /**
@@ -66,8 +69,8 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowedAddresses() {
-        return readText("allowed-addresses");
+    public Optional<List<ValueOrText<Network>>> allowedAddresses() {
+        return readList("allowed-addresses", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**

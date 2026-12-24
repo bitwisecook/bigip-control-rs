@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -55,8 +56,8 @@ public final class PolicySection extends TypedObject implements Named<PolicySect
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<ParentInheritanceStatus> parentInheritanceStatus() {
-        return readWord("parent-inheritance-status", ParentInheritanceStatus.values());
+    public Optional<ValueOrText<ParentInheritanceStatus>> parentInheritanceStatus() {
+        return readOpenWord("parent-inheritance-status", ParentInheritanceStatus.values());
     }
 
     /**
@@ -66,8 +67,8 @@ public final class PolicySection extends TypedObject implements Named<PolicySect
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<ChildInheritanceStatus> childInheritanceStatus() {
-        return readWord("child-inheritance-status", ChildInheritanceStatus.values());
+    public Optional<ValueOrText<ChildInheritanceStatus>> childInheritanceStatus() {
+        return readOpenWord("child-inheritance-status", ChildInheritanceStatus.values());
     }
 
     /**
@@ -87,8 +88,7 @@ public final class PolicySection extends TypedObject implements Named<PolicySect
         MANDATORY("mandatory"),
         /** <code>optional</code>. */
         OPTIONAL("optional"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -108,8 +108,7 @@ public final class PolicySection extends TypedObject implements Named<PolicySect
         ACCEPTED("accepted"),
         /** <code>declined</code>. */
         DECLINED("declined"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

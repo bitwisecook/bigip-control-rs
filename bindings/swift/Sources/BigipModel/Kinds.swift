@@ -223,6 +223,25 @@ extension TypedObject {
 
     func _word<W: Word>(_ field: String) throws(BigipError) -> W? { try read(field) { W($0) } }
 
+    // One word is a list with one item.
+    private func items<T>(_ field: String, _ item: (String) -> T) throws(BigipError) -> [T]? {
+        guard let value = try value(field) else { return nil }
+        if case .list(let items) = value { return items.map { item($0.plain) } }
+        return ["", "none"].contains(value.plain) ? [] : [item(value.plain)]
+    }
+
+    func _texts(_ field: String) throws(BigipError) -> [String]? { try items(field) { $0 } }
+
+    func _words<W: Word>(_ field: String) throws(BigipError) -> [W]? { try items(field) { W($0) } }
+
+    func _numbers(_ field: String) throws(BigipError) -> [NumberOrWord]? {
+        try items(field) { NumberOrWord($0) }
+    }
+
+    func _values<T>(_ field: String) throws(BigipError) -> [ValueOrText<T>]? {
+        try items(field) { ValueOrText($0) }
+    }
+
     func _time(_ field: String) throws(BigipError) -> Date? {
         try read(field) { Double($0).map(Date.init(timeIntervalSince1970:)) }
     }

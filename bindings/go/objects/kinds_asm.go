@@ -1873,7 +1873,7 @@ func (e ASMPolicyEdit) ClearDynamicSessionIDDescription() ASMPolicyEdit {
 
 // SetAutoApplyFrequency sets auto-apply-frequency. Automatic apply: frequency.
 func (e ASMPolicyEdit) SetAutoApplyFrequency(value ASMPolicyAutoApplyFrequency) ASMPolicyEdit {
-	e.word("auto-apply-frequency", string(value), value.Known())
+	e.set("auto-apply-frequency", native.Text(string(value)))
 	return e
 }
 
@@ -2921,7 +2921,7 @@ func (e ASMPolicyAccessProfileEdit) ClearDescription() ASMPolicyAccessProfileEdi
 
 // SetLocationIn sets location-in. Location of the access token.
 func (e ASMPolicyAccessProfileEdit) SetLocationIn(value ASMPolicyAccessProfileLocationIn) ASMPolicyAccessProfileEdit {
-	e.word("location-in", string(value), value.Known())
+	e.set("location-in", native.Text(string(value)))
 	return e
 }
 
@@ -3364,7 +3364,7 @@ func (e ASMPolicyBruteForceEdit) ClearSameUserEnabled() ASMPolicyBruteForceEdit 
 
 // SetSameUserAction sets same-user-action. Username: action.
 func (e ASMPolicyBruteForceEdit) SetSameUserAction(value ASMPolicyBruteForceSameUserAction) ASMPolicyBruteForceEdit {
-	e.word("same-user-action", string(value), value.Known())
+	e.set("same-user-action", native.Text(string(value)))
 	return e
 }
 
@@ -3400,7 +3400,7 @@ func (e ASMPolicyBruteForceEdit) ClearSameDeviceIDEnabled() ASMPolicyBruteForceE
 
 // SetSameDeviceIDAction sets same-device-id-action. Device ID: action.
 func (e ASMPolicyBruteForceEdit) SetSameDeviceIDAction(value ASMPolicyBruteForceSameDeviceIDAction) ASMPolicyBruteForceEdit {
-	e.word("same-device-id-action", string(value), value.Known())
+	e.set("same-device-id-action", native.Text(string(value)))
 	return e
 }
 
@@ -3436,7 +3436,7 @@ func (e ASMPolicyBruteForceEdit) ClearSameIPEnabled() ASMPolicyBruteForceEdit {
 
 // SetSameIPAction sets same-ip-action. IP address: action.
 func (e ASMPolicyBruteForceEdit) SetSameIPAction(value ASMPolicyBruteForceSameIPAction) ASMPolicyBruteForceEdit {
-	e.word("same-ip-action", string(value), value.Known())
+	e.set("same-ip-action", native.Text(string(value)))
 	return e
 }
 
@@ -3508,7 +3508,7 @@ func (e ASMPolicyBruteForceEdit) ClearCaptchaBypassEnabled() ASMPolicyBruteForce
 
 // SetCaptchaBypassAction sets captcha-bypass-action. CAPTCHA bypass: action.
 func (e ASMPolicyBruteForceEdit) SetCaptchaBypassAction(value ASMPolicyBruteForceCaptchaBypassAction) ASMPolicyBruteForceEdit {
-	e.word("captcha-bypass-action", string(value), value.Known())
+	e.set("captcha-bypass-action", native.Text(string(value)))
 	return e
 }
 
@@ -3544,7 +3544,7 @@ func (e ASMPolicyBruteForceEdit) ClearLeakedCredentialsEnabled() ASMPolicyBruteF
 
 // SetLeakedCredentialsAction sets leaked-credentials-action. Leaked credentials: action.
 func (e ASMPolicyBruteForceEdit) SetLeakedCredentialsAction(value ASMPolicyBruteForceLeakedCredentialsAction) ASMPolicyBruteForceEdit {
-	e.word("leaked-credentials-action", string(value), value.Known())
+	e.set("leaked-credentials-action", native.Text(string(value)))
 	return e
 }
 
@@ -3556,7 +3556,7 @@ func (e ASMPolicyBruteForceEdit) ClearLeakedCredentialsAction() ASMPolicyBruteFo
 
 // SetDistributedAttackAction sets distributed-attack-action. Distributed attack: action.
 func (e ASMPolicyBruteForceEdit) SetDistributedAttackAction(value ASMPolicyBruteForceDistributedAttackAction) ASMPolicyBruteForceEdit {
-	e.word("distributed-attack-action", string(value), value.Known())
+	e.set("distributed-attack-action", native.Text(string(value)))
 	return e
 }
 
@@ -3989,7 +3989,7 @@ type ASMPolicyCSRFURLEdit struct{ edit }
 
 // SetMethod sets method. Method. Only a replacement of the object changes it.
 func (e ASMPolicyCSRFURLEdit) SetMethod(value ASMPolicyCSRFURLMethod) ASMPolicyCSRFURLEdit {
-	e.word("method", string(value), value.Known())
+	e.set("method", native.Text(string(value)))
 	return e
 }
 
@@ -4013,7 +4013,7 @@ func (e ASMPolicyCSRFURLEdit) ClearURL() ASMPolicyCSRFURLEdit {
 
 // SetEnforcementAction sets enforcement-action. Enforcement action.
 func (e ASMPolicyCSRFURLEdit) SetEnforcementAction(value ASMPolicyCSRFURLEnforcementAction) ASMPolicyCSRFURLEdit {
-	e.word("enforcement-action", string(value), value.Known())
+	e.set("enforcement-action", native.Text(string(value)))
 	return e
 }
 
@@ -4025,7 +4025,7 @@ func (e ASMPolicyCSRFURLEdit) ClearEnforcementAction() ASMPolicyCSRFURLEdit {
 
 // SetRequiredParameters sets required-parameters. Required parameters. Default: ignore.
 func (e ASMPolicyCSRFURLEdit) SetRequiredParameters(value ASMPolicyCSRFURLRequiredParameters) ASMPolicyCSRFURLEdit {
-	e.word("required-parameters", string(value), value.Known())
+	e.set("required-parameters", native.Text(string(value)))
 	return e
 }
 
@@ -4705,7 +4705,7 @@ func (e ASMPolicyFlowParameterEdit) ClearName() ASMPolicyFlowParameterEdit {
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyFlowParameterEdit) SetType(value ASMPolicyFlowParameterType) ASMPolicyFlowParameterEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -5238,7 +5238,7 @@ func (e ASMPolicyIPExceptionEdit) ClearDescription() ASMPolicyIPExceptionEdit {
 
 // SetBlockRequests sets block-requests. Block this IP address. Default: policy-default.
 func (e ASMPolicyIPExceptionEdit) SetBlockRequests(value ASMPolicyIPExceptionBlockRequests) ASMPolicyIPExceptionEdit {
-	e.word("block-requests", string(value), value.Known())
+	e.set("block-requests", native.Text(string(value)))
 	return e
 }
 
@@ -5476,7 +5476,7 @@ func (e ASMPolicyLoginPageEdit) ClearURL() ASMPolicyLoginPageEdit {
 
 // SetAuthenticationType sets authentication-type. Authentication type.
 func (e ASMPolicyLoginPageEdit) SetAuthenticationType(value ASMPolicyLoginPageAuthenticationType) ASMPolicyLoginPageEdit {
-	e.word("authentication-type", string(value), value.Known())
+	e.set("authentication-type", native.Text(string(value)))
 	return e
 }
 
@@ -5596,7 +5596,7 @@ func (e ASMPolicyLoginPageEdit) ClearHeaderContains() ASMPolicyLoginPageEdit {
 
 // SetHeaderContainsMatchCondition sets header-contains-match-condition. Access validation: match of the header that the response must have.
 func (e ASMPolicyLoginPageEdit) SetHeaderContainsMatchCondition(value ASMPolicyLoginPageHeaderContainsMatchCondition) ASMPolicyLoginPageEdit {
-	e.word("header-contains-match-condition", string(value), value.Known())
+	e.set("header-contains-match-condition", native.Text(string(value)))
 	return e
 }
 
@@ -5620,7 +5620,7 @@ func (e ASMPolicyLoginPageEdit) ClearHeaderOmits() ASMPolicyLoginPageEdit {
 
 // SetHeaderOmitsMatchCondition sets header-omits-match-condition. Access validation: match of the header that the response must not have.
 func (e ASMPolicyLoginPageEdit) SetHeaderOmitsMatchCondition(value ASMPolicyLoginPageHeaderOmitsMatchCondition) ASMPolicyLoginPageEdit {
-	e.word("header-omits-match-condition", string(value), value.Known())
+	e.set("header-omits-match-condition", native.Text(string(value)))
 	return e
 }
 
@@ -5865,7 +5865,7 @@ func (e ASMPolicyMicroserviceEdit) ClearHostName() ASMPolicyMicroserviceEdit {
 
 // SetHostNameType sets host-name-type. Type of the host name. Default: wildcard. Only a replacement of the object changes it.
 func (e ASMPolicyMicroserviceEdit) SetHostNameType(value ASMPolicyMicroserviceHostNameType) ASMPolicyMicroserviceEdit {
-	e.word("host-name-type", string(value), value.Known())
+	e.set("host-name-type", native.Text(string(value)))
 	return e
 }
 
@@ -5889,7 +5889,7 @@ func (e ASMPolicyMicroserviceEdit) ClearURL() ASMPolicyMicroserviceEdit {
 
 // SetURLType sets url-type. Type of the URL. Default: wildcard. Only a replacement of the object changes it.
 func (e ASMPolicyMicroserviceEdit) SetURLType(value ASMPolicyMicroserviceURLType) ASMPolicyMicroserviceEdit {
-	e.word("url-type", string(value), value.Known())
+	e.set("url-type", native.Text(string(value)))
 	return e
 }
 
@@ -5925,7 +5925,7 @@ func (e ASMPolicyMicroserviceEdit) ClearDescription() ASMPolicyMicroserviceEdit 
 
 // SetEnforcementMode sets enforcement-mode. Enforcement mode. Default: policy-default.
 func (e ASMPolicyMicroserviceEdit) SetEnforcementMode(value ASMPolicyMicroserviceEnforcementMode) ASMPolicyMicroserviceEdit {
-	e.word("enforcement-mode", string(value), value.Known())
+	e.set("enforcement-mode", native.Text(string(value)))
 	return e
 }
 
@@ -6342,7 +6342,7 @@ func (e ASMPolicyRedirectionDomainEdit) ClearName() ASMPolicyRedirectionDomainEd
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyRedirectionDomainEdit) SetType(value ASMPolicyRedirectionDomainType) ASMPolicyRedirectionDomainEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -6484,7 +6484,7 @@ func (e ASMPolicyResponsePageEdit) ClearType() ASMPolicyResponsePageEdit {
 
 // SetAction sets action. Response type.
 func (e ASMPolicyResponsePageEdit) SetAction(value ASMPolicyResponsePageAction) ASMPolicyResponsePageEdit {
-	e.word("action", string(value), value.Known())
+	e.set("action", native.Text(string(value)))
 	return e
 }
 
@@ -6544,7 +6544,7 @@ func (e ASMPolicyResponsePageEdit) ClearAjaxEnabled() ASMPolicyResponsePageEdit 
 
 // SetAjaxAction sets ajax-action. AJAX response.
 func (e ASMPolicyResponsePageEdit) SetAjaxAction(value ASMPolicyResponsePageAjaxAction) ASMPolicyResponsePageEdit {
-	e.word("ajax-action", string(value), value.Known())
+	e.set("ajax-action", native.Text(string(value)))
 	return e
 }
 
@@ -6679,7 +6679,7 @@ func (e ASMPolicySectionEdit) ClearType() ASMPolicySectionEdit {
 
 // SetParentInheritanceStatus sets parent-inheritance-status. Inheritance. A parent policy sets it.
 func (e ASMPolicySectionEdit) SetParentInheritanceStatus(value ASMPolicySectionParentInheritanceStatus) ASMPolicySectionEdit {
-	e.word("parent-inheritance-status", string(value), value.Known())
+	e.set("parent-inheritance-status", native.Text(string(value)))
 	return e
 }
 
@@ -6691,7 +6691,7 @@ func (e ASMPolicySectionEdit) ClearParentInheritanceStatus() ASMPolicySectionEdi
 
 // SetChildInheritanceStatus sets child-inheritance-status. Inheritance in the child policy. A child policy sets it.
 func (e ASMPolicySectionEdit) SetChildInheritanceStatus(value ASMPolicySectionChildInheritanceStatus) ASMPolicySectionEdit {
-	e.word("child-inheritance-status", string(value), value.Known())
+	e.set("child-inheritance-status", native.Text(string(value)))
 	return e
 }
 
@@ -6911,7 +6911,7 @@ func (e ASMPolicySSRFHostEdit) ClearHost() ASMPolicySSRFHostEdit {
 
 // SetAction sets action. Action.
 func (e ASMPolicySSRFHostEdit) SetAction(value ASMPolicySSRFHostAction) ASMPolicySSRFHostEdit {
-	e.word("action", string(value), value.Known())
+	e.set("action", native.Text(string(value)))
 	return e
 }
 
@@ -7359,7 +7359,7 @@ func (e ASMPolicyURLEdit) ClearWildcardIncludesSlash() ASMPolicyURLEdit {
 
 // SetCorsEnforcementMode sets cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
 func (e ASMPolicyURLEdit) SetCorsEnforcementMode(value ASMPolicyURLCorsEnforcementMode) ASMPolicyURLEdit {
-	e.word("cors-enforcement-mode", string(value), value.Known())
+	e.set("cors-enforcement-mode", native.Text(string(value)))
 	return e
 }
 
@@ -7371,7 +7371,7 @@ func (e ASMPolicyURLEdit) ClearCorsEnforcementMode() ASMPolicyURLEdit {
 
 // SetRenderingInFrames sets rendering-in-frames. Allow rendering in frames.
 func (e ASMPolicyURLEdit) SetRenderingInFrames(value ASMPolicyURLRenderingInFrames) ASMPolicyURLEdit {
-	e.word("rendering-in-frames", string(value), value.Known())
+	e.set("rendering-in-frames", native.Text(string(value)))
 	return e
 }
 
@@ -7527,7 +7527,7 @@ func (e ASMPolicyURLEdit) ClearAccessProfile() ASMPolicyURLEdit {
 
 // SetCorsAllowOriginsMode sets cors-allow-origins-mode. HTML5 cross-domain requests: change of the allowed origins.
 func (e ASMPolicyURLEdit) SetCorsAllowOriginsMode(value ASMPolicyURLCorsAllowOriginsMode) ASMPolicyURLEdit {
-	e.word("cors-allow-origins-mode", string(value), value.Known())
+	e.set("cors-allow-origins-mode", native.Text(string(value)))
 	return e
 }
 
@@ -7790,7 +7790,7 @@ func (e ASMPolicyURLParameterEdit) ClearName() ASMPolicyURLParameterEdit {
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyURLParameterEdit) SetType(value ASMPolicyURLParameterType) ASMPolicyURLParameterEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -7996,7 +7996,7 @@ func (e ASMPolicyWebhookEdit) ClearName() ASMPolicyWebhookEdit {
 
 // SetTriggerEvent sets trigger-event. Trigger event.
 func (e ASMPolicyWebhookEdit) SetTriggerEvent(value ASMPolicyWebhookTriggerEvent) ASMPolicyWebhookEdit {
-	e.word("trigger-event", string(value), value.Known())
+	e.set("trigger-event", native.Text(string(value)))
 	return e
 }
 
@@ -8255,7 +8255,7 @@ type ASMPolicyWebsocketURLEdit struct{ edit }
 
 // SetProtocol sets protocol. Protocol. Only a replacement of the object changes it.
 func (e ASMPolicyWebsocketURLEdit) SetProtocol(value ASMPolicyWebsocketURLProtocol) ASMPolicyWebsocketURLEdit {
-	e.word("protocol", string(value), value.Known())
+	e.set("protocol", native.Text(string(value)))
 	return e
 }
 
@@ -8279,7 +8279,7 @@ func (e ASMPolicyWebsocketURLEdit) ClearName() ASMPolicyWebsocketURLEdit {
 
 // SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
 func (e ASMPolicyWebsocketURLEdit) SetType(value ASMPolicyWebsocketURLType) ASMPolicyWebsocketURLEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -8387,7 +8387,7 @@ func (e ASMPolicyWebsocketURLEdit) ClearAllowBinaryMessage() ASMPolicyWebsocketU
 
 // SetUnsupportedExtensions sets unsupported-extensions. Action on an extension that is not supported.
 func (e ASMPolicyWebsocketURLEdit) SetUnsupportedExtensions(value ASMPolicyWebsocketURLUnsupportedExtensions) ASMPolicyWebsocketURLEdit {
-	e.word("unsupported-extensions", string(value), value.Known())
+	e.set("unsupported-extensions", native.Text(string(value)))
 	return e
 }
 
@@ -8483,7 +8483,7 @@ func (e ASMPolicyWebsocketURLEdit) ClearWildcardIncludesSlash() ASMPolicyWebsock
 
 // SetCorsEnforcementMode sets cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
 func (e ASMPolicyWebsocketURLEdit) SetCorsEnforcementMode(value ASMPolicyWebsocketURLCorsEnforcementMode) ASMPolicyWebsocketURLEdit {
-	e.word("cors-enforcement-mode", string(value), value.Known())
+	e.set("cors-enforcement-mode", native.Text(string(value)))
 	return e
 }
 
@@ -8935,7 +8935,7 @@ func (e ASMSignatureSetsEdit) ClearName() ASMSignatureSetsEdit {
 
 // SetType sets type. Type. Default: filter-based. Only a replacement of the object changes it.
 func (e ASMSignatureSetsEdit) SetType(value ASMSignatureSetsType) ASMSignatureSetsEdit {
-	e.word("type", string(value), value.Known())
+	e.set("type", native.Text(string(value)))
 	return e
 }
 
@@ -9363,7 +9363,7 @@ func (e ASMSignaturesEdit) ClearName() ASMSignaturesEdit {
 
 // SetSignatureType sets signature-type. Apply to.
 func (e ASMSignaturesEdit) SetSignatureType(value ASMSignaturesSignatureType) ASMSignaturesEdit {
-	e.word("signature-type", string(value), value.Known())
+	e.set("signature-type", native.Text(string(value)))
 	return e
 }
 
@@ -9399,7 +9399,7 @@ func (e ASMSignaturesEdit) ClearSystems() ASMSignaturesEdit {
 
 // SetAccuracy sets accuracy. Accuracy.
 func (e ASMSignaturesEdit) SetAccuracy(value ASMSignaturesAccuracy) ASMSignaturesEdit {
-	e.word("accuracy", string(value), value.Known())
+	e.set("accuracy", native.Text(string(value)))
 	return e
 }
 
@@ -9411,7 +9411,7 @@ func (e ASMSignaturesEdit) ClearAccuracy() ASMSignaturesEdit {
 
 // SetRisk sets risk. Risk.
 func (e ASMSignaturesEdit) SetRisk(value ASMSignaturesRisk) ASMSignaturesEdit {
-	e.word("risk", string(value), value.Known())
+	e.set("risk", native.Text(string(value)))
 	return e
 }
 

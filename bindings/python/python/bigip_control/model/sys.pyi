@@ -255,7 +255,7 @@ class ApplicationTemplate(Object):
     def requires_bigip_version_min(self) -> str | None:
         """requires-bigip-version-min."""
     @property
-    def requires_modules(self) -> str | None:
+    def requires_modules(self) -> tuple[str, ...] | None:
         """requires-modules."""
     @property
     def signing_action(self) -> str | None:
@@ -518,6 +518,9 @@ class CryptoCaBundleManager(Object):
     @property
     def include_bundle(self) -> Links[FileSslCert]:
         """include-bundle."""
+    @property
+    def include_url(self) -> tuple[str, ...] | None:
+        """include-url."""
 
 class CryptoCert(Object):
     """sys/crypto/cert.
@@ -2908,7 +2911,7 @@ class Httpd(Object):
     """
 
     @property
-    def allow(self) -> str | None:
+    def allow(self) -> tuple[addresses.Network | str, ...] | None:
         """allow."""
     @property
     def auth_name(self) -> str | None:
@@ -3219,7 +3222,7 @@ class IcontrolSoap(Object):
     """
 
     @property
-    def allow(self) -> str | None:
+    def allow(self) -> tuple[addresses.Network | str, ...] | None:
         """allow."""
 
 class IntegrityStatusCheck(Object):
@@ -3696,7 +3699,7 @@ class ManagementDhcp(Object):
     def hostname(self) -> str | None:
         """hostname."""
     @property
-    def request_options(self) -> str | None:
+    def request_options(self) -> tuple[str, ...] | None:
         """request-options."""
     @property
     def send_options(self) -> str | None:
@@ -4350,13 +4353,13 @@ class Snmp(Object):
     """
 
     @property
-    def agent_addresses(self) -> str | None:
+    def agent_addresses(self) -> tuple[str, ...] | None:
         """agent-addresses."""
     @property
     def agent_trap(self) -> str | None:
         """agent-trap."""
     @property
-    def allowed_addresses(self) -> str | None:
+    def allowed_addresses(self) -> tuple[addresses.Network | str, ...] | None:
         """allowed-addresses."""
     @property
     def auth_trap(self) -> str | None:
@@ -4802,7 +4805,7 @@ class Sshd(Object):
     """
 
     @property
-    def allow(self) -> str | None:
+    def allow(self) -> tuple[addresses.Network | str, ...] | None:
         """allow."""
     @property
     def banner(self) -> str | None:

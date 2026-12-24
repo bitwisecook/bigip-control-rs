@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -193,5 +194,16 @@ public final class CryptoCaBundleManager extends TypedObject
      */
     public Links<FileSslCert> includeBundle() {
         return readLinks("include-bundle", null, FileSslCert.class);
+    }
+
+    /**
+     * include-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> includeUrl() {
+        return readList("include-url", text -> text);
     }
 }

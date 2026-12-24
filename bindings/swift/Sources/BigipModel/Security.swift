@@ -2605,21 +2605,31 @@ extension Security {
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
+
+        /// entries.
+        public var entries: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("entries") }
+        }
     }
 
     /// security/dos/ipv6-ext-hdr.
     ///
-    /// Kind `security/dos/ipv6-ext-hdr`. Access: refer.
+    /// Kind `security/dos/ipv6-ext-hdr`. Access: read.
     public struct DosIpv6ExtHdr: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/dos/ipv6-ext-hdr"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// frame-types.
+        public var frameTypes: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("frame-types") }
         }
     }
 

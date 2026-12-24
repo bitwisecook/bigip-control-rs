@@ -1342,14 +1342,20 @@ module BigIP
 
         # description.
         def description: () -> String?
+
+        # entries.
+        def entries: () -> Array[String]?
       end
 
       # security/dos/ipv6-ext-hdr.
       #
-      # Kind <tt>security/dos/ipv6-ext-hdr</tt>. Access: refer.
+      # Kind <tt>security/dos/ipv6-ext-hdr</tt>. Access: read.
       class DosIpv6ExtHdr < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # frame-types.
+        def frame_types: () -> Array[String]?
       end
 
       # security/dos/l4bdos-file-object.

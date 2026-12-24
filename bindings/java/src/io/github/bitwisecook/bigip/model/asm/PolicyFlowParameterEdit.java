@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/flow-parameter</code> in a transaction. A setter sets a
@@ -141,6 +142,28 @@ public final class PolicyFlowParameterEdit extends Edit {
      */
     public PolicyFlowParameterEdit clearType() {
         clearField("type");
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyFlowParameterEdit setType(ValueOrText<PolicyFlowParameter.Type> value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyFlowParameterEdit setType(String value) {
+        change("type", value);
         return this;
     }
 

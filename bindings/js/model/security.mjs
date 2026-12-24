@@ -572,8 +572,11 @@ export const {
   ["DosDynamicSignatures", "security/dos/dynamic-signatures", "refer", []],
   ["DosIpUncommonProtolist", "security/dos/ip-uncommon-protolist", "read", [
     ["description", "description", "text"],
+    ["entries", "entries", "list"],
   ]],
-  ["DosIpv6ExtHdr", "security/dos/ipv6-ext-hdr", "refer", []],
+  ["DosIpv6ExtHdr", "security/dos/ipv6-ext-hdr", "read", [
+    ["frameTypes", "frame-types", "list"],
+  ]],
   ["DosL4bdosFileObject", "security/dos/l4bdos-file-object", "refer", []],
   ["DosNetworkWhitelist", "security/dos/network-whitelist", "read", [
     ["addressList", "address-list", "text"],

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
+import java.util.List;
+
 /**
  * The changes to one <code>ltm/profile/client-ssl</code> in a transaction. A setter sets a field,
  * and a <code>clear</code> method gives it back its default. The edits do no I/O.
@@ -1329,6 +1331,48 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: Extensions of a made certificate.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setCertExtensionIncludes(List<String> value) {
+        changeList("cert-extension-includes", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cert-extension-includes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslEdit clearCertExtensionIncludes() {
+        clearField("cert-extension-includes");
+        return this;
+    }
+
+    /**
+     * Sets: Extensions of the hello message.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileClientSslEdit setHelloExtensionIncludes(List<String> value) {
+        changeList("hello-extension-includes", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>hello-extension-includes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslEdit clearHelloExtensionIncludes() {
+        clearField("hello-extension-includes");
+        return this;
+    }
+
+    /**
      * Sets: alert-timeout.
      *
      * @param value the value
@@ -1367,27 +1411,6 @@ public final class ProfileClientSslEdit extends Edit {
      */
     public ProfileClientSslEdit clearAppService() {
         clearField("app-service");
-        return this;
-    }
-
-    /**
-     * Sets: cert-extension-includes.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileClientSslEdit setCertExtensionIncludes(String value) {
-        change("cert-extension-includes", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>cert-extension-includes</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileClientSslEdit clearCertExtensionIncludes() {
-        clearField("cert-extension-includes");
         return this;
     }
 

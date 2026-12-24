@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/url</code> in a transaction. A setter sets a field, and a
@@ -333,6 +334,28 @@ public final class PolicyUrlEdit extends Edit {
     }
 
     /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsEnforcementMode(ValueOrText<PolicyUrl.CorsEnforcementMode> value) {
+        change("cors-enforcement-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsEnforcementMode(String value) {
+        change("cors-enforcement-mode", value);
+        return this;
+    }
+
+    /**
      * Sets: Allow rendering in frames.
      *
      * @param value the value
@@ -350,6 +373,28 @@ public final class PolicyUrlEdit extends Edit {
      */
     public PolicyUrlEdit clearRenderingInFrames() {
         clearField("rendering-in-frames");
+        return this;
+    }
+
+    /**
+     * Sets: Allow rendering in frames.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setRenderingInFrames(ValueOrText<PolicyUrl.RenderingInFrames> value) {
+        change("rendering-in-frames", value);
+        return this;
+    }
+
+    /**
+     * Sets: Allow rendering in frames.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyUrlEdit setRenderingInFrames(String value) {
+        change("rendering-in-frames", value);
         return this;
     }
 
@@ -629,6 +674,29 @@ public final class PolicyUrlEdit extends Edit {
      */
     public PolicyUrlEdit clearCorsAllowOriginsMode() {
         clearField("cors-allow-origins-mode");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: change of the allowed origins.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowOriginsMode(
+            ValueOrText<PolicyUrl.CorsAllowOriginsMode> value) {
+        change("cors-allow-origins-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: change of the allowed origins.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowOriginsMode(String value) {
+        change("cors-allow-origins-mode", value);
         return this;
     }
 

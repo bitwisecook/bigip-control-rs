@@ -2758,7 +2758,7 @@ class PredefinedReport(Object):
     def limit(self) -> int | None:
         """limit. Default: ``10``."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[str, ...] | None:
         """measures."""
     @property
     def module(self) -> str | None:

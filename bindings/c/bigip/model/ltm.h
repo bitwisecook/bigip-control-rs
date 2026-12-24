@@ -6592,6 +6592,24 @@ static inline bigip_got bigip_ltm_message_routing_diameter_profile_session_get_a
     bigip_ltm_message_routing_diameter_profile_session object, int64_t *value) {
     return bigip_model_integer(object.observation, "acct-application-id", value);
 }
+/** array-acct-application-id. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_profile_session_get_array_acct_application_id(
+    bigip_ltm_message_routing_diameter_profile_session object, bigip_names *value) {
+    return bigip_model_links(object.observation, "array-acct-application-id", value);
+}
+/** array-auth-application-id. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_profile_session_get_array_auth_application_id(
+    bigip_ltm_message_routing_diameter_profile_session object, bigip_names *value) {
+    return bigip_model_links(object.observation, "array-auth-application-id", value);
+}
+/** array-retransmission-result-codes. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_profile_session_get_array_retransmission_result_codes(
+    bigip_ltm_message_routing_diameter_profile_session object, bigip_names *value) {
+    return bigip_model_links(object.observation, "array-retransmission-result-codes", value);
+}
 /** auth-application-id. */
 static inline bigip_got bigip_ltm_message_routing_diameter_profile_session_get_auth_application_id(
     bigip_ltm_message_routing_diameter_profile_session object, int64_t *value) {
@@ -12885,8 +12903,8 @@ static inline bigip_got bigip_ltm_policy_get_app_service(bigip_ltm_policy object
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** controls. */
-static inline bigip_got bigip_ltm_policy_get_controls(bigip_ltm_policy object, const char **value) {
-    return bigip_model_text(object.observation, "controls", value);
+static inline bigip_got bigip_ltm_policy_get_controls(bigip_ltm_policy object, bigip_names *value) {
+    return bigip_model_links(object.observation, "controls", value);
 }
 /** copy-from. */
 static inline bigip_got bigip_ltm_policy_get_copy_from(bigip_ltm_policy object,
@@ -12931,8 +12949,8 @@ static inline bigip_got bigip_ltm_policy_get_published_copy(bigip_ltm_policy obj
     return bigip_model_text(object.observation, "published-copy", value);
 }
 /** requires. */
-static inline bigip_got bigip_ltm_policy_get_requires(bigip_ltm_policy object, const char **value) {
-    return bigip_model_text(object.observation, "requires", value);
+static inline bigip_got bigip_ltm_policy_get_requires(bigip_ltm_policy object, bigip_names *value) {
+    return bigip_model_links(object.observation, "requires", value);
 }
 /** status. Default: `uninitialized`. */
 static inline bigip_got bigip_ltm_policy_get_status(bigip_ltm_policy object, const char **value) {
@@ -16211,6 +16229,18 @@ bigip_ltm_profile_client_ssl_get_unclean_shutdown(bigip_ltm_profile_client_ssl o
                                                   const char **value) {
     return bigip_model_text(object.observation, "unclean-shutdown", value);
 }
+/** Extensions of a made certificate. */
+static inline bigip_got
+bigip_ltm_profile_client_ssl_get_cert_extension_includes(bigip_ltm_profile_client_ssl object,
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "cert-extension-includes", value);
+}
+/** Extensions of the hello message. */
+static inline bigip_got
+bigip_ltm_profile_client_ssl_get_hello_extension_includes(bigip_ltm_profile_client_ssl object,
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "hello-extension-includes", value);
+}
 /** alert-timeout. */
 static inline bigip_got
 bigip_ltm_profile_client_ssl_get_alert_timeout(bigip_ltm_profile_client_ssl object,
@@ -16222,12 +16252,6 @@ static inline bigip_got
 bigip_ltm_profile_client_ssl_get_app_service(bigip_ltm_profile_client_ssl object,
                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
-}
-/** cert-extension-includes. */
-static inline bigip_got
-bigip_ltm_profile_client_ssl_get_cert_extension_includes(bigip_ltm_profile_client_ssl object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "cert-extension-includes", value);
 }
 /** crl-file. */
 static inline bigip_got
@@ -17036,6 +17060,32 @@ bigip_ltm_profile_client_ssl_clear_unclean_shutdown(bigip_ltm_profile_client_ssl
                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "unclean-shutdown", error);
 }
+/** Sets `cert-extension-includes`. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_set_cert_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
+                                                         const char *const *names, size_t count,
+                                                         bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "cert-extension-includes", names, count, error);
+}
+/** Gives `cert-extension-includes` back its default. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_clear_cert_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
+                                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cert-extension-includes", error);
+}
+/** Sets `hello-extension-includes`. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_set_hello_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
+                                                          const char *const *names, size_t count,
+                                                          bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "hello-extension-includes", names, count, error);
+}
+/** Gives `hello-extension-includes` back its default. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_clear_hello_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "hello-extension-includes", error);
+}
 /** Sets `alert-timeout`. */
 static inline bigip_result
 bigip_ltm_profile_client_ssl_set_alert_timeout(bigip_ltm_profile_client_ssl_edit edit,
@@ -17059,18 +17109,6 @@ static inline bigip_result
 bigip_ltm_profile_client_ssl_clear_app_service(bigip_ltm_profile_client_ssl_edit edit,
                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
-}
-/** Sets `cert-extension-includes`. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_set_cert_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
-                                                         const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cert-extension-includes", value, error);
-}
-/** Gives `cert-extension-includes` back its default. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_clear_cert_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
-                                                           bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "cert-extension-includes", error);
 }
 /** Sets `crl-file`. */
 static inline bigip_result
@@ -19204,8 +19242,8 @@ static inline bigip_got bigip_ltm_profile_fix_get_response_parsing(bigip_ltm_pro
 }
 /** sender-tag-class. */
 static inline bigip_got bigip_ltm_profile_fix_get_sender_tag_class(bigip_ltm_profile_fix object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "sender-tag-class", value);
+                                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "sender-tag-class", value);
 }
 /** statistics-sample-interval. Default: `20`. */
 static inline bigip_got
@@ -19359,6 +19397,12 @@ static inline bigip_got bigip_ltm_profile_georedundancy_get_metadata_refresh_int
     bigip_ltm_profile_georedundancy object, int64_t *value) {
     return bigip_model_integer(object.observation, "metadata-refresh-interval-ms", value);
 }
+/** prefix. */
+static inline bigip_got
+bigip_ltm_profile_georedundancy_get_prefix(bigip_ltm_profile_georedundancy object,
+                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "prefix", value);
+}
 /** read-broker-list. */
 static inline bigip_got
 bigip_ltm_profile_georedundancy_get_read_broker_list(bigip_ltm_profile_georedundancy object,
@@ -19444,8 +19488,8 @@ static inline bigip_got bigip_ltm_profile_html_get_content_detection(bigip_ltm_p
 }
 /** content-selection. */
 static inline bigip_got bigip_ltm_profile_html_get_content_selection(bigip_ltm_profile_html object,
-                                                                     const char **value) {
-    return bigip_model_text(object.observation, "content-selection", value);
+                                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "content-selection", value);
 }
 /** defaults-from. */
 static inline bigip_got bigip_ltm_profile_html_get_defaults_from(bigip_ltm_profile_html object,
@@ -19512,8 +19556,8 @@ bigip_ltm_profile_http_get_encrypt_cookie_secret(bigip_ltm_profile_http object,
 }
 /** encrypt-cookies. */
 static inline bigip_got bigip_ltm_profile_http_get_encrypt_cookies(bigip_ltm_profile_http object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "encrypt-cookies", value);
+                                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "encrypt-cookies", value);
 }
 /** fallback-host. */
 static inline bigip_got bigip_ltm_profile_http_get_fallback_host(bigip_ltm_profile_http object,
@@ -19523,8 +19567,8 @@ static inline bigip_got bigip_ltm_profile_http_get_fallback_host(bigip_ltm_profi
 /** fallback-status-codes. */
 static inline bigip_got
 bigip_ltm_profile_http_get_fallback_status_codes(bigip_ltm_profile_http object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "fallback-status-codes", value);
+                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "fallback-status-codes", value);
 }
 /** header-erase. */
 static inline bigip_got bigip_ltm_profile_http_get_header_erase(bigip_ltm_profile_http object,
@@ -19586,8 +19630,8 @@ static inline bigip_got bigip_ltm_profile_http_get_response_chunking(bigip_ltm_p
 /** response-headers-permitted. */
 static inline bigip_got
 bigip_ltm_profile_http_get_response_headers_permitted(bigip_ltm_profile_http object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "response-headers-permitted", value);
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "response-headers-permitted", value);
 }
 /** server-agent-name. Default: `BigIP`. */
 static inline bigip_got bigip_ltm_profile_http_get_server_agent_name(bigip_ltm_profile_http object,
@@ -19612,8 +19656,8 @@ static inline bigip_got bigip_ltm_profile_http_get_via_response(bigip_ltm_profil
 /** xff-alternative-names. */
 static inline bigip_got
 bigip_ltm_profile_http_get_xff_alternative_names(bigip_ltm_profile_http object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "xff-alternative-names", value);
+                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "xff-alternative-names", value);
 }
 /** oneconnect-status-reuse. */
 static inline bigip_got
@@ -19698,10 +19742,9 @@ bigip_ltm_profile_http_clear_encrypt_cookie_secret(bigip_ltm_profile_http_edit e
     return bigip_model_clear(&edit.edit, "encrypt-cookie-secret", error);
 }
 /** Sets `encrypt-cookies`. */
-static inline bigip_result
-bigip_ltm_profile_http_set_encrypt_cookies(bigip_ltm_profile_http_edit edit, const char *value,
-                                           bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "encrypt-cookies", value, error);
+static inline bigip_result bigip_ltm_profile_http_set_encrypt_cookies(
+    bigip_ltm_profile_http_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "encrypt-cookies", names, count, error);
 }
 /** Gives `encrypt-cookies` back its default. */
 static inline bigip_result
@@ -19721,10 +19764,9 @@ bigip_ltm_profile_http_clear_fallback_host(bigip_ltm_profile_http_edit edit, big
     return bigip_model_clear(&edit.edit, "fallback-host", error);
 }
 /** Sets `fallback-status-codes`. */
-static inline bigip_result
-bigip_ltm_profile_http_set_fallback_status_codes(bigip_ltm_profile_http_edit edit,
-                                                 const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "fallback-status-codes", value, error);
+static inline bigip_result bigip_ltm_profile_http_set_fallback_status_codes(
+    bigip_ltm_profile_http_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "fallback-status-codes", names, count, error);
 }
 /** Gives `fallback-status-codes` back its default. */
 static inline bigip_result
@@ -19859,10 +19901,9 @@ bigip_ltm_profile_http_clear_response_chunking(bigip_ltm_profile_http_edit edit,
     return bigip_model_clear(&edit.edit, "response-chunking", error);
 }
 /** Sets `response-headers-permitted`. */
-static inline bigip_result
-bigip_ltm_profile_http_set_response_headers_permitted(bigip_ltm_profile_http_edit edit,
-                                                      const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "response-headers-permitted", value, error);
+static inline bigip_result bigip_ltm_profile_http_set_response_headers_permitted(
+    bigip_ltm_profile_http_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "response-headers-permitted", names, count, error);
 }
 /** Gives `response-headers-permitted` back its default. */
 static inline bigip_result
@@ -19916,10 +19957,9 @@ bigip_ltm_profile_http_clear_via_response(bigip_ltm_profile_http_edit edit, bigi
     return bigip_model_clear(&edit.edit, "via-response", error);
 }
 /** Sets `xff-alternative-names`. */
-static inline bigip_result
-bigip_ltm_profile_http_set_xff_alternative_names(bigip_ltm_profile_http_edit edit,
-                                                 const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "xff-alternative-names", value, error);
+static inline bigip_result bigip_ltm_profile_http_set_xff_alternative_names(
+    bigip_ltm_profile_http_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "xff-alternative-names", names, count, error);
 }
 /** Gives `xff-alternative-names` back its default. */
 static inline bigip_result
@@ -19977,13 +20017,13 @@ bigip_ltm_profile_http_compression_get_buffer_size(bigip_ltm_profile_http_compre
 }
 /** content-type-exclude. */
 static inline bigip_got bigip_ltm_profile_http_compression_get_content_type_exclude(
-    bigip_ltm_profile_http_compression object, const char **value) {
-    return bigip_model_text(object.observation, "content-type-exclude", value);
+    bigip_ltm_profile_http_compression object, bigip_names *value) {
+    return bigip_model_links(object.observation, "content-type-exclude", value);
 }
 /** content-type-include. */
 static inline bigip_got bigip_ltm_profile_http_compression_get_content_type_include(
-    bigip_ltm_profile_http_compression object, const char **value) {
-    return bigip_model_text(object.observation, "content-type-include", value);
+    bigip_ltm_profile_http_compression object, bigip_names *value) {
+    return bigip_model_links(object.observation, "content-type-include", value);
 }
 /** cpu-saver. */
 static inline bigip_got
@@ -20065,14 +20105,14 @@ bigip_ltm_profile_http_compression_get_selective(bigip_ltm_profile_http_compress
 /** uri-exclude. */
 static inline bigip_got
 bigip_ltm_profile_http_compression_get_uri_exclude(bigip_ltm_profile_http_compression object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "uri-exclude", value);
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "uri-exclude", value);
 }
 /** uri-include. */
 static inline bigip_got
 bigip_ltm_profile_http_compression_get_uri_include(bigip_ltm_profile_http_compression object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "uri-include", value);
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "uri-include", value);
 }
 /** vary-header. */
 static inline bigip_got
@@ -20136,8 +20176,9 @@ bigip_ltm_profile_http_compression_clear_buffer_size(bigip_ltm_profile_http_comp
 }
 /** Sets `content-type-exclude`. */
 static inline bigip_result bigip_ltm_profile_http_compression_set_content_type_exclude(
-    bigip_ltm_profile_http_compression_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "content-type-exclude", value, error);
+    bigip_ltm_profile_http_compression_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "content-type-exclude", names, count, error);
 }
 /** Gives `content-type-exclude` back its default. */
 static inline bigip_result bigip_ltm_profile_http_compression_clear_content_type_exclude(
@@ -20146,8 +20187,9 @@ static inline bigip_result bigip_ltm_profile_http_compression_clear_content_type
 }
 /** Sets `content-type-include`. */
 static inline bigip_result bigip_ltm_profile_http_compression_set_content_type_include(
-    bigip_ltm_profile_http_compression_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "content-type-include", value, error);
+    bigip_ltm_profile_http_compression_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "content-type-include", names, count, error);
 }
 /** Gives `content-type-include` back its default. */
 static inline bigip_result bigip_ltm_profile_http_compression_clear_content_type_include(
@@ -20306,8 +20348,9 @@ bigip_ltm_profile_http_compression_clear_selective(bigip_ltm_profile_http_compre
 /** Sets `uri-exclude`. */
 static inline bigip_result
 bigip_ltm_profile_http_compression_set_uri_exclude(bigip_ltm_profile_http_compression_edit edit,
-                                                   const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "uri-exclude", value, error);
+                                                   const char *const *names, size_t count,
+                                                   bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "uri-exclude", names, count, error);
 }
 /** Gives `uri-exclude` back its default. */
 static inline bigip_result
@@ -20318,8 +20361,9 @@ bigip_ltm_profile_http_compression_clear_uri_exclude(bigip_ltm_profile_http_comp
 /** Sets `uri-include`. */
 static inline bigip_result
 bigip_ltm_profile_http_compression_set_uri_include(bigip_ltm_profile_http_compression_edit edit,
-                                                   const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "uri-include", value, error);
+                                                   const char *const *names, size_t count,
+                                                   bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "uri-include", names, count, error);
 }
 /** Gives `uri-include` back its default. */
 static inline bigip_result
@@ -20396,8 +20440,8 @@ static inline bool bigip_ltm_profile_http2_of(const bigip_observation *observati
 }
 /** activation-modes. Default: `alpn npn`. */
 static inline bigip_got bigip_ltm_profile_http2_get_activation_modes(bigip_ltm_profile_http2 object,
-                                                                     const char **value) {
-    return bigip_model_text(object.observation, "activation-modes", value);
+                                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "activation-modes", value);
 }
 /** app-service. */
 static inline bigip_got bigip_ltm_profile_http2_get_app_service(bigip_ltm_profile_http2 object,
@@ -20483,9 +20527,10 @@ static inline bool bigip_ltm_profile_http2_edit_of(bigip_transaction *transactio
 }
 /** Sets `activation-modes`. */
 static inline bigip_result
-bigip_ltm_profile_http2_set_activation_modes(bigip_ltm_profile_http2_edit edit, const char *value,
+bigip_ltm_profile_http2_set_activation_modes(bigip_ltm_profile_http2_edit edit,
+                                             const char *const *names, size_t count,
                                              bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "activation-modes", value, error);
+    return bigip_model_set_links(&edit.edit, "activation-modes", names, count, error);
 }
 /** Gives `activation-modes` back its default. */
 static inline bigip_result
@@ -22049,8 +22094,8 @@ static inline bigip_got bigip_ltm_profile_radius_get_app_service(bigip_ltm_profi
 }
 /** clients. */
 static inline bigip_got bigip_ltm_profile_radius_get_clients(bigip_ltm_profile_radius object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "clients", value);
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "clients", value);
 }
 /** defaults-from. */
 static inline bigip_got bigip_ltm_profile_radius_get_defaults_from(bigip_ltm_profile_radius object,
@@ -22422,8 +22467,8 @@ static inline bigip_got bigip_ltm_profile_rewrite_get_app_service(bigip_ltm_prof
 }
 /** bypass-list. */
 static inline bigip_got bigip_ltm_profile_rewrite_get_bypass_list(bigip_ltm_profile_rewrite object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "bypass-list", value);
+                                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "bypass-list", value);
 }
 /** client-caching-type. Default: `cache-css-js`. */
 static inline bigip_got
@@ -22481,8 +22526,8 @@ static inline bigip_got bigip_ltm_profile_rewrite_get_tm_partition(bigip_ltm_pro
 }
 /** rewrite-list. */
 static inline bigip_got bigip_ltm_profile_rewrite_get_rewrite_list(bigip_ltm_profile_rewrite object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "rewrite-list", value);
+                                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "rewrite-list", value);
 }
 /** rewrite-mode. Default: `portal`. */
 static inline bigip_got bigip_ltm_profile_rewrite_get_rewrite_mode(bigip_ltm_profile_rewrite object,
@@ -22944,6 +22989,18 @@ static inline bigip_got bigip_ltm_profile_server_ssl_get_untrusted_cert_response
     bigip_ltm_profile_server_ssl object, const char **value) {
     return bigip_model_text(object.observation, "untrusted-cert-response-control", value);
 }
+/** Extensions of a delegated certificate. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_cert_extension_includes(bigip_ltm_profile_server_ssl object,
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "c3d-cert-extension-includes", value);
+}
+/** Custom extensions of a delegated certificate. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_cert_extension_custom_oids(bigip_ltm_profile_server_ssl object,
+                                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "c3d-cert-extension-custom-oids", value);
+}
 /** alert-timeout. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_alert_timeout(bigip_ltm_profile_server_ssl object,
@@ -23321,6 +23378,29 @@ static inline bigip_result bigip_ltm_profile_server_ssl_set_untrusted_cert_respo
 static inline bigip_result bigip_ltm_profile_server_ssl_clear_untrusted_cert_response_control(
     bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "untrusted-cert-response-control", error);
+}
+/** Sets `c3d-cert-extension-includes`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_c3d_cert_extension_includes(bigip_ltm_profile_server_ssl_edit edit,
+                                                             const char *const *names, size_t count,
+                                                             bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "c3d-cert-extension-includes", names, count, error);
+}
+/** Gives `c3d-cert-extension-includes` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_c3d_cert_extension_includes(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "c3d-cert-extension-includes", error);
+}
+/** Sets `c3d-cert-extension-custom-oids`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_c3d_cert_extension_custom_oids(
+    bigip_ltm_profile_server_ssl_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "c3d-cert-extension-custom-oids", names, count, error);
+}
+/** Gives `c3d-cert-extension-custom-oids` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_c3d_cert_extension_custom_oids(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "c3d-cert-extension-custom-oids", error);
 }
 /** Sets `alert-timeout`. */
 static inline bigip_result
@@ -23987,8 +24067,8 @@ static inline bigip_got bigip_ltm_profile_socks_get_tm_partition(bigip_ltm_profi
 }
 /** protocol-versions. Default: `socks4 socks4a socks5`. */
 static inline bigip_got
-bigip_ltm_profile_socks_get_protocol_versions(bigip_ltm_profile_socks object, const char **value) {
-    return bigip_model_text(object.observation, "protocol-versions", value);
+bigip_ltm_profile_socks_get_protocol_versions(bigip_ltm_profile_socks object, bigip_names *value) {
+    return bigip_model_links(object.observation, "protocol-versions", value);
 }
 /** route-domain. */
 static inline bigip_got bigip_ltm_profile_socks_get_route_domain(bigip_ltm_profile_socks object,
@@ -26584,25 +26664,25 @@ bigip_ltm_profile_web_acceleration_get_cache_size(bigip_ltm_profile_web_accelera
 /** cache-uri-exclude. */
 static inline bigip_got
 bigip_ltm_profile_web_acceleration_get_cache_uri_exclude(bigip_ltm_profile_web_acceleration object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "cache-uri-exclude", value);
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "cache-uri-exclude", value);
 }
 /** cache-uri-include. */
 static inline bigip_got
 bigip_ltm_profile_web_acceleration_get_cache_uri_include(bigip_ltm_profile_web_acceleration object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "cache-uri-include", value);
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "cache-uri-include", value);
 }
 /** cache-uri-include-override. */
 static inline bigip_got bigip_ltm_profile_web_acceleration_get_cache_uri_include_override(
-    bigip_ltm_profile_web_acceleration object, const char **value) {
-    return bigip_model_text(object.observation, "cache-uri-include-override", value);
+    bigip_ltm_profile_web_acceleration object, bigip_names *value) {
+    return bigip_model_links(object.observation, "cache-uri-include-override", value);
 }
 /** cache-uri-pinned. */
 static inline bigip_got
 bigip_ltm_profile_web_acceleration_get_cache_uri_pinned(bigip_ltm_profile_web_acceleration object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "cache-uri-pinned", value);
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "cache-uri-pinned", value);
 }
 /** defaults-from. */
 static inline bigip_got
@@ -26739,8 +26819,9 @@ bigip_ltm_profile_web_acceleration_clear_cache_size(bigip_ltm_profile_web_accele
 }
 /** Sets `cache-uri-exclude`. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_exclude(
-    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cache-uri-exclude", value, error);
+    bigip_ltm_profile_web_acceleration_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "cache-uri-exclude", names, count, error);
 }
 /** Gives `cache-uri-exclude` back its default. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_exclude(
@@ -26749,8 +26830,9 @@ static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_ex
 }
 /** Sets `cache-uri-include`. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_include(
-    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cache-uri-include", value, error);
+    bigip_ltm_profile_web_acceleration_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "cache-uri-include", names, count, error);
 }
 /** Gives `cache-uri-include` back its default. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_include(
@@ -26759,8 +26841,9 @@ static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_in
 }
 /** Sets `cache-uri-include-override`. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_include_override(
-    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cache-uri-include-override", value, error);
+    bigip_ltm_profile_web_acceleration_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "cache-uri-include-override", names, count, error);
 }
 /** Gives `cache-uri-include-override` back its default. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_include_override(
@@ -26769,8 +26852,9 @@ static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_in
 }
 /** Sets `cache-uri-pinned`. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_pinned(
-    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cache-uri-pinned", value, error);
+    bigip_ltm_profile_web_acceleration_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "cache-uri-pinned", names, count, error);
 }
 /** Gives `cache-uri-pinned` back its default. */
 static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_pinned(
@@ -26944,8 +27028,8 @@ bigip_ltm_profile_xml_get_multiple_query_matches(bigip_ltm_profile_xml object, c
 }
 /** namespace-mappings. */
 static inline bigip_got bigip_ltm_profile_xml_get_namespace_mappings(bigip_ltm_profile_xml object,
-                                                                     const char **value) {
-    return bigip_model_text(object.observation, "namespace-mappings", value);
+                                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "namespace-mappings", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_ltm_profile_xml_get_tm_partition(bigip_ltm_profile_xml object,
@@ -26954,8 +27038,8 @@ static inline bigip_got bigip_ltm_profile_xml_get_tm_partition(bigip_ltm_profile
 }
 /** xpath-queries. */
 static inline bigip_got bigip_ltm_profile_xml_get_xpath_queries(bigip_ltm_profile_xml object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "xpath-queries", value);
+                                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "xpath-queries", value);
 }
 
 // ltm/rule

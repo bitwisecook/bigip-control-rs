@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/websocket-url</code> in a transaction. A setter sets a field,
@@ -60,6 +61,28 @@ public final class PolicyWebsocketUrlEdit extends Edit {
     }
 
     /**
+     * Sets: Protocol. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setProtocol(ValueOrText<PolicyWebsocketUrl.Protocol> value) {
+        change("protocol", value);
+        return this;
+    }
+
+    /**
+     * Sets: Protocol. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setProtocol(String value) {
+        change("protocol", value);
+        return this;
+    }
+
+    /**
      * Sets: WebSocket URL. Only a replacement of the object changes it.
      *
      * @param value the value
@@ -98,6 +121,28 @@ public final class PolicyWebsocketUrlEdit extends Edit {
      */
     public PolicyWebsocketUrlEdit clearType() {
         clearField("type");
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setType(ValueOrText<PolicyWebsocketUrl.Type> value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setType(String value) {
+        change("type", value);
         return this;
     }
 
@@ -292,6 +337,29 @@ public final class PolicyWebsocketUrlEdit extends Edit {
     }
 
     /**
+     * Sets: Action on an extension that is not supported.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setUnsupportedExtensions(
+            ValueOrText<PolicyWebsocketUrl.UnsupportedExtensions> value) {
+        change("unsupported-extensions", value);
+        return this;
+    }
+
+    /**
+     * Sets: Action on an extension that is not supported.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setUnsupportedExtensions(String value) {
+        change("unsupported-extensions", value);
+        return this;
+    }
+
+    /**
      * Sets: Check the largest size of a message frame.
      *
      * @param value the value
@@ -459,6 +527,29 @@ public final class PolicyWebsocketUrlEdit extends Edit {
      */
     public PolicyWebsocketUrlEdit clearCorsEnforcementMode() {
         clearField("cors-enforcement-mode");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setCorsEnforcementMode(
+            ValueOrText<PolicyWebsocketUrl.CorsEnforcementMode> value) {
+        change("cors-enforcement-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyWebsocketUrlEdit setCorsEnforcementMode(String value) {
+        change("cors-enforcement-mode", value);
         return this;
     }
 

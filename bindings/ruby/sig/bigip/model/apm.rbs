@@ -4805,7 +4805,7 @@ module BigIP
         def compression: () -> String?
 
         # compression-codecs.
-        def compression_codecs: () -> String?
+        def compression_codecs: () -> Array[String]?
 
         # customization-group.
         def customization_group: () -> String?
@@ -5380,6 +5380,15 @@ module BigIP
 
         # discovery-interval.
         def discovery_interval: () -> Integer?
+
+        # dns.
+        def dns: () -> Array[String]?
+
+        # ipv4.
+        def ipv4: () -> Array[String]?
+
+        # ipv6.
+        def ipv6: () -> Array[String]?
 
         # last-discovery-time.
         def last_discovery_time: () -> String?

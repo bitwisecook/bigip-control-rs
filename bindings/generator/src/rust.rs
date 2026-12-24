@@ -9,7 +9,9 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module, Shape};
+use bigip_control_generator::{
+    Access, Field, Form, Interface, Item, Kind, Language, Module, Shape,
+};
 
 use crate::Files;
 
@@ -222,7 +224,22 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             None => plain("Cow<'v, str>", "text"),
         },
         Shape::Network => plain("Network", "network"),
+        Shape::List(item) => match (module.words_class(RS, kind, field), item) {
+            (Some(name), _) => plain(&format!("Vec<{name}>"), "words"),
+            (None, Item::Text) => plain("Vec<Cow<'v, str>>", "list"),
+            (None, item) => plain(&format!("Vec<OrKeyword<'v, {}>>", item_type(item)), "items"),
+        },
         Shape::Attachments | Shape::Parts | Shape::Text => plain("Cow<'v, str>", "text"),
+    }
+}
+
+/// The type of an item of a list that is not text.
+const fn item_type(item: Item) -> &'static str {
+    match item {
+        Item::Text => "Box<str>",
+        Item::Integer => "i64",
+        Item::Address => "Address",
+        Item::Network => "Network",
     }
 }
 
@@ -231,6 +248,25 @@ fn write(module: &Module, kind: &Kind, field: &Field) -> (String, String) {
     if let Shape::Switch(on, off) = field.shape() {
         let value = format!("Value::Text(if value {{ \"{on}\" }} else {{ \"{off}\" }}.into())");
         return ("value: bool".into(), value);
+    }
+    if let Shape::List(item) = field.shape() {
+        let words = module.words_class(RS, kind, field);
+        let item = match (words, item) {
+            (Some(name), _) => format!("impl Into<{name}>"),
+            (None, Item::Text) => "impl AsRef<str>".into(),
+            (None, item) => format!("impl Into<OrKeyword<'s, {}>>", item_type(item)),
+        };
+        let value = if field.has_words() {
+            "Value::List(values.into_iter().map(|word| Value::Text(word.into().as_str().into())).collect())"
+        } else if item.starts_with("impl AsRef") {
+            "links(values)"
+        } else {
+            "items(values)"
+        };
+        return (
+            format!("values: impl IntoIterator<Item = {item}>"),
+            value.into(),
+        );
     }
     if let Some(name) = module.words_class(RS, kind, field) {
         let argument = format!("value: impl Into<{name}>");
@@ -256,7 +292,7 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
             "paths: impl IntoIterator<Item = impl AsRef<str>>",
             "links(paths)",
         ),
-        Form::Parts | Form::Text | Form::Monitors | Form::Code | Form::Structure => {
+        Form::Parts | Form::List | Form::Text | Form::Monitors | Form::Code | Form::Structure => {
             ("value: impl Into<Box<str>>", "Value::Text(value.into())")
         }
     }
@@ -276,7 +312,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
     );
     out.push_str("use bigip_call::Error;\nuse bigip_object::Value;\n\n");
     out.push_str(
-        "use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};\n",
+        "use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};\n",
     );
     out.push_str(
         "use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};\n",

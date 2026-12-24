@@ -1557,7 +1557,7 @@ export const {
     ["compressIngress", "compress-ingress", "text"],
     ["compressPreferredMethod", "compress-preferred-method", "text"],
     ["compression", "compression", "text"],
-    ["compressionCodecs", "compression-codecs", "text"],
+    ["compressionCodecs", "compression-codecs", "list"],
     ["customizationGroup", "customization-group", "text"],
     ["defaultsFrom", "defaults-from", "text"],
     ["deflateCompressionLevel", "deflate-compression-level", "integer"],
@@ -1720,6 +1720,9 @@ export const {
   ["ResourceAddressSpace", "apm/resource/address-space", "read", [
     ["description", "description", "text"],
     ["discoveryInterval", "discovery-interval", "integer"],
+    ["dns", "dns", "list"],
+    ["ipv4", "ipv4", "list"],
+    ["ipv6", "ipv6", "list"],
     ["lastDiscoveryTime", "last-discovery-time", "text"],
     ["maxResponseSize", "max-response-size", "integer"],
     ["type", "type", "text"],

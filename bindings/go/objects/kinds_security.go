@@ -2435,11 +2435,16 @@ func (o SecurityDosIPUncommonProtolist) Description() (string, error) {
 	return text(o.node, "description")
 }
 
+// Entries returns entries. entries.
+func (o SecurityDosIPUncommonProtolist) Entries() ([]string, error) {
+	return list(o.node, "entries", asWord[string])
+}
+
 // SecurityDosIpv6ExtHdr is an object of the kind security/dos/ipv6-ext-hdr.
 //
 // security/dos/ipv6-ext-hdr.
 //
-// Kind security/dos/ipv6-ext-hdr. Access: refer.
+// Kind security/dos/ipv6-ext-hdr. Access: read.
 type SecurityDosIpv6ExtHdr struct{ node }
 
 // KindSecurityDosIpv6ExtHdr is the kind of [SecurityDosIpv6ExtHdr], for a load.
@@ -2451,6 +2456,11 @@ func (SecurityDosIpv6ExtHdr) Kind() string { return KindSecurityDosIpv6ExtHdr }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDosIpv6ExtHdr) Ref() Ref[SecurityDosIpv6ExtHdr] {
 	return Ref[SecurityDosIpv6ExtHdr]{o.NativeKey()}
+}
+
+// FrameTypes returns frame-types. frame-types.
+func (o SecurityDosIpv6ExtHdr) FrameTypes() ([]string, error) {
+	return list(o.node, "frame-types", asWord[string])
 }
 
 // SecurityDosL4bdosFileObject is an object of the kind security/dos/l4bdos-file-object.

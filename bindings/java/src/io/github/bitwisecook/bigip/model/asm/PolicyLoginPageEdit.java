@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/login-page</code> in a transaction. A setter sets a field,
@@ -78,6 +79,29 @@ public final class PolicyLoginPageEdit extends Edit {
      */
     public PolicyLoginPageEdit clearAuthenticationType() {
         clearField("authentication-type");
+        return this;
+    }
+
+    /**
+     * Sets: Authentication type.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyLoginPageEdit setAuthenticationType(
+            ValueOrText<PolicyLoginPage.AuthenticationType> value) {
+        change("authentication-type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Authentication type.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyLoginPageEdit setAuthenticationType(String value) {
+        change("authentication-type", value);
         return this;
     }
 
@@ -295,6 +319,29 @@ public final class PolicyLoginPageEdit extends Edit {
     }
 
     /**
+     * Sets: Access validation: match of the header that the response must have.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyLoginPageEdit setHeaderContainsMatchCondition(
+            ValueOrText<PolicyLoginPage.HeaderContainsMatchCondition> value) {
+        change("header-contains-match-condition", value);
+        return this;
+    }
+
+    /**
+     * Sets: Access validation: match of the header that the response must have.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyLoginPageEdit setHeaderContainsMatchCondition(String value) {
+        change("header-contains-match-condition", value);
+        return this;
+    }
+
+    /**
      * Sets: Access validation: header that the response must not have.
      *
      * @param value the value
@@ -334,6 +381,29 @@ public final class PolicyLoginPageEdit extends Edit {
      */
     public PolicyLoginPageEdit clearHeaderOmitsMatchCondition() {
         clearField("header-omits-match-condition");
+        return this;
+    }
+
+    /**
+     * Sets: Access validation: match of the header that the response must not have.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyLoginPageEdit setHeaderOmitsMatchCondition(
+            ValueOrText<PolicyLoginPage.HeaderOmitsMatchCondition> value) {
+        change("header-omits-match-condition", value);
+        return this;
+    }
+
+    /**
+     * Sets: Access validation: match of the header that the response must not have.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyLoginPageEdit setHeaderOmitsMatchCondition(String value) {
+        change("header-omits-match-condition", value);
         return this;
     }
 

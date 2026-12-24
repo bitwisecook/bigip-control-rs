@@ -11,6 +11,7 @@
 //! struct that a handle lends stays valid until that handle is freed.
 
 mod abi;
+mod account;
 mod adaptor;
 mod call;
 mod claim;

@@ -1103,7 +1103,7 @@
             irrelevant_fields_msg {irrelevant-fields-msg text 1 clear_irrelevant_fields_msg {} {}}
             is_proxy_log_filter {is-proxy-log-filter text 1 clear_is_proxy_log_filter {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
+            measures {measures list 1 clear_measures {} {}}
             module {module text 1 clear_module {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             order_by {order-by text 1 clear_order_by {} {}}

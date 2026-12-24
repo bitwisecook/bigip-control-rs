@@ -26,7 +26,7 @@ use std::time::Duration;
 
 use bigip_call::clock::Moment;
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, Input, Kind, ObjectRef, Observation, Value};
+use bigip_object::{FieldState, Input, Kind, ObjectRef, Observation, Value, ValueRange};
 
 use crate::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
 use crate::{Batch, DeviceIdentity, Reach, ReadPlan, Source, View, Writes, in_kinds};
@@ -1100,7 +1100,19 @@ fn seal_batch(batch: &mut Batch) -> bool {
 }
 
 fn seal(input: &mut Input) -> bool {
-    let secret = bigip_call::secret::is_secret_field;
+    let range = input.words.get(bigip_planner::variables::RANGE);
+    let range = range.map(|text| ValueRange::read(text));
+    let (kind, name) = (input.kind.clone(), input.name.clone().unwrap_or_default());
+    let secret =
+        |field: &str| bigip_planner::variables::is_secret_of(&kind, &name, range.as_ref(), field);
+    if bigip_planner::variables::is_variable(&kind) {
+        // This text shows that a variable has no value.
+        let words = input.words.iter_mut();
+        words
+            .filter(|(name, text)| secret(name) && ***text != *"<null>")
+            .for_each(|(_, text)| seal_text(text));
+        return input.unread.is_empty() && input.lists.is_empty();
+    }
     for (_, text) in input.words.iter_mut().filter(|(name, _)| secret(name)) {
         seal_text(text);
     }
@@ -1228,6 +1240,14 @@ mod tests {
         input.words.insert("secret".into(), "hunter2".into());
         assert!(seal(&mut input));
         assert_eq!(&*input.words["secret"], crate::CLEAR);
+
+        let mut input = Input::new("sys/db", "proxy.password");
+        input.words.insert("value".into(), "hunter2".into());
+        input.words.insert("default-value".into(), "<null>".into());
+        input.words.insert("value-range".into(), "string".into());
+        assert!(seal(&mut input));
+        assert_eq!(&*input.words["value"], crate::CLEAR);
+        assert_eq!(&*input.words["default-value"], "<null>");
 
         for (text, kept) in [
             ("password hunter2", false),

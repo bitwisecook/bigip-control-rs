@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/response-page</code> in a transaction. A setter sets a field,
@@ -77,6 +78,28 @@ public final class PolicyResponsePageEdit extends Edit {
      */
     public PolicyResponsePageEdit clearAction() {
         clearField("action");
+        return this;
+    }
+
+    /**
+     * Sets: Response type.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyResponsePageEdit setAction(ValueOrText<PolicyResponsePage.Action> value) {
+        change("action", value);
+        return this;
+    }
+
+    /**
+     * Sets: Response type.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyResponsePageEdit setAction(String value) {
+        change("action", value);
         return this;
     }
 
@@ -182,6 +205,28 @@ public final class PolicyResponsePageEdit extends Edit {
      */
     public PolicyResponsePageEdit clearAjaxAction() {
         clearField("ajax-action");
+        return this;
+    }
+
+    /**
+     * Sets: AJAX response.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyResponsePageEdit setAjaxAction(ValueOrText<PolicyResponsePage.AjaxAction> value) {
+        change("ajax-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: AJAX response.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyResponsePageEdit setAjaxAction(String value) {
+        change("ajax-action", value);
         return this;
     }
 

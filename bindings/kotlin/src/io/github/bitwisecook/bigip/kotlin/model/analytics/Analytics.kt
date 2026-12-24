@@ -3131,7 +3131,7 @@ val PredefinedReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val PredefinedReport.measures: String?
+val PredefinedReport.measures: List<String>?
     get() = measures().orElse(null)
 
 /** module. Default: `asm`. */

@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -5024,6 +5024,32 @@ impl<'v> MessageRoutingDiameterProfileSession<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn acct_application_id(&self) -> Result<Option<i64>, Error> {
         self.0.integer("acct-application-id")
+    }
+
+    /// array-acct-application-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn array_acct_application_id(&self) -> Result<Option<Vec<OrKeyword<'v, i64>>>, Error> {
+        self.0.items("array-acct-application-id")
+    }
+
+    /// array-auth-application-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn array_auth_application_id(&self) -> Result<Option<Vec<OrKeyword<'v, i64>>>, Error> {
+        self.0.items("array-auth-application-id")
+    }
+
+    /// array-retransmission-result-codes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn array_retransmission_result_codes(
+        &self,
+    ) -> Result<Option<Vec<OrKeyword<'v, i64>>>, Error> {
+        self.0.items("array-retransmission-result-codes")
     }
 
     /// auth-application-id.
@@ -13731,8 +13757,8 @@ impl<'v> Policy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn controls(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("controls")
+    pub fn controls(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("controls")
     }
 
     /// copy-from.
@@ -13811,8 +13837,8 @@ impl<'v> Policy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn requires(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("requires")
+    pub fn requires(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("requires")
     }
 
     /// status. Default: `uninitialized`.
@@ -18568,6 +18594,22 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.flag("unclean-shutdown")
     }
 
+    /// Extensions of a made certificate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cert_extension_includes(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("cert-extension-includes")
+    }
+
+    /// Extensions of the hello message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hello_extension_includes(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("hello-extension-includes")
+    }
+
     /// alert-timeout.
     ///
     /// # Errors
@@ -18582,14 +18624,6 @@ impl<'v> ProfileClientSsl<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// cert-extension-includes.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn cert_extension_includes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cert-extension-includes")
     }
 
     /// crl-file.
@@ -19712,6 +19746,40 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
+    /// Sets `cert-extension-includes`.
+    ///
+    /// Extensions of a made certificate.
+    pub fn set_cert_extension_includes(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("cert-extension-includes", links(values));
+        self
+    }
+
+    /// Clears `cert-extension-includes`.
+    pub fn clear_cert_extension_includes(&mut self) -> &mut Self {
+        self.0.clear("cert-extension-includes");
+        self
+    }
+
+    /// Sets `hello-extension-includes`.
+    ///
+    /// Extensions of the hello message.
+    pub fn set_hello_extension_includes(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("hello-extension-includes", links(values));
+        self
+    }
+
+    /// Clears `hello-extension-includes`.
+    pub fn clear_hello_extension_includes(&mut self) -> &mut Self {
+        self.0.clear("hello-extension-includes");
+        self
+    }
+
     /// Sets `alert-timeout`.
     ///
     /// alert-timeout.
@@ -19737,21 +19805,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `app-service`.
     pub fn clear_app_service(&mut self) -> &mut Self {
         self.0.clear("app-service");
-        self
-    }
-
-    /// Sets `cert-extension-includes`.
-    ///
-    /// cert-extension-includes.
-    pub fn set_cert_extension_includes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("cert-extension-includes", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `cert-extension-includes`.
-    pub fn clear_cert_extension_includes(&mut self) -> &mut Self {
-        self.0.clear("cert-extension-includes");
         self
     }
 
@@ -22577,8 +22630,8 @@ impl<'v> ProfileFix<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn sender_tag_class(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("sender-tag-class")
+    pub fn sender_tag_class(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("sender-tag-class")
     }
 
     /// statistics-sample-interval. Default: `20`.
@@ -22791,6 +22844,14 @@ impl<'v> ProfileGeoredundancy<'v> {
         self.0.integer("metadata-refresh-interval-ms")
     }
 
+    /// prefix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("prefix")
+    }
+
     /// read-broker-list.
     ///
     /// # Errors
@@ -22901,8 +22962,8 @@ impl<'v> ProfileHtml<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn content_selection(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("content-selection")
+    pub fn content_selection(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("content-selection")
     }
 
     /// defaults-from.
@@ -22998,8 +23059,8 @@ impl<'v> ProfileHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn encrypt_cookies(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("encrypt-cookies")
+    pub fn encrypt_cookies(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("encrypt-cookies")
     }
 
     /// fallback-host.
@@ -23014,8 +23075,8 @@ impl<'v> ProfileHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn fallback_status_codes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fallback-status-codes")
+    pub fn fallback_status_codes(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("fallback-status-codes")
     }
 
     /// header-erase.
@@ -23110,8 +23171,8 @@ impl<'v> ProfileHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn response_headers_permitted(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("response-headers-permitted")
+    pub fn response_headers_permitted(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("response-headers-permitted")
     }
 
     /// server-agent-name. Default: `BigIP`.
@@ -23150,8 +23211,8 @@ impl<'v> ProfileHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn xff_alternative_names(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("xff-alternative-names")
+    pub fn xff_alternative_names(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("xff-alternative-names")
     }
 
     /// oneconnect-status-reuse.
@@ -23258,8 +23319,11 @@ impl ProfileHttpEdit<'_> {
     /// Sets `encrypt-cookies`.
     ///
     /// encrypt-cookies.
-    pub fn set_encrypt_cookies(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("encrypt-cookies", Value::Text(value.into()));
+    pub fn set_encrypt_cookies(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("encrypt-cookies", links(values));
         self
     }
 
@@ -23286,9 +23350,11 @@ impl ProfileHttpEdit<'_> {
     /// Sets `fallback-status-codes`.
     ///
     /// fallback-status-codes.
-    pub fn set_fallback_status_codes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("fallback-status-codes", Value::Text(value.into()));
+    pub fn set_fallback_status_codes(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("fallback-status-codes", links(values));
         self
     }
 
@@ -23457,9 +23523,11 @@ impl ProfileHttpEdit<'_> {
     /// Sets `response-headers-permitted`.
     ///
     /// response-headers-permitted.
-    pub fn set_response_headers_permitted(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("response-headers-permitted", Value::Text(value.into()));
+    pub fn set_response_headers_permitted(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("response-headers-permitted", links(values));
         self
     }
 
@@ -23528,9 +23596,11 @@ impl ProfileHttpEdit<'_> {
     /// Sets `xff-alternative-names`.
     ///
     /// xff-alternative-names.
-    pub fn set_xff_alternative_names(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("xff-alternative-names", Value::Text(value.into()));
+    pub fn set_xff_alternative_names(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("xff-alternative-names", links(values));
         self
     }
 
@@ -23600,16 +23670,16 @@ impl<'v> ProfileHttpCompression<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn content_type_exclude(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("content-type-exclude")
+    pub fn content_type_exclude(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("content-type-exclude")
     }
 
     /// content-type-include.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn content_type_include(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("content-type-include")
+    pub fn content_type_include(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("content-type-include")
     }
 
     /// cpu-saver.
@@ -23729,16 +23799,16 @@ impl<'v> ProfileHttpCompression<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn uri_exclude(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("uri-exclude")
+    pub fn uri_exclude(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("uri-exclude")
     }
 
     /// uri-include.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn uri_include(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("uri-include")
+    pub fn uri_include(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("uri-include")
     }
 
     /// vary-header.
@@ -23816,9 +23886,11 @@ impl ProfileHttpCompressionEdit<'_> {
     /// Sets `content-type-exclude`.
     ///
     /// content-type-exclude.
-    pub fn set_content_type_exclude(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("content-type-exclude", Value::Text(value.into()));
+    pub fn set_content_type_exclude(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("content-type-exclude", links(values));
         self
     }
 
@@ -23831,9 +23903,11 @@ impl ProfileHttpCompressionEdit<'_> {
     /// Sets `content-type-include`.
     ///
     /// content-type-include.
-    pub fn set_content_type_include(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("content-type-include", Value::Text(value.into()));
+    pub fn set_content_type_include(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("content-type-include", links(values));
         self
     }
 
@@ -24029,8 +24103,11 @@ impl ProfileHttpCompressionEdit<'_> {
     /// Sets `uri-exclude`.
     ///
     /// uri-exclude.
-    pub fn set_uri_exclude(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("uri-exclude", Value::Text(value.into()));
+    pub fn set_uri_exclude(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("uri-exclude", links(values));
         self
     }
 
@@ -24043,8 +24120,11 @@ impl ProfileHttpCompressionEdit<'_> {
     /// Sets `uri-include`.
     ///
     /// uri-include.
-    pub fn set_uri_include(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("uri-include", Value::Text(value.into()));
+    pub fn set_uri_include(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("uri-include", links(values));
         self
     }
 
@@ -24130,8 +24210,8 @@ impl<'v> ProfileHttp2<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn activation_modes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("activation-modes")
+    pub fn activation_modes(&self) -> Result<Option<Vec<ProfileHttp2ActivationModes>>, Error> {
+        self.0.words("activation-modes")
     }
 
     /// app-service.
@@ -24247,6 +24327,15 @@ impl<'v> ProfileHttp2<'v> {
     }
 }
 
+words! {
+    /// The words of `activation-modes` of `ltm/profile/http2`.
+    ProfileHttp2ActivationModes {
+        Alpn = "alpn",
+        Npn = "npn",
+        Always = "always",
+    }
+}
+
 edit_kind! {
     /// The changes to one `ltm/profile/http2` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
@@ -24257,8 +24346,19 @@ impl ProfileHttp2Edit<'_> {
     /// Sets `activation-modes`.
     ///
     /// activation-modes. Default: `alpn npn`.
-    pub fn set_activation_modes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("activation-modes", Value::Text(value.into()));
+    pub fn set_activation_modes(
+        &mut self,
+        values: impl IntoIterator<Item = impl Into<ProfileHttp2ActivationModes>>,
+    ) -> &mut Self {
+        self.0.set(
+            "activation-modes",
+            Value::List(
+                values
+                    .into_iter()
+                    .map(|word| Value::Text(word.into().as_str().into()))
+                    .collect(),
+            ),
+        );
         self
     }
 
@@ -26301,8 +26401,8 @@ impl<'v> ProfileRadius<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn clients(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("clients")
+    pub fn clients(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
+        self.0.items("clients")
     }
 
     /// defaults-from.
@@ -26787,8 +26887,8 @@ impl<'v> ProfileRewrite<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn bypass_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("bypass-list")
+    pub fn bypass_list(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("bypass-list")
     }
 
     /// client-caching-type. Default: `cache-css-js`.
@@ -26914,8 +27014,8 @@ impl<'v> ProfileRewrite<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn rewrite_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rewrite-list")
+    pub fn rewrite_list(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("rewrite-list")
     }
 
     /// rewrite-mode. Default: `portal`.
@@ -27631,6 +27731,22 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.word("untrusted-cert-response-control")
     }
 
+    /// Extensions of a delegated certificate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn c3d_cert_extension_includes(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("c3d-cert-extension-includes")
+    }
+
+    /// Custom extensions of a delegated certificate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn c3d_cert_extension_custom_oids(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("c3d-cert-extension-custom-oids")
+    }
+
     /// alert-timeout.
     ///
     /// # Errors
@@ -28164,6 +28280,40 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `untrusted-cert-response-control`.
     pub fn clear_untrusted_cert_response_control(&mut self) -> &mut Self {
         self.0.clear("untrusted-cert-response-control");
+        self
+    }
+
+    /// Sets `c3d-cert-extension-includes`.
+    ///
+    /// Extensions of a delegated certificate.
+    pub fn set_c3d_cert_extension_includes(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("c3d-cert-extension-includes", links(values));
+        self
+    }
+
+    /// Clears `c3d-cert-extension-includes`.
+    pub fn clear_c3d_cert_extension_includes(&mut self) -> &mut Self {
+        self.0.clear("c3d-cert-extension-includes");
+        self
+    }
+
+    /// Sets `c3d-cert-extension-custom-oids`.
+    ///
+    /// Custom extensions of a delegated certificate.
+    pub fn set_c3d_cert_extension_custom_oids(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("c3d-cert-extension-custom-oids", links(values));
+        self
+    }
+
+    /// Clears `c3d-cert-extension-custom-oids`.
+    pub fn clear_c3d_cert_extension_custom_oids(&mut self) -> &mut Self {
+        self.0.clear("c3d-cert-extension-custom-oids");
         self
     }
 
@@ -29012,8 +29162,8 @@ impl<'v> ProfileSocks<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn protocol_versions(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol-versions")
+    pub fn protocol_versions(&self) -> Result<Option<Vec<ProfileSocksProtocolVersions>>, Error> {
+        self.0.words("protocol-versions")
     }
 
     /// route-domain.
@@ -29058,6 +29208,15 @@ impl<'v> ProfileSocks<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn ipv6(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ipv6")
+    }
+}
+
+words! {
+    /// The words of `protocol-versions` of `ltm/profile/socks`.
+    ProfileSocksProtocolVersions {
+        Socks4 = "socks4",
+        Socks4a = "socks4a",
+        Socks5 = "socks5",
     }
 }
 
@@ -32543,32 +32702,32 @@ impl<'v> ProfileWebAcceleration<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn cache_uri_exclude(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cache-uri-exclude")
+    pub fn cache_uri_exclude(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("cache-uri-exclude")
     }
 
     /// cache-uri-include.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn cache_uri_include(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cache-uri-include")
+    pub fn cache_uri_include(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("cache-uri-include")
     }
 
     /// cache-uri-include-override.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn cache_uri_include_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cache-uri-include-override")
+    pub fn cache_uri_include_override(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("cache-uri-include-override")
     }
 
     /// cache-uri-pinned.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn cache_uri_pinned(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cache-uri-pinned")
+    pub fn cache_uri_pinned(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("cache-uri-pinned")
     }
 
     /// defaults-from.
@@ -32757,8 +32916,11 @@ impl ProfileWebAccelerationEdit<'_> {
     /// Sets `cache-uri-exclude`.
     ///
     /// cache-uri-exclude.
-    pub fn set_cache_uri_exclude(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cache-uri-exclude", Value::Text(value.into()));
+    pub fn set_cache_uri_exclude(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("cache-uri-exclude", links(values));
         self
     }
 
@@ -32771,8 +32933,11 @@ impl ProfileWebAccelerationEdit<'_> {
     /// Sets `cache-uri-include`.
     ///
     /// cache-uri-include.
-    pub fn set_cache_uri_include(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cache-uri-include", Value::Text(value.into()));
+    pub fn set_cache_uri_include(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("cache-uri-include", links(values));
         self
     }
 
@@ -32785,9 +32950,11 @@ impl ProfileWebAccelerationEdit<'_> {
     /// Sets `cache-uri-include-override`.
     ///
     /// cache-uri-include-override.
-    pub fn set_cache_uri_include_override(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("cache-uri-include-override", Value::Text(value.into()));
+    pub fn set_cache_uri_include_override(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("cache-uri-include-override", links(values));
         self
     }
 
@@ -32800,8 +32967,11 @@ impl ProfileWebAccelerationEdit<'_> {
     /// Sets `cache-uri-pinned`.
     ///
     /// cache-uri-pinned.
-    pub fn set_cache_uri_pinned(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cache-uri-pinned", Value::Text(value.into()));
+    pub fn set_cache_uri_pinned(
+        &mut self,
+        values: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
+        self.0.set("cache-uri-pinned", links(values));
         self
     }
 
@@ -33020,8 +33190,8 @@ impl<'v> ProfileXml<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn namespace_mappings(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("namespace-mappings")
+    pub fn namespace_mappings(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("namespace-mappings")
     }
 
     /// tm-partition.
@@ -33036,8 +33206,8 @@ impl<'v> ProfileXml<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn xpath_queries(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("xpath-queries")
+    pub fn xpath_queries(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("xpath-queries")
     }
 }
 
@@ -34415,8 +34585,8 @@ impl<'v> Virtual<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mask(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mask")
+    pub fn mask(&self) -> Result<Option<VirtualMask>, Error> {
+        self.0.word("mask")
     }
 
     /// Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`.
@@ -34860,6 +35030,14 @@ words! {
 }
 
 words! {
+    /// The words of `mask` of `ltm/virtual`.
+    VirtualMask {
+        Any = "any",
+        Any6 = "any6",
+    }
+}
+
+words! {
     /// The words of `rate-limit-mode` of `ltm/virtual`.
     VirtualRateLimitMode {
         Object = "object",
@@ -35221,8 +35399,9 @@ impl VirtualEdit<'_> {
     /// Sets `mask`.
     ///
     /// Mask. Address mask for matching a network virtual destination.
-    pub fn set_mask(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("mask", Value::Text(value.into()));
+    pub fn set_mask(&mut self, value: impl Into<VirtualMask>) -> &mut Self {
+        self.0
+            .set("mask", Value::Text(value.into().as_str().into()));
         self
     }
 

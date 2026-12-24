@@ -998,7 +998,7 @@ export const {
     ["irrelevantFieldsMsg", "irrelevant-fields-msg", "text"],
     ["isProxyLogFilter", "is-proxy-log-filter", "text"],
     ["limit", "limit", "integer"],
-    ["measures", "measures", "text"],
+    ["measures", "measures", "list"],
     ["module", "module", "text"],
     ["moduleName", "module-name", "text"],
     ["orderBy", "order-by", "text"],

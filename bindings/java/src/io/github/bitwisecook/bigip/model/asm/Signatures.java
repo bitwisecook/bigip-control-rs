@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -66,8 +67,8 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<SignatureType> signatureType() {
-        return readWord("signature-type", SignatureType.values());
+    public Optional<ValueOrText<SignatureType>> signatureType() {
+        return readOpenWord("signature-type", SignatureType.values());
     }
 
     /**
@@ -99,8 +100,8 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Accuracy> accuracy() {
-        return readWord("accuracy", Accuracy.values());
+    public Optional<ValueOrText<Accuracy>> accuracy() {
+        return readOpenWord("accuracy", Accuracy.values());
     }
 
     /**
@@ -110,8 +111,8 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Risk> risk() {
-        return readWord("risk", Risk.values());
+    public Optional<ValueOrText<Risk>> risk() {
+        return readOpenWord("risk", Risk.values());
     }
 
     /**
@@ -167,8 +168,7 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
         REQUEST("request"),
         /** <code>response</code>. */
         RESPONSE("response"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -190,8 +190,7 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
         MEDIUM("medium"),
         /** <code>high</code>. */
         HIGH("high"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -213,8 +212,7 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
         MEDIUM("medium"),
         /** <code>high</code>. */
         HIGH("high"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

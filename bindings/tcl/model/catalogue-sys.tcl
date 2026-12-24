@@ -99,7 +99,7 @@
             public_cert {public-cert text 1 clear_public_cert {} {}}
             requires_bigip_version_max {requires-bigip-version-max text 1 clear_requires_bigip_version_max {} {}}
             requires_bigip_version_min {requires-bigip-version-min text 1 clear_requires_bigip_version_min {} {}}
-            requires_modules {requires-modules text 1 clear_requires_modules {} {}}
+            requires_modules {requires-modules list 1 clear_requires_modules {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
             signing_key {signing-key link 1 clear_signing_key {} {}}
             tmpl_checksum {tmpl-checksum text 1 clear_tmpl_checksum {} {}}
@@ -227,6 +227,7 @@
             updated_by {updated-by text 1 clear_updated_by {} {}}
             exclude_bundle {exclude-bundle links 1 clear_exclude_bundle {} {}}
             include_bundle {include-bundle links 1 clear_include_bundle {} {}}
+            include_url {include-url list 1 clear_include_url {} {}}
         }
     }
     CryptoCert {
@@ -1195,7 +1196,7 @@
     Httpd {
         kind sys/httpd access read
         fields {
-            allow {allow text 1 clear_allow {} {}}
+            allow {allow list 1 clear_allow {} {}}
             auth_name {auth-name text 1 clear_auth_name {} {}}
             auth_pam_dashboard_timeout {auth-pam-dashboard-timeout text 1 clear_auth_pam_dashboard_timeout {} {}}
             auth_pam_idle_timeout {auth-pam-idle-timeout integer 1 clear_auth_pam_idle_timeout {} {}}
@@ -1335,7 +1336,7 @@
     IcontrolSoap {
         kind sys/icontrol-soap access read
         fields {
-            allow {allow text 1 clear_allow {} {}}
+            allow {allow list 1 clear_allow {} {}}
         }
     }
     IntegrityStatusCheck {
@@ -1572,7 +1573,7 @@
             client_id {client-id text 1 clear_client_id {} {}}
             description {description text 1 clear_description {} {}}
             hostname {hostname text 1 clear_hostname {} {}}
-            request_options {request-options text 1 clear_request_options {} {}}
+            request_options {request-options list 1 clear_request_options {} {}}
             send_options {send-options text 1 clear_send_options {} {}}
         }
     }
@@ -1914,9 +1915,9 @@
     Snmp {
         kind sys/snmp access read
         fields {
-            agent_addresses {agent-addresses text 1 clear_agent_addresses {} {}}
+            agent_addresses {agent-addresses list 1 clear_agent_addresses {} {}}
             agent_trap {agent-trap text 1 clear_agent_trap {} {}}
-            allowed_addresses {allowed-addresses text 1 clear_allowed_addresses {} {}}
+            allowed_addresses {allowed-addresses list 1 clear_allowed_addresses {} {}}
             auth_trap {auth-trap text 1 clear_auth_trap {} {}}
             bigip_traps {bigip-traps text 1 clear_bigip_traps {} {}}
             description {description text 1 clear_description {} {}}
@@ -2106,7 +2107,7 @@
     Sshd {
         kind sys/sshd access read
         fields {
-            allow {allow text 1 clear_allow {} {}}
+            allow {allow list 1 clear_allow {} {}}
             banner {banner text 1 clear_banner {} {}}
             banner_text {banner-text text 1 clear_banner_text {} {}}
             description {description text 1 clear_description {} {}}

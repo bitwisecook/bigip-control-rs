@@ -718,7 +718,7 @@ module BigIP
         def verify_cert: () -> String?
 
         # version. Default: <tt>v1</tt>.
-        def version: () -> String?
+        def version: () -> Array[:v1 | :v2 | String]?
 
         # ip4-dhcp.
         def ip4_dhcp: () -> String?
@@ -752,6 +752,18 @@ module BigIP
 
         # peer-dynamic-ip.
         def peer_dynamic_ip: () -> String?
+
+        # phase1-encrypt-algorithms.
+        def phase1_encrypt_algorithms: () -> Array[String]?
+
+        # phase1-hash-algorithms.
+        def phase1_hash_algorithms: () -> Array[String]?
+
+        # phase1-perfect-forward-secrecies.
+        def phase1_perfect_forward_secrecies: () -> Array[String]?
+
+        # prfs.
+        def prfs: () -> Array[String]?
 
         # remote-port.
         def remote_port: () -> Integer?
@@ -828,6 +840,15 @@ module BigIP
 
         # tunnel-remote-address.
         def tunnel_remote_address: () -> String?
+
+        # ike-phase2-auth-algorithms.
+        def ike_phase2_auth_algorithms: () -> Array[String]?
+
+        # ike-phase2-encrypt-algorithms.
+        def ike_phase2_encrypt_algorithms: () -> Array[String]?
+
+        # ike-phase2-perfect-forward-secrecies.
+        def ike_phase2_perfect_forward_secrecies: () -> Array[String]?
 
         # is-access-ipsec.
         def is_access_ipsec: () -> String?
@@ -2079,7 +2100,7 @@ module BigIP
         ACCESS: String
 
         # defaults.
-        def defaults: () -> String?
+        def defaults: () -> Array[String]?
       end
 
       # net/self/fw-active.

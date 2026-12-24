@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/access-profile</code> in a transaction. A setter sets a
@@ -119,6 +120,29 @@ public final class PolicyAccessProfileEdit extends Edit {
      */
     public PolicyAccessProfileEdit clearLocationIn() {
         clearField("location-in");
+        return this;
+    }
+
+    /**
+     * Sets: Location of the access token.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit setLocationIn(
+            ValueOrText<PolicyAccessProfile.LocationIn> value) {
+        change("location-in", value);
+        return this;
+    }
+
+    /**
+     * Sets: Location of the access token.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit setLocationIn(String value) {
+        change("location-in", value);
         return this;
     }
 

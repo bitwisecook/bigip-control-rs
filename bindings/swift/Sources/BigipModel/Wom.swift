@@ -403,8 +403,8 @@ extension Wom {
         }
 
         /// compression-codecs.
-        public var compressionCodecs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("compression-codecs") }
+        public var compressionCodecs: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("compression-codecs") }
         }
 
         /// data-encryption. Default: `disabled`.

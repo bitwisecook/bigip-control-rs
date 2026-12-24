@@ -609,11 +609,13 @@
         kind security/dos/ip-uncommon-protolist access read
         fields {
             description {description text 1 clear_description {} {}}
+            entries {entries list 1 clear_entries {} {}}
         }
     }
     DosIpv6ExtHdr {
-        kind security/dos/ipv6-ext-hdr access refer
+        kind security/dos/ipv6-ext-hdr access read
         fields {
+            frame_types {frame-types list 1 clear_frame_types {} {}}
         }
     }
     DosL4bdosFileObject {

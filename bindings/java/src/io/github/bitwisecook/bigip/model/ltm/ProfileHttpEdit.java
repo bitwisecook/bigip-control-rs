@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
+import java.util.List;
+
 /**
  * The changes to one <code>ltm/profile/http</code> in a transaction. A setter sets a field, and a
  * <code>clear</code> method gives it back its default. The edits do no I/O.
@@ -171,8 +173,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setEncryptCookies(String value) {
-        change("encrypt-cookies", value);
+    public ProfileHttpEdit setEncryptCookies(List<String> value) {
+        changeList("encrypt-cookies", value);
         return this;
     }
 
@@ -213,8 +215,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setFallbackStatusCodes(String value) {
-        change("fallback-status-codes", value);
+    public ProfileHttpEdit setFallbackStatusCodes(List<String> value) {
+        changeList("fallback-status-codes", value);
         return this;
     }
 
@@ -465,8 +467,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setResponseHeadersPermitted(String value) {
-        change("response-headers-permitted", value);
+    public ProfileHttpEdit setResponseHeadersPermitted(List<String> value) {
+        changeList("response-headers-permitted", value);
         return this;
     }
 
@@ -570,8 +572,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setXffAlternativeNames(String value) {
-        change("xff-alternative-names", value);
+    public ProfileHttpEdit setXffAlternativeNames(List<String> value) {
+        changeList("xff-alternative-names", value);
         return this;
     }
 

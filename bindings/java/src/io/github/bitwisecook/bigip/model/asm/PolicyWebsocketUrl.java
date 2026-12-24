@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -45,8 +46,8 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Protocol> protocol() {
-        return readWord("protocol", Protocol.values());
+    public Optional<ValueOrText<Protocol>> protocol() {
+        return readOpenWord("protocol", Protocol.values());
     }
 
     /**
@@ -67,8 +68,8 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Type> type() {
-        return readWord("type", Type.values());
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
@@ -166,8 +167,8 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<UnsupportedExtensions> unsupportedExtensions() {
-        return readWord("unsupported-extensions", UnsupportedExtensions.values());
+    public Optional<ValueOrText<UnsupportedExtensions>> unsupportedExtensions() {
+        return readOpenWord("unsupported-extensions", UnsupportedExtensions.values());
     }
 
     /**
@@ -256,8 +257,8 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<CorsEnforcementMode> corsEnforcementMode() {
-        return readWord("cors-enforcement-mode", CorsEnforcementMode.values());
+    public Optional<ValueOrText<CorsEnforcementMode>> corsEnforcementMode() {
+        return readOpenWord("cors-enforcement-mode", CorsEnforcementMode.values());
     }
 
     /**
@@ -324,8 +325,7 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
         WS("ws"),
         /** <code>wss</code>. */
         WSS("wss"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -345,8 +345,7 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
         EXPLICIT("explicit"),
         /** <code>wildcard</code>. */
         WILDCARD("wildcard"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -368,8 +367,7 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
         IGNORE("ignore"),
         /** <code>block</code>. */
         BLOCK("block"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -389,8 +387,7 @@ public final class PolicyWebsocketUrl extends TypedObject implements Named<Polic
         DISABLED("disabled"),
         /** <code>enforce</code>. */
         ENFORCE("enforce"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

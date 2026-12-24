@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -55,8 +56,8 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bypassList() {
-        return readText("bypass-list");
+    public Optional<List<String>> bypassList() {
+        return readList("bypass-list", text -> text);
     }
 
     /**
@@ -220,8 +221,8 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rewriteList() {
-        return readText("rewrite-list");
+    public Optional<List<String>> rewriteList() {
+        return readList("rewrite-list", text -> text);
     }
 
     /**

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -123,6 +124,17 @@ public final class ProfileGeoredundancy extends TypedObject implements Named<Pro
      */
     public OptionalLong metadataRefreshIntervalMs() {
         return readInteger("metadata-refresh-interval-ms");
+    }
+
+    /**
+     * prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> prefix() {
+        return readList("prefix", text -> text);
     }
 
     /**

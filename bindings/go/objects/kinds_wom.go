@@ -305,8 +305,8 @@ func (o WomProfileIsession) AppService() (string, error) { return text(o.node, "
 func (o WomProfileIsession) Compression() (string, error) { return text(o.node, "compression") }
 
 // CompressionCodecs returns compression-codecs. compression-codecs.
-func (o WomProfileIsession) CompressionCodecs() (string, error) {
-	return text(o.node, "compression-codecs")
+func (o WomProfileIsession) CompressionCodecs() ([]string, error) {
+	return list(o.node, "compression-codecs", asWord[string])
 }
 
 // DataEncryption returns data-encryption. data-encryption. Default: disabled.

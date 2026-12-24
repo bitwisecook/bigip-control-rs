@@ -13,7 +13,7 @@ use std::{
 };
 
 use bigip_control_generator::{
-    Access, Field, Interface, Kind, Language, Module, Shape, constant_name,
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, constant_name,
 };
 
 use crate::Files;
@@ -354,7 +354,7 @@ fn read_class(
         }
     }
     out.push_str(&extras(&kind.id, imports));
-    for field in kind.fields.iter().filter(|f| f.shape() == Shape::Words) {
+    for field in kind.fields.iter().filter(|f| f.has_words()) {
         words(&mut out, classes, kind, field, imports);
     }
     out.push_str("}\n");
@@ -414,11 +414,16 @@ fn words(
             quote(word)
         );
     }
+    // An open set gives another word as a text beside the enum.
+    out.push_str(if field.words.closed {
+        "/** A word that this version does not know. The observation of the object has its text. */\n\
+         UNRECOGNISED(\"\");\n\n"
+    } else {
+        ";\n\n"
+    });
     let _ = writeln!(
         out,
-        "/** A word that this version does not know. The observation of the object has its text. */\n\
-         UNRECOGNISED(\"\");\n\n\
-         private final String text;\n\n\
+        "private final String text;\n\n\
          {class}(String text) {{ this.text = text; }}\n\n\
          @Override public String text() {{ return text; }}\n}}"
     );
@@ -492,9 +497,42 @@ fn getters(
         Shape::Words => {
             let words = words_class(classes, kind, field);
             let optional = imports.name("java.util.Optional");
+            if !field.words.closed {
+                let value = imports.model("ValueOrText");
+                return one(
+                    format!("{optional}<{value}<{words}>>"),
+                    format!("readOpenWord({id}, {words}.values())"),
+                );
+            }
             one(
                 format!("{optional}<{words}>"),
                 format!("readWord({id}, {words}.values())"),
+            )
+        }
+        Shape::List(item) => {
+            let optional = imports.name("java.util.Optional");
+            let list = imports.name("java.util.List");
+            let words = words_class(classes, kind, field);
+            let item_type = item_type(field, item, &words, imports);
+            let read = match item {
+                Item::Text if !field.has_words() => "text -> text".into(),
+                Item::Text if field.words.closed => {
+                    format!("text -> word(text, {words}.values())")
+                }
+                Item::Text => format!("text -> openWord(text, {words}.values())"),
+                Item::Integer => "NumberOrWord::parse".into(),
+                Item::Address | Item::Network => {
+                    let class = if item == Item::Address {
+                        "Address"
+                    } else {
+                        "Network"
+                    };
+                    format!("text -> ValueOrText.parse(text, {class}::parse)")
+                }
+            };
+            one(
+                format!("{optional}<{list}<{item_type}>>"),
+                format!("readList({id}, {read})"),
             )
         }
         Shape::Link | Shape::LinkOrWord => {
@@ -592,6 +630,27 @@ pub(crate) fn edits<'i>(
     out
 }
 
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(field: &Field, item: Item, words: &str, imports: &mut Imports) -> String {
+    let mut or_text = |value: &str| format!("{}<{value}>", imports.model("ValueOrText"));
+    match item {
+        Item::Text if !field.has_words() => "String".into(),
+        Item::Text if field.words.closed => words.to_owned(),
+        Item::Text => or_text(words),
+        Item::Integer => imports.model("NumberOrWord"),
+        Item::Address => {
+            let or_text = or_text("Address");
+            imports.model("Address");
+            or_text
+        }
+        Item::Network => {
+            let or_text = or_text("Network");
+            imports.model("Network");
+            or_text
+        }
+    }
+}
+
 /// The type that a setter takes, and the expressions after the value.
 fn set_type(
     interface: &Interface,
@@ -603,6 +662,10 @@ fn set_type(
 ) -> (String, String) {
     let shape = field.shape();
     let simple = |name: String| (name, String::new());
+    let words = || {
+        let class = words_class(classes, kind, field);
+        format!("{}.{class}", kind.class(JAVA))
+    };
     if field.secret {
         return simple(imports.name("io.github.bitwisecook.bigip.secret.SecretToken"));
     }
@@ -611,11 +674,14 @@ fn set_type(
         Shape::Integer => simple("long".into()),
         Shape::IntegerOrWord => simple(imports.model("NumberOrWord")),
         Shape::Flag | Shape::Switch(..) => simple("boolean".into()),
-        Shape::Words => simple(format!(
-            "{}.{}",
-            kind.class(JAVA),
-            words_class(classes, kind, field)
-        )),
+        Shape::Words => simple(words()),
+        Shape::List(item) => {
+            let list = imports.name("java.util.List");
+            simple(format!(
+                "{list}<{}>",
+                item_type(field, item, &words(), imports)
+            ))
+        }
         Shape::Time => simple(imports.name("java.time.Instant")),
         Shape::Address => simple(imports.model("Address")),
         Shape::Endpoint => simple(imports.model("Endpoint")),
@@ -708,6 +774,10 @@ fn edit_class(
             set_method(&mut out, &class, field, "long", "");
         } else if field.shape() == Shape::LinkOrWord {
             set_method(&mut out, &class, field, "String", "");
+        } else if field.shape() == Shape::Words && !field.words.closed {
+            let either = format!("{}<{value}>", imports.model("ValueOrText"));
+            set_method(&mut out, &class, field, &either, "");
+            set_method(&mut out, &class, field, "String", "");
         }
     }
     out.push_str("}\n");
@@ -719,6 +789,7 @@ fn set_method(out: &mut String, class: &str, field: &Field, value: &str, kinds: 
     let id = quote(&field.id);
     let shown = match value {
         "String" if field.shape() == Shape::LinkOrWord => "the word in place of the link",
+        "String" if field.shape() == Shape::Words => "a word that this version does not have",
         _ if value.ends_with("Target") || value.ends_with("Target>") => {
             "the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}"
         }
@@ -734,9 +805,14 @@ fn set_method(out: &mut String, class: &str, field: &Field, value: &str, kinds: 
         }
         _ => format!("value{kinds}"),
     };
+    let change = if matches!(field.shape(), Shape::List(_)) {
+        "changeList"
+    } else {
+        "change"
+    };
     let _ = writeln!(
         out,
-        "    public {class} {}({value} value) {{ change({id}, {body}); return this; }}\n",
+        "    public {class} {}({value} value) {{ {change}({id}, {body}); return this; }}\n",
         setter(field)
     );
 }

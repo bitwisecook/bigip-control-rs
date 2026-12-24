@@ -284,7 +284,8 @@ const fn reference(language: Language) -> &'static str {
         | Language::Java
         | Language::Kotlin
         | Language::Swift
-        | Language::Ruby => "ref",
+        | Language::Ruby
+        | Language::Cpp => "ref",
         _ => "key",
     }
 }
@@ -321,6 +322,8 @@ fn language_members(language: Language) -> &'static [&'static str] {
         Language::Python => &["mro"],
         // The methods of `object` in the Go package `objects`.
         Language::Go => &["String", "NativeKey"],
+        // The base in `bigip/model/kinds.hpp`.
+        Language::Cpp => &["as", "is", "named", "edit"],
         _ => &[],
     }
 }

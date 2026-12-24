@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -44,8 +45,8 @@ public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrf
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<Method> method() {
-        return readWord("method", Method.values());
+    public Optional<ValueOrText<Method>> method() {
+        return readOpenWord("method", Method.values());
     }
 
     /**
@@ -66,8 +67,8 @@ public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrf
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<EnforcementAction> enforcementAction() {
-        return readWord("enforcement-action", EnforcementAction.values());
+    public Optional<ValueOrText<EnforcementAction>> enforcementAction() {
+        return readOpenWord("enforcement-action", EnforcementAction.values());
     }
 
     /**
@@ -77,8 +78,8 @@ public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrf
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<RequiredParameters> requiredParameters() {
-        return readWord("required-parameters", RequiredParameters.values());
+    public Optional<ValueOrText<RequiredParameters>> requiredParameters() {
+        return readOpenWord("required-parameters", RequiredParameters.values());
     }
 
     /**
@@ -100,8 +101,7 @@ public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrf
         GET("GET"),
         /** <code>POST</code>. */
         POST("POST"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -123,8 +123,7 @@ public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrf
         VERIFY_CSRF_TOKEN("verify-csrf-token"),
         /** <code>verify-origin</code>. */
         VERIFY_ORIGIN("verify-origin"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -146,8 +145,7 @@ public final class PolicyCsrfUrl extends TypedObject implements Named<PolicyCsrf
         AT_LEAST_ONE("at-least-one"),
         /** <code>from-parameters-list</code>. */
         FROM_PARAMETERS_LIST("from-parameters-list"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

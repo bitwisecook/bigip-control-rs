@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -56,8 +57,8 @@ public final class PolicyLoginPage extends TypedObject implements Named<PolicyLo
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<AuthenticationType> authenticationType() {
-        return readWord("authentication-type", AuthenticationType.values());
+    public Optional<ValueOrText<AuthenticationType>> authenticationType() {
+        return readOpenWord("authentication-type", AuthenticationType.values());
     }
 
     /**
@@ -168,8 +169,9 @@ public final class PolicyLoginPage extends TypedObject implements Named<PolicyLo
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<HeaderContainsMatchCondition> headerContainsMatchCondition() {
-        return readWord("header-contains-match-condition", HeaderContainsMatchCondition.values());
+    public Optional<ValueOrText<HeaderContainsMatchCondition>> headerContainsMatchCondition() {
+        return readOpenWord(
+                "header-contains-match-condition", HeaderContainsMatchCondition.values());
     }
 
     /**
@@ -190,8 +192,8 @@ public final class PolicyLoginPage extends TypedObject implements Named<PolicyLo
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<HeaderOmitsMatchCondition> headerOmitsMatchCondition() {
-        return readWord("header-omits-match-condition", HeaderOmitsMatchCondition.values());
+    public Optional<ValueOrText<HeaderOmitsMatchCondition>> headerOmitsMatchCondition() {
+        return readOpenWord("header-omits-match-condition", HeaderOmitsMatchCondition.values());
     }
 
     /**
@@ -243,8 +245,7 @@ public final class PolicyLoginPage extends TypedObject implements Named<PolicyLo
         AJAX_OR_JSON_REQUEST("ajax-or-json-request"),
         /** <code>request-body</code>. */
         REQUEST_BODY("request-body"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -264,8 +265,7 @@ public final class PolicyLoginPage extends TypedObject implements Named<PolicyLo
         EXACT("exact"),
         /** <code>regex</code>. */
         REGEX("regex"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 
@@ -285,8 +285,7 @@ public final class PolicyLoginPage extends TypedObject implements Named<PolicyLo
         EXACT("exact"),
         /** <code>regex</code>. */
         REGEX("regex"),
-        /** A word that this version does not know. The observation of the object has its text. */
-        UNRECOGNISED("");
+        ;
 
         private final String text;
 

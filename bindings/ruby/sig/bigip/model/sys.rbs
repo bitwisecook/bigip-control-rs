@@ -243,7 +243,7 @@ module BigIP
         def requires_bigip_version_min: () -> String?
 
         # requires-modules.
-        def requires_modules: () -> String?
+        def requires_modules: () -> Array[String]?
 
         # signing-action. Default: <tt>none</tt>.
         def signing_action: () -> String?
@@ -521,6 +521,9 @@ module BigIP
 
         # include-bundle.
         def include_bundle: () -> ::BigIP::Model::Links[::BigIP::Model::Sys::FileSslCert]
+
+        # include-url.
+        def include_url: () -> Array[String]?
       end
 
       # The state of each link of a <tt>sys/crypto/ca-bundle-manager</tt>.
@@ -3017,7 +3020,7 @@ module BigIP
         ACCESS: String
 
         # allow.
-        def allow: () -> String?
+        def allow: () -> Array[::BigIP::Network | String]?
 
         # auth-name.
         def auth_name: () -> String?
@@ -3346,7 +3349,7 @@ module BigIP
         ACCESS: String
 
         # allow.
-        def allow: () -> String?
+        def allow: () -> Array[::BigIP::Network | String]?
       end
 
       # sys/integrity/status-check.
@@ -3862,7 +3865,7 @@ module BigIP
         def hostname: () -> String?
 
         # request-options.
-        def request_options: () -> String?
+        def request_options: () -> Array[String]?
 
         # send-options.
         def send_options: () -> String?
@@ -4592,13 +4595,13 @@ module BigIP
         ACCESS: String
 
         # agent-addresses.
-        def agent_addresses: () -> String?
+        def agent_addresses: () -> Array[String]?
 
         # agent-trap.
         def agent_trap: () -> String?
 
         # allowed-addresses.
-        def allowed_addresses: () -> String?
+        def allowed_addresses: () -> Array[::BigIP::Network | String]?
 
         # auth-trap.
         def auth_trap: () -> String?
@@ -5064,7 +5067,7 @@ module BigIP
         ACCESS: String
 
         # allow.
-        def allow: () -> String?
+        def allow: () -> Array[::BigIP::Network | String]?
 
         # banner.
         def banner: () -> String?

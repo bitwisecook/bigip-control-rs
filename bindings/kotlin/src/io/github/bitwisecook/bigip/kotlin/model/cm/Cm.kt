@@ -176,7 +176,7 @@ val Cert.version: Long?
     get() = version().orNull()
 
 /** active-modules. */
-val DeviceObject.activeModules: String?
+val DeviceObject.activeModules: List<String>?
     get() = activeModules().orElse(null)
 
 /** app-service. */
@@ -284,7 +284,7 @@ val DeviceObject.multicastPort: Long?
     get() = multicastPort().orNull()
 
 /** optional-modules. */
-val DeviceObject.optionalModules: String?
+val DeviceObject.optionalModules: List<String>?
     get() = optionalModules().orElse(null)
 
 /** tm-partition. */
@@ -304,7 +304,7 @@ val DeviceObject.selfDevice: String?
     get() = selfDevice().orElse(null)
 
 /** time-limited-modules. */
-val DeviceObject.timeLimitedModules: String?
+val DeviceObject.timeLimitedModules: List<String>?
     get() = timeLimitedModules().orElse(null)
 
 /** time-zone. */

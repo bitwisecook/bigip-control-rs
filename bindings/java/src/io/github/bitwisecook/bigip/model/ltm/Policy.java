@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -56,8 +57,8 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> controls() {
-        return readText("controls");
+    public Optional<List<String>> controls() {
+        return readList("controls", text -> text);
     }
 
     /**
@@ -166,8 +167,8 @@ public final class Policy extends TypedObject implements Named<Policy> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> requires() {
-        return readText("requires");
+    public Optional<List<String>> requires() {
+        return readList("requires", text -> text);
     }
 
     /**

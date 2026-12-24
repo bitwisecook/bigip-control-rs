@@ -10745,8 +10745,8 @@ bigip_apm_profile_connectivity_get_compression(bigip_apm_profile_connectivity ob
 /** compression-codecs. */
 static inline bigip_got
 bigip_apm_profile_connectivity_get_compression_codecs(bigip_apm_profile_connectivity object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "compression-codecs", value);
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "compression-codecs", value);
 }
 /** customization-group. */
 static inline bigip_got
@@ -11810,6 +11810,24 @@ static inline bigip_got
 bigip_apm_resource_address_space_get_discovery_interval(bigip_apm_resource_address_space object,
                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "discovery-interval", value);
+}
+/** dns. */
+static inline bigip_got
+bigip_apm_resource_address_space_get_dns(bigip_apm_resource_address_space object,
+                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "dns", value);
+}
+/** ipv4. */
+static inline bigip_got
+bigip_apm_resource_address_space_get_ipv4(bigip_apm_resource_address_space object,
+                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "ipv4", value);
+}
+/** ipv6. */
+static inline bigip_got
+bigip_apm_resource_address_space_get_ipv6(bigip_apm_resource_address_space object,
+                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "ipv6", value);
 }
 /** last-discovery-time. */
 static inline bigip_got
