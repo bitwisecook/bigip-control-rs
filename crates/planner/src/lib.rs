@@ -1314,6 +1314,11 @@ fn restorable(
             } => Some(&**text),
             _ => None,
         };
+        if text.is_some_and(|text| parts::is_short_name(key, text)) {
+            return Err(format!(
+                "{name} looks like a name without its first slash, which a create cannot give back"
+            ));
+        }
         if let Some(value) = text.and_then(|text| parts::block(&key.kind, name, text)) {
             fields.insert(name.clone(), value);
             continue;
