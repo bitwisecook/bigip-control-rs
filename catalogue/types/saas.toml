@@ -1,11 +1,11 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 #
-# Written by tools/collect-lab-types.py. Types and links for reading.
+# Written by tools/collect-types.py. Types and links for reading.
 
 [source]
 name = "types-saas"
-origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
 scope = "public"
 layer = "reviewed"
 
@@ -13,10 +13,7 @@ layer = "reviewed"
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#account-protection"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -28,10 +25,7 @@ facts = { name = "accountProtection" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#add-connecting-ip"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -43,10 +37,7 @@ facts = { name = "addConnectingIp" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#ai-header-name"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -58,10 +49,7 @@ facts = { name = "aiHeaderName" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#ap-header-name"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -72,11 +60,20 @@ facts = { name = "apHeaderName" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#authentication-intelligence"
+id = "saas/ap-ai/profile#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#authentication-intelligence"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -88,10 +85,7 @@ facts = { name = "authenticationIntelligence" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#block-response-body"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -103,10 +97,7 @@ facts = { name = "blockResponseBody" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#block-response-code"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -118,10 +109,7 @@ facts = { name = "blockResponseCode" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#block-response-content-type"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -133,10 +121,7 @@ facts = { name = "blockResponseContentType" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#connecting-ip-header"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -147,11 +132,20 @@ facts = { name = "connectingIpHeader" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#decrypt-cookie"
+id = "saas/ap-ai/profile#customer-id"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#customer-id"
+facts = { name = "customerId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#decrypt-cookie"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -162,11 +156,56 @@ facts = { name = "decryptCookie" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#gui-advanced"
+id = "saas/ap-ai/profile#defaults-from"
+facts = { form = "link", to = ["saas/ap-ai/profile"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#domain-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#domain-pool"
+facts = { name = "domainPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#encryption-key"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#encryption-key"
+facts = { name = "encryptionKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#gui-advanced"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -178,10 +217,7 @@ facts = { name = "guiAdvanced" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#hostname"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -192,11 +228,44 @@ facts = { name = "hostname" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#js-inject-exclude-paths-enable"
+id = "saas/ap-ai/profile#irules"
+facts = { form = "links", to = ["ltm/rule"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#irules"
+facts = { name = "irules" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#ivs-ssl"
+facts = { form = "link", to = ["ltm/profile/server-ssl"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#ivs-ssl"
+facts = { name = "ivsSsl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#js-inject-exclude-paths"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#js-inject-exclude-paths"
+facts = { name = "jsInjectExcludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#js-inject-exclude-paths-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -207,11 +276,20 @@ facts = { name = "jsInjectExcludePathsEnable" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#js-inject-include-paths-enable"
+id = "saas/ap-ai/profile#js-inject-include-paths"
+facts = { form = "list", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#js-inject-include-paths"
+facts = { name = "jsInjectIncludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#js-inject-include-paths-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -223,10 +301,7 @@ facts = { name = "jsInjectIncludePathsEnable" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#js-inject-location"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["body", "head"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -238,10 +313,7 @@ facts = { name = "jsInjectLocation" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#js-inject-script-attribute"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["async", "async-defer", "defer", "sync"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -252,12 +324,20 @@ facts = { name = "jsInjectScriptAttribute" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#protected-endpoints"
+id = "saas/ap-ai/profile#js-path"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "parts"
-to = ["saas/ap-ai/profile/protected-endpoints"]
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#js-path"
+facts = { name = "jsPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#protected-endpoints"
+facts = { form = "parts", to = ["saas/ap-ai/profile/protected-endpoints"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -269,10 +349,7 @@ facts = { name = "protectedEndpoints" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#proxy-destination"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -283,11 +360,32 @@ facts = { name = "proxyDestination" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#recommendation-cookie-name"
+id = "saas/ap-ai/profile#proxy-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#proxy-pool"
+facts = { name = "proxyPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#proxy-username"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#proxy-username"
+facts = { name = "proxyUsername" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#recommendation-cookie-name"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -298,11 +396,20 @@ facts = { name = "recommendationCookieName" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ap-ai/profile#redirect-response-code"
+id = "saas/ap-ai/profile#redirect-path"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "integer"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile#redirect-path"
+facts = { name = "redirectPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile#redirect-response-code"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -314,10 +421,7 @@ facts = { name = "redirectResponseCode" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#telemetry-path"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -329,10 +433,7 @@ facts = { name = "telemetryPath" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#use-proxy-server"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -344,10 +445,7 @@ facts = { name = "useProxyServer" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#use-sni"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -358,11 +456,140 @@ facts = { name = "useSni" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#api-svc-add-connecting-ip"
+id = "saas/ap-ai/profile/protected-endpoints#ai-endpoint"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#ai-endpoint"
+facts = { name = "aiEndpoint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#ap-endpoint"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#ap-endpoint"
+facts = { name = "apEndpoint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#enforcement-mode"
+facts = { form = "text", keywords = ["mitigate", "monitor"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#enforcement-mode"
+facts = { name = "enforcementMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#host"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#host"
+facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#max-cookie-age"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#max-cookie-age"
+facts = { name = "maxCookieAge" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigate-malformed-cookie"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigate-malformed-cookie"
+facts = { name = "mitigateMalformedCookie" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigate-max-cookie-age"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigate-max-cookie-age"
+facts = { name = "mitigateMaxCookieAge" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigate-missing-cookie"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigate-missing-cookie"
+facts = { name = "mitigateMissingCookie" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigation-action"
+facts = { form = "text", keywords = ["block", "redirect"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#mitigation-action"
+facts = { name = "mitigationAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ap-ai/profile/protected-endpoints#path"
+facts = { name = "path" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#api-svc-add-connecting-ip"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -374,10 +601,7 @@ facts = { name = "apiSvcAddConnectingIp" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#api-svc-connecting-ip-header"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -388,11 +612,20 @@ facts = { name = "apiSvcConnectingIpHeader" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#api-svc-hostname"
+id = "saas/ati/profile#api-svc-domain-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#api-svc-domain-pool"
+facts = { name = "apiSvcDomainPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#api-svc-hostname"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -403,11 +636,32 @@ facts = { name = "apiSvcHostname" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#api-svc-telemetry-path"
+id = "saas/ati/profile#api-svc-ivs-ssl"
+facts = { form = "link", to = ["ltm/profile/server-ssl"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#api-svc-ivs-ssl"
+facts = { name = "apiSvcIvsSsl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#api-svc-js-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#api-svc-js-path"
+facts = { name = "apiSvcJsPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#api-svc-telemetry-path"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -419,10 +673,7 @@ facts = { name = "apiSvcTelemetryPath" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#api-svc-use-sni"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -433,11 +684,32 @@ facts = { name = "apiSvcUseSni" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#bas-enable"
+id = "saas/ati/profile#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#bas-domain-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#bas-domain-pool"
+facts = { name = "basDomainPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#bas-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -449,10 +721,7 @@ facts = { name = "basEnable" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#bas-hostname"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -463,11 +732,20 @@ facts = { name = "basHostname" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#bas-proxy-destination"
+id = "saas/ati/profile#bas-ivs-ssl"
+facts = { form = "link", to = ["ltm/profile/server-ssl"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#bas-ivs-ssl"
+facts = { name = "basIvsSsl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#bas-proxy-destination"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -479,10 +757,7 @@ facts = { name = "basProxyDestination" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#bas-telemetry-path"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -493,11 +768,44 @@ facts = { name = "basTelemetryPath" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#gui-advanced"
+id = "saas/ati/profile#customer-id"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#customer-id"
+facts = { name = "customerId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#defaults-from"
+facts = { form = "link", to = ["saas/ati/profile"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#gui-advanced"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -508,11 +816,32 @@ facts = { name = "guiAdvanced" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#js-inject-exclude-paths-enable"
+id = "saas/ati/profile#irules"
+facts = { form = "links", to = ["ltm/rule"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#irules"
+facts = { name = "irules" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#js-inject-exclude-paths"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#js-inject-exclude-paths"
+facts = { name = "jsInjectExcludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#js-inject-exclude-paths-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -523,11 +852,20 @@ facts = { name = "jsInjectExcludePathsEnable" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#js-inject-include-paths-enable"
+id = "saas/ati/profile#js-inject-include-paths"
+facts = { form = "list", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#js-inject-include-paths"
+facts = { name = "jsInjectIncludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#js-inject-include-paths-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -539,10 +877,7 @@ facts = { name = "jsInjectIncludePathsEnable" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#js-inject-location"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["body", "head"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -554,10 +889,7 @@ facts = { name = "jsInjectLocation" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#js-inject-script-attribute"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["async", "async-defer", "defer", "sync"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -569,10 +901,7 @@ facts = { name = "jsInjectScriptAttribute" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#proxy-destination"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -583,11 +912,32 @@ facts = { name = "proxyDestination" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/ati/profile#use-proxy-server"
+id = "saas/ati/profile#proxy-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#proxy-pool"
+facts = { name = "proxyPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#proxy-username"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/ati/profile#proxy-username"
+facts = { name = "proxyUsername" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/ati/profile#use-proxy-server"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -598,11 +948,44 @@ facts = { name = "useProxyServer" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#api-hostname"
+id = "saas/bd/profile#allow-headers"
+facts = { form = "list", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#allow-headers"
+facts = { name = "allowHeaders" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#allow-ip-addresses"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#allow-ip-addresses"
+facts = { name = "allowIpAddresses" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#api-auth-key"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#api-auth-key"
+facts = { name = "apiAuthKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#api-hostname"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -613,11 +996,44 @@ facts = { name = "apiHostname" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#bigip-handles-js-injections"
+id = "saas/bd/profile#api-key"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#api-key"
+facts = { name = "apiKey" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#application-id"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#application-id"
+facts = { name = "applicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#bigip-handles-js-injections"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -629,10 +1045,7 @@ facts = { name = "bigipHandlesJsInjections" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#block-response-body"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -644,10 +1057,7 @@ facts = { name = "blockResponseBody" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#block-response-code"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -659,10 +1069,7 @@ facts = { name = "blockResponseCode" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#block-response-content-type"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -674,11 +1081,7 @@ facts = { name = "blockResponseContentType" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#block-responses"
-
-[record.facts]
-form = "parts"
-to = ["saas/bd/profile/block-responses"]
-unstated = "unread"
+facts = { form = "parts", to = ["saas/bd/profile/block-responses"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -690,10 +1093,7 @@ facts = { name = "blockResponses" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#cors-support"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -704,11 +1104,44 @@ facts = { name = "corsSupport" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#deployment-environment"
+id = "saas/bd/profile#custom-client-ip"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#custom-client-ip"
+facts = { name = "customClientIp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#dashboard-link"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#dashboard-link"
+facts = { name = "dashboardLink" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#defaults-from"
+facts = { form = "link", to = ["saas/bd/profile"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#deployment-environment"
+facts = { form = "text", keywords = ["pre-production", "production"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -719,11 +1152,20 @@ facts = { name = "deploymentEnvironment" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#exclude-js-injection-from-specific-url"
+id = "saas/bd/profile#description"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#exclude-js-injection-from-specific-url"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -734,11 +1176,32 @@ facts = { name = "excludeJsInjectionFromSpecificUrl" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#include-post-body"
+id = "saas/bd/profile#header-name"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#header-name"
+facts = { name = "headerName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#header-value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#header-value"
+facts = { name = "headerValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#include-post-body"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -750,10 +1213,7 @@ facts = { name = "includePostBody" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#inject-js-in-specific-url"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -765,10 +1225,7 @@ facts = { name = "injectJsInSpecificUrl" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#inject-telemetry-js-in-body-tag"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -779,11 +1236,44 @@ facts = { name = "injectTelemetryJsInBodyTag" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#js-mode"
+id = "saas/bd/profile#irules"
+facts = { form = "links", to = ["ltm/rule"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#irules"
+facts = { name = "irules" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#js-inject-exclude-paths"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#js-inject-exclude-paths"
+facts = { name = "jsInjectExcludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#js-inject-include-paths"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#js-inject-include-paths"
+facts = { name = "jsInjectIncludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#js-mode"
+facts = { form = "text", keywords = ["async-no-caching", "async-with-caching", "async-and-caching-with-defer-XHR", "sync"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -795,10 +1285,7 @@ facts = { name = "jsMode" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#location-for-shape-js-injection"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["after-head", "after-title", "before-script"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -810,10 +1297,7 @@ facts = { name = "locationForShapeJsInjection" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#log-level"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["alert", "crit", "debug", "default-value", "emerg", "err", "info", "notice", "warn"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -825,11 +1309,7 @@ facts = { name = "logLevel" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#log-publisher"
-
-[record.facts]
-form = "link"
-to = ["sys/log-config/publisher"]
-unstated = "unread"
+facts = { form = "link", to = ["sys/log-config/publisher"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -841,10 +1321,7 @@ facts = { name = "logPublisher" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mitigation-handler"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["bigip", "shape-policy"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -856,10 +1333,7 @@ facts = { name = "mitigationHandler" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-api-hostname"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -871,10 +1345,7 @@ facts = { name = "mobileApiHostname" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-applications-in-scope"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -886,10 +1357,7 @@ facts = { name = "mobileApplicationsInScope" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-block-response-body"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -901,10 +1369,7 @@ facts = { name = "mobileBlockResponseBody" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-block-response-code"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -916,10 +1381,7 @@ facts = { name = "mobileBlockResponseCode" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-block-response-content-type"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -930,11 +1392,32 @@ facts = { name = "mobileBlockResponseContentType" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#mobile-include-post-body"
+id = "saas/bd/profile#mobile-identifier-body-keywords"
+facts = { form = "list", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#mobile-identifier-body-keywords"
+facts = { name = "mobileIdentifierBodyKeywords" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#mobile-identifier-request-headers"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#mobile-identifier-request-headers"
+facts = { name = "mobileIdentifierRequestHeaders" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#mobile-include-post-body"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -946,10 +1429,7 @@ facts = { name = "mobileIncludePostBody" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-mitigation-handler"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["bigip", "shape-policy"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -961,11 +1441,7 @@ facts = { name = "mobileMitigationHandler" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-protected-endpoints"
-
-[record.facts]
-form = "parts"
-to = ["saas/bd/profile/mobile-protected-endpoints"]
-unstated = "unread"
+facts = { form = "parts", to = ["saas/bd/profile/mobile-protected-endpoints"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -976,11 +1452,20 @@ facts = { name = "mobileProtectedEndpoints" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#mobile-sdk-config-fetch-url-android"
+id = "saas/bd/profile#mobile-proxy-shape-endpoint-url"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#mobile-proxy-shape-endpoint-url"
+facts = { name = "mobileProxyShapeEndpointUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#mobile-sdk-config-fetch-url-android"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -992,10 +1477,7 @@ facts = { name = "mobileSdkConfigFetchUrlAndroid" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#mobile-sdk-config-fetch-url-ios"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1006,12 +1488,56 @@ facts = { name = "mobileSdkConfigFetchUrlIos" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#protected-endpoints"
+id = "saas/bd/profile#mobile-sdk-reload-header-name"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "parts"
-to = ["saas/bd/profile/protected-endpoints"]
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#mobile-sdk-reload-header-name"
+facts = { name = "mobileSdkReloadHeaderName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#mobile-shape-protection-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#mobile-shape-protection-pool"
+facts = { name = "mobileShapeProtectionPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#mobile-telemetry-header-prefix"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#mobile-telemetry-header-prefix"
+facts = { name = "mobileTelemetryHeaderPrefix" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#pool-cookie-persistence"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#pool-cookie-persistence"
+facts = { name = "poolCookiePersistence" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#protected-endpoints"
+facts = { form = "parts", to = ["saas/bd/profile/protected-endpoints"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1022,11 +1548,56 @@ facts = { name = "protectedEndpoints" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#redirect-response-code"
+id = "saas/bd/profile#proxy-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "integer"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#proxy-pool"
+facts = { name = "proxyPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#proxy-shape-endpoint-url"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#proxy-shape-endpoint-url"
+facts = { name = "proxyShapeEndpointUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#proxy-username"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#proxy-username"
+facts = { name = "proxyUsername" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#redirect-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#redirect-path"
+facts = { name = "redirectPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#redirect-response-code"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1038,11 +1609,7 @@ facts = { name = "redirectResponseCode" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#redirect-responses"
-
-[record.facts]
-form = "parts"
-to = ["saas/bd/profile/redirect-responses"]
-unstated = "unread"
+facts = { form = "parts", to = ["saas/bd/profile/redirect-responses"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1054,10 +1621,7 @@ facts = { name = "redirectResponses" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#report-transaction-result"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1068,11 +1632,20 @@ facts = { name = "reportTransactionResult" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#service-level"
+id = "saas/bd/profile#rewrite-xff-header-with-connecting-ip"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#rewrite-xff-header-with-connecting-ip"
+facts = { name = "rewriteXffHeaderWithConnectingIp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#service-level"
+facts = { form = "text", keywords = ["standard", "enterprise"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1084,10 +1657,7 @@ facts = { name = "serviceLevel" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#shape-api-response-timeout"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1098,11 +1668,20 @@ facts = { name = "shapeApiResponseTimeout" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#shape-js-url-or-path"
+id = "saas/bd/profile#shape-inference-header"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#shape-inference-header"
+facts = { name = "shapeInferenceHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#shape-js-url-or-path"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1113,11 +1692,20 @@ facts = { name = "shapeJsUrlOrPath" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#source-of-client-ip-address"
+id = "saas/bd/profile#shape-protection-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#shape-protection-pool"
+facts = { name = "shapeProtectionPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#source-of-client-ip-address"
+facts = { form = "text", keywords = ["connecting-ip", "custom", "x-forwarded-for"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1128,11 +1716,20 @@ facts = { name = "sourceOfClientIpAddress" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#telemetry-header-prefix"
+id = "saas/bd/profile#ssl-profile"
+facts = { form = "link", to = ["ltm/profile/server-ssl"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#ssl-profile"
+facts = { name = "sslProfile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#telemetry-header-prefix"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1144,10 +1741,7 @@ facts = { name = "telemetryHeaderPrefix" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#telemetry-request-body-size"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1158,11 +1752,20 @@ facts = { name = "telemetryRequestBodySize" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/bd/profile#tls-fingerprint"
+id = "saas/bd/profile#tenant-id"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile#tenant-id"
+facts = { name = "tenantId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile#tls-fingerprint"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1174,10 +1777,7 @@ facts = { name = "tlsFingerprint" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#use-proxy"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1189,10 +1789,7 @@ facts = { name = "useProxy" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#use-sni"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1204,10 +1801,7 @@ facts = { name = "useSni" }
 part = "model"
 record = "field"
 id = "saas/bd/profile#web-applications-in-scope"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1218,11 +1812,332 @@ facts = { name = "webApplicationsInScope" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#add-connecting-ip"
+id = "saas/bd/profile/block-responses#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/block-responses#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/block-responses#block-response-body"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/block-responses#block-response-body"
+facts = { name = "blockResponseBody" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/block-responses#block-response-code"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/block-responses#block-response-code"
+facts = { name = "blockResponseCode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/block-responses#block-response-content-type"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/block-responses#block-response-content-type"
+facts = { name = "blockResponseContentType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#any-method"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#any-method"
+facts = { name = "anyMethod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#block-response-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#block-response-name"
+facts = { name = "blockResponseName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#check-mobile-request-identifier"
+facts = { form = "text", keywords = ["body", "header", "skip"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#check-mobile-request-identifier"
+facts = { name = "checkMobileRequestIdentifier" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#endpoint"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#endpoint"
+facts = { name = "endpoint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#get"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#get"
+facts = { name = "get" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#host"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#host"
+facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#mitigation-action"
+facts = { form = "text", keywords = ["block", "continue"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#mitigation-action"
+facts = { name = "mitigationAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#post"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#post"
+facts = { name = "post" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#any-method"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#any-method"
+facts = { name = "anyMethod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#block-response-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#block-response-name"
+facts = { name = "blockResponseName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#endpoint"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#endpoint"
+facts = { name = "endpoint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#get-document"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#get-document"
+facts = { name = "getDocument" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#get-xhr-or-fetch"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#get-xhr-or-fetch"
+facts = { name = "getXhrOrFetch" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#host"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#host"
+facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#mitigation-action"
+facts = { form = "text", keywords = ["block", "continue", "drop", "redirect"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#mitigation-action"
+facts = { name = "mitigationAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#post"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#post"
+facts = { name = "post" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#put"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#put"
+facts = { name = "put" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#redirect-response-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#redirect-response-name"
+facts = { name = "redirectResponseName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/redirect-responses#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/redirect-responses#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/redirect-responses#redirect-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/redirect-responses#redirect-path"
+facts = { name = "redirectPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/redirect-responses#redirect-response-code"
+facts = { form = "integer", keywords = ["none"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/redirect-responses#redirect-response-code"
+facts = { name = "redirectResponseCode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#add-connecting-ip"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1233,11 +2148,20 @@ facts = { name = "addConnectingIp" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#api-hostname"
+id = "saas/csd/profile#api-domain-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#api-domain-pool"
+facts = { name = "apiDomainPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#api-hostname"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1248,11 +2172,32 @@ facts = { name = "apiHostname" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#api-proxy-destination"
+id = "saas/csd/profile#api-ivs-ssl"
+facts = { form = "link", to = ["ltm/profile/server-ssl"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#api-ivs-ssl"
+facts = { name = "apiIvsSsl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#api-js-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#api-js-path"
+facts = { name = "apiJsPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#api-proxy-destination"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1263,11 +2208,20 @@ facts = { name = "apiProxyDestination" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#connecting-ip-header"
+id = "saas/csd/profile#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#connecting-ip-header"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1278,11 +2232,44 @@ facts = { name = "connectingIpHeader" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#gui-advanced"
+id = "saas/csd/profile#customer-id"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#customer-id"
+facts = { name = "customerId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#defaults-from"
+facts = { form = "link", to = ["saas/csd/profile"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#gui-advanced"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1293,11 +2280,32 @@ facts = { name = "guiAdvanced" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#js-inject-exclude-paths-enable"
+id = "saas/csd/profile#irules"
+facts = { form = "links", to = ["ltm/rule"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#irules"
+facts = { name = "irules" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#js-inject-exclude-paths"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#js-inject-exclude-paths"
+facts = { name = "jsInjectExcludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#js-inject-exclude-paths-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1308,11 +2316,20 @@ facts = { name = "jsInjectExcludePathsEnable" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#js-inject-include-paths-enable"
+id = "saas/csd/profile#js-inject-include-paths"
+facts = { form = "list", unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#js-inject-include-paths"
+facts = { name = "jsInjectIncludePaths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#js-inject-include-paths-enable"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1324,10 +2341,7 @@ facts = { name = "jsInjectIncludePathsEnable" }
 part = "model"
 record = "field"
 id = "saas/csd/profile#js-inject-location"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["body", "head"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1339,10 +2353,7 @@ facts = { name = "jsInjectLocation" }
 part = "model"
 record = "field"
 id = "saas/csd/profile#js-inject-script-attribute"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["async", "async-defer", "defer", "sync"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1353,11 +2364,44 @@ facts = { name = "jsInjectScriptAttribute" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#telemetry-hostname"
+id = "saas/csd/profile#proxy-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#proxy-pool"
+facts = { name = "proxyPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#proxy-username"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#proxy-username"
+facts = { name = "proxyUsername" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#telemetry-domain-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#telemetry-domain-pool"
+facts = { name = "telemetryDomainPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#telemetry-hostname"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1368,11 +2412,20 @@ facts = { name = "telemetryHostname" }
 [[record]]
 part = "model"
 record = "field"
-id = "saas/csd/profile#telemetry-path"
+id = "saas/csd/profile#telemetry-ivs-ssl"
+facts = { form = "link", to = ["ltm/profile/server-ssl"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/csd/profile#telemetry-ivs-ssl"
+facts = { name = "telemetryIvsSsl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/csd/profile#telemetry-path"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1384,10 +2437,7 @@ facts = { name = "telemetryPath" }
 part = "model"
 record = "field"
 id = "saas/csd/profile#telemetry-proxy-destination"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1399,10 +2449,7 @@ facts = { name = "telemetryProxyDestination" }
 part = "model"
 record = "field"
 id = "saas/csd/profile#use-proxy-server"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1414,10 +2461,7 @@ facts = { name = "useProxyServer" }
 part = "model"
 record = "field"
 id = "saas/csd/profile#use-sni"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"

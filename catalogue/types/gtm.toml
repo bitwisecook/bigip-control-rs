@@ -1,0 +1,6106 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-types.py. Types and links for reading.
+
+[source]
+name = "types-gtm"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/datacenter#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/datacenter#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/datacenter#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/datacenter#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/datacenter#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/datacenter#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/datacenter#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/datacenter#prober-fallback"
+facts = { keywords = ["any-available", "inside-datacenter", "outside-datacenter", "pool", "none"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/datacenter#prober-pool"
+facts = { to = ["gtm/prober-pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/datacenter#prober-preference"
+facts = { keywords = ["inside-datacenter", "outside-datacenter", "pool"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/distributed-app#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/distributed-app#dependency-level"
+facts = { keywords = ["datacenter", "link", "none", "server", "wideip"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/distributed-app#disabled-contexts"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/distributed-app#disabled-contexts"
+facts = { name = "disabledContexts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/distributed-app#persistence"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/distributed-app#wideips"
+facts = { form = "links", to = ["gtm/wideip/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/distributed-app#wideips"
+facts = { name = "wideips" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#allow-nxdomain-override"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#allow-nxdomain-override"
+facts = { name = "allowNxdomainOverride" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#auto-discovery"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#cache-ldns-servers"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#domain-name-check"
+facts = { keywords = ["allow-underscore", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#drain-persistent-requests"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#forward-status"
+facts = { keywords = ["enable", "disable"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#gtm-sets-recursion"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#ignore-ltm-rate-limit-modes"
+facts = { form = "list", keywords = ["destination", "object", "object-destination", "object-source", "object-source-destination", "source", "source-destination"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#ignore-ltm-rate-limit-modes"
+facts = { name = "ignoreLtmRateLimitModes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-cipher-list"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-cipher-list"
+facts = { name = "iqueryCipherList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-crl-validation-depth"
+facts = { form = "text", keywords = ["full", "device"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-crl-validation-depth"
+facts = { name = "iqueryCrlValidationDepth" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-minimum-tls-version"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-minimum-tls-version"
+facts = { name = "iqueryMinimumTlsVersion" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-reverify-on-crl-becoming-active"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-reverify-on-crl-becoming-active"
+facts = { name = "iqueryReverifyOnCrlBecomingActive" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-reverify-on-crl-expiring"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-reverify-on-crl-expiring"
+facts = { name = "iqueryReverifyOnCrlExpiring" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-reverify-on-crl-file-update"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-reverify-on-crl-file-update"
+facts = { name = "iqueryReverifyOnCrlFileUpdate" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-use-expired-crls"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-use-expired-crls"
+facts = { name = "iqueryUseExpiredCrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-use-not-yet-active-crls"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-use-not-yet-active-crls"
+facts = { name = "iqueryUseNotYetActiveCrls" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#iquery-use-revoked-certs"
+facts = { form = "text", keywords = ["never", "existing", "always"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#iquery-use-revoked-certs"
+facts = { name = "iqueryUseRevokedCerts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#monitor-disabled-objects"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#nsec3-types-bitmap-strict"
+facts = { form = "text", keywords = ["enable", "disable"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#nsec3-types-bitmap-strict"
+facts = { name = "nsec3TypesBitmapStrict" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#peer-leader"
+facts = { to = ["gtm/server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#send-wildcard-rrs"
+facts = { keywords = ["enable", "disable"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#synchronization"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#synchronize-zone-files"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#topology-allow-zero-scores"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#topology-allow-zero-scores"
+facts = { name = "topologyAllowZeroScores" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#virtuals-depend-on-server-state"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/general#wideip-zone-nameserver"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/general#wideip-zone-nameserver"
+facts = { name = "wideipZoneNameserver" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#failure-rcode"
+facts = { keywords = ["noerror", "formerr", "servfail", "nxdomain", "notimpl", "refused"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#ignore-path-ttl"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#respect-fallback-dependency"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#topology-longest-match"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/global-settings/load-balancing#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/load-balancing#verify-vs-availability"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/metrics#metrics-collection-protocols"
+facts = { keywords = ["dns-dot", "dns-rev", "icmp", "tcp", "udp"], closed = true, form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/global-settings/metrics-exclusions#addresses"
+facts = { items = "address", form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#cost-segments"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#cost-segments"
+facts = { name = "costSegments" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#cost-segments/dollars-per-mbps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#cost-segments/dollars-per-mbps"
+facts = { name = "dollarsPerMbps" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#datacenter"
+facts = { to = ["gtm/datacenter"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#duplex-billing"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#limit-max-inbound-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#limit-max-outbound-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#limit-max-total-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#min"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/link#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#monitor"
+facts = { to = ["gtm/monitor/*"], form = "monitors" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#of"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/link#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#router-addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#router-addresses"
+facts = { name = "routerAddresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#router-addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#router-addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#router-addresses/description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#router-addresses/description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#router-addresses/device-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#router-addresses/device-name"
+facts = { name = "deviceName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#router-addresses/translation"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#router-addresses/translation"
+facts = { name = "translation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#uplink-address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/link#weighting"
+facts = { keywords = ["price", "ratio"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#advertise"
+facts = { keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#auto-lasthop"
+facts = { keywords = ["default", "enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#fallback-persistence"
+facts = { to = ["ltm/persistence/*"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#ip-protocol"
+facts = { keywords = ["tcp", "udp"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#last-hop-pool"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#mask"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#persist"
+facts = { form = "links", to = ["ltm/persistence/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener#persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener#persist/default"
+facts = { form = "text", keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener#persist/default"
+facts = { name = "default" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#pool"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener#source-address-translation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener#source-address-translation"
+facts = { name = "sourceAddressTranslation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener#source-address-translation/pool"
+facts = { form = "link", to = ["ltm/snatpool"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener#source-address-translation/pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener#source-address-translation/type"
+facts = { form = "text", keywords = ["automap", "snat", "none"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener#source-address-translation/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#source-port"
+facts = { keywords = ["change", "preserve", "preserve-strict"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#translate-address"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#translate-port"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#address"
+facts = { form = "address", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#advertise"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#advertise"
+facts = { name = "advertise" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#auto-lasthop"
+facts = { form = "text", keywords = ["default", "enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#auto-lasthop"
+facts = { name = "autoLasthop" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#fallback-persistence"
+facts = { form = "link", to = ["ltm/persistence/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#fallback-persistence"
+facts = { name = "fallbackPersistence" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#last-hop-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#last-hop-pool"
+facts = { name = "lastHopPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#mask"
+facts = { form = "address", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#mask"
+facts = { name = "mask" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#persist"
+facts = { form = "links", to = ["ltm/persistence/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-proxy#persist/default"
+facts = { form = "text", keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-proxy#persist/default"
+facts = { name = "default" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#port"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#port"
+facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#profiles"
+facts = { form = "parts", to = ["gtm/listener-doh-proxy/profiles"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#profiles"
+facts = { name = "profiles" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#rules"
+facts = { form = "links", to = ["ltm/rule"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#rules"
+facts = { name = "rules" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-proxy#source-address-translation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-proxy#source-address-translation"
+facts = { name = "sourceAddressTranslation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-proxy#source-address-translation/pool"
+facts = { form = "link", to = ["ltm/snatpool"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-proxy#source-address-translation/pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-proxy#source-address-translation/type"
+facts = { form = "text", keywords = ["automap", "snat", "none"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-proxy#source-address-translation/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#source-port"
+facts = { form = "text", keywords = ["change", "preserve"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#source-port"
+facts = { name = "sourcePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#translate-address"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#translate-address"
+facts = { name = "translateAddress" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#translate-port"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#translate-port"
+facts = { name = "translatePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy#vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy#vlans"
+facts = { name = "vlans" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-proxy/profiles#context"
+facts = { form = "text", keywords = ["all", "clientside", "serverside"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-proxy/profiles#context"
+facts = { name = "context" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#address"
+facts = { form = "address", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#advertise"
+facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#advertise"
+facts = { name = "advertise" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#auto-lasthop"
+facts = { form = "text", keywords = ["default", "enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#auto-lasthop"
+facts = { name = "autoLasthop" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#fallback-persistence"
+facts = { form = "link", to = ["ltm/persistence/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#fallback-persistence"
+facts = { name = "fallbackPersistence" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#last-hop-pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#last-hop-pool"
+facts = { name = "lastHopPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#mask"
+facts = { form = "address", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#mask"
+facts = { name = "mask" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#persist"
+facts = { form = "links", to = ["ltm/persistence/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-server#persist/default"
+facts = { form = "text", keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-server#persist/default"
+facts = { name = "default" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#pool"
+facts = { form = "link", to = ["ltm/pool"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#port"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#port"
+facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#profiles"
+facts = { form = "parts", to = ["gtm/listener-doh-server/profiles"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#profiles"
+facts = { name = "profiles" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#rules"
+facts = { form = "links", to = ["ltm/rule"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#rules"
+facts = { name = "rules" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-server#source-address-translation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-server#source-address-translation"
+facts = { name = "sourceAddressTranslation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-server#source-address-translation/pool"
+facts = { form = "link", to = ["ltm/snatpool"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-server#source-address-translation/pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/listener-doh-server#source-address-translation/type"
+facts = { form = "text", keywords = ["automap", "snat", "none"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/listener-doh-server#source-address-translation/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#source-port"
+facts = { form = "text", keywords = ["change", "preserve"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#source-port"
+facts = { name = "sourcePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#translate-address"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#translate-address"
+facts = { name = "translateAddress" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#translate-port"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#translate-port"
+facts = { name = "translatePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server#vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server#vlans"
+facts = { name = "vlans" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener-doh-server/profiles#context"
+facts = { form = "text", keywords = ["all", "clientside", "serverside"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/listener-doh-server/profiles#context"
+facts = { name = "context" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener/profiles#context"
+facts = { keywords = ["all", "clientside", "serverside"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip#aggregate-dynamic-ratios"
+facts = { keywords = ["average-members", "average-nodes", "none", "sum-members", "sum-nodes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip#defaults-from"
+facts = { to = ["gtm/monitor/bigip"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip-link#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip-link#defaults-from"
+facts = { to = ["gtm/monitor/bigip-link"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/bigip-link#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/external#defaults-from"
+facts = { to = ["gtm/monitor/external"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/external#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/external#run"
+facts = { to = ["sys/file/external-monitor"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/firepass#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/firepass#defaults-from"
+facts = { to = ["gtm/monitor/firepass"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/firepass#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ftp#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ftp#defaults-from"
+facts = { to = ["gtm/monitor/ftp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ftp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/gateway-icmp#defaults-from"
+facts = { to = ["gtm/monitor/gateway-icmp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/gateway-icmp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/gateway-icmp#transparent"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/gtp#defaults-from"
+facts = { to = ["gtm/monitor/gtp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/gtp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/http#defaults-from"
+facts = { to = ["gtm/monitor/http"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/http#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/http#recv-status-code"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/http#recv-status-code"
+facts = { name = "recvStatusCode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/http#reverse"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/http#transparent"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#cert"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#compatibility"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#defaults-from"
+facts = { to = ["gtm/monitor/https"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#recv-status-code"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/https#recv-status-code"
+facts = { name = "recvStatusCode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#reverse"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#sni-server-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/https#sni-server-name"
+facts = { name = "sniServerName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/https#transparent"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/imap#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/imap#defaults-from"
+facts = { to = ["gtm/monitor/imap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/imap#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/imap#transparent"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/imap#transparent"
+facts = { name = "transparent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ldap#chase-referrals"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ldap#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ldap#defaults-from"
+facts = { to = ["gtm/monitor/ldap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ldap#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ldap#mandatory-attributes"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/ldap#security"
+facts = { keywords = ["none", "ssl", "tls"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mssql#count"
+facts = { keywords = ["0", "1"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mssql#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mssql#defaults-from"
+facts = { to = ["gtm/monitor/mssql"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mssql#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mysql#count"
+facts = { keywords = ["0", "1"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mysql#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mysql#defaults-from"
+facts = { to = ["gtm/monitor/mysql"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/mysql#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/nntp#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/nntp#defaults-from"
+facts = { to = ["gtm/monitor/nntp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/nntp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/none#defaults-from"
+facts = { to = ["gtm/monitor/none"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/oracle#count"
+facts = { keywords = ["0", "1"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/oracle#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/oracle#defaults-from"
+facts = { to = ["gtm/monitor/oracle"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/oracle#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/pop3#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/pop3#defaults-from"
+facts = { to = ["gtm/monitor/pop3"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/pop3#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/postgresql#count"
+facts = { keywords = ["0", "1"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/postgresql#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/postgresql#defaults-from"
+facts = { to = ["gtm/monitor/postgresql"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/postgresql#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius#defaults-from"
+facts = { to = ["gtm/monitor/radius"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius#nas-ip-address"
+facts = { keywords = ["none"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#check-until-up"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/radius-accounting#check-until-up"
+facts = { name = "checkUntilUp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#defaults-from"
+facts = { to = ["gtm/monitor/radius-accounting"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#manual-resume"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/radius-accounting#manual-resume"
+facts = { name = "manualResume" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#nas-ip-address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/radius-accounting#time-until-up"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/radius-accounting#time-until-up"
+facts = { name = "timeUntilUp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/real-server#defaults-from"
+facts = { to = ["gtm/monitor/real-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/real-server#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/scripted#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/scripted#defaults-from"
+facts = { to = ["gtm/monitor/scripted"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/scripted#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#cert"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#compatibility"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#defaults-from"
+facts = { to = ["gtm/monitor/sip"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#filter"
+facts = { keywords = ["any", "none", "status"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#filter-neg"
+facts = { keywords = ["any", "none", "status"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#mode"
+facts = { keywords = ["sips", "tcp", "tls", "udp"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/sip#username"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/sip#username"
+facts = { name = "username" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/smtp#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/smtp#defaults-from"
+facts = { to = ["gtm/monitor/smtp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/smtp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp#attempts"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/snmp#attempts"
+facts = { name = "attempts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp#defaults-from"
+facts = { to = ["gtm/monitor/snmp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp#version"
+facts = { keywords = ["none"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp-link#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp-link#attempts"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/snmp-link#attempts"
+facts = { name = "attempts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp-link#defaults-from"
+facts = { to = ["gtm/monitor/snmp-link"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp-link#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp-link#port"
+facts = { keywords = ["none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/snmp-link#version"
+facts = { keywords = ["none"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/soap#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/soap#defaults-from"
+facts = { to = ["gtm/monitor/soap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/soap#expect-fault"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/soap#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/soap#parameter-type"
+facts = { keywords = ["bool", "long"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/soap#return-type"
+facts = { keywords = ["bool", "char", "double", "long", "short"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp#defaults-from"
+facts = { to = ["gtm/monitor/tcp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp#reverse"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp#transparent"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp-half-open#defaults-from"
+facts = { to = ["gtm/monitor/tcp-half-open"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp-half-open#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/tcp-half-open#transparent"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/udp#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/udp#defaults-from"
+facts = { to = ["gtm/monitor/udp"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/udp#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/udp#recv"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/udp#recv"
+facts = { name = "recv" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/udp#reverse"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/udp#transparent"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wap#accounting-port"
+facts = { keywords = ["none"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wap#check-until-up"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/wap#check-until-up"
+facts = { name = "checkUntilUp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wap#debug"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wap#defaults-from"
+facts = { to = ["gtm/monitor/wap"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wap#framed-address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wap#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wmi#command"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/monitor/wmi#command"
+facts = { name = "command" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wmi#defaults-from"
+facts = { to = ["gtm/monitor/wmi"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wmi#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/wmi#metrics"
+facts = { keywords = ["none"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#alternate-mode"
+facts = { keywords = ["drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#fallback-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#fallback-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#from"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/a#from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#limit-max-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#limit-max-connections-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#limit-max-pps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#load-balancing-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#manual-resume"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#min"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/a#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#min-members-up-mode"
+facts = { form = "text", keywords = ["off", "percent"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/a#min-members-up-mode"
+facts = { name = "minMembersUpMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#monitor"
+facts = { to = ["gtm/monitor/*"], form = "monitors" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#of"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/a#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/a#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#require"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/a#require"
+facts = { name = "require" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/a#verify-member-availability"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#depends-on"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#depends-on"
+facts = { name = "dependsOn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#from"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#limit-max-bps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#limit-max-bps"
+facts = { name = "limitMaxBps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#limit-max-bps-status"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#limit-max-bps-status"
+facts = { name = "limitMaxBpsStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#limit-max-connections"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#limit-max-connections"
+facts = { name = "limitMaxConnections" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#limit-max-connections-status"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#limit-max-connections-status"
+facts = { name = "limitMaxConnectionsStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#limit-max-pps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#limit-max-pps"
+facts = { name = "limitMaxPps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#limit-max-pps-status"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#limit-max-pps-status"
+facts = { name = "limitMaxPpsStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#min"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#monitor"
+facts = { form = "monitors", to = ["gtm/monitor/*"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#monitor"
+facts = { name = "monitor" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#of"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#ratio"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/a/members#require"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/a/members#require"
+facts = { name = "require" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#alternate-mode"
+facts = { keywords = ["drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#fallback-ip"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#fallback-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#from"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/aaaa#from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#limit-max-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#limit-max-connections-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#limit-max-pps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#load-balancing-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#manual-resume"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#min"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/aaaa#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#monitor"
+facts = { to = ["gtm/monitor/*"], form = "monitors" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#of"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/aaaa#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/aaaa#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#require"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/aaaa#require"
+facts = { name = "require" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/aaaa#verify-member-availability"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#depends-on"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#depends-on"
+facts = { name = "dependsOn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#from"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-bps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-bps"
+facts = { name = "limitMaxBps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-bps-status"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-bps-status"
+facts = { name = "limitMaxBpsStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-connections"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-connections"
+facts = { name = "limitMaxConnections" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-connections-status"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-connections-status"
+facts = { name = "limitMaxConnectionsStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-pps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-pps"
+facts = { name = "limitMaxPps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-pps-status"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#limit-max-pps-status"
+facts = { name = "limitMaxPpsStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#min"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#monitor"
+facts = { form = "monitors", to = ["gtm/monitor/*"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#monitor"
+facts = { name = "monitor" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#of"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#ratio"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/aaaa/members#require"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/aaaa/members#require"
+facts = { name = "require" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#alternate-mode"
+facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#fallback-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#load-balancing-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#manual-resume"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/cname#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/cname#verify-member-availability"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname/members#ratio"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname/members#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/cname/members#static-target"
+facts = { form = "text", keywords = ["yes", "no"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/cname/members#static-target"
+facts = { name = "staticTarget" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#alternate-mode"
+facts = { form = "text", keywords = ["drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#alternate-mode"
+facts = { name = "alternateMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#fallback-mode"
+facts = { form = "text", keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#fallback-mode"
+facts = { name = "fallbackMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#load-balancing-mode"
+facts = { form = "text", keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#load-balancing-mode"
+facts = { name = "loadBalancingMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#manual-resume"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#manual-resume"
+facts = { name = "manualResume" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#max-answers-returned"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#max-answers-returned"
+facts = { name = "maxAnswersReturned" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https#members"
+facts = { form = "parts", to = ["gtm/pool/https/members"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https#members"
+facts = { name = "members" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#min-members-up-mode"
+facts = { form = "text", keywords = ["off", "percent"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#min-members-up-mode"
+facts = { name = "minMembersUpMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-hit-ratio"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-hit-ratio"
+facts = { name = "qosHitRatio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-hops"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-hops"
+facts = { name = "qosHops" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-kilobytes-second"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-kilobytes-second"
+facts = { name = "qosKilobytesSecond" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-lcs"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-lcs"
+facts = { name = "qosLcs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-packet-rate"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-packet-rate"
+facts = { name = "qosPacketRate" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-rtt"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-rtt"
+facts = { name = "qosRtt" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-topology"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-topology"
+facts = { name = "qosTopology" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-vs-capacity"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-vs-capacity"
+facts = { name = "qosVsCapacity" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#qos-vs-score"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#qos-vs-score"
+facts = { name = "qosVsScore" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#ttl"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#ttl"
+facts = { name = "ttl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/https#verify-member-availability"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/https#verify-member-availability"
+facts = { name = "verifyMemberAvailability" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https/members#alpn"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https/members#alpn"
+facts = { name = "alpn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https/members#hpke-key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https/members#hpke-key"
+facts = { name = "hpkeKey" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/https/members#path"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/https/members#path"
+facts = { name = "path" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#alternate-mode"
+facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#fallback-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#load-balancing-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#manual-resume"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/mx#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/mx#verify-member-availability"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx/members#priority"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx/members#priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/mx/members#ratio"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/mx/members#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#alternate-mode"
+facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#fallback-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#load-balancing-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#manual-resume"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/naptr#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/naptr#verify-member-availability"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#flags"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#flags"
+facts = { name = "flags" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#order"
+facts = { name = "order" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#preference"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#preference"
+facts = { name = "preference" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#ratio"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/naptr/members#service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/naptr/members#service"
+facts = { name = "service" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#alternate-mode"
+facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#fallback-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#load-balancing-mode"
+facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#manual-resume"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/srv#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/srv#verify-member-availability"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#port"
+facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#priority"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#ratio"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/srv/members#weight"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/srv/members#weight"
+facts = { name = "weight" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#alternate-mode"
+facts = { form = "text", keywords = ["drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#alternate-mode"
+facts = { name = "alternateMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#fallback-mode"
+facts = { form = "text", keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#fallback-mode"
+facts = { name = "fallbackMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#load-balancing-mode"
+facts = { form = "text", keywords = ["completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#load-balancing-mode"
+facts = { name = "loadBalancingMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#manual-resume"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#manual-resume"
+facts = { name = "manualResume" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#max-answers-returned"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#max-answers-returned"
+facts = { name = "maxAnswersReturned" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb#members"
+facts = { form = "parts", to = ["gtm/pool/svcb/members"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb#members"
+facts = { name = "members" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb#metadata/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#min-members-up-mode"
+facts = { form = "text", keywords = ["off", "percent"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#min-members-up-mode"
+facts = { name = "minMembersUpMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-hit-ratio"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-hit-ratio"
+facts = { name = "qosHitRatio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-hops"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-hops"
+facts = { name = "qosHops" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-kilobytes-second"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-kilobytes-second"
+facts = { name = "qosKilobytesSecond" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-lcs"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-lcs"
+facts = { name = "qosLcs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-packet-rate"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-packet-rate"
+facts = { name = "qosPacketRate" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-rtt"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-rtt"
+facts = { name = "qosRtt" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-topology"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-topology"
+facts = { name = "qosTopology" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-vs-capacity"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-vs-capacity"
+facts = { name = "qosVsCapacity" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#qos-vs-score"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#qos-vs-score"
+facts = { name = "qosVsScore" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#ratio"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#ratio"
+facts = { name = "ratio" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#ttl"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#ttl"
+facts = { name = "ttl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/pool/svcb#verify-member-availability"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/pool/svcb#verify-member-availability"
+facts = { name = "verifyMemberAvailability" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb/members#alpn"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb/members#alpn"
+facts = { name = "alpn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb/members#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb/members#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb/members#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb/members#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb/members#hpke-key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb/members#hpke-key"
+facts = { name = "hpkeKey" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb/members#member-order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb/members#member-order"
+facts = { name = "memberOrder" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/pool/svcb/members#path"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/pool/svcb/members#path"
+facts = { name = "path" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/prober-pool#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/prober-pool#load-balancing-mode"
+facts = { keywords = ["global-availability", "round-robin"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/prober-pool/members#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#continent"
+facts = { form = "text", keywords = ["Africa", "Antarctica", "Asia", "Australia", "Europe", "unknown"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#continent"
+facts = { name = "continent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#country"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#country"
+facts = { name = "country" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#datacenter"
+facts = { form = "link", to = ["gtm/datacenter"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#datacenter"
+facts = { name = "datacenter" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#geoip-isp"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#geoip-isp"
+facts = { name = "geoipIsp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#isp"
+facts = { form = "text", keywords = ["AOL", "BeijingCNC", "CNC", "ChinaTelecom", "Comcast", "Earthlink", "ShanghaiCNC", "ShanghaiTelecom"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#isp"
+facts = { name = "isp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#not"
+facts = { form = "text", keywords = ["continent", "country", "datacenter", "isp", "pool", "subnet"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#not"
+facts = { name = "not" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#pool"
+facts = { form = "link", to = ["gtm/pool/*"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#region-name"
+facts = { form = "link", to = ["gtm/region"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#region-name"
+facts = { name = "regionName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/region#state"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/region#state"
+facts = { name = "state" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/rule#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/rule#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/rule#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/rule#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#datacenter"
+facts = { to = ["gtm/datacenter"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#expose-route-domains"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#from"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/server#from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#iq-allow-path"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#iq-allow-service-check"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#iq-allow-snmp"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#iquery-cipher-list"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/server#iquery-cipher-list"
+facts = { name = "iqueryCipherList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#iquery-minimum-tls-version"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/server#iquery-minimum-tls-version"
+facts = { name = "iqueryMinimumTlsVersion" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#limit-cpu-usage-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#limit-max-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#limit-max-connections-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#limit-max-pps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#limit-mem-avail-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#link-discovery"
+facts = { keywords = ["disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#min"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/server#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#monitor"
+facts = { to = ["gtm/monitor/*"], form = "monitors" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#of"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/server#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#prober-fallback"
+facts = { keywords = ["inherit", "any-available", "inside-datacenter", "outside-datacenter", "pool", "none"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#prober-pool"
+facts = { to = ["gtm/prober-pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#prober-preference"
+facts = { keywords = ["inherit", "inside-datacenter", "outside-datacenter", "pool"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#require"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/server#require"
+facts = { name = "require" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server#virtual-server-discovery"
+facts = { keywords = ["disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#addresses/description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#addresses/description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#addresses/explicit-link-name"
+facts = { form = "link", to = ["gtm/link"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#addresses/explicit-link-name"
+facts = { name = "explicitLinkName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#addresses/translation"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#addresses/translation"
+facts = { name = "translation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/devices#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/devices#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/virtual-servers#depends-on"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/virtual-servers#depends-on"
+facts = { name = "dependsOn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#destination"
+facts = { form = "endpoint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#explicit-link-name"
+facts = { to = ["gtm/link"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/virtual-servers#from"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/virtual-servers#from"
+facts = { name = "from" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#limit-max-bps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#limit-max-connections-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#limit-max-pps-status"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/virtual-servers#min"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/virtual-servers#min"
+facts = { name = "min" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#monitor"
+facts = { to = ["gtm/monitor/*"], form = "monitors" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/virtual-servers#of"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/virtual-servers#of"
+facts = { name = "of" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/server/virtual-servers#require"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/server/virtual-servers#require"
+facts = { name = "require" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/server/virtual-servers#translation-address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/topology#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/a#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#failure-rcode"
+facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#load-balancing-decision-log-verbosity"
+facts = { keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/a#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/a#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/a#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/a#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/a#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/a#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#minimal-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#persistence"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#pool-lb-mode"
+facts = { keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/a#pools"
+facts = { form = "links", to = ["gtm/pool/a"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/a#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/a#pools-cname"
+facts = { form = "links", to = ["gtm/pool/cname"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/a#pools-cname"
+facts = { name = "poolsCname" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/a#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/a#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/aaaa#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#failure-rcode"
+facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#load-balancing-decision-log-verbosity"
+facts = { keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/aaaa#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/aaaa#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/aaaa#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/aaaa#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/aaaa#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/aaaa#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#minimal-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#persistence"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#pool-lb-mode"
+facts = { keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/aaaa#pools"
+facts = { form = "links", to = ["gtm/pool/aaaa"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/aaaa#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/aaaa#pools-cname"
+facts = { form = "links", to = ["gtm/pool/cname"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/aaaa#pools-cname"
+facts = { name = "poolsCname" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/aaaa#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/aaaa#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/cname#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#failure-rcode"
+facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#load-balancing-decision-log-verbosity"
+facts = { keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/cname#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/cname#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/cname#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/cname#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/cname#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/cname#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#minimal-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#persistence"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#pool-lb-mode"
+facts = { keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/cname#pools"
+facts = { form = "links", to = ["gtm/pool/cname"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/cname#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/cname#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/cname#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#failure-rcode"
+facts = { form = "text", keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#failure-rcode"
+facts = { name = "failureRcode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#failure-rcode-response"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#failure-rcode-response"
+facts = { name = "failureRcodeResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#failure-rcode-ttl"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#failure-rcode-ttl"
+facts = { name = "failureRcodeTtl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#last-resort-pool"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#last-resort-pool"
+facts = { name = "lastResortPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#load-balancing-decision-log-verbosity"
+facts = { form = "text", keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#load-balancing-decision-log-verbosity"
+facts = { name = "loadBalancingDecisionLogVerbosity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/https#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/https#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/https#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/https#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/https#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/https#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#minimal-response"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#minimal-response"
+facts = { name = "minimalResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#persist-cidr-ipv4"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#persist-cidr-ipv4"
+facts = { name = "persistCidrIpv4" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#persist-cidr-ipv6"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#persist-cidr-ipv6"
+facts = { name = "persistCidrIpv6" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#persistence"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#persistence"
+facts = { name = "persistence" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#pool-lb-mode"
+facts = { form = "text", keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#pool-lb-mode"
+facts = { name = "poolLbMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/https#pools"
+facts = { form = "links", to = ["gtm/pool/https"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/https#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#rules"
+facts = { form = "links", to = ["gtm/rule"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#rules"
+facts = { name = "rules" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/https#ttl-persistence"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/https#ttl-persistence"
+facts = { name = "ttlPersistence" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/mx#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#failure-rcode"
+facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#load-balancing-decision-log-verbosity"
+facts = { keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/mx#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/mx#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/mx#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/mx#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/mx#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/mx#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#minimal-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#persistence"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#pool-lb-mode"
+facts = { keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/mx#pools"
+facts = { form = "links", to = ["gtm/pool/mx"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/mx#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/mx#pools-cname"
+facts = { form = "links", to = ["gtm/pool/cname"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/mx#pools-cname"
+facts = { name = "poolsCname" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/mx#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/mx#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/naptr#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#failure-rcode"
+facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#load-balancing-decision-log-verbosity"
+facts = { keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/naptr#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/naptr#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/naptr#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/naptr#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/naptr#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/naptr#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#minimal-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#persistence"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#pool-lb-mode"
+facts = { keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/naptr#pools"
+facts = { form = "links", to = ["gtm/pool/naptr"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/naptr#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/naptr#pools-cname"
+facts = { form = "links", to = ["gtm/pool/cname"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/naptr#pools-cname"
+facts = { name = "poolsCname" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/naptr#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/naptr#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/srv#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#failure-rcode"
+facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#failure-rcode-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#load-balancing-decision-log-verbosity"
+facts = { keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/srv#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/srv#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/srv#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/srv#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/srv#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/srv#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#minimal-response"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#persistence"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#pool-lb-mode"
+facts = { keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/srv#pools"
+facts = { form = "links", to = ["gtm/pool/srv"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/srv#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/srv#pools-cname"
+facts = { form = "links", to = ["gtm/pool/cname"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/srv#pools-cname"
+facts = { name = "poolsCname" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/srv#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/srv#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#aliases"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#aliases"
+facts = { name = "aliases" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#failure-rcode"
+facts = { form = "text", keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#failure-rcode"
+facts = { name = "failureRcode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#failure-rcode-response"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#failure-rcode-response"
+facts = { name = "failureRcodeResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#failure-rcode-ttl"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#failure-rcode-ttl"
+facts = { name = "failureRcodeTtl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#last-resort-pool"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#last-resort-pool"
+facts = { name = "lastResortPool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#load-balancing-decision-log-verbosity"
+facts = { form = "text", keywords = ["pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#load-balancing-decision-log-verbosity"
+facts = { name = "loadBalancingDecisionLogVerbosity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/svcb#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/svcb#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/svcb#metadata/persist"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/svcb#metadata/persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/svcb#metadata/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/svcb#metadata/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#minimal-response"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#minimal-response"
+facts = { name = "minimalResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#persist-cidr-ipv4"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#persist-cidr-ipv4"
+facts = { name = "persistCidrIpv4" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#persist-cidr-ipv6"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#persist-cidr-ipv6"
+facts = { name = "persistCidrIpv6" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#persistence"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#persistence"
+facts = { name = "persistence" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#pool-lb-mode"
+facts = { form = "text", keywords = ["global-availability", "ratio", "round-robin", "topology"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#pool-lb-mode"
+facts = { name = "poolLbMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/wideip/svcb#pools"
+facts = { form = "links", to = ["gtm/pool/svcb"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/wideip/svcb#pools"
+facts = { name = "pools" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#rules"
+facts = { form = "links", to = ["gtm/rule"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#rules"
+facts = { name = "rules" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#topology-prefer-edns0-client-subnet"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#topology-prefer-edns0-client-subnet"
+facts = { name = "topologyPreferEdns0ClientSubnet" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/wideip/svcb#ttl-persistence"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "gtm/wideip/svcb#ttl-persistence"
+facts = { name = "ttlPersistence" }

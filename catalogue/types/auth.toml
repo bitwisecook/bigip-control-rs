@@ -1,22 +1,259 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 #
-# Written by tools/collect-lab-types.py. Types and links for reading.
+# Written by tools/collect-types.py. Types and links for reading.
 
 [source]
 name = "types-auth"
-origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
 scope = "public"
 layer = "reviewed"
 
 [[record]]
 part = "model"
 record = "field"
-id = "auth/password-policy#lockout-duration"
+id = "auth/apm-auth#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
 
-[record.facts]
-form = "integer"
-unstated = "unread"
+[[record]]
+part = "model"
+record = "field"
+id = "auth/apm-auth#profile-access"
+facts = { to = ["apm/profile/access"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#check-host-attr"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#check-roles-group"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#debug"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ignore-auth-info-unavail"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ignore-unknown-user"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#referrals"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, default = "yes" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/cert-ldap#referrals"
+facts = { name = "referrals" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#scope"
+facts = { keywords = ["base", "one", "sub"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#servers"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ssl"
+facts = { keywords = ["disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ssl-ca-cert-file"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ssl-check-peer"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ssl-client-cert"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ssl-client-key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#ssl-cname-field"
+facts = { keywords = ["subjectname-cn", "san-other", "san-x400", "san-dirname", "san-ipadd", "san-rid"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#sso"
+facts = { keywords = ["on", "off"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/cert-ldap#warnings"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#check-host-attr"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#check-roles-group"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#debug"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#group-member-attr"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/ldap#group-member-attr"
+facts = { name = "groupMemberAttr" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ignore-auth-info-unavail"
+facts = { keywords = ["no", "yes"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ignore-unknown-user"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#include"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/ldap#include"
+facts = { name = "include" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#referrals"
+facts = { form = "text", keywords = ["no", "yes"], closed = true, default = "yes" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/ldap#referrals"
+facts = { name = "referrals" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#scope"
+facts = { keywords = ["base", "one", "sub"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#servers"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ssl"
+facts = { keywords = ["disabled", "enabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ssl-ca-cert-file"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ssl-check-peer"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ssl-client-cert"
+facts = { to = ["sys/file/ssl-cert"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#ssl-client-key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/ldap#warnings"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/password-policy#lockout-duration"
+facts = { form = "integer", unit = "seconds", default = "0" }
 
 [[record]]
 part = "rest"
@@ -27,17 +264,122 @@ facts = { name = "lockoutDuration" }
 [[record]]
 part = "model"
 record = "field"
-id = "auth/user#session-limit"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+id = "auth/password-policy#policy-enforcement"
+facts = { keywords = ["enabled", "disabled"], closed = true }
 
 [[record]]
-part = "rest"
+part = "model"
 record = "field"
-id = "auth/user#session-limit"
-facts = { name = "sessionLimit" }
+id = "auth/radius#accounting-bug"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/radius#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/radius#debug"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/radius#service-type"
+facts = { keywords = ["default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative", "nas-prompt", "authenticate-only", "call-check", "callback-administrative"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/radius-server#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-role/role-info#console"
+facts = { keywords = ["disabled", "tmsh"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-role/role-info#deny"
+facts = { keywords = ["enabled", "disabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-role/role-info#role"
+facts = { keywords = ["acceleration-policy-editor", "admin", "fraud-protection-manager", "application-editor", "auditor", "certificate-manager", "firewall-manager", "guest", "irule-manager", "log-manager", "manager", "no-access", "operator", "resource-admin", "user-manager", "web-application-security-administrator", "web-application-security-editor", "web-application-security-operations-administrator"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-role/role-info#user-partition"
+facts = { to = ["auth/partition"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-user#default-role"
+facts = { keywords = ["acceleration-policy-editor", "admin", "fraud-protection-manager", "application-editor", "auditor", "firewall-manager", "guest", "irule-manager", "log-manager", "manager", "no-access", "operator", "resource-admin", "user-manager", "web-application-security-administrator", "web-application-security-editor", "web-application-security-operations-administrator"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-user#remote-console-access"
+facts = { keywords = ["disabled", "tmsh"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/source#fallback"
+facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/source#type"
+facts = { keywords = ["active-directory", "ldap", "local", "radius", "tacacs", "cert-ldap", "apm-auth"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/tacacs#accounting"
+facts = { keywords = ["send-to-first-server", "send-to-all-servers"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/tacacs#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/tacacs#authentication"
+facts = { keywords = ["use-first-server", "use-all-servers"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/tacacs#debug"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/tacacs#encryption"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/tacacs#servers"
+facts = { form = "list" }
 
 [[record]]
 part = "model"
@@ -55,7 +397,7 @@ facts = { name = "partitionAccess" }
 part = "model"
 record = "member"
 id = "auth/user#partition-access/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["auth/partition"] }
 
 [[record]]
 part = "rest"
@@ -74,3 +416,33 @@ part = "rest"
 record = "member"
 id = "auth/user#partition-access/role"
 facts = { name = "role" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/user#session-limit"
+facts = { form = "integer", default = "0" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/user#session-limit"
+facts = { name = "sessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/user#shell"
+facts = { keywords = ["bash", "none", "tmsh"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/user#where"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/user#where"
+facts = { name = "where" }

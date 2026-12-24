@@ -982,14 +982,15 @@ impl Planner<'_> {
         let Some((object, field)) = self.target(baseline, path) else {
             return;
         };
+        let kind = &object.key.kind;
         let (proposed, change) = match edit {
             FieldEdit::Pending(source) => {
                 self.pending(baseline, path, source);
                 return;
             }
             FieldEdit::Set(value) => {
-                let value = self.list_of(&object.key.kind, &field, (*value).clone());
-                let value = parts::writable(&object.key.kind, &field, value);
+                let value = self.list_of(kind, &field, (*value).clone());
+                let value = parts::writable(kind, &field, value);
                 (Proposed::Value(value.clone()), Change::Set(value))
             }
             FieldEdit::Null => (Proposed::Null, Change::Null),
@@ -1006,14 +1007,14 @@ impl Planner<'_> {
         }
         let before = object.field(&field);
         let shown = matches!(&change, Change::Set(value)
-            if parts::same_list(&object.key.kind, &field, &before, value) == Some(true));
+            if parts::same_list(kind, &field, &before, value) == Some(true));
         if !shown && let Some(blocker) = self.without_value(baseline, path, object, &field, &before)
         {
             self.plan.blockers.push(blocker);
             return;
         }
         let same = match &change {
-            Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
+            Change::Set(value) => rule_text::shows(kind, &field, &before, value),
             Change::Null => before == FieldState::ExplicitNull,
             _ => match &before {
                 FieldState::Unset
@@ -1024,7 +1025,7 @@ impl Planner<'_> {
                 // A device can show a default as it shows a value.
                 before => self
                     .schema
-                    .and_then(|schema| schema.get(&object.key.kind)?.get(&field))
+                    .and_then(|schema| schema.get(kind)?.get(&field))
                     .is_some_and(|known| rule_text::is_cleared(known, before)),
             },
         };
@@ -1052,9 +1053,7 @@ impl Planner<'_> {
                         ));
                         Change::Irreversible
                     }
-                    Change::Set(value) => {
-                        Change::Set(parts::writable(&object.key.kind, &field, value))
-                    }
+                    Change::Set(value) => Change::Set(parts::writable(kind, &field, value)),
                     other => other,
                 }
             };
