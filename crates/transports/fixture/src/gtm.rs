@@ -15,7 +15,7 @@ use crate::plain;
 pub(crate) mod tmsh;
 
 /// The kinds that the fixture keeps, by their REST path.
-pub const KINDS: [&str; 14] = [
+pub const KINDS: [&str; 15] = [
     "gtm/wideip/a",
     "gtm/pool/a",
     "gtm/server",
@@ -29,6 +29,7 @@ pub const KINDS: [&str; 14] = [
     "ltm/auth/radius-server",
     "ltm/cipher/rule",
     "ltm/cipher/group",
+    "net/port-list",
     "cli/script",
 ];
 

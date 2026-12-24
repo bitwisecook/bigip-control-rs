@@ -1221,6 +1221,26 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
         crate::codec::firewall::State::read(crate::codec::firewall::labelled(&text, "pccd-status"))
     }
 
+    fn is_missing(&self, call: &Call, problem: &Problem) -> bool {
+        // An account without the right to the firewall can get the same error, so
+        // the level of the module decides. tmsh leaves out the level `none`.
+        is_no_kind(&Kind::new("security/firewall/current-state"), problem)
+            && self
+                .command(
+                    call,
+                    "list sys provision afm",
+                    crate::steps::TMSH_READ.class,
+                )
+                .is_ok_and(|text| {
+                    let words: Vec<&str> = text.split_whitespace().collect();
+                    words.starts_with(&["sys", "provision", "afm", "{"])
+                        && words
+                            .iter()
+                            .position(|word| *word == "level")
+                            .is_none_or(|at| words.get(at + 1) == Some(&"none"))
+                })
+    }
+
     fn on_demand(
         &self,
         call: &Call,
