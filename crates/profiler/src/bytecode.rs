@@ -12,7 +12,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tcl_compiler::cfg_layout::assign_lanes;
+use tcl_lowering::cfg_layout::assign_lanes;
 
 use super::Counter;
 
