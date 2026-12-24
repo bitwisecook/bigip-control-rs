@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 
 mod check;
@@ -37,6 +37,8 @@ pub struct Schema {
     pub source: String,
     /// The licence of the source.
     pub license: String,
+    /// The source of the native object and field of each class and property.
+    pub native: Option<NativeSource>,
     /// How a name without `by` names an object.
     #[serde(default)]
     pub names: Names,
@@ -47,6 +49,13 @@ pub struct Schema {
     pub root: Shape,
     /// The named classes.
     pub classes: BTreeMap<String, Shape>,
+}
+
+/// Where the native objects and fields of a document come from.
+#[derive(Clone, Debug, Deserialize)]
+pub struct NativeSource {
+    pub source: String,
+    pub license: String,
 }
 
 impl Schema {
@@ -310,6 +319,24 @@ pub struct Shape {
     /// Of a class: a document has only one object of it.
     #[serde(default)]
     pub single: bool,
+    /// Of a class or a variant: the native objects that it sets, the main one
+    /// first. A variant also names those of its class.
+    #[serde(default)]
+    pub objects: Vec<ObjectFacts>,
+    /// The native field that the property sets, such as `net/vlan#mtu`, or more
+    /// than one. `#name` is the name of the object. In a class for a block, a
+    /// field with `/` first continues the field of the property that has it.
+    #[serde(default, deserialize_with = "one_or_more")]
+    pub field: Vec<String>,
+    /// Of a flag: the native words for true and false.
+    #[serde(default)]
+    pub flag: Vec<String>,
+    /// The words that are another word on the device.
+    #[serde(default, rename = "as")]
+    pub native_words: BTreeMap<String, String>,
+    /// The native field has the value inside another text.
+    #[serde(default)]
+    pub packed: bool,
 
     /// Of a list or a map: the type of each entry. Of a choice: each type.
     #[serde(default)]
@@ -352,6 +379,59 @@ pub struct Shape {
     /// community. A path has `*` in its place.
     #[serde(default)]
     pub secret_name: bool,
+}
+
+/// A native object that a class sets.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObjectFacts {
+    /// The kind, such as `net/vlan`.
+    pub kind: String,
+    pub name: NameSource,
+    /// The fixed name, or the property that has the name.
+    pub from: Option<String>,
+    /// The text that the engine adds to the name.
+    pub suffix: Option<String>,
+    /// The part of the class that sets the object, such as `radius.servers`. The
+    /// document has no such object without it.
+    pub at: Option<String>,
+    /// The list of the native object in which the class is one entry.
+    pub entry: Option<String>,
+    /// A flag of the class, and the folder of the object if it is true.
+    #[serde(default)]
+    pub folders: BTreeMap<String, String>,
+}
+
+/// How a native object gets its name.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum NameSource {
+    /// The name of the object in the document.
+    Key,
+    /// The kind has only one object.
+    Only,
+    /// The device itself.
+    Device,
+    /// The text in `from`.
+    Fixed,
+    /// The value of the property in `from`.
+    Value,
+    /// The name of each property that has no type of its own.
+    Property,
+}
+
+fn one_or_more<'de, D: Deserializer<'de>>(source: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Names {
+        One(String),
+        More(Vec<String>),
+    }
+    Ok(match Names::deserialize(source)? {
+        Names::One(name) => vec![name],
+        Names::More(names) => names,
+    })
 }
 
 /// The properties that a block has only for some words of one property.
