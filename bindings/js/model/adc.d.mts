@@ -15,8 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `adc/fileobject/ssl-cert`. Access: refer.
  */
-export class FileobjectSslCert
-  extends $kinds.KindObject<"adc/fileobject/ssl-cert"> {
+export class FileobjectSslCert extends $kinds.KindObject<
+  "adc/fileobject/ssl-cert"
+> {
   static readonly KIND: "adc/fileobject/ssl-cert";
   static readonly ACCESS: "refer";
 }
@@ -26,8 +27,9 @@ export class FileobjectSslCert
  *
  * Kind `adc/fileobject/ssl-crl`. Access: refer.
  */
-export class FileobjectSslCrl
-  extends $kinds.KindObject<"adc/fileobject/ssl-crl"> {
+export class FileobjectSslCrl extends $kinds.KindObject<
+  "adc/fileobject/ssl-crl"
+> {
   static readonly KIND: "adc/fileobject/ssl-crl";
   static readonly ACCESS: "refer";
 }
@@ -37,8 +39,9 @@ export class FileobjectSslCrl
  *
  * Kind `adc/fileobject/ssl-csr`. Access: refer.
  */
-export class FileobjectSslCsr
-  extends $kinds.KindObject<"adc/fileobject/ssl-csr"> {
+export class FileobjectSslCsr extends $kinds.KindObject<
+  "adc/fileobject/ssl-csr"
+> {
   static readonly KIND: "adc/fileobject/ssl-csr";
   static readonly ACCESS: "refer";
 }
@@ -48,8 +51,9 @@ export class FileobjectSslCsr
  *
  * Kind `adc/fileobject/ssl-key`. Access: refer.
  */
-export class FileobjectSslKey
-  extends $kinds.KindObject<"adc/fileobject/ssl-key"> {
+export class FileobjectSslKey extends $kinds.KindObject<
+  "adc/fileobject/ssl-key"
+> {
   static readonly KIND: "adc/fileobject/ssl-key";
   static readonly ACCESS: "refer";
 }

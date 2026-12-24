@@ -387,7 +387,7 @@ impl Types<'_> {
         out.push_str(&comment(&kind.doc()));
         let _ = writeln!(
             out,
-            "export class {} extends $kinds.KindObject<{id}> {{\n  static readonly KIND: {id};\n  \
+            "export class {} extends $kinds.KindObject<\n  {id}\n> {{\n  static readonly KIND: {id};\n  \
              static readonly ACCESS: {};",
             kind.class(JS),
             quote(kind.access.as_str()),
@@ -512,7 +512,7 @@ impl Types<'_> {
         let _ = writeln!(
             out,
             "/** The changes to one `{}` in a transaction. */\n\
-             export class {class}Edit extends $kinds.KindEdit<{id}, {input}, {names}> {{\n  static readonly KIND: {id};",
+             export class {class}Edit extends $kinds.KindEdit<\n  {id},\n  {input},\n  {names}\n> {{\n  static readonly KIND: {id};",
             kind.id,
         );
         if !self.owners.contains_key(&*kind.id) {

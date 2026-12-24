@@ -21,7 +21,9 @@ import type * as $sys from "./sys.mjs";
  *
  * Kind `ltm`. Access: refer.
  */
-export class Ltm extends $kinds.KindObject<"ltm"> {
+export class Ltm extends $kinds.KindObject<
+  "ltm"
+> {
   static readonly KIND: "ltm";
   static readonly ACCESS: "refer";
 }
@@ -31,7 +33,9 @@ export class Ltm extends $kinds.KindObject<"ltm"> {
  *
  * Kind `ltm/alg-log-profile`. Access: read.
  */
-export class AlgLogProfile extends $kinds.KindObject<"ltm/alg-log-profile"> {
+export class AlgLogProfile extends $kinds.KindObject<
+  "ltm/alg-log-profile"
+> {
   static readonly KIND: "ltm/alg-log-profile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -51,8 +55,9 @@ export class AlgLogProfile extends $kinds.KindObject<"ltm/alg-log-profile"> {
  *
  * Kind `ltm/auth/crldp-server`. Access: read.
  */
-export class AuthCrldpServer
-  extends $kinds.KindObject<"ltm/auth/crldp-server"> {
+export class AuthCrldpServer extends $kinds.KindObject<
+  "ltm/auth/crldp-server"
+> {
   static readonly KIND: "ltm/auth/crldp-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -76,8 +81,9 @@ export class AuthCrldpServer
  *
  * Kind `ltm/auth/kerberos-delegation`. Access: read.
  */
-export class AuthKerberosDelegation
-  extends $kinds.KindObject<"ltm/auth/kerberos-delegation"> {
+export class AuthKerberosDelegation extends $kinds.KindObject<
+  "ltm/auth/kerberos-delegation"
+> {
   static readonly KIND: "ltm/auth/kerberos-delegation";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -101,7 +107,9 @@ export class AuthKerberosDelegation
  *
  * Kind `ltm/auth/ldap`. Access: read.
  */
-export class AuthLdap extends $kinds.KindObject<"ltm/auth/ldap"> {
+export class AuthLdap extends $kinds.KindObject<
+  "ltm/auth/ldap"
+> {
   static readonly KIND: "ltm/auth/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -171,8 +179,9 @@ export class AuthLdap extends $kinds.KindObject<"ltm/auth/ldap"> {
  *
  * Kind `ltm/auth/ocsp-responder`. Access: read.
  */
-export class AuthOcspResponder
-  extends $kinds.KindObject<"ltm/auth/ocsp-responder"> {
+export class AuthOcspResponder extends $kinds.KindObject<
+  "ltm/auth/ocsp-responder"
+> {
   static readonly KIND: "ltm/auth/ocsp-responder";
   static readonly ACCESS: "read";
   /** allow-certs. Default: `enabled`. */
@@ -240,7 +249,9 @@ export class AuthOcspResponder
  *
  * Kind `ltm/auth/profile`. Access: read.
  */
-export class AuthProfile extends $kinds.KindObject<"ltm/auth/profile"> {
+export class AuthProfile extends $kinds.KindObject<
+  "ltm/auth/profile"
+> {
   static readonly KIND: "ltm/auth/profile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -276,7 +287,9 @@ export class AuthProfile extends $kinds.KindObject<"ltm/auth/profile"> {
  *
  * Kind `ltm/auth/radius`. Access: read.
  */
-export class AuthRadius extends $kinds.KindObject<"ltm/auth/radius"> {
+export class AuthRadius extends $kinds.KindObject<
+  "ltm/auth/radius"
+> {
   static readonly KIND: "ltm/auth/radius";
   static readonly ACCESS: "read";
   /** accounting-bug. Default: `disabled`. */
@@ -304,8 +317,9 @@ export class AuthRadius extends $kinds.KindObject<"ltm/auth/radius"> {
  *
  * Kind `ltm/auth/radius-server`. Access: read.
  */
-export class AuthRadiusServer
-  extends $kinds.KindObject<"ltm/auth/radius-server"> {
+export class AuthRadiusServer extends $kinds.KindObject<
+  "ltm/auth/radius-server"
+> {
   static readonly KIND: "ltm/auth/radius-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -333,7 +347,9 @@ export class AuthRadiusServer
  *
  * Kind `ltm/auth/ssl-cc-ldap`. Access: read.
  */
-export class AuthSslCcLdap extends $kinds.KindObject<"ltm/auth/ssl-cc-ldap"> {
+export class AuthSslCcLdap extends $kinds.KindObject<
+  "ltm/auth/ssl-cc-ldap"
+> {
   static readonly KIND: "ltm/auth/ssl-cc-ldap";
   static readonly ACCESS: "read";
   /** admin-dn. */
@@ -391,7 +407,9 @@ export class AuthSslCcLdap extends $kinds.KindObject<"ltm/auth/ssl-cc-ldap"> {
  *
  * Kind `ltm/auth/ssl-crldp`. Access: read.
  */
-export class AuthSslCrldp extends $kinds.KindObject<"ltm/auth/ssl-crldp"> {
+export class AuthSslCrldp extends $kinds.KindObject<
+  "ltm/auth/ssl-crldp"
+> {
   static readonly KIND: "ltm/auth/ssl-crldp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -417,7 +435,9 @@ export class AuthSslCrldp extends $kinds.KindObject<"ltm/auth/ssl-crldp"> {
  *
  * Kind `ltm/auth/ssl-ocsp`. Access: read.
  */
-export class AuthSslOcsp extends $kinds.KindObject<"ltm/auth/ssl-ocsp"> {
+export class AuthSslOcsp extends $kinds.KindObject<
+  "ltm/auth/ssl-ocsp"
+> {
   static readonly KIND: "ltm/auth/ssl-ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -435,7 +455,9 @@ export class AuthSslOcsp extends $kinds.KindObject<"ltm/auth/ssl-ocsp"> {
  *
  * Kind `ltm/auth/tacacs`. Access: read.
  */
-export class AuthTacacs extends $kinds.KindObject<"ltm/auth/tacacs"> {
+export class AuthTacacs extends $kinds.KindObject<
+  "ltm/auth/tacacs"
+> {
   static readonly KIND: "ltm/auth/tacacs";
   static readonly ACCESS: "read";
   /** accounting. Default: `send-to-first-server`. */
@@ -473,7 +495,9 @@ export class AuthTacacs extends $kinds.KindObject<"ltm/auth/tacacs"> {
  *
  * Kind `ltm/cipher/group`. Access: manage.
  */
-export class CipherGroup extends $kinds.KindObject<"ltm/cipher/group"> {
+export class CipherGroup extends $kinds.KindObject<
+  "ltm/cipher/group"
+> {
   static readonly KIND: "ltm/cipher/group";
   static readonly ACCESS: "manage";
   /** Allow. */
@@ -513,12 +537,11 @@ export interface CipherGroupFields {
 }
 
 /** The changes to one `ltm/cipher/group` in a transaction. */
-export class CipherGroupEdit
-  extends $kinds.KindEdit<
-    "ltm/cipher/group",
-    CipherGroupFields,
-    keyof CipherGroupFields
-  > {
+export class CipherGroupEdit extends $kinds.KindEdit<
+  "ltm/cipher/group",
+  CipherGroupFields,
+  keyof CipherGroupFields
+> {
   static readonly KIND: "ltm/cipher/group";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -533,7 +556,9 @@ export class CipherGroupEdit
  *
  * Kind `ltm/cipher/rule`. Access: manage.
  */
-export class CipherRule extends $kinds.KindObject<"ltm/cipher/rule"> {
+export class CipherRule extends $kinds.KindObject<
+  "ltm/cipher/rule"
+> {
   static readonly KIND: "ltm/cipher/rule";
   static readonly ACCESS: "manage";
   /** Cipher suites. */
@@ -563,12 +588,11 @@ export interface CipherRuleFields {
 }
 
 /** The changes to one `ltm/cipher/rule` in a transaction. */
-export class CipherRuleEdit
-  extends $kinds.KindEdit<
-    "ltm/cipher/rule",
-    CipherRuleFields,
-    keyof CipherRuleFields
-  > {
+export class CipherRuleEdit extends $kinds.KindEdit<
+  "ltm/cipher/rule",
+  CipherRuleFields,
+  keyof CipherRuleFields
+> {
   static readonly KIND: "ltm/cipher/rule";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -583,8 +607,9 @@ export class CipherRuleEdit
  *
  * Kind `ltm/classification/application`. Access: read.
  */
-export class ClassificationApplication
-  extends $kinds.KindObject<"ltm/classification/application"> {
+export class ClassificationApplication extends $kinds.KindObject<
+  "ltm/classification/application"
+> {
   static readonly KIND: "ltm/classification/application";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -612,8 +637,9 @@ export class ClassificationApplication
  *
  * Kind `ltm/classification/auto-update/settings`. Access: refer.
  */
-export class ClassificationAutoUpdateSettings
-  extends $kinds.KindObject<"ltm/classification/auto-update/settings"> {
+export class ClassificationAutoUpdateSettings extends $kinds.KindObject<
+  "ltm/classification/auto-update/settings"
+> {
   static readonly KIND: "ltm/classification/auto-update/settings";
   static readonly ACCESS: "refer";
 }
@@ -623,8 +649,9 @@ export class ClassificationAutoUpdateSettings
  *
  * Kind `ltm/classification/auto-update/status`. Access: refer.
  */
-export class ClassificationAutoUpdateStatus
-  extends $kinds.KindObject<"ltm/classification/auto-update/status"> {
+export class ClassificationAutoUpdateStatus extends $kinds.KindObject<
+  "ltm/classification/auto-update/status"
+> {
   static readonly KIND: "ltm/classification/auto-update/status";
   static readonly ACCESS: "refer";
 }
@@ -634,8 +661,9 @@ export class ClassificationAutoUpdateStatus
  *
  * Kind `ltm/classification/category`. Access: read.
  */
-export class ClassificationCategory
-  extends $kinds.KindObject<"ltm/classification/category"> {
+export class ClassificationCategory extends $kinds.KindObject<
+  "ltm/classification/category"
+> {
   static readonly KIND: "ltm/classification/category";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -657,8 +685,9 @@ export class ClassificationCategory
  *
  * Kind `ltm/classification/ce`. Access: read.
  */
-export class ClassificationCe
-  extends $kinds.KindObject<"ltm/classification/ce"> {
+export class ClassificationCe extends $kinds.KindObject<
+  "ltm/classification/ce"
+> {
   static readonly KIND: "ltm/classification/ce";
   static readonly ACCESS: "read";
   /** allow-reclassification. Default: `on`. */
@@ -686,8 +715,9 @@ export class ClassificationCe
  *
  * Kind `ltm/classification/signature-definition`. Access: read.
  */
-export class ClassificationSignatureDefinition
-  extends $kinds.KindObject<"ltm/classification/signature-definition"> {
+export class ClassificationSignatureDefinition extends $kinds.KindObject<
+  "ltm/classification/signature-definition"
+> {
   static readonly KIND: "ltm/classification/signature-definition";
   static readonly ACCESS: "read";
   /** last-attempt-automatic-mode. */
@@ -715,8 +745,9 @@ export class ClassificationSignatureDefinition
  *
  * Kind `ltm/classification/signature-update-schedule`. Access: read.
  */
-export class ClassificationSignatureUpdateSchedule
-  extends $kinds.KindObject<"ltm/classification/signature-update-schedule"> {
+export class ClassificationSignatureUpdateSchedule extends $kinds.KindObject<
+  "ltm/classification/signature-update-schedule"
+> {
   static readonly KIND: "ltm/classification/signature-update-schedule";
   static readonly ACCESS: "read";
   /** auto-update-disabled. Default: `false`. */
@@ -734,8 +765,9 @@ export class ClassificationSignatureUpdateSchedule
  *
  * Kind `ltm/classification/signature-version`. Access: read.
  */
-export class ClassificationSignatureVersion
-  extends $kinds.KindObject<"ltm/classification/signature-version"> {
+export class ClassificationSignatureVersion extends $kinds.KindObject<
+  "ltm/classification/signature-version"
+> {
   static readonly KIND: "ltm/classification/signature-version";
   static readonly ACCESS: "read";
   /** cec-filename. */
@@ -765,8 +797,9 @@ export class ClassificationSignatureVersion
  *
  * Kind `ltm/classification/signatures`. Access: refer.
  */
-export class ClassificationSignatures
-  extends $kinds.KindObject<"ltm/classification/signatures"> {
+export class ClassificationSignatures extends $kinds.KindObject<
+  "ltm/classification/signatures"
+> {
   static readonly KIND: "ltm/classification/signatures";
   static readonly ACCESS: "refer";
 }
@@ -776,8 +809,9 @@ export class ClassificationSignatures
  *
  * Kind `ltm/classification/stats/application`. Access: refer.
  */
-export class ClassificationStatsApplication
-  extends $kinds.KindObject<"ltm/classification/stats/application"> {
+export class ClassificationStatsApplication extends $kinds.KindObject<
+  "ltm/classification/stats/application"
+> {
   static readonly KIND: "ltm/classification/stats/application";
   static readonly ACCESS: "refer";
 }
@@ -787,8 +821,9 @@ export class ClassificationStatsApplication
  *
  * Kind `ltm/classification/stats/url-category`. Access: refer.
  */
-export class ClassificationStatsUrlCategory
-  extends $kinds.KindObject<"ltm/classification/stats/url-category"> {
+export class ClassificationStatsUrlCategory extends $kinds.KindObject<
+  "ltm/classification/stats/url-category"
+> {
   static readonly KIND: "ltm/classification/stats/url-category";
   static readonly ACCESS: "refer";
 }
@@ -798,8 +833,9 @@ export class ClassificationStatsUrlCategory
  *
  * Kind `ltm/classification/stats/urlcat-cloud`. Access: refer.
  */
-export class ClassificationStatsUrlcatCloud
-  extends $kinds.KindObject<"ltm/classification/stats/urlcat-cloud"> {
+export class ClassificationStatsUrlcatCloud extends $kinds.KindObject<
+  "ltm/classification/stats/urlcat-cloud"
+> {
   static readonly KIND: "ltm/classification/stats/urlcat-cloud";
   static readonly ACCESS: "refer";
 }
@@ -809,8 +845,9 @@ export class ClassificationStatsUrlcatCloud
  *
  * Kind `ltm/classification/update-signatures`. Access: read.
  */
-export class ClassificationUpdateSignatures
-  extends $kinds.KindObject<"ltm/classification/update-signatures"> {
+export class ClassificationUpdateSignatures extends $kinds.KindObject<
+  "ltm/classification/update-signatures"
+> {
   static readonly KIND: "ltm/classification/update-signatures";
   static readonly ACCESS: "read";
   /** file. */
@@ -822,8 +859,9 @@ export class ClassificationUpdateSignatures
  *
  * Kind `ltm/classification/updates`. Access: refer.
  */
-export class ClassificationUpdates
-  extends $kinds.KindObject<"ltm/classification/updates"> {
+export class ClassificationUpdates extends $kinds.KindObject<
+  "ltm/classification/updates"
+> {
   static readonly KIND: "ltm/classification/updates";
   static readonly ACCESS: "refer";
 }
@@ -833,8 +871,9 @@ export class ClassificationUpdates
  *
  * Kind `ltm/classification/url-cat-policy`. Access: read.
  */
-export class ClassificationUrlCatPolicy
-  extends $kinds.KindObject<"ltm/classification/url-cat-policy"> {
+export class ClassificationUrlCatPolicy extends $kinds.KindObject<
+  "ltm/classification/url-cat-policy"
+> {
   static readonly KIND: "ltm/classification/url-cat-policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -852,8 +891,9 @@ export class ClassificationUrlCatPolicy
  *
  * Kind `ltm/classification/url-category`. Access: read.
  */
-export class ClassificationUrlCategory
-  extends $kinds.KindObject<"ltm/classification/url-category"> {
+export class ClassificationUrlCategory extends $kinds.KindObject<
+  "ltm/classification/url-category"
+> {
   static readonly KIND: "ltm/classification/url-category";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -873,8 +913,9 @@ export class ClassificationUrlCategory
  *
  * Kind `ltm/classification/urldb-feed-list`. Access: read.
  */
-export class ClassificationUrldbFeedList
-  extends $kinds.KindObject<"ltm/classification/urldb-feed-list"> {
+export class ClassificationUrldbFeedList extends $kinds.KindObject<
+  "ltm/classification/urldb-feed-list"
+> {
   static readonly KIND: "ltm/classification/urldb-feed-list";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -910,8 +951,9 @@ export class ClassificationUrldbFeedList
  *
  * Kind `ltm/classification/urldb-file`. Access: read.
  */
-export class ClassificationUrldbFile
-  extends $kinds.KindObject<"ltm/classification/urldb-file"> {
+export class ClassificationUrldbFile extends $kinds.KindObject<
+  "ltm/classification/urldb-file"
+> {
   static readonly KIND: "ltm/classification/urldb-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -949,8 +991,9 @@ export class ClassificationUrldbFile
  *
  * Kind `ltm/clientssl-proxy/cached-certs`. Access: read.
  */
-export class ClientsslProxyCachedCerts
-  extends $kinds.KindObject<"ltm/clientssl-proxy/cached-certs"> {
+export class ClientsslProxyCachedCerts extends $kinds.KindObject<
+  "ltm/clientssl-proxy/cached-certs"
+> {
   static readonly KIND: "ltm/clientssl-proxy/cached-certs";
   static readonly ACCESS: "read";
   /** clientssl-profile. */
@@ -964,8 +1007,9 @@ export class ClientsslProxyCachedCerts
  *
  * Kind `ltm/clientssl/ocsp-stapling-responses`. Access: read.
  */
-export class ClientsslOcspStaplingResponses
-  extends $kinds.KindObject<"ltm/clientssl/ocsp-stapling-responses"> {
+export class ClientsslOcspStaplingResponses extends $kinds.KindObject<
+  "ltm/clientssl/ocsp-stapling-responses"
+> {
   static readonly KIND: "ltm/clientssl/ocsp-stapling-responses";
   static readonly ACCESS: "read";
   /** clientssl-profile. */
@@ -979,8 +1023,9 @@ export class ClientsslOcspStaplingResponses
  *
  * Kind `ltm/data-group/external`. Access: manage.
  */
-export class DataGroupExternal
-  extends $kinds.KindObject<"ltm/data-group/external"> {
+export class DataGroupExternal extends $kinds.KindObject<
+  "ltm/data-group/external"
+> {
   static readonly KIND: "ltm/data-group/external";
   static readonly ACCESS: "manage";
   /** File. Only a replacement of the object changes it. */
@@ -1012,12 +1057,11 @@ export interface DataGroupExternalFields {
 }
 
 /** The changes to one `ltm/data-group/external` in a transaction. */
-export class DataGroupExternalEdit
-  extends $kinds.KindEdit<
-    "ltm/data-group/external",
-    DataGroupExternalFields,
-    keyof DataGroupExternalFields
-  > {
+export class DataGroupExternalEdit extends $kinds.KindEdit<
+  "ltm/data-group/external",
+  DataGroupExternalFields,
+  keyof DataGroupExternalFields
+> {
   static readonly KIND: "ltm/data-group/external";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -1032,8 +1076,9 @@ export class DataGroupExternalEdit
  *
  * Kind `ltm/data-group/internal`. Access: read.
  */
-export class DataGroupInternal
-  extends $kinds.KindObject<"ltm/data-group/internal"> {
+export class DataGroupInternal extends $kinds.KindObject<
+  "ltm/data-group/internal"
+> {
   static readonly KIND: "ltm/data-group/internal";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1053,8 +1098,9 @@ export class DataGroupInternal
  *
  * Kind `ltm/data-group/internal/records`. Access: read.
  */
-export class DataGroupInternalRecords
-  extends $kinds.KindObject<"ltm/data-group/internal/records"> {
+export class DataGroupInternalRecords extends $kinds.KindObject<
+  "ltm/data-group/internal/records"
+> {
   static readonly KIND: "ltm/data-group/internal/records";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -1068,8 +1114,9 @@ export class DataGroupInternalRecords
  *
  * Kind `ltm/default-node-monitor`. Access: read.
  */
-export class DefaultNodeMonitor
-  extends $kinds.KindObject<"ltm/default-node-monitor"> {
+export class DefaultNodeMonitor extends $kinds.KindObject<
+  "ltm/default-node-monitor"
+> {
   static readonly KIND: "ltm/default-node-monitor";
   static readonly ACCESS: "read";
   /** rule. */
@@ -1081,8 +1128,9 @@ export class DefaultNodeMonitor
  *
  * Kind `ltm/dns/analytics/global-settings`. Access: read.
  */
-export class DnsAnalyticsGlobalSettings
-  extends $kinds.KindObject<"ltm/dns/analytics/global-settings"> {
+export class DnsAnalyticsGlobalSettings extends $kinds.KindObject<
+  "ltm/dns/analytics/global-settings"
+> {
   static readonly KIND: "ltm/dns/analytics/global-settings";
   static readonly ACCESS: "read";
   /** collect-client-ip. Default: `enabled`. */
@@ -1096,8 +1144,9 @@ export class DnsAnalyticsGlobalSettings
  *
  * Kind `ltm/dns/cache/global-settings`. Access: read.
  */
-export class DnsCacheGlobalSettings
-  extends $kinds.KindObject<"ltm/dns/cache/global-settings"> {
+export class DnsCacheGlobalSettings extends $kinds.KindObject<
+  "ltm/dns/cache/global-settings"
+> {
   static readonly KIND: "ltm/dns/cache/global-settings";
   static readonly ACCESS: "read";
   /** cache-maximum-ttl. Default: `864000`. */
@@ -1113,8 +1162,9 @@ export class DnsCacheGlobalSettings
  *
  * Kind `ltm/dns/cache/records/all`. Access: refer.
  */
-export class DnsCacheRecordsAll
-  extends $kinds.KindObject<"ltm/dns/cache/records/all"> {
+export class DnsCacheRecordsAll extends $kinds.KindObject<
+  "ltm/dns/cache/records/all"
+> {
   static readonly KIND: "ltm/dns/cache/records/all";
   static readonly ACCESS: "refer";
 }
@@ -1124,8 +1174,9 @@ export class DnsCacheRecordsAll
  *
  * Kind `ltm/dns/cache/records/key`. Access: read.
  */
-export class DnsCacheRecordsKey
-  extends $kinds.KindObject<"ltm/dns/cache/records/key"> {
+export class DnsCacheRecordsKey extends $kinds.KindObject<
+  "ltm/dns/cache/records/key"
+> {
   static readonly KIND: "ltm/dns/cache/records/key";
   static readonly ACCESS: "read";
   /** cache. */
@@ -1143,8 +1194,9 @@ export class DnsCacheRecordsKey
  *
  * Kind `ltm/dns/cache/records/msg`. Access: read.
  */
-export class DnsCacheRecordsMsg
-  extends $kinds.KindObject<"ltm/dns/cache/records/msg"> {
+export class DnsCacheRecordsMsg extends $kinds.KindObject<
+  "ltm/dns/cache/records/msg"
+> {
   static readonly KIND: "ltm/dns/cache/records/msg";
   static readonly ACCESS: "read";
   /** cache. */
@@ -1164,8 +1216,9 @@ export class DnsCacheRecordsMsg
  *
  * Kind `ltm/dns/cache/records/nameserver`. Access: read.
  */
-export class DnsCacheRecordsNameserver
-  extends $kinds.KindObject<"ltm/dns/cache/records/nameserver"> {
+export class DnsCacheRecordsNameserver extends $kinds.KindObject<
+  "ltm/dns/cache/records/nameserver"
+> {
   static readonly KIND: "ltm/dns/cache/records/nameserver";
   static readonly ACCESS: "read";
   /** address. */
@@ -1193,8 +1246,9 @@ export class DnsCacheRecordsNameserver
  *
  * Kind `ltm/dns/cache/records/rrset`. Access: read.
  */
-export class DnsCacheRecordsRrset
-  extends $kinds.KindObject<"ltm/dns/cache/records/rrset"> {
+export class DnsCacheRecordsRrset extends $kinds.KindObject<
+  "ltm/dns/cache/records/rrset"
+> {
   static readonly KIND: "ltm/dns/cache/records/rrset";
   static readonly ACCESS: "read";
   /** cache. */
@@ -1218,8 +1272,9 @@ export class DnsCacheRecordsRrset
  *
  * Kind `ltm/dns/cache/resolver`. Access: read.
  */
-export class DnsCacheResolver
-  extends $kinds.KindObject<"ltm/dns/cache/resolver"> {
+export class DnsCacheResolver extends $kinds.KindObject<
+  "ltm/dns/cache/resolver"
+> {
   static readonly KIND: "ltm/dns/cache/resolver";
   static readonly ACCESS: "read";
   /** allowed-query-time. Default: `200`. */
@@ -1275,8 +1330,9 @@ export class DnsCacheResolver
  *
  * Kind `ltm/dns/cache/transparent`. Access: read.
  */
-export class DnsCacheTransparent
-  extends $kinds.KindObject<"ltm/dns/cache/transparent"> {
+export class DnsCacheTransparent extends $kinds.KindObject<
+  "ltm/dns/cache/transparent"
+> {
   static readonly KIND: "ltm/dns/cache/transparent";
   static readonly ACCESS: "read";
   /** answer-default-zones. Default: `no`. */
@@ -1304,8 +1360,9 @@ export class DnsCacheTransparent
  *
  * Kind `ltm/dns/cache/validating-resolver`. Access: read.
  */
-export class DnsCacheValidatingResolver
-  extends $kinds.KindObject<"ltm/dns/cache/validating-resolver"> {
+export class DnsCacheValidatingResolver extends $kinds.KindObject<
+  "ltm/dns/cache/validating-resolver"
+> {
   static readonly KIND: "ltm/dns/cache/validating-resolver";
   static readonly ACCESS: "read";
   /** allowed-query-time. Default: `200`. */
@@ -1369,8 +1426,9 @@ export class DnsCacheValidatingResolver
  *
  * Kind `ltm/dns/dns-express-db`. Access: refer.
  */
-export class DnsDnsExpressDb
-  extends $kinds.KindObject<"ltm/dns/dns-express-db"> {
+export class DnsDnsExpressDb extends $kinds.KindObject<
+  "ltm/dns/dns-express-db"
+> {
   static readonly KIND: "ltm/dns/dns-express-db";
   static readonly ACCESS: "refer";
 }
@@ -1380,7 +1438,9 @@ export class DnsDnsExpressDb
  *
  * Kind `ltm/dns/dnssec/key`. Access: read.
  */
-export class DnsDnssecKey extends $kinds.KindObject<"ltm/dns/dnssec/key"> {
+export class DnsDnssecKey extends $kinds.KindObject<
+  "ltm/dns/dnssec/key"
+> {
   static readonly KIND: "ltm/dns/dnssec/key";
   static readonly ACCESS: "read";
   /** algorithm. Default: `rsasha1`. */
@@ -1422,7 +1482,9 @@ export class DnsDnssecKey extends $kinds.KindObject<"ltm/dns/dnssec/key"> {
  *
  * Kind `ltm/dns/dnssec/zone`. Access: read.
  */
-export class DnsDnssecZone extends $kinds.KindObject<"ltm/dns/dnssec/zone"> {
+export class DnsDnssecZone extends $kinds.KindObject<
+  "ltm/dns/dnssec/zone"
+> {
   static readonly KIND: "ltm/dns/dnssec/zone";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1456,8 +1518,9 @@ export class DnsDnssecZone extends $kinds.KindObject<"ltm/dns/dnssec/zone"> {
  *
  * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
  */
-export class DnsDnssecZoneExternalDelegations
-  extends $kinds.KindObject<"ltm/dns/dnssec/zone/external-delegations"> {
+export class DnsDnssecZoneExternalDelegations extends $kinds.KindObject<
+  "ltm/dns/dnssec/zone/external-delegations"
+> {
   static readonly KIND: "ltm/dns/dnssec/zone/external-delegations";
   static readonly ACCESS: "refer";
 }
@@ -1467,7 +1530,9 @@ export class DnsDnssecZoneExternalDelegations
  *
  * Kind `ltm/dns/hpke/key`. Access: refer.
  */
-export class DnsHpkeKey extends $kinds.KindObject<"ltm/dns/hpke/key"> {
+export class DnsHpkeKey extends $kinds.KindObject<
+  "ltm/dns/hpke/key"
+> {
   static readonly KIND: "ltm/dns/hpke/key";
   static readonly ACCESS: "refer";
 }
@@ -1477,7 +1542,9 @@ export class DnsHpkeKey extends $kinds.KindObject<"ltm/dns/hpke/key"> {
  *
  * Kind `ltm/dns/hpke/profile`. Access: refer.
  */
-export class DnsHpkeProfile extends $kinds.KindObject<"ltm/dns/hpke/profile"> {
+export class DnsHpkeProfile extends $kinds.KindObject<
+  "ltm/dns/hpke/profile"
+> {
   static readonly KIND: "ltm/dns/hpke/profile";
   static readonly ACCESS: "refer";
 }
@@ -1487,7 +1554,9 @@ export class DnsHpkeProfile extends $kinds.KindObject<"ltm/dns/hpke/profile"> {
  *
  * Kind `ltm/dns/nameserver`. Access: read.
  */
-export class DnsNameserver extends $kinds.KindObject<"ltm/dns/nameserver"> {
+export class DnsNameserver extends $kinds.KindObject<
+  "ltm/dns/nameserver"
+> {
   static readonly KIND: "ltm/dns/nameserver";
   static readonly ACCESS: "read";
   /** address. Default: `127.0.0.1`. */
@@ -1509,7 +1578,9 @@ export class DnsNameserver extends $kinds.KindObject<"ltm/dns/nameserver"> {
  *
  * Kind `ltm/dns/tsig-key`. Access: read.
  */
-export class DnsTsigKey extends $kinds.KindObject<"ltm/dns/tsig-key"> {
+export class DnsTsigKey extends $kinds.KindObject<
+  "ltm/dns/tsig-key"
+> {
   static readonly KIND: "ltm/dns/tsig-key";
   static readonly ACCESS: "read";
   /** algorithm. Default: `hmacmd5`. */
@@ -1531,7 +1602,9 @@ export class DnsTsigKey extends $kinds.KindObject<"ltm/dns/tsig-key"> {
  *
  * Kind `ltm/dns/zone`. Access: read.
  */
-export class DnsZone extends $kinds.KindObject<"ltm/dns/zone"> {
+export class DnsZone extends $kinds.KindObject<
+  "ltm/dns/zone"
+> {
   static readonly KIND: "ltm/dns/zone";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1561,7 +1634,9 @@ export class DnsZone extends $kinds.KindObject<"ltm/dns/zone"> {
  *
  * Kind `ltm/eviction-policy`. Access: read.
  */
-export class EvictionPolicy extends $kinds.KindObject<"ltm/eviction-policy"> {
+export class EvictionPolicy extends $kinds.KindObject<
+  "ltm/eviction-policy"
+> {
   static readonly KIND: "ltm/eviction-policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1581,8 +1656,9 @@ export class EvictionPolicy extends $kinds.KindObject<"ltm/eviction-policy"> {
  *
  * Kind `ltm/global-settings/connection`. Access: read.
  */
-export class GlobalSettingsConnection
-  extends $kinds.KindObject<"ltm/global-settings/connection"> {
+export class GlobalSettingsConnection extends $kinds.KindObject<
+  "ltm/global-settings/connection"
+> {
   static readonly KIND: "ltm/global-settings/connection";
   static readonly ACCESS: "read";
   /** adaptive-reaper-hiwater. */
@@ -1610,8 +1686,9 @@ export class GlobalSettingsConnection
  *
  * Kind `ltm/global-settings/general`. Access: read.
  */
-export class GlobalSettingsGeneral
-  extends $kinds.KindObject<"ltm/global-settings/general"> {
+export class GlobalSettingsGeneral extends $kinds.KindObject<
+  "ltm/global-settings/general"
+> {
   static readonly KIND: "ltm/global-settings/general";
   static readonly ACCESS: "read";
   /** gratuitous-arp-rate. */
@@ -1631,8 +1708,9 @@ export class GlobalSettingsGeneral
  *
  * Kind `ltm/global-settings/rule`. Access: refer.
  */
-export class GlobalSettingsRule
-  extends $kinds.KindObject<"ltm/global-settings/rule"> {
+export class GlobalSettingsRule extends $kinds.KindObject<
+  "ltm/global-settings/rule"
+> {
   static readonly KIND: "ltm/global-settings/rule";
   static readonly ACCESS: "refer";
 }
@@ -1642,8 +1720,9 @@ export class GlobalSettingsRule
  *
  * Kind `ltm/global-settings/traffic-control`. Access: read.
  */
-export class GlobalSettingsTrafficControl
-  extends $kinds.KindObject<"ltm/global-settings/traffic-control"> {
+export class GlobalSettingsTrafficControl extends $kinds.KindObject<
+  "ltm/global-settings/traffic-control"
+> {
   static readonly KIND: "ltm/global-settings/traffic-control";
   static readonly ACCESS: "read";
   /** accept-ip-options. */
@@ -1683,8 +1762,9 @@ export class GlobalSettingsTrafficControl
  *
  * Kind `ltm/html-rule/comment-raise-event`. Access: read.
  */
-export class HtmlRuleCommentRaiseEvent
-  extends $kinds.KindObject<"ltm/html-rule/comment-raise-event"> {
+export class HtmlRuleCommentRaiseEvent extends $kinds.KindObject<
+  "ltm/html-rule/comment-raise-event"
+> {
   static readonly KIND: "ltm/html-rule/comment-raise-event";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1700,8 +1780,9 @@ export class HtmlRuleCommentRaiseEvent
  *
  * Kind `ltm/html-rule/comment-remove`. Access: read.
  */
-export class HtmlRuleCommentRemove
-  extends $kinds.KindObject<"ltm/html-rule/comment-remove"> {
+export class HtmlRuleCommentRemove extends $kinds.KindObject<
+  "ltm/html-rule/comment-remove"
+> {
   static readonly KIND: "ltm/html-rule/comment-remove";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1717,8 +1798,9 @@ export class HtmlRuleCommentRemove
  *
  * Kind `ltm/html-rule/tag-append-html`. Access: read.
  */
-export class HtmlRuleTagAppendHtml
-  extends $kinds.KindObject<"ltm/html-rule/tag-append-html"> {
+export class HtmlRuleTagAppendHtml extends $kinds.KindObject<
+  "ltm/html-rule/tag-append-html"
+> {
   static readonly KIND: "ltm/html-rule/tag-append-html";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1734,8 +1816,9 @@ export class HtmlRuleTagAppendHtml
  *
  * Kind `ltm/html-rule/tag-prepend-html`. Access: read.
  */
-export class HtmlRuleTagPrependHtml
-  extends $kinds.KindObject<"ltm/html-rule/tag-prepend-html"> {
+export class HtmlRuleTagPrependHtml extends $kinds.KindObject<
+  "ltm/html-rule/tag-prepend-html"
+> {
   static readonly KIND: "ltm/html-rule/tag-prepend-html";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1751,8 +1834,9 @@ export class HtmlRuleTagPrependHtml
  *
  * Kind `ltm/html-rule/tag-raise-event`. Access: read.
  */
-export class HtmlRuleTagRaiseEvent
-  extends $kinds.KindObject<"ltm/html-rule/tag-raise-event"> {
+export class HtmlRuleTagRaiseEvent extends $kinds.KindObject<
+  "ltm/html-rule/tag-raise-event"
+> {
   static readonly KIND: "ltm/html-rule/tag-raise-event";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1768,8 +1852,9 @@ export class HtmlRuleTagRaiseEvent
  *
  * Kind `ltm/html-rule/tag-remove`. Access: read.
  */
-export class HtmlRuleTagRemove
-  extends $kinds.KindObject<"ltm/html-rule/tag-remove"> {
+export class HtmlRuleTagRemove extends $kinds.KindObject<
+  "ltm/html-rule/tag-remove"
+> {
   static readonly KIND: "ltm/html-rule/tag-remove";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1785,8 +1870,9 @@ export class HtmlRuleTagRemove
  *
  * Kind `ltm/html-rule/tag-remove-attribute`. Access: read.
  */
-export class HtmlRuleTagRemoveAttribute
-  extends $kinds.KindObject<"ltm/html-rule/tag-remove-attribute"> {
+export class HtmlRuleTagRemoveAttribute extends $kinds.KindObject<
+  "ltm/html-rule/tag-remove-attribute"
+> {
   static readonly KIND: "ltm/html-rule/tag-remove-attribute";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1802,7 +1888,9 @@ export class HtmlRuleTagRemoveAttribute
  *
  * Kind `ltm/ifile`. Access: read.
  */
-export class Ifile extends $kinds.KindObject<"ltm/ifile"> {
+export class Ifile extends $kinds.KindObject<
+  "ltm/ifile"
+> {
   static readonly KIND: "ltm/ifile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1820,7 +1908,9 @@ export class Ifile extends $kinds.KindObject<"ltm/ifile"> {
  *
  * Kind `ltm/irule/cmd`. Access: refer.
  */
-export class IruleCmd extends $kinds.KindObject<"ltm/irule/cmd"> {
+export class IruleCmd extends $kinds.KindObject<
+  "ltm/irule/cmd"
+> {
   static readonly KIND: "ltm/irule/cmd";
   static readonly ACCESS: "refer";
 }
@@ -1830,7 +1920,9 @@ export class IruleCmd extends $kinds.KindObject<"ltm/irule/cmd"> {
  *
  * Kind `ltm/irule/event`. Access: refer.
  */
-export class IruleEvent extends $kinds.KindObject<"ltm/irule/event"> {
+export class IruleEvent extends $kinds.KindObject<
+  "ltm/irule/event"
+> {
   static readonly KIND: "ltm/irule/event";
   static readonly ACCESS: "refer";
 }
@@ -1840,7 +1932,9 @@ export class IruleEvent extends $kinds.KindObject<"ltm/irule/event"> {
  *
  * Kind `ltm/irule/man/index`. Access: refer.
  */
-export class IruleManIndex extends $kinds.KindObject<"ltm/irule/man/index"> {
+export class IruleManIndex extends $kinds.KindObject<
+  "ltm/irule/man/index"
+> {
   static readonly KIND: "ltm/irule/man/index";
   static readonly ACCESS: "refer";
 }
@@ -1850,7 +1944,9 @@ export class IruleManIndex extends $kinds.KindObject<"ltm/irule/man/index"> {
  *
  * Kind `ltm/irule/ns`. Access: refer.
  */
-export class IruleNs extends $kinds.KindObject<"ltm/irule/ns"> {
+export class IruleNs extends $kinds.KindObject<
+  "ltm/irule/ns"
+> {
   static readonly KIND: "ltm/irule/ns";
   static readonly ACCESS: "refer";
 }
@@ -1860,7 +1956,9 @@ export class IruleNs extends $kinds.KindObject<"ltm/irule/ns"> {
  *
  * Kind `ltm/lsn-log-profile`. Access: read.
  */
-export class LsnLogProfile extends $kinds.KindObject<"ltm/lsn-log-profile"> {
+export class LsnLogProfile extends $kinds.KindObject<
+  "ltm/lsn-log-profile"
+> {
   static readonly KIND: "ltm/lsn-log-profile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1880,7 +1978,9 @@ export class LsnLogProfile extends $kinds.KindObject<"ltm/lsn-log-profile"> {
  *
  * Kind `ltm/lsn-pool`. Access: read.
  */
-export class LsnPool extends $kinds.KindObject<"ltm/lsn-pool"> {
+export class LsnPool extends $kinds.KindObject<
+  "ltm/lsn-pool"
+> {
   static readonly KIND: "ltm/lsn-pool";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1922,8 +2022,9 @@ export class LsnPool extends $kinds.KindObject<"ltm/lsn-pool"> {
  *
  * Kind `ltm/message-routing/diameter/peer`. Access: refer.
  */
-export class MessageRoutingDiameterPeer
-  extends $kinds.KindObject<"ltm/message-routing/diameter/peer"> {
+export class MessageRoutingDiameterPeer extends $kinds.KindObject<
+  "ltm/message-routing/diameter/peer"
+> {
   static readonly KIND: "ltm/message-routing/diameter/peer";
   static readonly ACCESS: "refer";
 }
@@ -1933,8 +2034,9 @@ export class MessageRoutingDiameterPeer
  *
  * Kind `ltm/message-routing/diameter/pmbr-stats/router`. Access: refer.
  */
-export class MessageRoutingDiameterPmbrStatsRouter
-  extends $kinds.KindObject<"ltm/message-routing/diameter/pmbr-stats/router"> {
+export class MessageRoutingDiameterPmbrStatsRouter extends $kinds.KindObject<
+  "ltm/message-routing/diameter/pmbr-stats/router"
+> {
   static readonly KIND: "ltm/message-routing/diameter/pmbr-stats/router";
   static readonly ACCESS: "refer";
 }
@@ -1944,8 +2046,9 @@ export class MessageRoutingDiameterPmbrStatsRouter
  *
  * Kind `ltm/message-routing/diameter/pmbr-stats/session`. Access: refer.
  */
-export class MessageRoutingDiameterPmbrStatsSession
-  extends $kinds.KindObject<"ltm/message-routing/diameter/pmbr-stats/session"> {
+export class MessageRoutingDiameterPmbrStatsSession extends $kinds.KindObject<
+  "ltm/message-routing/diameter/pmbr-stats/session"
+> {
   static readonly KIND: "ltm/message-routing/diameter/pmbr-stats/session";
   static readonly ACCESS: "refer";
 }
@@ -1955,8 +2058,9 @@ export class MessageRoutingDiameterPmbrStatsSession
  *
  * Kind `ltm/message-routing/diameter/profile/router`. Access: refer.
  */
-export class MessageRoutingDiameterProfileRouter
-  extends $kinds.KindObject<"ltm/message-routing/diameter/profile/router"> {
+export class MessageRoutingDiameterProfileRouter extends $kinds.KindObject<
+  "ltm/message-routing/diameter/profile/router"
+> {
   static readonly KIND: "ltm/message-routing/diameter/profile/router";
   static readonly ACCESS: "refer";
 }
@@ -1966,8 +2070,9 @@ export class MessageRoutingDiameterProfileRouter
  *
  * Kind `ltm/message-routing/diameter/profile/session`. Access: refer.
  */
-export class MessageRoutingDiameterProfileSession
-  extends $kinds.KindObject<"ltm/message-routing/diameter/profile/session"> {
+export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
+  "ltm/message-routing/diameter/profile/session"
+> {
   static readonly KIND: "ltm/message-routing/diameter/profile/session";
   static readonly ACCESS: "refer";
 }
@@ -1977,8 +2082,9 @@ export class MessageRoutingDiameterProfileSession
  *
  * Kind `ltm/message-routing/diameter/route`. Access: refer.
  */
-export class MessageRoutingDiameterRoute
-  extends $kinds.KindObject<"ltm/message-routing/diameter/route"> {
+export class MessageRoutingDiameterRoute extends $kinds.KindObject<
+  "ltm/message-routing/diameter/route"
+> {
   static readonly KIND: "ltm/message-routing/diameter/route";
   static readonly ACCESS: "refer";
 }
@@ -1988,8 +2094,9 @@ export class MessageRoutingDiameterRoute
  *
  * Kind `ltm/message-routing/diameter/transport-config`. Access: refer.
  */
-export class MessageRoutingDiameterTransportConfig
-  extends $kinds.KindObject<"ltm/message-routing/diameter/transport-config"> {
+export class MessageRoutingDiameterTransportConfig extends $kinds.KindObject<
+  "ltm/message-routing/diameter/transport-config"
+> {
   static readonly KIND: "ltm/message-routing/diameter/transport-config";
   static readonly ACCESS: "refer";
 }
@@ -2013,8 +2120,9 @@ export class MessageRoutingDiameterTransportConfigProfiles
  *
  * Kind `ltm/message-routing/generic/peer`. Access: refer.
  */
-export class MessageRoutingGenericPeer
-  extends $kinds.KindObject<"ltm/message-routing/generic/peer"> {
+export class MessageRoutingGenericPeer extends $kinds.KindObject<
+  "ltm/message-routing/generic/peer"
+> {
   static readonly KIND: "ltm/message-routing/generic/peer";
   static readonly ACCESS: "refer";
 }
@@ -2024,8 +2132,9 @@ export class MessageRoutingGenericPeer
  *
  * Kind `ltm/message-routing/generic/pmbr-stats/protocol`. Access: refer.
  */
-export class MessageRoutingGenericPmbrStatsProtocol
-  extends $kinds.KindObject<"ltm/message-routing/generic/pmbr-stats/protocol"> {
+export class MessageRoutingGenericPmbrStatsProtocol extends $kinds.KindObject<
+  "ltm/message-routing/generic/pmbr-stats/protocol"
+> {
   static readonly KIND: "ltm/message-routing/generic/pmbr-stats/protocol";
   static readonly ACCESS: "refer";
 }
@@ -2035,8 +2144,9 @@ export class MessageRoutingGenericPmbrStatsProtocol
  *
  * Kind `ltm/message-routing/generic/pmbr-stats/router`. Access: refer.
  */
-export class MessageRoutingGenericPmbrStatsRouter
-  extends $kinds.KindObject<"ltm/message-routing/generic/pmbr-stats/router"> {
+export class MessageRoutingGenericPmbrStatsRouter extends $kinds.KindObject<
+  "ltm/message-routing/generic/pmbr-stats/router"
+> {
   static readonly KIND: "ltm/message-routing/generic/pmbr-stats/router";
   static readonly ACCESS: "refer";
 }
@@ -2046,8 +2156,9 @@ export class MessageRoutingGenericPmbrStatsRouter
  *
  * Kind `ltm/message-routing/generic/protocol`. Access: refer.
  */
-export class MessageRoutingGenericProtocol
-  extends $kinds.KindObject<"ltm/message-routing/generic/protocol"> {
+export class MessageRoutingGenericProtocol extends $kinds.KindObject<
+  "ltm/message-routing/generic/protocol"
+> {
   static readonly KIND: "ltm/message-routing/generic/protocol";
   static readonly ACCESS: "refer";
 }
@@ -2057,8 +2168,9 @@ export class MessageRoutingGenericProtocol
  *
  * Kind `ltm/message-routing/generic/route`. Access: refer.
  */
-export class MessageRoutingGenericRoute
-  extends $kinds.KindObject<"ltm/message-routing/generic/route"> {
+export class MessageRoutingGenericRoute extends $kinds.KindObject<
+  "ltm/message-routing/generic/route"
+> {
   static readonly KIND: "ltm/message-routing/generic/route";
   static readonly ACCESS: "refer";
 }
@@ -2068,8 +2180,9 @@ export class MessageRoutingGenericRoute
  *
  * Kind `ltm/message-routing/generic/router`. Access: refer.
  */
-export class MessageRoutingGenericRouter
-  extends $kinds.KindObject<"ltm/message-routing/generic/router"> {
+export class MessageRoutingGenericRouter extends $kinds.KindObject<
+  "ltm/message-routing/generic/router"
+> {
   static readonly KIND: "ltm/message-routing/generic/router";
   static readonly ACCESS: "refer";
 }
@@ -2079,8 +2192,9 @@ export class MessageRoutingGenericRouter
  *
  * Kind `ltm/message-routing/generic/transport-config`. Access: refer.
  */
-export class MessageRoutingGenericTransportConfig
-  extends $kinds.KindObject<"ltm/message-routing/generic/transport-config"> {
+export class MessageRoutingGenericTransportConfig extends $kinds.KindObject<
+  "ltm/message-routing/generic/transport-config"
+> {
   static readonly KIND: "ltm/message-routing/generic/transport-config";
   static readonly ACCESS: "refer";
 }
@@ -2103,8 +2217,9 @@ export class MessageRoutingGenericTransportConfigProfiles
  *
  * Kind `ltm/message-routing/mqtt/peer`. Access: refer.
  */
-export class MessageRoutingMqttPeer
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/peer"> {
+export class MessageRoutingMqttPeer extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/peer"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/peer";
   static readonly ACCESS: "refer";
 }
@@ -2114,8 +2229,9 @@ export class MessageRoutingMqttPeer
  *
  * Kind `ltm/message-routing/mqtt/pmbr-stats/router`. Access: refer.
  */
-export class MessageRoutingMqttPmbrStatsRouter
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/pmbr-stats/router"> {
+export class MessageRoutingMqttPmbrStatsRouter extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/pmbr-stats/router"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/pmbr-stats/router";
   static readonly ACCESS: "refer";
 }
@@ -2125,8 +2241,9 @@ export class MessageRoutingMqttPmbrStatsRouter
  *
  * Kind `ltm/message-routing/mqtt/pmbr-stats/session`. Access: refer.
  */
-export class MessageRoutingMqttPmbrStatsSession
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/pmbr-stats/session"> {
+export class MessageRoutingMqttPmbrStatsSession extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/pmbr-stats/session"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/pmbr-stats/session";
   static readonly ACCESS: "refer";
 }
@@ -2136,8 +2253,9 @@ export class MessageRoutingMqttPmbrStatsSession
  *
  * Kind `ltm/message-routing/mqtt/profile/router`. Access: refer.
  */
-export class MessageRoutingMqttProfileRouter
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/profile/router"> {
+export class MessageRoutingMqttProfileRouter extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/profile/router"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/profile/router";
   static readonly ACCESS: "refer";
 }
@@ -2147,8 +2265,9 @@ export class MessageRoutingMqttProfileRouter
  *
  * Kind `ltm/message-routing/mqtt/profile/session`. Access: refer.
  */
-export class MessageRoutingMqttProfileSession
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/profile/session"> {
+export class MessageRoutingMqttProfileSession extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/profile/session"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/profile/session";
   static readonly ACCESS: "refer";
 }
@@ -2158,8 +2277,9 @@ export class MessageRoutingMqttProfileSession
  *
  * Kind `ltm/message-routing/mqtt/route`. Access: refer.
  */
-export class MessageRoutingMqttRoute
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/route"> {
+export class MessageRoutingMqttRoute extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/route"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/route";
   static readonly ACCESS: "refer";
 }
@@ -2169,8 +2289,9 @@ export class MessageRoutingMqttRoute
  *
  * Kind `ltm/message-routing/mqtt/transport-config`. Access: refer.
  */
-export class MessageRoutingMqttTransportConfig
-  extends $kinds.KindObject<"ltm/message-routing/mqtt/transport-config"> {
+export class MessageRoutingMqttTransportConfig extends $kinds.KindObject<
+  "ltm/message-routing/mqtt/transport-config"
+> {
   static readonly KIND: "ltm/message-routing/mqtt/transport-config";
   static readonly ACCESS: "refer";
 }
@@ -2193,8 +2314,9 @@ export class MessageRoutingMqttTransportConfigProfiles
  *
  * Kind `ltm/message-routing/sip/peer`. Access: refer.
  */
-export class MessageRoutingSipPeer
-  extends $kinds.KindObject<"ltm/message-routing/sip/peer"> {
+export class MessageRoutingSipPeer extends $kinds.KindObject<
+  "ltm/message-routing/sip/peer"
+> {
   static readonly KIND: "ltm/message-routing/sip/peer";
   static readonly ACCESS: "refer";
 }
@@ -2204,8 +2326,9 @@ export class MessageRoutingSipPeer
  *
  * Kind `ltm/message-routing/sip/pmbr-stats/router`. Access: refer.
  */
-export class MessageRoutingSipPmbrStatsRouter
-  extends $kinds.KindObject<"ltm/message-routing/sip/pmbr-stats/router"> {
+export class MessageRoutingSipPmbrStatsRouter extends $kinds.KindObject<
+  "ltm/message-routing/sip/pmbr-stats/router"
+> {
   static readonly KIND: "ltm/message-routing/sip/pmbr-stats/router";
   static readonly ACCESS: "refer";
 }
@@ -2215,8 +2338,9 @@ export class MessageRoutingSipPmbrStatsRouter
  *
  * Kind `ltm/message-routing/sip/pmbr-stats/session`. Access: refer.
  */
-export class MessageRoutingSipPmbrStatsSession
-  extends $kinds.KindObject<"ltm/message-routing/sip/pmbr-stats/session"> {
+export class MessageRoutingSipPmbrStatsSession extends $kinds.KindObject<
+  "ltm/message-routing/sip/pmbr-stats/session"
+> {
   static readonly KIND: "ltm/message-routing/sip/pmbr-stats/session";
   static readonly ACCESS: "refer";
 }
@@ -2226,8 +2350,9 @@ export class MessageRoutingSipPmbrStatsSession
  *
  * Kind `ltm/message-routing/sip/profile/router`. Access: refer.
  */
-export class MessageRoutingSipProfileRouter
-  extends $kinds.KindObject<"ltm/message-routing/sip/profile/router"> {
+export class MessageRoutingSipProfileRouter extends $kinds.KindObject<
+  "ltm/message-routing/sip/profile/router"
+> {
   static readonly KIND: "ltm/message-routing/sip/profile/router";
   static readonly ACCESS: "refer";
 }
@@ -2237,8 +2362,9 @@ export class MessageRoutingSipProfileRouter
  *
  * Kind `ltm/message-routing/sip/profile/session`. Access: refer.
  */
-export class MessageRoutingSipProfileSession
-  extends $kinds.KindObject<"ltm/message-routing/sip/profile/session"> {
+export class MessageRoutingSipProfileSession extends $kinds.KindObject<
+  "ltm/message-routing/sip/profile/session"
+> {
   static readonly KIND: "ltm/message-routing/sip/profile/session";
   static readonly ACCESS: "refer";
 }
@@ -2248,8 +2374,9 @@ export class MessageRoutingSipProfileSession
  *
  * Kind `ltm/message-routing/sip/route`. Access: refer.
  */
-export class MessageRoutingSipRoute
-  extends $kinds.KindObject<"ltm/message-routing/sip/route"> {
+export class MessageRoutingSipRoute extends $kinds.KindObject<
+  "ltm/message-routing/sip/route"
+> {
   static readonly KIND: "ltm/message-routing/sip/route";
   static readonly ACCESS: "refer";
 }
@@ -2259,8 +2386,9 @@ export class MessageRoutingSipRoute
  *
  * Kind `ltm/message-routing/sip/transport-config`. Access: refer.
  */
-export class MessageRoutingSipTransportConfig
-  extends $kinds.KindObject<"ltm/message-routing/sip/transport-config"> {
+export class MessageRoutingSipTransportConfig extends $kinds.KindObject<
+  "ltm/message-routing/sip/transport-config"
+> {
   static readonly KIND: "ltm/message-routing/sip/transport-config";
   static readonly ACCESS: "refer";
 }
@@ -2270,10 +2398,9 @@ export class MessageRoutingSipTransportConfig
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingSipTransportConfigProfiles
-  extends $kinds.KindObject<
-    "ltm/message-routing/sip/transport-config/profiles"
-  > {
+export class MessageRoutingSipTransportConfigProfiles extends $kinds.KindObject<
+  "ltm/message-routing/sip/transport-config/profiles"
+> {
   static readonly KIND: "ltm/message-routing/sip/transport-config/profiles";
   static readonly ACCESS: "refer";
 }
@@ -2283,7 +2410,9 @@ export class MessageRoutingSipTransportConfigProfiles
  *
  * Kind `ltm/monitor/arp`. Access: refer.
  */
-export class MonitorArp extends $kinds.KindObject<"ltm/monitor/arp"> {
+export class MonitorArp extends $kinds.KindObject<
+  "ltm/monitor/arp"
+> {
   static readonly KIND: "ltm/monitor/arp";
   static readonly ACCESS: "refer";
 }
@@ -2293,7 +2422,9 @@ export class MonitorArp extends $kinds.KindObject<"ltm/monitor/arp"> {
  *
  * Kind `ltm/monitor/diameter`. Access: read.
  */
-export class MonitorDiameter extends $kinds.KindObject<"ltm/monitor/diameter"> {
+export class MonitorDiameter extends $kinds.KindObject<
+  "ltm/monitor/diameter"
+> {
   static readonly KIND: "ltm/monitor/diameter";
   static readonly ACCESS: "read";
   /** acct-application-id. */
@@ -2343,7 +2474,9 @@ export class MonitorDiameter extends $kinds.KindObject<"ltm/monitor/diameter"> {
  *
  * Kind `ltm/monitor/dns`. Access: read.
  */
-export class MonitorDns extends $kinds.KindObject<"ltm/monitor/dns"> {
+export class MonitorDns extends $kinds.KindObject<
+  "ltm/monitor/dns"
+> {
   static readonly KIND: "ltm/monitor/dns";
   static readonly ACCESS: "read";
   /** accept-rcode. */
@@ -2397,7 +2530,9 @@ export class MonitorDns extends $kinds.KindObject<"ltm/monitor/dns"> {
  *
  * Kind `ltm/monitor/external`. Access: read.
  */
-export class MonitorExternal extends $kinds.KindObject<"ltm/monitor/external"> {
+export class MonitorExternal extends $kinds.KindObject<
+  "ltm/monitor/external"
+> {
   static readonly KIND: "ltm/monitor/external";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2433,7 +2568,9 @@ export class MonitorExternal extends $kinds.KindObject<"ltm/monitor/external"> {
  *
  * Kind `ltm/monitor/firepass`. Access: read.
  */
-export class MonitorFirepass extends $kinds.KindObject<"ltm/monitor/firepass"> {
+export class MonitorFirepass extends $kinds.KindObject<
+  "ltm/monitor/firepass"
+> {
   static readonly KIND: "ltm/monitor/firepass";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2475,7 +2612,9 @@ export class MonitorFirepass extends $kinds.KindObject<"ltm/monitor/firepass"> {
  *
  * Kind `ltm/monitor/ftp`. Access: read.
  */
-export class MonitorFtp extends $kinds.KindObject<"ltm/monitor/ftp"> {
+export class MonitorFtp extends $kinds.KindObject<
+  "ltm/monitor/ftp"
+> {
   static readonly KIND: "ltm/monitor/ftp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -2529,8 +2668,9 @@ export class MonitorFtp extends $kinds.KindObject<"ltm/monitor/ftp"> {
  *
  * Kind `ltm/monitor/gateway-icmp`. Access: read.
  */
-export class MonitorGatewayIcmp
-  extends $kinds.KindObject<"ltm/monitor/gateway-icmp"> {
+export class MonitorGatewayIcmp extends $kinds.KindObject<
+  "ltm/monitor/gateway-icmp"
+> {
   static readonly KIND: "ltm/monitor/gateway-icmp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -2572,7 +2712,9 @@ export class MonitorGatewayIcmp
  *
  * Kind `ltm/monitor/http`. Access: read.
  */
-export class MonitorHttp extends $kinds.KindObject<"ltm/monitor/http"> {
+export class MonitorHttp extends $kinds.KindObject<
+  "ltm/monitor/http"
+> {
   static readonly KIND: "ltm/monitor/http";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -2632,7 +2774,9 @@ export class MonitorHttp extends $kinds.KindObject<"ltm/monitor/http"> {
  *
  * Kind `ltm/monitor/http2`. Access: refer.
  */
-export class MonitorHttp2 extends $kinds.KindObject<"ltm/monitor/http2"> {
+export class MonitorHttp2 extends $kinds.KindObject<
+  "ltm/monitor/http2"
+> {
   static readonly KIND: "ltm/monitor/http2";
   static readonly ACCESS: "refer";
 }
@@ -2642,7 +2786,9 @@ export class MonitorHttp2 extends $kinds.KindObject<"ltm/monitor/http2"> {
  *
  * Kind `ltm/monitor/https`. Access: read.
  */
-export class MonitorHttps extends $kinds.KindObject<"ltm/monitor/https"> {
+export class MonitorHttps extends $kinds.KindObject<
+  "ltm/monitor/https"
+> {
   static readonly KIND: "ltm/monitor/https";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -2710,7 +2856,9 @@ export class MonitorHttps extends $kinds.KindObject<"ltm/monitor/https"> {
  *
  * Kind `ltm/monitor/icmp`. Access: read.
  */
-export class MonitorIcmp extends $kinds.KindObject<"ltm/monitor/icmp"> {
+export class MonitorIcmp extends $kinds.KindObject<
+  "ltm/monitor/icmp"
+> {
   static readonly KIND: "ltm/monitor/icmp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -2752,7 +2900,9 @@ export class MonitorIcmp extends $kinds.KindObject<"ltm/monitor/icmp"> {
  *
  * Kind `ltm/monitor/imap`. Access: read.
  */
-export class MonitorImap extends $kinds.KindObject<"ltm/monitor/imap"> {
+export class MonitorImap extends $kinds.KindObject<
+  "ltm/monitor/imap"
+> {
   static readonly KIND: "ltm/monitor/imap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2794,7 +2944,9 @@ export class MonitorImap extends $kinds.KindObject<"ltm/monitor/imap"> {
  *
  * Kind `ltm/monitor/inband`. Access: read.
  */
-export class MonitorInband extends $kinds.KindObject<"ltm/monitor/inband"> {
+export class MonitorInband extends $kinds.KindObject<
+  "ltm/monitor/inband"
+> {
   static readonly KIND: "ltm/monitor/inband";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2822,7 +2974,9 @@ export class MonitorInband extends $kinds.KindObject<"ltm/monitor/inband"> {
  *
  * Kind `ltm/monitor/ldap`. Access: read.
  */
-export class MonitorLdap extends $kinds.KindObject<"ltm/monitor/ldap"> {
+export class MonitorLdap extends $kinds.KindObject<
+  "ltm/monitor/ldap"
+> {
   static readonly KIND: "ltm/monitor/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2872,8 +3026,9 @@ export class MonitorLdap extends $kinds.KindObject<"ltm/monitor/ldap"> {
  *
  * Kind `ltm/monitor/module-score`. Access: read.
  */
-export class MonitorModuleScore
-  extends $kinds.KindObject<"ltm/monitor/module-score"> {
+export class MonitorModuleScore extends $kinds.KindObject<
+  "ltm/monitor/module-score"
+> {
   static readonly KIND: "ltm/monitor/module-score";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2913,7 +3068,9 @@ export class MonitorModuleScore
  *
  * Kind `ltm/monitor/mqtt`. Access: refer.
  */
-export class MonitorMqtt extends $kinds.KindObject<"ltm/monitor/mqtt"> {
+export class MonitorMqtt extends $kinds.KindObject<
+  "ltm/monitor/mqtt"
+> {
   static readonly KIND: "ltm/monitor/mqtt";
   static readonly ACCESS: "refer";
 }
@@ -2923,7 +3080,9 @@ export class MonitorMqtt extends $kinds.KindObject<"ltm/monitor/mqtt"> {
  *
  * Kind `ltm/monitor/mssql`. Access: read.
  */
-export class MonitorMssql extends $kinds.KindObject<"ltm/monitor/mssql"> {
+export class MonitorMssql extends $kinds.KindObject<
+  "ltm/monitor/mssql"
+> {
   static readonly KIND: "ltm/monitor/mssql";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2975,7 +3134,9 @@ export class MonitorMssql extends $kinds.KindObject<"ltm/monitor/mssql"> {
  *
  * Kind `ltm/monitor/mysql`. Access: read.
  */
-export class MonitorMysql extends $kinds.KindObject<"ltm/monitor/mysql"> {
+export class MonitorMysql extends $kinds.KindObject<
+  "ltm/monitor/mysql"
+> {
   static readonly KIND: "ltm/monitor/mysql";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3027,7 +3188,9 @@ export class MonitorMysql extends $kinds.KindObject<"ltm/monitor/mysql"> {
  *
  * Kind `ltm/monitor/nntp`. Access: read.
  */
-export class MonitorNntp extends $kinds.KindObject<"ltm/monitor/nntp"> {
+export class MonitorNntp extends $kinds.KindObject<
+  "ltm/monitor/nntp"
+> {
   static readonly KIND: "ltm/monitor/nntp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3069,7 +3232,9 @@ export class MonitorNntp extends $kinds.KindObject<"ltm/monitor/nntp"> {
  *
  * Kind `ltm/monitor/none`. Access: read.
  */
-export class MonitorNone extends $kinds.KindObject<"ltm/monitor/none"> {
+export class MonitorNone extends $kinds.KindObject<
+  "ltm/monitor/none"
+> {
   static readonly KIND: "ltm/monitor/none";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3099,7 +3264,9 @@ export class MonitorNone extends $kinds.KindObject<"ltm/monitor/none"> {
  *
  * Kind `ltm/monitor/oracle`. Access: read.
  */
-export class MonitorOracle extends $kinds.KindObject<"ltm/monitor/oracle"> {
+export class MonitorOracle extends $kinds.KindObject<
+  "ltm/monitor/oracle"
+> {
   static readonly KIND: "ltm/monitor/oracle";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3151,7 +3318,9 @@ export class MonitorOracle extends $kinds.KindObject<"ltm/monitor/oracle"> {
  *
  * Kind `ltm/monitor/pop3`. Access: read.
  */
-export class MonitorPop3 extends $kinds.KindObject<"ltm/monitor/pop3"> {
+export class MonitorPop3 extends $kinds.KindObject<
+  "ltm/monitor/pop3"
+> {
   static readonly KIND: "ltm/monitor/pop3";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3191,8 +3360,9 @@ export class MonitorPop3 extends $kinds.KindObject<"ltm/monitor/pop3"> {
  *
  * Kind `ltm/monitor/postgresql`. Access: read.
  */
-export class MonitorPostgresql
-  extends $kinds.KindObject<"ltm/monitor/postgresql"> {
+export class MonitorPostgresql extends $kinds.KindObject<
+  "ltm/monitor/postgresql"
+> {
   static readonly KIND: "ltm/monitor/postgresql";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3244,7 +3414,9 @@ export class MonitorPostgresql
  *
  * Kind `ltm/monitor/radius`. Access: read.
  */
-export class MonitorRadius extends $kinds.KindObject<"ltm/monitor/radius"> {
+export class MonitorRadius extends $kinds.KindObject<
+  "ltm/monitor/radius"
+> {
   static readonly KIND: "ltm/monitor/radius";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3292,8 +3464,9 @@ export class MonitorRadius extends $kinds.KindObject<"ltm/monitor/radius"> {
  *
  * Kind `ltm/monitor/radius-accounting`. Access: read.
  */
-export class MonitorRadiusAccounting
-  extends $kinds.KindObject<"ltm/monitor/radius-accounting"> {
+export class MonitorRadiusAccounting extends $kinds.KindObject<
+  "ltm/monitor/radius-accounting"
+> {
   static readonly KIND: "ltm/monitor/radius-accounting";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3335,8 +3508,9 @@ export class MonitorRadiusAccounting
  *
  * Kind `ltm/monitor/real-server`. Access: read.
  */
-export class MonitorRealServer
-  extends $kinds.KindObject<"ltm/monitor/real-server"> {
+export class MonitorRealServer extends $kinds.KindObject<
+  "ltm/monitor/real-server"
+> {
   static readonly KIND: "ltm/monitor/real-server";
   static readonly ACCESS: "read";
   /** agent. */
@@ -3370,7 +3544,9 @@ export class MonitorRealServer
  *
  * Kind `ltm/monitor/rpc`. Access: read.
  */
-export class MonitorRpc extends $kinds.KindObject<"ltm/monitor/rpc"> {
+export class MonitorRpc extends $kinds.KindObject<
+  "ltm/monitor/rpc"
+> {
   static readonly KIND: "ltm/monitor/rpc";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3408,7 +3584,9 @@ export class MonitorRpc extends $kinds.KindObject<"ltm/monitor/rpc"> {
  *
  * Kind `ltm/monitor/sasp`. Access: read.
  */
-export class MonitorSasp extends $kinds.KindObject<"ltm/monitor/sasp"> {
+export class MonitorSasp extends $kinds.KindObject<
+  "ltm/monitor/sasp"
+> {
   static readonly KIND: "ltm/monitor/sasp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3446,7 +3624,9 @@ export class MonitorSasp extends $kinds.KindObject<"ltm/monitor/sasp"> {
  *
  * Kind `ltm/monitor/scripted`. Access: read.
  */
-export class MonitorScripted extends $kinds.KindObject<"ltm/monitor/scripted"> {
+export class MonitorScripted extends $kinds.KindObject<
+  "ltm/monitor/scripted"
+> {
   static readonly KIND: "ltm/monitor/scripted";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3480,7 +3660,9 @@ export class MonitorScripted extends $kinds.KindObject<"ltm/monitor/scripted"> {
  *
  * Kind `ltm/monitor/sip`. Access: read.
  */
-export class MonitorSip extends $kinds.KindObject<"ltm/monitor/sip"> {
+export class MonitorSip extends $kinds.KindObject<
+  "ltm/monitor/sip"
+> {
   static readonly KIND: "ltm/monitor/sip";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3530,7 +3712,9 @@ export class MonitorSip extends $kinds.KindObject<"ltm/monitor/sip"> {
  *
  * Kind `ltm/monitor/smb`. Access: read.
  */
-export class MonitorSmb extends $kinds.KindObject<"ltm/monitor/smb"> {
+export class MonitorSmb extends $kinds.KindObject<
+  "ltm/monitor/smb"
+> {
   static readonly KIND: "ltm/monitor/smb";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3576,7 +3760,9 @@ export class MonitorSmb extends $kinds.KindObject<"ltm/monitor/smb"> {
  *
  * Kind `ltm/monitor/smtp`. Access: read.
  */
-export class MonitorSmtp extends $kinds.KindObject<"ltm/monitor/smtp"> {
+export class MonitorSmtp extends $kinds.KindObject<
+  "ltm/monitor/smtp"
+> {
   static readonly KIND: "ltm/monitor/smtp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3610,7 +3796,9 @@ export class MonitorSmtp extends $kinds.KindObject<"ltm/monitor/smtp"> {
  *
  * Kind `ltm/monitor/snmp-dca`. Access: read.
  */
-export class MonitorSnmpDca extends $kinds.KindObject<"ltm/monitor/snmp-dca"> {
+export class MonitorSnmpDca extends $kinds.KindObject<
+  "ltm/monitor/snmp-dca"
+> {
   static readonly KIND: "ltm/monitor/snmp-dca";
   static readonly ACCESS: "read";
   /** agent-type. */
@@ -3656,8 +3844,9 @@ export class MonitorSnmpDca extends $kinds.KindObject<"ltm/monitor/snmp-dca"> {
  *
  * Kind `ltm/monitor/snmp-dca-base`. Access: read.
  */
-export class MonitorSnmpDcaBase
-  extends $kinds.KindObject<"ltm/monitor/snmp-dca-base"> {
+export class MonitorSnmpDcaBase extends $kinds.KindObject<
+  "ltm/monitor/snmp-dca-base"
+> {
   static readonly KIND: "ltm/monitor/snmp-dca-base";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3689,7 +3878,9 @@ export class MonitorSnmpDcaBase
  *
  * Kind `ltm/monitor/soap`. Access: read.
  */
-export class MonitorSoap extends $kinds.KindObject<"ltm/monitor/soap"> {
+export class MonitorSoap extends $kinds.KindObject<
+  "ltm/monitor/soap"
+> {
   static readonly KIND: "ltm/monitor/soap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3751,7 +3942,9 @@ export class MonitorSoap extends $kinds.KindObject<"ltm/monitor/soap"> {
  *
  * Kind `ltm/monitor/tcp`. Access: read.
  */
-export class MonitorTcp extends $kinds.KindObject<"ltm/monitor/tcp"> {
+export class MonitorTcp extends $kinds.KindObject<
+  "ltm/monitor/tcp"
+> {
   static readonly KIND: "ltm/monitor/tcp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -3803,7 +3996,9 @@ export class MonitorTcp extends $kinds.KindObject<"ltm/monitor/tcp"> {
  *
  * Kind `ltm/monitor/tcp-echo`. Access: read.
  */
-export class MonitorTcpEcho extends $kinds.KindObject<"ltm/monitor/tcp-echo"> {
+export class MonitorTcpEcho extends $kinds.KindObject<
+  "ltm/monitor/tcp-echo"
+> {
   static readonly KIND: "ltm/monitor/tcp-echo";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -3845,8 +4040,9 @@ export class MonitorTcpEcho extends $kinds.KindObject<"ltm/monitor/tcp-echo"> {
  *
  * Kind `ltm/monitor/tcp-half-open`. Access: read.
  */
-export class MonitorTcpHalfOpen
-  extends $kinds.KindObject<"ltm/monitor/tcp-half-open"> {
+export class MonitorTcpHalfOpen extends $kinds.KindObject<
+  "ltm/monitor/tcp-half-open"
+> {
   static readonly KIND: "ltm/monitor/tcp-half-open";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3878,7 +4074,9 @@ export class MonitorTcpHalfOpen
  *
  * Kind `ltm/monitor/udp`. Access: read.
  */
-export class MonitorUdp extends $kinds.KindObject<"ltm/monitor/udp"> {
+export class MonitorUdp extends $kinds.KindObject<
+  "ltm/monitor/udp"
+> {
   static readonly KIND: "ltm/monitor/udp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
@@ -3930,8 +4128,9 @@ export class MonitorUdp extends $kinds.KindObject<"ltm/monitor/udp"> {
  *
  * Kind `ltm/monitor/virtual-location`. Access: read.
  */
-export class MonitorVirtualLocation
-  extends $kinds.KindObject<"ltm/monitor/virtual-location"> {
+export class MonitorVirtualLocation extends $kinds.KindObject<
+  "ltm/monitor/virtual-location"
+> {
   static readonly KIND: "ltm/monitor/virtual-location";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3963,7 +4162,9 @@ export class MonitorVirtualLocation
  *
  * Kind `ltm/monitor/wap`. Access: read.
  */
-export class MonitorWap extends $kinds.KindObject<"ltm/monitor/wap"> {
+export class MonitorWap extends $kinds.KindObject<
+  "ltm/monitor/wap"
+> {
   static readonly KIND: "ltm/monitor/wap";
   static readonly ACCESS: "read";
   /** accounting-node. */
@@ -4017,7 +4218,9 @@ export class MonitorWap extends $kinds.KindObject<"ltm/monitor/wap"> {
  *
  * Kind `ltm/monitor/wmi`. Access: read.
  */
-export class MonitorWmi extends $kinds.KindObject<"ltm/monitor/wmi"> {
+export class MonitorWmi extends $kinds.KindObject<
+  "ltm/monitor/wmi"
+> {
   static readonly KIND: "ltm/monitor/wmi";
   static readonly ACCESS: "read";
   /** agent. */
@@ -4063,7 +4266,9 @@ export class MonitorWmi extends $kinds.KindObject<"ltm/monitor/wmi"> {
  *
  * Kind `ltm/nat`. Access: read.
  */
-export class Nat extends $kinds.KindObject<"ltm/nat"> {
+export class Nat extends $kinds.KindObject<
+  "ltm/nat"
+> {
   static readonly KIND: "ltm/nat";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4103,7 +4308,9 @@ export class Nat extends $kinds.KindObject<"ltm/nat"> {
  *
  * Kind `ltm/nat-stats`. Access: refer.
  */
-export class NatStats extends $kinds.KindObject<"ltm/nat-stats"> {
+export class NatStats extends $kinds.KindObject<
+  "ltm/nat-stats"
+> {
   static readonly KIND: "ltm/nat-stats";
   static readonly ACCESS: "refer";
 }
@@ -4113,7 +4320,9 @@ export class NatStats extends $kinds.KindObject<"ltm/nat-stats"> {
  *
  * Kind `ltm/node`. Access: manage.
  */
-export class Node extends $kinds.KindObject<"ltm/node"> {
+export class Node extends $kinds.KindObject<
+  "ltm/node"
+> {
   static readonly KIND: "ltm/node";
   static readonly ACCESS: "manage";
   /** Address. Only a replacement of the object changes it. */
@@ -4195,8 +4404,11 @@ export interface NodeFields {
 }
 
 /** The changes to one `ltm/node` in a transaction. */
-export class NodeEdit
-  extends $kinds.KindEdit<"ltm/node", NodeFields, keyof NodeFields> {
+export class NodeEdit extends $kinds.KindEdit<
+  "ltm/node",
+  NodeFields,
+  keyof NodeFields
+> {
   static readonly KIND: "ltm/node";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -4211,8 +4423,9 @@ export class NodeEdit
  *
  * Kind `ltm/persistence/cookie`. Access: read.
  */
-export class PersistenceCookie
-  extends $kinds.KindObject<"ltm/persistence/cookie"> {
+export class PersistenceCookie extends $kinds.KindObject<
+  "ltm/persistence/cookie"
+> {
   static readonly KIND: "ltm/persistence/cookie";
   static readonly ACCESS: "read";
   /** always-send. Default: `disabled`. */
@@ -4268,8 +4481,9 @@ export class PersistenceCookie
  *
  * Kind `ltm/persistence/dest-addr`. Access: read.
  */
-export class PersistenceDestAddr
-  extends $kinds.KindObject<"ltm/persistence/dest-addr"> {
+export class PersistenceDestAddr extends $kinds.KindObject<
+  "ltm/persistence/dest-addr"
+> {
   static readonly KIND: "ltm/persistence/dest-addr";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4305,8 +4519,9 @@ export class PersistenceDestAddr
  *
  * Kind `ltm/persistence/global-settings`. Access: read.
  */
-export class PersistenceGlobalSettings
-  extends $kinds.KindObject<"ltm/persistence/global-settings"> {
+export class PersistenceGlobalSettings extends $kinds.KindObject<
+  "ltm/persistence/global-settings"
+> {
   static readonly KIND: "ltm/persistence/global-settings";
   static readonly ACCESS: "read";
   /** description. */
@@ -4324,7 +4539,9 @@ export class PersistenceGlobalSettings
  *
  * Kind `ltm/persistence/hash`. Access: read.
  */
-export class PersistenceHash extends $kinds.KindObject<"ltm/persistence/hash"> {
+export class PersistenceHash extends $kinds.KindObject<
+  "ltm/persistence/hash"
+> {
   static readonly KIND: "ltm/persistence/hash";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4370,7 +4587,9 @@ export class PersistenceHash extends $kinds.KindObject<"ltm/persistence/hash"> {
  *
  * Kind `ltm/persistence/host`. Access: read.
  */
-export class PersistenceHost extends $kinds.KindObject<"ltm/persistence/host"> {
+export class PersistenceHost extends $kinds.KindObject<
+  "ltm/persistence/host"
+> {
   static readonly KIND: "ltm/persistence/host";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4402,7 +4621,9 @@ export class PersistenceHost extends $kinds.KindObject<"ltm/persistence/host"> {
  *
  * Kind `ltm/persistence/mcp`. Access: refer.
  */
-export class PersistenceMcp extends $kinds.KindObject<"ltm/persistence/mcp"> {
+export class PersistenceMcp extends $kinds.KindObject<
+  "ltm/persistence/mcp"
+> {
   static readonly KIND: "ltm/persistence/mcp";
   static readonly ACCESS: "refer";
 }
@@ -4412,8 +4633,9 @@ export class PersistenceMcp extends $kinds.KindObject<"ltm/persistence/mcp"> {
  *
  * Kind `ltm/persistence/msrdp`. Access: read.
  */
-export class PersistenceMsrdp
-  extends $kinds.KindObject<"ltm/persistence/msrdp"> {
+export class PersistenceMsrdp extends $kinds.KindObject<
+  "ltm/persistence/msrdp"
+> {
   static readonly KIND: "ltm/persistence/msrdp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4447,8 +4669,9 @@ export class PersistenceMsrdp
  *
  * Kind `ltm/persistence/persist-records`. Access: read.
  */
-export class PersistencePersistRecords
-  extends $kinds.KindObject<"ltm/persistence/persist-records"> {
+export class PersistencePersistRecords extends $kinds.KindObject<
+  "ltm/persistence/persist-records"
+> {
   static readonly KIND: "ltm/persistence/persist-records";
   static readonly ACCESS: "read";
   /** client-addr. */
@@ -4472,7 +4695,9 @@ export class PersistencePersistRecords
  *
  * Kind `ltm/persistence/sip`. Access: read.
  */
-export class PersistenceSip extends $kinds.KindObject<"ltm/persistence/sip"> {
+export class PersistenceSip extends $kinds.KindObject<
+  "ltm/persistence/sip"
+> {
   static readonly KIND: "ltm/persistence/sip";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4506,8 +4731,9 @@ export class PersistenceSip extends $kinds.KindObject<"ltm/persistence/sip"> {
  *
  * Kind `ltm/persistence/source-addr`. Access: read.
  */
-export class PersistenceSourceAddr
-  extends $kinds.KindObject<"ltm/persistence/source-addr"> {
+export class PersistenceSourceAddr extends $kinds.KindObject<
+  "ltm/persistence/source-addr"
+> {
   static readonly KIND: "ltm/persistence/source-addr";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4549,7 +4775,9 @@ export class PersistenceSourceAddr
  *
  * Kind `ltm/persistence/ssl`. Access: read.
  */
-export class PersistenceSsl extends $kinds.KindObject<"ltm/persistence/ssl"> {
+export class PersistenceSsl extends $kinds.KindObject<
+  "ltm/persistence/ssl"
+> {
   static readonly KIND: "ltm/persistence/ssl";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4581,8 +4809,9 @@ export class PersistenceSsl extends $kinds.KindObject<"ltm/persistence/ssl"> {
  *
  * Kind `ltm/persistence/universal`. Access: read.
  */
-export class PersistenceUniversal
-  extends $kinds.KindObject<"ltm/persistence/universal"> {
+export class PersistenceUniversal extends $kinds.KindObject<
+  "ltm/persistence/universal"
+> {
   static readonly KIND: "ltm/persistence/universal";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4616,7 +4845,9 @@ export class PersistenceUniversal
  *
  * Kind `ltm/policy`. Access: read.
  */
-export class Policy extends $kinds.KindObject<"ltm/policy"> {
+export class Policy extends $kinds.KindObject<
+  "ltm/policy"
+> {
   static readonly KIND: "ltm/policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4656,7 +4887,9 @@ export class Policy extends $kinds.KindObject<"ltm/policy"> {
  *
  * Kind `ltm/policy-strategy`. Access: read.
  */
-export class PolicyStrategy extends $kinds.KindObject<"ltm/policy-strategy"> {
+export class PolicyStrategy extends $kinds.KindObject<
+  "ltm/policy-strategy"
+> {
   static readonly KIND: "ltm/policy-strategy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4674,8 +4907,9 @@ export class PolicyStrategy extends $kinds.KindObject<"ltm/policy-strategy"> {
  *
  * Kind `ltm/policy-strategy/operands`. Access: read.
  */
-export class PolicyStrategyOperands
-  extends $kinds.KindObject<"ltm/policy-strategy/operands"> {
+export class PolicyStrategyOperands extends $kinds.KindObject<
+  "ltm/policy-strategy/operands"
+> {
   static readonly KIND: "ltm/policy-strategy/operands";
   static readonly ACCESS: "read";
   /** all. Default: `all`. */
@@ -4837,7 +5071,9 @@ export class PolicyStrategyOperands
  *
  * Kind `ltm/policy/rules`. Access: read.
  */
-export class PolicyRules extends $kinds.KindObject<"ltm/policy/rules"> {
+export class PolicyRules extends $kinds.KindObject<
+  "ltm/policy/rules"
+> {
   static readonly KIND: "ltm/policy/rules";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -4859,8 +5095,9 @@ export class PolicyRules extends $kinds.KindObject<"ltm/policy/rules"> {
  *
  * Kind `ltm/policy/rules/actions`. Access: read.
  */
-export class PolicyRulesActions
-  extends $kinds.KindObject<"ltm/policy/rules/actions"> {
+export class PolicyRulesActions extends $kinds.KindObject<
+  "ltm/policy/rules/actions"
+> {
   static readonly KIND: "ltm/policy/rules/actions";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5090,8 +5327,9 @@ export class PolicyRulesActions
  *
  * Kind `ltm/policy/rules/conditions`. Access: read.
  */
-export class PolicyRulesConditions
-  extends $kinds.KindObject<"ltm/policy/rules/conditions"> {
+export class PolicyRulesConditions extends $kinds.KindObject<
+  "ltm/policy/rules/conditions"
+> {
   static readonly KIND: "ltm/policy/rules/conditions";
   static readonly ACCESS: "read";
   /** address. Default: `all`. */
@@ -5319,7 +5557,9 @@ export class PolicyRulesConditions
  *
  * Kind `ltm/pool`. Access: manage.
  */
-export class Pool extends $kinds.KindObject<"ltm/pool"> {
+export class Pool extends $kinds.KindObject<
+  "ltm/pool"
+> {
   static readonly KIND: "ltm/pool";
   static readonly ACCESS: "manage";
   /** Allow NAT. Default: `yes`. */
@@ -5447,12 +5687,11 @@ export interface PoolParts {
 }
 
 /** The changes to one `ltm/pool` in a transaction. */
-export class PoolEdit
-  extends $kinds.KindEdit<
-    "ltm/pool",
-    PoolFields & PoolParts,
-    keyof PoolFields
-  > {
+export class PoolEdit extends $kinds.KindEdit<
+  "ltm/pool",
+  PoolFields & PoolParts,
+  keyof PoolFields
+> {
   static readonly KIND: "ltm/pool";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -5469,7 +5708,9 @@ export class PoolEdit
  *
  * Kind `ltm/pool/members`. Access: manage.
  */
-export class PoolMembers extends $kinds.KindObject<"ltm/pool/members"> {
+export class PoolMembers extends $kinds.KindObject<
+  "ltm/pool/members"
+> {
   static readonly KIND: "ltm/pool/members";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -5557,12 +5798,11 @@ export interface PoolMembersFields {
 }
 
 /** The changes to one `ltm/pool/members` in a transaction. */
-export class PoolMembersEdit
-  extends $kinds.KindEdit<
-    "ltm/pool/members",
-    PoolMembersFields,
-    keyof PoolMembersFields
-  > {
+export class PoolMembersEdit extends $kinds.KindEdit<
+  "ltm/pool/members",
+  PoolMembersFields,
+  keyof PoolMembersFields
+> {
   static readonly KIND: "ltm/pool/members";
 }
 
@@ -5571,7 +5811,9 @@ export class PoolMembersEdit
  *
  * Kind `ltm/profile/aimcp`. Access: refer.
  */
-export class ProfileAimcp extends $kinds.KindObject<"ltm/profile/aimcp"> {
+export class ProfileAimcp extends $kinds.KindObject<
+  "ltm/profile/aimcp"
+> {
   static readonly KIND: "ltm/profile/aimcp";
   static readonly ACCESS: "refer";
 }
@@ -5581,8 +5823,9 @@ export class ProfileAimcp extends $kinds.KindObject<"ltm/profile/aimcp"> {
  *
  * Kind `ltm/profile/analytics`. Access: read.
  */
-export class ProfileAnalytics
-  extends $kinds.KindObject<"ltm/profile/analytics"> {
+export class ProfileAnalytics extends $kinds.KindObject<
+  "ltm/profile/analytics"
+> {
   static readonly KIND: "ltm/profile/analytics";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5662,8 +5905,9 @@ export class ProfileAnalytics
  *
  * Kind `ltm/profile/analytics/alerts`. Access: refer.
  */
-export class ProfileAnalyticsAlerts
-  extends $kinds.KindObject<"ltm/profile/analytics/alerts"> {
+export class ProfileAnalyticsAlerts extends $kinds.KindObject<
+  "ltm/profile/analytics/alerts"
+> {
   static readonly KIND: "ltm/profile/analytics/alerts";
   static readonly ACCESS: "refer";
 }
@@ -5673,8 +5917,9 @@ export class ProfileAnalyticsAlerts
  *
  * Kind `ltm/profile/analytics/traffic-capture`. Access: refer.
  */
-export class ProfileAnalyticsTrafficCapture
-  extends $kinds.KindObject<"ltm/profile/analytics/traffic-capture"> {
+export class ProfileAnalyticsTrafficCapture extends $kinds.KindObject<
+  "ltm/profile/analytics/traffic-capture"
+> {
   static readonly KIND: "ltm/profile/analytics/traffic-capture";
   static readonly ACCESS: "refer";
 }
@@ -5684,8 +5929,9 @@ export class ProfileAnalyticsTrafficCapture
  *
  * Kind `ltm/profile/certificate-authority`. Access: read.
  */
-export class ProfileCertificateAuthority
-  extends $kinds.KindObject<"ltm/profile/certificate-authority"> {
+export class ProfileCertificateAuthority extends $kinds.KindObject<
+  "ltm/profile/certificate-authority"
+> {
   static readonly KIND: "ltm/profile/certificate-authority";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5713,8 +5959,9 @@ export class ProfileCertificateAuthority
  *
  * Kind `ltm/profile/classification`. Access: read.
  */
-export class ProfileClassification
-  extends $kinds.KindObject<"ltm/profile/classification"> {
+export class ProfileClassification extends $kinds.KindObject<
+  "ltm/profile/classification"
+> {
   static readonly KIND: "ltm/profile/classification";
   static readonly ACCESS: "read";
   /** app-detection. Default: `on`. */
@@ -5748,8 +5995,9 @@ export class ProfileClassification
  *
  * Kind `ltm/profile/client-ldap`. Access: read.
  */
-export class ProfileClientLdap
-  extends $kinds.KindObject<"ltm/profile/client-ldap"> {
+export class ProfileClientLdap extends $kinds.KindObject<
+  "ltm/profile/client-ldap"
+> {
   static readonly KIND: "ltm/profile/client-ldap";
   static readonly ACCESS: "read";
   /** activation-mode. Default: `none`. */
@@ -5769,8 +6017,9 @@ export class ProfileClientLdap
  *
  * Kind `ltm/profile/client-ssl`. Access: manage.
  */
-export class ProfileClientSsl
-  extends $kinds.KindObject<"ltm/profile/client-ssl"> {
+export class ProfileClientSsl extends $kinds.KindObject<
+  "ltm/profile/client-ssl"
+> {
   static readonly KIND: "ltm/profile/client-ssl";
   static readonly ACCESS: "manage";
   /** Certificate. */
@@ -6128,12 +6377,11 @@ export interface ProfileClientSslParts {
 }
 
 /** The changes to one `ltm/profile/client-ssl` in a transaction. */
-export class ProfileClientSslEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/client-ssl",
-    ProfileClientSslFields & ProfileClientSslParts,
-    keyof ProfileClientSslFields
-  > {
+export class ProfileClientSslEdit extends $kinds.KindEdit<
+  "ltm/profile/client-ssl",
+  ProfileClientSslFields & ProfileClientSslParts,
+  keyof ProfileClientSslFields
+> {
   static readonly KIND: "ltm/profile/client-ssl";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -6153,8 +6401,9 @@ export class ProfileClientSslEdit
  *
  * Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
  */
-export class ProfileClientSslCertKeyChain
-  extends $kinds.KindObject<"ltm/profile/client-ssl/cert-key-chain"> {
+export class ProfileClientSslCertKeyChain extends $kinds.KindObject<
+  "ltm/profile/client-ssl/cert-key-chain"
+> {
   static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -6196,12 +6445,11 @@ export interface ProfileClientSslCertKeyChainFields {
 }
 
 /** The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. */
-export class ProfileClientSslCertKeyChainEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/client-ssl/cert-key-chain",
-    ProfileClientSslCertKeyChainFields,
-    keyof ProfileClientSslCertKeyChainFields
-  > {
+export class ProfileClientSslCertKeyChainEdit extends $kinds.KindEdit<
+  "ltm/profile/client-ssl/cert-key-chain",
+  ProfileClientSslCertKeyChainFields,
+  keyof ProfileClientSslCertKeyChainFields
+> {
   static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
 }
 
@@ -6210,8 +6458,9 @@ export class ProfileClientSslCertKeyChainEdit
  *
  * Kind `ltm/profile/connector`. Access: refer.
  */
-export class ProfileConnector
-  extends $kinds.KindObject<"ltm/profile/connector"> {
+export class ProfileConnector extends $kinds.KindObject<
+  "ltm/profile/connector"
+> {
   static readonly KIND: "ltm/profile/connector";
   static readonly ACCESS: "refer";
 }
@@ -6221,7 +6470,9 @@ export class ProfileConnector
  *
  * Kind `ltm/profile/dhcpv4`. Access: read.
  */
-export class ProfileDhcpv4 extends $kinds.KindObject<"ltm/profile/dhcpv4"> {
+export class ProfileDhcpv4 extends $kinds.KindObject<
+  "ltm/profile/dhcpv4"
+> {
   static readonly KIND: "ltm/profile/dhcpv4";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6253,7 +6504,9 @@ export class ProfileDhcpv4 extends $kinds.KindObject<"ltm/profile/dhcpv4"> {
  *
  * Kind `ltm/profile/dhcpv6`. Access: read.
  */
-export class ProfileDhcpv6 extends $kinds.KindObject<"ltm/profile/dhcpv6"> {
+export class ProfileDhcpv6 extends $kinds.KindObject<
+  "ltm/profile/dhcpv6"
+> {
   static readonly KIND: "ltm/profile/dhcpv6";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6279,7 +6532,9 @@ export class ProfileDhcpv6 extends $kinds.KindObject<"ltm/profile/dhcpv6"> {
  *
  * Kind `ltm/profile/diameter`. Access: read.
  */
-export class ProfileDiameter extends $kinds.KindObject<"ltm/profile/diameter"> {
+export class ProfileDiameter extends $kinds.KindObject<
+  "ltm/profile/diameter"
+> {
   static readonly KIND: "ltm/profile/diameter";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6327,7 +6582,9 @@ export class ProfileDiameter extends $kinds.KindObject<"ltm/profile/diameter"> {
  *
  * Kind `ltm/profile/dns`. Access: read.
  */
-export class ProfileDns extends $kinds.KindObject<"ltm/profile/dns"> {
+export class ProfileDns extends $kinds.KindObject<
+  "ltm/profile/dns"
+> {
   static readonly KIND: "ltm/profile/dns";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6387,8 +6644,9 @@ export class ProfileDns extends $kinds.KindObject<"ltm/profile/dns"> {
  *
  * Kind `ltm/profile/dns-logging`. Access: read.
  */
-export class ProfileDnsLogging
-  extends $kinds.KindObject<"ltm/profile/dns-logging"> {
+export class ProfileDnsLogging extends $kinds.KindObject<
+  "ltm/profile/dns-logging"
+> {
   static readonly KIND: "ltm/profile/dns-logging";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6420,8 +6678,9 @@ export class ProfileDnsLogging
  *
  * Kind `ltm/profile/doh-proxy`. Access: refer.
  */
-export class ProfileDohProxy
-  extends $kinds.KindObject<"ltm/profile/doh-proxy"> {
+export class ProfileDohProxy extends $kinds.KindObject<
+  "ltm/profile/doh-proxy"
+> {
   static readonly KIND: "ltm/profile/doh-proxy";
   static readonly ACCESS: "refer";
 }
@@ -6431,8 +6690,9 @@ export class ProfileDohProxy
  *
  * Kind `ltm/profile/doh-server`. Access: refer.
  */
-export class ProfileDohServer
-  extends $kinds.KindObject<"ltm/profile/doh-server"> {
+export class ProfileDohServer extends $kinds.KindObject<
+  "ltm/profile/doh-server"
+> {
   static readonly KIND: "ltm/profile/doh-server";
   static readonly ACCESS: "refer";
 }
@@ -6442,7 +6702,9 @@ export class ProfileDohServer
  *
  * Kind `ltm/profile/fasthttp`. Access: read.
  */
-export class ProfileFasthttp extends $kinds.KindObject<"ltm/profile/fasthttp"> {
+export class ProfileFasthttp extends $kinds.KindObject<
+  "ltm/profile/fasthttp"
+> {
   static readonly KIND: "ltm/profile/fasthttp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6506,7 +6768,9 @@ export class ProfileFasthttp extends $kinds.KindObject<"ltm/profile/fasthttp"> {
  *
  * Kind `ltm/profile/fastl4`. Access: manage.
  */
-export class ProfileFastl4 extends $kinds.KindObject<"ltm/profile/fastl4"> {
+export class ProfileFastl4 extends $kinds.KindObject<
+  "ltm/profile/fastl4"
+> {
   static readonly KIND: "ltm/profile/fastl4";
   static readonly ACCESS: "manage";
   /** app-service. */
@@ -6708,12 +6972,11 @@ export interface ProfileFastl4Fields {
 }
 
 /** The changes to one `ltm/profile/fastl4` in a transaction. */
-export class ProfileFastl4Edit
-  extends $kinds.KindEdit<
-    "ltm/profile/fastl4",
-    ProfileFastl4Fields,
-    keyof ProfileFastl4Fields
-  > {
+export class ProfileFastl4Edit extends $kinds.KindEdit<
+  "ltm/profile/fastl4",
+  ProfileFastl4Fields,
+  keyof ProfileFastl4Fields
+> {
   static readonly KIND: "ltm/profile/fastl4";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -6728,7 +6991,9 @@ export class ProfileFastl4Edit
  *
  * Kind `ltm/profile/fix`. Access: read.
  */
-export class ProfileFix extends $kinds.KindObject<"ltm/profile/fix"> {
+export class ProfileFix extends $kinds.KindObject<
+  "ltm/profile/fix"
+> {
   static readonly KIND: "ltm/profile/fix";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6762,7 +7027,9 @@ export class ProfileFix extends $kinds.KindObject<"ltm/profile/fix"> {
  *
  * Kind `ltm/profile/ftp`. Access: read.
  */
-export class ProfileFtp extends $kinds.KindObject<"ltm/profile/ftp"> {
+export class ProfileFtp extends $kinds.KindObject<
+  "ltm/profile/ftp"
+> {
   static readonly KIND: "ltm/profile/ftp";
   static readonly ACCESS: "read";
   /** allow-ftps. Default: `disabled`. */
@@ -6796,8 +7063,9 @@ export class ProfileFtp extends $kinds.KindObject<"ltm/profile/ftp"> {
  *
  * Kind `ltm/profile/georedundancy`. Access: refer.
  */
-export class ProfileGeoredundancy
-  extends $kinds.KindObject<"ltm/profile/georedundancy"> {
+export class ProfileGeoredundancy extends $kinds.KindObject<
+  "ltm/profile/georedundancy"
+> {
   static readonly KIND: "ltm/profile/georedundancy";
   static readonly ACCESS: "refer";
 }
@@ -6807,7 +7075,9 @@ export class ProfileGeoredundancy
  *
  * Kind `ltm/profile/gtp`. Access: read.
  */
-export class ProfileGtp extends $kinds.KindObject<"ltm/profile/gtp"> {
+export class ProfileGtp extends $kinds.KindObject<
+  "ltm/profile/gtp"
+> {
   static readonly KIND: "ltm/profile/gtp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6827,7 +7097,9 @@ export class ProfileGtp extends $kinds.KindObject<"ltm/profile/gtp"> {
  *
  * Kind `ltm/profile/html`. Access: read.
  */
-export class ProfileHtml extends $kinds.KindObject<"ltm/profile/html"> {
+export class ProfileHtml extends $kinds.KindObject<
+  "ltm/profile/html"
+> {
   static readonly KIND: "ltm/profile/html";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6851,7 +7123,9 @@ export class ProfileHtml extends $kinds.KindObject<"ltm/profile/html"> {
  *
  * Kind `ltm/profile/http`. Access: manage.
  */
-export class ProfileHttp extends $kinds.KindObject<"ltm/profile/http"> {
+export class ProfileHttp extends $kinds.KindObject<
+  "ltm/profile/http"
+> {
   static readonly KIND: "ltm/profile/http";
   static readonly ACCESS: "manage";
   /** accept-xff. Default: `disabled`. */
@@ -6969,12 +7243,11 @@ export interface ProfileHttpFields {
 }
 
 /** The changes to one `ltm/profile/http` in a transaction. */
-export class ProfileHttpEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/http",
-    ProfileHttpFields,
-    keyof ProfileHttpFields
-  > {
+export class ProfileHttpEdit extends $kinds.KindEdit<
+  "ltm/profile/http",
+  ProfileHttpFields,
+  keyof ProfileHttpFields
+> {
   static readonly KIND: "ltm/profile/http";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -6989,8 +7262,9 @@ export class ProfileHttpEdit
  *
  * Kind `ltm/profile/http-compression`. Access: manage.
  */
-export class ProfileHttpCompression
-  extends $kinds.KindObject<"ltm/profile/http-compression"> {
+export class ProfileHttpCompression extends $kinds.KindObject<
+  "ltm/profile/http-compression"
+> {
   static readonly KIND: "ltm/profile/http-compression";
   static readonly ACCESS: "manage";
   /** allow-http-10. */
@@ -7088,12 +7362,11 @@ export interface ProfileHttpCompressionFields {
 }
 
 /** The changes to one `ltm/profile/http-compression` in a transaction. */
-export class ProfileHttpCompressionEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/http-compression",
-    ProfileHttpCompressionFields,
-    keyof ProfileHttpCompressionFields
-  > {
+export class ProfileHttpCompressionEdit extends $kinds.KindEdit<
+  "ltm/profile/http-compression",
+  ProfileHttpCompressionFields,
+  keyof ProfileHttpCompressionFields
+> {
   static readonly KIND: "ltm/profile/http-compression";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -7108,8 +7381,9 @@ export class ProfileHttpCompressionEdit
  *
  * Kind `ltm/profile/http-proxy-connect`. Access: read.
  */
-export class ProfileHttpProxyConnect
-  extends $kinds.KindObject<"ltm/profile/http-proxy-connect"> {
+export class ProfileHttpProxyConnect extends $kinds.KindObject<
+  "ltm/profile/http-proxy-connect"
+> {
   static readonly KIND: "ltm/profile/http-proxy-connect";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7129,7 +7403,9 @@ export class ProfileHttpProxyConnect
  *
  * Kind `ltm/profile/http2`. Access: manage.
  */
-export class ProfileHttp2 extends $kinds.KindObject<"ltm/profile/http2"> {
+export class ProfileHttp2 extends $kinds.KindObject<
+  "ltm/profile/http2"
+> {
   static readonly KIND: "ltm/profile/http2";
   static readonly ACCESS: "manage";
   /** activation-modes. Default: `alpn npn`. */
@@ -7195,12 +7471,11 @@ export interface ProfileHttp2Fields {
 }
 
 /** The changes to one `ltm/profile/http2` in a transaction. */
-export class ProfileHttp2Edit
-  extends $kinds.KindEdit<
-    "ltm/profile/http2",
-    ProfileHttp2Fields,
-    keyof ProfileHttp2Fields
-  > {
+export class ProfileHttp2Edit extends $kinds.KindEdit<
+  "ltm/profile/http2",
+  ProfileHttp2Fields,
+  keyof ProfileHttp2Fields
+> {
   static readonly KIND: "ltm/profile/http2";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -7215,7 +7490,9 @@ export class ProfileHttp2Edit
  *
  * Kind `ltm/profile/http3`. Access: refer.
  */
-export class ProfileHttp3 extends $kinds.KindObject<"ltm/profile/http3"> {
+export class ProfileHttp3 extends $kinds.KindObject<
+  "ltm/profile/http3"
+> {
   static readonly KIND: "ltm/profile/http3";
   static readonly ACCESS: "refer";
 }
@@ -7225,8 +7502,9 @@ export class ProfileHttp3 extends $kinds.KindObject<"ltm/profile/http3"> {
  *
  * Kind `ltm/profile/httprouter`. Access: refer.
  */
-export class ProfileHttprouter
-  extends $kinds.KindObject<"ltm/profile/httprouter"> {
+export class ProfileHttprouter extends $kinds.KindObject<
+  "ltm/profile/httprouter"
+> {
   static readonly KIND: "ltm/profile/httprouter";
   static readonly ACCESS: "refer";
 }
@@ -7236,7 +7514,9 @@ export class ProfileHttprouter
  *
  * Kind `ltm/profile/icap`. Access: read.
  */
-export class ProfileIcap extends $kinds.KindObject<"ltm/profile/icap"> {
+export class ProfileIcap extends $kinds.KindObject<
+  "ltm/profile/icap"
+> {
   static readonly KIND: "ltm/profile/icap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7264,7 +7544,9 @@ export class ProfileIcap extends $kinds.KindObject<"ltm/profile/icap"> {
  *
  * Kind `ltm/profile/iiop`. Access: refer.
  */
-export class ProfileIiop extends $kinds.KindObject<"ltm/profile/iiop"> {
+export class ProfileIiop extends $kinds.KindObject<
+  "ltm/profile/iiop"
+> {
   static readonly KIND: "ltm/profile/iiop";
   static readonly ACCESS: "refer";
 }
@@ -7274,7 +7556,9 @@ export class ProfileIiop extends $kinds.KindObject<"ltm/profile/iiop"> {
  *
  * Kind `ltm/profile/ilx`. Access: read.
  */
-export class ProfileIlx extends $kinds.KindObject<"ltm/profile/ilx"> {
+export class ProfileIlx extends $kinds.KindObject<
+  "ltm/profile/ilx"
+> {
   static readonly KIND: "ltm/profile/ilx";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7296,7 +7580,9 @@ export class ProfileIlx extends $kinds.KindObject<"ltm/profile/ilx"> {
  *
  * Kind `ltm/profile/imap`. Access: refer.
  */
-export class ProfileImap extends $kinds.KindObject<"ltm/profile/imap"> {
+export class ProfileImap extends $kinds.KindObject<
+  "ltm/profile/imap"
+> {
   static readonly KIND: "ltm/profile/imap";
   static readonly ACCESS: "refer";
 }
@@ -7306,7 +7592,9 @@ export class ProfileImap extends $kinds.KindObject<"ltm/profile/imap"> {
  *
  * Kind `ltm/profile/ipother`. Access: read.
  */
-export class ProfileIpother extends $kinds.KindObject<"ltm/profile/ipother"> {
+export class ProfileIpother extends $kinds.KindObject<
+  "ltm/profile/ipother"
+> {
   static readonly KIND: "ltm/profile/ipother";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7326,7 +7614,9 @@ export class ProfileIpother extends $kinds.KindObject<"ltm/profile/ipother"> {
  *
  * Kind `ltm/profile/ipsecalg`. Access: read.
  */
-export class ProfileIpsecalg extends $kinds.KindObject<"ltm/profile/ipsecalg"> {
+export class ProfileIpsecalg extends $kinds.KindObject<
+  "ltm/profile/ipsecalg"
+> {
   static readonly KIND: "ltm/profile/ipsecalg";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7354,7 +7644,9 @@ export class ProfileIpsecalg extends $kinds.KindObject<"ltm/profile/ipsecalg"> {
  *
  * Kind `ltm/profile/json`. Access: refer.
  */
-export class ProfileJson extends $kinds.KindObject<"ltm/profile/json"> {
+export class ProfileJson extends $kinds.KindObject<
+  "ltm/profile/json"
+> {
   static readonly KIND: "ltm/profile/json";
   static readonly ACCESS: "refer";
 }
@@ -7364,7 +7656,9 @@ export class ProfileJson extends $kinds.KindObject<"ltm/profile/json"> {
  *
  * Kind `ltm/profile/map-t`. Access: read.
  */
-export class ProfileMapT extends $kinds.KindObject<"ltm/profile/map-t"> {
+export class ProfileMapT extends $kinds.KindObject<
+  "ltm/profile/map-t"
+> {
   static readonly KIND: "ltm/profile/map-t";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7398,7 +7692,9 @@ export class ProfileMapT extends $kinds.KindObject<"ltm/profile/map-t"> {
  *
  * Kind `ltm/profile/mblb`. Access: read.
  */
-export class ProfileMblb extends $kinds.KindObject<"ltm/profile/mblb"> {
+export class ProfileMblb extends $kinds.KindObject<
+  "ltm/profile/mblb"
+> {
   static readonly KIND: "ltm/profile/mblb";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7436,7 +7732,9 @@ export class ProfileMblb extends $kinds.KindObject<"ltm/profile/mblb"> {
  *
  * Kind `ltm/profile/mqtt`. Access: read.
  */
-export class ProfileMqtt extends $kinds.KindObject<"ltm/profile/mqtt"> {
+export class ProfileMqtt extends $kinds.KindObject<
+  "ltm/profile/mqtt"
+> {
   static readonly KIND: "ltm/profile/mqtt";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7454,8 +7752,9 @@ export class ProfileMqtt extends $kinds.KindObject<"ltm/profile/mqtt"> {
  *
  * Kind `ltm/profile/mr-ratelimit`. Access: refer.
  */
-export class ProfileMrRatelimit
-  extends $kinds.KindObject<"ltm/profile/mr-ratelimit"> {
+export class ProfileMrRatelimit extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit"
+> {
   static readonly KIND: "ltm/profile/mr-ratelimit";
   static readonly ACCESS: "refer";
 }
@@ -7465,8 +7764,9 @@ export class ProfileMrRatelimit
  *
  * Kind `ltm/profile/mr-ratelimit-action`. Access: refer.
  */
-export class ProfileMrRatelimitAction
-  extends $kinds.KindObject<"ltm/profile/mr-ratelimit-action"> {
+export class ProfileMrRatelimitAction extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit-action"
+> {
   static readonly KIND: "ltm/profile/mr-ratelimit-action";
   static readonly ACCESS: "refer";
 }
@@ -7476,7 +7776,9 @@ export class ProfileMrRatelimitAction
  *
  * Kind `ltm/profile/mssql`. Access: refer.
  */
-export class ProfileMssql extends $kinds.KindObject<"ltm/profile/mssql"> {
+export class ProfileMssql extends $kinds.KindObject<
+  "ltm/profile/mssql"
+> {
   static readonly KIND: "ltm/profile/mssql";
   static readonly ACCESS: "refer";
 }
@@ -7486,8 +7788,9 @@ export class ProfileMssql extends $kinds.KindObject<"ltm/profile/mssql"> {
  *
  * Kind `ltm/profile/nat-stats`. Access: refer.
  */
-export class ProfileNatStats
-  extends $kinds.KindObject<"ltm/profile/nat-stats"> {
+export class ProfileNatStats extends $kinds.KindObject<
+  "ltm/profile/nat-stats"
+> {
   static readonly KIND: "ltm/profile/nat-stats";
   static readonly ACCESS: "refer";
 }
@@ -7497,7 +7800,9 @@ export class ProfileNatStats
  *
  * Kind `ltm/profile/netflow`. Access: read.
  */
-export class ProfileNetflow extends $kinds.KindObject<"ltm/profile/netflow"> {
+export class ProfileNetflow extends $kinds.KindObject<
+  "ltm/profile/netflow"
+> {
   static readonly KIND: "ltm/profile/netflow";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7517,7 +7822,9 @@ export class ProfileNetflow extends $kinds.KindObject<"ltm/profile/netflow"> {
  *
  * Kind `ltm/profile/ntlm`. Access: read.
  */
-export class ProfileNtlm extends $kinds.KindObject<"ltm/profile/ntlm"> {
+export class ProfileNtlm extends $kinds.KindObject<
+  "ltm/profile/ntlm"
+> {
   static readonly KIND: "ltm/profile/ntlm";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7557,7 +7864,9 @@ export class ProfileNtlm extends $kinds.KindObject<"ltm/profile/ntlm"> {
  *
  * Kind `ltm/profile/ocsp`. Access: refer.
  */
-export class ProfileOcsp extends $kinds.KindObject<"ltm/profile/ocsp"> {
+export class ProfileOcsp extends $kinds.KindObject<
+  "ltm/profile/ocsp"
+> {
   static readonly KIND: "ltm/profile/ocsp";
   static readonly ACCESS: "refer";
 }
@@ -7567,8 +7876,9 @@ export class ProfileOcsp extends $kinds.KindObject<"ltm/profile/ocsp"> {
  *
  * Kind `ltm/profile/ocsp-stapling-params`. Access: read.
  */
-export class ProfileOcspStaplingParams
-  extends $kinds.KindObject<"ltm/profile/ocsp-stapling-params"> {
+export class ProfileOcspStaplingParams extends $kinds.KindObject<
+  "ltm/profile/ocsp-stapling-params"
+> {
   static readonly KIND: "ltm/profile/ocsp-stapling-params";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7620,8 +7930,9 @@ export class ProfileOcspStaplingParams
  *
  * Kind `ltm/profile/one-connect`. Access: manage.
  */
-export class ProfileOneConnect
-  extends $kinds.KindObject<"ltm/profile/one-connect"> {
+export class ProfileOneConnect extends $kinds.KindObject<
+  "ltm/profile/one-connect"
+> {
   static readonly KIND: "ltm/profile/one-connect";
   static readonly ACCESS: "manage";
   /** app-service. */
@@ -7675,12 +7986,11 @@ export interface ProfileOneConnectFields {
 }
 
 /** The changes to one `ltm/profile/one-connect` in a transaction. */
-export class ProfileOneConnectEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/one-connect",
-    ProfileOneConnectFields,
-    keyof ProfileOneConnectFields
-  > {
+export class ProfileOneConnectEdit extends $kinds.KindEdit<
+  "ltm/profile/one-connect",
+  ProfileOneConnectFields,
+  keyof ProfileOneConnectFields
+> {
   static readonly KIND: "ltm/profile/one-connect";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -7695,7 +8005,9 @@ export class ProfileOneConnectEdit
  *
  * Kind `ltm/profile/pcp`. Access: read.
  */
-export class ProfilePcp extends $kinds.KindObject<"ltm/profile/pcp"> {
+export class ProfilePcp extends $kinds.KindObject<
+  "ltm/profile/pcp"
+> {
   static readonly KIND: "ltm/profile/pcp";
   static readonly ACCESS: "read";
   /** announce-after-failover. Default: `disabled`. */
@@ -7739,7 +8051,9 @@ export class ProfilePcp extends $kinds.KindObject<"ltm/profile/pcp"> {
  *
  * Kind `ltm/profile/pop3`. Access: refer.
  */
-export class ProfilePop3 extends $kinds.KindObject<"ltm/profile/pop3"> {
+export class ProfilePop3 extends $kinds.KindObject<
+  "ltm/profile/pop3"
+> {
   static readonly KIND: "ltm/profile/pop3";
   static readonly ACCESS: "refer";
 }
@@ -7749,7 +8063,9 @@ export class ProfilePop3 extends $kinds.KindObject<"ltm/profile/pop3"> {
  *
  * Kind `ltm/profile/pptp`. Access: read.
  */
-export class ProfilePptp extends $kinds.KindObject<"ltm/profile/pptp"> {
+export class ProfilePptp extends $kinds.KindObject<
+  "ltm/profile/pptp"
+> {
   static readonly KIND: "ltm/profile/pptp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7773,7 +8089,9 @@ export class ProfilePptp extends $kinds.KindObject<"ltm/profile/pptp"> {
  *
  * Kind `ltm/profile/qoe`. Access: read.
  */
-export class ProfileQoe extends $kinds.KindObject<"ltm/profile/qoe"> {
+export class ProfileQoe extends $kinds.KindObject<
+  "ltm/profile/qoe"
+> {
   static readonly KIND: "ltm/profile/qoe";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7793,7 +8111,9 @@ export class ProfileQoe extends $kinds.KindObject<"ltm/profile/qoe"> {
  *
  * Kind `ltm/profile/quic`. Access: refer.
  */
-export class ProfileQuic extends $kinds.KindObject<"ltm/profile/quic"> {
+export class ProfileQuic extends $kinds.KindObject<
+  "ltm/profile/quic"
+> {
   static readonly KIND: "ltm/profile/quic";
   static readonly ACCESS: "refer";
 }
@@ -7803,7 +8123,9 @@ export class ProfileQuic extends $kinds.KindObject<"ltm/profile/quic"> {
  *
  * Kind `ltm/profile/radius`. Access: read.
  */
-export class ProfileRadius extends $kinds.KindObject<"ltm/profile/radius"> {
+export class ProfileRadius extends $kinds.KindObject<
+  "ltm/profile/radius"
+> {
   static readonly KIND: "ltm/profile/radius";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7829,7 +8151,9 @@ export class ProfileRadius extends $kinds.KindObject<"ltm/profile/radius"> {
  *
  * Kind `ltm/profile/ramcache`. Access: read.
  */
-export class ProfileRamcache extends $kinds.KindObject<"ltm/profile/ramcache"> {
+export class ProfileRamcache extends $kinds.KindObject<
+  "ltm/profile/ramcache"
+> {
   static readonly KIND: "ltm/profile/ramcache";
   static readonly ACCESS: "read";
   /** exact. */
@@ -7847,8 +8171,9 @@ export class ProfileRamcache extends $kinds.KindObject<"ltm/profile/ramcache"> {
  *
  * Kind `ltm/profile/request-adapt`. Access: read.
  */
-export class ProfileRequestAdapt
-  extends $kinds.KindObject<"ltm/profile/request-adapt"> {
+export class ProfileRequestAdapt extends $kinds.KindObject<
+  "ltm/profile/request-adapt"
+> {
   static readonly KIND: "ltm/profile/request-adapt";
   static readonly ACCESS: "read";
   /** allow-http-10. Default: `no`. */
@@ -7876,8 +8201,9 @@ export class ProfileRequestAdapt
  *
  * Kind `ltm/profile/request-log`. Access: read.
  */
-export class ProfileRequestLog
-  extends $kinds.KindObject<"ltm/profile/request-log"> {
+export class ProfileRequestLog extends $kinds.KindObject<
+  "ltm/profile/request-log"
+> {
   static readonly KIND: "ltm/profile/request-log";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -7935,8 +8261,9 @@ export class ProfileRequestLog
  *
  * Kind `ltm/profile/response-adapt`. Access: read.
  */
-export class ProfileResponseAdapt
-  extends $kinds.KindObject<"ltm/profile/response-adapt"> {
+export class ProfileResponseAdapt extends $kinds.KindObject<
+  "ltm/profile/response-adapt"
+> {
   static readonly KIND: "ltm/profile/response-adapt";
   static readonly ACCESS: "read";
   /** allow-http-10. Default: `no`. */
@@ -7964,7 +8291,9 @@ export class ProfileResponseAdapt
  *
  * Kind `ltm/profile/rewrite`. Access: read.
  */
-export class ProfileRewrite extends $kinds.KindObject<"ltm/profile/rewrite"> {
+export class ProfileRewrite extends $kinds.KindObject<
+  "ltm/profile/rewrite"
+> {
   static readonly KIND: "ltm/profile/rewrite";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8010,8 +8339,9 @@ export class ProfileRewrite extends $kinds.KindObject<"ltm/profile/rewrite"> {
  *
  * Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
  */
-export class ProfileRewriteUriRules
-  extends $kinds.KindObject<"ltm/profile/rewrite/uri-rules"> {
+export class ProfileRewriteUriRules extends $kinds.KindObject<
+  "ltm/profile/rewrite/uri-rules"
+> {
   static readonly KIND: "ltm/profile/rewrite/uri-rules";
   static readonly ACCESS: "refer";
 }
@@ -8021,7 +8351,9 @@ export class ProfileRewriteUriRules
  *
  * Kind `ltm/profile/rtsp`. Access: read.
  */
-export class ProfileRtsp extends $kinds.KindObject<"ltm/profile/rtsp"> {
+export class ProfileRtsp extends $kinds.KindObject<
+  "ltm/profile/rtsp"
+> {
   static readonly KIND: "ltm/profile/rtsp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8067,7 +8399,9 @@ export class ProfileRtsp extends $kinds.KindObject<"ltm/profile/rtsp"> {
  *
  * Kind `ltm/profile/sctp`. Access: read.
  */
-export class ProfileSctp extends $kinds.KindObject<"ltm/profile/sctp"> {
+export class ProfileSctp extends $kinds.KindObject<
+  "ltm/profile/sctp"
+> {
   static readonly KIND: "ltm/profile/sctp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8143,8 +8477,9 @@ export class ProfileSctp extends $kinds.KindObject<"ltm/profile/sctp"> {
  *
  * Kind `ltm/profile/server-ldap`. Access: read.
  */
-export class ProfileServerLdap
-  extends $kinds.KindObject<"ltm/profile/server-ldap"> {
+export class ProfileServerLdap extends $kinds.KindObject<
+  "ltm/profile/server-ldap"
+> {
   static readonly KIND: "ltm/profile/server-ldap";
   static readonly ACCESS: "read";
   /** activation-mode. Default: `none`. */
@@ -8164,8 +8499,9 @@ export class ProfileServerLdap
  *
  * Kind `ltm/profile/server-ssl`. Access: manage.
  */
-export class ProfileServerSsl
-  extends $kinds.KindObject<"ltm/profile/server-ssl"> {
+export class ProfileServerSsl extends $kinds.KindObject<
+  "ltm/profile/server-ssl"
+> {
   static readonly KIND: "ltm/profile/server-ssl";
   static readonly ACCESS: "manage";
   /** Certificate. */
@@ -8387,12 +8723,11 @@ export interface ProfileServerSslFields {
 }
 
 /** The changes to one `ltm/profile/server-ssl` in a transaction. */
-export class ProfileServerSslEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/server-ssl",
-    ProfileServerSslFields,
-    keyof ProfileServerSslFields
-  > {
+export class ProfileServerSslEdit extends $kinds.KindEdit<
+  "ltm/profile/server-ssl",
+  ProfileServerSslFields,
+  keyof ProfileServerSslFields
+> {
   static readonly KIND: "ltm/profile/server-ssl";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -8407,7 +8742,9 @@ export class ProfileServerSslEdit
  *
  * Kind `ltm/profile/service`. Access: refer.
  */
-export class ProfileService extends $kinds.KindObject<"ltm/profile/service"> {
+export class ProfileService extends $kinds.KindObject<
+  "ltm/profile/service"
+> {
   static readonly KIND: "ltm/profile/service";
   static readonly ACCESS: "refer";
 }
@@ -8417,7 +8754,9 @@ export class ProfileService extends $kinds.KindObject<"ltm/profile/service"> {
  *
  * Kind `ltm/profile/sip`. Access: read.
  */
-export class ProfileSip extends $kinds.KindObject<"ltm/profile/sip"> {
+export class ProfileSip extends $kinds.KindObject<
+  "ltm/profile/sip"
+> {
   static readonly KIND: "ltm/profile/sip";
   static readonly ACCESS: "read";
   /** alg-enable. Default: `disabled`. */
@@ -8475,7 +8814,9 @@ export class ProfileSip extends $kinds.KindObject<"ltm/profile/sip"> {
  *
  * Kind `ltm/profile/smtp`. Access: read.
  */
-export class ProfileSmtp extends $kinds.KindObject<"ltm/profile/smtp"> {
+export class ProfileSmtp extends $kinds.KindObject<
+  "ltm/profile/smtp"
+> {
   static readonly KIND: "ltm/profile/smtp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8493,7 +8834,9 @@ export class ProfileSmtp extends $kinds.KindObject<"ltm/profile/smtp"> {
  *
  * Kind `ltm/profile/smtps`. Access: read.
  */
-export class ProfileSmtps extends $kinds.KindObject<"ltm/profile/smtps"> {
+export class ProfileSmtps extends $kinds.KindObject<
+  "ltm/profile/smtps"
+> {
   static readonly KIND: "ltm/profile/smtps";
   static readonly ACCESS: "read";
   /** activation-mode. Default: `none`. */
@@ -8513,7 +8856,9 @@ export class ProfileSmtps extends $kinds.KindObject<"ltm/profile/smtps"> {
  *
  * Kind `ltm/profile/socks`. Access: read.
  */
-export class ProfileSocks extends $kinds.KindObject<"ltm/profile/socks"> {
+export class ProfileSocks extends $kinds.KindObject<
+  "ltm/profile/socks"
+> {
   static readonly KIND: "ltm/profile/socks";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8541,8 +8886,9 @@ export class ProfileSocks extends $kinds.KindObject<"ltm/profile/socks"> {
  *
  * Kind `ltm/profile/splitsessionclient`. Access: read.
  */
-export class ProfileSplitsessionclient
-  extends $kinds.KindObject<"ltm/profile/splitsessionclient"> {
+export class ProfileSplitsessionclient extends $kinds.KindObject<
+  "ltm/profile/splitsessionclient"
+> {
   static readonly KIND: "ltm/profile/splitsessionclient";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8564,8 +8910,9 @@ export class ProfileSplitsessionclient
  *
  * Kind `ltm/profile/splitsessionserver`. Access: read.
  */
-export class ProfileSplitsessionserver
-  extends $kinds.KindObject<"ltm/profile/splitsessionserver"> {
+export class ProfileSplitsessionserver extends $kinds.KindObject<
+  "ltm/profile/splitsessionserver"
+> {
   static readonly KIND: "ltm/profile/splitsessionserver";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8587,7 +8934,9 @@ export class ProfileSplitsessionserver
  *
  * Kind `ltm/profile/sse`. Access: refer.
  */
-export class ProfileSse extends $kinds.KindObject<"ltm/profile/sse"> {
+export class ProfileSse extends $kinds.KindObject<
+  "ltm/profile/sse"
+> {
   static readonly KIND: "ltm/profile/sse";
   static readonly ACCESS: "refer";
 }
@@ -8597,8 +8946,9 @@ export class ProfileSse extends $kinds.KindObject<"ltm/profile/sse"> {
  *
  * Kind `ltm/profile/statistics`. Access: read.
  */
-export class ProfileStatistics
-  extends $kinds.KindObject<"ltm/profile/statistics"> {
+export class ProfileStatistics extends $kinds.KindObject<
+  "ltm/profile/statistics"
+> {
   static readonly KIND: "ltm/profile/statistics";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -8680,7 +9030,9 @@ export class ProfileStatistics
  *
  * Kind `ltm/profile/stream`. Access: manage.
  */
-export class ProfileStream extends $kinds.KindObject<"ltm/profile/stream"> {
+export class ProfileStream extends $kinds.KindObject<
+  "ltm/profile/stream"
+> {
   static readonly KIND: "ltm/profile/stream";
   static readonly ACCESS: "manage";
   /** app-service. */
@@ -8722,12 +9074,11 @@ export interface ProfileStreamFields {
 }
 
 /** The changes to one `ltm/profile/stream` in a transaction. */
-export class ProfileStreamEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/stream",
-    ProfileStreamFields,
-    keyof ProfileStreamFields
-  > {
+export class ProfileStreamEdit extends $kinds.KindEdit<
+  "ltm/profile/stream",
+  ProfileStreamFields,
+  keyof ProfileStreamFields
+> {
   static readonly KIND: "ltm/profile/stream";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -8742,7 +9093,9 @@ export class ProfileStreamEdit
  *
  * Kind `ltm/profile/tcp`. Access: manage.
  */
-export class ProfileTcp extends $kinds.KindObject<"ltm/profile/tcp"> {
+export class ProfileTcp extends $kinds.KindObject<
+  "ltm/profile/tcp"
+> {
   static readonly KIND: "ltm/profile/tcp";
   static readonly ACCESS: "manage";
   /** abc. Default: `enabled`. */
@@ -9084,12 +9437,11 @@ export interface ProfileTcpFields {
 }
 
 /** The changes to one `ltm/profile/tcp` in a transaction. */
-export class ProfileTcpEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/tcp",
-    ProfileTcpFields,
-    keyof ProfileTcpFields
-  > {
+export class ProfileTcpEdit extends $kinds.KindEdit<
+  "ltm/profile/tcp",
+  ProfileTcpFields,
+  keyof ProfileTcpFields
+> {
   static readonly KIND: "ltm/profile/tcp";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9104,8 +9456,9 @@ export class ProfileTcpEdit
  *
  * Kind `ltm/profile/tcp-analytics`. Access: read.
  */
-export class ProfileTcpAnalytics
-  extends $kinds.KindObject<"ltm/profile/tcp-analytics"> {
+export class ProfileTcpAnalytics extends $kinds.KindObject<
+  "ltm/profile/tcp-analytics"
+> {
   static readonly KIND: "ltm/profile/tcp-analytics";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9149,7 +9502,9 @@ export class ProfileTcpAnalytics
  *
  * Kind `ltm/profile/tdr`. Access: refer.
  */
-export class ProfileTdr extends $kinds.KindObject<"ltm/profile/tdr"> {
+export class ProfileTdr extends $kinds.KindObject<
+  "ltm/profile/tdr"
+> {
   static readonly KIND: "ltm/profile/tdr";
   static readonly ACCESS: "refer";
 }
@@ -9159,8 +9514,9 @@ export class ProfileTdr extends $kinds.KindObject<"ltm/profile/tdr"> {
  *
  * Kind `ltm/profile/tdr/filters`. Access: refer.
  */
-export class ProfileTdrFilters
-  extends $kinds.KindObject<"ltm/profile/tdr/filters"> {
+export class ProfileTdrFilters extends $kinds.KindObject<
+  "ltm/profile/tdr/filters"
+> {
   static readonly KIND: "ltm/profile/tdr/filters";
   static readonly ACCESS: "refer";
 }
@@ -9170,7 +9526,9 @@ export class ProfileTdrFilters
  *
  * Kind `ltm/profile/tftp`. Access: read.
  */
-export class ProfileTftp extends $kinds.KindObject<"ltm/profile/tftp"> {
+export class ProfileTftp extends $kinds.KindObject<
+  "ltm/profile/tftp"
+> {
   static readonly KIND: "ltm/profile/tftp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9194,8 +9552,9 @@ export class ProfileTftp extends $kinds.KindObject<"ltm/profile/tftp"> {
  *
  * Kind `ltm/profile/traffic-acceleration`. Access: read.
  */
-export class ProfileTrafficAcceleration
-  extends $kinds.KindObject<"ltm/profile/traffic-acceleration"> {
+export class ProfileTrafficAcceleration extends $kinds.KindObject<
+  "ltm/profile/traffic-acceleration"
+> {
   static readonly KIND: "ltm/profile/traffic-acceleration";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9219,7 +9578,9 @@ export class ProfileTrafficAcceleration
  *
  * Kind `ltm/profile/udp`. Access: manage.
  */
-export class ProfileUdp extends $kinds.KindObject<"ltm/profile/udp"> {
+export class ProfileUdp extends $kinds.KindObject<
+  "ltm/profile/udp"
+> {
   static readonly KIND: "ltm/profile/udp";
   static readonly ACCESS: "manage";
   /** allow-no-payload. Default: `disabled`. */
@@ -9297,12 +9658,11 @@ export interface ProfileUdpFields {
 }
 
 /** The changes to one `ltm/profile/udp` in a transaction. */
-export class ProfileUdpEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/udp",
-    ProfileUdpFields,
-    keyof ProfileUdpFields
-  > {
+export class ProfileUdpEdit extends $kinds.KindEdit<
+  "ltm/profile/udp",
+  ProfileUdpFields,
+  keyof ProfileUdpFields
+> {
   static readonly KIND: "ltm/profile/udp";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9317,7 +9677,9 @@ export class ProfileUdpEdit
  *
  * Kind `ltm/profile/wa-cache`. Access: refer.
  */
-export class ProfileWaCache extends $kinds.KindObject<"ltm/profile/wa-cache"> {
+export class ProfileWaCache extends $kinds.KindObject<
+  "ltm/profile/wa-cache"
+> {
   static readonly KIND: "ltm/profile/wa-cache";
   static readonly ACCESS: "refer";
 }
@@ -9327,8 +9689,9 @@ export class ProfileWaCache extends $kinds.KindObject<"ltm/profile/wa-cache"> {
  *
  * Kind `ltm/profile/web-acceleration`. Access: manage.
  */
-export class ProfileWebAcceleration
-  extends $kinds.KindObject<"ltm/profile/web-acceleration"> {
+export class ProfileWebAcceleration extends $kinds.KindObject<
+  "ltm/profile/web-acceleration"
+> {
   static readonly KIND: "ltm/profile/web-acceleration";
   static readonly ACCESS: "manage";
   /** app-service. */
@@ -9406,12 +9769,11 @@ export interface ProfileWebAccelerationFields {
 }
 
 /** The changes to one `ltm/profile/web-acceleration` in a transaction. */
-export class ProfileWebAccelerationEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/web-acceleration",
-    ProfileWebAccelerationFields,
-    keyof ProfileWebAccelerationFields
-  > {
+export class ProfileWebAccelerationEdit extends $kinds.KindEdit<
+  "ltm/profile/web-acceleration",
+  ProfileWebAccelerationFields,
+  keyof ProfileWebAccelerationFields
+> {
   static readonly KIND: "ltm/profile/web-acceleration";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9426,8 +9788,9 @@ export class ProfileWebAccelerationEdit
  *
  * Kind `ltm/profile/web-security`. Access: read.
  */
-export class ProfileWebSecurity
-  extends $kinds.KindObject<"ltm/profile/web-security"> {
+export class ProfileWebSecurity extends $kinds.KindObject<
+  "ltm/profile/web-security"
+> {
   static readonly KIND: "ltm/profile/web-security";
   static readonly ACCESS: "read";
   /** defaults-from. */
@@ -9441,8 +9804,9 @@ export class ProfileWebSecurity
  *
  * Kind `ltm/profile/websocket`. Access: read.
  */
-export class ProfileWebsocket
-  extends $kinds.KindObject<"ltm/profile/websocket"> {
+export class ProfileWebsocket extends $kinds.KindObject<
+  "ltm/profile/websocket"
+> {
   static readonly KIND: "ltm/profile/websocket";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9462,7 +9826,9 @@ export class ProfileWebsocket
  *
  * Kind `ltm/profile/xml`. Access: read.
  */
-export class ProfileXml extends $kinds.KindObject<"ltm/profile/xml"> {
+export class ProfileXml extends $kinds.KindObject<
+  "ltm/profile/xml"
+> {
   static readonly KIND: "ltm/profile/xml";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9486,7 +9852,9 @@ export class ProfileXml extends $kinds.KindObject<"ltm/profile/xml"> {
  *
  * Kind `ltm/rule`. Access: manage.
  */
-export class Rule extends $kinds.KindObject<"ltm/rule"> {
+export class Rule extends $kinds.KindObject<
+  "ltm/rule"
+> {
   static readonly KIND: "ltm/rule";
   static readonly ACCESS: "manage";
   /** Definition. */
@@ -9548,8 +9916,11 @@ export interface RuleFields {
 }
 
 /** The changes to one `ltm/rule` in a transaction. */
-export class RuleEdit
-  extends $kinds.KindEdit<"ltm/rule", RuleFields, keyof RuleFields> {
+export class RuleEdit extends $kinds.KindEdit<
+  "ltm/rule",
+  RuleFields,
+  keyof RuleFields
+> {
   static readonly KIND: "ltm/rule";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9564,7 +9935,9 @@ export class RuleEdit
  *
  * Kind `ltm/rule-profiler`. Access: refer.
  */
-export class RuleProfiler extends $kinds.KindObject<"ltm/rule-profiler"> {
+export class RuleProfiler extends $kinds.KindObject<
+  "ltm/rule-profiler"
+> {
   static readonly KIND: "ltm/rule-profiler";
   static readonly ACCESS: "refer";
 }
@@ -9574,7 +9947,9 @@ export class RuleProfiler extends $kinds.KindObject<"ltm/rule-profiler"> {
  *
  * Kind `ltm/snat`. Access: read.
  */
-export class Snat extends $kinds.KindObject<"ltm/snat"> {
+export class Snat extends $kinds.KindObject<
+  "ltm/snat"
+> {
   static readonly KIND: "ltm/snat";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9608,7 +9983,9 @@ export class Snat extends $kinds.KindObject<"ltm/snat"> {
  *
  * Kind `ltm/snat-translation`. Access: read.
  */
-export class SnatTranslation extends $kinds.KindObject<"ltm/snat-translation"> {
+export class SnatTranslation extends $kinds.KindObject<
+  "ltm/snat-translation"
+> {
   static readonly KIND: "ltm/snat-translation";
   static readonly ACCESS: "read";
   /** address. */
@@ -9648,7 +10025,9 @@ export class SnatTranslation extends $kinds.KindObject<"ltm/snat-translation"> {
  *
  * Kind `ltm/snatpool`. Access: read.
  */
-export class Snatpool extends $kinds.KindObject<"ltm/snatpool"> {
+export class Snatpool extends $kinds.KindObject<
+  "ltm/snatpool"
+> {
   static readonly KIND: "ltm/snatpool";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9668,7 +10047,9 @@ export class Snatpool extends $kinds.KindObject<"ltm/snatpool"> {
  *
  * Kind `ltm/tacdb/customdb`. Access: read.
  */
-export class TacdbCustomdb extends $kinds.KindObject<"ltm/tacdb/customdb"> {
+export class TacdbCustomdb extends $kinds.KindObject<
+  "ltm/tacdb/customdb"
+> {
   static readonly KIND: "ltm/tacdb/customdb";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9706,8 +10087,9 @@ export class TacdbCustomdb extends $kinds.KindObject<"ltm/tacdb/customdb"> {
  *
  * Kind `ltm/tacdb/customdb-file`. Access: read.
  */
-export class TacdbCustomdbFile
-  extends $kinds.KindObject<"ltm/tacdb/customdb-file"> {
+export class TacdbCustomdbFile extends $kinds.KindObject<
+  "ltm/tacdb/customdb-file"
+> {
   static readonly KIND: "ltm/tacdb/customdb-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9745,7 +10127,9 @@ export class TacdbCustomdbFile
  *
  * Kind `ltm/tacdb/licenseddb`. Access: read.
  */
-export class TacdbLicenseddb extends $kinds.KindObject<"ltm/tacdb/licenseddb"> {
+export class TacdbLicenseddb extends $kinds.KindObject<
+  "ltm/tacdb/licenseddb"
+> {
   static readonly KIND: "ltm/tacdb/licenseddb";
   static readonly ACCESS: "read";
   /** last-sync-datetime. */
@@ -9763,8 +10147,9 @@ export class TacdbLicenseddb extends $kinds.KindObject<"ltm/tacdb/licenseddb"> {
  *
  * Kind `ltm/tacdb/licenseddb-file`. Access: read.
  */
-export class TacdbLicenseddbFile
-  extends $kinds.KindObject<"ltm/tacdb/licenseddb-file"> {
+export class TacdbLicenseddbFile extends $kinds.KindObject<
+  "ltm/tacdb/licenseddb-file"
+> {
   static readonly KIND: "ltm/tacdb/licenseddb-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9802,7 +10187,9 @@ export class TacdbLicenseddbFile
  *
  * Kind `ltm/tacdb/query`. Access: refer.
  */
-export class TacdbQuery extends $kinds.KindObject<"ltm/tacdb/query"> {
+export class TacdbQuery extends $kinds.KindObject<
+  "ltm/tacdb/query"
+> {
   static readonly KIND: "ltm/tacdb/query";
   static readonly ACCESS: "refer";
 }
@@ -9812,7 +10199,9 @@ export class TacdbQuery extends $kinds.KindObject<"ltm/tacdb/query"> {
  *
  * Kind `ltm/traffic-class`. Access: read.
  */
-export class TrafficClass extends $kinds.KindObject<"ltm/traffic-class"> {
+export class TrafficClass extends $kinds.KindObject<
+  "ltm/traffic-class"
+> {
   static readonly KIND: "ltm/traffic-class";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -9844,8 +10233,9 @@ export class TrafficClass extends $kinds.KindObject<"ltm/traffic-class"> {
  *
  * Kind `ltm/traffic-matching-criteria`. Access: refer.
  */
-export class TrafficMatchingCriteria
-  extends $kinds.KindObject<"ltm/traffic-matching-criteria"> {
+export class TrafficMatchingCriteria extends $kinds.KindObject<
+  "ltm/traffic-matching-criteria"
+> {
   static readonly KIND: "ltm/traffic-matching-criteria";
   static readonly ACCESS: "refer";
 }
@@ -9855,8 +10245,9 @@ export class TrafficMatchingCriteria
  *
  * Kind `ltm/urlcat-cloud-cache`. Access: read.
  */
-export class UrlcatCloudCache
-  extends $kinds.KindObject<"ltm/urlcat-cloud-cache"> {
+export class UrlcatCloudCache extends $kinds.KindObject<
+  "ltm/urlcat-cloud-cache"
+> {
   static readonly KIND: "ltm/urlcat-cloud-cache";
   static readonly ACCESS: "read";
   /** url. */
@@ -9868,7 +10259,9 @@ export class UrlcatCloudCache
  *
  * Kind `ltm/urlcat-query`. Access: refer.
  */
-export class UrlcatQuery extends $kinds.KindObject<"ltm/urlcat-query"> {
+export class UrlcatQuery extends $kinds.KindObject<
+  "ltm/urlcat-query"
+> {
   static readonly KIND: "ltm/urlcat-query";
   static readonly ACCESS: "refer";
 }
@@ -9878,7 +10271,9 @@ export class UrlcatQuery extends $kinds.KindObject<"ltm/urlcat-query"> {
  *
  * Kind `ltm/virtual`. Access: manage.
  */
-export class Virtual extends $kinds.KindObject<"ltm/virtual"> {
+export class Virtual extends $kinds.KindObject<
+  "ltm/virtual"
+> {
   static readonly KIND: "ltm/virtual";
   static readonly ACCESS: "manage";
   /** Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
@@ -10225,12 +10620,11 @@ export interface VirtualParts {
 }
 
 /** The changes to one `ltm/virtual` in a transaction. */
-export class VirtualEdit
-  extends $kinds.KindEdit<
-    "ltm/virtual",
-    VirtualFields & VirtualParts,
-    keyof VirtualFields
-  > {
+export class VirtualEdit extends $kinds.KindEdit<
+  "ltm/virtual",
+  VirtualFields & VirtualParts,
+  keyof VirtualFields
+> {
   static readonly KIND: "ltm/virtual";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -10249,7 +10643,9 @@ export class VirtualEdit
  *
  * Kind `ltm/virtual-address`. Access: read.
  */
-export class VirtualAddress extends $kinds.KindObject<"ltm/virtual-address"> {
+export class VirtualAddress extends $kinds.KindObject<
+  "ltm/virtual-address"
+> {
   static readonly KIND: "ltm/virtual-address";
   static readonly ACCESS: "read";
   /** address. */
@@ -10293,8 +10689,9 @@ export class VirtualAddress extends $kinds.KindObject<"ltm/virtual-address"> {
  *
  * Kind `ltm/virtual/fw-active`. Access: read.
  */
-export class VirtualFwActive
-  extends $kinds.KindObject<"ltm/virtual/fw-active"> {
+export class VirtualFwActive extends $kinds.KindObject<
+  "ltm/virtual/fw-active"
+> {
   static readonly KIND: "ltm/virtual/fw-active";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -10332,8 +10729,9 @@ export class VirtualFwActive
  *
  * Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
  */
-export class VirtualFwEnforcedPolicyRules
-  extends $kinds.KindObject<"ltm/virtual/fw-enforced-policy-rules"> {
+export class VirtualFwEnforcedPolicyRules extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules"
+> {
   static readonly KIND: "ltm/virtual/fw-enforced-policy-rules";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -10371,8 +10769,9 @@ export class VirtualFwEnforcedPolicyRules
  *
  * Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
  */
-export class VirtualFwStagedPolicyRules
-  extends $kinds.KindObject<"ltm/virtual/fw-staged-policy-rules"> {
+export class VirtualFwStagedPolicyRules extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules"
+> {
   static readonly KIND: "ltm/virtual/fw-staged-policy-rules";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -10410,7 +10809,9 @@ export class VirtualFwStagedPolicyRules
  *
  * Kind `ltm/virtual/policies`. Access: manage.
  */
-export class VirtualPolicies extends $kinds.KindObject<"ltm/virtual/policies"> {
+export class VirtualPolicies extends $kinds.KindObject<
+  "ltm/virtual/policies"
+> {
   static readonly KIND: "ltm/virtual/policies";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -10418,12 +10819,11 @@ export class VirtualPolicies extends $kinds.KindObject<"ltm/virtual/policies"> {
 }
 
 /** The changes to one `ltm/virtual/policies` in a transaction. */
-export class VirtualPoliciesEdit
-  extends $kinds.KindEdit<
-    "ltm/virtual/policies",
-    Record<string, never>,
-    never
-  > {
+export class VirtualPoliciesEdit extends $kinds.KindEdit<
+  "ltm/virtual/policies",
+  Record<string, never>,
+  never
+> {
   static readonly KIND: "ltm/virtual/policies";
 }
 
@@ -10432,7 +10832,9 @@ export class VirtualPoliciesEdit
  *
  * Kind `ltm/virtual/profiles`. Access: manage.
  */
-export class VirtualProfiles extends $kinds.KindObject<"ltm/virtual/profiles"> {
+export class VirtualProfiles extends $kinds.KindObject<
+  "ltm/virtual/profiles"
+> {
   static readonly KIND: "ltm/virtual/profiles";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -10454,12 +10856,11 @@ export interface VirtualProfilesFields {
 }
 
 /** The changes to one `ltm/virtual/profiles` in a transaction. */
-export class VirtualProfilesEdit
-  extends $kinds.KindEdit<
-    "ltm/virtual/profiles",
-    VirtualProfilesFields,
-    keyof VirtualProfilesFields
-  > {
+export class VirtualProfilesEdit extends $kinds.KindEdit<
+  "ltm/virtual/profiles",
+  VirtualProfilesFields,
+  keyof VirtualProfilesFields
+> {
   static readonly KIND: "ltm/virtual/profiles";
 }
 
@@ -10468,8 +10869,9 @@ export class VirtualProfilesEdit
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
  */
-export class VirtualSecurityNatRules
-  extends $kinds.KindObject<"ltm/virtual/security-nat-rules"> {
+export class VirtualSecurityNatRules extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules"
+> {
   static readonly KIND: "ltm/virtual/security-nat-rules";
   static readonly ACCESS: "read";
   /** app-service. */

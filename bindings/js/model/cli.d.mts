@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `cli`. Access: refer.
  */
-export class Cli extends $kinds.KindObject<"cli"> {
+export class Cli extends $kinds.KindObject<
+  "cli"
+> {
   static readonly KIND: "cli";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Cli extends $kinds.KindObject<"cli"> {
  *
  * Kind `cli/admin-partitions`. Access: read.
  */
-export class AdminPartitions extends $kinds.KindObject<"cli/admin-partitions"> {
+export class AdminPartitions extends $kinds.KindObject<
+  "cli/admin-partitions"
+> {
   static readonly KIND: "cli/admin-partitions";
   static readonly ACCESS: "read";
   /** update-partition. */
@@ -37,7 +41,9 @@ export class AdminPartitions extends $kinds.KindObject<"cli/admin-partitions"> {
  *
  * Kind `cli/alias/private`. Access: read.
  */
-export class AliasPrivate extends $kinds.KindObject<"cli/alias/private"> {
+export class AliasPrivate extends $kinds.KindObject<
+  "cli/alias/private"
+> {
   static readonly KIND: "cli/alias/private";
   static readonly ACCESS: "read";
   /** tm-command. */
@@ -55,7 +61,9 @@ export class AliasPrivate extends $kinds.KindObject<"cli/alias/private"> {
  *
  * Kind `cli/alias/shared`. Access: read.
  */
-export class AliasShared extends $kinds.KindObject<"cli/alias/shared"> {
+export class AliasShared extends $kinds.KindObject<
+  "cli/alias/shared"
+> {
   static readonly KIND: "cli/alias/shared";
   static readonly ACCESS: "read";
   /** tm-command. */
@@ -71,7 +79,9 @@ export class AliasShared extends $kinds.KindObject<"cli/alias/shared"> {
  *
  * Kind `cli/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject<"cli/global-settings"> {
+export class GlobalSettings extends $kinds.KindObject<
+  "cli/global-settings"
+> {
   static readonly KIND: "cli/global-settings";
   static readonly ACCESS: "read";
   /** audit. */
@@ -91,7 +101,9 @@ export class GlobalSettings extends $kinds.KindObject<"cli/global-settings"> {
  *
  * Kind `cli/history`. Access: refer.
  */
-export class History extends $kinds.KindObject<"cli/history"> {
+export class History extends $kinds.KindObject<
+  "cli/history"
+> {
   static readonly KIND: "cli/history";
   static readonly ACCESS: "refer";
 }
@@ -101,7 +113,9 @@ export class History extends $kinds.KindObject<"cli/history"> {
  *
  * Kind `cli/preference`. Access: read.
  */
-export class Preference extends $kinds.KindObject<"cli/preference"> {
+export class Preference extends $kinds.KindObject<
+  "cli/preference"
+> {
   static readonly KIND: "cli/preference";
   static readonly ACCESS: "read";
   /** alias-path. */
@@ -153,7 +167,9 @@ export class Preference extends $kinds.KindObject<"cli/preference"> {
  *
  * Kind `cli/script`. Access: manage.
  */
-export class Script extends $kinds.KindObject<"cli/script"> {
+export class Script extends $kinds.KindObject<
+  "cli/script"
+> {
   static readonly KIND: "cli/script";
   static readonly ACCESS: "manage";
   /** Definition. */
@@ -211,8 +227,11 @@ export interface ScriptFields {
 }
 
 /** The changes to one `cli/script` in a transaction. */
-export class ScriptEdit
-  extends $kinds.KindEdit<"cli/script", ScriptFields, keyof ScriptFields> {
+export class ScriptEdit extends $kinds.KindEdit<
+  "cli/script",
+  ScriptFields,
+  keyof ScriptFields
+> {
   static readonly KIND: "cli/script";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -227,7 +246,9 @@ export class ScriptEdit
  *
  * Kind `cli/transaction`. Access: refer.
  */
-export class TransactionObject extends $kinds.KindObject<"cli/transaction"> {
+export class TransactionObject extends $kinds.KindObject<
+  "cli/transaction"
+> {
   static readonly KIND: "cli/transaction";
   static readonly ACCESS: "refer";
 }
@@ -237,7 +258,9 @@ export class TransactionObject extends $kinds.KindObject<"cli/transaction"> {
  *
  * Kind `cli/version`. Access: read.
  */
-export class Version extends $kinds.KindObject<"cli/version"> {
+export class Version extends $kinds.KindObject<
+  "cli/version"
+> {
   static readonly KIND: "cli/version";
   static readonly ACCESS: "read";
   /** active. */
