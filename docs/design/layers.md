@@ -1183,7 +1183,7 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
 
 **Copy or in place.** A WAF policy keeps learning data, and an access profile keeps its sessions. A copy has none of these. A switch to a copy of an access profile, and its revert, end each open session of a profile with the scope `profile` or `virtual-server`, so the users log in again. A change in place keeps the open sessions with each scope, and they continue on the policy that they started with (LAB-79, LAB-93). The preview shows this effect on the unit of the virtual server. Thus the catalogue gives each cycle an activation setting, and an application can override it:
 
-**A limit of a WAF copy.** Do not switch to a WAF copy in a device group with `asm-sync` enabled. BIG-IP then replaces the WAF configuration of the other unit, and that unit can serve the copy with default values after a failover. The SDK does not refuse this yet.
+**A limit of a WAF copy.** The SDK refuses a WAF change through a copy in a device group with `asm-sync` enabled. `bigip-control-v3` and earlier do not refuse it, and the other unit can then serve the copy with default values after a failover. The list below gives the cause.
 
 - `copy`: the default for a WAF policy that is attached to traffic. The change is atomic at the switch, and a revert is a switch back.
 - `in-place`: the default for an access profile and for the firewall. The store and the apply are outside the switch, in an [exclusive footprint](execution-contracts.md#leases-claims-and-fences). The preview shows the weaker guarantee and the step where the change goes into effect. A revert restores the stored values and applies again.
