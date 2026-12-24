@@ -10237,26 +10237,38 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** Ciphers. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ciphers() const { return text_("ciphers"); }
+    /** Frequency of server authentication. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> authenticate() const { return text_("authenticate"); }
     /** Options. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> options() const { return text_("options"); }
+    /** Certificate chain depth. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> authenticate_depth() const { return integer_("authenticate-depth"); }
+    /** Name in the certificate of the server. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> authenticate_name() const { return text_("authenticate-name"); }
+    /** Trusted certificate authorities. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
+    /** Expired server certificate. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> expire_cert_response_control() const {
+        return text_("expire-cert-response-control");
+    }
+    /** Server certificate. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> peer_cert_mode() const { return text_("peer-cert-mode"); }
+    /** Server name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> server_name() const { return text_("server-name"); }
+    /** Untrusted server certificate. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> untrusted_cert_response_control() const {
+        return text_("untrusted-cert-response-control");
+    }
     /** alert-timeout. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> alert_timeout() const { return text_("alert-timeout"); }
     /** allow-expired-crl. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> allow_expired_crl() const { return text_("allow-expired-crl"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** authenticate. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authenticate() const { return text_("authenticate"); }
-    /** authenticate-depth. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> authenticate_depth() const { return integer_("authenticate-depth"); }
-    /** authenticate-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authenticate_name() const { return text_("authenticate-name"); }
     /** bypass-on-client-cert-fail. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> bypass_on_client_cert_fail() const { return text_("bypass-on-client-cert-fail"); }
     /** bypass-on-handshake-alert. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> bypass_on_handshake_alert() const { return text_("bypass-on-handshake-alert"); }
-    /** ca-file. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
     /** cache-size. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
     /** cache-timeout. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10265,10 +10277,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> crl_file() const { return text_("crl-file"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** expire-cert-response-control. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> expire_cert_response_control() const {
-        return text_("expire-cert-response-control");
-    }
     /** generic-alert. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> generic_alert() const { return text_("generic-alert"); }
     /** handshake-timeout. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10285,8 +10293,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
-    /** peer-cert-mode. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> peer_cert_mode() const { return text_("peer-cert-mode"); }
     /** proxy-ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_ssl() const { return text_("proxy-ssl"); }
     /** proxy-ssl-passthrough. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10301,8 +10307,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> retain_certificate() const { return text_("retain-certificate"); }
     /** secure-renegotiation. Default: `request`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> secure_renegotiation() const { return text_("secure-renegotiation"); }
-    /** server-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> server_name() const { return text_("server-name"); }
     /** session-mirroring. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> session_mirroring() const { return text_("session-mirroring"); }
     /** session-ticket. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10321,11 +10325,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> strict_resume() const { return text_("strict-resume"); }
     /** unclean-shutdown. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> unclean_shutdown() const { return text_("unclean-shutdown"); }
-    /** untrusted-cert-response-control. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> untrusted_cert_response_control() const {
-        return text_("untrusted-cert-response-control");
-    }
 };
 
 /**
@@ -10367,10 +10366,46 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void ciphers(::std::string_view value) { assign_("ciphers", ::bigip::Value(value)); }
     /** Gives `ciphers` back its default. */
     void clear_ciphers() { unset_("ciphers"); }
+    /** Sets `authenticate`. */
+    void authenticate(::std::string_view value) { assign_("authenticate", ::bigip::Value(value)); }
+    /** Gives `authenticate` back its default. */
+    void clear_authenticate() { unset_("authenticate"); }
     /** Sets `options`. */
     void options(::std::string_view value) { assign_("options", ::bigip::Value(value)); }
     /** Gives `options` back its default. */
     void clear_options() { unset_("options"); }
+    /** Sets `authenticate-depth`. */
+    void authenticate_depth(::std::int64_t value) { assign_("authenticate-depth", ::bigip::Value(value)); }
+    /** Gives `authenticate-depth` back its default. */
+    void clear_authenticate_depth() { unset_("authenticate-depth"); }
+    /** Sets `authenticate-name`. */
+    void authenticate_name(::std::string_view value) { assign_("authenticate-name", ::bigip::Value(value)); }
+    /** Gives `authenticate-name` back its default. */
+    void clear_authenticate_name() { unset_("authenticate-name"); }
+    /** Sets `ca-file`. */
+    void ca_file(::std::string_view value) { assign_("ca-file", ::bigip::Value(value)); }
+    /** Gives `ca-file` back its default. */
+    void clear_ca_file() { unset_("ca-file"); }
+    /** Sets `expire-cert-response-control`. */
+    void expire_cert_response_control(::std::string_view value) {
+        assign_("expire-cert-response-control", ::bigip::Value(value));
+    }
+    /** Gives `expire-cert-response-control` back its default. */
+    void clear_expire_cert_response_control() { unset_("expire-cert-response-control"); }
+    /** Sets `peer-cert-mode`. */
+    void peer_cert_mode(::std::string_view value) { assign_("peer-cert-mode", ::bigip::Value(value)); }
+    /** Gives `peer-cert-mode` back its default. */
+    void clear_peer_cert_mode() { unset_("peer-cert-mode"); }
+    /** Sets `server-name`. */
+    void server_name(::std::string_view value) { assign_("server-name", ::bigip::Value(value)); }
+    /** Gives `server-name` back its default. */
+    void clear_server_name() { unset_("server-name"); }
+    /** Sets `untrusted-cert-response-control`. */
+    void untrusted_cert_response_control(::std::string_view value) {
+        assign_("untrusted-cert-response-control", ::bigip::Value(value));
+    }
+    /** Gives `untrusted-cert-response-control` back its default. */
+    void clear_untrusted_cert_response_control() { unset_("untrusted-cert-response-control"); }
     /** Sets `alert-timeout`. */
     void alert_timeout(::std::string_view value) { assign_("alert-timeout", ::bigip::Value(value)); }
     /** Gives `alert-timeout` back its default. */
@@ -10383,18 +10418,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */
     void clear_app_service() { unset_("app-service"); }
-    /** Sets `authenticate`. */
-    void authenticate(::std::string_view value) { assign_("authenticate", ::bigip::Value(value)); }
-    /** Gives `authenticate` back its default. */
-    void clear_authenticate() { unset_("authenticate"); }
-    /** Sets `authenticate-depth`. */
-    void authenticate_depth(::std::int64_t value) { assign_("authenticate-depth", ::bigip::Value(value)); }
-    /** Gives `authenticate-depth` back its default. */
-    void clear_authenticate_depth() { unset_("authenticate-depth"); }
-    /** Sets `authenticate-name`. */
-    void authenticate_name(::std::string_view value) { assign_("authenticate-name", ::bigip::Value(value)); }
-    /** Gives `authenticate-name` back its default. */
-    void clear_authenticate_name() { unset_("authenticate-name"); }
     /** Sets `bypass-on-client-cert-fail`. */
     void bypass_on_client_cert_fail(::std::string_view value) {
         assign_("bypass-on-client-cert-fail", ::bigip::Value(value));
@@ -10407,10 +10430,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     }
     /** Gives `bypass-on-handshake-alert` back its default. */
     void clear_bypass_on_handshake_alert() { unset_("bypass-on-handshake-alert"); }
-    /** Sets `ca-file`. */
-    void ca_file(::std::string_view value) { assign_("ca-file", ::bigip::Value(value)); }
-    /** Gives `ca-file` back its default. */
-    void clear_ca_file() { unset_("ca-file"); }
     /** Sets `cache-size`. */
     void cache_size(::std::int64_t value) { assign_("cache-size", ::bigip::Value(value)); }
     /** Gives `cache-size` back its default. */
@@ -10427,12 +10446,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
     void clear_description() { unset_("description"); }
-    /** Sets `expire-cert-response-control`. */
-    void expire_cert_response_control(::std::string_view value) {
-        assign_("expire-cert-response-control", ::bigip::Value(value));
-    }
-    /** Gives `expire-cert-response-control` back its default. */
-    void clear_expire_cert_response_control() { unset_("expire-cert-response-control"); }
     /** Sets `generic-alert`. */
     void generic_alert(::std::string_view value) { assign_("generic-alert", ::bigip::Value(value)); }
     /** Gives `generic-alert` back its default. */
@@ -10465,10 +10478,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void passphrase(::std::string_view value) { assign_("passphrase", ::bigip::Value(value)); }
     /** Gives `passphrase` back its default. */
     void clear_passphrase() { unset_("passphrase"); }
-    /** Sets `peer-cert-mode`. */
-    void peer_cert_mode(::std::string_view value) { assign_("peer-cert-mode", ::bigip::Value(value)); }
-    /** Gives `peer-cert-mode` back its default. */
-    void clear_peer_cert_mode() { unset_("peer-cert-mode"); }
     /** Sets `proxy-ssl`. */
     void proxy_ssl(::std::string_view value) { assign_("proxy-ssl", ::bigip::Value(value)); }
     /** Gives `proxy-ssl` back its default. */
@@ -10497,10 +10506,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void secure_renegotiation(::std::string_view value) { assign_("secure-renegotiation", ::bigip::Value(value)); }
     /** Gives `secure-renegotiation` back its default. */
     void clear_secure_renegotiation() { unset_("secure-renegotiation"); }
-    /** Sets `server-name`. */
-    void server_name(::std::string_view value) { assign_("server-name", ::bigip::Value(value)); }
-    /** Gives `server-name` back its default. */
-    void clear_server_name() { unset_("server-name"); }
     /** Sets `session-mirroring`. */
     void session_mirroring(::std::string_view value) { assign_("session-mirroring", ::bigip::Value(value)); }
     /** Gives `session-mirroring` back its default. */
@@ -10539,12 +10544,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void unclean_shutdown(::std::string_view value) { assign_("unclean-shutdown", ::bigip::Value(value)); }
     /** Gives `unclean-shutdown` back its default. */
     void clear_unclean_shutdown() { unset_("unclean-shutdown"); }
-    /** Sets `untrusted-cert-response-control`. */
-    void untrusted_cert_response_control(::std::string_view value) {
-        assign_("untrusted-cert-response-control", ::bigip::Value(value));
-    }
-    /** Gives `untrusted-cert-response-control` back its default. */
-    void clear_untrusted_cert_response_control() { unset_("untrusted-cert-response-control"); }
 };
 
 /**

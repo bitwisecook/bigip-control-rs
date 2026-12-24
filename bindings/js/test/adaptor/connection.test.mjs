@@ -90,6 +90,7 @@ test("an archive resolves its passphrase only for an encrypted read", { skip }, 
     plain: new ArchiveDriver(plain, { format: "ucs", passphrase }),
     file: new ArchiveDriver(encrypted, { format: "ucs", passphrase }),
     bytes: new ArchiveDriver(bytes, { passphrase }),
+    later: new ArchiveDriver(encrypted, { passphrase }),
     wrong: new ArchiveDriver(encrypted, { format: "qkview", passphrase }),
   }, { secrets: resolver });
   const load = async authority => {
@@ -101,9 +102,9 @@ test("an archive resolves its passphrase only for an encrypted read", { skip }, 
   await rejectsWith(load("wrong"), "bigip.archive.format");
   assert.deepEqual(asked, []);
   for (const authority of ["file", "bytes", "file"]) assert.equal(await load(authority), "present");
-  assert.deepEqual(asked, Array(3).fill(["archive-passphrase", "v1"]));
+  assert.deepEqual(asked, Array(2).fill(["archive-passphrase", "v1"]));
   deny = true;
-  await assert.rejects(load("bytes"), error => {
+  await assert.rejects(load("later"), error => {
     assert.equal(error.code, "bigip.archive.decrypt");
     assert.equal(inspect(error, { depth: null }).includes("private resolver message"), false);
     return true;

@@ -2397,7 +2397,7 @@ static inline bigip_got bigip_apm_aaa_active_directory_trusted_domains_get_root_
 }
 /** trusted-domains. */
 static inline bigip_got bigip_apm_aaa_active_directory_trusted_domains_get_trusted_domains(
-    bigip_apm_aaa_active_directory_trusted_domains object, bigip_links *value) {
+    bigip_apm_aaa_active_directory_trusted_domains object, bigip_names *value) {
     return bigip_model_links(object.observation, "trusted-domains", value);
 }
 
@@ -3301,7 +3301,7 @@ bigip_apm_aaa_oauth_server_get_token_validation_interval(bigip_apm_aaa_oauth_ser
 }
 /** rules. */
 static inline bigip_got bigip_apm_aaa_oauth_server_get_rules(bigip_apm_aaa_oauth_server object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -5333,7 +5333,7 @@ bigip_apm_oauth_oauth_client_app_get_website_url(bigip_apm_oauth_oauth_client_ap
 /** scopes. */
 static inline bigip_got
 bigip_apm_oauth_oauth_client_app_get_scopes(bigip_apm_oauth_oauth_client_app object,
-                                            bigip_links *value) {
+                                            bigip_names *value) {
     return bigip_model_links(object.observation, "scopes", value);
 }
 
@@ -5633,7 +5633,7 @@ static inline bool bigip_apm_policy_access_policy_of(const bigip_observation *ob
 /** Items. */
 static inline bigip_got
 bigip_apm_policy_access_policy_get_items(bigip_apm_policy_access_policy object,
-                                         bigip_links *value) {
+                                         bigip_names *value) {
     return bigip_model_links(object.observation, "items", value);
 }
 /** Start item. */
@@ -9299,7 +9299,7 @@ bigip_apm_policy_policy_item_get_item_type(bigip_apm_policy_policy_item object,
 }
 /** Agents. */
 static inline bigip_got bigip_apm_policy_policy_item_get_agents(bigip_apm_policy_policy_item object,
-                                                                bigip_links *value) {
+                                                                bigip_names *value) {
     return bigip_model_links(object.observation, "agents", value);
 }
 /** app-service. */
@@ -10024,7 +10024,7 @@ static inline bigip_got bigip_apm_profile_access_get_domain_groups(bigip_apm_pro
 }
 /** log-settings. */
 static inline bigip_got bigip_apm_profile_access_get_log_settings(bigip_apm_profile_access object,
-                                                                  bigip_links *value) {
+                                                                  bigip_names *value) {
     return bigip_model_links(object.observation, "log-settings", value);
 }
 
@@ -10944,12 +10944,12 @@ bigip_apm_profile_oauth_get_token_revocation_url(bigip_apm_profile_oauth object,
 }
 /** client-apps. */
 static inline bigip_got bigip_apm_profile_oauth_get_client_apps(bigip_apm_profile_oauth object,
-                                                                bigip_links *value) {
+                                                                bigip_names *value) {
     return bigip_model_links(object.observation, "client-apps", value);
 }
 /** resource-servers. */
 static inline bigip_got bigip_apm_profile_oauth_get_resource_servers(bigip_apm_profile_oauth object,
-                                                                     bigip_links *value) {
+                                                                     bigip_names *value) {
     return bigip_model_links(object.observation, "resource-servers", value);
 }
 
@@ -13960,7 +13960,7 @@ static inline bigip_got bigip_apm_sso_saml_get_subject_value(bigip_apm_sso_saml 
 }
 /** sp-connectors. */
 static inline bigip_got bigip_apm_sso_saml_get_sp_connectors(bigip_apm_sso_saml object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "sp-connectors", value);
 }
 

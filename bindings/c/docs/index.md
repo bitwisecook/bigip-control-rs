@@ -309,7 +309,7 @@ bigip_ltm_pool_clear_description(edit, &error);
   read. An absent value never looks empty.
 - Text values are borrowed from the view. A link is its name, and an address
   or an endpoint is its text: `bigip_endpoint_parse` gives its parts. A field
-  of links gives a `bigip_links`.
+  of links gives a `bigip_names`.
 - An edit has a `set` and a `clear` function for each field that a program can
   change. A field that the device sets has none.
 

@@ -2517,7 +2517,7 @@ static inline bigip_got bigip_security_blacklist_publisher_category_get_tm_parti
 }
 /** profile-names. */
 static inline bigip_got bigip_security_blacklist_publisher_category_get_profile_names(
-    bigip_security_blacklist_publisher_category object, bigip_links *value) {
+    bigip_security_blacklist_publisher_category object, bigip_names *value) {
     return bigip_model_links(object.observation, "profile-names", value);
 }
 
@@ -4839,7 +4839,7 @@ bigip_security_firewall_policy_rules_of(const bigip_observation *observation,
 }
 /** Source address lists. */
 static inline bigip_got bigip_security_firewall_policy_rules_get_source_address_lists(
-    bigip_security_firewall_policy_rules object, bigip_links *value) {
+    bigip_security_firewall_policy_rules object, bigip_names *value) {
     return bigip_model_links(object.observation, "source-address-lists", value);
 }
 /** action. Default: `none`. */
@@ -5837,7 +5837,7 @@ bigip_security_ip_intelligence_policy_get_tm_partition(bigip_security_ip_intelli
 /** feed-lists. */
 static inline bigip_got
 bigip_security_ip_intelligence_policy_get_feed_lists(bigip_security_ip_intelligence_policy object,
-                                                     bigip_links *value) {
+                                                     bigip_names *value) {
     return bigip_model_links(object.observation, "feed-lists", value);
 }
 
@@ -6555,7 +6555,7 @@ bigip_security_nat_source_translation_get_type(bigip_security_nat_source_transla
 }
 /** egress-interfaces. */
 static inline bigip_got bigip_security_nat_source_translation_get_egress_interfaces(
-    bigip_security_nat_source_translation object, bigip_links *value) {
+    bigip_security_nat_source_translation object, bigip_names *value) {
     return bigip_model_links(object.observation, "egress-interfaces", value);
 }
 

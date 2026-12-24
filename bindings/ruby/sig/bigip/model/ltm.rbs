@@ -1190,7 +1190,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # data.
+        # data. Default: <tt></tt>.
         def data: () -> String?
       end
 
@@ -10343,8 +10343,32 @@ module BigIP
         # Ciphers.
         def ciphers: () -> String?
 
+        # Frequency of server authentication.
+        def authenticate: () -> String?
+
         # Options.
         def options: () -> String?
+
+        # Certificate chain depth.
+        def authenticate_depth: () -> Integer?
+
+        # Name in the certificate of the server.
+        def authenticate_name: () -> String?
+
+        # Trusted certificate authorities.
+        def ca_file: () -> String?
+
+        # Expired server certificate. Default: <tt>drop</tt>.
+        def expire_cert_response_control: () -> String?
+
+        # Server certificate. Default: <tt>ignore</tt>.
+        def peer_cert_mode: () -> String?
+
+        # Server name.
+        def server_name: () -> String?
+
+        # Untrusted server certificate. Default: <tt>drop</tt>.
+        def untrusted_cert_response_control: () -> String?
 
         # alert-timeout.
         def alert_timeout: () -> String?
@@ -10355,23 +10379,11 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # authenticate.
-        def authenticate: () -> String?
-
-        # authenticate-depth.
-        def authenticate_depth: () -> Integer?
-
-        # authenticate-name.
-        def authenticate_name: () -> String?
-
         # bypass-on-client-cert-fail. Default: <tt>disabled</tt>.
         def bypass_on_client_cert_fail: () -> String?
 
         # bypass-on-handshake-alert. Default: <tt>disabled</tt>.
         def bypass_on_handshake_alert: () -> String?
-
-        # ca-file.
-        def ca_file: () -> String?
 
         # cache-size.
         def cache_size: () -> Integer?
@@ -10384,9 +10396,6 @@ module BigIP
 
         # description.
         def description: () -> String?
-
-        # expire-cert-response-control. Default: <tt>drop</tt>.
-        def expire_cert_response_control: () -> String?
 
         # generic-alert. Default: <tt>enabled</tt>.
         def generic_alert: () -> String?
@@ -10412,9 +10421,6 @@ module BigIP
         # passphrase.
         def passphrase: () -> String?
 
-        # peer-cert-mode. Default: <tt>ignore</tt>.
-        def peer_cert_mode: () -> String?
-
         # proxy-ssl. Default: <tt>disabled</tt>.
         def proxy_ssl: () -> String?
 
@@ -10435,9 +10441,6 @@ module BigIP
 
         # secure-renegotiation. Default: <tt>request</tt>.
         def secure_renegotiation: () -> String?
-
-        # server-name.
-        def server_name: () -> String?
 
         # session-mirroring. Default: <tt>disabled</tt>.
         def session_mirroring: () -> String?
@@ -10465,9 +10468,6 @@ module BigIP
 
         # unclean-shutdown.
         def unclean_shutdown: () -> String?
-
-        # untrusted-cert-response-control. Default: <tt>drop</tt>.
-        def untrusted_cert_response_control: () -> String?
       end
 
       # The changes to one <tt>ltm/profile/server-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -10505,10 +10505,50 @@ module BigIP
         # Clears <tt>ciphers</tt>.
         def clear_ciphers: () -> self
 
+        # Frequency of server authentication.
+        def authenticate=: (String value) -> String
+        # Clears <tt>authenticate</tt>.
+        def clear_authenticate: () -> self
+
         # Options.
         def options=: (String value) -> String
         # Clears <tt>options</tt>.
         def clear_options: () -> self
+
+        # Certificate chain depth.
+        def authenticate_depth=: (Integer value) -> Integer
+        # Clears <tt>authenticate-depth</tt>.
+        def clear_authenticate_depth: () -> self
+
+        # Name in the certificate of the server.
+        def authenticate_name=: (String value) -> String
+        # Clears <tt>authenticate-name</tt>.
+        def clear_authenticate_name: () -> self
+
+        # Trusted certificate authorities.
+        def ca_file=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>ca-file</tt>.
+        def clear_ca_file: () -> self
+
+        # Expired server certificate. Default: <tt>drop</tt>.
+        def expire_cert_response_control=: (String value) -> String
+        # Clears <tt>expire-cert-response-control</tt>.
+        def clear_expire_cert_response_control: () -> self
+
+        # Server certificate. Default: <tt>ignore</tt>.
+        def peer_cert_mode=: (String value) -> String
+        # Clears <tt>peer-cert-mode</tt>.
+        def clear_peer_cert_mode: () -> self
+
+        # Server name.
+        def server_name=: (String value) -> String
+        # Clears <tt>server-name</tt>.
+        def clear_server_name: () -> self
+
+        # Untrusted server certificate. Default: <tt>drop</tt>.
+        def untrusted_cert_response_control=: (String value) -> String
+        # Clears <tt>untrusted-cert-response-control</tt>.
+        def clear_untrusted_cert_response_control: () -> self
 
         # alert-timeout.
         def alert_timeout=: (String value) -> String
@@ -10525,21 +10565,6 @@ module BigIP
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
 
-        # authenticate.
-        def authenticate=: (String value) -> String
-        # Clears <tt>authenticate</tt>.
-        def clear_authenticate: () -> self
-
-        # authenticate-depth.
-        def authenticate_depth=: (Integer value) -> Integer
-        # Clears <tt>authenticate-depth</tt>.
-        def clear_authenticate_depth: () -> self
-
-        # authenticate-name.
-        def authenticate_name=: (String value) -> String
-        # Clears <tt>authenticate-name</tt>.
-        def clear_authenticate_name: () -> self
-
         # bypass-on-client-cert-fail. Default: <tt>disabled</tt>.
         def bypass_on_client_cert_fail=: (String value) -> String
         # Clears <tt>bypass-on-client-cert-fail</tt>.
@@ -10549,11 +10574,6 @@ module BigIP
         def bypass_on_handshake_alert=: (String value) -> String
         # Clears <tt>bypass-on-handshake-alert</tt>.
         def clear_bypass_on_handshake_alert: () -> self
-
-        # ca-file.
-        def ca_file=: (String value) -> String
-        # Clears <tt>ca-file</tt>.
-        def clear_ca_file: () -> self
 
         # cache-size.
         def cache_size=: (Integer value) -> Integer
@@ -10574,11 +10594,6 @@ module BigIP
         def description=: (String value) -> String
         # Clears <tt>description</tt>.
         def clear_description: () -> self
-
-        # expire-cert-response-control. Default: <tt>drop</tt>.
-        def expire_cert_response_control=: (String value) -> String
-        # Clears <tt>expire-cert-response-control</tt>.
-        def clear_expire_cert_response_control: () -> self
 
         # generic-alert. Default: <tt>enabled</tt>.
         def generic_alert=: (String value) -> String
@@ -10620,11 +10635,6 @@ module BigIP
         # Clears <tt>passphrase</tt>.
         def clear_passphrase: () -> self
 
-        # peer-cert-mode. Default: <tt>ignore</tt>.
-        def peer_cert_mode=: (String value) -> String
-        # Clears <tt>peer-cert-mode</tt>.
-        def clear_peer_cert_mode: () -> self
-
         # proxy-ssl. Default: <tt>disabled</tt>.
         def proxy_ssl=: (String value) -> String
         # Clears <tt>proxy-ssl</tt>.
@@ -10659,11 +10669,6 @@ module BigIP
         def secure_renegotiation=: (String value) -> String
         # Clears <tt>secure-renegotiation</tt>.
         def clear_secure_renegotiation: () -> self
-
-        # server-name.
-        def server_name=: (String value) -> String
-        # Clears <tt>server-name</tt>.
-        def clear_server_name: () -> self
 
         # session-mirroring. Default: <tt>disabled</tt>.
         def session_mirroring=: (String value) -> String
@@ -10709,11 +10714,6 @@ module BigIP
         def unclean_shutdown=: (String value) -> String
         # Clears <tt>unclean-shutdown</tt>.
         def clear_unclean_shutdown: () -> self
-
-        # untrusted-cert-response-control. Default: <tt>drop</tt>.
-        def untrusted_cert_response_control=: (String value) -> String
-        # Clears <tt>untrusted-cert-response-control</tt>.
-        def clear_untrusted_cert_response_control: () -> self
       end
 
       # ltm/profile/service.

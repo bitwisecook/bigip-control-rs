@@ -2859,13 +2859,13 @@ bigip_sys_crypto_ca_bundle_manager_get_updated_by(bigip_sys_crypto_ca_bundle_man
 /** exclude-bundle. */
 static inline bigip_got
 bigip_sys_crypto_ca_bundle_manager_get_exclude_bundle(bigip_sys_crypto_ca_bundle_manager object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "exclude-bundle", value);
 }
 /** include-bundle. */
 static inline bigip_got
 bigip_sys_crypto_ca_bundle_manager_get_include_bundle(bigip_sys_crypto_ca_bundle_manager object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "include-bundle", value);
 }
 
@@ -3244,7 +3244,7 @@ static inline bigip_got bigip_sys_crypto_client_get_retry_interval(bigip_sys_cry
 }
 /** profiles. */
 static inline bigip_got bigip_sys_crypto_client_get_profiles(bigip_sys_crypto_client object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 
@@ -3688,7 +3688,7 @@ static inline bigip_got bigip_sys_crypto_server_get_port(bigip_sys_crypto_server
 }
 /** profiles. */
 static inline bigip_got bigip_sys_crypto_server_get_profiles(bigip_sys_crypto_server object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 
@@ -5656,7 +5656,7 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_version(bigip_sys_file_ssl_c
 }
 /** cert-validators. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_cert_validators(bigip_sys_file_ssl_cert object,
-                                                                    bigip_links *value) {
+                                                                    bigip_names *value) {
     return bigip_model_links(object.observation, "cert-validators", value);
 }
 

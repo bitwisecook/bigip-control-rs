@@ -1079,9 +1079,14 @@ impl Requests<'_> {
     }
 
     /// Runs a command in the shell of the device.
-    fn shell(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+    fn shell(
+        &self,
+        call: &Call,
+        request: &ShellRequest,
+        reads: bool,
+    ) -> Result<ShellReply, Problem> {
         let mut wrapped = false;
-        let finished = self.exchange(call, false, &|| call.check(), |is_tmsh| {
+        let finished = self.exchange(call, reads, &|| call.check(), |is_tmsh| {
             wrapped = is_tmsh;
             Ok((
                 Some(shell::command(is_tmsh, &request.command)),
@@ -1140,7 +1145,15 @@ impl TmshReadCarrier for SshConnection {
 
 impl ShellCarrier for SshConnection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request))
+        self.requests(call, |to| to.shell(call, request, false))
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.requests(call, |to| to.shell(call, request, true))
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
     }
 }
 
@@ -1186,7 +1199,15 @@ impl TmshReadCarrier for Ssh {
 
 impl ShellCarrier for Ssh {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request))
+        self.requests(call, |to| to.shell(call, request, false))
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.requests(call, |to| to.shell(call, request, true))
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
     }
 }
 

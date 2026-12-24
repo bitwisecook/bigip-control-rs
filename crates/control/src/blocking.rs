@@ -475,6 +475,10 @@ impl Adaptor {
     /// transaction for about 60 seconds, so this call can take a minute or more. If
     /// the run is then still in doubt, a later call settles it.
     ///
+    /// While the device still works on a commit, it can hold the read of its
+    /// transaction for about 60 seconds, so this call can take a minute or more. If
+    /// the run is then still in doubt, a later call settles it.
+    ///
     /// # Errors
     /// The problem of the journal.
     pub fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
@@ -1525,7 +1529,7 @@ impl Device {
         let review = serde_json::json!(template).to_string();
         let mut tx = self.transaction(request_id);
         tx.set_owner(owner);
-        for edit in bigip_planner::iapps_lx::creation(key, review, inputs) {
+        for edit in bigip_planner::iapps_lx::creation(key, template.id.as_str(), review, inputs) {
             tx.push(edit);
         }
         tx.bind_intent();
@@ -2819,7 +2823,7 @@ impl Transaction {
         let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
         // A read does not show a secret, so only another change is proof.
         let is_missing = units.any(|unit| {
-            unit.guarantee == Guarantee::AtomicFenced
+            unit.guarantee != Guarantee::PerStep
                 && unit
                     .operations
                     .iter()

@@ -3263,7 +3263,7 @@ static inline bigip_got bigip_ltm_auth_radius_get_service_type(bigip_ltm_auth_ra
 }
 /** servers. */
 static inline bigip_got bigip_ltm_auth_radius_get_servers(bigip_ltm_auth_radius object,
-                                                          bigip_links *value) {
+                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "servers", value);
 }
 
@@ -3490,7 +3490,7 @@ static inline bigip_got bigip_ltm_auth_ssl_crldp_get_use_issuer(bigip_ltm_auth_s
 }
 /** servers. */
 static inline bigip_got bigip_ltm_auth_ssl_crldp_get_servers(bigip_ltm_auth_ssl_crldp object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "servers", value);
 }
 
@@ -3522,7 +3522,7 @@ static inline bigip_got bigip_ltm_auth_ssl_ocsp_get_tm_partition(bigip_ltm_auth_
 }
 /** responders. */
 static inline bigip_got bigip_ltm_auth_ssl_ocsp_get_responders(bigip_ltm_auth_ssl_ocsp object,
-                                                               bigip_links *value) {
+                                                               bigip_names *value) {
     return bigip_model_links(object.observation, "responders", value);
 }
 
@@ -3611,7 +3611,7 @@ static inline bool bigip_ltm_cipher_group_of(const bigip_observation *observatio
 }
 /** Allow. */
 static inline bigip_got bigip_ltm_cipher_group_get_allow(bigip_ltm_cipher_group object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "allow", value);
 }
 /** Description. */
@@ -3626,12 +3626,12 @@ static inline bigip_got bigip_ltm_cipher_group_get_ordering(bigip_ltm_cipher_gro
 }
 /** Require. */
 static inline bigip_got bigip_ltm_cipher_group_get_require(bigip_ltm_cipher_group object,
-                                                           bigip_links *value) {
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "require", value);
 }
 /** Exclude. */
 static inline bigip_got bigip_ltm_cipher_group_get_exclude(bigip_ltm_cipher_group object,
-                                                           bigip_links *value) {
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "exclude", value);
 }
 /** app-service. */
@@ -4034,7 +4034,7 @@ bigip_ltm_classification_ce_get_tm_partition(bigip_ltm_classification_ce object,
 }
 /** policies. */
 static inline bigip_got bigip_ltm_classification_ce_get_policies(bigip_ltm_classification_ce object,
-                                                                 bigip_links *value) {
+                                                                 bigip_names *value) {
     return bigip_model_links(object.observation, "policies", value);
 }
 
@@ -4314,7 +4314,7 @@ static inline bigip_got bigip_ltm_classification_url_cat_policy_get_tm_partition
 }
 /** feed-lists. */
 static inline bigip_got bigip_ltm_classification_url_cat_policy_get_feed_lists(
-    bigip_ltm_classification_url_cat_policy object, bigip_links *value) {
+    bigip_ltm_classification_url_cat_policy object, bigip_names *value) {
     return bigip_model_links(object.observation, "feed-lists", value);
 }
 
@@ -5570,7 +5570,7 @@ bigip_ltm_dns_dnssec_zone_get_xfr_soa_serial(bigip_ltm_dns_dnssec_zone object, i
 }
 /** keys. */
 static inline bigip_got bigip_ltm_dns_dnssec_zone_get_keys(bigip_ltm_dns_dnssec_zone object,
-                                                           bigip_links *value) {
+                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "keys", value);
 }
 
@@ -5746,7 +5746,7 @@ static inline bigip_got bigip_ltm_dns_zone_get_server_tsig_key(bigip_ltm_dns_zon
 }
 /** transfer-clients. */
 static inline bigip_got bigip_ltm_dns_zone_get_transfer_clients(bigip_ltm_dns_zone object,
-                                                                bigip_links *value) {
+                                                                bigip_names *value) {
     return bigip_model_links(object.observation, "transfer-clients", value);
 }
 
@@ -6401,7 +6401,7 @@ static inline bigip_got bigip_ltm_lsn_pool_get_undefined(bigip_ltm_lsn_pool obje
 }
 /** egress-interfaces. */
 static inline bigip_got bigip_ltm_lsn_pool_get_egress_interfaces(bigip_ltm_lsn_pool object,
-                                                                 bigip_links *value) {
+                                                                 bigip_names *value) {
     return bigip_model_links(object.observation, "egress-interfaces", value);
 }
 
@@ -10771,7 +10771,7 @@ static inline bigip_got bigip_ltm_nat_get_vlans_enabled(bigip_ltm_nat object, bo
     return bigip_model_flag(object.observation, "vlans-enabled", value);
 }
 /** vlans. */
-static inline bigip_got bigip_ltm_nat_get_vlans(bigip_ltm_nat object, bigip_links *value) {
+static inline bigip_got bigip_ltm_nat_get_vlans(bigip_ltm_nat object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -13962,7 +13962,7 @@ static inline bigip_got bigip_ltm_pool_get_traffic_acceleration_status(bigip_ltm
     return bigip_model_text(object.observation, "traffic-acceleration-status", value);
 }
 /** profiles. */
-static inline bigip_got bigip_ltm_pool_get_profiles(bigip_ltm_pool object, bigip_links *value) {
+static inline bigip_got bigip_ltm_pool_get_profiles(bigip_ltm_pool object, bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 
@@ -14349,7 +14349,7 @@ bigip_ltm_pool_members_get_traffic_acceleration_status(bigip_ltm_pool_members ob
 }
 /** profiles. */
 static inline bigip_got bigip_ltm_pool_members_get_profiles(bigip_ltm_pool_members object,
-                                                            bigip_links *value) {
+                                                            bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
@@ -18256,7 +18256,7 @@ static inline bigip_got bigip_ltm_profile_html_get_tm_partition(bigip_ltm_profil
 }
 /** rules. */
 static inline bigip_got bigip_ltm_profile_html_get_rules(bigip_ltm_profile_html object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -21321,7 +21321,7 @@ static inline bigip_got bigip_ltm_profile_sctp_get_transmit_chunks(bigip_ltm_pro
 }
 /** alternate-addresses. */
 static inline bigip_got
-bigip_ltm_profile_sctp_get_alternate_addresses(bigip_ltm_profile_sctp object, bigip_links *value) {
+bigip_ltm_profile_sctp_get_alternate_addresses(bigip_ltm_profile_sctp object, bigip_names *value) {
     return bigip_model_links(object.observation, "alternate-addresses", value);
 }
 
@@ -21411,10 +21411,56 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_ciphers(bigip_ltm_profile_server_ssl object, const char **value) {
     return bigip_model_text(object.observation, "ciphers", value);
 }
+/** Frequency of server authentication. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_authenticate(bigip_ltm_profile_server_ssl object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "authenticate", value);
+}
 /** Options. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_options(bigip_ltm_profile_server_ssl object, const char **value) {
     return bigip_model_text(object.observation, "options", value);
+}
+/** Certificate chain depth. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_authenticate_depth(bigip_ltm_profile_server_ssl object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "authenticate-depth", value);
+}
+/** Name in the certificate of the server. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_authenticate_name(bigip_ltm_profile_server_ssl object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "authenticate-name", value);
+}
+/** Trusted certificate authorities. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_ca_file(bigip_ltm_profile_server_ssl object, const char **value) {
+    return bigip_model_text(object.observation, "ca-file", value);
+}
+/** Expired server certificate. Default: `drop`. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_expire_cert_response_control(bigip_ltm_profile_server_ssl object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "expire-cert-response-control", value);
+}
+/** Server certificate. Default: `ignore`. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_peer_cert_mode(bigip_ltm_profile_server_ssl object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "peer-cert-mode", value);
+}
+/** Server name. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_server_name(bigip_ltm_profile_server_ssl object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "server-name", value);
+}
+/** Untrusted server certificate. Default: `drop`. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_untrusted_cert_response_control(
+    bigip_ltm_profile_server_ssl object, const char **value) {
+    return bigip_model_text(object.observation, "untrusted-cert-response-control", value);
 }
 /** alert-timeout. */
 static inline bigip_got
@@ -21434,24 +21480,6 @@ bigip_ltm_profile_server_ssl_get_app_service(bigip_ltm_profile_server_ssl object
                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** authenticate. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_authenticate(bigip_ltm_profile_server_ssl object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "authenticate", value);
-}
-/** authenticate-depth. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_authenticate_depth(bigip_ltm_profile_server_ssl object,
-                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "authenticate-depth", value);
-}
-/** authenticate-name. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_authenticate_name(bigip_ltm_profile_server_ssl object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "authenticate-name", value);
-}
 /** bypass-on-client-cert-fail. Default: `disabled`. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_bypass_on_client_cert_fail(bigip_ltm_profile_server_ssl object,
@@ -21463,11 +21491,6 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_bypass_on_handshake_alert(bigip_ltm_profile_server_ssl object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "bypass-on-handshake-alert", value);
-}
-/** ca-file. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_ca_file(bigip_ltm_profile_server_ssl object, const char **value) {
-    return bigip_model_text(object.observation, "ca-file", value);
 }
 /** cache-size. */
 static inline bigip_got
@@ -21490,12 +21513,6 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_description(bigip_ltm_profile_server_ssl object,
                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
-}
-/** expire-cert-response-control. Default: `drop`. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_expire_cert_response_control(bigip_ltm_profile_server_ssl object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "expire-cert-response-control", value);
 }
 /** generic-alert. Default: `enabled`. */
 static inline bigip_got
@@ -21543,12 +21560,6 @@ bigip_ltm_profile_server_ssl_get_passphrase(bigip_ltm_profile_server_ssl object,
                                             const char **value) {
     return bigip_model_text(object.observation, "passphrase", value);
 }
-/** peer-cert-mode. Default: `ignore`. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_peer_cert_mode(bigip_ltm_profile_server_ssl object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "peer-cert-mode", value);
-}
 /** proxy-ssl. Default: `disabled`. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_proxy_ssl(bigip_ltm_profile_server_ssl object,
@@ -21590,12 +21601,6 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_secure_renegotiation(bigip_ltm_profile_server_ssl object,
                                                       const char **value) {
     return bigip_model_text(object.observation, "secure-renegotiation", value);
-}
-/** server-name. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_server_name(bigip_ltm_profile_server_ssl object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "server-name", value);
 }
 /** session-mirroring. Default: `disabled`. */
 static inline bigip_got
@@ -21650,11 +21655,6 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_unclean_shutdown(bigip_ltm_profile_server_ssl object,
                                                   const char **value) {
     return bigip_model_text(object.observation, "unclean-shutdown", value);
-}
-/** untrusted-cert-response-control. Default: `drop`. */
-static inline bigip_got bigip_ltm_profile_server_ssl_get_untrusted_cert_response_control(
-    bigip_ltm_profile_server_ssl object, const char **value) {
-    return bigip_model_text(object.observation, "untrusted-cert-response-control", value);
 }
 
 /** True, and the edit, if the key has the kind `ltm/profile/server-ssl`. The edit borrows the
@@ -21736,6 +21736,18 @@ bigip_ltm_profile_server_ssl_clear_ciphers(bigip_ltm_profile_server_ssl_edit edi
                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "ciphers", error);
 }
+/** Sets `authenticate`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_authenticate(bigip_ltm_profile_server_ssl_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "authenticate", value, error);
+}
+/** Gives `authenticate` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_authenticate(bigip_ltm_profile_server_ssl_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "authenticate", error);
+}
 /** Sets `options`. */
 static inline bigip_result
 bigip_ltm_profile_server_ssl_set_options(bigip_ltm_profile_server_ssl_edit edit, const char *value,
@@ -21747,6 +21759,86 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_options(bigip_ltm_profile_server_ssl_edit edit,
                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "options", error);
+}
+/** Sets `authenticate-depth`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_authenticate_depth(bigip_ltm_profile_server_ssl_edit edit,
+                                                    int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "authenticate-depth", value, error);
+}
+/** Gives `authenticate-depth` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_authenticate_depth(bigip_ltm_profile_server_ssl_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "authenticate-depth", error);
+}
+/** Sets `authenticate-name`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_authenticate_name(bigip_ltm_profile_server_ssl_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "authenticate-name", value, error);
+}
+/** Gives `authenticate-name` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_authenticate_name(bigip_ltm_profile_server_ssl_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "authenticate-name", error);
+}
+/** Sets `ca-file`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_ca_file(bigip_ltm_profile_server_ssl_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ca-file", value, error);
+}
+/** Gives `ca-file` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_ca_file(bigip_ltm_profile_server_ssl_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ca-file", error);
+}
+/** Sets `expire-cert-response-control`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_expire_cert_response_control(
+    bigip_ltm_profile_server_ssl_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "expire-cert-response-control", value, error);
+}
+/** Gives `expire-cert-response-control` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_expire_cert_response_control(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "expire-cert-response-control", error);
+}
+/** Sets `peer-cert-mode`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_peer_cert_mode(bigip_ltm_profile_server_ssl_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "peer-cert-mode", value, error);
+}
+/** Gives `peer-cert-mode` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_peer_cert_mode(bigip_ltm_profile_server_ssl_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "peer-cert-mode", error);
+}
+/** Sets `server-name`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_server_name(bigip_ltm_profile_server_ssl_edit edit,
+                                             const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "server-name", value, error);
+}
+/** Gives `server-name` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_server_name(bigip_ltm_profile_server_ssl_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "server-name", error);
+}
+/** Sets `untrusted-cert-response-control`. */
+static inline bigip_result bigip_ltm_profile_server_ssl_set_untrusted_cert_response_control(
+    bigip_ltm_profile_server_ssl_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "untrusted-cert-response-control", value, error);
+}
+/** Gives `untrusted-cert-response-control` back its default. */
+static inline bigip_result bigip_ltm_profile_server_ssl_clear_untrusted_cert_response_control(
+    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "untrusted-cert-response-control", error);
 }
 /** Sets `alert-timeout`. */
 static inline bigip_result
@@ -21784,42 +21876,6 @@ bigip_ltm_profile_server_ssl_clear_app_service(bigip_ltm_profile_server_ssl_edit
                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
 }
-/** Sets `authenticate`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_authenticate(bigip_ltm_profile_server_ssl_edit edit,
-                                              const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "authenticate", value, error);
-}
-/** Gives `authenticate` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_authenticate(bigip_ltm_profile_server_ssl_edit edit,
-                                                bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "authenticate", error);
-}
-/** Sets `authenticate-depth`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_authenticate_depth(bigip_ltm_profile_server_ssl_edit edit,
-                                                    int64_t value, bigip_error **error) {
-    return bigip_model_set_integer(&edit.edit, "authenticate-depth", value, error);
-}
-/** Gives `authenticate-depth` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_authenticate_depth(bigip_ltm_profile_server_ssl_edit edit,
-                                                      bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "authenticate-depth", error);
-}
-/** Sets `authenticate-name`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_authenticate_name(bigip_ltm_profile_server_ssl_edit edit,
-                                                   const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "authenticate-name", value, error);
-}
-/** Gives `authenticate-name` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_authenticate_name(bigip_ltm_profile_server_ssl_edit edit,
-                                                     bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "authenticate-name", error);
-}
 /** Sets `bypass-on-client-cert-fail`. */
 static inline bigip_result bigip_ltm_profile_server_ssl_set_bypass_on_client_cert_fail(
     bigip_ltm_profile_server_ssl_edit edit, const char *value, bigip_error **error) {
@@ -21841,18 +21897,6 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_bypass_on_handshake_alert(bigip_ltm_profile_server_ssl_edit edit,
                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "bypass-on-handshake-alert", error);
-}
-/** Sets `ca-file`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_ca_file(bigip_ltm_profile_server_ssl_edit edit, const char *value,
-                                         bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "ca-file", value, error);
-}
-/** Gives `ca-file` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_ca_file(bigip_ltm_profile_server_ssl_edit edit,
-                                           bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "ca-file", error);
 }
 /** Sets `cache-size`. */
 static inline bigip_result
@@ -21901,16 +21945,6 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_description(bigip_ltm_profile_server_ssl_edit edit,
                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "description", error);
-}
-/** Sets `expire-cert-response-control`. */
-static inline bigip_result bigip_ltm_profile_server_ssl_set_expire_cert_response_control(
-    bigip_ltm_profile_server_ssl_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "expire-cert-response-control", value, error);
-}
-/** Gives `expire-cert-response-control` back its default. */
-static inline bigip_result bigip_ltm_profile_server_ssl_clear_expire_cert_response_control(
-    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "expire-cert-response-control", error);
 }
 /** Sets `generic-alert`. */
 static inline bigip_result
@@ -22008,18 +22042,6 @@ bigip_ltm_profile_server_ssl_clear_passphrase(bigip_ltm_profile_server_ssl_edit 
                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "passphrase", error);
 }
-/** Sets `peer-cert-mode`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_peer_cert_mode(bigip_ltm_profile_server_ssl_edit edit,
-                                                const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "peer-cert-mode", value, error);
-}
-/** Gives `peer-cert-mode` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_peer_cert_mode(bigip_ltm_profile_server_ssl_edit edit,
-                                                  bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "peer-cert-mode", error);
-}
 /** Sets `proxy-ssl`. */
 static inline bigip_result
 bigip_ltm_profile_server_ssl_set_proxy_ssl(bigip_ltm_profile_server_ssl_edit edit,
@@ -22103,18 +22125,6 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_secure_renegotiation(bigip_ltm_profile_server_ssl_edit edit,
                                                         bigip_error **error) {
     return bigip_model_clear(&edit.edit, "secure-renegotiation", error);
-}
-/** Sets `server-name`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_server_name(bigip_ltm_profile_server_ssl_edit edit,
-                                             const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "server-name", value, error);
-}
-/** Gives `server-name` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_server_name(bigip_ltm_profile_server_ssl_edit edit,
-                                               bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "server-name", error);
 }
 /** Sets `session-mirroring`. */
 static inline bigip_result
@@ -22223,16 +22233,6 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_unclean_shutdown(bigip_ltm_profile_server_ssl_edit edit,
                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "unclean-shutdown", error);
-}
-/** Sets `untrusted-cert-response-control`. */
-static inline bigip_result bigip_ltm_profile_server_ssl_set_untrusted_cert_response_control(
-    bigip_ltm_profile_server_ssl_edit edit, const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "untrusted-cert-response-control", value, error);
-}
-/** Gives `untrusted-cert-response-control` back its default. */
-static inline bigip_result bigip_ltm_profile_server_ssl_clear_untrusted_cert_response_control(
-    bigip_ltm_profile_server_ssl_edit edit, bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "untrusted-cert-response-control", error);
 }
 
 // ltm/profile/service
@@ -25540,7 +25540,7 @@ static inline bigip_got bigip_ltm_snat_get_vlans_enabled(bigip_ltm_snat object, 
     return bigip_model_flag(object.observation, "vlans-enabled", value);
 }
 /** vlans. */
-static inline bigip_got bigip_ltm_snat_get_vlans(bigip_ltm_snat object, bigip_links *value) {
+static inline bigip_got bigip_ltm_snat_get_vlans(bigip_ltm_snat object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -25670,7 +25670,7 @@ bigip_ltm_snatpool_get_traffic_acceleration_status(bigip_ltm_snatpool object, co
 }
 /** members. */
 static inline bigip_got bigip_ltm_snatpool_get_members(bigip_ltm_snatpool object,
-                                                       bigip_links *value) {
+                                                       bigip_names *value) {
     return bigip_model_links(object.observation, "members", value);
 }
 
@@ -26171,7 +26171,7 @@ static inline bigip_got bigip_ltm_virtual_get_flow_eviction_policy(bigip_ltm_vir
     return bigip_model_text(object.observation, "flow-eviction-policy", value);
 }
 /** iRules. */
-static inline bigip_got bigip_ltm_virtual_get_rules(bigip_ltm_virtual object, bigip_links *value) {
+static inline bigip_got bigip_ltm_virtual_get_rules(bigip_ltm_virtual object, bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** Enforced firewall policy. Firewall policy actively applied to traffic. */
@@ -26180,7 +26180,7 @@ static inline bigip_got bigip_ltm_virtual_get_fw_enforced_policy(bigip_ltm_virtu
     return bigip_model_text(object.observation, "fw-enforced-policy", value);
 }
 /** VLANs and tunnels. */
-static inline bigip_got bigip_ltm_virtual_get_vlans(bigip_ltm_virtual object, bigip_links *value) {
+static inline bigip_got bigip_ltm_virtual_get_vlans(bigip_ltm_virtual object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 /** Staged firewall policy. Firewall policy evaluated in staged mode. */
@@ -26440,22 +26440,22 @@ static inline bigip_got bigip_ltm_virtual_get_security_nat_rules(bigip_ltm_virtu
     return bigip_model_text(object.observation, "security-nat-rules", value);
 }
 /** auth. */
-static inline bigip_got bigip_ltm_virtual_get_auth(bigip_ltm_virtual object, bigip_links *value) {
+static inline bigip_got bigip_ltm_virtual_get_auth(bigip_ltm_virtual object, bigip_names *value) {
     return bigip_model_links(object.observation, "auth", value);
 }
 /** related-rules. */
 static inline bigip_got bigip_ltm_virtual_get_related_rules(bigip_ltm_virtual object,
-                                                            bigip_links *value) {
+                                                            bigip_names *value) {
     return bigip_model_links(object.observation, "related-rules", value);
 }
 /** security-log-profiles. */
 static inline bigip_got bigip_ltm_virtual_get_security_log_profiles(bigip_ltm_virtual object,
-                                                                    bigip_links *value) {
+                                                                    bigip_names *value) {
     return bigip_model_links(object.observation, "security-log-profiles", value);
 }
 /** traffic-classes. */
 static inline bigip_got bigip_ltm_virtual_get_traffic_classes(bigip_ltm_virtual object,
-                                                              bigip_links *value) {
+                                                              bigip_names *value) {
     return bigip_model_links(object.observation, "traffic-classes", value);
 }
 

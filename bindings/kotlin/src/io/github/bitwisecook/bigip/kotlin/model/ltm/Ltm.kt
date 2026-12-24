@@ -1368,7 +1368,7 @@ val DataGroupInternal.type: String?
 val DataGroupInternal.records: Map<String, DataGroupInternalRecords>
     get() = records()
 
-/** data. */
+/** data. Default: ``. */
 val DataGroupInternalRecords.data: String?
     get() = data().orElse(null)
 
@@ -10937,9 +10937,41 @@ val ProfileServerSsl.chain: String?
 val ProfileServerSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
+/** Frequency of server authentication. */
+val ProfileServerSsl.authenticate: String?
+    get() = authenticate().orElse(null)
+
 /** Options. */
 val ProfileServerSsl.options: String?
     get() = options().orElse(null)
+
+/** Certificate chain depth. */
+val ProfileServerSsl.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
+
+/** Name in the certificate of the server. */
+val ProfileServerSsl.authenticateName: String?
+    get() = authenticateName().orElse(null)
+
+/** Trusted certificate authorities. */
+val ProfileServerSsl.caFile: String?
+    get() = caFile().orElse(null)
+
+/** Expired server certificate. Default: `drop`. */
+val ProfileServerSsl.expireCertResponseControl: String?
+    get() = expireCertResponseControl().orElse(null)
+
+/** Server certificate. Default: `ignore`. */
+val ProfileServerSsl.peerCertMode: String?
+    get() = peerCertMode().orElse(null)
+
+/** Server name. */
+val ProfileServerSsl.serverName: String?
+    get() = serverName().orElse(null)
+
+/** Untrusted server certificate. Default: `drop`. */
+val ProfileServerSsl.untrustedCertResponseControl: String?
+    get() = untrustedCertResponseControl().orElse(null)
 
 /** alert-timeout. */
 val ProfileServerSsl.alertTimeout: String?
@@ -10953,18 +10985,6 @@ val ProfileServerSsl.allowExpiredCrl: String?
 val ProfileServerSsl.appService: String?
     get() = appService().orElse(null)
 
-/** authenticate. */
-val ProfileServerSsl.authenticate: String?
-    get() = authenticate().orElse(null)
-
-/** authenticate-depth. */
-val ProfileServerSsl.authenticateDepth: Long?
-    get() = authenticateDepth().orNull()
-
-/** authenticate-name. */
-val ProfileServerSsl.authenticateName: String?
-    get() = authenticateName().orElse(null)
-
 /** bypass-on-client-cert-fail. Default: `disabled`. */
 val ProfileServerSsl.bypassOnClientCertFail: String?
     get() = bypassOnClientCertFail().orElse(null)
@@ -10972,10 +10992,6 @@ val ProfileServerSsl.bypassOnClientCertFail: String?
 /** bypass-on-handshake-alert. Default: `disabled`. */
 val ProfileServerSsl.bypassOnHandshakeAlert: String?
     get() = bypassOnHandshakeAlert().orElse(null)
-
-/** ca-file. */
-val ProfileServerSsl.caFile: String?
-    get() = caFile().orElse(null)
 
 /** cache-size. */
 val ProfileServerSsl.cacheSize: Long?
@@ -10992,10 +11008,6 @@ val ProfileServerSsl.crlFile: String?
 /** description. */
 val ProfileServerSsl.description: String?
     get() = description().orElse(null)
-
-/** expire-cert-response-control. Default: `drop`. */
-val ProfileServerSsl.expireCertResponseControl: String?
-    get() = expireCertResponseControl().orElse(null)
 
 /** generic-alert. Default: `enabled`. */
 val ProfileServerSsl.genericAlert: String?
@@ -11029,10 +11041,6 @@ val ProfileServerSsl.tmPartition: String?
 val ProfileServerSsl.passphrase: String?
     get() = passphrase().orElse(null)
 
-/** peer-cert-mode. Default: `ignore`. */
-val ProfileServerSsl.peerCertMode: String?
-    get() = peerCertMode().orElse(null)
-
 /** proxy-ssl. Default: `disabled`. */
 val ProfileServerSsl.proxySsl: String?
     get() = proxySsl().orElse(null)
@@ -11060,10 +11068,6 @@ val ProfileServerSsl.retainCertificate: String?
 /** secure-renegotiation. Default: `request`. */
 val ProfileServerSsl.secureRenegotiation: String?
     get() = secureRenegotiation().orElse(null)
-
-/** server-name. */
-val ProfileServerSsl.serverName: String?
-    get() = serverName().orElse(null)
 
 /** session-mirroring. Default: `disabled`. */
 val ProfileServerSsl.sessionMirroring: String?
@@ -11101,10 +11105,6 @@ val ProfileServerSsl.strictResume: String?
 val ProfileServerSsl.uncleanShutdown: String?
     get() = uncleanShutdown().orElse(null)
 
-/** untrusted-cert-response-control. Default: `drop`. */
-val ProfileServerSsl.untrustedCertResponseControl: String?
-    get() = untrustedCertResponseControl().orElse(null)
-
 /** Returns the edit of a `ltm/profile/server-ssl` in this transaction. No I/O. */
 fun Transaction.edit(target: ProfileServerSsl): ProfileServerSslEdit =
     edit(target.key(), ::ProfileServerSslEdit)
@@ -11139,10 +11139,50 @@ var ProfileServerSslEdit.ciphers: String
     get() = writeOnly("ciphers")
     set(value) = setCiphers(value)
 
+/** Frequency of server authentication. */
+var ProfileServerSslEdit.authenticate: String
+    get() = writeOnly("authenticate")
+    set(value) = setAuthenticate(value)
+
 /** Options. */
 var ProfileServerSslEdit.options: String
     get() = writeOnly("options")
     set(value) = setOptions(value)
+
+/** Certificate chain depth. */
+var ProfileServerSslEdit.authenticateDepth: Long
+    get() = writeOnly("authenticate-depth")
+    set(value) = setAuthenticateDepth(value)
+
+/** Name in the certificate of the server. */
+var ProfileServerSslEdit.authenticateName: String
+    get() = writeOnly("authenticate-name")
+    set(value) = setAuthenticateName(value)
+
+/** Trusted certificate authorities. */
+var ProfileServerSslEdit.caFile: String
+    get() = writeOnly("ca-file")
+    set(value) = setCaFile(value)
+
+/** Expired server certificate. Default: `drop`. */
+var ProfileServerSslEdit.expireCertResponseControl: String
+    get() = writeOnly("expire-cert-response-control")
+    set(value) = setExpireCertResponseControl(value)
+
+/** Server certificate. Default: `ignore`. */
+var ProfileServerSslEdit.peerCertMode: String
+    get() = writeOnly("peer-cert-mode")
+    set(value) = setPeerCertMode(value)
+
+/** Server name. */
+var ProfileServerSslEdit.serverName: String
+    get() = writeOnly("server-name")
+    set(value) = setServerName(value)
+
+/** Untrusted server certificate. Default: `drop`. */
+var ProfileServerSslEdit.untrustedCertResponseControl: String
+    get() = writeOnly("untrusted-cert-response-control")
+    set(value) = setUntrustedCertResponseControl(value)
 
 /** alert-timeout. */
 var ProfileServerSslEdit.alertTimeout: String
@@ -11159,21 +11199,6 @@ var ProfileServerSslEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** authenticate. */
-var ProfileServerSslEdit.authenticate: String
-    get() = writeOnly("authenticate")
-    set(value) = setAuthenticate(value)
-
-/** authenticate-depth. */
-var ProfileServerSslEdit.authenticateDepth: Long
-    get() = writeOnly("authenticate-depth")
-    set(value) = setAuthenticateDepth(value)
-
-/** authenticate-name. */
-var ProfileServerSslEdit.authenticateName: String
-    get() = writeOnly("authenticate-name")
-    set(value) = setAuthenticateName(value)
-
 /** bypass-on-client-cert-fail. Default: `disabled`. */
 var ProfileServerSslEdit.bypassOnClientCertFail: String
     get() = writeOnly("bypass-on-client-cert-fail")
@@ -11183,11 +11208,6 @@ var ProfileServerSslEdit.bypassOnClientCertFail: String
 var ProfileServerSslEdit.bypassOnHandshakeAlert: String
     get() = writeOnly("bypass-on-handshake-alert")
     set(value) = setBypassOnHandshakeAlert(value)
-
-/** ca-file. */
-var ProfileServerSslEdit.caFile: String
-    get() = writeOnly("ca-file")
-    set(value) = setCaFile(value)
 
 /** cache-size. */
 var ProfileServerSslEdit.cacheSize: Long
@@ -11208,11 +11228,6 @@ var ProfileServerSslEdit.crlFile: String
 var ProfileServerSslEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
-
-/** expire-cert-response-control. Default: `drop`. */
-var ProfileServerSslEdit.expireCertResponseControl: String
-    get() = writeOnly("expire-cert-response-control")
-    set(value) = setExpireCertResponseControl(value)
 
 /** generic-alert. Default: `enabled`. */
 var ProfileServerSslEdit.genericAlert: String
@@ -11254,11 +11269,6 @@ var ProfileServerSslEdit.passphrase: String
     get() = writeOnly("passphrase")
     set(value) = setPassphrase(value)
 
-/** peer-cert-mode. Default: `ignore`. */
-var ProfileServerSslEdit.peerCertMode: String
-    get() = writeOnly("peer-cert-mode")
-    set(value) = setPeerCertMode(value)
-
 /** proxy-ssl. Default: `disabled`. */
 var ProfileServerSslEdit.proxySsl: String
     get() = writeOnly("proxy-ssl")
@@ -11293,11 +11303,6 @@ var ProfileServerSslEdit.retainCertificate: String
 var ProfileServerSslEdit.secureRenegotiation: String
     get() = writeOnly("secure-renegotiation")
     set(value) = setSecureRenegotiation(value)
-
-/** server-name. */
-var ProfileServerSslEdit.serverName: String
-    get() = writeOnly("server-name")
-    set(value) = setServerName(value)
 
 /** session-mirroring. Default: `disabled`. */
 var ProfileServerSslEdit.sessionMirroring: String
@@ -11343,11 +11348,6 @@ var ProfileServerSslEdit.strictResume: String
 var ProfileServerSslEdit.uncleanShutdown: String
     get() = writeOnly("unclean-shutdown")
     set(value) = setUncleanShutdown(value)
-
-/** untrusted-cert-response-control. Default: `drop`. */
-var ProfileServerSslEdit.untrustedCertResponseControl: String
-    get() = writeOnly("untrusted-cert-response-control")
-    set(value) = setUntrustedCertResponseControl(value)
 
 /** alg-enable. Default: `disabled`. */
 val ProfileSip.algEnable: String?

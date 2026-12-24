@@ -8526,26 +8526,40 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get chainName(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
+  /** Frequency of server authentication. */
+  get authenticate(): $kinds.Word<"always" | "once"> | null;
   /** Options. */
   get options(): string | null;
+  /** Certificate chain depth. */
+  get authenticateDepth(): number | null;
+  /** Name in the certificate of the server. */
+  get authenticateName(): string | null;
+  /** Trusted certificate authorities. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** Expired server certificate. Default: `drop`. */
+  get expireCertResponseControl():
+    | $kinds.Word<"drop" | "ignore" | "mask">
+    | null;
+  /** Server certificate. Default: `ignore`. */
+  get peerCertMode(): $kinds.Word<"ignore" | "require"> | null;
+  /** Server name. */
+  get serverName(): string | null;
+  /** Untrusted server certificate. Default: `drop`. */
+  get untrustedCertResponseControl():
+    | $kinds.Word<"drop" | "ignore" | "mask">
+    | null;
   /** alert-timeout. */
   get alertTimeout(): string | null;
   /** allow-expired-crl. */
   get allowExpiredCrl(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** authenticate. */
-  get authenticate(): string | null;
-  /** authenticate-depth. */
-  get authenticateDepth(): number | null;
-  /** authenticate-name. */
-  get authenticateName(): string | null;
   /** bypass-on-client-cert-fail. Default: `disabled`. */
   get bypassOnClientCertFail(): string | null;
   /** bypass-on-handshake-alert. Default: `disabled`. */
   get bypassOnHandshakeAlert(): string | null;
-  /** ca-file. */
-  get caFile(): string | null;
   /** cache-size. */
   get cacheSize(): number | null;
   /** cache-timeout. */
@@ -8554,8 +8568,6 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get crlFile(): string | null;
   /** description. */
   get description(): string | null;
-  /** expire-cert-response-control. Default: `drop`. */
-  get expireCertResponseControl(): string | null;
   /** generic-alert. Default: `enabled`. */
   get genericAlert(): string | null;
   /** handshake-timeout. */
@@ -8576,8 +8588,6 @@ export class ProfileServerSsl extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get passphrase(): never;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): string | null;
   /** proxy-ssl. Default: `disabled`. */
   get proxySsl(): string | null;
   /** proxy-ssl-passthrough. Default: `disabled`. */
@@ -8592,8 +8602,6 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get retainCertificate(): string | null;
   /** secure-renegotiation. Default: `request`. */
   get secureRenegotiation(): string | null;
-  /** server-name. */
-  get serverName(): string | null;
   /** session-mirroring. Default: `disabled`. */
   get sessionMirroring(): string | null;
   /** session-ticket. */
@@ -8612,8 +8620,6 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get strictResume(): string | null;
   /** unclean-shutdown. */
   get uncleanShutdown(): string | null;
-  /** untrusted-cert-response-control. Default: `drop`. */
-  get untrustedCertResponseControl(): string | null;
 }
 
 /** The fields of `ltm/profile/server-ssl` that an edit can set. */
@@ -8630,26 +8636,34 @@ export interface ProfileServerSslFields {
   chain?: $kinds.LinkInput<"sys/file/ssl-cert">;
   /** Ciphers. */
   ciphers?: string;
+  /** Frequency of server authentication. */
+  authenticate?: "always" | "once";
   /** Options. */
   options?: string;
+  /** Certificate chain depth. */
+  authenticateDepth?: number | bigint;
+  /** Name in the certificate of the server. */
+  authenticateName?: string;
+  /** Trusted certificate authorities. */
+  caFile?: $kinds.LinkInput<"sys/file/ssl-cert">;
+  /** Expired server certificate. Default: `drop`. */
+  expireCertResponseControl?: "drop" | "ignore" | "mask";
+  /** Server certificate. Default: `ignore`. */
+  peerCertMode?: "ignore" | "require";
+  /** Server name. */
+  serverName?: string;
+  /** Untrusted server certificate. Default: `drop`. */
+  untrustedCertResponseControl?: "drop" | "ignore" | "mask";
   /** alert-timeout. */
   alertTimeout?: string;
   /** allow-expired-crl. */
   allowExpiredCrl?: string;
   /** app-service. */
   appService?: string;
-  /** authenticate. */
-  authenticate?: string;
-  /** authenticate-depth. */
-  authenticateDepth?: number | bigint;
-  /** authenticate-name. */
-  authenticateName?: string;
   /** bypass-on-client-cert-fail. Default: `disabled`. */
   bypassOnClientCertFail?: string;
   /** bypass-on-handshake-alert. Default: `disabled`. */
   bypassOnHandshakeAlert?: string;
-  /** ca-file. */
-  caFile?: string;
   /** cache-size. */
   cacheSize?: number | bigint;
   /** cache-timeout. */
@@ -8658,8 +8672,6 @@ export interface ProfileServerSslFields {
   crlFile?: string;
   /** description. */
   description?: string;
-  /** expire-cert-response-control. Default: `drop`. */
-  expireCertResponseControl?: string;
   /** generic-alert. Default: `enabled`. */
   genericAlert?: string;
   /** handshake-timeout. */
@@ -8676,8 +8688,6 @@ export interface ProfileServerSslFields {
   tmPartition?: string;
   /** passphrase. */
   passphrase?: $kinds.SecretToken;
-  /** peer-cert-mode. Default: `ignore`. */
-  peerCertMode?: string;
   /** proxy-ssl. Default: `disabled`. */
   proxySsl?: string;
   /** proxy-ssl-passthrough. Default: `disabled`. */
@@ -8692,8 +8702,6 @@ export interface ProfileServerSslFields {
   retainCertificate?: string;
   /** secure-renegotiation. Default: `request`. */
   secureRenegotiation?: string;
-  /** server-name. */
-  serverName?: string;
   /** session-mirroring. Default: `disabled`. */
   sessionMirroring?: string;
   /** session-ticket. */
@@ -8712,8 +8720,6 @@ export interface ProfileServerSslFields {
   strictResume?: string;
   /** unclean-shutdown. */
   uncleanShutdown?: string;
-  /** untrusted-cert-response-control. Default: `drop`. */
-  untrustedCertResponseControl?: string;
 }
 
 /** The changes to one `ltm/profile/server-ssl` in a transaction. */
