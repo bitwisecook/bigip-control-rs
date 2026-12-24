@@ -346,7 +346,7 @@ pub mod secret {
     #[doc(inline)]
     pub use bigip_call::secret::{
         FormatError, MapError, Problem, Refusal, SecretLookup, SecretMap, SecretToken, Secrets,
-        TokenError, find, is_secret_field, problem, tokens,
+        TokenError, find, is_secret, is_secret_field, problem, tokens,
     };
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]

@@ -26,7 +26,7 @@ use std::{
 };
 
 use bigip_adaptor::codec::text_entries;
-use bigip_call::secret::is_secret_field;
+use bigip_call::secret::{is_secret, is_secret_field};
 use bigip_object::{
     Form as Planned, KindSchema,
     catalogue::{Catalogue, FieldEntry, KindEntry},
@@ -277,7 +277,7 @@ impl Field {
             device: entry.device,
             replace_only: entry.replace_only,
             reviewed: entry.reviewed,
-            secret: is_secret_field(&entry.name),
+            secret: is_secret(kind, &entry.name),
         })
     }
 
