@@ -18,14 +18,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/afm-sweeper/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/afm-sweeper/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/afm-sweeper/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -67,25 +73,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -103,25 +97,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -139,25 +121,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -187,7 +157,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "analytics/apm-api-protection/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -366,14 +336,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security-anomalies/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security-anomalies/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/application-security-anomalies/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -510,6 +486,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security-incidents/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security-network/report#drilldown"
 facts = { form = "list" }
 
@@ -534,14 +516,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security-network/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security-network/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/application-security-network/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -678,14 +666,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/application-security/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/application-security/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/application-security/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -822,14 +816,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-bypass/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-bypass/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/asm-bypass/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -966,14 +966,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-cpu/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-cpu/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/asm-cpu/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -1110,6 +1116,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-enforced-entities/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-learning-suggestions/report#drilldown"
 facts = { form = "list" }
 
@@ -1130,6 +1142,12 @@ part = "model"
 record = "field"
 id = "analytics/asm-learning-suggestions/report#order-by"
 facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-learning-suggestions/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1158,14 +1176,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/asm-memory/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/asm-memory/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/asm-memory/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -1298,6 +1322,12 @@ part = "model"
 record = "field"
 id = "analytics/asm-policy-changes/report#order-by"
 facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/asm-policy-changes/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1447,7 +1477,7 @@ facts = { name = "range" }
 part = "model"
 record = "field"
 id = "analytics/asm-violation/report#smtp-config-override"
-facts = { form = "text" }
+facts = { form = "link", to = ["sys/smtp-server"] }
 
 [[record]]
 part = "rest"
@@ -1483,7 +1513,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "analytics/asm-violation/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -1807,7 +1837,7 @@ facts = { name = "range" }
 part = "model"
 record = "field"
 id = "analytics/bot-defense-event/report#smtp-config-override"
-facts = { form = "text" }
+facts = { form = "link", to = ["sys/smtp-server"] }
 
 [[record]]
 part = "rest"
@@ -1854,14 +1884,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/cpu/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/cpu/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/cpu/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -1975,7 +2011,7 @@ facts = { to = ["sys/smtp-server"], form = "link" }
 part = "model"
 record = "field"
 id = "analytics/device-traffic/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -2059,25 +2095,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2095,25 +2119,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/device-traffic/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/device-traffic/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2131,25 +2143,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/device-traffic/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/device-traffic/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2202,14 +2202,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/disk-info/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/disk-info/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/disk-info/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -2328,8 +2334,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dns-cache-resolver/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dns-dos/report#email-addresses"
 facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dns-dos/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2340,14 +2358,26 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dns-profile/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dns-protocol/report#email-addresses"
 facts = { form = "list" }
 
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dns-protocol/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dns-protocol/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -2431,25 +2461,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2467,25 +2485,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2503,25 +2509,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2556,14 +2550,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dns/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dns/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/dns/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -2605,25 +2605,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dns/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2641,25 +2629,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dns/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2677,25 +2653,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dns/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2718,14 +2682,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dos-l3/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dos-l3/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/dos-l3/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -2767,25 +2737,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2803,25 +2761,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2839,25 +2785,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2898,6 +2832,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dos-l7/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dos-vis-attacks/report#drilldown"
 facts = { form = "list" }
 
@@ -2918,6 +2858,12 @@ part = "model"
 record = "field"
 id = "analytics/dos-vis-attacks/report#order-by"
 facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/dos-vis-attacks/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2946,6 +2892,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dos-vis-common/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/dos-vis-vips/report#drilldown"
 facts = { form = "list" }
 
@@ -2970,8 +2922,14 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/dos-vis-vips/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/fw-nat/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3055,25 +3013,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3091,25 +3037,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/fw-nat/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/fw-nat/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3127,25 +3061,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/fw-nat/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/fw-nat/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3294,8 +3216,14 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/gtm-wideip/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/gui-widget#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -3324,14 +3252,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/http/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/http/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/http/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -3450,14 +3384,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/ip-intelligence/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/ip-intelligence/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/ip-intelligence/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3499,25 +3439,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3535,25 +3463,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3571,25 +3487,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3612,14 +3516,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/ip-layer/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/ip-layer/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/ip-layer/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3661,25 +3571,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3697,25 +3595,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3733,25 +3619,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3774,14 +3648,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/lsn-pool/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/lsn-pool/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/lsn-pool/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -3823,25 +3703,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3859,25 +3727,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3895,25 +3751,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3954,14 +3798,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/memory/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/memory/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/memory/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -4080,14 +3930,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/network/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/network/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/network/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4129,25 +3985,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/network/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/network/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4165,25 +4009,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/network/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/network/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4201,25 +4033,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/network/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/network/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4242,14 +4062,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/pem/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/pem/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/pem/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4291,25 +4117,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pem/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pem/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4327,25 +4141,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pem/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pem/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4363,25 +4165,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pem/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pem/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4404,14 +4194,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/pool-traffic/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/pool-traffic/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/pool-traffic/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4453,25 +4249,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4489,25 +4273,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4525,25 +4297,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4561,7 +4321,7 @@ facts = { to = ["sys/smtp-server"], form = "link" }
 part = "model"
 record = "field"
 id = "analytics/predefined-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -4656,14 +4416,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/proc-cpu/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/proc-cpu/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/proc-cpu/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4705,25 +4471,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4741,25 +4495,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4777,25 +4519,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4818,14 +4548,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/protocol-security-http/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/protocol-security-http/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/protocol-security-http/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4867,25 +4603,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4903,25 +4627,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4939,25 +4651,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4998,14 +4698,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/protocol-security/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/protocol-security/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/protocol-security/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -5142,20 +4848,32 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/sip-dos/report#email-addresses"
 facts = { form = "list" }
 
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/sip-dos/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/sip-dos/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/sip-dos/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5197,25 +4915,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5233,25 +4939,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5269,25 +4963,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5310,14 +4992,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/sip/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/sip/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/sip/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5359,25 +5047,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5395,25 +5071,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5431,25 +5095,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5467,7 +5119,7 @@ facts = { to = ["sys/smtp-server"], form = "link" }
 part = "model"
 record = "field"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5551,25 +5203,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5587,25 +5227,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5623,25 +5251,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5676,14 +5292,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/ssl-orchestrator/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/ssl-orchestrator/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/ssl-orchestrator/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -5725,25 +5347,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5761,25 +5371,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5797,25 +5395,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5856,14 +5442,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/swg-blocked/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/swg-blocked/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/swg-blocked/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -6000,14 +5592,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/swg/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/swg/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/swg/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -6144,20 +5742,32 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/system-monitor/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/tcp-analytics/report#email-addresses"
 facts = { form = "list" }
 
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/tcp-analytics/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/tcp-analytics/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/tcp-analytics/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -6199,25 +5809,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6235,25 +5833,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6271,25 +5857,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6330,14 +5904,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/tcp/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/tcp/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/tcp/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -6456,6 +6036,12 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/tmm-dns-zone/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/traffic-classification/report#drilldown"
 facts = { form = "list" }
 
@@ -6480,14 +6066,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/traffic-classification/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/traffic-classification/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/traffic-classification/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"
@@ -6606,14 +6198,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/udp/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/udp/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/udp/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -6655,25 +6253,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/udp/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/udp/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6691,25 +6277,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/udp/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/udp/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6727,25 +6301,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/udp/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/udp/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6792,14 +6354,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/vcmp/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/vcmp/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/vcmp/scheduled-report#device-group"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["cm/device-group"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -6841,25 +6409,13 @@ facts = { name = "multiLeveledReport" }
 part = "model"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/chart-path"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/chart-path"
 facts = { name = "chartPath" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/vcmp/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/vcmp/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6877,25 +6433,13 @@ facts = { name = "limit" }
 part = "model"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/measures"
-facts = { form = "block" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/measures"
 facts = { name = "measures" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/vcmp/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/vcmp/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6913,25 +6457,13 @@ facts = { name = "timeDiff" }
 part = "model"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/view-by"
-facts = { form = "block" }
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/vcmp/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/vcmp/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6972,14 +6504,20 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
+id = "analytics/virtual/report#smtp-config-override"
+facts = { to = ["sys/smtp-server"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "analytics/virtual/scheduled-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "analytics/virtual/scheduled-report#device-group"
-facts = { form = "text" }
+facts = { form = "link", to = ["cm/device-group"] }
 
 [[record]]
 part = "rest"

@@ -210,3 +210,16 @@ def test_a_facts_file_marks_a_property(tmp_path: Path) -> None:
         "ltm/thing#0rtt": {"rest": "data_0rtt"},
         "ltm/thing#state": {"reviewed": True, "device": True},
     }
+
+
+def test_the_words_of_a_page_go_to_a_list() -> None:
+    page = {"form": "text", "keywords": ["none", "all", "event"], "closed": True}
+    closed = {"form": "list", "keywords": ["all", "event"], "closed": True}
+    assert tool.joined({"form": "list"}, page, set(), set()) == closed
+    assert "closed" not in tool.joined({"form": "list"}, page, set(), {"text"})
+
+
+def test_a_link_can_have_the_word_all() -> None:
+    link = {"form": "link", "to": ["auth/partition"]}
+    facts = tool.joined({"form": "text"}, link, {"all"}, {"all"})
+    assert facts == link | {"keywords": ["all"]}

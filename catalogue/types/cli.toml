@@ -12,6 +12,12 @@ layer = "reviewed"
 [[record]]
 part = "model"
 record = "field"
+id = "cli/admin-partitions#update-partition"
+facts = { to = ["auth/partition"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "cli/alias/private#app-service"
 facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
@@ -62,6 +68,18 @@ part = "model"
 record = "field"
 id = "cli/global-settings#audit"
 facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/global-settings#idle-timeout"
+facts = { keywords = ["disabled"], form = "integer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/global-settings#service"
+facts = { closed = true, keywords = ["number", "name"] }
 
 [[record]]
 part = "model"
@@ -139,7 +157,7 @@ facts = { keywords = ["default", "exa", "gig", "kil", "meg", "peta", "raw", "ter
 part = "model"
 record = "field"
 id = "cli/preference#suppress-warnings"
-facts = { form = "list" }
+facts = { keywords = ["all", "config-version"], form = "list" }
 
 [[record]]
 part = "model"
@@ -158,15 +176,3 @@ part = "model"
 record = "field"
 id = "cli/preference#warn"
 facts = { keywords = ["bell", "disabled", "visual-bell"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "cli/script#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "cli/script#signing-key"
-facts = { to = ["sys/file/ssl-key"], form = "link" }

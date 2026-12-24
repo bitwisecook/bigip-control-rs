@@ -11,12 +11,6 @@ layer = "reviewed"
 
 [[record]]
 part = "model"
-record = "field"
-id = "pem/forwarding-endpoint#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "pem/forwarding-endpoint#persistence"
 facts = { form = "block" }
@@ -128,6 +122,12 @@ part = "model"
 record = "field"
 id = "pem/forwarding-endpoint#pool"
 facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "pem/forwarding-endpoint#snat-pool"
+facts = { to = ["ltm/snatpool"], form = "link" }
 
 [[record]]
 part = "model"
@@ -246,6 +246,18 @@ facts = { name = "reportOnStart" }
 [[record]]
 part = "model"
 record = "field"
+id = "pem/global-settings/hsl-report#format-version"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "pem/global-settings/hsl-report#format-version"
+facts = { name = "formatVersion" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "pem/global-settings/policy#mandatory-action-list"
 facts = { form = "text", unstated = "unread" }
 
@@ -329,6 +341,12 @@ facts = { name = "name" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "pem/global-settings/subscriber-activity-log#publisher"
+facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses"
 facts = { form = "blocks", key = "name" }
@@ -366,12 +384,6 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/interception-endpoint#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "pem/interception-endpoint#persistence"
 facts = { keywords = ["destination-ip", "disabled", "source-ip"], closed = true }
 
@@ -396,8 +408,14 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/listener#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "pem/listener#profile-spm"
+facts = { to = ["pem/profile/spm"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "pem/listener#profile-subscriber-mgmt"
+facts = { to = ["pem/profile/subscriber-mgmt"], form = "link" }
 
 [[record]]
 part = "model"
@@ -410,12 +428,6 @@ part = "model"
 record = "field"
 id = "pem/policy#transactional"
 facts = { keywords = ["enabled", "disabled"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/policy/rules#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1440,12 +1452,6 @@ facts = { name = "operation" }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/policy/rules/flow-info-filters#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "pem/policy/rules/flow-info-filters#dscp-code"
 facts = { form = "integer" }
 
@@ -1566,6 +1572,12 @@ facts = { name = "gySessionIdPrefix" }
 [[record]]
 part = "model"
 record = "field"
+id = "pem/profile/diameter-endpoint#pem-protocol-profile-gx"
+facts = { to = ["pem/protocol/profile/gx"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "pem/profile/diameter-endpoint#sd-session-id-prefix"
 facts = { form = "text", unstated = "unread" }
 
@@ -1584,20 +1596,8 @@ facts = { keywords = ["Gx", "Gy", "Sd"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/profile/radius-aaa#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "pem/profile/radius-aaa#defaults-from"
 facts = { to = ["pem/profile/radius-aaa"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/profile/spm#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1614,8 +1614,8 @@ facts = { keywords = ["enable", "disable"] }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/profile/subscriber-mgmt#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "pem/profile/spm#fast-vs-name"
+facts = { to = ["ltm/virtual"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1651,7 +1651,7 @@ facts = { name = "enabled" }
 part = "model"
 record = "member"
 id = "pem/profile/subscriber-mgmt#dhcp-lease-query/vs-name"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1674,20 +1674,8 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/protocol/diameter-avp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "pem/protocol/diameter-avp#data-type"
 facts = { keywords = ["enumerated", "float32", "float64", "grouped", "integer32", "integer64", "octetstring", "rat-type", "time", "unsigned32", "unsigned64", "utf8string"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/protocol/profile/gx#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1907,12 +1895,6 @@ facts = { name = "typeAvp" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "pem/protocol/profile/radius#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "pem/protocol/profile/radius#messages"
 facts = { form = "blocks", key = "name" }
@@ -2100,20 +2082,8 @@ facts = { name = "suffix" }
 [[record]]
 part = "model"
 record = "field"
-id = "pem/protocol/radius-avp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "pem/protocol/radius-avp#data-type"
 facts = { keywords = ["3gpp-rat-type", "3gpp-user-location-info", "integer", "ipaddr", "ipv6addr", "ipv6prefix", "octet", "string", "time"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/quota-mgmt/rating-group#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2255,18 +2225,6 @@ facts = { keywords = ["yes", "no"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
-id = "pem/reporting/format-script#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/service-chain-endpoint#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "pem/service-chain-endpoint#service-endpoints"
 facts = { form = "blocks", key = "name" }
@@ -2365,19 +2323,13 @@ facts = { name = "steeringPolicy" }
 part = "model"
 record = "member"
 id = "pem/service-chain-endpoint#service-endpoints/to-endpoint"
-facts = { form = "text" }
+facts = { form = "link", to = ["pem/forwarding-endpoint"] }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "pem/service-chain-endpoint#service-endpoints/to-endpoint"
 facts = { name = "toEndpoint" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/subscriber#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2390,12 +2342,6 @@ part = "model"
 record = "field"
 id = "pem/subscriber#subscriber-id-type"
 facts = { keywords = ["dhcp", "dhcp-custom", "e164", "imsi", "mac-address", "mac-dhcp", "nai", "private"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "pem/subscriber-attribute#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"

@@ -23,33 +23,33 @@ facts = { name = "logPublisher" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "ilx/plugin#directories/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/plugin#directories/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ilx/plugin#files/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/plugin#files/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
 record = "field"
-id = "ilx/plugin#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ilx/plugin#directories/app-service"
-facts = { form = "link", to = ["sys/application/service"] }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ilx/plugin#directories/app-service"
-facts = { name = "appService" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ilx/plugin#files/app-service"
-facts = { form = "link", to = ["sys/application/service"] }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ilx/plugin#files/app-service"
-facts = { name = "appService" }
+id = "ilx/plugin#from-workspace"
+facts = { to = ["ilx/workspace"], form = "link" }
 
 [[record]]
 part = "model"
@@ -181,7 +181,7 @@ facts = { name = "fromArchive" }
 part = "model"
 record = "field"
 id = "ilx/workspace#from-plugin"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["ilx/plugin"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -205,7 +205,7 @@ facts = { name = "fromUri" }
 part = "model"
 record = "field"
 id = "ilx/workspace#from-workspace"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["ilx/workspace"], unstated = "unread" }
 
 [[record]]
 part = "rest"

@@ -9,116 +9,11 @@ reason = "The person who configures the object writes any text."
 reason = "F5's tmsh reference gives any string for the value."
 
 [exception.paths]
-"analytics/afm-sweeper/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
 "analytics/asm-violation/scheduled-report" = ["email-addresses/email-address"]
-"analytics/device-traffic/scheduled-report" = [
-  "email-addresses/email-address",
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/dns-protocol/scheduled-report" = [
-  "email-addresses/email-address",
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/dns/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/dos-l3/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/fw-nat/scheduled-report" = [
-  "email-addresses/email-address",
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/ip-intelligence/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/ip-layer/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/lsn-pool/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/network/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/pem/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/pool-traffic/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/proc-cpu/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/protocol-security-http/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/sip-dos/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/sip/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/ssl-orchestrator-service-virtual/scheduled-report" = [
-  "email-addresses/email-address",
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/ssl-orchestrator/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/tcp-analytics/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/udp/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
-"analytics/vcmp/scheduled-report" = [
-  "multi-leveled-report/chart-path/name",
-  "multi-leveled-report/measures/name",
-  "multi-leveled-report/view-by/name",
-]
+"analytics/device-traffic/scheduled-report" = ["email-addresses/email-address"]
+"analytics/dns-protocol/scheduled-report" = ["email-addresses/email-address"]
+"analytics/fw-nat/scheduled-report" = ["email-addresses/email-address"]
+"analytics/ssl-orchestrator-service-virtual/scheduled-report" = ["email-addresses/email-address"]
 "api-protection/response" = ["body", "status-string"]
 "api-protection/server" = ["url"]
 "apm/aaa/active-directory" = [
@@ -341,7 +236,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "single-logout-uri",
   "sp-name-qualifier",
 ]
-"asm/httpclass-asm" = ["active-policy-name"]
 "auth/cert-ldap" = ["login-filter"]
 "auth/ldap" = ["include", "user-template"]
 "auth/radius" = ["client-id"]
@@ -662,7 +556,6 @@ reason = "F5's tmsh reference gives any string for the value."
 "security/datasync/global-profile" = ["master-key", "params"]
 "security/dos/bot-signature" = ["url/search-string", "user-agent/search-string"]
 "security/dos/dos-signature" = ["alias", "parent-context"]
-"security/dos/l4bdos-file-object" = ["context-name"]
 "security/http/profile" = ["response/body", "response/url"]
 "security/ip-intelligence/feed-list" = ["feeds/poll/url", "feeds/poll/user"]
 "security/log/profile" = [
