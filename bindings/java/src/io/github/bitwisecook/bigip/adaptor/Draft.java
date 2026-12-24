@@ -13,6 +13,7 @@ import java.util.concurrent.Executor;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
+import io.github.bitwisecook.bigip.model.Target;
 
 /**
  * The edits of a transaction, which are the same in the sync and the async form. They do no I/O.
@@ -128,6 +129,21 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         edit(key, (tx, dev, texts) ->
             Native.transactionAdd(tx, dev, texts, parts.names(), parts.values(), parts.pending()));
     }
+
+    /**
+     * Creates an object with these fields.
+     *
+     * @param target name of the object, such as {@code Ref.to(Pool.class, "/Shop/web")}
+     * @param fields value of each field, in order
+     */
+    public void add(Target target, Map<String, ? extends Desired> fields) { add(target.ref(), fields); }
+
+    /**
+     * Deletes an object.
+     *
+     * @param target the object, or its name
+     */
+    public void delete(Target target) { delete(target.ref()); }
 
     /**
      * Deletes an object.

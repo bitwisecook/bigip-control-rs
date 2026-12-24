@@ -5,6 +5,7 @@
 ```python
 from bigip_control import Adaptor, ArchiveDriver, Connection
 
+# Open the file as a device with the name "east". The library finds the format of the file.
 adaptor = Adaptor.open({"east": ArchiveDriver(Connection.file(path))})
 device = adaptor.device("east")
 ```
@@ -18,13 +19,16 @@ the adaptor. The driver asks the resolver when it reads the encrypted data.
 from bigip_control import Adaptor, ArchiveDriver, Connection, Providers
 from bigip_control.secret import EnvSecretResolver, SecretToken
 
+# Give the name of the passphrase, and not the passphrase itself.
 driver = ArchiveDriver(
     Connection.file(path),
     format="ucs",
     passphrase=SecretToken("BIGIP_UCS_PASSPHRASE"),
 )
+# The resolver reads the passphrase from an environment variable with that name.
 providers = Providers.in_memory().secrets(EnvSecretResolver())
 with Adaptor.open({"east": driver}, providers=providers) as adaptor:
+    # Read the pools. The library opens the archive now.
     pools = adaptor.device("east").load("ltm/pool")
 ```
 
@@ -34,7 +38,9 @@ Both file and in-memory connections can detect the format when omitted.
 ```python
 from bigip_control.estate import Estate, preview_with_drivers
 
+# Show the changes that the manifest needs, in comparison with the archive.
 preview = preview_with_drivers(manifest, connections={"east": driver}, providers=providers)
+# Or make an estate, which can also check and rehearse the manifest.
 estate = Estate(manifest, {"east": driver}, providers=providers)
 ```
 

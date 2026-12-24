@@ -161,12 +161,25 @@ class ConfigSync(Object):
     Kind ``cm/config-sync``. Access: refer.
     """
 
+class DeviceObjectLinks(ObjectLinks):
+    """The state of each link of a ``cm/device``."""
+
+    @property
+    def cert(self) -> Link[Cert]:
+        """cert."""
+    @property
+    def key(self) -> Link[KeyObject]:
+        """key."""
+
 class DeviceObject(Object):
     """cm/device.
 
     Kind ``cm/device``. Access: read.
     """
 
+    @property
+    def links(self) -> DeviceObjectLinks:
+        """Each link of the object with its state."""
     @property
     def active_modules(self) -> str | None:
         """active-modules."""
@@ -180,7 +193,7 @@ class DeviceObject(Object):
     def build(self) -> str | None:
         """build."""
     @property
-    def cert(self) -> str | None:
+    def cert(self) -> Cert | None:
         """cert."""
     @property
     def chassis_id(self) -> str | None:
@@ -216,7 +229,7 @@ class DeviceObject(Object):
     def inactive_modules(self) -> str | None:
         """inactive-modules."""
     @property
-    def key(self) -> str | None:
+    def key(self) -> KeyObject | None:
         """key."""
     @property
     def location(self) -> str | None:
@@ -269,6 +282,12 @@ class DeviceObject(Object):
     @property
     def version(self) -> str | None:
         """version."""
+    @property
+    def alternate_ip(self) -> str | None:
+        """alternate-ip."""
+    @property
+    def mgmt_unicast_mode(self) -> str | None:
+        """mgmt-unicast-mode."""
 
 class DeviceGroup(Object):
     """cm/device-group.
@@ -313,7 +332,7 @@ class DeviceGroup(Object):
     def devices(self) -> str | None:
         """devices."""
 
-class DeviceGroupDevices(Object):
+class DeviceGroupDevice(Object):
     """cm/device-group/devices.
 
     Kind ``cm/device-group/devices``. Access: read.
@@ -480,6 +499,22 @@ class TrafficGroup(Object):
     def ha_order(self) -> Links[DeviceObject]:
         """ha-order."""
 
+class TrustDomainLinks(ObjectLinks):
+    """The state of each link of a ``cm/trust-domain``."""
+
+    @property
+    def ca_cert(self) -> Link[Cert]:
+        """ca-cert."""
+    @property
+    def ca_cert_bundle(self) -> Link[Cert]:
+        """ca-cert-bundle."""
+    @property
+    def ca_key(self) -> Link[KeyObject]:
+        """ca-key."""
+    @property
+    def trust_group(self) -> Link[DeviceGroup]:
+        """trust-group."""
+
 class TrustDomain(Object):
     """cm/trust-domain.
 
@@ -487,19 +522,22 @@ class TrustDomain(Object):
     """
 
     @property
+    def links(self) -> TrustDomainLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def ca_cert(self) -> str | None:
+    def ca_cert(self) -> Cert | None:
         """ca-cert."""
     @property
-    def ca_cert_bundle(self) -> str | None:
+    def ca_cert_bundle(self) -> Cert | None:
         """ca-cert-bundle."""
     @property
     def ca_devices(self) -> str | None:
         """ca-devices."""
     @property
-    def ca_key(self) -> str | None:
+    def ca_key(self) -> KeyObject | None:
         """ca-key."""
     @property
     def devices(self) -> str | None:
@@ -538,7 +576,7 @@ class TrustDomain(Object):
     def status(self) -> str | None:
         """status. Default: ``not-set``."""
     @property
-    def trust_group(self) -> str | None:
+    def trust_group(self) -> DeviceGroup | None:
         """trust-group."""
     @property
     def username(self) -> str | None:
@@ -568,8 +606,9 @@ __all__ = [
     "Cm",
     "ConfigSync",
     "DeviceGroup",
-    "DeviceGroupDevices",
+    "DeviceGroupDevice",
     "DeviceObject",
+    "DeviceObjectLinks",
     "FailoverStatus",
     "KeyObject",
     "RemoveFromTrust",
@@ -579,6 +618,7 @@ __all__ = [
     "TrafficGroup",
     "TrafficGroupLinks",
     "TrustDomain",
+    "TrustDomainLinks",
     "WatchDevicegroupDevice",
     "WatchSysDevice",
     "WatchTrafficgroupDevice",

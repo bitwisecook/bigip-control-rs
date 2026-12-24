@@ -2046,6 +2046,26 @@ val GlobalSettings.useHsl: String?
 val GlobalSettings.useOffbox: String?
     get() = useOffbox().orElse(null)
 
+/** enable-bigiq-configuration. */
+val GlobalSettings.enableBigiqConfiguration: String?
+    get() = enableBigiqConfiguration().orElse(null)
+
+/** offbox-protocol. */
+val GlobalSettings.offboxProtocol: String?
+    get() = offboxProtocol().orElse(null)
+
+/** offbox-tcp-port. */
+val GlobalSettings.offboxTcpPort: Long?
+    get() = offboxTcpPort().orNull()
+
+/** tenant-id. */
+val GlobalSettings.tenantId: String?
+    get() = tenantId().orElse(null)
+
+/** trigger-configuration-update. */
+val GlobalSettings.triggerConfigurationUpdate: String?
+    get() = triggerConfigurationUpdate().orElse(null)
+
 /** device. */
 val GtmWideipReport.device: String?
     get() = device().orElse(null)

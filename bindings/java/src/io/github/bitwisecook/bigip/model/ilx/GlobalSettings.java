@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ilx;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.OptionalLong;
 
 /**
@@ -18,7 +18,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ilx/global-settings</code>. Access: read.
  */
-public final class GlobalSettings extends TypedObject {
+public final class GlobalSettings extends TypedObject implements Named<GlobalSettings> {
     /** The kind. */
     public static final String KIND = "ilx/global-settings";
 
@@ -26,30 +26,22 @@ public final class GlobalSettings extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettings(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, GlobalSettings> allIn(View view) {
-        return all(view, KIND, GlobalSettings::new);
+    public GlobalSettings(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * debug-port-blacklist.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong debugPortBlacklist() {
         return readInteger("debug-port-blacklist");

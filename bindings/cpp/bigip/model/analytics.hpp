@@ -1842,6 +1842,18 @@ class GlobalSettings : public ::bigip::model::Object {
     ::std::optional<::std::string> use_hsl() const { return text_("use-hsl"); }
     /** use-offbox. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> use_offbox() const { return text_("use-offbox"); }
+    /** enable-bigiq-configuration. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> enable_bigiq_configuration() const { return text_("enable-bigiq-configuration"); }
+    /** offbox-protocol. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> offbox_protocol() const { return text_("offbox-protocol"); }
+    /** offbox-tcp-port. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> offbox_tcp_port() const { return integer_("offbox-tcp-port"); }
+    /** tenant-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
+    /** trigger-configuration-update. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> trigger_configuration_update() const {
+        return text_("trigger-configuration-update");
+    }
 };
 
 /**

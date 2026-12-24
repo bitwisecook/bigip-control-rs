@@ -26,9 +26,11 @@ class Ratios:
 
     version = "acme/ratios-1"
 
+    # Name the objects that hold the traffic of a scope. The library reads them before each stage.
     def resources(self, scope: str, authority: str) -> list[Key]:
         return [pool(POOL)]
 
+    # Write the share of green into the transaction. The transaction changes the device later.
     def edit(self, scope: str, authority: str, green: int, tx: Transaction) -> None:
         for name, share in ((BLUE, FULL - green), (GREEN, green)):
             session = "user-enabled" if share else "user-disabled"
@@ -36,6 +38,8 @@ class Ratios:
             if share:
                 tx.set(pool(POOL), ["members", name, "ratio"], share // 100)
 
+    # Read the share of green from the device, so that the library can check the result.
+    # Return None if the device does not show it.
     def share(self, scope: str, authority: str, found: list[Observation]) -> int | None:
         if not found:
             return None
@@ -66,8 +70,10 @@ def device() -> FixtureDevice:
 
 
 def main() -> None:
+    # Make two simulated devices, and open them as an estate.
     peers = {name: device() for name in PEERS}
     adaptor = Adaptor.open({name: RestDriver(Connection.exchange(peer)) for name, peer in peers.items()})
+    # Describe the release. The program excludes DNS, because both revisions have one address there.
     view: ReleaseView = {
         "application": "checkout",
         "blue_revision": "v1",
@@ -77,11 +83,14 @@ def main() -> None:
             "edge": {"granularity": 100},
         },
     }
+    # Change the two devices at the same time.
     estate = Estate(adaptor).parallel(2)
+    # Do one stage after the other: the canary, the step back, and then all the traffic.
     for stage in traffic_stages(view, canary_and_back):
         tx = estate.transaction("checkout-v2", Stage(stage["name"], PEERS))
         tx.use_traffic_stage(stage, {"edge": PEERS}, Ratios())
         tx.commit()
+        # Show the ratio and the session of each member on each device.
         for name, peer in peers.items():
             print(stage["name"], name, *(f"{m[0]} {m[1]} {m[2]}" for m in peer.members(POOL)))
 

@@ -131,9 +131,9 @@ typedef struct bigip_gtm_listener_doh_proxy {
  *
  * Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
  */
-typedef struct bigip_gtm_listener_doh_proxy_profiles {
+typedef struct bigip_gtm_listener_doh_proxy_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_listener_doh_proxy_profiles;
+} bigip_gtm_listener_doh_proxy_profile;
 
 /**
  * gtm/listener-doh-server.
@@ -149,18 +149,18 @@ typedef struct bigip_gtm_listener_doh_server {
  *
  * Kind `gtm/listener-doh-server/profiles`. Access: refer.
  */
-typedef struct bigip_gtm_listener_doh_server_profiles {
+typedef struct bigip_gtm_listener_doh_server_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_listener_doh_server_profiles;
+} bigip_gtm_listener_doh_server_profile;
 
 /**
  * gtm/listener/profiles.
  *
  * Kind `gtm/listener/profiles`. Access: read.
  */
-typedef struct bigip_gtm_listener_profiles {
+typedef struct bigip_gtm_listener_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_listener_profiles;
+} bigip_gtm_listener_profile;
 
 /**
  * gtm/monitor/bigip.
@@ -482,9 +482,9 @@ typedef struct bigip_gtm_pool_a {
  *
  * Kind `gtm/pool/a/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_a_members {
+typedef struct bigip_gtm_pool_a_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_a_members;
+} bigip_gtm_pool_a_member;
 
 /**
  * gtm/pool/aaaa.
@@ -500,9 +500,9 @@ typedef struct bigip_gtm_pool_aaaa {
  *
  * Kind `gtm/pool/aaaa/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_aaaa_members {
+typedef struct bigip_gtm_pool_aaaa_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_aaaa_members;
+} bigip_gtm_pool_aaaa_member;
 
 /**
  * gtm/pool/cname.
@@ -518,9 +518,9 @@ typedef struct bigip_gtm_pool_cname {
  *
  * Kind `gtm/pool/cname/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_cname_members {
+typedef struct bigip_gtm_pool_cname_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_cname_members;
+} bigip_gtm_pool_cname_member;
 
 /**
  * gtm/pool/https.
@@ -536,9 +536,9 @@ typedef struct bigip_gtm_pool_https {
  *
  * Kind `gtm/pool/https/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_https_members {
+typedef struct bigip_gtm_pool_https_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_https_members;
+} bigip_gtm_pool_https_member;
 
 /**
  * gtm/pool/mx.
@@ -554,9 +554,9 @@ typedef struct bigip_gtm_pool_mx {
  *
  * Kind `gtm/pool/mx/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_mx_members {
+typedef struct bigip_gtm_pool_mx_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_mx_members;
+} bigip_gtm_pool_mx_member;
 
 /**
  * gtm/pool/naptr.
@@ -572,9 +572,9 @@ typedef struct bigip_gtm_pool_naptr {
  *
  * Kind `gtm/pool/naptr/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_naptr_members {
+typedef struct bigip_gtm_pool_naptr_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_naptr_members;
+} bigip_gtm_pool_naptr_member;
 
 /**
  * gtm/pool/srv.
@@ -590,9 +590,9 @@ typedef struct bigip_gtm_pool_srv {
  *
  * Kind `gtm/pool/srv/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_srv_members {
+typedef struct bigip_gtm_pool_srv_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_srv_members;
+} bigip_gtm_pool_srv_member;
 
 /**
  * gtm/pool/svcb.
@@ -608,9 +608,9 @@ typedef struct bigip_gtm_pool_svcb {
  *
  * Kind `gtm/pool/svcb/members`. Access: read.
  */
-typedef struct bigip_gtm_pool_svcb_members {
+typedef struct bigip_gtm_pool_svcb_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_pool_svcb_members;
+} bigip_gtm_pool_svcb_member;
 
 /**
  * gtm/prober-pool.
@@ -626,9 +626,9 @@ typedef struct bigip_gtm_prober_pool {
  *
  * Kind `gtm/prober-pool/members`. Access: read.
  */
-typedef struct bigip_gtm_prober_pool_members {
+typedef struct bigip_gtm_prober_pool_member {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_prober_pool_members;
+} bigip_gtm_prober_pool_member;
 
 /**
  * gtm/region.
@@ -666,18 +666,18 @@ typedef struct bigip_gtm_server {
  *
  * Kind `gtm/server/devices`. Access: read.
  */
-typedef struct bigip_gtm_server_devices {
+typedef struct bigip_gtm_server_device {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_server_devices;
+} bigip_gtm_server_device;
 
 /**
  * gtm/server/virtual-servers.
  *
  * Kind `gtm/server/virtual-servers`. Access: read.
  */
-typedef struct bigip_gtm_server_virtual_servers {
+typedef struct bigip_gtm_server_virtual_server {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_server_virtual_servers;
+} bigip_gtm_server_virtual_server;
 
 /**
  * gtm/topology.
@@ -711,9 +711,9 @@ typedef struct bigip_gtm_wideip_a {
  *
  * Kind `gtm/wideip/a/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_a_pools {
+typedef struct bigip_gtm_wideip_a_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_a_pools;
+} bigip_gtm_wideip_a_pool;
 
 /**
  * gtm/wideip/aaaa.
@@ -729,9 +729,9 @@ typedef struct bigip_gtm_wideip_aaaa {
  *
  * Kind `gtm/wideip/aaaa/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_aaaa_pools {
+typedef struct bigip_gtm_wideip_aaaa_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_aaaa_pools;
+} bigip_gtm_wideip_aaaa_pool;
 
 /**
  * gtm/wideip/cname.
@@ -747,9 +747,9 @@ typedef struct bigip_gtm_wideip_cname {
  *
  * Kind `gtm/wideip/cname/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_cname_pools {
+typedef struct bigip_gtm_wideip_cname_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_cname_pools;
+} bigip_gtm_wideip_cname_pool;
 
 /**
  * gtm/wideip/https.
@@ -765,9 +765,9 @@ typedef struct bigip_gtm_wideip_https {
  *
  * Kind `gtm/wideip/https/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_https_pools {
+typedef struct bigip_gtm_wideip_https_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_https_pools;
+} bigip_gtm_wideip_https_pool;
 
 /**
  * gtm/wideip/mx.
@@ -783,9 +783,9 @@ typedef struct bigip_gtm_wideip_mx {
  *
  * Kind `gtm/wideip/mx/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_mx_pools {
+typedef struct bigip_gtm_wideip_mx_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_mx_pools;
+} bigip_gtm_wideip_mx_pool;
 
 /**
  * gtm/wideip/naptr.
@@ -801,9 +801,9 @@ typedef struct bigip_gtm_wideip_naptr {
  *
  * Kind `gtm/wideip/naptr/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_naptr_pools {
+typedef struct bigip_gtm_wideip_naptr_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_naptr_pools;
+} bigip_gtm_wideip_naptr_pool;
 
 /**
  * gtm/wideip/srv.
@@ -819,9 +819,9 @@ typedef struct bigip_gtm_wideip_srv {
  *
  * Kind `gtm/wideip/srv/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_srv_pools {
+typedef struct bigip_gtm_wideip_srv_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_srv_pools;
+} bigip_gtm_wideip_srv_pool;
 
 /**
  * gtm/wideip/svcb.
@@ -837,9 +837,9 @@ typedef struct bigip_gtm_wideip_svcb {
  *
  * Kind `gtm/wideip/svcb/pools`. Access: read.
  */
-typedef struct bigip_gtm_wideip_svcb_pools {
+typedef struct bigip_gtm_wideip_svcb_pool {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_gtm_wideip_svcb_pools;
+} bigip_gtm_wideip_svcb_pool;
 
 // gtm
 
@@ -1550,13 +1550,13 @@ static inline bool bigip_gtm_listener_doh_proxy_of(const bigip_observation *obse
 // gtm/listener-doh-proxy/profiles
 
 /** The kind `gtm/listener-doh-proxy/profiles`. */
-#define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILES_KIND "gtm/listener-doh-proxy/profiles"
+#define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILE_KIND "gtm/listener-doh-proxy/profiles"
 /** The access to `gtm/listener-doh-proxy/profiles`: `refer`. */
-#define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILES_ACCESS "refer"
+#define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-proxy/profiles`. */
 static inline bool
-bigip_gtm_listener_doh_proxy_profiles_of(const bigip_observation *observation,
-                                         bigip_gtm_listener_doh_proxy_profiles *object) {
+bigip_gtm_listener_doh_proxy_profile_of(const bigip_observation *observation,
+                                        bigip_gtm_listener_doh_proxy_profile *object) {
     return bigip_model_of(observation, "gtm/listener-doh-proxy/profiles", &object->observation);
 }
 
@@ -1575,30 +1575,30 @@ static inline bool bigip_gtm_listener_doh_server_of(const bigip_observation *obs
 // gtm/listener-doh-server/profiles
 
 /** The kind `gtm/listener-doh-server/profiles`. */
-#define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILES_KIND "gtm/listener-doh-server/profiles"
+#define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILE_KIND "gtm/listener-doh-server/profiles"
 /** The access to `gtm/listener-doh-server/profiles`: `refer`. */
-#define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILES_ACCESS "refer"
+#define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-server/profiles`. */
 static inline bool
-bigip_gtm_listener_doh_server_profiles_of(const bigip_observation *observation,
-                                          bigip_gtm_listener_doh_server_profiles *object) {
+bigip_gtm_listener_doh_server_profile_of(const bigip_observation *observation,
+                                         bigip_gtm_listener_doh_server_profile *object) {
     return bigip_model_of(observation, "gtm/listener-doh-server/profiles", &object->observation);
 }
 
 // gtm/listener/profiles
 
 /** The kind `gtm/listener/profiles`. */
-#define BIGIP_GTM_LISTENER_PROFILES_KIND "gtm/listener/profiles"
+#define BIGIP_GTM_LISTENER_PROFILE_KIND "gtm/listener/profiles"
 /** The access to `gtm/listener/profiles`: `read`. */
-#define BIGIP_GTM_LISTENER_PROFILES_ACCESS "read"
+#define BIGIP_GTM_LISTENER_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener/profiles`. */
-static inline bool bigip_gtm_listener_profiles_of(const bigip_observation *observation,
-                                                  bigip_gtm_listener_profiles *object) {
+static inline bool bigip_gtm_listener_profile_of(const bigip_observation *observation,
+                                                 bigip_gtm_listener_profile *object) {
     return bigip_model_of(observation, "gtm/listener/profiles", &object->observation);
 }
 /** context. Default: `all`. */
-static inline bigip_got bigip_gtm_listener_profiles_get_context(bigip_gtm_listener_profiles object,
-                                                                const char **value) {
+static inline bigip_got bigip_gtm_listener_profile_get_context(bigip_gtm_listener_profile object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "context", value);
 }
 
@@ -4575,13 +4575,12 @@ static inline bigip_got bigip_gtm_pool_a_get_verify_member_availability(bigip_gt
 }
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_a_get_members(bigip_gtm_pool_a object, const char *name,
-                                                     bigip_gtm_pool_a_members *part) {
+                                                     bigip_gtm_pool_a_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/a/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_a_next_members(bigip_gtm_pool_a object, size_t *cursor,
-                                                 const char **name,
-                                                 bigip_gtm_pool_a_members *part) {
+                                                 const char **name, bigip_gtm_pool_a_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/a/members", cursor, name,
                                  &part->observation);
 }
@@ -4589,37 +4588,37 @@ static inline bool bigip_gtm_pool_a_next_members(bigip_gtm_pool_a object, size_t
 // gtm/pool/a/members
 
 /** The kind `gtm/pool/a/members`. */
-#define BIGIP_GTM_POOL_A_MEMBERS_KIND "gtm/pool/a/members"
+#define BIGIP_GTM_POOL_A_MEMBER_KIND "gtm/pool/a/members"
 /** The access to `gtm/pool/a/members`: `read`. */
-#define BIGIP_GTM_POOL_A_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_A_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/a/members`. */
-static inline bool bigip_gtm_pool_a_members_of(const bigip_observation *observation,
-                                               bigip_gtm_pool_a_members *object) {
+static inline bool bigip_gtm_pool_a_member_of(const bigip_observation *observation,
+                                              bigip_gtm_pool_a_member *object) {
     return bigip_model_of(observation, "gtm/pool/a/members", &object->observation);
 }
 /** member-order. */
-static inline bigip_got bigip_gtm_pool_a_members_get_member_order(bigip_gtm_pool_a_members object,
-                                                                  int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_member_get_member_order(bigip_gtm_pool_a_member object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_a_members_get_ratio(bigip_gtm_pool_a_members object,
-                                                           int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_member_get_ratio(bigip_gtm_pool_a_member object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_a_members_get_enabled(bigip_gtm_pool_a_members object,
-                                                             bool *value) {
+static inline bigip_got bigip_gtm_pool_a_member_get_enabled(bigip_gtm_pool_a_member object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_a_members_get_description(bigip_gtm_pool_a_members object,
-                                                                 const char **value) {
+static inline bigip_got bigip_gtm_pool_a_member_get_description(bigip_gtm_pool_a_member object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** monitor. Default: `default`. */
-static inline bigip_got bigip_gtm_pool_a_members_get_monitor(bigip_gtm_pool_a_members object,
-                                                             const char **value) {
+static inline bigip_got bigip_gtm_pool_a_member_get_monitor(bigip_gtm_pool_a_member object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
 
@@ -4790,13 +4789,13 @@ bigip_gtm_pool_aaaa_get_verify_member_availability(bigip_gtm_pool_aaaa object, c
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_aaaa_get_members(bigip_gtm_pool_aaaa object,
                                                         const char *name,
-                                                        bigip_gtm_pool_aaaa_members *part) {
+                                                        bigip_gtm_pool_aaaa_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/aaaa/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_aaaa_next_members(bigip_gtm_pool_aaaa object, size_t *cursor,
                                                     const char **name,
-                                                    bigip_gtm_pool_aaaa_members *part) {
+                                                    bigip_gtm_pool_aaaa_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/aaaa/members", cursor, name,
                                  &part->observation);
 }
@@ -4804,38 +4803,37 @@ static inline bool bigip_gtm_pool_aaaa_next_members(bigip_gtm_pool_aaaa object, 
 // gtm/pool/aaaa/members
 
 /** The kind `gtm/pool/aaaa/members`. */
-#define BIGIP_GTM_POOL_AAAA_MEMBERS_KIND "gtm/pool/aaaa/members"
+#define BIGIP_GTM_POOL_AAAA_MEMBER_KIND "gtm/pool/aaaa/members"
 /** The access to `gtm/pool/aaaa/members`: `read`. */
-#define BIGIP_GTM_POOL_AAAA_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_AAAA_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/aaaa/members`. */
-static inline bool bigip_gtm_pool_aaaa_members_of(const bigip_observation *observation,
-                                                  bigip_gtm_pool_aaaa_members *object) {
+static inline bool bigip_gtm_pool_aaaa_member_of(const bigip_observation *observation,
+                                                 bigip_gtm_pool_aaaa_member *object) {
     return bigip_model_of(observation, "gtm/pool/aaaa/members", &object->observation);
 }
 /** member-order. */
 static inline bigip_got
-bigip_gtm_pool_aaaa_members_get_member_order(bigip_gtm_pool_aaaa_members object, int64_t *value) {
+bigip_gtm_pool_aaaa_member_get_member_order(bigip_gtm_pool_aaaa_member object, int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_aaaa_members_get_ratio(bigip_gtm_pool_aaaa_members object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_member_get_ratio(bigip_gtm_pool_aaaa_member object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_aaaa_members_get_enabled(bigip_gtm_pool_aaaa_members object,
-                                                                bool *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_member_get_enabled(bigip_gtm_pool_aaaa_member object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_pool_aaaa_members_get_description(bigip_gtm_pool_aaaa_members object,
-                                            const char **value) {
+bigip_gtm_pool_aaaa_member_get_description(bigip_gtm_pool_aaaa_member object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** monitor. Default: `default`. */
-static inline bigip_got bigip_gtm_pool_aaaa_members_get_monitor(bigip_gtm_pool_aaaa_members object,
-                                                                const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_member_get_monitor(bigip_gtm_pool_aaaa_member object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
 
@@ -4962,13 +4960,13 @@ bigip_gtm_pool_cname_get_verify_member_availability(bigip_gtm_pool_cname object,
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_cname_get_members(bigip_gtm_pool_cname object,
                                                          const char *name,
-                                                         bigip_gtm_pool_cname_members *part) {
+                                                         bigip_gtm_pool_cname_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/cname/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_cname_next_members(bigip_gtm_pool_cname object, size_t *cursor,
                                                      const char **name,
-                                                     bigip_gtm_pool_cname_members *part) {
+                                                     bigip_gtm_pool_cname_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/cname/members", cursor, name,
                                  &part->observation);
 }
@@ -4976,33 +4974,33 @@ static inline bool bigip_gtm_pool_cname_next_members(bigip_gtm_pool_cname object
 // gtm/pool/cname/members
 
 /** The kind `gtm/pool/cname/members`. */
-#define BIGIP_GTM_POOL_CNAME_MEMBERS_KIND "gtm/pool/cname/members"
+#define BIGIP_GTM_POOL_CNAME_MEMBER_KIND "gtm/pool/cname/members"
 /** The access to `gtm/pool/cname/members`: `read`. */
-#define BIGIP_GTM_POOL_CNAME_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_CNAME_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/cname/members`. */
-static inline bool bigip_gtm_pool_cname_members_of(const bigip_observation *observation,
-                                                   bigip_gtm_pool_cname_members *object) {
+static inline bool bigip_gtm_pool_cname_member_of(const bigip_observation *observation,
+                                                  bigip_gtm_pool_cname_member *object) {
     return bigip_model_of(observation, "gtm/pool/cname/members", &object->observation);
 }
 /** member-order. */
 static inline bigip_got
-bigip_gtm_pool_cname_members_get_member_order(bigip_gtm_pool_cname_members object, int64_t *value) {
+bigip_gtm_pool_cname_member_get_member_order(bigip_gtm_pool_cname_member object, int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_cname_members_get_ratio(bigip_gtm_pool_cname_members object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_member_get_ratio(bigip_gtm_pool_cname_member object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got
-bigip_gtm_pool_cname_members_get_enabled(bigip_gtm_pool_cname_members object, bool *value) {
+static inline bigip_got bigip_gtm_pool_cname_member_get_enabled(bigip_gtm_pool_cname_member object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_pool_cname_members_get_description(bigip_gtm_pool_cname_members object,
-                                             const char **value) {
+bigip_gtm_pool_cname_member_get_description(bigip_gtm_pool_cname_member object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -5020,13 +5018,13 @@ static inline bool bigip_gtm_pool_https_of(const bigip_observation *observation,
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_https_get_members(bigip_gtm_pool_https object,
                                                          const char *name,
-                                                         bigip_gtm_pool_https_members *part) {
+                                                         bigip_gtm_pool_https_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/https/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_https_next_members(bigip_gtm_pool_https object, size_t *cursor,
                                                      const char **name,
-                                                     bigip_gtm_pool_https_members *part) {
+                                                     bigip_gtm_pool_https_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/https/members", cursor, name,
                                  &part->observation);
 }
@@ -5034,33 +5032,33 @@ static inline bool bigip_gtm_pool_https_next_members(bigip_gtm_pool_https object
 // gtm/pool/https/members
 
 /** The kind `gtm/pool/https/members`. */
-#define BIGIP_GTM_POOL_HTTPS_MEMBERS_KIND "gtm/pool/https/members"
+#define BIGIP_GTM_POOL_HTTPS_MEMBER_KIND "gtm/pool/https/members"
 /** The access to `gtm/pool/https/members`: `read`. */
-#define BIGIP_GTM_POOL_HTTPS_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_HTTPS_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/https/members`. */
-static inline bool bigip_gtm_pool_https_members_of(const bigip_observation *observation,
-                                                   bigip_gtm_pool_https_members *object) {
+static inline bool bigip_gtm_pool_https_member_of(const bigip_observation *observation,
+                                                  bigip_gtm_pool_https_member *object) {
     return bigip_model_of(observation, "gtm/pool/https/members", &object->observation);
 }
 /** member-order. */
 static inline bigip_got
-bigip_gtm_pool_https_members_get_member_order(bigip_gtm_pool_https_members object, int64_t *value) {
+bigip_gtm_pool_https_member_get_member_order(bigip_gtm_pool_https_member object, int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_https_members_get_ratio(bigip_gtm_pool_https_members object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_pool_https_member_get_ratio(bigip_gtm_pool_https_member object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got
-bigip_gtm_pool_https_members_get_enabled(bigip_gtm_pool_https_members object, bool *value) {
+static inline bigip_got bigip_gtm_pool_https_member_get_enabled(bigip_gtm_pool_https_member object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_pool_https_members_get_description(bigip_gtm_pool_https_members object,
-                                             const char **value) {
+bigip_gtm_pool_https_member_get_description(bigip_gtm_pool_https_member object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -5185,13 +5183,13 @@ static inline bigip_got bigip_gtm_pool_mx_get_verify_member_availability(bigip_g
 }
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_mx_get_members(bigip_gtm_pool_mx object, const char *name,
-                                                      bigip_gtm_pool_mx_members *part) {
+                                                      bigip_gtm_pool_mx_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/mx/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_mx_next_members(bigip_gtm_pool_mx object, size_t *cursor,
                                                   const char **name,
-                                                  bigip_gtm_pool_mx_members *part) {
+                                                  bigip_gtm_pool_mx_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/mx/members", cursor, name,
                                  &part->observation);
 }
@@ -5199,32 +5197,32 @@ static inline bool bigip_gtm_pool_mx_next_members(bigip_gtm_pool_mx object, size
 // gtm/pool/mx/members
 
 /** The kind `gtm/pool/mx/members`. */
-#define BIGIP_GTM_POOL_MX_MEMBERS_KIND "gtm/pool/mx/members"
+#define BIGIP_GTM_POOL_MX_MEMBER_KIND "gtm/pool/mx/members"
 /** The access to `gtm/pool/mx/members`: `read`. */
-#define BIGIP_GTM_POOL_MX_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_MX_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/mx/members`. */
-static inline bool bigip_gtm_pool_mx_members_of(const bigip_observation *observation,
-                                                bigip_gtm_pool_mx_members *object) {
+static inline bool bigip_gtm_pool_mx_member_of(const bigip_observation *observation,
+                                               bigip_gtm_pool_mx_member *object) {
     return bigip_model_of(observation, "gtm/pool/mx/members", &object->observation);
 }
 /** member-order. */
-static inline bigip_got bigip_gtm_pool_mx_members_get_member_order(bigip_gtm_pool_mx_members object,
-                                                                   int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_member_get_member_order(bigip_gtm_pool_mx_member object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_mx_members_get_ratio(bigip_gtm_pool_mx_members object,
-                                                            int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_member_get_ratio(bigip_gtm_pool_mx_member object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_mx_members_get_enabled(bigip_gtm_pool_mx_members object,
-                                                              bool *value) {
+static inline bigip_got bigip_gtm_pool_mx_member_get_enabled(bigip_gtm_pool_mx_member object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_mx_members_get_description(bigip_gtm_pool_mx_members object,
-                                                                  const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_member_get_description(bigip_gtm_pool_mx_member object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -5356,13 +5354,13 @@ bigip_gtm_pool_naptr_get_verify_member_availability(bigip_gtm_pool_naptr object,
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_naptr_get_members(bigip_gtm_pool_naptr object,
                                                          const char *name,
-                                                         bigip_gtm_pool_naptr_members *part) {
+                                                         bigip_gtm_pool_naptr_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/naptr/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_naptr_next_members(bigip_gtm_pool_naptr object, size_t *cursor,
                                                      const char **name,
-                                                     bigip_gtm_pool_naptr_members *part) {
+                                                     bigip_gtm_pool_naptr_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/naptr/members", cursor, name,
                                  &part->observation);
 }
@@ -5370,33 +5368,33 @@ static inline bool bigip_gtm_pool_naptr_next_members(bigip_gtm_pool_naptr object
 // gtm/pool/naptr/members
 
 /** The kind `gtm/pool/naptr/members`. */
-#define BIGIP_GTM_POOL_NAPTR_MEMBERS_KIND "gtm/pool/naptr/members"
+#define BIGIP_GTM_POOL_NAPTR_MEMBER_KIND "gtm/pool/naptr/members"
 /** The access to `gtm/pool/naptr/members`: `read`. */
-#define BIGIP_GTM_POOL_NAPTR_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_NAPTR_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/naptr/members`. */
-static inline bool bigip_gtm_pool_naptr_members_of(const bigip_observation *observation,
-                                                   bigip_gtm_pool_naptr_members *object) {
+static inline bool bigip_gtm_pool_naptr_member_of(const bigip_observation *observation,
+                                                  bigip_gtm_pool_naptr_member *object) {
     return bigip_model_of(observation, "gtm/pool/naptr/members", &object->observation);
 }
 /** member-order. */
 static inline bigip_got
-bigip_gtm_pool_naptr_members_get_member_order(bigip_gtm_pool_naptr_members object, int64_t *value) {
+bigip_gtm_pool_naptr_member_get_member_order(bigip_gtm_pool_naptr_member object, int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_naptr_members_get_ratio(bigip_gtm_pool_naptr_members object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_member_get_ratio(bigip_gtm_pool_naptr_member object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got
-bigip_gtm_pool_naptr_members_get_enabled(bigip_gtm_pool_naptr_members object, bool *value) {
+static inline bigip_got bigip_gtm_pool_naptr_member_get_enabled(bigip_gtm_pool_naptr_member object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_pool_naptr_members_get_description(bigip_gtm_pool_naptr_members object,
-                                             const char **value) {
+bigip_gtm_pool_naptr_member_get_description(bigip_gtm_pool_naptr_member object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -5521,13 +5519,13 @@ static inline bigip_got bigip_gtm_pool_srv_get_verify_member_availability(bigip_
 }
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_srv_get_members(bigip_gtm_pool_srv object, const char *name,
-                                                       bigip_gtm_pool_srv_members *part) {
+                                                       bigip_gtm_pool_srv_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/srv/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_srv_next_members(bigip_gtm_pool_srv object, size_t *cursor,
                                                    const char **name,
-                                                   bigip_gtm_pool_srv_members *part) {
+                                                   bigip_gtm_pool_srv_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/srv/members", cursor, name,
                                  &part->observation);
 }
@@ -5535,32 +5533,32 @@ static inline bool bigip_gtm_pool_srv_next_members(bigip_gtm_pool_srv object, si
 // gtm/pool/srv/members
 
 /** The kind `gtm/pool/srv/members`. */
-#define BIGIP_GTM_POOL_SRV_MEMBERS_KIND "gtm/pool/srv/members"
+#define BIGIP_GTM_POOL_SRV_MEMBER_KIND "gtm/pool/srv/members"
 /** The access to `gtm/pool/srv/members`: `read`. */
-#define BIGIP_GTM_POOL_SRV_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_SRV_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/srv/members`. */
-static inline bool bigip_gtm_pool_srv_members_of(const bigip_observation *observation,
-                                                 bigip_gtm_pool_srv_members *object) {
+static inline bool bigip_gtm_pool_srv_member_of(const bigip_observation *observation,
+                                                bigip_gtm_pool_srv_member *object) {
     return bigip_model_of(observation, "gtm/pool/srv/members", &object->observation);
 }
 /** member-order. */
-static inline bigip_got
-bigip_gtm_pool_srv_members_get_member_order(bigip_gtm_pool_srv_members object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_member_get_member_order(bigip_gtm_pool_srv_member object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_srv_members_get_ratio(bigip_gtm_pool_srv_members object,
-                                                             int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_member_get_ratio(bigip_gtm_pool_srv_member object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_srv_members_get_enabled(bigip_gtm_pool_srv_members object,
-                                                               bool *value) {
+static inline bigip_got bigip_gtm_pool_srv_member_get_enabled(bigip_gtm_pool_srv_member object,
+                                                              bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
-static inline bigip_got
-bigip_gtm_pool_srv_members_get_description(bigip_gtm_pool_srv_members object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_member_get_description(bigip_gtm_pool_srv_member object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -5578,13 +5576,13 @@ static inline bool bigip_gtm_pool_svcb_of(const bigip_observation *observation,
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_svcb_get_members(bigip_gtm_pool_svcb object,
                                                         const char *name,
-                                                        bigip_gtm_pool_svcb_members *part) {
+                                                        bigip_gtm_pool_svcb_member *part) {
     return bigip_model_part(object.observation, "gtm/pool/svcb/members", name, &part->observation);
 }
 /** The next part of `members` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_pool_svcb_next_members(bigip_gtm_pool_svcb object, size_t *cursor,
                                                     const char **name,
-                                                    bigip_gtm_pool_svcb_members *part) {
+                                                    bigip_gtm_pool_svcb_member *part) {
     return bigip_model_next_part(object.observation, "gtm/pool/svcb/members", cursor, name,
                                  &part->observation);
 }
@@ -5592,33 +5590,32 @@ static inline bool bigip_gtm_pool_svcb_next_members(bigip_gtm_pool_svcb object, 
 // gtm/pool/svcb/members
 
 /** The kind `gtm/pool/svcb/members`. */
-#define BIGIP_GTM_POOL_SVCB_MEMBERS_KIND "gtm/pool/svcb/members"
+#define BIGIP_GTM_POOL_SVCB_MEMBER_KIND "gtm/pool/svcb/members"
 /** The access to `gtm/pool/svcb/members`: `read`. */
-#define BIGIP_GTM_POOL_SVCB_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_POOL_SVCB_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/svcb/members`. */
-static inline bool bigip_gtm_pool_svcb_members_of(const bigip_observation *observation,
-                                                  bigip_gtm_pool_svcb_members *object) {
+static inline bool bigip_gtm_pool_svcb_member_of(const bigip_observation *observation,
+                                                 bigip_gtm_pool_svcb_member *object) {
     return bigip_model_of(observation, "gtm/pool/svcb/members", &object->observation);
 }
 /** member-order. */
 static inline bigip_got
-bigip_gtm_pool_svcb_members_get_member_order(bigip_gtm_pool_svcb_members object, int64_t *value) {
+bigip_gtm_pool_svcb_member_get_member_order(bigip_gtm_pool_svcb_member object, int64_t *value) {
     return bigip_model_integer(object.observation, "member-order", value);
 }
 /** ratio. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_svcb_members_get_ratio(bigip_gtm_pool_svcb_members object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_gtm_pool_svcb_member_get_ratio(bigip_gtm_pool_svcb_member object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_svcb_members_get_enabled(bigip_gtm_pool_svcb_members object,
-                                                                bool *value) {
+static inline bigip_got bigip_gtm_pool_svcb_member_get_enabled(bigip_gtm_pool_svcb_member object,
+                                                               bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_pool_svcb_members_get_description(bigip_gtm_pool_svcb_members object,
-                                            const char **value) {
+bigip_gtm_pool_svcb_member_get_description(bigip_gtm_pool_svcb_member object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -5667,39 +5664,39 @@ static inline bigip_got bigip_gtm_prober_pool_get_members(bigip_gtm_prober_pool 
 // gtm/prober-pool/members
 
 /** The kind `gtm/prober-pool/members`. */
-#define BIGIP_GTM_PROBER_POOL_MEMBERS_KIND "gtm/prober-pool/members"
+#define BIGIP_GTM_PROBER_POOL_MEMBER_KIND "gtm/prober-pool/members"
 /** The access to `gtm/prober-pool/members`: `read`. */
-#define BIGIP_GTM_PROBER_POOL_MEMBERS_ACCESS "read"
+#define BIGIP_GTM_PROBER_POOL_MEMBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/prober-pool/members`. */
-static inline bool bigip_gtm_prober_pool_members_of(const bigip_observation *observation,
-                                                    bigip_gtm_prober_pool_members *object) {
+static inline bool bigip_gtm_prober_pool_member_of(const bigip_observation *observation,
+                                                   bigip_gtm_prober_pool_member *object) {
     return bigip_model_of(observation, "gtm/prober-pool/members", &object->observation);
 }
 /** app-service. */
 static inline bigip_got
-bigip_gtm_prober_pool_members_get_app_service(bigip_gtm_prober_pool_members object,
-                                              const char **value) {
+bigip_gtm_prober_pool_member_get_app_service(bigip_gtm_prober_pool_member object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_prober_pool_members_get_description(bigip_gtm_prober_pool_members object,
-                                              const char **value) {
+bigip_gtm_prober_pool_member_get_description(bigip_gtm_prober_pool_member object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
 static inline bigip_got
-bigip_gtm_prober_pool_members_get_disabled(bigip_gtm_prober_pool_members object, bool *value) {
+bigip_gtm_prober_pool_member_get_disabled(bigip_gtm_prober_pool_member object, bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
 static inline bigip_got
-bigip_gtm_prober_pool_members_get_enabled(bigip_gtm_prober_pool_members object, bool *value) {
+bigip_gtm_prober_pool_member_get_enabled(bigip_gtm_prober_pool_member object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** order. */
-static inline bigip_got
-bigip_gtm_prober_pool_members_get_order(bigip_gtm_prober_pool_members object, int64_t *value) {
+static inline bigip_got bigip_gtm_prober_pool_member_get_order(bigip_gtm_prober_pool_member object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 
@@ -5956,27 +5953,26 @@ static inline bigip_got bigip_gtm_server_get_virtual_server_discovery(bigip_gtm_
 }
 /** devices. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_server_get_devices(bigip_gtm_server object, const char *name,
-                                                     bigip_gtm_server_devices *part) {
+                                                     bigip_gtm_server_device *part) {
     return bigip_model_part(object.observation, "gtm/server/devices", name, &part->observation);
 }
 /** The next part of `devices` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_server_next_devices(bigip_gtm_server object, size_t *cursor,
-                                                 const char **name,
-                                                 bigip_gtm_server_devices *part) {
+                                                 const char **name, bigip_gtm_server_device *part) {
     return bigip_model_next_part(object.observation, "gtm/server/devices", cursor, name,
                                  &part->observation);
 }
 /** virtual-servers. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_gtm_server_get_virtual_servers(bigip_gtm_server object, const char *name,
-                                     bigip_gtm_server_virtual_servers *part) {
+                                     bigip_gtm_server_virtual_server *part) {
     return bigip_model_part(object.observation, "gtm/server/virtual-servers", name,
                             &part->observation);
 }
 /** The next part of `virtual-servers` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_server_next_virtual_servers(bigip_gtm_server object, size_t *cursor,
                                                          const char **name,
-                                                         bigip_gtm_server_virtual_servers *part) {
+                                                         bigip_gtm_server_virtual_server *part) {
     return bigip_model_next_part(object.observation, "gtm/server/virtual-servers", cursor, name,
                                  &part->observation);
 }
@@ -5984,128 +5980,127 @@ static inline bool bigip_gtm_server_next_virtual_servers(bigip_gtm_server object
 // gtm/server/devices
 
 /** The kind `gtm/server/devices`. */
-#define BIGIP_GTM_SERVER_DEVICES_KIND "gtm/server/devices"
+#define BIGIP_GTM_SERVER_DEVICE_KIND "gtm/server/devices"
 /** The access to `gtm/server/devices`: `read`. */
-#define BIGIP_GTM_SERVER_DEVICES_ACCESS "read"
+#define BIGIP_GTM_SERVER_DEVICE_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/server/devices`. */
-static inline bool bigip_gtm_server_devices_of(const bigip_observation *observation,
-                                               bigip_gtm_server_devices *object) {
+static inline bool bigip_gtm_server_device_of(const bigip_observation *observation,
+                                              bigip_gtm_server_device *object) {
     return bigip_model_of(observation, "gtm/server/devices", &object->observation);
 }
 /** addresses. */
-static inline bigip_got bigip_gtm_server_devices_get_addresses(bigip_gtm_server_devices object,
-                                                               const char **value) {
+static inline bigip_got bigip_gtm_server_device_get_addresses(bigip_gtm_server_device object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "addresses", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_server_devices_get_description(bigip_gtm_server_devices object,
-                                                                 const char **value) {
+static inline bigip_got bigip_gtm_server_device_get_description(bigip_gtm_server_device object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
 // gtm/server/virtual-servers
 
 /** The kind `gtm/server/virtual-servers`. */
-#define BIGIP_GTM_SERVER_VIRTUAL_SERVERS_KIND "gtm/server/virtual-servers"
+#define BIGIP_GTM_SERVER_VIRTUAL_SERVER_KIND "gtm/server/virtual-servers"
 /** The access to `gtm/server/virtual-servers`: `read`. */
-#define BIGIP_GTM_SERVER_VIRTUAL_SERVERS_ACCESS "read"
+#define BIGIP_GTM_SERVER_VIRTUAL_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/server/virtual-servers`. */
-static inline bool bigip_gtm_server_virtual_servers_of(const bigip_observation *observation,
-                                                       bigip_gtm_server_virtual_servers *object) {
+static inline bool bigip_gtm_server_virtual_server_of(const bigip_observation *observation,
+                                                      bigip_gtm_server_virtual_server *object) {
     return bigip_model_of(observation, "gtm/server/virtual-servers", &object->observation);
 }
 /** app-service. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_app_service(bigip_gtm_server_virtual_servers object,
-                                                 const char **value) {
+bigip_gtm_server_virtual_server_get_app_service(bigip_gtm_server_virtual_server object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_description(bigip_gtm_server_virtual_servers object,
-                                                 const char **value) {
+bigip_gtm_server_virtual_server_get_description(bigip_gtm_server_virtual_server object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_destination(bigip_gtm_server_virtual_servers object,
-                                                 const char **value) {
+bigip_gtm_server_virtual_server_get_destination(bigip_gtm_server_virtual_server object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** disabled. Default: `true`. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_disabled(bigip_gtm_server_virtual_servers object,
-                                              bool *value) {
+bigip_gtm_server_virtual_server_get_disabled(bigip_gtm_server_virtual_server object, bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_enabled(bigip_gtm_server_virtual_servers object, bool *value) {
+bigip_gtm_server_virtual_server_get_enabled(bigip_gtm_server_virtual_server object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** explicit-link-name. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_explicit_link_name(bigip_gtm_server_virtual_servers object,
-                                                        const char **value) {
+bigip_gtm_server_virtual_server_get_explicit_link_name(bigip_gtm_server_virtual_server object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "explicit-link-name", value);
 }
 /** limit-max-bps. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_limit_max_bps(bigip_gtm_server_virtual_servers object,
-                                                   int64_t *value) {
+bigip_gtm_server_virtual_server_get_limit_max_bps(bigip_gtm_server_virtual_server object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-bps", value);
 }
 /** limit-max-bps-status. Default: `disabled`. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_limit_max_bps_status(bigip_gtm_server_virtual_servers object,
-                                                          const char **value) {
+bigip_gtm_server_virtual_server_get_limit_max_bps_status(bigip_gtm_server_virtual_server object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "limit-max-bps-status", value);
 }
 /** limit-max-connections. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_limit_max_connections(bigip_gtm_server_virtual_servers object,
-                                                           int64_t *value) {
+bigip_gtm_server_virtual_server_get_limit_max_connections(bigip_gtm_server_virtual_server object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-connections", value);
 }
 /** limit-max-connections-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_connections_status(
-    bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got bigip_gtm_server_virtual_server_get_limit_max_connections_status(
+    bigip_gtm_server_virtual_server object, const char **value) {
     return bigip_model_text(object.observation, "limit-max-connections-status", value);
 }
 /** limit-max-pps. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_limit_max_pps(bigip_gtm_server_virtual_servers object,
-                                                   int64_t *value) {
+bigip_gtm_server_virtual_server_get_limit_max_pps(bigip_gtm_server_virtual_server object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-pps", value);
 }
 /** limit-max-pps-status. Default: `disabled`. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_limit_max_pps_status(bigip_gtm_server_virtual_servers object,
-                                                          const char **value) {
+bigip_gtm_server_virtual_server_get_limit_max_pps_status(bigip_gtm_server_virtual_server object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "limit-max-pps-status", value);
 }
 /** ltm-name. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_ltm_name(bigip_gtm_server_virtual_servers object,
-                                              const char **value) {
+bigip_gtm_server_virtual_server_get_ltm_name(bigip_gtm_server_virtual_server object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "ltm-name", value);
 }
 /** monitor. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_monitor(bigip_gtm_server_virtual_servers object,
-                                             const char **value) {
+bigip_gtm_server_virtual_server_get_monitor(bigip_gtm_server_virtual_server object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
 /** translation-address. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_translation_address(bigip_gtm_server_virtual_servers object,
-                                                         const char **value) {
+bigip_gtm_server_virtual_server_get_translation_address(bigip_gtm_server_virtual_server object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "translation-address", value);
 }
 /** translation-port. Default: `0`. */
 static inline bigip_got
-bigip_gtm_server_virtual_servers_get_translation_port(bigip_gtm_server_virtual_servers object,
-                                                      int64_t *value) {
+bigip_gtm_server_virtual_server_get_translation_port(bigip_gtm_server_virtual_server object,
+                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "translation-port", value);
 }
 
@@ -6257,13 +6252,12 @@ static inline bigip_got bigip_gtm_wideip_a_get_rules(bigip_gtm_wideip_a object,
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_a_get_pools(bigip_gtm_wideip_a object, const char *name,
-                                                     bigip_gtm_wideip_a_pools *part) {
+                                                     bigip_gtm_wideip_a_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/a/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_a_next_pools(bigip_gtm_wideip_a object, size_t *cursor,
-                                                 const char **name,
-                                                 bigip_gtm_wideip_a_pools *part) {
+                                                 const char **name, bigip_gtm_wideip_a_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/a/pools", cursor, name,
                                  &part->observation);
 }
@@ -6271,22 +6265,22 @@ static inline bool bigip_gtm_wideip_a_next_pools(bigip_gtm_wideip_a object, size
 // gtm/wideip/a/pools
 
 /** The kind `gtm/wideip/a/pools`. */
-#define BIGIP_GTM_WIDEIP_A_POOLS_KIND "gtm/wideip/a/pools"
+#define BIGIP_GTM_WIDEIP_A_POOL_KIND "gtm/wideip/a/pools"
 /** The access to `gtm/wideip/a/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_A_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_A_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/a/pools`. */
-static inline bool bigip_gtm_wideip_a_pools_of(const bigip_observation *observation,
-                                               bigip_gtm_wideip_a_pools *object) {
+static inline bool bigip_gtm_wideip_a_pool_of(const bigip_observation *observation,
+                                              bigip_gtm_wideip_a_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/a/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_a_pools_get_order(bigip_gtm_wideip_a_pools object,
-                                                           int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_a_pool_get_order(bigip_gtm_wideip_a_pool object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_a_pools_get_ratio(bigip_gtm_wideip_a_pools object,
-                                                           int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_a_pool_get_ratio(bigip_gtm_wideip_a_pool object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -6400,13 +6394,13 @@ static inline bigip_got bigip_gtm_wideip_aaaa_get_rules(bigip_gtm_wideip_aaaa ob
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_aaaa_get_pools(bigip_gtm_wideip_aaaa object,
                                                         const char *name,
-                                                        bigip_gtm_wideip_aaaa_pools *part) {
+                                                        bigip_gtm_wideip_aaaa_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/aaaa/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_aaaa_next_pools(bigip_gtm_wideip_aaaa object, size_t *cursor,
                                                     const char **name,
-                                                    bigip_gtm_wideip_aaaa_pools *part) {
+                                                    bigip_gtm_wideip_aaaa_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/aaaa/pools", cursor, name,
                                  &part->observation);
 }
@@ -6414,22 +6408,22 @@ static inline bool bigip_gtm_wideip_aaaa_next_pools(bigip_gtm_wideip_aaaa object
 // gtm/wideip/aaaa/pools
 
 /** The kind `gtm/wideip/aaaa/pools`. */
-#define BIGIP_GTM_WIDEIP_AAAA_POOLS_KIND "gtm/wideip/aaaa/pools"
+#define BIGIP_GTM_WIDEIP_AAAA_POOL_KIND "gtm/wideip/aaaa/pools"
 /** The access to `gtm/wideip/aaaa/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_AAAA_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_AAAA_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/aaaa/pools`. */
-static inline bool bigip_gtm_wideip_aaaa_pools_of(const bigip_observation *observation,
-                                                  bigip_gtm_wideip_aaaa_pools *object) {
+static inline bool bigip_gtm_wideip_aaaa_pool_of(const bigip_observation *observation,
+                                                 bigip_gtm_wideip_aaaa_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/aaaa/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_aaaa_pools_get_order(bigip_gtm_wideip_aaaa_pools object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_pool_get_order(bigip_gtm_wideip_aaaa_pool object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_aaaa_pools_get_ratio(bigip_gtm_wideip_aaaa_pools object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_pool_get_ratio(bigip_gtm_wideip_aaaa_pool object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -6544,13 +6538,13 @@ static inline bigip_got bigip_gtm_wideip_cname_get_rules(bigip_gtm_wideip_cname 
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_cname_get_pools(bigip_gtm_wideip_cname object,
                                                          const char *name,
-                                                         bigip_gtm_wideip_cname_pools *part) {
+                                                         bigip_gtm_wideip_cname_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/cname/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_cname_next_pools(bigip_gtm_wideip_cname object, size_t *cursor,
                                                      const char **name,
-                                                     bigip_gtm_wideip_cname_pools *part) {
+                                                     bigip_gtm_wideip_cname_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/cname/pools", cursor, name,
                                  &part->observation);
 }
@@ -6558,22 +6552,22 @@ static inline bool bigip_gtm_wideip_cname_next_pools(bigip_gtm_wideip_cname obje
 // gtm/wideip/cname/pools
 
 /** The kind `gtm/wideip/cname/pools`. */
-#define BIGIP_GTM_WIDEIP_CNAME_POOLS_KIND "gtm/wideip/cname/pools"
+#define BIGIP_GTM_WIDEIP_CNAME_POOL_KIND "gtm/wideip/cname/pools"
 /** The access to `gtm/wideip/cname/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_CNAME_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_CNAME_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/cname/pools`. */
-static inline bool bigip_gtm_wideip_cname_pools_of(const bigip_observation *observation,
-                                                   bigip_gtm_wideip_cname_pools *object) {
+static inline bool bigip_gtm_wideip_cname_pool_of(const bigip_observation *observation,
+                                                  bigip_gtm_wideip_cname_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/cname/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_cname_pools_get_order(bigip_gtm_wideip_cname_pools object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_cname_pool_get_order(bigip_gtm_wideip_cname_pool object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_cname_pools_get_ratio(bigip_gtm_wideip_cname_pools object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_cname_pool_get_ratio(bigip_gtm_wideip_cname_pool object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -6591,13 +6585,13 @@ static inline bool bigip_gtm_wideip_https_of(const bigip_observation *observatio
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_https_get_pools(bigip_gtm_wideip_https object,
                                                          const char *name,
-                                                         bigip_gtm_wideip_https_pools *part) {
+                                                         bigip_gtm_wideip_https_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/https/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_https_next_pools(bigip_gtm_wideip_https object, size_t *cursor,
                                                      const char **name,
-                                                     bigip_gtm_wideip_https_pools *part) {
+                                                     bigip_gtm_wideip_https_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/https/pools", cursor, name,
                                  &part->observation);
 }
@@ -6605,22 +6599,22 @@ static inline bool bigip_gtm_wideip_https_next_pools(bigip_gtm_wideip_https obje
 // gtm/wideip/https/pools
 
 /** The kind `gtm/wideip/https/pools`. */
-#define BIGIP_GTM_WIDEIP_HTTPS_POOLS_KIND "gtm/wideip/https/pools"
+#define BIGIP_GTM_WIDEIP_HTTPS_POOL_KIND "gtm/wideip/https/pools"
 /** The access to `gtm/wideip/https/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_HTTPS_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_HTTPS_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/https/pools`. */
-static inline bool bigip_gtm_wideip_https_pools_of(const bigip_observation *observation,
-                                                   bigip_gtm_wideip_https_pools *object) {
+static inline bool bigip_gtm_wideip_https_pool_of(const bigip_observation *observation,
+                                                  bigip_gtm_wideip_https_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/https/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_https_pools_get_order(bigip_gtm_wideip_https_pools object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_https_pool_get_order(bigip_gtm_wideip_https_pool object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_https_pools_get_ratio(bigip_gtm_wideip_https_pools object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_https_pool_get_ratio(bigip_gtm_wideip_https_pool object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -6731,13 +6725,13 @@ static inline bigip_got bigip_gtm_wideip_mx_get_rules(bigip_gtm_wideip_mx object
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_mx_get_pools(bigip_gtm_wideip_mx object, const char *name,
-                                                      bigip_gtm_wideip_mx_pools *part) {
+                                                      bigip_gtm_wideip_mx_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/mx/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_mx_next_pools(bigip_gtm_wideip_mx object, size_t *cursor,
                                                   const char **name,
-                                                  bigip_gtm_wideip_mx_pools *part) {
+                                                  bigip_gtm_wideip_mx_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/mx/pools", cursor, name,
                                  &part->observation);
 }
@@ -6745,22 +6739,22 @@ static inline bool bigip_gtm_wideip_mx_next_pools(bigip_gtm_wideip_mx object, si
 // gtm/wideip/mx/pools
 
 /** The kind `gtm/wideip/mx/pools`. */
-#define BIGIP_GTM_WIDEIP_MX_POOLS_KIND "gtm/wideip/mx/pools"
+#define BIGIP_GTM_WIDEIP_MX_POOL_KIND "gtm/wideip/mx/pools"
 /** The access to `gtm/wideip/mx/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_MX_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_MX_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/mx/pools`. */
-static inline bool bigip_gtm_wideip_mx_pools_of(const bigip_observation *observation,
-                                                bigip_gtm_wideip_mx_pools *object) {
+static inline bool bigip_gtm_wideip_mx_pool_of(const bigip_observation *observation,
+                                               bigip_gtm_wideip_mx_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/mx/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_mx_pools_get_order(bigip_gtm_wideip_mx_pools object,
-                                                            int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_mx_pool_get_order(bigip_gtm_wideip_mx_pool object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_mx_pools_get_ratio(bigip_gtm_wideip_mx_pools object,
-                                                            int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_mx_pool_get_ratio(bigip_gtm_wideip_mx_pool object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -6875,13 +6869,13 @@ static inline bigip_got bigip_gtm_wideip_naptr_get_rules(bigip_gtm_wideip_naptr 
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_naptr_get_pools(bigip_gtm_wideip_naptr object,
                                                          const char *name,
-                                                         bigip_gtm_wideip_naptr_pools *part) {
+                                                         bigip_gtm_wideip_naptr_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/naptr/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_naptr_next_pools(bigip_gtm_wideip_naptr object, size_t *cursor,
                                                      const char **name,
-                                                     bigip_gtm_wideip_naptr_pools *part) {
+                                                     bigip_gtm_wideip_naptr_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/naptr/pools", cursor, name,
                                  &part->observation);
 }
@@ -6889,22 +6883,22 @@ static inline bool bigip_gtm_wideip_naptr_next_pools(bigip_gtm_wideip_naptr obje
 // gtm/wideip/naptr/pools
 
 /** The kind `gtm/wideip/naptr/pools`. */
-#define BIGIP_GTM_WIDEIP_NAPTR_POOLS_KIND "gtm/wideip/naptr/pools"
+#define BIGIP_GTM_WIDEIP_NAPTR_POOL_KIND "gtm/wideip/naptr/pools"
 /** The access to `gtm/wideip/naptr/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_NAPTR_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_NAPTR_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/naptr/pools`. */
-static inline bool bigip_gtm_wideip_naptr_pools_of(const bigip_observation *observation,
-                                                   bigip_gtm_wideip_naptr_pools *object) {
+static inline bool bigip_gtm_wideip_naptr_pool_of(const bigip_observation *observation,
+                                                  bigip_gtm_wideip_naptr_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/naptr/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_naptr_pools_get_order(bigip_gtm_wideip_naptr_pools object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_pool_get_order(bigip_gtm_wideip_naptr_pool object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_naptr_pools_get_ratio(bigip_gtm_wideip_naptr_pools object,
-                                                               int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_pool_get_ratio(bigip_gtm_wideip_naptr_pool object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -7017,13 +7011,13 @@ static inline bigip_got bigip_gtm_wideip_srv_get_rules(bigip_gtm_wideip_srv obje
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_srv_get_pools(bigip_gtm_wideip_srv object,
                                                        const char *name,
-                                                       bigip_gtm_wideip_srv_pools *part) {
+                                                       bigip_gtm_wideip_srv_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/srv/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_srv_next_pools(bigip_gtm_wideip_srv object, size_t *cursor,
                                                    const char **name,
-                                                   bigip_gtm_wideip_srv_pools *part) {
+                                                   bigip_gtm_wideip_srv_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/srv/pools", cursor, name,
                                  &part->observation);
 }
@@ -7031,22 +7025,22 @@ static inline bool bigip_gtm_wideip_srv_next_pools(bigip_gtm_wideip_srv object, 
 // gtm/wideip/srv/pools
 
 /** The kind `gtm/wideip/srv/pools`. */
-#define BIGIP_GTM_WIDEIP_SRV_POOLS_KIND "gtm/wideip/srv/pools"
+#define BIGIP_GTM_WIDEIP_SRV_POOL_KIND "gtm/wideip/srv/pools"
 /** The access to `gtm/wideip/srv/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_SRV_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_SRV_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/srv/pools`. */
-static inline bool bigip_gtm_wideip_srv_pools_of(const bigip_observation *observation,
-                                                 bigip_gtm_wideip_srv_pools *object) {
+static inline bool bigip_gtm_wideip_srv_pool_of(const bigip_observation *observation,
+                                                bigip_gtm_wideip_srv_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/srv/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_srv_pools_get_order(bigip_gtm_wideip_srv_pools object,
-                                                             int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_srv_pool_get_order(bigip_gtm_wideip_srv_pool object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_srv_pools_get_ratio(bigip_gtm_wideip_srv_pools object,
-                                                             int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_srv_pool_get_ratio(bigip_gtm_wideip_srv_pool object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 
@@ -7064,13 +7058,13 @@ static inline bool bigip_gtm_wideip_svcb_of(const bigip_observation *observation
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_svcb_get_pools(bigip_gtm_wideip_svcb object,
                                                         const char *name,
-                                                        bigip_gtm_wideip_svcb_pools *part) {
+                                                        bigip_gtm_wideip_svcb_pool *part) {
     return bigip_model_part(object.observation, "gtm/wideip/svcb/pools", name, &part->observation);
 }
 /** The next part of `pools` from a cursor that starts at 0, or false after the last. */
 static inline bool bigip_gtm_wideip_svcb_next_pools(bigip_gtm_wideip_svcb object, size_t *cursor,
                                                     const char **name,
-                                                    bigip_gtm_wideip_svcb_pools *part) {
+                                                    bigip_gtm_wideip_svcb_pool *part) {
     return bigip_model_next_part(object.observation, "gtm/wideip/svcb/pools", cursor, name,
                                  &part->observation);
 }
@@ -7078,22 +7072,22 @@ static inline bool bigip_gtm_wideip_svcb_next_pools(bigip_gtm_wideip_svcb object
 // gtm/wideip/svcb/pools
 
 /** The kind `gtm/wideip/svcb/pools`. */
-#define BIGIP_GTM_WIDEIP_SVCB_POOLS_KIND "gtm/wideip/svcb/pools"
+#define BIGIP_GTM_WIDEIP_SVCB_POOL_KIND "gtm/wideip/svcb/pools"
 /** The access to `gtm/wideip/svcb/pools`: `read`. */
-#define BIGIP_GTM_WIDEIP_SVCB_POOLS_ACCESS "read"
+#define BIGIP_GTM_WIDEIP_SVCB_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/svcb/pools`. */
-static inline bool bigip_gtm_wideip_svcb_pools_of(const bigip_observation *observation,
-                                                  bigip_gtm_wideip_svcb_pools *object) {
+static inline bool bigip_gtm_wideip_svcb_pool_of(const bigip_observation *observation,
+                                                 bigip_gtm_wideip_svcb_pool *object) {
     return bigip_model_of(observation, "gtm/wideip/svcb/pools", &object->observation);
 }
 /** order. */
-static inline bigip_got bigip_gtm_wideip_svcb_pools_get_order(bigip_gtm_wideip_svcb_pools object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_svcb_pool_get_order(bigip_gtm_wideip_svcb_pool object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 /** ratio. */
-static inline bigip_got bigip_gtm_wideip_svcb_pools_get_ratio(bigip_gtm_wideip_svcb_pools object,
-                                                              int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_svcb_pool_get_ratio(bigip_gtm_wideip_svcb_pool object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "ratio", value);
 }
 

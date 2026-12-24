@@ -80,4 +80,10 @@ fn a_policy_document_gives_the_fields_and_parts_that_it_has() {
         .observation(&ObjectRef::new("asm/policy", "/P/wp"))
         .unwrap();
     assert!(full.field("urls").value().is_some());
+    // The document leaves out a flag that the live policy gives.
+    let url = &full.parts["urls/http:/a"];
+    assert!(matches!(
+        url.field("is-referrer"),
+        bigip_object::FieldState::Unread(_)
+    ));
 }

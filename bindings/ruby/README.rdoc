@@ -5,6 +5,7 @@ and is for one platform and one version of Ruby.
 
   require "bigip"
 
+  # Read a monitor rule. This step does not connect to a device.
   policy = BigIP::MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }")
   puts policy.mode, policy.minimum
 
@@ -22,24 +23,41 @@ BigIP::Providers.
 
   require "bigip"
 
+  # Make a device in memory with one pool, so this example needs no BIG-IP.
   lab = BigIP::FixtureDevice.with_pool("/P/checkout", [["/P/web1:8443", 2]])
   adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) })
   device = adaptor.device("east-a")
-  pool = device.key("ltm/pool", "/P/checkout")
-  puts device.load(keys: [pool]).get(pool).field("members").value.inspect
 
+  # Load every pool of the device. This is the only step that reads.
+  view = device.load(BigIP::Model::Ltm::Pool)
+  pool = view.fetch(BigIP::Model::Ltm::Pool, "/P/checkout")
+  pool.members.each { |name, member| puts "#{name} #{member.ratio}" }
+
+  # Write the change. Nothing goes to the device before the commit.
   tx = device.transaction(request_id: "change-1")
-  tx.set(pool, ["members", "/P/web1:8443", "ratio"], 5)
+  tx.edit(pool) { |edit| edit.members["web1:8443"].ratio = 5 }
+
+  # The commit reads the pool again, and refuses the change if another person changed it.
   outcome = tx.commit(timeout: 30)
   puts outcome.committed?
 
-A load gives an immutable BigIP::View, which is Enumerable over each
-BigIP::Observation. A wait takes +timeout:+ in seconds. The limit ends the wait
+A load gives an immutable BigIP::View. It is Enumerable over its objects, and each kind of
+object has its own class in BigIP::Model. A wait takes +timeout:+ in seconds. The limit ends the wait
 with BigIP::WaitTimeoutError, and never ends the run: tx.run then gives the
 BigIP::Run, and run.outcome waits again. Each wait releases the GVL. An exchange, a
 resolver and a credentials function run in Ruby threads of the binding, so they must be
 safe in threads. Each error includes BigIP::Error, and
 retryable? is the one retry question. The RBS signatures are in sig/bigip/adaptor.rbs.
+
+== Go from a virtual server to its certificate
+
+A method with the name of a link gives the object at its end. Thus a program goes from a virtual
+server through its client SSL profile to the certificate and the key, with no more reads.
+
+  :include: adaptor/certificate_path.rb
+
+A link to an object that is not in the view raises BigIP::NotLoadedError. To see each link
+without an error, use the method +links+ of an object.
 
 == Parse BIG-IP endpoints
 
@@ -47,12 +65,7 @@ This example parses endpoint strings from a configuration. An IP address is an
 IPAddr instance. The route domain and the port are independent, and each is an
 integer or nil. A wildcard port keeps its original text.
 
-  require "bigip"
-
-  values = ARGV.empty? ? ["/Common/App/[2001:db8::1%0]:any", "192.0.2.3:443", "edge.example.net:8443"] : ARGV
-  BigIP::Endpoint.parse_all(values).each do |endpoint|
-    puts [endpoint.to_s, endpoint.address, endpoint.route_domain, endpoint.port].inspect
-  end
+  :include: model/endpoint.rb
 
 BigIP::Endpoint.parse parses one value. A BigIP::Endpoint also has its
 BigIP::Folder and the partition of that folder.
@@ -61,14 +74,7 @@ BigIP::Folder and the partition of that folder.
 
 To parse your own policy, pass a quoted tmsh monitor expression as the first argument.
 
-  require "bigip"
-
-  expression = ARGV.fetch(0, "min 1 of { /Common/Checkout/tcp /Common/https }")
-  policy = BigIP::MonitorPolicy.parse(expression)
-  puts [policy.mode, policy.minimum].inspect
-  policy.monitors.each do |monitor|
-    puts [monitor.partition, monitor.folder.to_s, monitor.name].inspect
-  end
+  :include: model/monitor_policy.rb
 
 BigIP::MonitorPolicy.parse returns a BigIP::MonitorPolicy. Its monitors are
 BigIP::ObjectPath values in the original order.
@@ -80,12 +86,19 @@ refuses the publication at the DNS authority after the LTM changes.
 
   require "bigip"
 
+  # Open the application of the fixture. Its devices are in memory. The DNS device refuses its change.
   estate = BigIP::EstateFixture.new("fixtures/estate/checkout-rehearsal.json",
                                     reject_publication: true)
+
+  # Examine the full plan before the first change.
   check = estate.check
   abort check.blockers.map(&:reason).join("\n") unless check.ready?
+
+  # Run the plan. After the refusal, the library puts back the old values on the other devices.
   outcome = estate.rehearse
   puts outcome.mode
+
+  # Show each write. A write that restores an old value gives true.
   outcome.writes.each do |receipt|
     puts [receipt.object.authority, receipt.object.name, receipt.restoring?].inspect
   end
@@ -115,23 +128,7 @@ Ruby. The first argument is the qualified name of a virtual server. The GET requ
 read one page of the collection and one resource. The OPTIONS requests show the methods
 that each route supports.
 
-  require "bigip"
-
-  driver = BigIP::RestDriver.new(BigIP::Connection.https(ENV.fetch("BIGIP_HOST"), ENV.fetch("BIGIP_USERNAME")))
-  providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
-  path = "/mgmt/tm/ltm/virtual"
-  collection = driver.route(path, providers: providers)
-  instance = driver.route("#{path}/{resource-id}", ARGV.fetch(0, "/Common/checkout"), providers: providers)
-
-  [
-    collection.get("$select" => "name,partition,destination,pool", "$top" => 10),
-    instance.get
-  ].each { |response| p [response.status, response.body] }
-
-  [collection, instance].each do |route|
-    response = route.options
-    p [response.status, response.header_values("Allow")]
-  end
+  :include: driver/rest.rb
 
 BigIP::RestResponse has the HTTP status, the headers and the bytes of the body. A
 header name can occur more than one time. If the route returns JSON, decode the
@@ -145,16 +142,7 @@ BigIP::RuleTiming.parse decodes the original JSON body. The result has a list of
 BigIP::EventTiming objects. A counter is an Integer, or nil if the response does not
 contain it.
 
-  require "bigip"
-
-  rule, path = ARGV
-  raise ArgumentError, "usage: ruby_timing.rb RULE STATS.json" unless rule && path
-
-  timing = BigIP::RuleTiming.parse(rule, File.read(path, encoding: Encoding::UTF_8))
-  timing.events.each do |row|
-    counters = [row.executions, row.min_cycles, row.aborts]
-    puts [row.event, *counters.map { |value| value&.to_s(10) || "-" }].join(" ")
-  end
+  :include: profile/timing.rb
 
 == Sample timing from a connected rule
 
@@ -203,14 +191,7 @@ Run <tt>ruby bindings/ruby/examples/driver/rest_target.rb</tt>. The example prin
 encoded target of a pool member and opens no connection. The optional argument is a
 qualified pool path.
 
-  require "bigip"
-
-  pool = ARGV.fetch(0, "/Common/app/pool")
-  template = "/mgmt/tm/ltm/pool/{resource-id}/members/{member-id}"
-  puts BigIP::RestRoute.request_target(
-    template, pool, "/Common/2001:db8::1%7.443",
-    query: { name: "a & b", "$select" => "fullPath,generation" }
-  )
+  :include: driver/rest_target.rb
 
 == Sample a connection table
 

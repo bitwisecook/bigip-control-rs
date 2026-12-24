@@ -6,12 +6,14 @@ package io.github.bitwisecook.bigip.errors;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CancellationException;
+import io.github.bitwisecook.bigip.Json;
 
 /**
  * Base of each error of the device, the plan and the run. It is unchecked and sealed, so a
@@ -325,6 +327,20 @@ public abstract sealed class BigipException extends RuntimeException
             case "internal" -> new InternalException(details);
             default -> new UnknownException(details);
         };
+    }
+
+    /** Makes an exception that this binding finds, and not the native library. */
+    static Details local(String errorClass, String code, String message, String target) {
+        var record = new LinkedHashMap<String, Object>();
+        record.put("kind", "error");
+        record.put("code", code);
+        record.put("class", errorClass);
+        record.put("message", message);
+        record.put("retry", Map.of("advice", "never"));
+        record.put("delivery", "not-sent");
+        record.put("retryable", false);
+        if (target != null) record.put("target", Map.of("object", target));
+        return Details.of(Json.write(record));
     }
 
     /** {@return all the fields} */

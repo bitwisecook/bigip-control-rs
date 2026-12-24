@@ -57,9 +57,10 @@
             public_cert {public-cert text 1 clear_public_cert {} {}}
             script {script text 1 clear_script {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
-            signing_key {signing-key text 1 clear_signing_key {} {}}
+            signing_key {signing-key link 1 clear_signing_key {} {}}
             total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
             verification_status {verification-status text 0 clear_verification_status {} {}}
+            api_anonymous {api-anonymous text 1 clear_api_anonymous {} {}}
         }
     }
     ApplicationCustomStat {
@@ -100,7 +101,7 @@
             requires_bigip_version_min {requires-bigip-version-min text 1 clear_requires_bigip_version_min {} {}}
             requires_modules {requires-modules text 1 clear_requires_modules {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
-            signing_key {signing-key text 1 clear_signing_key {} {}}
+            signing_key {signing-key link 1 clear_signing_key {} {}}
             tmpl_checksum {tmpl-checksum text 1 clear_tmpl_checksum {} {}}
             tmpl_signature {tmpl-signature text 1 clear_tmpl_signature {} {}}
             total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
@@ -109,9 +110,12 @@
             state {state text 1 clear_state {} {}}
         }
     }
-    ApplicationTemplateActions {
-        kind sys/application/template/actions access refer
+    ApplicationTemplateAction {
+        kind sys/application/template/actions access read
         fields {
+            html_help {html-help text 1 clear_html_help {} {}}
+            implementation {implementation text 1 clear_implementation {} {}}
+            presentation {presentation text 1 clear_presentation {} {}}
         }
     }
     AutoscaleGroup {
@@ -217,7 +221,7 @@
             proxy_port {proxy-port integer 1 clear_proxy_port {} {}}
             proxy_server {proxy-server text 1 clear_proxy_server {} {}}
             time_out {time-out integer 1 clear_time_out {} {}}
-            trusted_ca_bundle {trusted-ca-bundle text 1 clear_trusted_ca_bundle {} {}}
+            trusted_ca_bundle {trusted-ca-bundle link 1 clear_trusted_ca_bundle {} {}}
             update_interval {update-interval integer 1 clear_update_interval {} {}}
             update_now {update-now text 1 clear_update_now {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
@@ -245,6 +249,7 @@
             state {state text 1 clear_state {} {}}
             subject_alternative_name {subject-alternative-name text 1 clear_subject_alternative_name {} {}}
             cert_validators {cert-validators structure 1 clear_cert_validators {} {}}
+            fingerprint {fingerprint text 1 clear_fingerprint {} {}}
         }
     }
     CryptoCertOrderManager {
@@ -287,7 +292,7 @@
             trusted_responders {trusted-responders text 1 clear_trusted_responders {} {}}
         }
     }
-    CryptoCertCertValidators {
+    CryptoCertCertValidator {
         kind sys/crypto/cert/cert-validators access refer
         fields {
         }
@@ -535,6 +540,7 @@
             tm_options {tm-options text 1 clear_tm_options {} {}}
             password {password text 1 clear_password {} {}}
             user {user text 1 clear_user {} {}}
+            no_ihealth {no-ihealth text 1 clear_no_ihealth {} {}}
         }
     }
     DiagsIhealthRequest {
@@ -665,6 +671,9 @@
             status {status text 1 clear_status {} {}}
             transport_manager_max_connections {transport-manager-max-connections integer 1 clear_transport_manager_max_connections {} {}}
             user_name {user-name text 1 clear_user_name {} {}}
+            nodes_dyn_disc {nodes-dyn-disc text 1 clear_nodes_dyn_disc {} {}}
+            nodes_dyn_disc_upd {nodes-dyn-disc-upd text 1 clear_nodes_dyn_disc_upd {} {}}
+            tenant_id {tenant-id text 1 clear_tenant_id {} {}}
         }
     }
     EcmRegister {
@@ -725,7 +734,7 @@
             bundle_certificates {bundle-certificates structure 0 clear_bundle_certificates {} {}}
         }
     }
-    FileApacheSslCertBundleCertificates {
+    FileApacheSslCertBundleCertificate {
         kind sys/file/apache-ssl-cert/bundle-certificates access refer
         fields {
         }
@@ -882,7 +891,7 @@
             fingerprint {fingerprint text 0 clear_fingerprint {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             system_path {system-path text 0 clear_system_path {} {}}
-            bundle_certificates {bundle-certificates parts 0 clear_bundle_certificates ::bigip::model::sys::FileSslCertBundleCertificates ::bigip::model::sys::FileSslCertBundleCertificatesEdit}
+            bundle_certificates {bundle-certificates parts 0 clear_bundle_certificates ::bigip::model::sys::FileSslCertBundleCertificate ::bigip::model::sys::FileSslCertBundleCertificateEdit}
             serial_number {serial-number text 0 clear_serial_number {} {}}
             subject_alternative_name {subject-alternative-name text 0 clear_subject_alternative_name {} {}}
             not_before {not-before integer 0 clear_not_before {} {}}
@@ -908,7 +917,7 @@
             cert_validators {cert-validators links 1 clear_cert_validators {} {}}
         }
     }
-    FileSslCertBundleCertificates {
+    FileSslCertBundleCertificate {
         kind sys/file/ssl-cert/bundle-certificates access manage
         fields {
             subject {subject text 0 clear_subject {} {}}
@@ -924,7 +933,7 @@
             public_key {public-key text 0 clear_public_key {} {}}
         }
     }
-    FileSslCertCertValidators {
+    FileSslCertCertValidator {
         kind sys/file/ssl-cert/cert-validators access refer
         fields {
         }
@@ -1044,7 +1053,7 @@
             bundle_certificates {bundle-certificates structure 0 clear_bundle_certificates {} {}}
         }
     }
-    FileSystemSslCertBundleCertificates {
+    FileSystemSslCertBundleCertificate {
         kind sys/file/system-ssl-cert/bundle-certificates access refer
         fields {
         }
@@ -1150,6 +1159,12 @@
             password_prompt {password-prompt text 1 clear_password_prompt {} {}}
             quiet_boot {quiet-boot text 1 clear_quiet_boot {} {}}
             username_prompt {username-prompt text 1 clear_username_prompt {} {}}
+            gui_audit {gui-audit text 1 clear_gui_audit {} {}}
+            gui_expired_cert_alert {gui-expired-cert-alert text 1 clear_gui_expired_cert_alert {} {}}
+            ssh_max_session_limit {ssh-max-session-limit integer 1 clear_ssh_max_session_limit {} {}}
+            ssh_max_session_limit_per_user {ssh-max-session-limit-per-user integer 1 clear_ssh_max_session_limit_per_user {} {}}
+            ssh_root_session_limit {ssh-root-session-limit text 1 clear_ssh_root_session_limit {} {}}
+            ssh_session_limit {ssh-session-limit text 1 clear_ssh_session_limit {} {}}
         }
     }
     HaGroup {
@@ -1215,6 +1230,14 @@
             ssl_protocol {ssl-protocol text 1 clear_ssl_protocol {} {}}
             ssl_verify_client {ssl-verify-client text 1 clear_ssl_verify_client {} {}}
             ssl_verify_depth {ssl-verify-depth integer 1 clear_ssl_verify_depth {} {}}
+            api_ratelimit {api-ratelimit integer 1 clear_api_ratelimit {} {}}
+            api_ratelimit_errcode {api-ratelimit-errcode integer 1 clear_api_ratelimit_errcode {} {}}
+            api_requestlimit {api-requestlimit integer 1 clear_api_requestlimit {} {}}
+            max_connections_per_client {max-connections-per-client integer 1 clear_max_connections_per_client {} {}}
+            max_workers {max-workers integer 1 clear_max_workers {} {}}
+            mpm_type {mpm-type text 1 clear_mpm_type {} {}}
+            request_timeout {request-timeout integer 1 clear_request_timeout {} {}}
+            ssl_ocsp_use_request_nonce {ssl-ocsp-use-request-nonce text 1 clear_ssl_ocsp_use_request_nonce {} {}}
         }
     }
     HypervisorInfo {
@@ -1256,7 +1279,7 @@
             subscriptions {subscriptions structure 1 clear_subscriptions {} {}}
         }
     }
-    IcallHandlerPerpetualSubscriptions {
+    IcallHandlerPerpetualSubscription {
         kind sys/icall/handler/perpetual/subscriptions access refer
         fields {
         }
@@ -1271,7 +1294,7 @@
             subscriptions {subscriptions structure 1 clear_subscriptions {} {}}
         }
     }
-    IcallHandlerTriggeredSubscriptions {
+    IcallHandlerTriggeredSubscription {
         kind sys/icall/handler/triggered/subscriptions access refer
         fields {
         }
@@ -1500,7 +1523,7 @@
         fields {
         }
     }
-    LtcfgClassFields {
+    LtcfgClassField {
         kind sys/ltcfg-class/fields access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1527,7 +1550,7 @@
         fields {
         }
     }
-    LtcfgInstanceFields {
+    LtcfgInstanceField {
         kind sys/ltcfg-instance/fields access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1578,6 +1601,7 @@
             tunnel_floating_addresses {tunnel-floating-addresses text 1 clear_tunnel_floating_addresses {} {}}
             tunnel_local_address {tunnel-local-address text 1 clear_tunnel_local_address {} {}}
             tunnel_maintenance_mode {tunnel-maintenance-mode text 1 clear_tunnel_maintenance_mode {} {}}
+            bfd_disabled {bfd-disabled flag 1 clear_bfd_disabled {} {}}
         }
     }
     ManagementProxyConfig {

@@ -120,7 +120,8 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
         inputs.extend(read.inputs);
     }
-    let inputs = tmsh::merge_definitions(inputs, crate::schema());
+    let mut inputs = tmsh::merge_definitions(inputs, crate::schema());
+    inputs.iter_mut().for_each(crate::codec::leave_unstated);
     let read = bigip_conf_tree::objects::ReadObjects {
         inputs,
         complete,
@@ -197,6 +198,27 @@ fn full_objects(input: &mut Input, folder: &str) {
     for (field, text) in words.iter_mut().chain(lists) {
         if !matches!(&**text, "" | "none") && !text.starts_with('{') && is_name(kind, field) {
             *text = full_name(text, folder).into();
+        }
+    }
+    if folder.trim_end_matches('/').is_empty() {
+        in_common(input);
+    }
+}
+
+/// The text reader puts the root folder before the name of a link. No object is
+/// directly there, so the name is one of `/Common`.
+fn in_common(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let (Form::Link(kinds), Some(text)) = (&field.form, input.words.get_mut(&field.name[..]))
+        else {
+            continue;
+        };
+        let leaf = text.strip_prefix('/').filter(|leaf| !leaf.contains('/'));
+        if let Some(leaf) = leaf
+            && !crate::codec::in_no_folder(kinds)
+        {
+            *text = format!("/Common/{leaf}").into();
         }
     }
 }
@@ -817,6 +839,11 @@ fn is_folder(stanza: &tmsh::Stanza, folder: &str) -> bool {
 }
 
 impl<C: TmshCarrier> Source for TmshCodec<C> {
+    // It has no revisions to compare.
+    fn settled(&self) -> bool {
+        true
+    }
+
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
         self.reads_folder(call, &format!("/{partition}"))
     }
@@ -1098,11 +1125,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 .as_ref()
                 .filter(|_| crate::codec::asm::is_waf(kind))
             {
-                // A policy is read with its parts.
-                if kind.as_str() == "asm policy" {
-                    waf.read_all(call, kind, &mut batch)
-                        .map_err(|problem| problem.operation("adaptor.load"))?;
-                }
+                waf.read_all(call, kind, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
                 continue;
             }
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
@@ -2619,6 +2643,24 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        match self.driver.list(call, "ltm data-group internal", &name) {
+            Ok(text) => Ok(crate::lock::holder(&records(&text))),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(None)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         let mut steps = Vec::new();
         for (key, token) in held {
@@ -2806,7 +2848,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         if unit.route == crate::codec::asm::ROUTE {
             return match self.asm_or_refuse() {
-                Ok(waf) => waf.submit(call, unit, attempt, recorder),
+                Ok(waf) => waf.submit(call, unit, attempt, recorder, self),
                 Err(cause) => Outcome::NotCommitted {
                     proof: Proof::NotSent,
                     cause,
@@ -2902,7 +2944,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::codec::asm::ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.resolve(call, unit, attempt, receipt);
+            return waf.resolve(call, unit, attempt, receipt, self);
         }
         if unit.route == crate::copy::WAF_COPY_ROUTE
             && let Some(waf) = &self.asm

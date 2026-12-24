@@ -7,7 +7,7 @@
 //! [`set_source`]. Without a source there, the time is 0.
 
 use std::sync::OnceLock;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 static SOURCE: OnceLock<fn() -> Duration> = OnceLock::new();
 
@@ -51,6 +51,45 @@ pub fn process() -> u32 {
     }
 }
 
+/// One moment on the steady clock and on the wall clock. The steady clock can
+/// stop while the host sleeps, and the wall clock can go back, so an age needs
+/// both.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Moment {
+    /// The steady clock.
+    pub steady: Instant,
+    /// The time since the Unix epoch.
+    pub wall: Duration,
+}
+
+impl Moment {
+    /// This moment.
+    #[must_use]
+    pub fn now() -> Self {
+        Self {
+            steady: Instant::now(),
+            wall: since_epoch(),
+        }
+    }
+
+    /// How long ago this was: the longer time of the two clocks. `None` if the
+    /// wall clock went back since, because the age is then not known.
+    #[must_use]
+    pub fn age_at(self, now: Self) -> Option<Duration> {
+        let steady = now.steady.saturating_duration_since(self.steady);
+        Some(now.wall.checked_sub(self.wall)?.max(steady))
+    }
+
+    /// The earlier time on each clock.
+    #[must_use]
+    pub fn earlier(self, other: Self) -> Self {
+        Self {
+            steady: self.steady.min(other.steady),
+            wall: self.wall.min(other.wall),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -58,5 +97,21 @@ mod tests {
     #[test]
     fn the_clock_is_after_the_year_2019() {
         assert!(since_epoch() > Duration::from_hours(438_288));
+    }
+
+    #[test]
+    fn an_age_uses_both_clocks() {
+        let seconds = Duration::from_secs;
+        let start = Moment {
+            steady: Instant::now(),
+            wall: seconds(100),
+        };
+        let after = |steady, wall| Moment {
+            steady: start.steady + seconds(steady),
+            wall: seconds(wall),
+        };
+        assert_eq!(start.age_at(after(5, 105)), Some(seconds(5)));
+        assert_eq!(start.age_at(after(5, 3700)), Some(seconds(3600)), "a sleep");
+        assert_eq!(start.age_at(after(5, 99)), None, "the wall clock went back");
     }
 }

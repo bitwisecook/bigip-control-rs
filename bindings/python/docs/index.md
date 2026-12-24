@@ -104,17 +104,20 @@ A resolver is an object with a `resolve` method, or a function. It returns a `st
 Vault with the `hvac` package:
 
 ```python
+# A resolver has one method. It gets the token, and gives the secret or None.
 class VaultSecretResolver:
     def __init__(self, client):
         self.client = client
 
     def resolve(self, lookup):
+        # The text of the token is "path#field".
         path, _, field = lookup.location.partition("#")
         found = self.client.secrets.kv.v2.read_secret_version(
             path, version=lookup.version, raise_on_deleted_version=True)
         return found["data"]["data"].get(field)
 
 providers = Providers(secrets=VaultSecretResolver(client))
+# The source of the token selects this resolver.
 token = SecretToken("shop/probe#password", source="vault")
 ```
 
@@ -147,18 +150,22 @@ To send iControl REST requests with your own HTTP client, make a subclass of
 of each secret in the request. `Providers.secrets` supplies the values.
 
 ```python
+# The library makes each request. This class only sends it.
 class SessionExchange(transport.Exchange):
     def __init__(self, session, origin):
         self.session, self.origin = session, origin
 
     def send(self, request):
+        # Send the request one time, and do not follow a redirect.
         answer = self.session.request(
             request.method, self.origin + request.target, data=request.content,
             headers=dict(request.headers), timeout=30, allow_redirects=False)
         return Response(answer.status_code, tuple(answer.headers.items()), answer.content)
 
+# Your client adds the credentials of the device.
 session = requests.Session()
 session.auth = (user, password)
+# Use the exchange as the connection of a REST driver.
 exchange = SessionExchange(session, "https://bigip.shop.example")
 providers = Providers.in_memory().secrets(EnvSecretResolver())
 adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))}, providers)

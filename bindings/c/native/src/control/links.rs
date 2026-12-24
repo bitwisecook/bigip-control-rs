@@ -6,7 +6,7 @@
 
 use std::ffi::{CString, c_char};
 
-use bigip_control::{Class, ObjectRef, Observation, Problem, field, model::dynamic, tls};
+use bigip_control::{Class, Kind, ObjectRef, Observation, Problem, field, model::dynamic, tls};
 
 use crate::ffi::Out;
 
@@ -20,6 +20,7 @@ struct LinkEntry {
     key: Option<KeyHandle>,
     field: CString,
     error: Option<ErrorHandle>,
+    reason: Option<CString>,
 }
 
 /// The links of a field, or the users of an object.
@@ -101,6 +102,7 @@ pub unsafe extern "C" fn bigip_view_links(
                 .ok()
                 .map(|object| KeyHandle::new(object.reference().clone())),
             error: link.target.err().as_ref().map(ErrorHandle::from),
+            reason: link.reason.map(|reason| text(dynamic::reason_name(reason))),
         });
         Ok(LinksHandle {
             entries: entries.collect(),
@@ -125,6 +127,7 @@ pub extern "C" fn bigip_view_users(
             key: Some(KeyHandle::new(user.object.object_ref().clone())),
             field: text(user.field),
             error: None,
+            reason: None,
         });
         Ok(LinksHandle {
             entries: entries.collect(),
@@ -170,6 +173,15 @@ pub extern "C" fn bigip_links_error_at(
     links?.entry(index)?.error.as_ref()
 }
 
+/// The short reason of a link that leads to no object, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_links_reason_at(
+    links: Option<&LinksHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(links.and_then(|l| l.entry(index)?.reason.as_ref()))
+}
+
 /// Whether the view has every object that can be in the list.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_links_complete(links: Option<&LinksHandle>) -> bool {
@@ -200,6 +212,29 @@ pub unsafe extern "C" fn bigip_view_check_field(
     })
 }
 
+/// Gives the error of an object whose parts the view cannot list. A list that is
+/// empty because the object has no part is no error.
+///
+/// # Safety
+/// The field and the kind are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_check_parts(
+    view: Option<&ViewHandle>,
+    key: Option<&KeyHandle>,
+    field: *const c_char,
+    kind: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        // SAFETY: the caller promises readable strings.
+        let (field, kind) = unsafe { (text_in(field, "field")?, text_in(kind, "kind")?) };
+        let key = key_of(key)?;
+        let object = view_of(view)?.get(key).ok_or_else(|| not_loaded(key))?;
+        dynamic::parts(object, field, kind)?;
+        Ok(())
+    })
+}
+
 /// Gives the error of a kind whose objects the view cannot list: the source
 /// refused the kind, or the load did not read it.
 ///
@@ -215,6 +250,30 @@ pub unsafe extern "C" fn bigip_view_check_kind(
         // SAFETY: the caller promises a readable string.
         let kind = unsafe { text_in(kind, "kind")? };
         dynamic::check_kind(view_of(view)?, kind)
+    })
+}
+
+/// Whether the view can tell if an object exists. No I/O.
+///
+/// # Safety
+/// The kind is a readable C string, and so is the name if it is not NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_check_object(
+    view: Option<&ViewHandle>,
+    kind: *const c_char,
+    name: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        // SAFETY: the caller promises readable strings.
+        let (kind, name) = unsafe { (text_in(kind, "kind")?, optional(name, "name")?) };
+        let key = ObjectRef {
+            parent: None,
+            kind: Kind::new(kind),
+            name: name.map(Into::into),
+        };
+        dynamic::find(view_of(view)?, &key)?;
+        Ok(())
     })
 }
 

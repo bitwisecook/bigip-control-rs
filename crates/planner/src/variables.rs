@@ -173,15 +173,15 @@ fn word(variable: &Observation, value: &Value) -> Result<Value, String> {
 pub fn check_name(key: &ObjectRef) -> Result<(), Problem> {
     let name = key.name.as_deref().unwrap_or_default();
     let shown = name.to_ascii_lowercase();
-    if !is_variable(&key.kind) || shown == name {
+    if !is_variable(&key.kind) || (shown == name && !name.is_empty()) {
         return Ok(());
     }
-    Err(blocker(
-        Class::Invalid,
-        "bigip.key.invalid",
-        format!("{key} names no variable: the device has it in lower case, {shown}"),
-        key,
-    ))
+    let why = if name.is_empty() {
+        format!("{key} needs the name of a variable")
+    } else {
+        format!("{key} names no variable: the device has it in lower case, {shown}")
+    };
+    Err(blocker(Class::Invalid, "bigip.key.invalid", why, key))
 }
 
 /// Whether only the device can tell if it permits a value.

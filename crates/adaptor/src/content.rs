@@ -245,6 +245,8 @@ impl Content {
         // profile goes as a JSON value.
         let document = field == crate::codec::declared::FIELD
             || crate::codec::blocks::is_json(&Kind::new(kind), field, value);
+        // The WAF service gets each text as a JSON value, and keeps a quote.
+        let document = document || crate::codec::asm::is_waf(&Kind::new(kind));
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
             if let Some(problem) = no_field(kind, field) {
                 return Err(problem);

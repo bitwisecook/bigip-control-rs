@@ -1196,3 +1196,44 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         .collect();
     assert_eq!(names, [Some("/P/web")]);
 }
+
+#[test]
+fn a_cache_over_a_real_codec_gives_the_view_of_the_codec() {
+    use bigip_adaptor::{CacheOptions, Cached, Changes};
+    use std::time::Duration;
+
+    // The device over REST changes during the first read.
+    let sources: [(&str, Arc<dyn Source>, View); 2] = [
+        (
+            "rest",
+            Arc::new(rest(Device::new(1))),
+            load(rest(Device::new(0)), &FOLLOW, true).unwrap(),
+        ),
+        (
+            "tmsh",
+            Arc::new(TmshCodec::new(Shell)),
+            load(TmshCodec::new(Shell), &FOLLOW, true).unwrap(),
+        ),
+    ];
+    let load = |bound: &Bound, read: &Read| {
+        bigip_adaptor::load_kept(&Call::new(), "east", bound, read, Duration::MAX).unwrap()
+    };
+    for (name, source, want) in sources {
+        let options = CacheOptions::new(Duration::from_secs(600));
+        let cache = Cached::new(source, options, &Changes::default());
+        let bound = Bound::Codec(Arc::new(cache.clone()));
+        for round in 0..2 {
+            let misses = cache.status().misses;
+            let view = load(&bound, &request(&FOLLOW, true));
+            assert_eq!(view.observations(), want.observations(), "{name}");
+            assert_eq!(cache.status().misses == misses, round == 1, "{name}");
+        }
+        // One object of a kind that the cache has costs no exchange.
+        let misses = cache.status().misses;
+        let mut keys = want.observations().keys();
+        let key = keys.find(|k| k.kind == Kind::new(POOL)).unwrap().clone();
+        let one = load(&bound, &Read::key(key.clone()));
+        assert_eq!(one.observation(&key), want.observation(&key), "{name}");
+        assert_eq!(cache.status().misses, misses, "{name}");
+    }
+}

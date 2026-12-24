@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/method</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class PolicyMethodEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyMethodEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyMethodEdit(Draft tx, Named<PolicyMethod> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,28 +41,42 @@ public final class PolicyMethodEdit extends Edit {
     /**
      * Sets: Method. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyMethodEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMethodEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Act as method. Default: <code>GET</code>.
      *
-     * @param value the value. Null is refused: call <code>clearActAsMethod</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setActAsMethod(String value) {
-        change("act-as-method", value, "clearActAsMethod");
+    public PolicyMethodEdit setActAsMethod(PolicyMethod.ActAsMethod value) {
+        change("act-as-method", value);
+        return this;
     }
 
-    /** Clears <code>act-as-method</code>: the field takes its default. */
-    public void clearActAsMethod() {
+    /**
+     * Clears <code>act-as-method</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyMethodEdit clearActAsMethod() {
         clearField("act-as-method");
+        return this;
     }
 }

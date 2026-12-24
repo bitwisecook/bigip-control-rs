@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/web-acceleration</code> in a transaction. A setter sets a
@@ -22,11 +21,10 @@ public final class ProfileWebAccelerationEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileWebAccelerationEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileWebAccelerationEdit(Draft tx, Named<ProfileWebAcceleration> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,238 +41,357 @@ public final class ProfileWebAccelerationEdit extends Edit {
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileWebAccelerationEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: applications.
      *
-     * @param value the value. Null is refused: call <code>clearApplications</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setApplications(String value) {
-        change("applications", value, "clearApplications");
+    public ProfileWebAccelerationEdit setApplications(String value) {
+        change("applications", value);
+        return this;
     }
 
-    /** Clears <code>applications</code>: the field takes its default. */
-    public void clearApplications() {
+    /**
+     * Clears <code>applications</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearApplications() {
         clearField("applications");
+        return this;
     }
 
     /**
      * Sets: cache-aging-rate.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCacheAgingRate(long value) {
-        change("cache-aging-rate", Value.of(value));
+    public ProfileWebAccelerationEdit setCacheAgingRate(long value) {
+        change("cache-aging-rate", value);
+        return this;
     }
 
-    /** Clears <code>cache-aging-rate</code>: the field takes its default. */
-    public void clearCacheAgingRate() {
+    /**
+     * Clears <code>cache-aging-rate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheAgingRate() {
         clearField("cache-aging-rate");
+        return this;
     }
 
     /**
      * Sets: cache-client-cache-control-mode. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearCacheClientCacheControlMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCacheClientCacheControlMode(String value) {
-        change("cache-client-cache-control-mode", value, "clearCacheClientCacheControlMode");
+    public ProfileWebAccelerationEdit setCacheClientCacheControlMode(String value) {
+        change("cache-client-cache-control-mode", value);
+        return this;
     }
 
-    /** Clears <code>cache-client-cache-control-mode</code>: the field takes its default. */
-    public void clearCacheClientCacheControlMode() {
+    /**
+     * Clears <code>cache-client-cache-control-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheClientCacheControlMode() {
         clearField("cache-client-cache-control-mode");
+        return this;
     }
 
     /**
      * Sets: cache-insert-age-header. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearCacheInsertAgeHeader</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCacheInsertAgeHeader(String value) {
-        change("cache-insert-age-header", value, "clearCacheInsertAgeHeader");
+    public ProfileWebAccelerationEdit setCacheInsertAgeHeader(String value) {
+        change("cache-insert-age-header", value);
+        return this;
     }
 
-    /** Clears <code>cache-insert-age-header</code>: the field takes its default. */
-    public void clearCacheInsertAgeHeader() {
+    /**
+     * Clears <code>cache-insert-age-header</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheInsertAgeHeader() {
         clearField("cache-insert-age-header");
+        return this;
     }
 
     /**
      * Sets: cache-max-age.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCacheMaxAge(long value) {
-        change("cache-max-age", Value.of(value));
+    public ProfileWebAccelerationEdit setCacheMaxAge(long value) {
+        change("cache-max-age", value);
+        return this;
     }
 
-    /** Clears <code>cache-max-age</code>: the field takes its default. */
-    public void clearCacheMaxAge() {
+    /**
+     * Clears <code>cache-max-age</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheMaxAge() {
         clearField("cache-max-age");
+        return this;
     }
 
     /**
      * Sets: cache-max-entries.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCacheMaxEntries(long value) {
-        change("cache-max-entries", Value.of(value));
+    public ProfileWebAccelerationEdit setCacheMaxEntries(long value) {
+        change("cache-max-entries", value);
+        return this;
     }
 
-    /** Clears <code>cache-max-entries</code>: the field takes its default. */
-    public void clearCacheMaxEntries() {
+    /**
+     * Clears <code>cache-max-entries</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheMaxEntries() {
         clearField("cache-max-entries");
+        return this;
     }
 
     /**
      * Sets: cache-object-max-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCacheObjectMaxSize(long value) {
-        change("cache-object-max-size", Value.of(value));
+    public ProfileWebAccelerationEdit setCacheObjectMaxSize(long value) {
+        change("cache-object-max-size", value);
+        return this;
     }
 
-    /** Clears <code>cache-object-max-size</code>: the field takes its default. */
-    public void clearCacheObjectMaxSize() {
+    /**
+     * Clears <code>cache-object-max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheObjectMaxSize() {
         clearField("cache-object-max-size");
+        return this;
     }
 
     /**
      * Sets: cache-object-min-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCacheObjectMinSize(long value) {
-        change("cache-object-min-size", Value.of(value));
+    public ProfileWebAccelerationEdit setCacheObjectMinSize(long value) {
+        change("cache-object-min-size", value);
+        return this;
     }
 
-    /** Clears <code>cache-object-min-size</code>: the field takes its default. */
-    public void clearCacheObjectMinSize() {
+    /**
+     * Clears <code>cache-object-min-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheObjectMinSize() {
         clearField("cache-object-min-size");
+        return this;
     }
 
     /**
      * Sets: cache-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCacheSize(long value) {
-        change("cache-size", Value.of(value));
+    public ProfileWebAccelerationEdit setCacheSize(long value) {
+        change("cache-size", value);
+        return this;
     }
 
-    /** Clears <code>cache-size</code>: the field takes its default. */
-    public void clearCacheSize() {
+    /**
+     * Clears <code>cache-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheSize() {
         clearField("cache-size");
+        return this;
     }
 
     /**
      * Sets: cache-uri-exclude.
      *
-     * @param value the value. Null is refused: call <code>clearCacheUriExclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCacheUriExclude(String value) {
-        change("cache-uri-exclude", value, "clearCacheUriExclude");
+    public ProfileWebAccelerationEdit setCacheUriExclude(String value) {
+        change("cache-uri-exclude", value);
+        return this;
     }
 
-    /** Clears <code>cache-uri-exclude</code>: the field takes its default. */
-    public void clearCacheUriExclude() {
+    /**
+     * Clears <code>cache-uri-exclude</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheUriExclude() {
         clearField("cache-uri-exclude");
+        return this;
     }
 
     /**
      * Sets: cache-uri-include.
      *
-     * @param value the value. Null is refused: call <code>clearCacheUriInclude</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCacheUriInclude(String value) {
-        change("cache-uri-include", value, "clearCacheUriInclude");
+    public ProfileWebAccelerationEdit setCacheUriInclude(String value) {
+        change("cache-uri-include", value);
+        return this;
     }
 
-    /** Clears <code>cache-uri-include</code>: the field takes its default. */
-    public void clearCacheUriInclude() {
+    /**
+     * Clears <code>cache-uri-include</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheUriInclude() {
         clearField("cache-uri-include");
+        return this;
     }
 
     /**
      * Sets: cache-uri-include-override.
      *
-     * @param value the value. Null is refused: call <code>clearCacheUriIncludeOverride</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCacheUriIncludeOverride(String value) {
-        change("cache-uri-include-override", value, "clearCacheUriIncludeOverride");
+    public ProfileWebAccelerationEdit setCacheUriIncludeOverride(String value) {
+        change("cache-uri-include-override", value);
+        return this;
     }
 
-    /** Clears <code>cache-uri-include-override</code>: the field takes its default. */
-    public void clearCacheUriIncludeOverride() {
+    /**
+     * Clears <code>cache-uri-include-override</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheUriIncludeOverride() {
         clearField("cache-uri-include-override");
+        return this;
     }
 
     /**
      * Sets: cache-uri-pinned.
      *
-     * @param value the value. Null is refused: call <code>clearCacheUriPinned</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCacheUriPinned(String value) {
-        change("cache-uri-pinned", value, "clearCacheUriPinned");
+    public ProfileWebAccelerationEdit setCacheUriPinned(String value) {
+        change("cache-uri-pinned", value);
+        return this;
     }
 
-    /** Clears <code>cache-uri-pinned</code>: the field takes its default. */
-    public void clearCacheUriPinned() {
+    /**
+     * Clears <code>cache-uri-pinned</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearCacheUriPinned() {
         clearField("cache-uri-pinned");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileWebAccelerationEdit setDefaultsFrom(Named<ProfileWebAcceleration> value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: metadata-cache-max-size. Default: <code>25</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMetadataCacheMaxSize(long value) {
-        change("metadata-cache-max-size", Value.of(value));
+    public ProfileWebAccelerationEdit setMetadataCacheMaxSize(long value) {
+        change("metadata-cache-max-size", value);
+        return this;
     }
 
-    /** Clears <code>metadata-cache-max-size</code>: the field takes its default. */
-    public void clearMetadataCacheMaxSize() {
+    /**
+     * Clears <code>metadata-cache-max-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearMetadataCacheMaxSize() {
         clearField("metadata-cache-max-size");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileWebAccelerationEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileWebAccelerationEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 }

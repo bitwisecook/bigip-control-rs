@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/url</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class PolicyUrlEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyUrlEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyUrlEdit(Draft tx, Named<PolicyUrl> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,126 +41,830 @@ public final class PolicyUrlEdit extends Edit {
     /**
      * Sets: Protocol. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearProtocol</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProtocol(String value) {
-        change("protocol", value, "clearProtocol");
+    public PolicyUrlEdit setProtocol(PolicyUrl.Protocol value) {
+        change("protocol", value);
+        return this;
     }
 
-    /** Clears <code>protocol</code>: the field takes its default. */
-    public void clearProtocol() {
+    /**
+     * Clears <code>protocol</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearProtocol() {
         clearField("protocol");
+        return this;
     }
 
     /**
      * Sets: URL. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyUrlEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyUrlEdit setType(PolicyUrl.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Method. Default: <code>&#42;</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMethod</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMethod(String value) {
-        change("method", value, "clearMethod");
+    public PolicyUrlEdit setMethod(String value) {
+        change("method", value);
+        return this;
     }
 
-    /** Clears <code>method</code>: the field takes its default. */
-    public void clearMethod() {
+    /**
+     * Clears <code>method</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearMethod() {
         clearField("method");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyUrlEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Allowed. Default: <code>true</code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIsAllowed(boolean value) {
-        change("is-allowed", Value.of(value));
+    public PolicyUrlEdit setIsAllowed(boolean value) {
+        change("is-allowed", value);
+        return this;
     }
 
-    /** Clears <code>is-allowed</code>: the field takes its default. */
-    public void clearIsAllowed() {
+    /**
+     * Clears <code>is-allowed</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearIsAllowed() {
         clearField("is-allowed");
+        return this;
     }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPerformStaging(boolean value) {
-        change("perform-staging", Value.of(value));
+    public PolicyUrlEdit setPerformStaging(boolean value) {
+        change("perform-staging", value);
+        return this;
     }
 
-    /** Clears <code>perform-staging</code>: the field takes its default. */
-    public void clearPerformStaging() {
+    /**
+     * Clears <code>perform-staging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearPerformStaging() {
         clearField("perform-staging");
+        return this;
     }
 
     /**
      * Sets: Check attack signatures. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAttackSignaturesCheck(boolean value) {
-        change("attack-signatures-check", Value.of(value));
+    public PolicyUrlEdit setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", value);
+        return this;
     }
 
-    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
-    public void clearAttackSignaturesCheck() {
+    /**
+     * Clears <code>attack-signatures-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearAttackSignaturesCheck() {
         clearField("attack-signatures-check");
+        return this;
     }
 
     /**
      * Sets: Clickjacking protection. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setClickjackingProtection(boolean value) {
-        change("clickjacking-protection", Value.of(value));
+    public PolicyUrlEdit setClickjackingProtection(boolean value) {
+        change("clickjacking-protection", value);
+        return this;
     }
 
-    /** Clears <code>clickjacking-protection</code>: the field takes its default. */
-    public void clearClickjackingProtection() {
+    /**
+     * Clears <code>clickjacking-protection</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearClickjackingProtection() {
         clearField("clickjacking-protection");
+        return this;
+    }
+
+    /**
+     * Sets: Refuse an upload of an executable file.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setDisallowFileUploadOfExecutables(boolean value) {
+        change("disallow-file-upload-of-executables", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>disallow-file-upload-of-executables</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearDisallowFileUploadOfExecutables() {
+        clearField("disallow-file-upload-of-executables");
+        return this;
+    }
+
+    /**
+     * Sets: Body is mandatory.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setMandatoryBody(boolean value) {
+        change("mandatory-body", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>mandatory-body</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearMandatoryBody() {
+        clearField("mandatory-body");
+        return this;
+    }
+
+    /**
+     * Sets: Override the methods of the policy.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setOverrideMethods(boolean value) {
+        change("override-methods", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>override-methods</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearOverrideMethods() {
+        clearField("override-methods");
+        return this;
+    }
+
+    /**
+     * Sets: Wildcard matches a slash. Only a wildcard has it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setWildcardIncludesSlash(boolean value) {
+        change("wildcard-includes-slash", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>wildcard-includes-slash</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearWildcardIncludesSlash() {
+        clearField("wildcard-includes-slash");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsEnforcementMode(PolicyUrl.CorsEnforcementMode value) {
+        change("cors-enforcement-mode", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-enforcement-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsEnforcementMode() {
+        clearField("cors-enforcement-mode");
+        return this;
+    }
+
+    /**
+     * Sets: Allow rendering in frames.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setRenderingInFrames(PolicyUrl.RenderingInFrames value) {
+        change("rendering-in-frames", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>rendering-in-frames</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearRenderingInFrames() {
+        clearField("rendering-in-frames");
+        return this;
+    }
+
+    /**
+     * Sets: Allow rendering in frames of this URL.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setRenderingInFramesOnlyFrom(String value) {
+        change("rendering-in-frames-only-from", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>rendering-in-frames-only-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearRenderingInFramesOnlyFrom() {
+        clearField("rendering-in-frames-only-from");
+        return this;
+    }
+
+    /**
+     * Sets: Overridden methods. One method on each line, with true to allow it, such as DELETE
+     * false. The order has no meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setMethodOverrides(String value) {
+        change("method-overrides", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>method-overrides</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearMethodOverrides() {
+        clearField("method-overrides");
+        return this;
+    }
+
+    /**
+     * Sets: Check characters on this URL. Only a wildcard has it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setMetacharsCheck(boolean value) {
+        change("metachars-check", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>metachars-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearMetacharsCheck() {
+        clearField("metachars-check");
+        return this;
+    }
+
+    /**
+     * Sets: Overridden characters. One character on each line, with true to allow it, such as 0x3c
+     * true. The order has no meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setMetacharOverrides(String value) {
+        change("metachar-overrides", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>metachar-overrides</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearMetacharOverrides() {
+        clearField("metachar-overrides");
+        return this;
+    }
+
+    /**
+     * Sets: Header-based content profiles. One profile on each line: the header, its value, the
+     * type, the name of the profile or -, and the decoding of Base64. A space in a value is %20.
+     * The last line is the default, such as &#42; &#42; form-data - disabled.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setContentProfiles(String value) {
+        change("content-profiles", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>content-profiles</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearContentProfiles() {
+        clearField("content-profiles");
+        return this;
+    }
+
+    /**
+     * Sets: Positional parameters. One parameter on each line: the number of the segment of the
+     * URL, and the name. Only a wildcard has it. The order has no meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setPositionalParameters(String value) {
+        change("positional-parameters", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>positional-parameters</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearPositionalParameters() {
+        clearField("positional-parameters");
+        return this;
+    }
+
+    /**
+     * Sets: Check flows to this URL. Only an explicit URL has it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setFlowsToThisUrlCheck(boolean value) {
+        change("flows-to-this-url-check", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>flows-to-this-url-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearFlowsToThisUrlCheck() {
+        clearField("flows-to-this-url-check");
+        return this;
+    }
+
+    /**
+     * Sets: Entry point.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setIsEntryPoint(boolean value) {
+        change("is-entry-point", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>is-entry-point</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearIsEntryPoint() {
+        clearField("is-entry-point");
+        return this;
+    }
+
+    /**
+     * Sets: URL is a referrer.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setIsReferrer(boolean value) {
+        change("is-referrer", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>is-referrer</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearIsReferrer() {
+        clearField("is-referrer");
+        return this;
+    }
+
+    /**
+     * Sets: URL can change the domain cookie.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCanChangeDomainCookie(boolean value) {
+        change("can-change-domain-cookie", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>can-change-domain-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCanChangeDomainCookie() {
+        clearField("can-change-domain-cookie");
+        return this;
+    }
+
+    /**
+     * Sets: Dynamic flows. One flow on each line: the prefix, the regular expression and the
+     * suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setDynamicFlows(String value) {
+        change("dynamic-flows", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>dynamic-flows</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearDynamicFlows() {
+        clearField("dynamic-flows");
+        return this;
+    }
+
+    /**
+     * Sets: Access profile.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setAccessProfile(String value) {
+        change("access-profile", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>access-profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearAccessProfile() {
+        clearField("access-profile");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: change of the allowed origins.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowOriginsMode(PolicyUrl.CorsAllowOriginsMode value) {
+        change("cors-allow-origins-mode", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-allow-origins-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsAllowOriginsMode() {
+        clearField("cors-allow-origins-mode");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol,
+     * the name, the port and true for its subdomains, such as https one.example 8443 true. The
+     * order has no meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowedOrigins(String value) {
+        change("cors-allowed-origins", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-allowed-origins</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsAllowedOrigins() {
+        clearField("cors-allowed-origins");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the allowed methods.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsCheckAllowedMethods(boolean value) {
+        change("cors-check-allowed-methods", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-check-allowed-methods</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsCheckAllowedMethods() {
+        clearField("cors-check-allowed-methods");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed methods. One method on each line. The order has no
+     * meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowedMethods(String value) {
+        change("cors-allowed-methods", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-allowed-methods</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsAllowedMethods() {
+        clearField("cors-allowed-methods");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the allowed headers.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsCheckAllowedHeaders(boolean value) {
+        change("cors-check-allowed-headers", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-check-allowed-headers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsCheckAllowedHeaders() {
+        clearField("cors-check-allowed-headers");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed headers. One header on each line. The order has no
+     * meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowedHeaders(String value) {
+        change("cors-allowed-headers", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-allowed-headers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsAllowedHeaders() {
+        clearField("cors-allowed-headers");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the exposed headers.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsCheckExposedHeaders(boolean value) {
+        change("cors-check-exposed-headers", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-check-exposed-headers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsCheckExposedHeaders() {
+        clearField("cors-check-exposed-headers");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: exposed headers. One header on each line. The order has no
+     * meaning.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsExposedHeaders(String value) {
+        change("cors-exposed-headers", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-exposed-headers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsExposedHeaders() {
+        clearField("cors-exposed-headers");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the credentials.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsCheckCredentials(boolean value) {
+        change("cors-check-credentials", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-check-credentials</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsCheckCredentials() {
+        clearField("cors-check-credentials");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allow credentials.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsAllowCredentials(boolean value) {
+        change("cors-allow-credentials", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-allow-credentials</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsAllowCredentials() {
+        clearField("cors-allow-credentials");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the maximum age.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsCheckMaximumAge(boolean value) {
+        change("cors-check-maximum-age", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-check-maximum-age</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsCheckMaximumAge() {
+        clearField("cors-check-maximum-age");
+        return this;
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: maximum age, in seconds.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyUrlEdit setCorsMaximumAge(long value) {
+        change("cors-maximum-age", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>cors-maximum-age</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyUrlEdit clearCorsMaximumAge() {
+        clearField("cors-maximum-age");
+        return this;
     }
 }

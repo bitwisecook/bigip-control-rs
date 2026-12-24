@@ -30,40 +30,79 @@ class ApiProtection(Object):
 class ProfileApiprotection(Object):
     """api-protection/profile/apiprotection.
 
-    Kind ``api-protection/profile/apiprotection``. Access: refer.
+    Kind ``api-protection/profile/apiprotection``. Access: read.
     """
 
-class ProfileApiprotectionBlackWhiteLists(Object):
+    @property
+    def black_white_lists(self) -> Mapping[str, ProfileApiprotectionBlackWhiteList]:
+        """black-white-lists."""
+    @property
+    def create_security_policy(self) -> str | None:
+        """create-security-policy."""
+    @property
+    def dns_mode(self) -> str | None:
+        """dns-mode."""
+    @property
+    def last_generated_path_id(self) -> int | None:
+        """last-generated-path-id."""
+    @property
+    def max_concurrent_subsessions(self) -> int | None:
+        """max-concurrent-subsessions."""
+    @property
+    def paths(self) -> Mapping[str, ProfileApiprotectionPath]:
+        """paths."""
+    @property
+    def rate_limiting_configs(
+        self,
+    ) -> Mapping[str, ProfileApiprotectionRateLimitingConfig]:
+        """rate-limiting-configs."""
+    @property
+    def rate_limiting_keys(self) -> Mapping[str, ProfileApiprotectionRateLimitingKey]:
+        """rate-limiting-keys."""
+    @property
+    def responses(self) -> Mapping[str, ProfileApiprotectionResponse]:
+        """responses."""
+    @property
+    def security_policy_created(self) -> str | None:
+        """security-policy-created."""
+    @property
+    def servers(self) -> Mapping[str, ProfileApiprotectionServer]:
+        """servers."""
+    @property
+    def use_pool(self) -> str | None:
+        """use-pool."""
+
+class ProfileApiprotectionBlackWhiteList(Object):
     """api-protection/profile/apiprotection/black-white-lists.
 
     Kind ``api-protection/profile/apiprotection/black-white-lists``. Access: refer.
     """
 
-class ProfileApiprotectionPaths(Object):
+class ProfileApiprotectionPath(Object):
     """api-protection/profile/apiprotection/paths.
 
     Kind ``api-protection/profile/apiprotection/paths``. Access: refer.
     """
 
-class ProfileApiprotectionRateLimitingConfigs(Object):
+class ProfileApiprotectionRateLimitingConfig(Object):
     """api-protection/profile/apiprotection/rate-limiting-configs.
 
     Kind ``api-protection/profile/apiprotection/rate-limiting-configs``. Access: refer.
     """
 
-class ProfileApiprotectionRateLimitingKeys(Object):
+class ProfileApiprotectionRateLimitingKey(Object):
     """api-protection/profile/apiprotection/rate-limiting-keys.
 
     Kind ``api-protection/profile/apiprotection/rate-limiting-keys``. Access: refer.
     """
 
-class ProfileApiprotectionResponses(Object):
+class ProfileApiprotectionResponse(Object):
     """api-protection/profile/apiprotection/responses.
 
     Kind ``api-protection/profile/apiprotection/responses``. Access: refer.
     """
 
-class ProfileApiprotectionServers(Object):
+class ProfileApiprotectionServer(Object):
     """api-protection/profile/apiprotection/servers.
 
     Kind ``api-protection/profile/apiprotection/servers``. Access: refer.
@@ -75,7 +114,7 @@ class RateLimitingConfig(Object):
     Kind ``api-protection/rate-limiting-config``. Access: refer.
     """
 
-class RateLimitingConfigKeys(Object):
+class RateLimitingConfigKey(Object):
     """api-protection/rate-limiting-config/keys.
 
     Kind ``api-protection/rate-limiting-config/keys``. Access: refer.
@@ -93,7 +132,7 @@ class Response(Object):
     Kind ``api-protection/response``. Access: refer.
     """
 
-class ResponseHeaders(Object):
+class ResponseHeader(Object):
     """api-protection/response/headers.
 
     Kind ``api-protection/response/headers``. Access: refer.
@@ -108,16 +147,16 @@ class Server(Object):
 __all__ = [
     "ApiProtection",
     "ProfileApiprotection",
-    "ProfileApiprotectionBlackWhiteLists",
-    "ProfileApiprotectionPaths",
-    "ProfileApiprotectionRateLimitingConfigs",
-    "ProfileApiprotectionRateLimitingKeys",
-    "ProfileApiprotectionResponses",
-    "ProfileApiprotectionServers",
+    "ProfileApiprotectionBlackWhiteList",
+    "ProfileApiprotectionPath",
+    "ProfileApiprotectionRateLimitingConfig",
+    "ProfileApiprotectionRateLimitingKey",
+    "ProfileApiprotectionResponse",
+    "ProfileApiprotectionServer",
     "RateLimitingConfig",
-    "RateLimitingConfigKeys",
+    "RateLimitingConfigKey",
     "RateLimitingKey",
     "Response",
-    "ResponseHeaders",
+    "ResponseHeader",
     "Server",
 ]

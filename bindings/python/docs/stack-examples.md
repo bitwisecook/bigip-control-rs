@@ -7,15 +7,17 @@
 [Typed model and archives](../../../docs/guides/model-and-archives.md)
 
 ```python
-from bigip_control import Adaptor, ArchiveDriver, Connection
-from bigip_control.model.objects import View
+from bigip_control import Adaptor, Connection
+from bigip_control.model import ltm
 
-driver = ArchiveDriver(Connection.file("east.ucs"))
-device = Adaptor.open({"east": driver}).device("east")
-view = View.from_observations(device.load("ltm/virtual", follow=["default-pool", "rules"]))
-for path, virtual in view.ltm.virtuals.items():
+# Open an archive, and read the virtual servers with their pools and iRules.
+device = Adaptor.open({"east": Connection.file("east.ucs")}).device("east")
+view = device.load(ltm.Virtual, follow=["default_pool", "rules"])
+
+# Show each address and pool. The reason tells why a link has no object.
+for path, virtual in view.all(ltm.Virtual).items():
     pool = virtual.links.default_pool
-    print(path, virtual.destination, pool.path, pool.reason)
+    print(path, virtual.destination, pool.name, pool.reason)
 ```
 
 A link has a `reason` if the view does not contain its target.

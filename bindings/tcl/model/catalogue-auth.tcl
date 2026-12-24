@@ -128,6 +128,7 @@
             required_numeric {required-numeric integer 1 clear_required_numeric {} {}}
             required_special {required-special integer 1 clear_required_special {} {}}
             required_uppercase {required-uppercase integer 1 clear_required_uppercase {} {}}
+            lockout_duration {lockout-duration integer 1 clear_lockout_duration {} {}}
         }
     }
     Radius {
@@ -218,6 +219,7 @@
             password {password text 1 clear_password {} {}}
             prompt_for_password {prompt-for-password flag 1 clear_prompt_for_password {} {}}
             shell {shell text 1 clear_shell {} {}}
+            session_limit {session-limit integer 1 clear_session_limit {} {}}
         }
     }
 }

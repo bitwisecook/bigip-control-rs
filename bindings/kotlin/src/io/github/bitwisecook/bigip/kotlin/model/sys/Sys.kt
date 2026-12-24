@@ -11,8 +11,12 @@
 package io.github.bitwisecook.bigip.kotlin.model.sys
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.sys.AlertLcd
 import io.github.bitwisecook.bigip.model.sys.Aom
 import io.github.bitwisecook.bigip.model.sys.AppService
@@ -22,11 +26,12 @@ import io.github.bitwisecook.bigip.model.sys.ApplicationAplScript
 import io.github.bitwisecook.bigip.model.sys.ApplicationCustomStat
 import io.github.bitwisecook.bigip.model.sys.ApplicationService
 import io.github.bitwisecook.bigip.model.sys.ApplicationTemplate
+import io.github.bitwisecook.bigip.model.sys.ApplicationTemplateAction
 import io.github.bitwisecook.bigip.model.sys.AutoscaleGroup
 import io.github.bitwisecook.bigip.model.sys.ClassificationSignature
 import io.github.bitwisecook.bigip.model.sys.Clock
 import io.github.bitwisecook.bigip.model.sys.Cluster
-import io.github.bitwisecook.bigip.model.sys.Connection
+import io.github.bitwisecook.bigip.model.sys.ConnectionObject
 import io.github.bitwisecook.bigip.model.sys.Console
 import io.github.bitwisecook.bigip.model.sys.CryptoCaBundleManager
 import io.github.bitwisecook.bigip.model.sys.CryptoCert
@@ -70,7 +75,7 @@ import io.github.bitwisecook.bigip.model.sys.FileExternalMonitor
 import io.github.bitwisecook.bigip.model.sys.FileIfile
 import io.github.bitwisecook.bigip.model.sys.FileLwtunneltbl
 import io.github.bitwisecook.bigip.model.sys.FileSslCert
-import io.github.bitwisecook.bigip.model.sys.FileSslCertBundleCertificates
+import io.github.bitwisecook.bigip.model.sys.FileSslCertBundleCertificate
 import io.github.bitwisecook.bigip.model.sys.FileSslCertEdit
 import io.github.bitwisecook.bigip.model.sys.FileSslCrl
 import io.github.bitwisecook.bigip.model.sys.FileSslCsr
@@ -107,8 +112,8 @@ import io.github.bitwisecook.bigip.model.sys.LogConfigDestinationSplunk
 import io.github.bitwisecook.bigip.model.sys.LogConfigFilter
 import io.github.bitwisecook.bigip.model.sys.LogConfigPublisher
 import io.github.bitwisecook.bigip.model.sys.LogRotate
-import io.github.bitwisecook.bigip.model.sys.LtcfgClassFields
-import io.github.bitwisecook.bigip.model.sys.LtcfgInstanceFields
+import io.github.bitwisecook.bigip.model.sys.LtcfgClassField
+import io.github.bitwisecook.bigip.model.sys.LtcfgInstanceField
 import io.github.bitwisecook.bigip.model.sys.ManagementDhcp
 import io.github.bitwisecook.bigip.model.sys.ManagementIp
 import io.github.bitwisecook.bigip.model.sys.ManagementOvsdb
@@ -151,6 +156,7 @@ import io.github.bitwisecook.bigip.model.sys.Syslog
 import io.github.bitwisecook.bigip.model.sys.UrlDbDownloadResult
 import io.github.bitwisecook.bigip.model.sys.UrlDbDownloadSchedule
 import io.github.bitwisecook.bigip.model.sys.UrlDbUrlCategory
+import kotlin.time.Instant
 
 /** priority. Default: `warning`. */
 val AlertLcd.priority: String?
@@ -180,13 +186,21 @@ val Aom.webui: String?
 val AppService.declaration: String?
     get() = declaration().orElse(null)
 
-/** Returns the edit of a `sys/app-service` in this transaction. No I/O. */
-fun Transaction.edit(target: AppService): AppServiceEdit = edit(target.key(), ::AppServiceEdit)
+/**
+ * Edits a `sys/app-service` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<AppService>,
+    block: AppServiceEdit.() -> Unit = {},
+): AppServiceEdit = AppServiceEdit(draft, target).apply(block)
 
 /** Declaration. */
 var AppServiceEdit.declaration: String
-    get() = writeOnly("declaration")
-    set(value) = setDeclaration(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("declaration")
+    set(value) {
+        setDeclaration(value)
+    }
 
 /** host-ip. */
 val AppiqConfig.hostIp: String?
@@ -229,8 +243,12 @@ val ApplicationAplScript.signingAction: String?
     get() = signingAction().orElse(null)
 
 /** signing-key. */
-val ApplicationAplScript.signingKey: String?
+val ApplicationAplScript.signingKey: FileSslKey?
     get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val ApplicationAplScript.signingKeyLink: Link<FileSslKey>?
+    get() = signingKeyLink().orElse(null)
 
 /** total-signing-status. Default: `init`. The device sets it. */
 val ApplicationAplScript.totalSigningStatus: String?
@@ -239,6 +257,10 @@ val ApplicationAplScript.totalSigningStatus: String?
 /** verification-status. Default: `none`. The device sets it. */
 val ApplicationAplScript.verificationStatus: String?
     get() = verificationStatus().orElse(null)
+
+/** api-anonymous. */
+val ApplicationAplScript.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
 
 /** app-service. */
 val ApplicationCustomStat.appService: String?
@@ -341,8 +363,12 @@ val ApplicationTemplate.signingAction: String?
     get() = signingAction().orElse(null)
 
 /** signing-key. */
-val ApplicationTemplate.signingKey: String?
+val ApplicationTemplate.signingKey: FileSslKey?
     get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val ApplicationTemplate.signingKeyLink: Link<FileSslKey>?
+    get() = signingKeyLink().orElse(null)
 
 /** tmpl-checksum. */
 val ApplicationTemplate.tmplChecksum: String?
@@ -367,6 +393,18 @@ val ApplicationTemplate.actions: String?
 /** state. */
 val ApplicationTemplate.state: String?
     get() = state().orElse(null)
+
+/** html-help. */
+val ApplicationTemplateAction.htmlHelp: String?
+    get() = htmlHelp().orElse(null)
+
+/** implementation. */
+val ApplicationTemplateAction.implementation: String?
+    get() = implementation().orElse(null)
+
+/** presentation. */
+val ApplicationTemplateAction.presentation: String?
+    get() = presentation().orElse(null)
 
 /** autoscale-group-id. */
 val AutoscaleGroup.autoscaleGroupId: String?
@@ -405,55 +443,55 @@ val Cluster.minUpMembersEnabled: String?
     get() = minUpMembersEnabled().orElse(null)
 
 /** age. */
-val Connection.age: Long?
+val ConnectionObject.age: Long?
     get() = age().orNull()
 
 /** connection-id. */
-val Connection.connectionId: Long?
+val ConnectionObject.connectionId: Long?
     get() = connectionId().orNull()
 
 /** cs-client-addr. */
-val Connection.csClientAddr: String?
+val ConnectionObject.csClientAddr: String?
     get() = csClientAddr().orElse(null)
 
 /** cs-client-port. */
-val Connection.csClientPort: Long?
+val ConnectionObject.csClientPort: Long?
     get() = csClientPort().orNull()
 
 /** cs-server-addr. */
-val Connection.csServerAddr: String?
+val ConnectionObject.csServerAddr: String?
     get() = csServerAddr().orElse(null)
 
 /** cs-server-port. */
-val Connection.csServerPort: Long?
+val ConnectionObject.csServerPort: Long?
     get() = csServerPort().orNull()
 
 /** idle-timeout. */
-val Connection.idleTimeout: Long?
+val ConnectionObject.idleTimeout: Long?
     get() = idleTimeout().orNull()
 
 /** protocol. */
-val Connection.protocol: String?
+val ConnectionObject.protocol: String?
     get() = protocol().orElse(null)
 
 /** ss-client-addr. */
-val Connection.ssClientAddr: String?
+val ConnectionObject.ssClientAddr: String?
     get() = ssClientAddr().orElse(null)
 
 /** ss-client-port. */
-val Connection.ssClientPort: Long?
+val ConnectionObject.ssClientPort: Long?
     get() = ssClientPort().orNull()
 
 /** ss-server-addr. */
-val Connection.ssServerAddr: String?
+val ConnectionObject.ssServerAddr: String?
     get() = ssServerAddr().orElse(null)
 
 /** ss-server-port. */
-val Connection.ssServerPort: Long?
+val ConnectionObject.ssServerPort: Long?
     get() = ssServerPort().orNull()
 
 /** type. Default: `any`. */
-val Connection.type: String?
+val ConnectionObject.type: String?
     get() = type().orElse(null)
 
 /** baud-rate. */
@@ -489,8 +527,12 @@ val CryptoCaBundleManager.timeOut: Long?
     get() = timeOut().orNull()
 
 /** trusted-ca-bundle. */
-val CryptoCaBundleManager.trustedCaBundle: String?
+val CryptoCaBundleManager.trustedCaBundle: FileSslCert?
     get() = trustedCaBundle().orElse(null)
+
+/** The link of [trustedCaBundle], with the name of its target. It does not follow the link. */
+val CryptoCaBundleManager.trustedCaBundleLink: Link<FileSslCert>?
+    get() = trustedCaBundleLink().orElse(null)
 
 /** update-interval. Default: `0`. */
 val CryptoCaBundleManager.updateInterval: Long?
@@ -505,12 +547,12 @@ val CryptoCaBundleManager.updatedBy: String?
     get() = updatedBy().orElse(null)
 
 /** exclude-bundle. */
-val CryptoCaBundleManager.excludeBundle: List<String>?
-    get() = excludeBundle().orElse(null)
+val CryptoCaBundleManager.excludeBundle: Links<FileSslCert>
+    get() = excludeBundle()
 
 /** include-bundle. */
-val CryptoCaBundleManager.includeBundle: List<String>?
-    get() = includeBundle().orElse(null)
+val CryptoCaBundleManager.includeBundle: Links<FileSslCert>
+    get() = includeBundle()
 
 /** app-service. */
 val CryptoCert.appService: String?
@@ -553,8 +595,8 @@ val CryptoCert.issuerCert: String?
     get() = issuerCert().orElse(null)
 
 /** key. */
-val CryptoCert.keyValue: String?
-    get() = keyValue().orElse(null)
+val CryptoCert.key: String?
+    get() = key().orElse(null)
 
 /** lifetime. */
 val CryptoCert.lifetime: Long?
@@ -579,6 +621,10 @@ val CryptoCert.subjectAlternativeName: String?
 /** cert-validators. */
 val CryptoCert.certValidators: String?
     get() = certValidators().orElse(null)
+
+/** fingerprint. */
+val CryptoCert.fingerprint: String?
+    get() = fingerprint().orElse(null)
 
 /** certificate. */
 val CryptoCertValidationResponseOcsp.certificate: String?
@@ -717,8 +763,8 @@ val CryptoClient.retryInterval: Long?
     get() = retryInterval().orNull()
 
 /** profiles. */
-val CryptoClient.profiles: List<String>?
-    get() = profiles().orElse(null)
+val CryptoClient.profiles: Links<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>
+    get() = profiles()
 
 /** app-service. */
 val CryptoCrl.appService: String?
@@ -769,8 +815,8 @@ val CryptoCsr.emailAddress: String?
     get() = emailAddress().orElse(null)
 
 /** key. */
-val CryptoCsr.keyValue: String?
-    get() = keyValue().orElse(null)
+val CryptoCsr.key: String?
+    get() = key().orElse(null)
 
 /** organization. */
 val CryptoCsr.organization: String?
@@ -941,8 +987,8 @@ val CryptoServer.port: Long?
     get() = port().orNull()
 
 /** profiles. */
-val CryptoServer.profiles: List<String>?
-    get() = profiles().orElse(null)
+val CryptoServer.profiles: Links<io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl>
+    get() = profiles()
 
 /** description. */
 val DaemonHa.description: String?
@@ -1099,6 +1145,10 @@ val DiagsIhealth.password: String?
 /** user. */
 val DiagsIhealth.user: String?
     get() = user().orElse(null)
+
+/** no-ihealth. */
+val DiagsIhealth.noIhealth: String?
+    get() = noIhealth().orElse(null)
 
 /** error. Default: `none`. */
 val DiagsIhealthRequest.error: String?
@@ -1359,6 +1409,18 @@ val EcmConfig.transportManagerMaxConnections: Long?
 /** user-name. */
 val EcmConfig.userName: String?
     get() = userName().orElse(null)
+
+/** nodes-dyn-disc. */
+val EcmConfig.nodesDynDisc: String?
+    get() = nodesDynDisc().orElse(null)
+
+/** nodes-dyn-disc-upd. */
+val EcmConfig.nodesDynDiscUpd: String?
+    get() = nodesDynDiscUpd().orElse(null)
+
+/** tenant-id. */
+val EcmConfig.tenantId: String?
+    get() = tenantId().orElse(null)
 
 /** device. */
 val Failover.device: String?
@@ -1921,7 +1983,7 @@ val FileSslCert.issuer: String?
     get() = issuer().orElse(null)
 
 /** Expires. Unit: seconds since 1970. The device sets it. */
-val FileSslCert.notAfter: Long?
+val FileSslCert.notAfter: Instant?
     get() = notAfter().orNull()
 
 /** Key type. Default: `rsa-private`. The device sets it. */
@@ -1949,7 +2011,7 @@ val FileSslCert.systemPath: String?
     get() = systemPath().orElse(null)
 
 /** Certificates in the bundle. The device sets it. */
-val FileSslCert.bundleCertificates: Map<String, FileSslCertBundleCertificates>
+val FileSslCert.bundleCertificates: Map<String, FileSslCertBundleCertificate>
     get() = bundleCertificates()
 
 /** Serial number. The device sets it. */
@@ -1961,7 +2023,7 @@ val FileSslCert.subjectAlternativeName: String?
     get() = subjectAlternativeName().orElse(null)
 
 /** Valid from. Unit: seconds since 1970. The device sets it. */
-val FileSslCert.notBefore: Long?
+val FileSslCert.notBefore: Instant?
     get() = notBefore().orNull()
 
 /** Digest of the public key. The device sets it. */
@@ -2041,154 +2103,203 @@ val FileSslCert.version: Long?
     get() = version().orNull()
 
 /** cert-validators. */
-val FileSslCert.certValidators: List<String>?
-    get() = certValidators().orElse(null)
+val FileSslCert.certValidators:
+    Links<io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams>
+    get() = certValidators()
 
-/** Returns the edit of a `sys/file/ssl-cert` in this transaction. No I/O. */
-fun Transaction.edit(target: FileSslCert): FileSslCertEdit = edit(target.key(), ::FileSslCertEdit)
+/**
+ * Edits a `sys/file/ssl-cert` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<FileSslCert>,
+    block: FileSslCertEdit.() -> Unit = {},
+): FileSslCertEdit = FileSslCertEdit(draft, target).apply(block)
 
 /** Cache path. */
 var FileSslCertEdit.cachePath: String
-    get() = writeOnly("cache-path")
-    set(value) = setCachePath(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cache-path")
+    set(value) {
+        setCachePath(value)
+    }
 
 /** app-service. */
 var FileSslCertEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** cert-validation-options. Default: `0`. */
 var FileSslCertEdit.certValidationOptions: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("cert-validation-options")
-    set(value) = setCertValidationOptions(value)
+    set(value) {
+        setCertValidationOptions(value)
+    }
 
 /** checksum. */
 var FileSslCertEdit.checksum: String
-    get() = writeOnly("checksum")
-    set(value) = setChecksum(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("checksum")
+    set(value) {
+        setChecksum(value)
+    }
 
 /** create-time. */
 var FileSslCertEdit.createTime: String
-    get() = writeOnly("create-time")
-    set(value) = setCreateTime(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("create-time")
+    set(value) {
+        setCreateTime(value)
+    }
 
 /** created-by. */
 var FileSslCertEdit.createdBy: String
-    get() = writeOnly("created-by")
-    set(value) = setCreatedBy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("created-by")
+    set(value) {
+        setCreatedBy(value)
+    }
 
 /** email. */
 var FileSslCertEdit.email: String
-    get() = writeOnly("email")
-    set(value) = setEmail(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("email")
+    set(value) {
+        setEmail(value)
+    }
 
 /** expiration-string. */
 var FileSslCertEdit.expirationString: String
-    get() = writeOnly("expiration-string")
-    set(value) = setExpirationString(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("expiration-string")
+    set(value) {
+        setExpirationString(value)
+    }
 
 /** is-bundle. Default: `false`. */
 var FileSslCertEdit.isBundle: String
-    get() = writeOnly("is-bundle")
-    set(value) = setIsBundle(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-bundle")
+    set(value) {
+        setIsBundle(value)
+    }
 
 /** is-dynamic. Default: `false`. */
 var FileSslCertEdit.isDynamic: String
-    get() = writeOnly("is-dynamic")
-    set(value) = setIsDynamic(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-dynamic")
+    set(value) {
+        setIsDynamic(value)
+    }
 
 /** issuer-cert. */
 var FileSslCertEdit.issuerCert: String
-    get() = writeOnly("issuer-cert")
-    set(value) = setIssuerCert(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("issuer-cert")
+    set(value) {
+        setIssuerCert(value)
+    }
 
 /** last-update-time. */
 var FileSslCertEdit.lastUpdateTime: String
-    get() = writeOnly("last-update-time")
-    set(value) = setLastUpdateTime(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("last-update-time")
+    set(value) {
+        setLastUpdateTime(value)
+    }
 
 /** mode. Default: `0`. */
 var FileSslCertEdit.mode: Long
-    get() = writeOnly("mode")
-    set(value) = setMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mode")
+    set(value) {
+        setMode(value)
+    }
 
 /** tm-partition. */
 var FileSslCertEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** revision. Default: `0`. */
 var FileSslCertEdit.revision: Long
-    get() = writeOnly("revision")
-    set(value) = setRevision(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("revision")
+    set(value) {
+        setRevision(value)
+    }
 
 /** size. */
 var FileSslCertEdit.size: Long
-    get() = writeOnly("size")
-    set(value) = setSize(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("size")
+    set(value) {
+        setSize(value)
+    }
 
 /** source-path. */
 var FileSslCertEdit.sourcePath: String
-    get() = writeOnly("source-path")
-    set(value) = setSourcePath(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("source-path")
+    set(value) {
+        setSourcePath(value)
+    }
 
 /** updated-by. */
 var FileSslCertEdit.updatedBy: String
-    get() = writeOnly("updated-by")
-    set(value) = setUpdatedBy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("updated-by")
+    set(value) {
+        setUpdatedBy(value)
+    }
 
 /** version. */
 var FileSslCertEdit.version: Long
-    get() = writeOnly("version")
-    set(value) = setVersion(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("version")
+    set(value) {
+        setVersion(value)
+    }
 
 /** cert-validators. */
-var FileSslCertEdit.certValidators: List<String>
-    get() = writeOnly("cert-validators")
-    set(value) = setCertValidators(value)
+var FileSslCertEdit.certValidators:
+    List<Named<io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cert-validators")
+    set(value) {
+        setCertValidators(value)
+    }
 
 /** subject. The device sets it. */
-val FileSslCertBundleCertificates.subject: String?
+val FileSslCertBundleCertificate.subject: String?
     get() = subject().orElse(null)
 
 /** issuer. The device sets it. */
-val FileSslCertBundleCertificates.issuer: String?
+val FileSslCertBundleCertificate.issuer: String?
     get() = issuer().orElse(null)
 
 /** not-after. The device sets it. */
-val FileSslCertBundleCertificates.notAfter: Long?
+val FileSslCertBundleCertificate.notAfter: Long?
     get() = notAfter().orNull()
 
 /** key-type. The device sets it. */
-val FileSslCertBundleCertificates.keyType: String?
+val FileSslCertBundleCertificate.keyType: String?
     get() = keyType().orElse(null)
 
 /** certificate-key-size. The device sets it. */
-val FileSslCertBundleCertificates.certificateKeySize: Long?
+val FileSslCertBundleCertificate.certificateKeySize: Long?
     get() = certificateKeySize().orNull()
 
 /** certificate-key-curve-name. The device sets it. */
-val FileSslCertBundleCertificates.certificateKeyCurveName: String?
+val FileSslCertBundleCertificate.certificateKeyCurveName: String?
     get() = certificateKeyCurveName().orElse(null)
 
 /** fingerprint. The device sets it. */
-val FileSslCertBundleCertificates.fingerprint: String?
+val FileSslCertBundleCertificate.fingerprint: String?
     get() = fingerprint().orElse(null)
 
 /** Serial number. The device sets it. */
-val FileSslCertBundleCertificates.serialNumber: String?
+val FileSslCertBundleCertificate.serialNumber: String?
     get() = serialNumber().orElse(null)
 
 /** Subject alternative names. The device sets it. */
-val FileSslCertBundleCertificates.subjectAlternativeName: String?
+val FileSslCertBundleCertificate.subjectAlternativeName: String?
     get() = subjectAlternativeName().orElse(null)
 
 /** Valid from. Unit: seconds since 1970. The device sets it. */
-val FileSslCertBundleCertificates.notBefore: Long?
+val FileSslCertBundleCertificate.notBefore: Instant?
     get() = notBefore().orNull()
 
 /** Digest of the public key. The device sets it. */
-val FileSslCertBundleCertificates.publicKey: String?
+val FileSslCertBundleCertificate.publicKey: String?
     get() = publicKey().orElse(null)
 
 /** app-service. */
@@ -2783,6 +2894,30 @@ val GlobalSettings.quietBoot: String?
 val GlobalSettings.usernamePrompt: String?
     get() = usernamePrompt().orElse(null)
 
+/** gui-audit. */
+val GlobalSettings.guiAudit: String?
+    get() = guiAudit().orElse(null)
+
+/** gui-expired-cert-alert. */
+val GlobalSettings.guiExpiredCertAlert: String?
+    get() = guiExpiredCertAlert().orElse(null)
+
+/** ssh-max-session-limit. */
+val GlobalSettings.sshMaxSessionLimit: Long?
+    get() = sshMaxSessionLimit().orNull()
+
+/** ssh-max-session-limit-per-user. */
+val GlobalSettings.sshMaxSessionLimitPerUser: Long?
+    get() = sshMaxSessionLimitPerUser().orNull()
+
+/** ssh-root-session-limit. */
+val GlobalSettings.sshRootSessionLimit: String?
+    get() = sshRootSessionLimit().orElse(null)
+
+/** ssh-session-limit. */
+val GlobalSettings.sshSessionLimit: String?
+    get() = sshSessionLimit().orElse(null)
+
 /** active-bonus. Default: `10`. */
 val HaGroup.activeBonus: Long?
     get() = activeBonus().orNull()
@@ -2942,6 +3077,38 @@ val Httpd.sslVerifyClient: String?
 /** ssl-verify-depth. */
 val Httpd.sslVerifyDepth: Long?
     get() = sslVerifyDepth().orNull()
+
+/** api-ratelimit. */
+val Httpd.apiRatelimit: Long?
+    get() = apiRatelimit().orNull()
+
+/** api-ratelimit-errcode. */
+val Httpd.apiRatelimitErrcode: Long?
+    get() = apiRatelimitErrcode().orNull()
+
+/** api-requestlimit. */
+val Httpd.apiRequestlimit: Long?
+    get() = apiRequestlimit().orNull()
+
+/** max-connections-per-client. */
+val Httpd.maxConnectionsPerClient: Long?
+    get() = maxConnectionsPerClient().orNull()
+
+/** max-workers. */
+val Httpd.maxWorkers: Long?
+    get() = maxWorkers().orNull()
+
+/** mpm-type. */
+val Httpd.mpmType: String?
+    get() = mpmType().orElse(null)
+
+/** request-timeout. */
+val Httpd.requestTimeout: Long?
+    get() = requestTimeout().orNull()
+
+/** ssl-ocsp-use-request-nonce. */
+val Httpd.sslOcspUseRequestNonce: String?
+    get() = sslOcspUseRequestNonce().orElse(null)
 
 /** context. */
 val IcallEvent.context: String?
@@ -3356,95 +3523,95 @@ val LogRotate.waInclude: String?
     get() = waInclude().orElse(null)
 
 /** app-service. */
-val LtcfgClassFields.appService: String?
+val LtcfgClassField.appService: String?
     get() = appService().orElse(null)
 
 /** appdata. */
-val LtcfgClassFields.appdata: String?
+val LtcfgClassField.appdata: String?
     get() = appdata().orElse(null)
 
 /** class-name. */
-val LtcfgClassFields.className: String?
+val LtcfgClassField.className: String?
     get() = className().orElse(null)
 
 /** cli-hints. */
-val LtcfgClassFields.cliHints: String?
+val LtcfgClassField.cliHints: String?
     get() = cliHints().orElse(null)
 
 /** clustered. Default: `yes`. */
-val LtcfgClassFields.clustered: String?
+val LtcfgClassField.clustered: String?
     get() = clustered().orElse(null)
 
 /** config-level. Default: `low`. */
-val LtcfgClassFields.configLevel: String?
+val LtcfgClassField.configLevel: String?
     get() = configLevel().orElse(null)
 
 /** configsyncd. */
-val LtcfgClassFields.configsyncd: String?
+val LtcfgClassField.configsyncd: String?
     get() = configsyncd().orElse(null)
 
 /** dbvar. */
-val LtcfgClassFields.dbvar: String?
+val LtcfgClassField.dbvar: String?
     get() = dbvar().orElse(null)
 
 /** tm-default. */
-val LtcfgClassFields.tmDefault: String?
+val LtcfgClassField.tmDefault: String?
     get() = tmDefault().orElse(null)
 
 /** display-name. */
-val LtcfgClassFields.displayName: String?
+val LtcfgClassField.displayName: String?
     get() = displayName().orElse(null)
 
 /** gui-hints. */
-val LtcfgClassFields.guiHints: String?
+val LtcfgClassField.guiHints: String?
     get() = guiHints().orElse(null)
 
 /** hidden. */
-val LtcfgClassFields.hidden: String?
+val LtcfgClassField.hidden: String?
     get() = hidden().orElse(null)
 
 /** icontrol-hints. */
-val LtcfgClassFields.icontrolHints: String?
+val LtcfgClassField.icontrolHints: String?
     get() = icontrolHints().orElse(null)
 
 /** required. */
-val LtcfgClassFields.required: String?
+val LtcfgClassField.required: String?
     get() = required().orElse(null)
 
 /** sweep. Default: `yes`. */
-val LtcfgClassFields.sweep: String?
+val LtcfgClassField.sweep: String?
     get() = sweep().orElse(null)
 
 /** type. Default: `bool`. */
-val LtcfgClassFields.type: String?
+val LtcfgClassField.type: String?
     get() = type().orElse(null)
 
 /** type-info. */
-val LtcfgClassFields.typeInfo: String?
+val LtcfgClassField.typeInfo: String?
     get() = typeInfo().orElse(null)
 
 /** app-service. */
-val LtcfgInstanceFields.appService: String?
+val LtcfgInstanceField.appService: String?
     get() = appService().orElse(null)
 
 /** class-name. */
-val LtcfgInstanceFields.className: String?
+val LtcfgInstanceField.className: String?
     get() = className().orElse(null)
 
 /** container. */
-val LtcfgInstanceFields.container: String?
+val LtcfgInstanceField.container: String?
     get() = container().orElse(null)
 
 /** instance-name. */
-val LtcfgInstanceFields.instanceName: String?
+val LtcfgInstanceField.instanceName: String?
     get() = instanceName().orElse(null)
 
 /** user-spec. Default: `yes`. */
-val LtcfgInstanceFields.userSpec: String?
+val LtcfgInstanceField.userSpec: String?
     get() = userSpec().orElse(null)
 
 /** value. */
-val LtcfgInstanceFields.value: String?
+val LtcfgInstanceField.value: String?
     get() = value().orElse(null)
 
 /** client-id. */
@@ -3534,6 +3701,10 @@ val ManagementOvsdb.tunnelLocalAddress: String?
 /** tunnel-maintenance-mode. Default: `active`. */
 val ManagementOvsdb.tunnelMaintenanceMode: String?
     get() = tunnelMaintenanceMode().orElse(null)
+
+/** bfd-disabled. */
+val ManagementOvsdb.bfdDisabled: Boolean?
+    get() = bfdDisabled().orElse(null)
 
 /** description. */
 val ManagementProxyConfig.description: String?

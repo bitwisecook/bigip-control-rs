@@ -351,15 +351,27 @@ pub enum SshError {
         command: String,
         fault: &'static str,
     },
-    /// The device does not permit the export of an archive without a
-    /// passphrase, so nothing was saved.
+    /// The db variable `security.configexport` of the device is `false`, so
+    /// nothing was saved.
     #[error(
-        "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
+        "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export"
     )]
     ExportForbidden,
+    /// The caller permitted an export without encryption, and the device did
+    /// not make the file.
+    #[error(
+        "{0}; the db variable security.configexport of the device is false, and the SDK does not change it"
+    )]
+    ExportRefused(Box<SshError>),
+    /// The device is in FIPS mode or Common Criteria mode, or its mode is not
+    /// known, so nothing was saved.
+    #[error(
+        "{0}, so the SDK exports no UCS or SCF without encryption; collect a UCS with a passphrase, or set permit_unencrypted_export"
+    )]
+    Unencrypted(String),
     /// The passphrase is not one that BIG-IP can take. Nothing was sent.
     #[error(
-        "the passphrase of a UCS cannot be empty, cannot begin or end with a space, and cannot have a quote, a dollar sign, a backslash, a backtick or a control character"
+        "the passphrase of a UCS has 1 to 256 characters: ASCII letters, digits, spaces and ! # % ( ) * + , - . = ? @ ^ _, with no space at the start or the end"
     )]
     Passphrase,
     /// The caller asked for an SCF with a passphrase. Nothing was sent.
@@ -791,7 +803,9 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::ScfPassphrase => Class::Unsupported,
         SshError::Exists { .. } => Class::Conflict,
         SshError::Password { .. } => Class::Unauthenticated,
-        SshError::ExportForbidden => Class::Denied,
+        SshError::ExportForbidden | SshError::ExportRefused(_) | SshError::Unencrypted(_) => {
+            Class::Denied
+        }
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };
@@ -804,7 +818,10 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::Connect { source, .. } => format!("{error}: {source}"),
         _ => error.to_string(),
     };
-    let problem = Problem::new(class, code, message);
+    let mut problem = Problem::new(class, code, message);
+    if let SshError::Connect { source, .. } | SshError::Io(source) = error {
+        problem = problem.os_error(source.kind());
+    }
     if sent {
         problem.delivered(Delivery::MaybeDelivered)
     } else {
@@ -1344,7 +1361,8 @@ mod tests {
         let dir = TempDir::new();
         // Port 9 of this host takes no connection, and no name ends in
         // `.invalid`.
-        for authority in ["127.0.0.1:9", "bigip.invalid"] {
+        let refused = Some("ECONNREFUSED");
+        for (authority, os_error) in [("127.0.0.1:9", refused), ("bigip.invalid", None)] {
             let password = |_: &Call, _: &str, _: &str| Ok("fixture".into());
             let slot = CredentialSlot::with(Arc::new(password));
             let ssh = Ssh::new(authority, "admin", dir.known_hosts(), slot).unwrap();
@@ -1363,6 +1381,7 @@ mod tests {
                 assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
                 assert_eq!(problem.code, "bigip.transport.not-sent");
                 assert_eq!(problem.delivery, Delivery::NotSent);
+                assert_eq!(problem.native.os_error.as_deref(), os_error);
                 assert!(problem.message.starts_with("cannot connect to "));
                 let (_, reason) = problem.message.split_once(": ").unwrap();
                 assert_ne!(reason, "");

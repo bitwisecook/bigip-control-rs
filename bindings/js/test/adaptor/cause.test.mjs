@@ -5,8 +5,10 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Adaptor, Connection, RestDriver, SecretToken } from "bigip-control";
+import { Adaptor, BigipError, Connection, RestDriver, SecretToken } from "bigip-control";
 import * as sync from "bigip-control/sync";
 import { skip, POOL, WEB1, fixture } from "./lab.mjs";
 
@@ -88,6 +90,23 @@ test("a resolver and a credentials function give their error too", { skip }, asy
   assert.equal(error.code, "bigip.credentials.failed");
   assert.equal(error.cause, locked);
   await remote.close();
+});
+
+test("a refused connection has the code of Node.js", { skip }, async () => {
+  const listener = createServer().listen(0, "127.0.0.1");
+  await once(listener, "listening");
+  const { port } = listener.address();
+  listener.close();
+  await once(listener, "close");
+  const adaptor = await Adaptor.open({ east: new RestDriver(Connection.https(`127.0.0.1:${port}`, "admin")) },
+    { credentials: () => "x" });
+  const device = adaptor.device("east");
+  const error = await failure(device.load({ keys: [device.key("ltm/pool", POOL)] }));
+  const last = chain(error).at(-1);
+  assert.equal(last.code, "ECONNREFUSED");
+  assert.ok(last instanceof Error && !(last instanceof BigipError));
+  assert.ok(chain(error).some(one => one instanceof BigipError && one.native.osError === "ECONNREFUSED"));
+  await adaptor.close();
 });
 
 test("the sync entry gives the error of the exchange", { skip }, () => {

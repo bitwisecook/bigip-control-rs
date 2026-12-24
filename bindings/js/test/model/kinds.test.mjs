@@ -41,7 +41,7 @@ test("a class reads typed fields of an observation", async () => {
   assert.equal(checkout.description, null);
   assert.deepEqual([...checkout.members.keys()].sort(), [WEB1, WEB2]);
   const member = checkout.members.get(WEB1);
-  assert.ok(member instanceof ltm.PoolMembers);
+  assert.ok(member instanceof ltm.PoolMember);
   assert.equal(member.ratio, 2);
   assert.equal(member.parent, checkout);
   assert.equal(checkout.members.get(WEB2).ratio, 3);
@@ -72,7 +72,7 @@ test("classes have getters, no proxies and no dynamic properties", async () => {
   assert.throws(() => { checkout.loadBalancingMode = "ratio-member"; }, TypeError);
   assert.throws(() => { checkout.noSuchField = 1; }, TypeError);
   assert.ok(Object.isFrozen(checkout));
-  for (const Class of [ltm.Pool, ltm.PoolMembers]) {
+  for (const Class of [ltm.Pool, ltm.PoolMember]) {
     assert.equal(typeof Object.getOwnPropertyDescriptor(Class.prototype, "description")?.get, "function", Class.name);
   }
   assert.equal(ltm.Pool.name, "Pool");

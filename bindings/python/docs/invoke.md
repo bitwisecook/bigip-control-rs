@@ -9,6 +9,7 @@ Run one version 1 operation. The response is a dictionary with `version` and one
 ```python
 from bigip_control import invoke
 
+# Send one operation with its input. The answer has a result or an error.
 response = invoke("monitor_policy", "/Common/tcp")
 assert response["result"]["mode"] == "all_of"
 ```

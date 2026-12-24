@@ -9,7 +9,7 @@
 
 import { isIP } from "node:net";
 import { Adaptor, Connection, RestDriver } from "bigip-control";
-import { Pool, type PoolMembers } from "bigip-control/model/ltm";
+import { Pool, type PoolMember } from "bigip-control/model/ltm";
 
 const [path, option, ...extra] = process.argv.slice(2);
 if (extra.length !== 0 || (option !== undefined && option !== "--with-monitor")) {
@@ -40,7 +40,7 @@ if (pool?.observation.presence !== "present") throw new Error(`${path} is ${pool
 if (pool.fieldState("members").state !== "known") throw new Error(`the member list of ${path} is not known`);
 
 /** The address of a member. If the device does not give it, the name of the node has the address. */
-function address(member: PoolMembers): string {
+function address(member: PoolMember): string {
   if (member.fieldState("address").state === "known" && member.address !== null) return member.address;
   return member.nodeName?.split("/").at(-1) ?? "";
 }

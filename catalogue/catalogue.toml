@@ -79,3 +79,59 @@ form = "pack"
 [[input]]
 path = "errors.toml"
 form = "pack"
+
+[[input]]
+path = "types/analytics.toml"
+form = "pack"
+
+[[input]]
+path = "types/api-protection.toml"
+form = "pack"
+
+[[input]]
+path = "types/apm.toml"
+form = "pack"
+
+[[input]]
+path = "types/asm.toml"
+form = "pack"
+
+[[input]]
+path = "types/auth.toml"
+form = "pack"
+
+[[input]]
+path = "types/cli.toml"
+form = "pack"
+
+[[input]]
+path = "types/cm.toml"
+form = "pack"
+
+[[input]]
+path = "types/live-update.toml"
+form = "pack"
+
+[[input]]
+path = "types/ltm.toml"
+form = "pack"
+
+[[input]]
+path = "types/net.toml"
+form = "pack"
+
+[[input]]
+path = "types/saas.toml"
+form = "pack"
+
+[[input]]
+path = "types/security.toml"
+form = "pack"
+
+[[input]]
+path = "types/sys.toml"
+form = "pack"
+
+[[input]]
+path = "types/wom.toml"
+form = "pack"

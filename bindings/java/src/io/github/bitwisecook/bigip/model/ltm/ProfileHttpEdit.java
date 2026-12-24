@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.secret.SecretToken;
 
 /**
  * The changes to one <code>ltm/profile/http</code> in a transaction. A setter sets a field, and a
@@ -22,11 +22,10 @@ public final class ProfileHttpEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileHttpEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileHttpEdit(Draft tx, Named<ProfileHttp> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,364 +42,567 @@ public final class ProfileHttpEdit extends Edit {
     /**
      * Sets: accept-xff. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAcceptXff</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAcceptXff(String value) {
-        change("accept-xff", value, "clearAcceptXff");
+    public ProfileHttpEdit setAcceptXff(String value) {
+        change("accept-xff", value);
+        return this;
     }
 
-    /** Clears <code>accept-xff</code>: the field takes its default. */
-    public void clearAcceptXff() {
+    /**
+     * Clears <code>accept-xff</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearAcceptXff() {
         clearField("accept-xff");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileHttpEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: basic-auth-realm.
      *
-     * @param value the value. Null is refused: call <code>clearBasicAuthRealm</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setBasicAuthRealm(String value) {
-        change("basic-auth-realm", value, "clearBasicAuthRealm");
+    public ProfileHttpEdit setBasicAuthRealm(String value) {
+        change("basic-auth-realm", value);
+        return this;
     }
 
-    /** Clears <code>basic-auth-realm</code>: the field takes its default. */
-    public void clearBasicAuthRealm() {
+    /**
+     * Clears <code>basic-auth-realm</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearBasicAuthRealm() {
         clearField("basic-auth-realm");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileHttpEdit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileHttpEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: encrypt-cookie-secret.
      *
-     * @param value the value. Null is refused: call <code>clearEncryptCookieSecret</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEncryptCookieSecret(String value) {
-        change("encrypt-cookie-secret", value, "clearEncryptCookieSecret");
+    public ProfileHttpEdit setEncryptCookieSecret(SecretToken value) {
+        change("encrypt-cookie-secret", value);
+        return this;
     }
 
-    /** Clears <code>encrypt-cookie-secret</code>: the field takes its default. */
-    public void clearEncryptCookieSecret() {
+    /**
+     * Clears <code>encrypt-cookie-secret</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearEncryptCookieSecret() {
         clearField("encrypt-cookie-secret");
+        return this;
     }
 
     /**
      * Sets: encrypt-cookies.
      *
-     * @param value the value. Null is refused: call <code>clearEncryptCookies</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEncryptCookies(String value) {
-        change("encrypt-cookies", value, "clearEncryptCookies");
+    public ProfileHttpEdit setEncryptCookies(String value) {
+        change("encrypt-cookies", value);
+        return this;
     }
 
-    /** Clears <code>encrypt-cookies</code>: the field takes its default. */
-    public void clearEncryptCookies() {
+    /**
+     * Clears <code>encrypt-cookies</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearEncryptCookies() {
         clearField("encrypt-cookies");
+        return this;
     }
 
     /**
      * Sets: fallback-host.
      *
-     * @param value the value. Null is refused: call <code>clearFallbackHost</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFallbackHost(String value) {
-        change("fallback-host", value, "clearFallbackHost");
+    public ProfileHttpEdit setFallbackHost(String value) {
+        change("fallback-host", value);
+        return this;
     }
 
-    /** Clears <code>fallback-host</code>: the field takes its default. */
-    public void clearFallbackHost() {
+    /**
+     * Clears <code>fallback-host</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearFallbackHost() {
         clearField("fallback-host");
+        return this;
     }
 
     /**
      * Sets: fallback-status-codes.
      *
-     * @param value the value. Null is refused: call <code>clearFallbackStatusCodes</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFallbackStatusCodes(String value) {
-        change("fallback-status-codes", value, "clearFallbackStatusCodes");
+    public ProfileHttpEdit setFallbackStatusCodes(String value) {
+        change("fallback-status-codes", value);
+        return this;
     }
 
-    /** Clears <code>fallback-status-codes</code>: the field takes its default. */
-    public void clearFallbackStatusCodes() {
+    /**
+     * Clears <code>fallback-status-codes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearFallbackStatusCodes() {
         clearField("fallback-status-codes");
+        return this;
     }
 
     /**
      * Sets: header-erase.
      *
-     * @param value the value. Null is refused: call <code>clearHeaderErase</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaderErase(String value) {
-        change("header-erase", value, "clearHeaderErase");
+    public ProfileHttpEdit setHeaderErase(String value) {
+        change("header-erase", value);
+        return this;
     }
 
-    /** Clears <code>header-erase</code>: the field takes its default. */
-    public void clearHeaderErase() {
+    /**
+     * Clears <code>header-erase</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearHeaderErase() {
         clearField("header-erase");
+        return this;
     }
 
     /**
      * Sets: header-insert.
      *
-     * @param value the value. Null is refused: call <code>clearHeaderInsert</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHeaderInsert(String value) {
-        change("header-insert", value, "clearHeaderInsert");
+    public ProfileHttpEdit setHeaderInsert(String value) {
+        change("header-insert", value);
+        return this;
     }
 
-    /** Clears <code>header-insert</code>: the field takes its default. */
-    public void clearHeaderInsert() {
+    /**
+     * Clears <code>header-insert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearHeaderInsert() {
         clearField("header-insert");
+        return this;
     }
 
     /**
      * Sets: insert-xforwarded-for. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearInsertXforwardedFor</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setInsertXforwardedFor(String value) {
-        change("insert-xforwarded-for", value, "clearInsertXforwardedFor");
+    public ProfileHttpEdit setInsertXforwardedFor(String value) {
+        change("insert-xforwarded-for", value);
+        return this;
     }
 
-    /** Clears <code>insert-xforwarded-for</code>: the field takes its default. */
-    public void clearInsertXforwardedFor() {
+    /**
+     * Clears <code>insert-xforwarded-for</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearInsertXforwardedFor() {
         clearField("insert-xforwarded-for");
+        return this;
     }
 
     /**
      * Sets: lws-separator.
      *
-     * @param value the value. Null is refused: call <code>clearLwsSeparator</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLwsSeparator(String value) {
-        change("lws-separator", value, "clearLwsSeparator");
+    public ProfileHttpEdit setLwsSeparator(String value) {
+        change("lws-separator", value);
+        return this;
     }
 
-    /** Clears <code>lws-separator</code>: the field takes its default. */
-    public void clearLwsSeparator() {
+    /**
+     * Clears <code>lws-separator</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearLwsSeparator() {
         clearField("lws-separator");
+        return this;
     }
 
     /**
      * Sets: lws-width. Default: <code>80</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setLwsWidth(long value) {
-        change("lws-width", Value.of(value));
+    public ProfileHttpEdit setLwsWidth(long value) {
+        change("lws-width", value);
+        return this;
     }
 
-    /** Clears <code>lws-width</code>: the field takes its default. */
-    public void clearLwsWidth() {
+    /**
+     * Clears <code>lws-width</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearLwsWidth() {
         clearField("lws-width");
+        return this;
     }
 
     /**
      * Sets: oneconnect-transformations.
      *
-     * @param value the value. Null is refused: call <code>clearOneconnectTransformations</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setOneconnectTransformations(String value) {
-        change("oneconnect-transformations", value, "clearOneconnectTransformations");
+    public ProfileHttpEdit setOneconnectTransformations(String value) {
+        change("oneconnect-transformations", value);
+        return this;
     }
 
-    /** Clears <code>oneconnect-transformations</code>: the field takes its default. */
-    public void clearOneconnectTransformations() {
+    /**
+     * Clears <code>oneconnect-transformations</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearOneconnectTransformations() {
         clearField("oneconnect-transformations");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileHttpEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: proxy-type. Default: <code>reverse</code>.
      *
-     * @param value the value. Null is refused: call <code>clearProxyType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProxyType(String value) {
-        change("proxy-type", value, "clearProxyType");
+    public ProfileHttpEdit setProxyType(String value) {
+        change("proxy-type", value);
+        return this;
     }
 
-    /** Clears <code>proxy-type</code>: the field takes its default. */
-    public void clearProxyType() {
+    /**
+     * Clears <code>proxy-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearProxyType() {
         clearField("proxy-type");
+        return this;
     }
 
     /**
      * Sets: redirect-rewrite. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRedirectRewrite</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRedirectRewrite(String value) {
-        change("redirect-rewrite", value, "clearRedirectRewrite");
+    public ProfileHttpEdit setRedirectRewrite(String value) {
+        change("redirect-rewrite", value);
+        return this;
     }
 
-    /** Clears <code>redirect-rewrite</code>: the field takes its default. */
-    public void clearRedirectRewrite() {
+    /**
+     * Clears <code>redirect-rewrite</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearRedirectRewrite() {
         clearField("redirect-rewrite");
+        return this;
     }
 
     /**
      * Sets: request-chunking. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRequestChunking</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRequestChunking(String value) {
-        change("request-chunking", value, "clearRequestChunking");
+    public ProfileHttpEdit setRequestChunking(String value) {
+        change("request-chunking", value);
+        return this;
     }
 
-    /** Clears <code>request-chunking</code>: the field takes its default. */
-    public void clearRequestChunking() {
+    /**
+     * Clears <code>request-chunking</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearRequestChunking() {
         clearField("request-chunking");
+        return this;
     }
 
     /**
      * Sets: response-chunking. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearResponseChunking</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResponseChunking(String value) {
-        change("response-chunking", value, "clearResponseChunking");
+    public ProfileHttpEdit setResponseChunking(String value) {
+        change("response-chunking", value);
+        return this;
     }
 
-    /** Clears <code>response-chunking</code>: the field takes its default. */
-    public void clearResponseChunking() {
+    /**
+     * Clears <code>response-chunking</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearResponseChunking() {
         clearField("response-chunking");
+        return this;
     }
 
     /**
      * Sets: response-headers-permitted.
      *
-     * @param value the value. Null is refused: call <code>clearResponseHeadersPermitted</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResponseHeadersPermitted(String value) {
-        change("response-headers-permitted", value, "clearResponseHeadersPermitted");
+    public ProfileHttpEdit setResponseHeadersPermitted(String value) {
+        change("response-headers-permitted", value);
+        return this;
     }
 
-    /** Clears <code>response-headers-permitted</code>: the field takes its default. */
-    public void clearResponseHeadersPermitted() {
+    /**
+     * Clears <code>response-headers-permitted</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearResponseHeadersPermitted() {
         clearField("response-headers-permitted");
+        return this;
     }
 
     /**
      * Sets: server-agent-name. Default: <code>BigIP</code>.
      *
-     * @param value the value. Null is refused: call <code>clearServerAgentName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServerAgentName(String value) {
-        change("server-agent-name", value, "clearServerAgentName");
+    public ProfileHttpEdit setServerAgentName(String value) {
+        change("server-agent-name", value);
+        return this;
     }
 
-    /** Clears <code>server-agent-name</code>: the field takes its default. */
-    public void clearServerAgentName() {
+    /**
+     * Clears <code>server-agent-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearServerAgentName() {
         clearField("server-agent-name");
+        return this;
     }
 
     /**
      * Sets: via-host-name.
      *
-     * @param value the value. Null is refused: call <code>clearViaHostName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setViaHostName(String value) {
-        change("via-host-name", value, "clearViaHostName");
+    public ProfileHttpEdit setViaHostName(String value) {
+        change("via-host-name", value);
+        return this;
     }
 
-    /** Clears <code>via-host-name</code>: the field takes its default. */
-    public void clearViaHostName() {
+    /**
+     * Clears <code>via-host-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearViaHostName() {
         clearField("via-host-name");
+        return this;
     }
 
     /**
      * Sets: via-request. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearViaRequest</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setViaRequest(String value) {
-        change("via-request", value, "clearViaRequest");
+    public ProfileHttpEdit setViaRequest(String value) {
+        change("via-request", value);
+        return this;
     }
 
-    /** Clears <code>via-request</code>: the field takes its default. */
-    public void clearViaRequest() {
+    /**
+     * Clears <code>via-request</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearViaRequest() {
         clearField("via-request");
+        return this;
     }
 
     /**
      * Sets: via-response. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearViaResponse</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setViaResponse(String value) {
-        change("via-response", value, "clearViaResponse");
+    public ProfileHttpEdit setViaResponse(String value) {
+        change("via-response", value);
+        return this;
     }
 
-    /** Clears <code>via-response</code>: the field takes its default. */
-    public void clearViaResponse() {
+    /**
+     * Clears <code>via-response</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearViaResponse() {
         clearField("via-response");
+        return this;
     }
 
     /**
      * Sets: xff-alternative-names.
      *
-     * @param value the value. Null is refused: call <code>clearXffAlternativeNames</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setXffAlternativeNames(String value) {
-        change("xff-alternative-names", value, "clearXffAlternativeNames");
+    public ProfileHttpEdit setXffAlternativeNames(String value) {
+        change("xff-alternative-names", value);
+        return this;
     }
 
-    /** Clears <code>xff-alternative-names</code>: the field takes its default. */
-    public void clearXffAlternativeNames() {
+    /**
+     * Clears <code>xff-alternative-names</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearXffAlternativeNames() {
         clearField("xff-alternative-names");
+        return this;
+    }
+
+    /**
+     * Sets: oneconnect-status-reuse.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileHttpEdit setOneconnectStatusReuse(String value) {
+        change("oneconnect-status-reuse", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>oneconnect-status-reuse</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttpEdit clearOneconnectStatusReuse() {
+        clearField("oneconnect-status-reuse");
+        return this;
     }
 }

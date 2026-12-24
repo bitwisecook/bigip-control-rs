@@ -21,7 +21,7 @@ class Ilx;
 class GlobalSettings;
 class NodeVersion;
 class Plugin;
-class PluginExtensions;
+class PluginExtension;
 class Workspace;
 
 /**
@@ -119,15 +119,15 @@ class Plugin : public ::bigip::model::Object {
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-class PluginExtensions : public ::bigip::model::Object {
+class PluginExtension : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/plugin/extensions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PluginExtensions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PluginExtensions") {}
+    explicit PluginExtension(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PluginExtension") {}
     /** allowed-route-domains. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> allowed_route_domains() const { return text_("allowed-route-domains"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */

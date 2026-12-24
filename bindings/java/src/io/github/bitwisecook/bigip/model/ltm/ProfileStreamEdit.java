@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/stream</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class ProfileStreamEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileStreamEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileStreamEdit(Draft tx, Named<ProfileStream> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,112 +41,168 @@ public final class ProfileStreamEdit extends Edit {
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileStreamEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: chunk-size. Default: <code>4096</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setChunkSize(long value) {
-        change("chunk-size", Value.of(value));
+    public ProfileStreamEdit setChunkSize(long value) {
+        change("chunk-size", value);
+        return this;
     }
 
-    /** Clears <code>chunk-size</code>: the field takes its default. */
-    public void clearChunkSize() {
+    /**
+     * Clears <code>chunk-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearChunkSize() {
         clearField("chunk-size");
+        return this;
     }
 
     /**
      * Sets: chunking. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearChunking</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setChunking(String value) {
-        change("chunking", value, "clearChunking");
+    public ProfileStreamEdit setChunking(String value) {
+        change("chunking", value);
+        return this;
     }
 
-    /** Clears <code>chunking</code>: the field takes its default. */
-    public void clearChunking() {
+    /**
+     * Clears <code>chunking</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearChunking() {
         clearField("chunking");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileStreamEdit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileStreamEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileStreamEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: source.
      *
-     * @param value the value. Null is refused: call <code>clearSource</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSource(String value) {
-        change("source", value, "clearSource");
+    public ProfileStreamEdit setSource(String value) {
+        change("source", value);
+        return this;
     }
 
-    /** Clears <code>source</code>: the field takes its default. */
-    public void clearSource() {
+    /**
+     * Clears <code>source</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearSource() {
         clearField("source");
+        return this;
     }
 
     /**
      * Sets: tm-target.
      *
-     * @param value the value. Null is refused: call <code>clearTmTarget</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmTarget(String value) {
-        change("tm-target", value, "clearTmTarget");
+    public ProfileStreamEdit setTmTarget(String value) {
+        change("tm-target", value);
+        return this;
     }
 
-    /** Clears <code>tm-target</code>: the field takes its default. */
-    public void clearTmTarget() {
+    /**
+     * Clears <code>tm-target</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearTmTarget() {
         clearField("tm-target");
+        return this;
     }
 }

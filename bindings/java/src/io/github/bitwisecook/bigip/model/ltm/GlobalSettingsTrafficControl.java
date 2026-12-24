@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/global-settings/traffic-control</code>. Access: read.
  */
-public final class GlobalSettingsTrafficControl extends TypedObject {
+public final class GlobalSettingsTrafficControl extends TypedObject
+        implements Named<GlobalSettingsTrafficControl> {
     /** The kind. */
     public static final String KIND = "ltm/global-settings/traffic-control";
 
@@ -27,30 +28,22 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsTrafficControl(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, GlobalSettingsTrafficControl> allIn(View view) {
-        return all(view, KIND, GlobalSettingsTrafficControl::new);
+    public GlobalSettingsTrafficControl(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * accept-ip-options.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> acceptIpOptions() {
         return readText("accept-ip-options");
@@ -59,8 +52,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * accept-ip-source-route.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> acceptIpSourceRoute() {
         return readText("accept-ip-source-route");
@@ -69,8 +63,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * allow-ip-source-route.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowIpSourceRoute() {
         return readText("allow-ip-source-route");
@@ -79,8 +74,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * continue-matching.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> continueMatching() {
         return readText("continue-matching");
@@ -89,8 +85,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * max-icmp-rate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxIcmpRate() {
         return readInteger("max-icmp-rate");
@@ -99,8 +96,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * max-reject-rate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxRejectRate() {
         return readInteger("max-reject-rate");
@@ -109,8 +107,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * max-reject-rate-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxRejectRateTimeout() {
         return readInteger("max-reject-rate-timeout");
@@ -119,8 +118,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * min-path-mtu.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minPathMtu() {
         return readInteger("min-path-mtu");
@@ -129,8 +129,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * path-mtu-discovery.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pathMtuDiscovery() {
         return readText("path-mtu-discovery");
@@ -139,8 +140,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * port-find-linear.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong portFindLinear() {
         return readInteger("port-find-linear");
@@ -149,8 +151,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * port-find-random.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong portFindRandom() {
         return readInteger("port-find-random");
@@ -159,8 +162,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * port-find-threshold-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong portFindThresholdTimeout() {
         return readInteger("port-find-threshold-timeout");
@@ -169,8 +173,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * port-find-threshold-trigger.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong portFindThresholdTrigger() {
         return readInteger("port-find-threshold-trigger");
@@ -179,8 +184,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * port-find-threshold-warning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> portFindThresholdWarning() {
         return readText("port-find-threshold-warning");
@@ -189,8 +195,9 @@ public final class GlobalSettingsTrafficControl extends TypedObject {
     /**
      * reject-unmatched.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rejectUnmatched() {
         return readText("reject-unmatched");

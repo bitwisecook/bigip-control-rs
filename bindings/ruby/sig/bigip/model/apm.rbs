@@ -78,6 +78,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AaaActiveDirectoryTrustedDomainsLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -91,7 +94,12 @@ module BigIP
         def root_domain: () -> String?
 
         # trusted-domains.
-        def trusted_domains: () -> Array[String]?
+        def trusted_domains: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::AaaActiveDirectory]
+      end
+
+      # The state of each link of a <tt>apm/aaa/active-directory-trusted-domains</tt>.
+      class AaaActiveDirectoryTrustedDomainsLinks < ::BigIP::Model::ObjectLinks
+        def trusted_domains: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::AaaActiveDirectory]]
       end
 
       # apm/aaa/crldp.
@@ -520,7 +528,7 @@ module BigIP
       # apm/aaa/oam/accessgates.
       #
       # Kind <tt>apm/aaa/oam/accessgates</tt>. Access: refer.
-      class AaaOamAccessgates < ::BigIP::Model::KindObject
+      class AaaOamAccessgate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -552,6 +560,39 @@ module BigIP
 
         # type. Default: <tt>f5</tt>.
         def `type`: () -> String?
+
+        # allow-self-signed-jwk-cert.
+        def allow_self_signed_jwk_cert: () -> String?
+
+        # discovery-interval.
+        def discovery_interval: () -> Integer?
+
+        # ignore-expired-cert.
+        def ignore_expired_cert: () -> String?
+
+        # introspect.
+        def introspect: () -> String?
+
+        # last-discovery-time.
+        def last_discovery_time: () -> String?
+
+        # max-json-nesting-layers.
+        def max_json_nesting_layers: () -> Integer?
+
+        # max-response-size.
+        def max_response_size: () -> Integer?
+
+        # openid-cfg-uri.
+        def openid_cfg_uri: () -> String?
+
+        # save-json-payload.
+        def save_json_payload: () -> String?
+
+        # use-auto-jwt-config.
+        def use_auto_jwt_config: () -> String?
+
+        # userinfo-request-uri.
+        def userinfo_request_uri: () -> String?
       end
 
       # apm/aaa/oauth-request.
@@ -586,6 +627,9 @@ module BigIP
       class AaaOauthServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AaaOauthServerLinks
 
         # app-service.
         def app_service: () -> String?
@@ -624,7 +668,12 @@ module BigIP
         def token_validation_interval: () -> Integer?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+      end
+
+      # The state of each link of a <tt>apm/aaa/oauth-server</tt>.
+      class AaaOauthServerLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
       end
 
       # apm/aaa/ocsp.
@@ -1116,7 +1165,7 @@ module BigIP
       # apm/aaa/securid/config-files.
       #
       # Kind <tt>apm/aaa/securid/config-files</tt>. Access: refer.
-      class AaaSecuridConfigFiles < ::BigIP::Model::KindObject
+      class AaaSecuridConfigFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1247,8 +1296,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationLinks
+
         # app-family.
-        def app_family: () -> String?
+        def app_family: () -> (::BigIP::Model::Apm::ApplicationFamily)?
 
         # app-family-id.
         def app_family_id: () -> Integer?
@@ -1267,6 +1319,11 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+      end
+
+      # The state of each link of a <tt>apm/application</tt>.
+      class ApplicationLinks < ::BigIP::Model::ObjectLinks
+        def app_family: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ApplicationFamily]
       end
 
       # apm/application-family.
@@ -1334,10 +1391,22 @@ module BigIP
 
       # apm/client/image.
       #
-      # Kind <tt>apm/client/image</tt>. Access: refer.
+      # Kind <tt>apm/client/image</tt>. Access: read.
       class ClientImage < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # checksum.
+        def checksum: () -> String?
+
+        # config-source.
+        def config_source: () -> String?
+
+        # file-size.
+        def file_size: () -> String?
+
+        # last-modified.
+        def last_modified: () -> String?
       end
 
       # apm/configuration/captcha.
@@ -1437,23 +1506,32 @@ module BigIP
       # apm/ephemeral-auth/radius-auth/client/host-groups.
       #
       # Kind <tt>apm/ephemeral-auth/radius-auth/client/host-groups</tt>. Access: refer.
-      class EphemeralAuthRadiusAuthClientHostGroups < ::BigIP::Model::KindObject
+      class EphemeralAuthRadiusAuthClientHostGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
 
       # apm/ephemeral-auth/radius-auth/profile.
       #
-      # Kind <tt>apm/ephemeral-auth/radius-auth/profile</tt>. Access: refer.
+      # Kind <tt>apm/ephemeral-auth/radius-auth/profile</tt>. Access: read.
       class EphemeralAuthRadiusAuthProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # clients.
+        def clients: () -> Hash[String, ::BigIP::Model::Apm::EphemeralAuthRadiusAuthProfileClient]
+
+        # enable-radius-attributes.
+        def enable_radius_attributes: () -> String?
+
+        # radius-user-groups-sess-var.
+        def radius_user_groups_sess_var: () -> String?
       end
 
       # apm/ephemeral-auth/radius-auth/profile/clients.
       #
       # Kind <tt>apm/ephemeral-auth/radius-auth/profile/clients</tt>. Access: refer.
-      class EphemeralAuthRadiusAuthProfileClients < ::BigIP::Model::KindObject
+      class EphemeralAuthRadiusAuthProfileClient < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1651,6 +1729,7 @@ module BigIP
 
         # purge-now.
         def purge_now: () -> bool?
+        def purge_now?: () -> bool
 
         # purge-time. Default: <tt>02:00</tt>.
         def purge_time: () -> String?
@@ -1675,7 +1754,7 @@ module BigIP
       # apm/oauth/jwt-config/allowed-keys.
       #
       # Kind <tt>apm/oauth/jwt-config/allowed-keys</tt>. Access: refer.
-      class OauthJwtConfigAllowedKeys < ::BigIP::Model::KindObject
+      class OauthJwtConfigAllowedKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1683,7 +1762,7 @@ module BigIP
       # apm/oauth/jwt-config/blocked-keys.
       #
       # Kind <tt>apm/oauth/jwt-config/blocked-keys</tt>. Access: refer.
-      class OauthJwtConfigBlockedKeys < ::BigIP::Model::KindObject
+      class OauthJwtConfigBlockedKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1699,7 +1778,7 @@ module BigIP
       # apm/oauth/jwt-provider-list/providers.
       #
       # Kind <tt>apm/oauth/jwt-provider-list/providers</tt>. Access: refer.
-      class OauthJwtProviderListProviders < ::BigIP::Model::KindObject
+      class OauthJwtProviderListProvider < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1718,6 +1797,9 @@ module BigIP
       class OauthOauthClientApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> OauthOauthClientAppLinks
 
         # access-token-lifetime. Default: <tt>5</tt>.
         def access_token_lifetime: () -> Integer?
@@ -1781,6 +1863,7 @@ module BigIP
 
         # regenerate-client-secret.
         def regenerate_client_secret: () -> bool?
+        def regenerate_client_secret?: () -> bool
 
         # reuse-access-token. Default: <tt>false</tt>.
         def reuse_access_token: () -> String?
@@ -1801,13 +1884,18 @@ module BigIP
         def website_url: () -> String?
 
         # scopes.
-        def scopes: () -> Array[String]?
+        def scopes: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::OauthOauthScope]
+      end
+
+      # The state of each link of a <tt>apm/oauth/oauth-client-app</tt>.
+      class OauthOauthClientAppLinks < ::BigIP::Model::ObjectLinks
+        def scopes: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::OauthOauthScope]]
       end
 
       # apm/oauth/oauth-client-app/id-token-claims.
       #
       # Kind <tt>apm/oauth/oauth-client-app/id-token-claims</tt>. Access: refer.
-      class OauthOauthClientAppIdTokenClaims < ::BigIP::Model::KindObject
+      class OauthOauthClientAppIdTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1815,7 +1903,7 @@ module BigIP
       # apm/oauth/oauth-client-app/jwt-access-token-claims.
       #
       # Kind <tt>apm/oauth/oauth-client-app/jwt-access-token-claims</tt>. Access: refer.
-      class OauthOauthClientAppJwtAccessTokenClaims < ::BigIP::Model::KindObject
+      class OauthOauthClientAppJwtAccessTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1823,7 +1911,7 @@ module BigIP
       # apm/oauth/oauth-client-app/scopes.
       #
       # Kind <tt>apm/oauth/oauth-client-app/scopes</tt>. Access: refer.
-      class OauthOauthClientAppScopes < ::BigIP::Model::KindObject
+      class OauthOauthClientAppScope < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1831,7 +1919,7 @@ module BigIP
       # apm/oauth/oauth-client-app/userinfo-claims.
       #
       # Kind <tt>apm/oauth/oauth-client-app/userinfo-claims</tt>. Access: refer.
-      class OauthOauthClientAppUserinfoClaims < ::BigIP::Model::KindObject
+      class OauthOauthClientAppUserinfoClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1857,6 +1945,7 @@ module BigIP
 
         # regenerate-resource-server-secret.
         def regenerate_resource_server_secret: () -> bool?
+        def regenerate_resource_server_secret?: () -> bool
 
         # resource-server-cert-dn.
         def resource_server_cert_dn: () -> String?
@@ -1965,14 +2054,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyAccessPolicyLinks
+
+        def _edit: (::BigIP::Transaction tx) -> PolicyAccessPolicyEdit
+
         # Items.
-        def items: () -> Array[String]?
+        def items: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::PolicyPolicyItem]
 
         # Start item.
-        def start_item: () -> String?
+        def start_item: () -> (::BigIP::Model::Apm::PolicyPolicyItem)?
 
         # Default ending.
-        def default_ending: () -> String?
+        def default_ending: () -> (::BigIP::Model::Apm::PolicyPolicyItem)?
 
         # Caption.
         def caption: () -> String?
@@ -1993,54 +2087,61 @@ module BigIP
         def `type`: () -> String?
       end
 
+      # The state of each link of a <tt>apm/policy/access-policy</tt>.
+      class PolicyAccessPolicyLinks < ::BigIP::Model::ObjectLinks
+        def items: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::PolicyPolicyItem]]
+        def start_item: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyPolicyItem]
+        def default_ending: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyPolicyItem]
+      end
+
       # The changes to one <tt>apm/policy/access-policy</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class PolicyAccessPolicyEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Items.
-        def items=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
-        # Clears <tt>items</tt>.
+        def items=: ((Array[::BigIP::Model::Apm::PolicyPolicyItem | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>items</tt> its default.
         def clear_items: () -> self
 
         # Start item.
-        def start_item=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
-        # Clears <tt>start-item</tt>.
+        def start_item=: ((::BigIP::Model::Apm::PolicyPolicyItem | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>start-item</tt> its default.
         def clear_start_item: () -> self
 
         # Default ending.
-        def default_ending=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
-        # Clears <tt>default-ending</tt>.
+        def default_ending=: ((::BigIP::Model::Apm::PolicyPolicyItem | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>default-ending</tt> its default.
         def clear_default_ending: () -> self
 
         # Caption.
-        def caption=: (String value) -> String
-        # Clears <tt>caption</tt>.
+        def caption=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>caption</tt> its default.
         def clear_caption: () -> self
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # macros.
-        def macros=: (String value) -> String
-        # Clears <tt>macros</tt>.
+        def macros=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>macros</tt> its default.
         def clear_macros: () -> self
 
         # max-macro-loop-count. Default: <tt>1</tt>.
-        def max_macro_loop_count=: (Integer value) -> Integer
-        # Clears <tt>max-macro-loop-count</tt>.
+        def max_macro_loop_count=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-macro-loop-count</tt> its default.
         def clear_max_macro_loop_count: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # type. Default: <tt>access-policy</tt>.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
+        def `type=`: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>type</tt> its default.
         def clear_type: () -> self
       end
 
@@ -2777,14 +2878,22 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyAgentEndingDenyLinks
+
         # app-service.
         def app_service: () -> String?
 
         # customization-group.
-        def customization_group: () -> String?
+        def customization_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # tm-partition.
         def tm_partition: () -> String?
+      end
+
+      # The state of each link of a <tt>apm/policy/agent/ending-deny</tt>.
+      class PolicyAgentEndingDenyLinks < ::BigIP::Model::ObjectLinks
+        def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
       end
 
       # apm/policy/agent/ending-redirect.
@@ -2897,7 +3006,7 @@ module BigIP
       # apm/policy/agent/endpoint-check-software/items.
       #
       # Kind <tt>apm/policy/agent/endpoint-check-software/items</tt>. Access: refer.
-      class PolicyAgentEndpointCheckSoftwareItems < ::BigIP::Model::KindObject
+      class PolicyAgentEndpointCheckSoftwareItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3267,6 +3376,12 @@ module BigIP
 
         # server.
         def server: () -> String?
+
+        # extract-group-sids.
+        def extract_group_sids: () -> String?
+
+        # group-sids-sess-var.
+        def group_sids_sess_var: () -> String?
       end
 
       # apm/policy/agent/l7-protocol-lookup.
@@ -3848,6 +3963,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyCustomizationGroupLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3889,6 +4007,14 @@ module BigIP
 
         # templates.
         def templates: () -> String?
+
+        # source.
+        def source: () -> (::BigIP::Model::Apm::PolicyCustomizationSource)?
+      end
+
+      # The state of each link of a <tt>apm/policy/customization-group</tt>.
+      class PolicyCustomizationGroupLinks < ::BigIP::Model::ObjectLinks
+        def source: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationSource]
       end
 
       # apm/policy/customization-group-set.
@@ -3902,7 +4028,7 @@ module BigIP
       # apm/policy/customization-group/templates.
       #
       # Kind <tt>apm/policy/customization-group/templates</tt>. Access: refer.
-      class PolicyCustomizationGroupTemplates < ::BigIP::Model::KindObject
+      class PolicyCustomizationGroupTemplate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3989,6 +4115,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyPolicyItemLinks
+
+        def _edit: (::BigIP::Transaction tx) -> PolicyPolicyItemEdit
+
         # Caption.
         def caption: () -> String?
 
@@ -3999,7 +4130,7 @@ module BigIP
         def item_type: () -> String?
 
         # Agents.
-        def agents: () -> Array[String]?
+        def agents: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
 
         # app-service.
         def app_service: () -> String?
@@ -4017,54 +4148,59 @@ module BigIP
         def rules: () -> String?
       end
 
+      # The state of each link of a <tt>apm/policy/policy-item</tt>.
+      class PolicyPolicyItemLinks < ::BigIP::Model::ObjectLinks
+        def agents: () -> Array[::BigIP::Model::Link[::BigIP::Model::KindObject]]
+      end
+
       # The changes to one <tt>apm/policy/policy-item</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class PolicyPolicyItemEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Caption.
-        def caption=: (String value) -> String
-        # Clears <tt>caption</tt>.
+        def caption=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>caption</tt> its default.
         def clear_caption: () -> self
 
         # Colour. Default: <tt>1</tt>.
-        def color=: (Integer value) -> Integer
-        # Clears <tt>color</tt>.
+        def color=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>color</tt> its default.
         def clear_color: () -> self
 
         # Item type. Default: <tt>action</tt>.
-        def item_type=: (String value) -> String
-        # Clears <tt>item-type</tt>.
+        def item_type=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>item-type</tt> its default.
         def clear_item_type: () -> self
 
         # Agents.
-        def agents=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
-        # Clears <tt>agents</tt>.
+        def agents=: ((Array[::BigIP::Model::KindObject | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>agents</tt> its default.
         def clear_agents: () -> self
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # loop. Default: <tt>false</tt>.
-        def loop=: (String value) -> String
-        # Clears <tt>loop</tt>.
+        def loop=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>loop</tt> its default.
         def clear_loop: () -> self
 
         # macro.
-        def macro=: (String value) -> String
-        # Clears <tt>macro</tt>.
+        def macro=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>macro</tt> its default.
         def clear_macro: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # rules.
-        def rules=: (String value) -> String
-        # Clears <tt>rules</tt>.
+        def rules=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>rules</tt> its default.
         def clear_rules: () -> self
       end
 
@@ -4264,8 +4400,13 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileAccessLinks
+
+        def _edit: (::BigIP::Transaction tx) -> ProfileAccessEdit
+
         # Access policy.
-        def access_policy: () -> String?
+        def access_policy: () -> (::BigIP::Model::Apm::PolicyAccessPolicy)?
 
         # Active generation. Default: <tt>0</tt>. The device sets it.
         def tm_generation: () -> Integer?
@@ -4286,13 +4427,13 @@ module BigIP
         def app_service: () -> String?
 
         # customization-group.
-        def customization_group: () -> String?
+        def customization_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # default-language.
         def default_language: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Apm::ProfileAccess)?
 
         # domain-cookie.
         def domain_cookie: () -> String?
@@ -4301,19 +4442,19 @@ module BigIP
         def domain_mode: () -> String?
 
         # eps-group.
-        def eps_group: () -> String?
+        def eps_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # errormap-group.
-        def errormap_group: () -> String?
+        def errormap_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # exchange-profile.
         def exchange_profile: () -> String?
 
         # framework-installation-group.
-        def framework_installation_group: () -> String?
+        def framework_installation_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # general-ui-group.
-        def general_ui_group: () -> String?
+        def general_ui_group: () -> (::BigIP::Model::Apm::PolicyCustomizationGroup)?
 
         # generation-action. Default: <tt>noop</tt>.
         def generation_action: () -> String?
@@ -4385,219 +4526,231 @@ module BigIP
         def domain_groups: () -> String?
 
         # log-settings.
-        def log_settings: () -> Array[String]?
+        def log_settings: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::LogSetting]
+      end
+
+      # The state of each link of a <tt>apm/profile/access</tt>.
+      class ProfileAccessLinks < ::BigIP::Model::ObjectLinks
+        def access_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyAccessPolicy]
+        def customization_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ProfileAccess]
+        def eps_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
+        def errormap_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
+        def framework_installation_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
+        def general_ui_group: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationGroup]
+        def log_settings: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::LogSetting]]
       end
 
       # The changes to one <tt>apm/profile/access</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class ProfileAccessEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Access policy.
-        def access_policy=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
-        # Clears <tt>access-policy</tt>.
+        def access_policy=: ((::BigIP::Model::Apm::PolicyAccessPolicy | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>access-policy</tt> its default.
         def clear_access_policy: () -> self
 
         # Inactivity timeout. Default: <tt>900</tt>.
-        def inactivity_timeout=: (Integer value) -> Integer
-        # Clears <tt>inactivity-timeout</tt>.
+        def inactivity_timeout=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>inactivity-timeout</tt> its default.
         def clear_inactivity_timeout: () -> self
 
         # Access policy timeout. Default: <tt>300</tt>.
-        def access_policy_timeout=: (Integer value) -> Integer
-        # Clears <tt>access-policy-timeout</tt>.
+        def access_policy_timeout=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>access-policy-timeout</tt> its default.
         def clear_access_policy_timeout: () -> self
 
         # Maximum session timeout. Default: <tt>604800</tt>.
-        def max_session_timeout=: (Integer value) -> Integer
-        # Clears <tt>max-session-timeout</tt>.
+        def max_session_timeout=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-session-timeout</tt> its default.
         def clear_max_session_timeout: () -> self
 
         # accept-languages.
-        def accept_languages=: (String value) -> String
-        # Clears <tt>accept-languages</tt>.
+        def accept_languages=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>accept-languages</tt> its default.
         def clear_accept_languages: () -> self
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # customization-group.
-        def customization_group=: (String value) -> String
-        # Clears <tt>customization-group</tt>.
+        def customization_group=: ((::BigIP::Model::Apm::PolicyCustomizationGroup | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>customization-group</tt> its default.
         def clear_customization_group: () -> self
 
         # default-language.
-        def default_language=: (String value) -> String
-        # Clears <tt>default-language</tt>.
+        def default_language=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>default-language</tt> its default.
         def clear_default_language: () -> self
 
         # defaults-from.
-        def defaults_from=: (String value) -> String
-        # Clears <tt>defaults-from</tt>.
+        def defaults_from=: ((::BigIP::Model::Apm::ProfileAccess | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>defaults-from</tt> its default.
         def clear_defaults_from: () -> self
 
         # domain-cookie.
-        def domain_cookie=: (String value) -> String
-        # Clears <tt>domain-cookie</tt>.
+        def domain_cookie=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>domain-cookie</tt> its default.
         def clear_domain_cookie: () -> self
 
         # domain-mode. Default: <tt>single-domain</tt>.
-        def domain_mode=: (String value) -> String
-        # Clears <tt>domain-mode</tt>.
+        def domain_mode=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>domain-mode</tt> its default.
         def clear_domain_mode: () -> self
 
         # eps-group.
-        def eps_group=: (String value) -> String
-        # Clears <tt>eps-group</tt>.
+        def eps_group=: ((::BigIP::Model::Apm::PolicyCustomizationGroup | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>eps-group</tt> its default.
         def clear_eps_group: () -> self
 
         # errormap-group.
-        def errormap_group=: (String value) -> String
-        # Clears <tt>errormap-group</tt>.
+        def errormap_group=: ((::BigIP::Model::Apm::PolicyCustomizationGroup | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>errormap-group</tt> its default.
         def clear_errormap_group: () -> self
 
         # exchange-profile.
-        def exchange_profile=: (String value) -> String
-        # Clears <tt>exchange-profile</tt>.
+        def exchange_profile=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>exchange-profile</tt> its default.
         def clear_exchange_profile: () -> self
 
         # framework-installation-group.
-        def framework_installation_group=: (String value) -> String
-        # Clears <tt>framework-installation-group</tt>.
+        def framework_installation_group=: ((::BigIP::Model::Apm::PolicyCustomizationGroup | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>framework-installation-group</tt> its default.
         def clear_framework_installation_group: () -> self
 
         # general-ui-group.
-        def general_ui_group=: (String value) -> String
-        # Clears <tt>general-ui-group</tt>.
+        def general_ui_group=: ((::BigIP::Model::Apm::PolicyCustomizationGroup | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>general-ui-group</tt> its default.
         def clear_general_ui_group: () -> self
 
         # generation-action. Default: <tt>noop</tt>.
-        def generation_action=: (String value) -> String
-        # Clears <tt>generation-action</tt>.
+        def generation_action=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>generation-action</tt> its default.
         def clear_generation_action: () -> self
 
         # httponly-cookie. Default: <tt>false</tt>.
-        def httponly_cookie=: (String value) -> String
-        # Clears <tt>httponly-cookie</tt>.
+        def httponly_cookie=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>httponly-cookie</tt> its default.
         def clear_httponly_cookie: () -> self
 
         # logout-uri-include.
-        def logout_uri_include=: (String value) -> String
-        # Clears <tt>logout-uri-include</tt>.
+        def logout_uri_include=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>logout-uri-include</tt> its default.
         def clear_logout_uri_include: () -> self
 
         # logout-uri-timeout. Default: <tt>5</tt>.
-        def logout_uri_timeout=: (Integer value) -> Integer
-        # Clears <tt>logout-uri-timeout</tt>.
+        def logout_uri_timeout=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>logout-uri-timeout</tt> its default.
         def clear_logout_uri_timeout: () -> self
 
         # max-concurrent-sessions. Default: <tt>0</tt>.
-        def max_concurrent_sessions=: (Integer value) -> Integer
-        # Clears <tt>max-concurrent-sessions</tt>.
+        def max_concurrent_sessions=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-concurrent-sessions</tt> its default.
         def clear_max_concurrent_sessions: () -> self
 
         # max-concurrent-users. Default: <tt>0</tt>.
-        def max_concurrent_users=: (Integer value) -> Integer
-        # Clears <tt>max-concurrent-users</tt>.
+        def max_concurrent_users=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-concurrent-users</tt> its default.
         def clear_max_concurrent_users: () -> self
 
         # max-failure-delay. Default: <tt>5</tt>.
-        def max_failure_delay=: (Integer value) -> Integer
-        # Clears <tt>max-failure-delay</tt>.
+        def max_failure_delay=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-failure-delay</tt> its default.
         def clear_max_failure_delay: () -> self
 
         # max-in-progress-sessions. Default: <tt>128</tt>.
-        def max_in_progress_sessions=: (Integer value) -> Integer
-        # Clears <tt>max-in-progress-sessions</tt>.
+        def max_in_progress_sessions=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-in-progress-sessions</tt> its default.
         def clear_max_in_progress_sessions: () -> self
 
         # min-failure-delay. Default: <tt>2</tt>.
-        def min_failure_delay=: (Integer value) -> Integer
-        # Clears <tt>min-failure-delay</tt>.
+        def min_failure_delay=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>min-failure-delay</tt> its default.
         def clear_min_failure_delay: () -> self
 
         # modified-since-last-policy-sync. Default: <tt>true</tt>.
-        def modified_since_last_policy_sync=: (String value) -> String
-        # Clears <tt>modified-since-last-policy-sync</tt>.
+        def modified_since_last_policy_sync=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>modified-since-last-policy-sync</tt> its default.
         def clear_modified_since_last_policy_sync: () -> self
 
         # ntlm-auth-name.
-        def ntlm_auth_name=: (String value) -> String
-        # Clears <tt>ntlm-auth-name</tt>.
+        def ntlm_auth_name=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>ntlm-auth-name</tt> its default.
         def clear_ntlm_auth_name: () -> self
 
         # oauth-profile.
-        def oauth_profile=: (String value) -> String
-        # Clears <tt>oauth-profile</tt>.
+        def oauth_profile=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>oauth-profile</tt> its default.
         def clear_oauth_profile: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # persistent-cookie. Default: <tt>false</tt>.
-        def persistent_cookie=: (String value) -> String
-        # Clears <tt>persistent-cookie</tt>.
+        def persistent_cookie=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>persistent-cookie</tt> its default.
         def clear_persistent_cookie: () -> self
 
         # primary-auth-service.
-        def primary_auth_service=: (String value) -> String
-        # Clears <tt>primary-auth-service</tt>.
+        def primary_auth_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>primary-auth-service</tt> its default.
         def clear_primary_auth_service: () -> self
 
         # restrict-to-single-client-ip. Default: <tt>false</tt>.
-        def restrict_to_single_client_ip=: (String value) -> String
-        # Clears <tt>restrict-to-single-client-ip</tt>.
+        def restrict_to_single_client_ip=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>restrict-to-single-client-ip</tt> its default.
         def clear_restrict_to_single_client_ip: () -> self
 
         # scope. Default: <tt>profile</tt>.
-        def scope=: (String value) -> String
-        # Clears <tt>scope</tt>.
+        def scope=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>scope</tt> its default.
         def clear_scope: () -> self
 
         # secure-cookie. Default: <tt>true</tt>.
-        def secure_cookie=: (String value) -> String
-        # Clears <tt>secure-cookie</tt>.
+        def secure_cookie=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>secure-cookie</tt> its default.
         def clear_secure_cookie: () -> self
 
         # sso-name.
-        def sso_name=: (String value) -> String
-        # Clears <tt>sso-name</tt>.
+        def sso_name=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>sso-name</tt> its default.
         def clear_sso_name: () -> self
 
         # type. Default: <tt>all</tt>.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
+        def `type=`: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
         # use-http-503-on-error. Default: <tt>false</tt>.
-        def use_http_503_on_error=: (String value) -> String
-        # Clears <tt>use-http-503-on-error</tt>.
+        def use_http_503_on_error=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>use-http-503-on-error</tt> its default.
         def clear_use_http_503_on_error: () -> self
 
         # user-identity-method. Default: <tt>http</tt>.
-        def user_identity_method=: (String value) -> String
-        # Clears <tt>user-identity-method</tt>.
+        def user_identity_method=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>user-identity-method</tt> its default.
         def clear_user_identity_method: () -> self
 
         # domain-groups.
-        def domain_groups=: (String value) -> String
-        # Clears <tt>domain-groups</tt>.
+        def domain_groups=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>domain-groups</tt> its default.
         def clear_domain_groups: () -> self
 
         # log-settings.
-        def log_settings=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
-        # Clears <tt>log-settings</tt>.
+        def log_settings=: ((Array[::BigIP::Model::Apm::LogSetting | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
+        # Gives <tt>log-settings</tt> its default.
         def clear_log_settings: () -> self
       end
 
       # apm/profile/access/domain-groups.
       #
       # Kind <tt>apm/profile/access/domain-groups</tt>. Access: refer.
-      class ProfileAccessDomainGroups < ::BigIP::Model::KindObject
+      class ProfileAccessDomainGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4609,6 +4762,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileConnectivityLinks
+
         # adaptive-compression. Default: <tt>enabled</tt>.
         def adaptive_compression: () -> String?
 
@@ -4616,7 +4772,7 @@ module BigIP
         def app_service: () -> String?
 
         # citrix-client-bundle. Default: <tt>default-citrix-client-bundle</tt>.
-        def citrix_client_bundle: () -> String?
+        def citrix_client_bundle: () -> (::BigIP::Model::Apm::ResourceRemoteDesktopCitrixClientBundle)?
 
         # compress-buffer-size. Default: <tt>4096</tt>.
         def compress_buffer_size: () -> Integer?
@@ -4677,14 +4833,31 @@ module BigIP
 
         # client-policy.
         def client_policy: () -> String?
+
+        # allow-tls-fallback.
+        def allow_tls_fallback: () -> String?
+
+        # apm-clients-log-level.
+        def apm_clients_log_level: () -> String?
+
+        # vpn-profile-type.
+        def vpn_profile_type: () -> String?
+      end
+
+      # The state of each link of a <tt>apm/profile/connectivity</tt>.
+      class ProfileConnectivityLinks < ::BigIP::Model::ObjectLinks
+        def citrix_client_bundle: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ResourceRemoteDesktopCitrixClientBundle]
       end
 
       # apm/profile/connectivity/client-policy.
       #
-      # Kind <tt>apm/profile/connectivity/client-policy</tt>. Access: refer.
+      # Kind <tt>apm/profile/connectivity/client-policy</tt>. Access: read.
       class ProfileConnectivityClientPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # location-specific.
+        def location_specific: () -> String?
       end
 
       # apm/profile/eca.
@@ -4779,6 +4952,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileOauthLinks
+
         # access-token-lifetime. Default: <tt>5</tt>.
         def access_token_lifetime: () -> Integer?
 
@@ -4792,7 +4968,7 @@ module BigIP
         def auth_url: () -> String?
 
         # db-instance.
-        def db_instance: () -> String?
+        def db_instance: () -> (::BigIP::Model::Apm::OauthDbInstance)?
 
         # defaults-from.
         def defaults_from: () -> String?
@@ -4828,16 +5004,101 @@ module BigIP
         def token_revocation_url: () -> String?
 
         # client-apps.
-        def client_apps: () -> Array[String]?
+        def client_apps: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::OauthOauthClientApp]
 
         # resource-servers.
-        def resource_servers: () -> Array[String]?
+        def resource_servers: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::OauthOauthResourceServer]
+
+        # allow-plain-code-challenge.
+        def allow_plain_code_challenge: () -> String?
+
+        # client-registration-url.
+        def client_registration_url: () -> String?
+
+        # dynamic-client-auth-type-cert.
+        def dynamic_client_auth_type_cert: () -> String?
+
+        # dynamic-client-auth-type-none.
+        def dynamic_client_auth_type_none: () -> String?
+
+        # dynamic-client-grant-code.
+        def dynamic_client_grant_code: () -> String?
+
+        # dynamic-client-openid-connect.
+        def dynamic_client_openid_connect: () -> String?
+
+        # dynamic-client-registration.
+        def dynamic_client_registration: () -> String?
+
+        # dynamic-client-scopes.
+        def dynamic_client_scopes: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthDynamicClientScope]
+
+        # dynamic-client-secret-expires-in.
+        def dynamic_client_secret_expires_in: () -> Integer?
+
+        # iat-client-apps.
+        def iat_client_apps: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthIatClientApp]
+
+        # id-token-claims.
+        def id_token_claims: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthIdTokenClaim]
+
+        # id-token-lifetime.
+        def id_token_lifetime: () -> Integer?
+
+        # ignore-expired-cert.
+        def ignore_expired_cert: () -> String?
+
+        # jwks-url.
+        def jwks_url: () -> String?
+
+        # jwt-access-token-claims.
+        def jwt_access_token_claims: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthJwtAccessTokenClaim]
+
+        # jwt-access-token-lifetime.
+        def jwt_access_token_lifetime: () -> Integer?
+
+        # jwt-ec-signature-format.
+        def jwt_ec_signature_format: () -> String?
+
+        # jwt-refresh-token-lifetime.
+        def jwt_refresh_token_lifetime: () -> Integer?
+
+        # jwt-type.
+        def jwt_type: () -> String?
+
+        # openid-cfg-url.
+        def openid_cfg_url: () -> String?
+
+        # openid-connect.
+        def openid_connect: () -> String?
+
+        # require-pkce.
+        def require_pkce: () -> String?
+
+        # rotation-keys.
+        def rotation_keys: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthRotationKey]
+
+        # subject.
+        def subject: () -> String?
+
+        # userinfo-claims.
+        def userinfo_claims: () -> Hash[String, ::BigIP::Model::Apm::ProfileOauthUserinfoClaim]
+
+        # userinfo-url.
+        def userinfo_url: () -> String?
+      end
+
+      # The state of each link of a <tt>apm/profile/oauth</tt>.
+      class ProfileOauthLinks < ::BigIP::Model::ObjectLinks
+        def db_instance: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::OauthDbInstance]
+        def client_apps: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::OauthOauthClientApp]]
+        def resource_servers: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::OauthOauthResourceServer]]
       end
 
       # apm/profile/oauth/client-apps.
       #
       # Kind <tt>apm/profile/oauth/client-apps</tt>. Access: refer.
-      class ProfileOauthClientApps < ::BigIP::Model::KindObject
+      class ProfileOauthClientApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4845,7 +5106,7 @@ module BigIP
       # apm/profile/oauth/dynamic-client-scopes.
       #
       # Kind <tt>apm/profile/oauth/dynamic-client-scopes</tt>. Access: refer.
-      class ProfileOauthDynamicClientScopes < ::BigIP::Model::KindObject
+      class ProfileOauthDynamicClientScope < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4853,7 +5114,7 @@ module BigIP
       # apm/profile/oauth/iat-client-apps.
       #
       # Kind <tt>apm/profile/oauth/iat-client-apps</tt>. Access: refer.
-      class ProfileOauthIatClientApps < ::BigIP::Model::KindObject
+      class ProfileOauthIatClientApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4861,7 +5122,7 @@ module BigIP
       # apm/profile/oauth/id-token-claims.
       #
       # Kind <tt>apm/profile/oauth/id-token-claims</tt>. Access: refer.
-      class ProfileOauthIdTokenClaims < ::BigIP::Model::KindObject
+      class ProfileOauthIdTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4869,7 +5130,7 @@ module BigIP
       # apm/profile/oauth/jwt-access-token-claims.
       #
       # Kind <tt>apm/profile/oauth/jwt-access-token-claims</tt>. Access: refer.
-      class ProfileOauthJwtAccessTokenClaims < ::BigIP::Model::KindObject
+      class ProfileOauthJwtAccessTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4877,7 +5138,7 @@ module BigIP
       # apm/profile/oauth/resource-servers.
       #
       # Kind <tt>apm/profile/oauth/resource-servers</tt>. Access: refer.
-      class ProfileOauthResourceServers < ::BigIP::Model::KindObject
+      class ProfileOauthResourceServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4885,7 +5146,7 @@ module BigIP
       # apm/profile/oauth/rotation-keys.
       #
       # Kind <tt>apm/profile/oauth/rotation-keys</tt>. Access: refer.
-      class ProfileOauthRotationKeys < ::BigIP::Model::KindObject
+      class ProfileOauthRotationKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4893,7 +5154,7 @@ module BigIP
       # apm/profile/oauth/userinfo-claims.
       #
       # Kind <tt>apm/profile/oauth/userinfo-claims</tt>. Access: refer.
-      class ProfileOauthUserinfoClaims < ::BigIP::Model::KindObject
+      class ProfileOauthUserinfoClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4982,6 +5243,9 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # vmware-view-udp-transport.
+        def vmware_view_udp_transport: () -> String?
       end
 
       # apm/profile/vmware-view.
@@ -5106,10 +5370,25 @@ module BigIP
 
       # apm/resource/address-space.
       #
-      # Kind <tt>apm/resource/address-space</tt>. Access: refer.
+      # Kind <tt>apm/resource/address-space</tt>. Access: read.
       class ResourceAddressSpace < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # discovery-interval.
+        def discovery_interval: () -> Integer?
+
+        # last-discovery-time.
+        def last_discovery_time: () -> String?
+
+        # max-response-size.
+        def max_response_size: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
       end
 
       # apm/resource/app-tunnel.
@@ -5153,7 +5432,7 @@ module BigIP
       # apm/resource/app-tunnel/apps.
       #
       # Kind <tt>apm/resource/app-tunnel/apps</tt>. Access: refer.
-      class ResourceAppTunnelApps < ::BigIP::Model::KindObject
+      class ResourceAppTunnelApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5219,7 +5498,7 @@ module BigIP
       # apm/resource/client-traffic-classifier/entries.
       #
       # Kind <tt>apm/resource/client-traffic-classifier/entries</tt>. Access: refer.
-      class ResourceClientTrafficClassifierEntries < ::BigIP::Model::KindObject
+      class ResourceClientTrafficClassifierEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5574,7 +5853,7 @@ module BigIP
       # apm/resource/portal-access/items.
       #
       # Kind <tt>apm/resource/portal-access/items</tt>. Access: refer.
-      class ResourcePortalAccessItems < ::BigIP::Model::KindObject
+      class ResourcePortalAccessItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5920,7 +6199,7 @@ module BigIP
       # apm/resource/sandbox/files.
       #
       # Kind <tt>apm/resource/sandbox/files</tt>. Access: refer.
-      class ResourceSandboxFiles < ::BigIP::Model::KindObject
+      class ResourceSandboxFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6122,7 +6401,7 @@ module BigIP
       # apm/saml/attribute-consuming-service/attributes.
       #
       # Kind <tt>apm/saml/attribute-consuming-service/attributes</tt>. Access: refer.
-      class SamlAttributeConsumingServiceAttributes < ::BigIP::Model::KindObject
+      class SamlAttributeConsumingServiceAttribute < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6278,7 +6557,7 @@ module BigIP
       # apm/sso/form-basedv2/forms.
       #
       # Kind <tt>apm/sso/form-basedv2/forms</tt>. Access: refer.
-      class SsoFormBasedv2Forms < ::BigIP::Model::KindObject
+      class SsoFormBasedv2Form < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6447,7 +6726,7 @@ module BigIP
       # apm/sso/oauth-bearer/jwt-access-token-claims.
       #
       # Kind <tt>apm/sso/oauth-bearer/jwt-access-token-claims</tt>. Access: refer.
-      class SsoOauthBearerJwtAccessTokenClaims < ::BigIP::Model::KindObject
+      class SsoOauthBearerJwtAccessTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6458,6 +6737,9 @@ module BigIP
       class SsoSaml < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SsoSamlLinks
 
         # apm-log-config.
         def apm_log_config: () -> String?
@@ -6541,7 +6823,12 @@ module BigIP
         def subject_value: () -> String?
 
         # sp-connectors.
-        def sp_connectors: () -> Array[String]?
+        def sp_connectors: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::SsoSamlSpConnector]
+      end
+
+      # The state of each link of a <tt>apm/sso/saml</tt>.
+      class SsoSamlLinks < ::BigIP::Model::ObjectLinks
+        def sp_connectors: () -> Array[::BigIP::Model::Link[::BigIP::Model::Apm::SsoSamlSpConnector]]
       end
 
       # apm/sso/saml-resource.
@@ -6584,7 +6871,7 @@ module BigIP
       # apm/sso/saml-sp-automation/metadata-urls.
       #
       # Kind <tt>apm/sso/saml-sp-automation/metadata-urls</tt>. Access: refer.
-      class SsoSamlSpAutomationMetadataUrls < ::BigIP::Model::KindObject
+      class SsoSamlSpAutomationMetadataUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6685,6 +6972,12 @@ module BigIP
 
         # want-response-signed. Default: <tt>false</tt>.
         def want_response_signed: () -> String?
+
+        # single-logout-uri-path.
+        def single_logout_uri_path: () -> String?
+
+        # sp-location.
+        def sp_location: () -> String?
       end
 
       # apm/swg-content-type.

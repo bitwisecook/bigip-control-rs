@@ -296,12 +296,22 @@ class AuthOcspResponder(Object):
     def verify_sig(self) -> str | None:
         """verify-sig. Default: ``enabled``."""
 
+class AuthProfileLinks(ObjectLinks):
+    """The state of each link of a ``ltm/auth/profile``."""
+
+    @property
+    def rule(self) -> Link[Rule]:
+        """rule."""
+
 class AuthProfile(Object):
     """ltm/auth/profile.
 
     Kind ``ltm/auth/profile``. Access: read.
     """
 
+    @property
+    def links(self) -> AuthProfileLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -336,7 +346,7 @@ class AuthProfile(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def rule(self) -> str | None:
+    def rule(self) -> Rule | None:
         """rule."""
     @property
     def type(self) -> str | None:
@@ -765,6 +775,13 @@ class CipherRuleEdit(Edit):
     def tm_partition(self, value: str) -> None: ...
     def clear_tm_partition(self) -> None: ...
 
+class ClassificationApplicationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/classification/application``."""
+
+    @property
+    def category(self) -> Link[ClassificationCategory]:
+        """category."""
+
 class ClassificationApplication(Object):
     """ltm/classification/application.
 
@@ -772,13 +789,16 @@ class ClassificationApplication(Object):
     """
 
     @property
+    def links(self) -> ClassificationApplicationLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
     def application_id(self) -> int | None:
         """application-id."""
     @property
-    def category(self) -> str | None:
+    def category(self) -> ClassificationCategory | None:
         """category."""
     @property
     def deprecated(self) -> str | None:
@@ -1266,10 +1286,10 @@ class DataGroupInternal(Object):
     def type(self) -> str | None:
         """type."""
     @property
-    def records(self) -> Mapping[str, DataGroupInternalRecords]:
+    def records(self) -> Mapping[str, DataGroupInternalRecord]:
         """records."""
 
-class DataGroupInternalRecords(Object):
+class DataGroupInternalRecord(Object):
     """ltm/data-group/internal/records.
 
     Kind ``ltm/data-group/internal/records``. Access: read.
@@ -1317,6 +1337,21 @@ class DnsCacheGlobalSettings(Object):
     @property
     def resolver_edns_buffer_size(self) -> int | None:
         """resolver-edns-buffer-size. Default: ``4096``."""
+    @property
+    def serve_expired(self) -> str | None:
+        """serve-expired."""
+    @property
+    def serve_expired_client_timeout(self) -> int | None:
+        """serve-expired-client-timeout."""
+    @property
+    def serve_expired_reply_ttl(self) -> int | None:
+        """serve-expired-reply-ttl."""
+    @property
+    def serve_expired_ttl(self) -> int | None:
+        """serve-expired-ttl."""
+    @property
+    def serve_expired_ttl_reset(self) -> str | None:
+        """serve-expired-ttl-reset."""
 
 class DnsCacheRecordsAll(Object):
     """ltm/dns/cache/records/all.
@@ -1739,7 +1774,7 @@ class DnsDnssecZone(Object):
     def keys(self) -> Links[DnsDnssecKey]:
         """keys."""
 
-class DnsDnssecZoneExternalDelegations(Object):
+class DnsDnssecZoneExternalDelegation(Object):
     """ltm/dns/dnssec/zone/external-delegations.
 
     Kind ``ltm/dns/dnssec/zone/external-delegations``. Access: refer.
@@ -1870,12 +1905,22 @@ class EvictionPolicy(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class GlobalSettingsConnectionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/global-settings/connection``."""
+
+    @property
+    def global_flow_eviction_policy(self) -> Link[EvictionPolicy]:
+        """global-flow-eviction-policy."""
+
 class GlobalSettingsConnection(Object):
     """ltm/global-settings/connection.
 
     Kind ``ltm/global-settings/connection``. Access: read.
     """
 
+    @property
+    def links(self) -> GlobalSettingsConnectionLinks:
+        """Each link of the object with its state."""
     @property
     def adaptive_reaper_hiwater(self) -> int | None:
         """adaptive-reaper-hiwater."""
@@ -1889,7 +1934,7 @@ class GlobalSettingsConnection(Object):
     def default_vs_syn_challenge_threshold(self) -> str | None:
         """default-vs-syn-challenge-threshold."""
     @property
-    def global_flow_eviction_policy(self) -> str | None:
+    def global_flow_eviction_policy(self) -> EvictionPolicy | None:
         """global-flow-eviction-policy."""
     @property
     def global_syn_challenge_threshold(self) -> str | None:
@@ -1925,6 +1970,9 @@ class GlobalSettingsGeneral(Object):
     @property
     def snat_packet_forward(self) -> str | None:
         """snat-packet-forward."""
+    @property
+    def mgmt_auto_last_hop(self) -> str | None:
+        """mgmt-auto-last-hop."""
 
 class GlobalSettingsRule(Object):
     """ltm/global-settings/rule.
@@ -2244,17 +2292,185 @@ class MessageRoutingDiameterPmbrStatsSession(Object):
     Kind ``ltm/message-routing/diameter/pmbr-stats/session``. Access: refer.
     """
 
+class MessageRoutingDiameterProfileRouterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/diameter/profile/router``."""
+
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+
 class MessageRoutingDiameterProfileRouter(Object):
     """ltm/message-routing/diameter/profile/router.
 
-    Kind ``ltm/message-routing/diameter/profile/router``. Access: refer.
+    Kind ``ltm/message-routing/diameter/profile/router``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingDiameterProfileRouterLinks:
+        """Each link of the object with its state."""
+    @property
+    def associate_clientside_to_poolmember(self) -> str | None:
+        """associate-clientside-to-poolmember."""
+    @property
+    def ignore_peer_port(self) -> str | None:
+        """ignore-peer-port."""
+    @property
+    def inherited_traffic_group(self) -> str | None:
+        """inherited-traffic-group."""
+    @property
+    def irule_scope_message(self) -> str | None:
+        """irule-scope-message."""
+    @property
+    def max_pending_bytes(self) -> int | None:
+        """max-pending-bytes."""
+    @property
+    def max_pending_messages(self) -> int | None:
+        """max-pending-messages."""
+    @property
+    def max_retries(self) -> int | None:
+        """max-retries."""
+    @property
+    def mirror(self) -> str | None:
+        """mirror."""
+    @property
+    def mirrored_message_sweeper_interval(self) -> int | None:
+        """mirrored-message-sweeper-interval."""
+    @property
+    def pending_request_sweeper_interval(self) -> int | None:
+        """pending-request-sweeper-interval."""
+    @property
+    def per_peer_stats(self) -> str | None:
+        """per-peer-stats."""
+    @property
+    def traffic_group(self) -> _cm.TrafficGroup | None:
+        """traffic-group."""
+    @property
+    def transaction_timeout(self) -> int | None:
+        """transaction-timeout."""
+    @property
+    def use_local_connection(self) -> str | None:
+        """use-local-connection."""
 
 class MessageRoutingDiameterProfileSession(Object):
     """ltm/message-routing/diameter/profile/session.
 
-    Kind ``ltm/message-routing/diameter/profile/session``. Access: refer.
+    Kind ``ltm/message-routing/diameter/profile/session``. Access: read.
     """
+
+    @property
+    def acct_application_id(self) -> int | None:
+        """acct-application-id."""
+    @property
+    def auth_application_id(self) -> int | None:
+        """auth-application-id."""
+    @property
+    def discard_unroutable(self) -> str | None:
+        """discard-unroutable."""
+    @property
+    def disconnect_peer_action(self) -> str | None:
+        """disconnect-peer-action."""
+    @property
+    def dynamic_route_insertion(self) -> str | None:
+        """dynamic-route-insertion."""
+    @property
+    def dynamic_route_lookup(self) -> str | None:
+        """dynamic-route-lookup."""
+    @property
+    def dynamic_route_timeout(self) -> int | None:
+        """dynamic-route-timeout."""
+    @property
+    def egress_critical_message_rate_limit(self) -> int | None:
+        """egress-critical-message-rate-limit."""
+    @property
+    def egress_major_message_rate_limit(self) -> int | None:
+        """egress-major-message-rate-limit."""
+    @property
+    def firmware_revision(self) -> int | None:
+        """firmware-revision."""
+    @property
+    def handshake_timeout(self) -> int | None:
+        """handshake-timeout."""
+    @property
+    def host_ip_address(self) -> str | None:
+        """host-ip-address."""
+    @property
+    def ingress_critical_message_rate_limit(self) -> int | None:
+        """ingress-critical-message-rate-limit."""
+    @property
+    def ingress_major_message_rate_limit(self) -> int | None:
+        """ingress-major-message-rate-limit."""
+    @property
+    def loop_detection(self) -> str | None:
+        """loop-detection."""
+    @property
+    def max_message_size(self) -> int | None:
+        """max-message-size."""
+    @property
+    def max_retransmissions(self) -> int | None:
+        """max-retransmissions."""
+    @property
+    def max_watchdog_failures(self) -> int | None:
+        """max-watchdog-failures."""
+    @property
+    def peer_delay_critical_limit(self) -> int | None:
+        """peer-delay-critical-limit."""
+    @property
+    def peer_errors_major_threshold(self) -> int | None:
+        """peer-errors-major-threshold."""
+    @property
+    def peer_timeouts_major_threshold(self) -> int | None:
+        """peer-timeouts-major-threshold."""
+    @property
+    def persist_avp(self) -> str | None:
+        """persist-avp."""
+    @property
+    def persist_timeout(self) -> int | None:
+        """persist-timeout."""
+    @property
+    def persist_type(self) -> str | None:
+        """persist-type."""
+    @property
+    def reset_on_timeout(self) -> str | None:
+        """reset-on-timeout."""
+    @property
+    def respond_unroutable(self) -> str | None:
+        """respond-unroutable."""
+    @property
+    def retransmission_action(self) -> str | None:
+        """retransmission-action."""
+    @property
+    def retransmission_queue_limit_high(self) -> int | None:
+        """retransmission-queue-limit-high."""
+    @property
+    def retransmission_queue_limit_low(self) -> int | None:
+        """retransmission-queue-limit-low."""
+    @property
+    def retransmission_queue_max_bytes(self) -> int | None:
+        """retransmission-queue-max-bytes."""
+    @property
+    def retransmission_queue_max_messages(self) -> int | None:
+        """retransmission-queue-max-messages."""
+    @property
+    def retransmission_timeout(self) -> int | None:
+        """retransmission-timeout."""
+    @property
+    def route_unconfigured_peers(self) -> str | None:
+        """route-unconfigured-peers."""
+    @property
+    def vendor_id(self) -> int | None:
+        """vendor-id."""
+    @property
+    def vendor_specific_acct_application_id(self) -> int | None:
+        """vendor-specific-acct-application-id."""
+    @property
+    def vendor_specific_auth_application_id(self) -> int | None:
+        """vendor-specific-auth-application-id."""
+    @property
+    def vendor_specific_vendor_id(self) -> int | None:
+        """vendor-specific-vendor-id."""
+    @property
+    def watchdog_timeout(self) -> int | None:
+        """watchdog-timeout."""
 
 class MessageRoutingDiameterRoute(Object):
     """ltm/message-routing/diameter/route.
@@ -2268,7 +2484,7 @@ class MessageRoutingDiameterTransportConfig(Object):
     Kind ``ltm/message-routing/diameter/transport-config``. Access: refer.
     """
 
-class MessageRoutingDiameterTransportConfigProfiles(Object):
+class MessageRoutingDiameterTransportConfigProfile(Object):
     """ltm/message-routing/diameter/transport-config/profiles.
 
     Kind ``ltm/message-routing/diameter/transport-config/profiles``. Access: refer.
@@ -2295,8 +2511,27 @@ class MessageRoutingGenericPmbrStatsRouter(Object):
 class MessageRoutingGenericProtocol(Object):
     """ltm/message-routing/generic/protocol.
 
-    Kind ``ltm/message-routing/generic/protocol``. Access: refer.
+    Kind ``ltm/message-routing/generic/protocol``. Access: read.
     """
+
+    @property
+    def cur_pending_req_sweeper_interval(self) -> int | None:
+        """cur-pending-req-sweeper-interval."""
+    @property
+    def disable_parser(self) -> str | None:
+        """disable-parser."""
+    @property
+    def max_egress_buffer(self) -> int | None:
+        """max-egress-buffer."""
+    @property
+    def max_message_size(self) -> int | None:
+        """max-message-size."""
+    @property
+    def no_response(self) -> str | None:
+        """no-response."""
+    @property
+    def transaction_timeout(self) -> int | None:
+        """transaction-timeout."""
 
 class MessageRoutingGenericRoute(Object):
     """ltm/message-routing/generic/route.
@@ -2304,11 +2539,58 @@ class MessageRoutingGenericRoute(Object):
     Kind ``ltm/message-routing/generic/route``. Access: refer.
     """
 
+class MessageRoutingGenericRouterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/generic/router``."""
+
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+
 class MessageRoutingGenericRouter(Object):
     """ltm/message-routing/generic/router.
 
-    Kind ``ltm/message-routing/generic/router``. Access: refer.
+    Kind ``ltm/message-routing/generic/router``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingGenericRouterLinks:
+        """Each link of the object with its state."""
+    @property
+    def ignore_client_port(self) -> str | None:
+        """ignore-client-port."""
+    @property
+    def inherited_traffic_group(self) -> str | None:
+        """inherited-traffic-group."""
+    @property
+    def irule_scope_message(self) -> str | None:
+        """irule-scope-message."""
+    @property
+    def max_payload_pending_bytes(self) -> int | None:
+        """max-payload-pending-bytes."""
+    @property
+    def max_pending_bytes(self) -> int | None:
+        """max-pending-bytes."""
+    @property
+    def max_pending_messages(self) -> int | None:
+        """max-pending-messages."""
+    @property
+    def max_retries(self) -> int | None:
+        """max-retries."""
+    @property
+    def mirror(self) -> str | None:
+        """mirror."""
+    @property
+    def mirrored_message_sweeper_interval(self) -> int | None:
+        """mirrored-message-sweeper-interval."""
+    @property
+    def per_peer_stats(self) -> str | None:
+        """per-peer-stats."""
+    @property
+    def traffic_group(self) -> _cm.TrafficGroup | None:
+        """traffic-group."""
+    @property
+    def use_local_connection(self) -> str | None:
+        """use-local-connection."""
 
 class MessageRoutingGenericTransportConfig(Object):
     """ltm/message-routing/generic/transport-config.
@@ -2316,7 +2598,7 @@ class MessageRoutingGenericTransportConfig(Object):
     Kind ``ltm/message-routing/generic/transport-config``. Access: refer.
     """
 
-class MessageRoutingGenericTransportConfigProfiles(Object):
+class MessageRoutingGenericTransportConfigProfile(Object):
     """ltm/message-routing/generic/transport-config/profiles.
 
     Kind ``ltm/message-routing/generic/transport-config/profiles``. Access: refer.
@@ -2340,17 +2622,65 @@ class MessageRoutingMqttPmbrStatsSession(Object):
     Kind ``ltm/message-routing/mqtt/pmbr-stats/session``. Access: refer.
     """
 
+class MessageRoutingMqttProfileRouterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/mqtt/profile/router``."""
+
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+
 class MessageRoutingMqttProfileRouter(Object):
     """ltm/message-routing/mqtt/profile/router.
 
-    Kind ``ltm/message-routing/mqtt/profile/router``. Access: refer.
+    Kind ``ltm/message-routing/mqtt/profile/router``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingMqttProfileRouterLinks:
+        """Each link of the object with its state."""
+    @property
+    def inherited_traffic_group(self) -> str | None:
+        """inherited-traffic-group."""
+    @property
+    def max_payload_pending_bytes(self) -> int | None:
+        """max-payload-pending-bytes."""
+    @property
+    def max_pending_bytes(self) -> int | None:
+        """max-pending-bytes."""
+    @property
+    def max_pending_messages(self) -> int | None:
+        """max-pending-messages."""
+    @property
+    def max_retries(self) -> int | None:
+        """max-retries."""
+    @property
+    def per_peer_stats(self) -> str | None:
+        """per-peer-stats."""
+    @property
+    def traffic_group(self) -> _cm.TrafficGroup | None:
+        """traffic-group."""
+    @property
+    def use_local_connection(self) -> str | None:
+        """use-local-connection."""
 
 class MessageRoutingMqttProfileSession(Object):
     """ltm/message-routing/mqtt/profile/session.
 
-    Kind ``ltm/message-routing/mqtt/profile/session``. Access: refer.
+    Kind ``ltm/message-routing/mqtt/profile/session``. Access: read.
     """
+
+    @property
+    def client_will_handling_mode(self) -> str | None:
+        """client-will-handling-mode."""
+    @property
+    def keepalive_int(self) -> int | None:
+        """keepalive-int."""
+    @property
+    def peered_session_mode(self) -> str | None:
+        """peered-session-mode."""
+    @property
+    def server_will_handling_mode(self) -> str | None:
+        """server-will-handling-mode."""
 
 class MessageRoutingMqttRoute(Object):
     """ltm/message-routing/mqtt/route.
@@ -2364,7 +2694,7 @@ class MessageRoutingMqttTransportConfig(Object):
     Kind ``ltm/message-routing/mqtt/transport-config``. Access: refer.
     """
 
-class MessageRoutingMqttTransportConfigProfiles(Object):
+class MessageRoutingMqttTransportConfigProfile(Object):
     """ltm/message-routing/mqtt/transport-config/profiles.
 
     Kind ``ltm/message-routing/mqtt/transport-config/profiles``. Access: refer.
@@ -2388,17 +2718,156 @@ class MessageRoutingSipPmbrStatsSession(Object):
     Kind ``ltm/message-routing/sip/pmbr-stats/session``. Access: refer.
     """
 
+class MessageRoutingSipProfileRouterLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/sip/profile/router``."""
+
+    @property
+    def defaults_from(self) -> Link[MessageRoutingSipProfileRouter]:
+        """defaults-from."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+
 class MessageRoutingSipProfileRouter(Object):
     """ltm/message-routing/sip/profile/router.
 
-    Kind ``ltm/message-routing/sip/profile/router``. Access: refer.
+    Kind ``ltm/message-routing/sip/profile/router``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingSipProfileRouterLinks:
+        """Each link of the object with its state."""
+    @property
+    def concurrent_sessions_per_subscriber(self) -> int | None:
+        """concurrent-sessions-per-subscriber."""
+    @property
+    def defaults_from(self) -> MessageRoutingSipProfileRouter | None:
+        """defaults-from."""
+    @property
+    def dialog_establishment_timeout(self) -> int | None:
+        """dialog-establishment-timeout."""
+    @property
+    def inherited_traffic_group(self) -> str | None:
+        """inherited-traffic-group."""
+    @property
+    def max_global_registrations(self) -> int | None:
+        """max-global-registrations."""
+    @property
+    def max_pending_bytes(self) -> int | None:
+        """max-pending-bytes."""
+    @property
+    def max_pending_messages(self) -> int | None:
+        """max-pending-messages."""
+    @property
+    def max_registrations_per_subscriber(self) -> int | None:
+        """max-registrations-per-subscriber."""
+    @property
+    def max_retries(self) -> int | None:
+        """max-retries."""
+    @property
+    def mirror(self) -> str | None:
+        """mirror."""
+    @property
+    def mirrored_message_sweeper_interval(self) -> int | None:
+        """mirrored-message-sweeper-interval."""
+    @property
+    def nonregister_subscriber_callout(self) -> str | None:
+        """nonregister-subscriber-callout."""
+    @property
+    def nonregister_subscriber_listener(self) -> str | None:
+        """nonregister-subscriber-listener."""
+    @property
+    def operation_mode(self) -> str | None:
+        """operation-mode."""
+    @property
+    def per_peer_stats(self) -> str | None:
+        """per-peer-stats."""
+    @property
+    def registration_timeout(self) -> int | None:
+        """registration-timeout."""
+    @property
+    def traffic_group(self) -> _cm.TrafficGroup | None:
+        """traffic-group."""
+    @property
+    def use_local_connection(self) -> str | None:
+        """use-local-connection."""
+
+class MessageRoutingSipProfileSessionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/sip/profile/session``."""
+
+    @property
+    def defaults_from(self) -> Link[MessageRoutingSipProfileSession]:
+        """defaults-from."""
 
 class MessageRoutingSipProfileSession(Object):
     """ltm/message-routing/sip/profile/session.
 
-    Kind ``ltm/message-routing/sip/profile/session``. Access: refer.
+    Kind ``ltm/message-routing/sip/profile/session``. Access: read.
     """
+
+    @property
+    def links(self) -> MessageRoutingSipProfileSessionLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_unknown_methods(self) -> str | None:
+        """allow-unknown-methods."""
+    @property
+    def defaults_from(self) -> MessageRoutingSipProfileSession | None:
+        """defaults-from."""
+    @property
+    def do_not_connect_back(self) -> str | None:
+        """do-not-connect-back."""
+    @property
+    def enable_sip_firewall(self) -> str | None:
+        """enable-sip-firewall."""
+    @property
+    def generate_response_on_failure(self) -> str | None:
+        """generate-response-on-failure."""
+    @property
+    def honor_route_header(self) -> str | None:
+        """honor-route-header."""
+    @property
+    def honor_route_mode(self) -> str | None:
+        """honor-route-mode."""
+    @property
+    def honor_via(self) -> str | None:
+        """honor-via."""
+    @property
+    def insert_record_route_header(self) -> str | None:
+        """insert-record-route-header."""
+    @property
+    def insert_via_header(self) -> str | None:
+        """insert-via-header."""
+    @property
+    def loop_detection(self) -> str | None:
+        """loop-detection."""
+    @property
+    def loop_detection_mode(self) -> str | None:
+        """loop-detection-mode."""
+    @property
+    def maintenance_mode(self) -> str | None:
+        """maintenance-mode."""
+    @property
+    def max_forwards_check(self) -> str | None:
+        """max-forwards-check."""
+    @property
+    def max_msg_header_count(self) -> int | None:
+        """max-msg-header-count."""
+    @property
+    def max_msg_header_size(self) -> int | None:
+        """max-msg-header-size."""
+    @property
+    def max_msg_size(self) -> int | None:
+        """max-msg-size."""
+    @property
+    def passthru_mode(self) -> str | None:
+        """passthru-mode."""
+    @property
+    def record_route_mode(self) -> str | None:
+        """record-route-mode."""
+    @property
+    def service_port(self) -> int | None:
+        """service-port."""
 
 class MessageRoutingSipRoute(Object):
     """ltm/message-routing/sip/route.
@@ -2412,7 +2881,7 @@ class MessageRoutingSipTransportConfig(Object):
     Kind ``ltm/message-routing/sip/transport-config``. Access: refer.
     """
 
-class MessageRoutingSipTransportConfigProfiles(Object):
+class MessageRoutingSipTransportConfigProfile(Object):
     """ltm/message-routing/sip/transport-config/profiles.
 
     Kind ``ltm/message-routing/sip/transport-config/profiles``. Access: refer.
@@ -2421,8 +2890,45 @@ class MessageRoutingSipTransportConfigProfiles(Object):
 class MonitorArp(Object):
     """ltm/monitor/arp.
 
-    Kind ``ltm/monitor/arp``. Access: refer.
+    Kind ``ltm/monitor/arp``. Access: read.
     """
+
+    @property
+    def adaptive(self) -> str | None:
+        """adaptive."""
+    @property
+    def adaptive_divergence_type(self) -> str | None:
+        """adaptive-divergence-type."""
+    @property
+    def adaptive_divergence_value(self) -> int | None:
+        """adaptive-divergence-value."""
+    @property
+    def adaptive_limit(self) -> int | None:
+        """adaptive-limit."""
+    @property
+    def adaptive_sampling_timespan(self) -> int | None:
+        """adaptive-sampling-timespan."""
+    @property
+    def destination(self) -> str | None:
+        """destination."""
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def manual_resume(self) -> str | None:
+        """manual-resume."""
+    @property
+    def time_until_up(self) -> int | None:
+        """time-until-up."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout."""
+    @property
+    def transparent(self) -> str | None:
+        """transparent."""
+    @property
+    def up_interval(self) -> int | None:
+        """up-interval."""
 
 class MonitorDiameter(Object):
     """ltm/monitor/diameter.
@@ -2490,6 +2996,9 @@ class MonitorDiameter(Object):
     @property
     def vendor_specific_vendor_id(self) -> str | None:
         """vendor-specific-vendor-id."""
+    @property
+    def mode(self) -> str | None:
+        """mode."""
 
 class MonitorDns(Object):
     """ltm/monitor/dns.
@@ -2638,7 +3147,7 @@ class MonitorFirepass(Object):
     def interval(self) -> int | None:
         """interval."""
     @property
-    def max_load_average(self) -> str | None:
+    def max_load_average(self) -> int | None:
         """max-load-average."""
     @property
     def tm_partition(self) -> str | None:
@@ -2860,8 +3369,60 @@ class MonitorHttp(Object):
 class MonitorHttp2(Object):
     """ltm/monitor/http2.
 
-    Kind ``ltm/monitor/http2``. Access: refer.
+    Kind ``ltm/monitor/http2``. Access: read.
     """
+
+    @property
+    def adaptive(self) -> str | None:
+        """adaptive."""
+    @property
+    def adaptive_divergence_type(self) -> str | None:
+        """adaptive-divergence-type."""
+    @property
+    def adaptive_divergence_value(self) -> int | None:
+        """adaptive-divergence-value."""
+    @property
+    def adaptive_limit(self) -> int | None:
+        """adaptive-limit."""
+    @property
+    def adaptive_sampling_timespan(self) -> int | None:
+        """adaptive-sampling-timespan."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def destination(self) -> str | None:
+        """destination."""
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def ip_dscp(self) -> int | None:
+        """ip-dscp."""
+    @property
+    def manual_resume(self) -> str | None:
+        """manual-resume."""
+    @property
+    def recv(self) -> str | None:
+        """recv."""
+    @property
+    def reverse(self) -> str | None:
+        """reverse."""
+    @property
+    def send(self) -> str | None:
+        """send."""
+    @property
+    def time_until_up(self) -> int | None:
+        """time-until-up."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout."""
+    @property
+    def transparent(self) -> str | None:
+        """transparent."""
+    @property
+    def up_interval(self) -> int | None:
+        """up-interval."""
 
 class MonitorHttps(Object):
     """ltm/monitor/https.
@@ -3205,8 +3766,33 @@ class MonitorModuleScore(Object):
 class MonitorMqtt(Object):
     """ltm/monitor/mqtt.
 
-    Kind ``ltm/monitor/mqtt``. Access: refer.
+    Kind ``ltm/monitor/mqtt``. Access: read.
     """
+
+    @property
+    def debug(self) -> str | None:
+        """debug."""
+    @property
+    def destination(self) -> str | None:
+        """destination."""
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def manual_resume(self) -> str | None:
+        """manual-resume."""
+    @property
+    def mqtt_version(self) -> str | None:
+        """mqtt-version."""
+    @property
+    def time_until_up(self) -> int | None:
+        """time-until-up."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout."""
+    @property
+    def up_interval(self) -> int | None:
+        """up-interval."""
 
 class MonitorMssql(Object):
     """ltm/monitor/mssql.
@@ -4942,6 +5528,9 @@ class PersistenceCookie(Object):
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
+    @property
+    def encrypt_cookie_poolname(self) -> str | None:
+        """encrypt-cookie-poolname."""
 
 class PersistenceDestAddr(Object):
     """ltm/persistence/dest-addr.
@@ -5112,8 +5701,21 @@ class PersistenceHost(Object):
 class PersistenceMcp(Object):
     """ltm/persistence/mcp.
 
-    Kind ``ltm/persistence/mcp``. Access: refer.
+    Kind ``ltm/persistence/mcp``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def override_connection_limit(self) -> str | None:
+        """override-connection-limit."""
 
 class PersistenceMsrdp(Object):
     """ltm/persistence/msrdp.
@@ -5367,12 +5969,22 @@ class PersistenceUniversal(Object):
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
 
+class PolicyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy``."""
+
+    @property
+    def strategy(self) -> Link[PolicyStrategy]:
+        """strategy."""
+
 class Policy(Object):
     """ltm/policy.
 
     Kind ``ltm/policy``. Access: read.
     """
 
+    @property
+    def links(self) -> PolicyLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -5413,10 +6025,10 @@ class Policy(Object):
     def status(self) -> str | None:
         """status. Default: ``uninitialized``."""
     @property
-    def strategy(self) -> str | None:
+    def strategy(self) -> PolicyStrategy | None:
         """strategy."""
     @property
-    def rules(self) -> Mapping[str, PolicyRules]:
+    def rules(self) -> Mapping[str, PolicyRule]:
         """rules."""
 
 class PolicyStrategy(Object):
@@ -5438,7 +6050,7 @@ class PolicyStrategy(Object):
     def operands(self) -> str | None:
         """operands."""
 
-class PolicyStrategyOperands(Object):
+class PolicyStrategyOperand(Object):
     """ltm/policy-strategy/operands.
 
     Kind ``ltm/policy-strategy/operands``. Access: read.
@@ -5667,7 +6279,7 @@ class PolicyStrategyOperands(Object):
     def websocket(self) -> bool | None:
         """websocket."""
 
-class PolicyRules(Object):
+class PolicyRule(Object):
     """ltm/policy/rules.
 
     Kind ``ltm/policy/rules``. Access: read.
@@ -5689,7 +6301,7 @@ class PolicyRules(Object):
     def conditions(self) -> str | None:
         """conditions."""
 
-class PolicyRulesActions(Object):
+class PolicyRuleAction(Object):
     """ltm/policy/rules/actions.
 
     Kind ``ltm/policy/rules/actions``. Access: read.
@@ -6026,7 +6638,7 @@ class PolicyRulesActions(Object):
     def ws_response(self) -> bool | None:
         """ws-response. Default: ``request``."""
 
-class PolicyRulesConditions(Object):
+class PolicyRuleCondition(Object):
     """ltm/policy/rules/conditions.
 
     Kind ``ltm/policy/rules/conditions``. Access: read.
@@ -6410,7 +7022,7 @@ class Pool(Object):
     def autoscale_group_id(self) -> str | None:
         """Autoscale group ID."""
     @property
-    def members(self) -> Mapping[str, PoolMembers]:
+    def members(self) -> Mapping[str, PoolMember]:
         """Members."""
     @property
     def gateway_failsafe_device(self) -> _cm.DeviceObject | None:
@@ -6519,7 +7131,7 @@ class PoolEdit(Edit):
     def autoscale_group_id(self, value: str) -> None: ...
     def clear_autoscale_group_id(self) -> None: ...
     @property
-    def members(self) -> PartsEdit[PoolMembersEdit]:
+    def members(self) -> PartsEdit[PoolMemberEdit]:
         """Members."""
     @property
     def gateway_failsafe_device(self) -> str | None:
@@ -6646,7 +7258,7 @@ class PoolEdit(Edit):
     ) -> None: ...
     def clear_profiles(self) -> None: ...
 
-class PoolMembersLinks(ObjectLinks):
+class PoolMemberLinks(ObjectLinks):
     """The state of each link of a ``ltm/pool/members``."""
 
     @property
@@ -6656,14 +7268,14 @@ class PoolMembersLinks(ObjectLinks):
     def profiles(self) -> tuple[Link[_net.TunnelsGre], ...]:
         """profiles."""
 
-class PoolMembers(Object):
+class PoolMember(Object):
     """Pool member.
 
     Kind ``ltm/pool/members``. Access: manage.
     """
 
     @property
-    def links(self) -> PoolMembersLinks:
+    def links(self) -> PoolMemberLinks:
         """Each link of the object with its state."""
     @property
     def node(self) -> Node | None:
@@ -6722,9 +7334,9 @@ class PoolMembers(Object):
     @property
     def fqdn_autopopulate(self) -> bool | None:
         """fqdn-autopopulate. Default: ``disabled``. Only a replacement of the object changes it."""
-    def _edit(self) -> PoolMembersEdit: ...
+    def _edit(self) -> PoolMemberEdit: ...
 
-class PoolMembersEdit(Edit):
+class PoolMemberEdit(Edit):
     """The changes to one ``ltm/pool/members`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
@@ -6843,8 +7455,18 @@ class PoolMembersEdit(Edit):
 class ProfileAimcp(Object):
     """ltm/profile/aimcp.
 
-    Kind ``ltm/profile/aimcp``. Access: refer.
+    Kind ``ltm/profile/aimcp``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProfileAnalytics(Object):
     """ltm/profile/analytics.
@@ -6958,7 +7580,7 @@ class ProfileAnalytics(Object):
     def traffic_capture(self) -> str | None:
         """traffic-capture."""
 
-class ProfileAnalyticsAlerts(Object):
+class ProfileAnalyticsAlert(Object):
     """ltm/profile/analytics/alerts.
 
     Kind ``ltm/profile/analytics/alerts``. Access: refer.
@@ -7004,12 +7626,25 @@ class ProfileCertificateAuthority(Object):
     def update_crl(self) -> str | None:
         """update-crl."""
 
+class ProfileClassificationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/classification``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileClassification]:
+        """defaults-from."""
+    @property
+    def preset(self) -> Link[ClassificationCe]:
+        """preset. Default: ``/Common/ce``."""
+
 class ProfileClassification(Object):
     """ltm/profile/classification.
 
     Kind ``ltm/profile/classification``. Access: read.
     """
 
+    @property
+    def links(self) -> ProfileClassificationLinks:
+        """Each link of the object with its state."""
     @property
     def app_detection(self) -> str | None:
         """app-detection. Default: ``on``."""
@@ -7020,7 +7655,7 @@ class ProfileClassification(Object):
     def avr_stat_collect(self) -> str | None:
         """avr-stat-collect. Default: ``off``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileClassification | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -7038,7 +7673,7 @@ class ProfileClassification(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def preset(self) -> str | None:
+    def preset(self) -> ClassificationCe | None:
         """preset. Default: ``/Common/ce``."""
     @property
     def smtp_server(self) -> str | None:
@@ -7948,8 +8583,31 @@ class ProfileClientSslCertKeyChainEdit(Edit):
 class ProfileConnector(Object):
     """ltm/profile/connector.
 
-    Kind ``ltm/profile/connector``. Access: refer.
+    Kind ``ltm/profile/connector``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def connect_on_data(self) -> str | None:
+        """connect-on-data."""
+    @property
+    def connection_timeout(self) -> int | None:
+        """connection-timeout."""
+    @property
+    def entry_virtual_server(self) -> str | None:
+        """entry-virtual-server."""
+    @property
+    def service_down_action(self) -> str | None:
+        """service-down-action."""
+
+class ProfileDhcpv4Links(ObjectLinks):
+    """The state of each link of a ``ltm/profile/dhcpv4``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileDhcpv4]:
+        """defaults-from."""
 
 class ProfileDhcpv4(Object):
     """ltm/profile/dhcpv4.
@@ -7958,13 +8616,16 @@ class ProfileDhcpv4(Object):
     """
 
     @property
+    def links(self) -> ProfileDhcpv4Links:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
     def default_lease_time(self) -> int | None:
         """default-lease-time. Default: ``86400``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileDhcpv4 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -7990,6 +8651,19 @@ class ProfileDhcpv4(Object):
     @property
     def ttl_value(self) -> int | None:
         """ttl-value. Default: ``0``."""
+    @property
+    def lease_query_max_retry(self) -> int | None:
+        """lease-query-max-retry."""
+    @property
+    def lease_query_only(self) -> str | None:
+        """lease-query-only."""
+
+class ProfileDhcpv6Links(ObjectLinks):
+    """The state of each link of a ``ltm/profile/dhcpv6``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileDhcpv6]:
+        """defaults-from."""
 
 class ProfileDhcpv6(Object):
     """ltm/profile/dhcpv6.
@@ -7998,13 +8672,16 @@ class ProfileDhcpv6(Object):
     """
 
     @property
+    def links(self) -> ProfileDhcpv6Links:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
     def default_lease_time(self) -> int | None:
         """default-lease-time. Default: ``86400``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileDhcpv6 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -8021,6 +8698,12 @@ class ProfileDhcpv6(Object):
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``45``."""
+    @property
+    def lease_query_max_retry(self) -> int | None:
+        """lease-query-max-retry."""
+    @property
+    def lease_query_only(self) -> str | None:
+        """lease-query-only."""
 
 class ProfileDiameter(Object):
     """ltm/profile/diameter.
@@ -8167,6 +8850,12 @@ class ProfileDns(Object):
     @property
     def use_local_bind(self) -> str | None:
         """use-local-bind. Default: ``yes``."""
+    @property
+    def edns0_client_subnet_insert(self) -> str | None:
+        """edns0-client-subnet-insert."""
+    @property
+    def enable_odoh(self) -> str | None:
+        """enable-odoh."""
 
 class ProfileDnsLogging(Object):
     """ltm/profile/dns-logging.
@@ -8211,14 +8900,34 @@ class ProfileDnsLogging(Object):
 class ProfileDohProxy(Object):
     """ltm/profile/doh-proxy.
 
-    Kind ``ltm/profile/doh-proxy``. Access: refer.
+    Kind ``ltm/profile/doh-proxy``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProfileDohServer(Object):
     """ltm/profile/doh-server.
 
-    Kind ``ltm/profile/doh-server``. Access: refer.
+    Kind ``ltm/profile/doh-server``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProfileFasthttp(Object):
     """ltm/profile/fasthttp.
@@ -8308,6 +9017,13 @@ class ProfileFasthttp(Object):
     def unclean_shutdown(self) -> str | None:
         """unclean-shutdown. Default: ``disabled``."""
 
+class ProfileFastl4Links(ObjectLinks):
+    """The state of each link of a ``ltm/profile/fastl4``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileFastl4]:
+        """defaults-from."""
+
 class ProfileFastl4(Object):
     """ltm/profile/fastl4.
 
@@ -8315,13 +9031,16 @@ class ProfileFastl4(Object):
     """
 
     @property
+    def links(self) -> ProfileFastl4Links:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
     def client_timeout(self) -> int | None:
         """client-timeout. Default: ``30``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileFastl4 | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -8458,6 +9177,39 @@ class ProfileFastl4(Object):
     @property
     def timeout_recovery(self) -> str | None:
         """timeout-recovery. Default: ``disconnect``."""
+    @property
+    def other_pva_clientpkts_threshold(self) -> int | None:
+        """other-pva-clientpkts-threshold."""
+    @property
+    def other_pva_offload_direction(self) -> str | None:
+        """other-pva-offload-direction."""
+    @property
+    def other_pva_serverpkts_threshold(self) -> int | None:
+        """other-pva-serverpkts-threshold."""
+    @property
+    def other_pva_whento_offload(self) -> str | None:
+        """other-pva-whento-offload."""
+    @property
+    def pva_offload_dynamic_priority(self) -> str | None:
+        """pva-offload-dynamic-priority."""
+    @property
+    def pva_offload_initial_priority(self) -> str | None:
+        """pva-offload-initial-priority."""
+    @property
+    def reset_on_client_fin(self) -> str | None:
+        """reset-on-client-fin."""
+    @property
+    def syn_cookie_dsr_flow_reset_by(self) -> str | None:
+        """syn-cookie-dsr-flow-reset-by."""
+    @property
+    def syn_cookie_mss(self) -> int | None:
+        """syn-cookie-mss."""
+    @property
+    def tcp_pva_offload_direction(self) -> str | None:
+        """tcp-pva-offload-direction."""
+    @property
+    def tcp_pva_whento_offload(self) -> str | None:
+        """tcp-pva-whento-offload."""
     def _edit(self) -> ProfileFastl4Edit: ...
 
 class ProfileFastl4Edit(Edit):
@@ -8481,7 +9233,9 @@ class ProfileFastl4Edit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(
+        self, value: ProfileFastl4 | Key[ProfileFastl4] | str
+    ) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -8753,6 +9507,72 @@ class ProfileFastl4Edit(Edit):
     @timeout_recovery.setter
     def timeout_recovery(self, value: str) -> None: ...
     def clear_timeout_recovery(self) -> None: ...
+    @property
+    def other_pva_clientpkts_threshold(self) -> int | None:
+        """other-pva-clientpkts-threshold."""
+    @other_pva_clientpkts_threshold.setter
+    def other_pva_clientpkts_threshold(self, value: int) -> None: ...
+    def clear_other_pva_clientpkts_threshold(self) -> None: ...
+    @property
+    def other_pva_offload_direction(self) -> str | None:
+        """other-pva-offload-direction."""
+    @other_pva_offload_direction.setter
+    def other_pva_offload_direction(self, value: str) -> None: ...
+    def clear_other_pva_offload_direction(self) -> None: ...
+    @property
+    def other_pva_serverpkts_threshold(self) -> int | None:
+        """other-pva-serverpkts-threshold."""
+    @other_pva_serverpkts_threshold.setter
+    def other_pva_serverpkts_threshold(self, value: int) -> None: ...
+    def clear_other_pva_serverpkts_threshold(self) -> None: ...
+    @property
+    def other_pva_whento_offload(self) -> str | None:
+        """other-pva-whento-offload."""
+    @other_pva_whento_offload.setter
+    def other_pva_whento_offload(self, value: str) -> None: ...
+    def clear_other_pva_whento_offload(self) -> None: ...
+    @property
+    def pva_offload_dynamic_priority(self) -> str | None:
+        """pva-offload-dynamic-priority."""
+    @pva_offload_dynamic_priority.setter
+    def pva_offload_dynamic_priority(self, value: str) -> None: ...
+    def clear_pva_offload_dynamic_priority(self) -> None: ...
+    @property
+    def pva_offload_initial_priority(self) -> str | None:
+        """pva-offload-initial-priority."""
+    @pva_offload_initial_priority.setter
+    def pva_offload_initial_priority(self, value: str) -> None: ...
+    def clear_pva_offload_initial_priority(self) -> None: ...
+    @property
+    def reset_on_client_fin(self) -> str | None:
+        """reset-on-client-fin."""
+    @reset_on_client_fin.setter
+    def reset_on_client_fin(self, value: str) -> None: ...
+    def clear_reset_on_client_fin(self) -> None: ...
+    @property
+    def syn_cookie_dsr_flow_reset_by(self) -> str | None:
+        """syn-cookie-dsr-flow-reset-by."""
+    @syn_cookie_dsr_flow_reset_by.setter
+    def syn_cookie_dsr_flow_reset_by(self, value: str) -> None: ...
+    def clear_syn_cookie_dsr_flow_reset_by(self) -> None: ...
+    @property
+    def syn_cookie_mss(self) -> int | None:
+        """syn-cookie-mss."""
+    @syn_cookie_mss.setter
+    def syn_cookie_mss(self, value: int) -> None: ...
+    def clear_syn_cookie_mss(self) -> None: ...
+    @property
+    def tcp_pva_offload_direction(self) -> str | None:
+        """tcp-pva-offload-direction."""
+    @tcp_pva_offload_direction.setter
+    def tcp_pva_offload_direction(self, value: str) -> None: ...
+    def clear_tcp_pva_offload_direction(self) -> None: ...
+    @property
+    def tcp_pva_whento_offload(self) -> str | None:
+        """tcp-pva-whento-offload."""
+    @tcp_pva_whento_offload.setter
+    def tcp_pva_whento_offload(self, value: str) -> None: ...
+    def clear_tcp_pva_whento_offload(self) -> None: ...
 
 class ProfileFix(Object):
     """ltm/profile/fix.
@@ -8839,12 +9659,58 @@ class ProfileFtp(Object):
     @property
     def translate_extended(self) -> str | None:
         """translate-extended. Default: ``enabled``."""
+    @property
+    def allow_active_mode(self) -> str | None:
+        """allow-active-mode."""
+    @property
+    def enforce_tls_session_reuse(self) -> str | None:
+        """enforce-tls-session-reuse."""
+    @property
+    def ftps_mode(self) -> str | None:
+        """ftps-mode."""
 
 class ProfileGeoredundancy(Object):
     """ltm/profile/georedundancy.
 
-    Kind ``ltm/profile/georedundancy``. Access: refer.
+    Kind ``ltm/profile/georedundancy``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def group_id(self) -> str | None:
+        """group-id."""
+    @property
+    def local_site_id(self) -> str | None:
+        """local-site-id."""
+    @property
+    def message_send_max_retries(self) -> int | None:
+        """message-send-max-retries."""
+    @property
+    def message_timeout_ms(self) -> int | None:
+        """message-timeout-ms."""
+    @property
+    def metadata_refresh_interval_ms(self) -> int | None:
+        """metadata-refresh-interval-ms."""
+    @property
+    def read_broker_list(self) -> str | None:
+        """read-broker-list."""
+    @property
+    def remote_site_id(self) -> str | None:
+        """remote-site-id."""
+    @property
+    def transport_name(self) -> str | None:
+        """transport-name."""
+    @property
+    def write_broker_list(self) -> str | None:
+        """write-broker-list."""
 
 class ProfileGtp(Object):
     """ltm/profile/gtp.
@@ -8990,6 +9856,9 @@ class ProfileHttp(Object):
     @property
     def xff_alternative_names(self) -> str | None:
         """xff-alternative-names."""
+    @property
+    def oneconnect_status_reuse(self) -> str | None:
+        """oneconnect-status-reuse."""
     def _edit(self) -> ProfileHttpEdit: ...
 
 class ProfileHttpEdit(Edit):
@@ -9153,6 +10022,19 @@ class ProfileHttpEdit(Edit):
     @xff_alternative_names.setter
     def xff_alternative_names(self, value: str) -> None: ...
     def clear_xff_alternative_names(self) -> None: ...
+    @property
+    def oneconnect_status_reuse(self) -> str | None:
+        """oneconnect-status-reuse."""
+    @oneconnect_status_reuse.setter
+    def oneconnect_status_reuse(self, value: str) -> None: ...
+    def clear_oneconnect_status_reuse(self) -> None: ...
+
+class ProfileHttpCompressionLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/http-compression``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileHttpCompression]:
+        """defaults-from."""
 
 class ProfileHttpCompression(Object):
     """ltm/profile/http-compression.
@@ -9160,6 +10042,9 @@ class ProfileHttpCompression(Object):
     Kind ``ltm/profile/http-compression``. Access: manage.
     """
 
+    @property
+    def links(self) -> ProfileHttpCompressionLinks:
+        """Each link of the object with its state."""
     @property
     def allow_http_10(self) -> str | None:
         """allow-http-10."""
@@ -9188,7 +10073,7 @@ class ProfileHttpCompression(Object):
     def cpu_saver_low(self) -> int | None:
         """cpu-saver-low. Default: ``75``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileHttpCompression | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -9291,7 +10176,9 @@ class ProfileHttpCompressionEdit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(
+        self, value: ProfileHttpCompression | Key[ProfileHttpCompression] | str
+    ) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -9436,6 +10323,9 @@ class ProfileHttp2(Object):
     @property
     def write_size(self) -> int | None:
         """write-size. Default: ``16384``."""
+    @property
+    def include_content_length(self) -> str | None:
+        """include-content-length."""
     def _edit(self) -> ProfileHttp2Edit: ...
 
 class ProfileHttp2Edit(Edit):
@@ -9527,18 +10417,47 @@ class ProfileHttp2Edit(Edit):
     @write_size.setter
     def write_size(self, value: int) -> None: ...
     def clear_write_size(self) -> None: ...
+    @property
+    def include_content_length(self) -> str | None:
+        """include-content-length."""
+    @include_content_length.setter
+    def include_content_length(self, value: str) -> None: ...
+    def clear_include_content_length(self) -> None: ...
 
 class ProfileHttp3(Object):
     """ltm/profile/http3.
 
-    Kind ``ltm/profile/http3``. Access: refer.
+    Kind ``ltm/profile/http3``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def header_table_size(self) -> int | None:
+        """header-table-size."""
 
 class ProfileHttprouter(Object):
     """ltm/profile/httprouter.
 
-    Kind ``ltm/profile/httprouter``. Access: refer.
+    Kind ``ltm/profile/httprouter``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProfileIcap(Object):
     """ltm/profile/icap.
@@ -9608,8 +10527,21 @@ class ProfileIlx(Object):
 class ProfileImap(Object):
     """ltm/profile/imap.
 
-    Kind ``ltm/profile/imap``. Access: refer.
+    Kind ``ltm/profile/imap``. Access: read.
     """
+
+    @property
+    def activation_mode(self) -> str | None:
+        """activation-mode."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProfileIpother(Object):
     """ltm/profile/ipother.
@@ -9632,6 +10564,15 @@ class ProfileIpother(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
+    @property
+    def ip_ttl_mode(self) -> str | None:
+        """ip-ttl-mode."""
+    @property
+    def ip_ttl_v4(self) -> int | None:
+        """ip-ttl-v4."""
+    @property
+    def ip_ttl_v6(self) -> int | None:
+        """ip-ttl-v6."""
 
 class ProfileIpsecalg(Object):
     """ltm/profile/ipsecalg.
@@ -9670,8 +10611,27 @@ class ProfileIpsecalg(Object):
 class ProfileJson(Object):
     """ltm/profile/json.
 
-    Kind ``ltm/profile/json``. Access: refer.
+    Kind ``ltm/profile/json``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def maximum_bytes(self) -> int | None:
+        """maximum-bytes."""
+    @property
+    def maximum_entries(self) -> int | None:
+        """maximum-entries."""
+    @property
+    def maximum_non_json_bytes(self) -> int | None:
+        """maximum-non-json-bytes."""
 
 class ProfileMapT(Object):
     """ltm/profile/map-t.
@@ -9787,8 +10747,30 @@ class ProfileMqtt(Object):
 class ProfileMrRatelimit(Object):
     """ltm/profile/mr-ratelimit.
 
-    Kind ``ltm/profile/mr-ratelimit``. Access: refer.
+    Kind ``ltm/profile/mr-ratelimit``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def egress_byte_rate_threshold_per_conn(self) -> int | None:
+        """egress-byte-rate-threshold-per-conn."""
+    @property
+    def egress_msg_rate_threshold_per_conn(self) -> int | None:
+        """egress-msg-rate-threshold-per-conn."""
+    @property
+    def ingress_byte_rate_threshold_per_conn(self) -> int | None:
+        """ingress-byte-rate-threshold-per-conn."""
+    @property
+    def ingress_msg_rate_threshold_per_conn(self) -> int | None:
+        """ingress-msg-rate-threshold-per-conn."""
 
 class ProfileMrRatelimitAction(Object):
     """ltm/profile/mr-ratelimit-action.
@@ -9829,6 +10811,9 @@ class ProfileNetflow(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
+    @property
+    def sampling_rate(self) -> int | None:
+        """sampling-rate."""
 
 class ProfileNtlm(Object):
     """ltm/profile/ntlm.
@@ -9879,8 +10864,21 @@ class ProfileNtlm(Object):
 class ProfileOcsp(Object):
     """ltm/profile/ocsp.
 
-    Kind ``ltm/profile/ocsp``. Access: refer.
+    Kind ``ltm/profile/ocsp``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def max_age(self) -> int | None:
+        """max-age."""
+    @property
+    def nonce(self) -> str | None:
+        """nonce."""
 
 class ProfileOcspStaplingParams(Object):
     """ltm/profile/ocsp-stapling-params.
@@ -10120,8 +11118,21 @@ class ProfilePcp(Object):
 class ProfilePop3(Object):
     """ltm/profile/pop3.
 
-    Kind ``ltm/profile/pop3``. Access: refer.
+    Kind ``ltm/profile/pop3``. Access: read.
     """
+
+    @property
+    def activation_mode(self) -> str | None:
+        """activation-mode."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProfilePptp(Object):
     """ltm/profile/pptp.
@@ -10176,8 +11187,34 @@ class ProfileQoe(Object):
 class ProfileQuic(Object):
     """ltm/profile/quic.
 
-    Kind ``ltm/profile/quic``. Access: refer.
+    Kind ``ltm/profile/quic``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def bidi_concurrent_streams_per_connection(self) -> int | None:
+        """bidi-concurrent-streams-per-connection."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def spin_bit(self) -> str | None:
+        """spin-bit."""
+    @property
+    def uni_concurrent_streams_per_connection(self) -> int | None:
+        """uni-concurrent-streams-per-connection."""
+
+class ProfileRadiusLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/radius``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileRadius]:
+        """defaults-from."""
 
 class ProfileRadius(Object):
     """ltm/profile/radius.
@@ -10186,13 +11223,16 @@ class ProfileRadius(Object):
     """
 
     @property
+    def links(self) -> ProfileRadiusLinks:
+        """Each link of the object with its state."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
     def clients(self) -> str | None:
         """clients."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRadius | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -10376,12 +11416,31 @@ class ProfileResponseAdapt(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``0``."""
 
+class ProfileRewriteLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/rewrite``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileRewrite]:
+        """defaults-from."""
+    @property
+    def java_ca_file(self) -> Link[_sys.FileSslCert]:
+        """java-ca-file."""
+    @property
+    def java_sign_key(self) -> Link[_sys.FileSslKey]:
+        """java-sign-key."""
+    @property
+    def java_signer(self) -> Link[_sys.FileSslCert]:
+        """java-signer."""
+
 class ProfileRewrite(Object):
     """ltm/profile/rewrite.
 
     Kind ``ltm/profile/rewrite``. Access: read.
     """
 
+    @property
+    def links(self) -> ProfileRewriteLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -10392,16 +11451,16 @@ class ProfileRewrite(Object):
     def client_caching_type(self) -> str | None:
         """client-caching-type. Default: ``cache-css-js``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRewrite | None:
         """defaults-from."""
     @property
-    def java_ca_file(self) -> str | None:
+    def java_ca_file(self) -> _sys.FileSslCert | None:
         """java-ca-file."""
     @property
     def java_crl(self) -> str | None:
         """java-crl."""
     @property
-    def java_sign_key(self) -> str | None:
+    def java_sign_key(self) -> _sys.FileSslKey | None:
         """java-sign-key."""
     @property
     def java_sign_key_passphrase(self) -> str | None:
@@ -10410,7 +11469,7 @@ class ProfileRewrite(Object):
     def java_sign_key_passphrase_encrypted(self) -> str | None:
         """java-sign-key-passphrase-encrypted."""
     @property
-    def java_signer(self) -> str | None:
+    def java_signer(self) -> _sys.FileSslCert | None:
         """java-signer."""
     @property
     def location_specific(self) -> str | None:
@@ -10431,7 +11490,7 @@ class ProfileRewrite(Object):
     def uri_rules(self) -> str | None:
         """uri-rules."""
 
-class ProfileRewriteUriRules(Object):
+class ProfileRewriteUriRule(Object):
     """ltm/profile/rewrite/uri-rules.
 
     Kind ``ltm/profile/rewrite/uri-rules``. Access: refer.
@@ -10607,6 +11666,18 @@ class ProfileSctp(Object):
     @property
     def alternate_addresses(self) -> Links[VirtualAddress]:
         """alternate-addresses."""
+    @property
+    def rto_initial(self) -> int | None:
+        """rto-initial."""
+    @property
+    def rto_max(self) -> int | None:
+        """rto-max."""
+    @property
+    def rto_min(self) -> int | None:
+        """rto-min."""
+    @property
+    def sack_timeout(self) -> int | None:
+        """sack-timeout."""
 
 class ProfileServerLdap(Object):
     """ltm/profile/server-ldap.
@@ -11154,8 +12225,15 @@ class ProfileServerSslEdit(Edit):
 class ProfileService(Object):
     """ltm/profile/service.
 
-    Kind ``ltm/profile/service``. Access: refer.
+    Kind ``ltm/profile/service``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class ProfileSip(Object):
     """ltm/profile/sip.
@@ -11277,12 +12355,25 @@ class ProfileSmtps(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ProfileSocksLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/socks``."""
+
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def tunnel_name(self) -> Link[_net.TunnelsTunnel]:
+        """tunnel-name."""
+
 class ProfileSocks(Object):
     """ltm/profile/socks.
 
     Kind ``ltm/profile/socks``. Access: read.
     """
 
+    @property
+    def links(self) -> ProfileSocksLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -11305,11 +12396,14 @@ class ProfileSocks(Object):
     def protocol_versions(self) -> str | None:
         """protocol-versions. Default: ``socks4 socks4a socks5``."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
-    def tunnel_name(self) -> str | None:
+    def tunnel_name(self) -> _net.TunnelsTunnel | None:
         """tunnel-name."""
+    @property
+    def ipv6(self) -> str | None:
+        """ipv6."""
 
 class ProfileSplitsessionclient(Object):
     """ltm/profile/splitsessionclient.
@@ -11335,6 +12429,15 @@ class ProfileSplitsessionclient(Object):
     @property
     def peer_port(self) -> int | None:
         """peer-port."""
+    @property
+    def http_header(self) -> str | None:
+        """http-header."""
+    @property
+    def local_peer(self) -> str | None:
+        """local-peer."""
+    @property
+    def session_lookup_type(self) -> str | None:
+        """session-lookup-type."""
 
 class ProfileSplitsessionserver(Object):
     """ltm/profile/splitsessionserver.
@@ -11360,12 +12463,40 @@ class ProfileSplitsessionserver(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
+    @property
+    def http_header(self) -> str | None:
+        """http-header."""
+    @property
+    def local_peer(self) -> str | None:
+        """local-peer."""
+    @property
+    def session_lookup_type(self) -> str | None:
+        """session-lookup-type."""
+    @property
+    def splitsessionclient(self) -> str | None:
+        """splitsessionclient."""
 
 class ProfileSse(Object):
     """ltm/profile/sse.
 
-    Kind ``ltm/profile/sse``. Access: refer.
+    Kind ``ltm/profile/sse``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def max_buffered_msg_bytes(self) -> int | None:
+        """max-buffered-msg-bytes."""
+    @property
+    def max_field_name_size(self) -> int | None:
+        """max-field-name-size."""
 
 class ProfileStatistics(Object):
     """ltm/profile/statistics.
@@ -11568,12 +12699,22 @@ class ProfileStreamEdit(Edit):
     def tm_target(self, value: str) -> None: ...
     def clear_tm_target(self) -> None: ...
 
+class ProfileTcpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/tcp``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileTcp]:
+        """defaults-from."""
+
 class ProfileTcp(Object):
     """ltm/profile/tcp.
 
     Kind ``ltm/profile/tcp``. Access: manage.
     """
 
+    @property
+    def links(self) -> ProfileTcpLinks:
+        """Each link of the object with its state."""
     @property
     def abc(self) -> str | None:
         """abc. Default: ``enabled``."""
@@ -11605,7 +12746,7 @@ class ProfileTcp(Object):
     def congestion_control(self) -> str | None:
         """congestion-control. Default: ``new-reno``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileTcp | None:
         """defaults-from."""
     @property
     def deferred_accept(self) -> str | None:
@@ -11820,6 +12961,9 @@ class ProfileTcp(Object):
     @property
     def zero_window_timeout(self) -> int | None:
         """zero-window-timeout. Default: ``20000``."""
+    @property
+    def push_flag(self) -> str | None:
+        """push-flag."""
     def _edit(self) -> ProfileTcpEdit: ...
 
 class ProfileTcpEdit(Edit):
@@ -11891,7 +13035,7 @@ class ProfileTcpEdit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(self, value: ProfileTcp | Key[ProfileTcp] | str) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def deferred_accept(self) -> str | None:
@@ -12319,6 +13463,12 @@ class ProfileTcpEdit(Edit):
     @zero_window_timeout.setter
     def zero_window_timeout(self, value: int) -> None: ...
     def clear_zero_window_timeout(self) -> None: ...
+    @property
+    def push_flag(self) -> str | None:
+        """push-flag."""
+    @push_flag.setter
+    def push_flag(self, value: str) -> None: ...
+    def clear_push_flag(self) -> None: ...
 
 class ProfileTcpAnalytics(Object):
     """ltm/profile/tcp-analytics.
@@ -12378,17 +13528,62 @@ class ProfileTcpAnalytics(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ProfileTdrLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/tdr``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileTdr]:
+        """defaults-from."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
 class ProfileTdr(Object):
     """ltm/profile/tdr.
 
-    Kind ``ltm/profile/tdr``. Access: refer.
+    Kind ``ltm/profile/tdr``. Access: read.
     """
 
-class ProfileTdrFilters(Object):
+    @property
+    def links(self) -> ProfileTdrLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> ProfileTdr | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def filters(self) -> Mapping[str, ProfileTdrFilter]:
+        """filters."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+
+class ProfileTdrFilter(Object):
     """ltm/profile/tdr/filters.
 
-    Kind ``ltm/profile/tdr/filters``. Access: refer.
+    Kind ``ltm/profile/tdr/filters``. Access: read.
     """
+
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def message_type(self) -> str | None:
+        """message-type."""
+    @property
+    def tdr_format(self) -> str | None:
+        """tdr-format."""
+    @property
+    def traffic_direction(self) -> str | None:
+        """traffic-direction."""
 
 class ProfileTftp(Object):
     """ltm/profile/tftp.
@@ -12446,12 +13641,22 @@ class ProfileTrafficAcceleration(Object):
     def time_wait_timeout(self) -> int | None:
         """time-wait-timeout. Default: ``2000``."""
 
+class ProfileUdpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/udp``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileUdp]:
+        """defaults-from."""
+
 class ProfileUdp(Object):
     """ltm/profile/udp.
 
     Kind ``ltm/profile/udp``. Access: manage.
     """
 
+    @property
+    def links(self) -> ProfileUdpLinks:
+        """Each link of the object with its state."""
     @property
     def allow_no_payload(self) -> str | None:
         """allow-no-payload. Default: ``disabled``."""
@@ -12468,7 +13673,7 @@ class ProfileUdp(Object):
     def datagram_load_balancing(self) -> str | None:
         """datagram-load-balancing. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileUdp | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
@@ -12503,6 +13708,9 @@ class ProfileUdp(Object):
     @property
     def proxy_mss(self) -> str | None:
         """proxy-mss."""
+    @property
+    def send_buffer_size(self) -> int | None:
+        """send-buffer-size."""
     def _edit(self) -> ProfileUdpEdit: ...
 
 class ProfileUdpEdit(Edit):
@@ -12544,7 +13752,7 @@ class ProfileUdpEdit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(self, value: ProfileUdp | Key[ProfileUdp] | str) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -12612,6 +13820,12 @@ class ProfileUdpEdit(Edit):
     @proxy_mss.setter
     def proxy_mss(self, value: str) -> None: ...
     def clear_proxy_mss(self) -> None: ...
+    @property
+    def send_buffer_size(self) -> int | None:
+        """send-buffer-size."""
+    @send_buffer_size.setter
+    def send_buffer_size(self, value: int) -> None: ...
+    def clear_send_buffer_size(self) -> None: ...
 
 class ProfileWaCache(Object):
     """ltm/profile/wa-cache.
@@ -12619,12 +13833,22 @@ class ProfileWaCache(Object):
     Kind ``ltm/profile/wa-cache``. Access: refer.
     """
 
+class ProfileWebAccelerationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/web-acceleration``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileWebAcceleration]:
+        """defaults-from."""
+
 class ProfileWebAcceleration(Object):
     """ltm/profile/web-acceleration.
 
     Kind ``ltm/profile/web-acceleration``. Access: manage.
     """
 
+    @property
+    def links(self) -> ProfileWebAccelerationLinks:
+        """Each link of the object with its state."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -12668,7 +13892,7 @@ class ProfileWebAcceleration(Object):
     def cache_uri_pinned(self) -> str | None:
         """cache-uri-pinned."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileWebAcceleration | None:
         """defaults-from."""
     @property
     def metadata_cache_max_size(self) -> int | None:
@@ -12771,7 +13995,9 @@ class ProfileWebAccelerationEdit(Edit):
     def defaults_from(self) -> str | None:
         """defaults-from."""
     @defaults_from.setter
-    def defaults_from(self, value: str) -> None: ...
+    def defaults_from(
+        self, value: ProfileWebAcceleration | Key[ProfileWebAcceleration] | str
+    ) -> None: ...
     def clear_defaults_from(self) -> None: ...
     @property
     def metadata_cache_max_size(self) -> int | None:
@@ -12820,6 +14046,24 @@ class ProfileWebsocket(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
+    @property
+    def compress_mode(self) -> str | None:
+        """compress-mode."""
+    @property
+    def compression(self) -> str | None:
+        """compression."""
+    @property
+    def no_delay(self) -> str | None:
+        """no-delay."""
+    @property
+    def payload_processing_mode(self) -> str | None:
+        """payload-processing-mode."""
+    @property
+    def payload_protocol_profile(self) -> str | None:
+        """payload-protocol-profile."""
+    @property
+    def window_bits(self) -> int | None:
+        """window-bits."""
 
 class ProfileXml(Object):
     """ltm/profile/xml.
@@ -13436,7 +14680,7 @@ class VirtualLinks(ObjectLinks):
     def snatpool(self) -> Link[Snatpool]:
         """snatpool. Legacy SNAT pool name. See the source address translation group."""
     @property
-    def profiles(self) -> Mapping[str, VirtualProfiles]:
+    def profiles(self) -> Mapping[str, VirtualProfile]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
     @property
     def auth(self) -> tuple[Link[AuthProfile], ...]:
@@ -13646,7 +14890,7 @@ class Virtual(Object):
     def fw_staged_policy_rules(self) -> str | None:
         """fw-staged-policy-rules."""
     @property
-    def policies(self) -> Mapping[str, VirtualPolicies]:
+    def policies(self) -> Mapping[str, VirtualPolicy]:
         """policies."""
     @property
     def profiles(self) -> Links[Object]:
@@ -14084,10 +15328,10 @@ class VirtualEdit(Edit):
     def fw_staged_policy_rules(self, value: str) -> None: ...
     def clear_fw_staged_policy_rules(self) -> None: ...
     @property
-    def policies(self) -> PartsEdit[VirtualPoliciesEdit]:
+    def policies(self) -> PartsEdit[VirtualPolicyEdit]:
         """policies."""
     @property
-    def profiles(self) -> PartsEdit[VirtualProfilesEdit]:
+    def profiles(self) -> PartsEdit[VirtualProfileEdit]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
     @property
     def security_nat_rules(self) -> str | None:
@@ -14124,12 +15368,22 @@ class VirtualEdit(Edit):
     ) -> None: ...
     def clear_traffic_classes(self) -> None: ...
 
+class VirtualAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual-address``."""
+
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group."""
+
 class VirtualAddress(Object):
     """ltm/virtual-address.
 
     Kind ``ltm/virtual-address``. Access: read.
     """
 
+    @property
+    def links(self) -> VirtualAddressLinks:
+        """Each link of the object with its state."""
     @property
     def address(self) -> str | None:
         """address."""
@@ -14176,7 +15430,7 @@ class VirtualAddress(Object):
     def spanning(self) -> str | None:
         """spanning. Default: ``disabled``."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
     @property
     def unit(self) -> int | None:
@@ -14231,7 +15485,7 @@ class VirtualFwActive(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class VirtualFwEnforcedPolicyRules(Object):
+class VirtualFwEnforcedPolicyRule(Object):
     """ltm/virtual/fw-enforced-policy-rules.
 
     Kind ``ltm/virtual/fw-enforced-policy-rules``. Access: read.
@@ -14280,7 +15534,7 @@ class VirtualFwEnforcedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class VirtualFwStagedPolicyRules(Object):
+class VirtualFwStagedPolicyRule(Object):
     """ltm/virtual/fw-staged-policy-rules.
 
     Kind ``ltm/virtual/fw-staged-policy-rules``. Access: read.
@@ -14329,51 +15583,51 @@ class VirtualFwStagedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-class VirtualPolicies(Object):
+class VirtualPolicy(Object):
     """ltm/virtual/policies.
 
     Kind ``ltm/virtual/policies``. Access: manage.
     """
 
-    def _edit(self) -> VirtualPoliciesEdit: ...
+    def _edit(self) -> VirtualPolicyEdit: ...
 
-class VirtualPoliciesEdit(Edit):
+class VirtualPolicyEdit(Edit):
     """The changes to one ``ltm/virtual/policies`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
 
-class VirtualProfilesContext(Word):
-    """The words of ``VirtualProfiles.context``."""
+class VirtualProfileContext(Word):
+    """The words of ``VirtualProfile.context``."""
 
     ALL = "all"
     CLIENTSIDE = "clientside"
     SERVERSIDE = "serverside"
 
-class VirtualProfilesLinks(ObjectLinks):
+class VirtualProfileLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual/profiles``."""
 
     @property
     def profile(self) -> Link[Object]:
         """Profile."""
 
-class VirtualProfiles(Object):
+class VirtualProfile(Object):
     """ltm/virtual/profiles.
 
     Kind ``ltm/virtual/profiles``. Access: manage.
     """
 
     @property
-    def links(self) -> VirtualProfilesLinks:
+    def links(self) -> VirtualProfileLinks:
         """Each link of the object with its state."""
     @property
     def profile(self) -> Object | None:
         """Profile."""
     @property
-    def context(self) -> VirtualProfilesContext | None:
+    def context(self) -> VirtualProfileContext | None:
         """Side of the connection. Default: ``all``."""
-    def _edit(self) -> VirtualProfilesEdit: ...
+    def _edit(self) -> VirtualProfileEdit: ...
 
-class VirtualProfilesEdit(Edit):
+class VirtualProfileEdit(Edit):
     """The changes to one ``ltm/virtual/profiles`` in a transaction. Assign a property to set the
     field, and call its ``clear_`` method to give it its default.
     """
@@ -14385,15 +15639,15 @@ class VirtualProfilesEdit(Edit):
     def profile(self, value: Object | Key[Object] | str) -> None: ...
     def clear_profile(self) -> None: ...
     @property
-    def context(self) -> VirtualProfilesContext | None:
+    def context(self) -> VirtualProfileContext | None:
         """Side of the connection. Default: ``all``."""
     @context.setter
     def context(
-        self, value: VirtualProfilesContext | Literal["all", "clientside", "serverside"]
+        self, value: VirtualProfileContext | Literal["all", "clientside", "serverside"]
     ) -> None: ...
     def clear_context(self) -> None: ...
 
-class VirtualSecurityNatRules(Object):
+class VirtualSecurityNatRule(Object):
     """ltm/virtual/security-nat-rules.
 
     Kind ``ltm/virtual/security-nat-rules``. Access: read.
@@ -14428,6 +15682,7 @@ __all__ = [
     "AuthLdap",
     "AuthOcspResponder",
     "AuthProfile",
+    "AuthProfileLinks",
     "AuthRadius",
     "AuthRadiusLinks",
     "AuthRadiusServer",
@@ -14444,6 +15699,7 @@ __all__ = [
     "CipherRule",
     "CipherRuleEdit",
     "ClassificationApplication",
+    "ClassificationApplicationLinks",
     "ClassificationAutoUpdateSettings",
     "ClassificationAutoUpdateStatus",
     "ClassificationCategory",
@@ -14469,7 +15725,7 @@ __all__ = [
     "DataGroupExternalEdit",
     "DataGroupExternalLinks",
     "DataGroupInternal",
-    "DataGroupInternalRecords",
+    "DataGroupInternalRecord",
     "DefaultNodeMonitor",
     "DnsAnalyticsGlobalSettings",
     "DnsCacheGlobalSettings",
@@ -14484,7 +15740,7 @@ __all__ = [
     "DnsDnsExpressDb",
     "DnsDnssecKey",
     "DnsDnssecZone",
-    "DnsDnssecZoneExternalDelegations",
+    "DnsDnssecZoneExternalDelegation",
     "DnsDnssecZoneLinks",
     "DnsHpkeKey",
     "DnsHpkeProfile",
@@ -14494,6 +15750,7 @@ __all__ = [
     "DnsZoneLinks",
     "EvictionPolicy",
     "GlobalSettingsConnection",
+    "GlobalSettingsConnectionLinks",
     "GlobalSettingsGeneral",
     "GlobalSettingsRule",
     "GlobalSettingsTrafficControl",
@@ -14517,34 +15774,39 @@ __all__ = [
     "MessageRoutingDiameterPmbrStatsRouter",
     "MessageRoutingDiameterPmbrStatsSession",
     "MessageRoutingDiameterProfileRouter",
+    "MessageRoutingDiameterProfileRouterLinks",
     "MessageRoutingDiameterProfileSession",
     "MessageRoutingDiameterRoute",
     "MessageRoutingDiameterTransportConfig",
-    "MessageRoutingDiameterTransportConfigProfiles",
+    "MessageRoutingDiameterTransportConfigProfile",
     "MessageRoutingGenericPeer",
     "MessageRoutingGenericPmbrStatsProtocol",
     "MessageRoutingGenericPmbrStatsRouter",
     "MessageRoutingGenericProtocol",
     "MessageRoutingGenericRoute",
     "MessageRoutingGenericRouter",
+    "MessageRoutingGenericRouterLinks",
     "MessageRoutingGenericTransportConfig",
-    "MessageRoutingGenericTransportConfigProfiles",
+    "MessageRoutingGenericTransportConfigProfile",
     "MessageRoutingMqttPeer",
     "MessageRoutingMqttPmbrStatsRouter",
     "MessageRoutingMqttPmbrStatsSession",
     "MessageRoutingMqttProfileRouter",
+    "MessageRoutingMqttProfileRouterLinks",
     "MessageRoutingMqttProfileSession",
     "MessageRoutingMqttRoute",
     "MessageRoutingMqttTransportConfig",
-    "MessageRoutingMqttTransportConfigProfiles",
+    "MessageRoutingMqttTransportConfigProfile",
     "MessageRoutingSipPeer",
     "MessageRoutingSipPmbrStatsRouter",
     "MessageRoutingSipPmbrStatsSession",
     "MessageRoutingSipProfileRouter",
+    "MessageRoutingSipProfileRouterLinks",
     "MessageRoutingSipProfileSession",
+    "MessageRoutingSipProfileSessionLinks",
     "MessageRoutingSipRoute",
     "MessageRoutingSipTransportConfig",
-    "MessageRoutingSipTransportConfigProfiles",
+    "MessageRoutingSipTransportConfigProfile",
     "MonitorArp",
     "MonitorDiameter",
     "MonitorDns",
@@ -14606,25 +15868,27 @@ __all__ = [
     "PersistenceSsl",
     "PersistenceUniversal",
     "Policy",
-    "PolicyRules",
-    "PolicyRulesActions",
-    "PolicyRulesConditions",
+    "PolicyLinks",
+    "PolicyRule",
+    "PolicyRuleAction",
+    "PolicyRuleCondition",
     "PolicyStrategy",
-    "PolicyStrategyOperands",
+    "PolicyStrategyOperand",
     "Pool",
     "PoolEdit",
     "PoolLinks",
-    "PoolMembers",
-    "PoolMembersEdit",
-    "PoolMembersLinks",
+    "PoolMember",
+    "PoolMemberEdit",
+    "PoolMemberLinks",
     "PoolMinUpMembersAction",
     "PoolServiceDownAction",
     "ProfileAimcp",
     "ProfileAnalytics",
-    "ProfileAnalyticsAlerts",
+    "ProfileAnalyticsAlert",
     "ProfileAnalyticsTrafficCapture",
     "ProfileCertificateAuthority",
     "ProfileClassification",
+    "ProfileClassificationLinks",
     "ProfileClientLdap",
     "ProfileClientSsl",
     "ProfileClientSslAuthenticate",
@@ -14638,7 +15902,9 @@ __all__ = [
     "ProfileClientSslSecureRenegotiation",
     "ProfileConnector",
     "ProfileDhcpv4",
+    "ProfileDhcpv4Links",
     "ProfileDhcpv6",
+    "ProfileDhcpv6Links",
     "ProfileDiameter",
     "ProfileDns",
     "ProfileDnsLogging",
@@ -14647,6 +15913,7 @@ __all__ = [
     "ProfileFasthttp",
     "ProfileFastl4",
     "ProfileFastl4Edit",
+    "ProfileFastl4Links",
     "ProfileFix",
     "ProfileFtp",
     "ProfileGeoredundancy",
@@ -14659,6 +15926,7 @@ __all__ = [
     "ProfileHttp3",
     "ProfileHttpCompression",
     "ProfileHttpCompressionEdit",
+    "ProfileHttpCompressionLinks",
     "ProfileHttpEdit",
     "ProfileHttpProxyConnect",
     "ProfileHttprouter",
@@ -14688,12 +15956,14 @@ __all__ = [
     "ProfileQoe",
     "ProfileQuic",
     "ProfileRadius",
+    "ProfileRadiusLinks",
     "ProfileRamcache",
     "ProfileRequestAdapt",
     "ProfileRequestLog",
     "ProfileResponseAdapt",
     "ProfileRewrite",
-    "ProfileRewriteUriRules",
+    "ProfileRewriteLinks",
+    "ProfileRewriteUriRule",
     "ProfileRtsp",
     "ProfileSctp",
     "ProfileSctpLinks",
@@ -14710,6 +15980,7 @@ __all__ = [
     "ProfileSmtp",
     "ProfileSmtps",
     "ProfileSocks",
+    "ProfileSocksLinks",
     "ProfileSplitsessionclient",
     "ProfileSplitsessionserver",
     "ProfileSse",
@@ -14719,15 +15990,19 @@ __all__ = [
     "ProfileTcp",
     "ProfileTcpAnalytics",
     "ProfileTcpEdit",
+    "ProfileTcpLinks",
     "ProfileTdr",
-    "ProfileTdrFilters",
+    "ProfileTdrFilter",
+    "ProfileTdrLinks",
     "ProfileTftp",
     "ProfileTrafficAcceleration",
     "ProfileUdp",
     "ProfileUdpEdit",
+    "ProfileUdpLinks",
     "ProfileWaCache",
     "ProfileWebAcceleration",
     "ProfileWebAccelerationEdit",
+    "ProfileWebAccelerationLinks",
     "ProfileWebSecurity",
     "ProfileWebsocket",
     "ProfileXml",
@@ -14750,20 +16025,21 @@ __all__ = [
     "UrlcatQuery",
     "Virtual",
     "VirtualAddress",
+    "VirtualAddressLinks",
     "VirtualAutoLasthop",
     "VirtualEdit",
     "VirtualFwActive",
-    "VirtualFwEnforcedPolicyRules",
-    "VirtualFwStagedPolicyRules",
+    "VirtualFwEnforcedPolicyRule",
+    "VirtualFwStagedPolicyRule",
     "VirtualLinks",
-    "VirtualPolicies",
-    "VirtualPoliciesEdit",
-    "VirtualProfiles",
-    "VirtualProfilesContext",
-    "VirtualProfilesEdit",
-    "VirtualProfilesLinks",
+    "VirtualPolicy",
+    "VirtualPolicyEdit",
+    "VirtualProfile",
+    "VirtualProfileContext",
+    "VirtualProfileEdit",
+    "VirtualProfileLinks",
     "VirtualRateLimitMode",
-    "VirtualSecurityNatRules",
+    "VirtualSecurityNatRule",
     "VirtualServiceDownImmediateAction",
     "VirtualSourcePort",
 ]

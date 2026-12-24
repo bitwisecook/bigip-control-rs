@@ -25,6 +25,7 @@ pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
 pub mod variables;
+pub mod waf;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -512,13 +513,19 @@ pub fn plan_with(
         }
         planner.edit(edit);
     }
-    names::check(baselines, edits, &mut planner.plan);
-    parts::check_places(baselines, &mut planner.plan);
-    parts::check_waf_rules(baselines, &mut planner.plan);
-    parts::check_web_security(baselines, &mut planner.plan);
-    parts::check_servers(&mut planner.plan);
+    waf::delete_with_url(baselines, &mut planner.plan);
+    waf::clear_details(baselines, &mut planner.plan);
+    check(baselines, edits, &mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
+}
+
+fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
+    names::check(baselines, edits, plan);
+    parts::check_places(baselines, plan);
+    parts::check_waf_rules(baselines, plan);
+    parts::check_web_security(baselines, plan);
+    parts::check_servers(plan);
 }
 
 /// The part of an object that a field path names: by the field and the name
@@ -1035,24 +1042,7 @@ impl Planner<'_> {
             },
         };
         if !same {
-            let inverse = if object.fields.contains_key(DECLARED_PROTECTED) {
-                self.plan.irreversible.push(blocker(
-                    Class::Unsupported,
-                    "bigip.preview.irreversible",
-                    format!(
-                        "the replacement of {key} cannot be undone: the observed application has protected inputs that a declaration cannot give back"
-                    ),
-                    key,
-                ));
-                Change::Irreversible
-            } else {
-                match restore(&before) {
-                    Change::Set(value) => {
-                        Change::Set(parts::writable(&object.key.kind, &field, value))
-                    }
-                    other => other,
-                }
-            };
+            let inverse = self.inverse(key, path, object, &field, &before);
             self.plan.operations.push(Operation {
                 target: object.key.clone(),
                 field: Some(field),
@@ -1072,6 +1062,39 @@ impl Planner<'_> {
             },
             baseline: baseline.provenance.revision,
         });
+    }
+
+    /// The change that gives a field its earlier state back.
+    fn inverse(
+        &mut self,
+        key: &ObjectRef,
+        path: &FieldPath,
+        object: &Observation,
+        field: &str,
+        before: &FieldState,
+    ) -> Change {
+        let why = if object.fields.contains_key(DECLARED_PROTECTED) {
+            format!(
+                "the replacement of {key} cannot be undone: the observed application has protected inputs that a declaration cannot give back"
+            )
+        } else {
+            match restore(before) {
+                Change::Clear if waf::stays(object, field) => {
+                    format!("{key} {path} cannot be undone: BIG-IP does not clear this value")
+                }
+                Change::Set(value) => {
+                    return Change::Set(parts::writable(&object.key.kind, field, value));
+                }
+                other => return other,
+            }
+        };
+        self.plan.irreversible.push(blocker(
+            Class::Unsupported,
+            "bigip.preview.irreversible",
+            why,
+            key,
+        ));
+        Change::Irreversible
     }
 
     /// A secret field of an object that this plan creates. The delete of the

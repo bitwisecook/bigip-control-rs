@@ -12,11 +12,16 @@ import (
 )
 
 func ExampleParseMonitorPolicy() {
+	// The empty client finds the bigip-control-bridge program on PATH.
 	client := bigip.Client{}
+
+	// Read a monitor rule in the syntax of tmsh.
 	policy, err := model.ParseMonitorPolicy(context.Background(), client, "/Common/tcp")
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
+
+	// Show the mode of the rule, and the monitors in it.
 	fmt.Println(policy.Mode, policy.Monitors)
 }

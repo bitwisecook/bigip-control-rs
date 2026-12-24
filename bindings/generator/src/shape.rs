@@ -108,7 +108,7 @@ impl Module {
         if field.shape() != Shape::Words {
             return None;
         }
-        let name = class_name(language, &format!("{}/{}", kind.id, field.label));
+        let name = class_name(language, &format!("{}/{}", kind.one, field.label));
         let taken = self.kinds.iter().any(|kind| kind.class(language) == name);
         Some(if taken { format!("{name}Word") } else { name })
     }

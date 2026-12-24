@@ -8,39 +8,223 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
- * asm/signatures.
+ * Attack signature.
  *
- * <p>Kind <code>asm/signatures</code>. Access: refer.
+ * <p>Kind <code>asm/signatures</code>. Access: manage.
  */
-public final class Signatures extends TypedObject {
+public final class Signatures extends TypedObject implements Named<Signatures> {
     /** The kind. */
     public static final String KIND = "asm/signatures";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Signatures(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public Signatures(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * Name. Only a replacement of the object changes it.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, Signatures> allIn(View view) {
-        return all(view, KIND, Signatures::new);
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
+
+    /**
+     * User-defined. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> userDefined() {
+        return readFlag("user-defined");
+    }
+
+    /**
+     * Apply to.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SignatureType> signatureType() {
+        return readWord("signature-type", SignatureType.values());
+    }
+
+    /**
+     * Attack type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> attackType() {
+        return readText("attack-type");
+    }
+
+    /**
+     * Systems. One system on each line. A space in a name is %20. The order has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> systems() {
+        return readText("systems");
+    }
+
+    /**
+     * Accuracy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Accuracy> accuracy() {
+        return readWord("accuracy", Accuracy.values());
+    }
+
+    /**
+     * Risk.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Risk> risk() {
+        return readWord("risk", Risk.values());
+    }
+
+    /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * Rule.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> rule() {
+        return readText("rule");
+    }
+
+    /**
+     * Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the
+     * comparison, the context, true to match the case, and the value. A space in a value is %20.
+     * The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> keywords() {
+        return readText("keywords");
+    }
+
+    /**
+     * Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device
+     * sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tag() {
+        return readText("tag");
+    }
+
+    /** The words of <code>signature-type</code>. */
+    public enum SignatureType implements Word {
+        /** <code>request</code>. */
+        REQUEST("request"),
+        /** <code>response</code>. */
+        RESPONSE("response"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SignatureType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>accuracy</code>. */
+    public enum Accuracy implements Word {
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Accuracy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>risk</code>. */
+    public enum Risk implements Word {
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Risk(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

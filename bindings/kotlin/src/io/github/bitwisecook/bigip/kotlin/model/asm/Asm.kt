@@ -11,34 +11,218 @@
 package io.github.bitwisecook.bigip.kotlin.model.asm
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.PartsEdit
+import io.github.bitwisecook.bigip.model.asm.ActionItems
+import io.github.bitwisecook.bigip.model.asm.AdvancedSettings
+import io.github.bitwisecook.bigip.model.asm.AttackTypes
+import io.github.bitwisecook.bigip.model.asm.FileContentDetectionFormats
+import io.github.bitwisecook.bigip.model.asm.HttpMethods
+import io.github.bitwisecook.bigip.model.asm.IncidentTypes
+import io.github.bitwisecook.bigip.model.asm.OwaspPolicyScore
+import io.github.bitwisecook.bigip.model.asm.OwaspPolicySetting
 import io.github.bitwisecook.bigip.model.asm.Policy
+import io.github.bitwisecook.bigip.model.asm.PolicyAccessProfile
+import io.github.bitwisecook.bigip.model.asm.PolicyAccessProfileEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyBruteForce
+import io.github.bitwisecook.bigip.model.asm.PolicyBruteForceEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyBuildingDisallowedFiletypes
 import io.github.bitwisecook.bigip.model.asm.PolicyCookie
 import io.github.bitwisecook.bigip.model.asm.PolicyCookieEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyCsrfUrl
+import io.github.bitwisecook.bigip.model.asm.PolicyCsrfUrlEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyDeceptionResponsePage
+import io.github.bitwisecook.bigip.model.asm.PolicyDeceptionResponsePageEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyDisallowedGeolocation
+import io.github.bitwisecook.bigip.model.asm.PolicyDisallowedGeolocationEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyFiletype
 import io.github.bitwisecook.bigip.model.asm.PolicyFiletypeEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyFlow
+import io.github.bitwisecook.bigip.model.asm.PolicyFlowEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyFlowParameter
+import io.github.bitwisecook.bigip.model.asm.PolicyFlowParameterEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyHeader
 import io.github.bitwisecook.bigip.model.asm.PolicyHeaderEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyHostName
 import io.github.bitwisecook.bigip.model.asm.PolicyHostNameEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyIpException
+import io.github.bitwisecook.bigip.model.asm.PolicyIpExceptionEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyLoginPage
+import io.github.bitwisecook.bigip.model.asm.PolicyLoginPageEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyMethod
 import io.github.bitwisecook.bigip.model.asm.PolicyMethodEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyMicroservice
+import io.github.bitwisecook.bigip.model.asm.PolicyMicroserviceEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyNavigationParameter
+import io.github.bitwisecook.bigip.model.asm.PolicyNavigationParameterEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyParameter
 import io.github.bitwisecook.bigip.model.asm.PolicyParameterEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyRedirectionDomain
+import io.github.bitwisecook.bigip.model.asm.PolicyRedirectionDomainEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyResponsePage
+import io.github.bitwisecook.bigip.model.asm.PolicyResponsePageEdit
+import io.github.bitwisecook.bigip.model.asm.PolicySection
+import io.github.bitwisecook.bigip.model.asm.PolicySectionEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyServerTechnology
+import io.github.bitwisecook.bigip.model.asm.PolicyServerTechnologyEdit
 import io.github.bitwisecook.bigip.model.asm.PolicySignatureSet
 import io.github.bitwisecook.bigip.model.asm.PolicySignatureSetEdit
+import io.github.bitwisecook.bigip.model.asm.PolicySsrfHost
+import io.github.bitwisecook.bigip.model.asm.PolicySsrfHostEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyTemplates
 import io.github.bitwisecook.bigip.model.asm.PolicyUrl
 import io.github.bitwisecook.bigip.model.asm.PolicyUrlEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyUrlParameter
+import io.github.bitwisecook.bigip.model.asm.PolicyUrlParameterEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyWebhook
+import io.github.bitwisecook.bigip.model.asm.PolicyWebhookEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyWebsocketUrl
+import io.github.bitwisecook.bigip.model.asm.PolicyWebsocketUrlEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyXmlProfile
+import io.github.bitwisecook.bigip.model.asm.PolicyXmlProfileEdit
+import io.github.bitwisecook.bigip.model.asm.Refinements
+import io.github.bitwisecook.bigip.model.asm.ResponseCodes
+import io.github.bitwisecook.bigip.model.asm.Sections
+import io.github.bitwisecook.bigip.model.asm.ServerTechnologies
+import io.github.bitwisecook.bigip.model.asm.SignatureSets
+import io.github.bitwisecook.bigip.model.asm.SignatureSetsEdit
+import io.github.bitwisecook.bigip.model.asm.SignatureStatuses
+import io.github.bitwisecook.bigip.model.asm.SignatureSystemGroups
+import io.github.bitwisecook.bigip.model.asm.SignatureSystems
+import io.github.bitwisecook.bigip.model.asm.Signatures
+import io.github.bitwisecook.bigip.model.asm.SignaturesEdit
+import io.github.bitwisecook.bigip.model.asm.SubViolationsEvasions
+import io.github.bitwisecook.bigip.model.asm.SubViolationsHttpProtocols
+import io.github.bitwisecook.bigip.model.asm.SubViolationsWebServicesSecurities
+import io.github.bitwisecook.bigip.model.asm.TasksApplyPolicy
+import io.github.bitwisecook.bigip.model.asm.TasksBulk
+import io.github.bitwisecook.bigip.model.asm.Violations
+import io.github.bitwisecook.bigip.model.asm.VirtualServerProfiles
+
+/** created-date-time. */
+val ActionItems.createdDateTime: String?
+    get() = createdDateTime().orElse(null)
+
+/** id. */
+val ActionItems.id: String?
+    get() = id().orElse(null)
+
+/** message. */
+val ActionItems.message: String?
+    get() = message().orElse(null)
+
+/** severity. */
+val ActionItems.severity: String?
+    get() = severity().orElse(null)
+
+/** type. */
+val ActionItems.type: String?
+    get() = type().orElse(null)
+
+/** format. */
+val AdvancedSettings.format: String?
+    get() = format().orElse(null)
+
+/** id. */
+val AdvancedSettings.id: String?
+    get() = id().orElse(null)
+
+/** is-user-defined. */
+val AdvancedSettings.isUserDefined: Boolean?
+    get() = isUserDefined().orElse(null)
+
+/** max-value. */
+val AdvancedSettings.maxValue: Long?
+    get() = maxValue().orNull()
+
+/** min-value. */
+val AdvancedSettings.minValue: Long?
+    get() = minValue().orNull()
+
+/** units. */
+val AdvancedSettings.units: String?
+    get() = units().orElse(null)
+
+/** description. */
+val AttackTypes.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val AttackTypes.id: String?
+    get() = id().orElse(null)
+
+/** format-type. */
+val FileContentDetectionFormats.formatType: String?
+    get() = formatType().orElse(null)
+
+/** id. */
+val FileContentDetectionFormats.id: String?
+    get() = id().orElse(null)
+
+/** default-act-as. */
+val HttpMethods.defaultActAs: String?
+    get() = defaultActAs().orElse(null)
+
+/** id. */
+val HttpMethods.id: String?
+    get() = id().orElse(null)
+
+/** is-user-defined. */
+val HttpMethods.isUserDefined: Boolean?
+    get() = isUserDefined().orElse(null)
+
+/** method-name. */
+val HttpMethods.methodName: String?
+    get() = methodName().orElse(null)
+
+/** display-name. */
+val IncidentTypes.displayName: String?
+    get() = displayName().orElse(null)
+
+/** id. */
+val IncidentTypes.id: String?
+    get() = id().orElse(null)
+
+/** error-message. */
+val OwaspPolicyScore.errorMessage: String?
+    get() = errorMessage().orElse(null)
+
+/** last-update-micros. */
+val OwaspPolicyScore.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-id. */
+val OwaspPolicyScore.policyId: String?
+    get() = policyId().orElse(null)
+
+/** policy-score. */
+val OwaspPolicyScore.policyScore: Long?
+    get() = policyScore().orNull()
+
+/** signature-staging-enabled. */
+val OwaspPolicyScore.signatureStagingEnabled: Boolean?
+    get() = signatureStagingEnabled().orElse(null)
+
+/** last-update-micros. */
+val OwaspPolicySetting.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** policy-id. */
+val OwaspPolicySetting.policyId: String?
+    get() = policyId().orElse(null)
 
 /** Description. */
 val Policy.description: String?
     get() = description().orElse(null)
 
 /** Enforcement mode. */
-val Policy.enforcementMode: String?
+val Policy.enforcementMode: Policy.EnforcementMode?
     get() = enforcementMode().orElse(null)
 
 /** Application language. Only a replacement of the object changes it. */
@@ -78,7 +262,7 @@ val Policy.maskCreditCardNumbersInRequest: Boolean?
     get() = maskCreditCardNumbersInRequest().orElse(null)
 
 /** Handling of path parameters. */
-val Policy.pathParameterHandling: String?
+val Policy.pathParameterHandling: Policy.PathParameterHandling?
     get() = pathParameterHandling().orElse(null)
 
 /** Trigger WAF iRule events. */
@@ -110,7 +294,7 @@ val Policy.databaseProtectionEnabled: Boolean?
     get() = databaseProtectionEnabled().orElse(null)
 
 /** Source of the user for database protection. */
-val Policy.databaseProtectionUserSource: String?
+val Policy.databaseProtectionUserSource: Policy.DatabaseProtectionUserSource?
     get() = databaseProtectionUserSource().orElse(null)
 
 /** Inspect file uploads for viruses. */
@@ -124,6 +308,107 @@ val Policy.fullyAutomaticLearning: Boolean?
 /** Learning mode. */
 val Policy.learningMode: String?
     get() = learningMode().orElse(null)
+
+/** Allowed response status codes. One code on each line. The order has no meaning. */
+val Policy.allowedResponseCodes: String?
+    get() = allowedResponseCodes().orElse(null)
+
+/** Custom XFF headers. One header on each line. The order has no meaning. */
+val Policy.customXffHeaders: String?
+    get() = customXffHeaders().orElse(null)
+
+/** Dynamic session ID in the URL. */
+val Policy.useDynamicSessionIdInUrl: Boolean?
+    get() = useDynamicSessionIdInUrl().orElse(null)
+
+/**
+ * Regular expression of a dynamic session ID. BIG-IP keeps it only while
+ * use-dynamic-session-id-in-url is true.
+ */
+val Policy.dynamicSessionIdInUrl: String?
+    get() = dynamicSessionIdInUrl().orElse(null)
+
+/**
+ * Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url
+ * is true.
+ */
+val Policy.dynamicSessionIdDescription: String?
+    get() = dynamicSessionIdDescription().orElse(null)
+
+/** Automatic apply: frequency. */
+val Policy.autoApplyFrequency: Policy.AutoApplyFrequency?
+    get() = autoApplyFrequency().orElse(null)
+
+/** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+val Policy.autoApplyOnAllDays: Boolean?
+    get() = autoApplyOnAllDays().orElse(null)
+
+/**
+ * Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnMondays: Boolean?
+    get() = autoApplyOnMondays().orElse(null)
+
+/**
+ * Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnTuesdays: Boolean?
+    get() = autoApplyOnTuesdays().orElse(null)
+
+/**
+ * Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnWednesdays: Boolean?
+    get() = autoApplyOnWednesdays().orElse(null)
+
+/**
+ * Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnThursdays: Boolean?
+    get() = autoApplyOnThursdays().orElse(null)
+
+/**
+ * Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnFridays: Boolean?
+    get() = autoApplyOnFridays().orElse(null)
+
+/**
+ * Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnSaturdays: Boolean?
+    get() = autoApplyOnSaturdays().orElse(null)
+
+/**
+ * Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnSundays: Boolean?
+    get() = autoApplyOnSundays().orElse(null)
+
+/** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+val Policy.autoApplyAtAllTimes: Boolean?
+    get() = autoApplyAtAllTimes().orElse(null)
+
+/**
+ * Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+ * scheduled and auto-apply-at-all-times is false.
+ */
+val Policy.autoApplyStartTime: String?
+    get() = autoApplyStartTime().orElse(null)
+
+/**
+ * Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled
+ * and auto-apply-at-all-times is false.
+ */
+val Policy.autoApplyEndTime: String?
+    get() = autoApplyEndTime().orElse(null)
 
 /** Minimum accuracy of signatures that are added automatically. */
 val Policy.minimumAccuracyForAutoAddedSignatures: String?
@@ -162,7 +447,7 @@ val Policy.dataGuardMaskData: Boolean?
     get() = dataGuardMaskData().orElse(null)
 
 /** Data guard: URLs that it applies to. */
-val Policy.dataGuardEnforcementMode: String?
+val Policy.dataGuardEnforcementMode: Policy.DataGuardEnforcementMode?
     get() = dataGuardEnforcementMode().orElse(null)
 
 /** Data guard: last digits of a card number to show. */
@@ -173,17 +458,106 @@ val Policy.dataGuardLastCcnDigitsToExpose: Long?
 val Policy.dataGuardLastSsnDigitsToExpose: Long?
     get() = dataGuardLastSsnDigitsToExpose().orNull()
 
+/**
+ * Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the
+ * list does.
+ */
+val Policy.dataGuardEnforcementUrls: String?
+    get() = dataGuardEnforcementUrls().orElse(null)
+
+/**
+ * Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only
+ * while data-guard-custom-patterns is true.
+ */
+val Policy.dataGuardCustomPatternList: String?
+    get() = dataGuardCustomPatternList().orElse(null)
+
+/**
+ * Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+val Policy.dataGuardFirstCustomCharactersToExpose: Long?
+    get() = dataGuardFirstCustomCharactersToExpose().orNull()
+
+/**
+ * Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+val Policy.dataGuardLastCustomCharactersToExpose: Long?
+    get() = dataGuardLastCustomCharactersToExpose().orNull()
+
+/**
+ * Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps
+ * it only while data-guard-exception-patterns is true.
+ */
+val Policy.dataGuardExceptionPatternList: String?
+    get() = dataGuardExceptionPatternList().orElse(null)
+
 /** CSRF protection. */
 val Policy.csrfProtectionEnabled: Boolean?
     get() = csrfProtectionEnabled().orElse(null)
 
 /** CSRF token expiration, in seconds. */
-val Policy.csrfExpirationTime: Long?
-    get() = csrfExpirationTime().orNull()
+val Policy.csrfExpirationTime: NumberOrWord?
+    get() = csrfExpirationTime().orElse(null)
 
 /** CSRF protection for HTTPS only. */
 val Policy.csrfSslOnly: Boolean?
     get() = csrfSslOnly().orElse(null)
+
+/** Login enforcement: URLs that need a login. One URL on each line. */
+val Policy.loginEnforcementAuthenticatedUrls: String?
+    get() = loginEnforcementAuthenticatedUrls().orElse(null)
+
+/** Login enforcement: expiration time, in seconds. */
+val Policy.loginEnforcementExpirationTime: NumberOrWord?
+    get() = loginEnforcementExpirationTime().orElse(null)
+
+/** Data Guard: file formats. The name of one format on each line. The order has no meaning. */
+val Policy.dataGuardFileContentFormats: String?
+    get() = dataGuardFileContentFormats().orElse(null)
+
+/**
+ * Logout pages. One page on each line: the URL, then the text that the request has and the text
+ * that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has
+ * no meaning.
+ */
+val Policy.logoutUrls: String?
+    get() = logoutUrls().orElse(null)
+
+/** IP address intelligence. Default: `false`. */
+val Policy.ipIntelligence: Boolean?
+    get() = ipIntelligence().orElse(null)
+
+/**
+ * IP address intelligence: categories. One category on each line: its name, then alarm and block as
+ * true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has
+ * no meaning.
+ */
+val Policy.ipIntelligenceCategories: String?
+    get() = ipIntelligenceCategories().orElse(null)
+
+/** Redirection protection. Default: `false`. */
+val Policy.redirectionProtection: Boolean?
+    get() = redirectionProtection().orElse(null)
+
+/** Deception response pages by attack type. */
+val Policy.deceptionByAttackType: Boolean?
+    get() = deceptionByAttackType().orElse(null)
+
+/** Custom deception response pages. */
+val Policy.deceptionCustomResponses: Boolean?
+    get() = deceptionCustomResponses().orElse(null)
+
+/** Server technology of the deception response pages. */
+val Policy.deceptionServerTechnology: String?
+    get() = deceptionServerTechnology().orElse(null)
+
+/**
+ * Status codes of the deception response pages. One code on each line. The order has no meaning.
+ */
+val Policy.deceptionStatusCodes: String?
+    get() = deceptionStatusCodes().orElse(null)
 
 /** URLs. */
 val Policy.urls: Map<String, PolicyUrl>
@@ -217,188 +591,687 @@ val Policy.signatureSets: Map<String, PolicySignatureSet>
 val Policy.hostNames: Map<String, PolicyHostName>
     get() = hostNames()
 
-/** Returns the edit of a `asm/policy` in this transaction. No I/O. */
-fun Transaction.edit(target: Policy): PolicyEdit = edit(target.key(), ::PolicyEdit)
+/** Disallowed geolocations. Each country that is not here is allowed. */
+val Policy.disallowedGeolocations: Map<String, PolicyDisallowedGeolocation>
+    get() = disallowedGeolocations()
+
+/** Server technologies. */
+val Policy.serverTechnologies: Map<String, PolicyServerTechnology>
+    get() = serverTechnologies()
+
+/** XML profiles. */
+val Policy.xmlProfiles: Map<String, PolicyXmlProfile>
+    get() = xmlProfiles()
+
+/** WebSocket URLs. */
+val Policy.websocketUrls: Map<String, PolicyWebsocketUrl>
+    get() = websocketUrls()
+
+/** Login pages. */
+val Policy.loginPages: Map<String, PolicyLoginPage>
+    get() = loginPages()
+
+/** Brute force protection. */
+val Policy.bruteForceProtections: Map<String, PolicyBruteForce>
+    get() = bruteForceProtections()
+
+/** Navigation parameters. */
+val Policy.navigationParameters: Map<String, PolicyNavigationParameter>
+    get() = navigationParameters()
+
+/** Flows. */
+val Policy.flows: Map<String, PolicyFlow>
+    get() = flows()
+
+/** Parameters of a URL. */
+val Policy.urlParameters: Map<String, PolicyUrlParameter>
+    get() = urlParameters()
+
+/** Parameters of a flow. */
+val Policy.flowParameters: Map<String, PolicyFlowParameter>
+    get() = flowParameters()
+
+/** Access profiles. */
+val Policy.accessProfiles: Map<String, PolicyAccessProfile>
+    get() = accessProfiles()
+
+/** IP address exceptions. */
+val Policy.ipExceptions: Map<String, PolicyIpException>
+    get() = ipExceptions()
+
+/** Redirection domains. */
+val Policy.redirectionDomains: Map<String, PolicyRedirectionDomain>
+    get() = redirectionDomains()
+
+/** CSRF URLs. */
+val Policy.csrfUrls: Map<String, PolicyCsrfUrl>
+    get() = csrfUrls()
+
+/** SSRF hosts. */
+val Policy.ssrfHosts: Map<String, PolicySsrfHost>
+    get() = ssrfHosts()
+
+/** Webhooks. */
+val Policy.webhooks: Map<String, PolicyWebhook>
+    get() = webhooks()
+
+/** Response pages. */
+val Policy.responsePages: Map<String, PolicyResponsePage>
+    get() = responsePages()
+
+/** Deception response pages. */
+val Policy.deceptionResponsePages: Map<String, PolicyDeceptionResponsePage>
+    get() = deceptionResponsePages()
+
+/** Microservices. */
+val Policy.microservices: Map<String, PolicyMicroservice>
+    get() = microservices()
+
+/** Inheritance of the sections. */
+val Policy.sections: Map<String, PolicySection>
+    get() = sections()
+
+/**
+ * Edits a `asm/policy` in this transaction, in a block or with the edit that it returns. No I/O.
+ */
+fun Transaction.edit(target: Named<Policy>, block: PolicyEdit.() -> Unit = {}): PolicyEdit =
+    PolicyEdit(draft, target).apply(block)
 
 /** Description. */
 var PolicyEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Enforcement mode. */
-var PolicyEdit.enforcementMode: String
-    get() = writeOnly("enforcement-mode")
-    set(value) = setEnforcementMode(value)
+var PolicyEdit.enforcementMode: Policy.EnforcementMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("enforcement-mode")
+    set(value) {
+        setEnforcementMode(value)
+    }
 
 /** Application language. Only a replacement of the object changes it. */
 var PolicyEdit.applicationLanguage: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("application-language")
-    set(value) = setApplicationLanguage(value)
+    set(value) {
+        setApplicationLanguage(value)
+    }
 
 /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
 var PolicyEdit.caseInsensitive: Boolean
-    get() = writeOnly("case-insensitive")
-    set(value) = setCaseInsensitive(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("case-insensitive")
+    set(value) {
+        setCaseInsensitive(value)
+    }
 
 /** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
 var PolicyEdit.protocolIndependent: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("protocol-independent")
-    set(value) = setProtocolIndependent(value)
+    set(value) {
+        setProtocolIndependent(value)
+    }
 
 /** Passive mode. Default: `false`. */
 var PolicyEdit.enablePassiveMode: Boolean
-    get() = writeOnly("enable-passive-mode")
-    set(value) = setEnablePassiveMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("enable-passive-mode")
+    set(value) {
+        setEnablePassiveMode(value)
+    }
 
 /** Policy type. Default: `security`. Only a replacement of the object changes it. */
 var PolicyEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** Enforcement readiness period, in days. */
 var PolicyEdit.enforcementReadinessPeriod: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("enforcement-readiness-period")
-    set(value) = setEnforcementReadinessPeriod(value)
+    set(value) {
+        setEnforcementReadinessPeriod(value)
+    }
 
 /** Mask credit card numbers in the request log. */
 var PolicyEdit.maskCreditCardNumbersInRequest: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("mask-credit-card-numbers-in-request")
-    set(value) = setMaskCreditCardNumbersInRequest(value)
+    set(value) {
+        setMaskCreditCardNumbersInRequest(value)
+    }
 
 /** Handling of path parameters. */
-var PolicyEdit.pathParameterHandling: String
+var PolicyEdit.pathParameterHandling: Policy.PathParameterHandling
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("path-parameter-handling")
-    set(value) = setPathParameterHandling(value)
+    set(value) {
+        setPathParameterHandling(value)
+    }
 
 /** Trigger WAF iRule events. */
 var PolicyEdit.triggerAsmIruleEvent: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("trigger-asm-irule-event")
-    set(value) = setTriggerAsmIruleEvent(value)
+    set(value) {
+        setTriggerAsmIruleEvent(value)
+    }
 
 /** Trust the XFF header. */
 var PolicyEdit.trustXff: Boolean
-    get() = writeOnly("trust-xff")
-    set(value) = setTrustXff(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("trust-xff")
+    set(value) {
+        setTrustXff(value)
+    }
 
 /** Event correlation. */
 var PolicyEdit.enableEventCorrelation: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("enable-event-correlation")
-    set(value) = setEnableEventCorrelation(value)
+    set(value) {
+        setEnableEventCorrelation(value)
+    }
 
 /** Behavioural enforcement. */
 var PolicyEdit.enableBehavioralEnforcement: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("enable-behavioral-enforcement")
-    set(value) = setEnableBehavioralEnforcement(value)
+    set(value) {
+        setEnableBehavioralEnforcement(value)
+    }
 
 /** Maximum cookie header length. */
 var PolicyEdit.maximumCookieHeaderLength: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("maximum-cookie-header-length")
-    set(value) = setMaximumCookieHeaderLength(value)
+    set(value) {
+        setMaximumCookieHeaderLength(value)
+    }
 
 /** Maximum HTTP header length. */
 var PolicyEdit.maximumHttpHeaderLength: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("maximum-http-header-length")
-    set(value) = setMaximumHttpHeaderLength(value)
+    set(value) {
+        setMaximumHttpHeaderLength(value)
+    }
 
 /** Database protection. */
 var PolicyEdit.databaseProtectionEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("database-protection-enabled")
-    set(value) = setDatabaseProtectionEnabled(value)
+    set(value) {
+        setDatabaseProtectionEnabled(value)
+    }
 
 /** Source of the user for database protection. */
-var PolicyEdit.databaseProtectionUserSource: String
+var PolicyEdit.databaseProtectionUserSource: Policy.DatabaseProtectionUserSource
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("database-protection-user-source")
-    set(value) = setDatabaseProtectionUserSource(value)
+    set(value) {
+        setDatabaseProtectionUserSource(value)
+    }
 
 /** Inspect file uploads for viruses. */
 var PolicyEdit.inspectHttpUploads: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("inspect-http-uploads")
-    set(value) = setInspectHttpUploads(value)
+    set(value) {
+        setInspectHttpUploads(value)
+    }
 
 /** Fully automatic policy building. */
 var PolicyEdit.fullyAutomaticLearning: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("fully-automatic-learning")
-    set(value) = setFullyAutomaticLearning(value)
+    set(value) {
+        setFullyAutomaticLearning(value)
+    }
 
 /** Learning mode. */
 var PolicyEdit.learningMode: String
-    get() = writeOnly("learning-mode")
-    set(value) = setLearningMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("learning-mode")
+    set(value) {
+        setLearningMode(value)
+    }
+
+/** Allowed response status codes. One code on each line. The order has no meaning. */
+var PolicyEdit.allowedResponseCodes: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("allowed-response-codes")
+    set(value) {
+        setAllowedResponseCodes(value)
+    }
+
+/** Custom XFF headers. One header on each line. The order has no meaning. */
+var PolicyEdit.customXffHeaders: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("custom-xff-headers")
+    set(value) {
+        setCustomXffHeaders(value)
+    }
+
+/** Dynamic session ID in the URL. */
+var PolicyEdit.useDynamicSessionIdInUrl: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("use-dynamic-session-id-in-url")
+    set(value) {
+        setUseDynamicSessionIdInUrl(value)
+    }
+
+/**
+ * Regular expression of a dynamic session ID. BIG-IP keeps it only while
+ * use-dynamic-session-id-in-url is true.
+ */
+var PolicyEdit.dynamicSessionIdInUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("dynamic-session-id-in-url")
+    set(value) {
+        setDynamicSessionIdInUrl(value)
+    }
+
+/**
+ * Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url
+ * is true.
+ */
+var PolicyEdit.dynamicSessionIdDescription: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("dynamic-session-id-description")
+    set(value) {
+        setDynamicSessionIdDescription(value)
+    }
+
+/** Automatic apply: frequency. */
+var PolicyEdit.autoApplyFrequency: Policy.AutoApplyFrequency
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-frequency")
+    set(value) {
+        setAutoApplyFrequency(value)
+    }
+
+/** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+var PolicyEdit.autoApplyOnAllDays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-all-days")
+    set(value) {
+        setAutoApplyOnAllDays(value)
+    }
+
+/**
+ * Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnMondays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-mondays")
+    set(value) {
+        setAutoApplyOnMondays(value)
+    }
+
+/**
+ * Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnTuesdays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-tuesdays")
+    set(value) {
+        setAutoApplyOnTuesdays(value)
+    }
+
+/**
+ * Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnWednesdays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-wednesdays")
+    set(value) {
+        setAutoApplyOnWednesdays(value)
+    }
+
+/**
+ * Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnThursdays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-thursdays")
+    set(value) {
+        setAutoApplyOnThursdays(value)
+    }
+
+/**
+ * Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnFridays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-fridays")
+    set(value) {
+        setAutoApplyOnFridays(value)
+    }
+
+/**
+ * Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnSaturdays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-saturdays")
+    set(value) {
+        setAutoApplyOnSaturdays(value)
+    }
+
+/**
+ * Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnSundays: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-on-sundays")
+    set(value) {
+        setAutoApplyOnSundays(value)
+    }
+
+/** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+var PolicyEdit.autoApplyAtAllTimes: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-at-all-times")
+    set(value) {
+        setAutoApplyAtAllTimes(value)
+    }
+
+/**
+ * Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+ * scheduled and auto-apply-at-all-times is false.
+ */
+var PolicyEdit.autoApplyStartTime: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("auto-apply-start-time")
+    set(value) {
+        setAutoApplyStartTime(value)
+    }
+
+/**
+ * Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled
+ * and auto-apply-at-all-times is false.
+ */
+var PolicyEdit.autoApplyEndTime: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("auto-apply-end-time")
+    set(value) {
+        setAutoApplyEndTime(value)
+    }
 
 /** Minimum accuracy of signatures that are added automatically. */
 var PolicyEdit.minimumAccuracyForAutoAddedSignatures: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("minimum-accuracy-for-auto-added-signatures")
-    set(value) = setMinimumAccuracyForAutoAddedSignatures(value)
+    set(value) {
+        setMinimumAccuracyForAutoAddedSignatures(value)
+    }
 
 /** Signature staging. */
 var PolicyEdit.signatureStaging: Boolean
-    get() = writeOnly("signature-staging")
-    set(value) = setSignatureStaging(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signature-staging")
+    set(value) {
+        setSignatureStaging(value)
+    }
 
 /** Data guard. */
 var PolicyEdit.dataGuardEnabled: Boolean
-    get() = writeOnly("data-guard-enabled")
-    set(value) = setDataGuardEnabled(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("data-guard-enabled")
+    set(value) {
+        setDataGuardEnabled(value)
+    }
 
 /** Data guard: credit card numbers. */
 var PolicyEdit.dataGuardCreditCardNumbers: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-credit-card-numbers")
-    set(value) = setDataGuardCreditCardNumbers(value)
+    set(value) {
+        setDataGuardCreditCardNumbers(value)
+    }
 
 /** Data guard: US social security numbers. */
 var PolicyEdit.dataGuardUsSocialSecurityNumbers: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-us-social-security-numbers")
-    set(value) = setDataGuardUsSocialSecurityNumbers(value)
+    set(value) {
+        setDataGuardUsSocialSecurityNumbers(value)
+    }
 
 /** Data guard: custom patterns. */
 var PolicyEdit.dataGuardCustomPatterns: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-custom-patterns")
-    set(value) = setDataGuardCustomPatterns(value)
+    set(value) {
+        setDataGuardCustomPatterns(value)
+    }
 
 /** Data guard: exception patterns. */
 var PolicyEdit.dataGuardExceptionPatterns: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-exception-patterns")
-    set(value) = setDataGuardExceptionPatterns(value)
+    set(value) {
+        setDataGuardExceptionPatterns(value)
+    }
 
 /** Data guard: file content detection. */
 var PolicyEdit.dataGuardFileContentDetection: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-file-content-detection")
-    set(value) = setDataGuardFileContentDetection(value)
+    set(value) {
+        setDataGuardFileContentDetection(value)
+    }
 
 /** Data guard: mask the data. */
 var PolicyEdit.dataGuardMaskData: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-mask-data")
-    set(value) = setDataGuardMaskData(value)
+    set(value) {
+        setDataGuardMaskData(value)
+    }
 
 /** Data guard: URLs that it applies to. */
-var PolicyEdit.dataGuardEnforcementMode: String
+var PolicyEdit.dataGuardEnforcementMode: Policy.DataGuardEnforcementMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-enforcement-mode")
-    set(value) = setDataGuardEnforcementMode(value)
+    set(value) {
+        setDataGuardEnforcementMode(value)
+    }
 
 /** Data guard: last digits of a card number to show. */
 var PolicyEdit.dataGuardLastCcnDigitsToExpose: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-last-ccn-digits-to-expose")
-    set(value) = setDataGuardLastCcnDigitsToExpose(value)
+    set(value) {
+        setDataGuardLastCcnDigitsToExpose(value)
+    }
 
 /** Data guard: last digits of a social security number to show. */
 var PolicyEdit.dataGuardLastSsnDigitsToExpose: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("data-guard-last-ssn-digits-to-expose")
-    set(value) = setDataGuardLastSsnDigitsToExpose(value)
+    set(value) {
+        setDataGuardLastSsnDigitsToExpose(value)
+    }
+
+/**
+ * Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the
+ * list does.
+ */
+var PolicyEdit.dataGuardEnforcementUrls: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("data-guard-enforcement-urls")
+    set(value) {
+        setDataGuardEnforcementUrls(value)
+    }
+
+/**
+ * Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only
+ * while data-guard-custom-patterns is true.
+ */
+var PolicyEdit.dataGuardCustomPatternList: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("data-guard-custom-pattern-list")
+    set(value) {
+        setDataGuardCustomPatternList(value)
+    }
+
+/**
+ * Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+var PolicyEdit.dataGuardFirstCustomCharactersToExpose: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("data-guard-first-custom-characters-to-expose")
+    set(value) {
+        setDataGuardFirstCustomCharactersToExpose(value)
+    }
+
+/**
+ * Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+ * data-guard-custom-patterns is true.
+ */
+var PolicyEdit.dataGuardLastCustomCharactersToExpose: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("data-guard-last-custom-characters-to-expose")
+    set(value) {
+        setDataGuardLastCustomCharactersToExpose(value)
+    }
+
+/**
+ * Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps
+ * it only while data-guard-exception-patterns is true.
+ */
+var PolicyEdit.dataGuardExceptionPatternList: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("data-guard-exception-pattern-list")
+    set(value) {
+        setDataGuardExceptionPatternList(value)
+    }
 
 /** CSRF protection. */
 var PolicyEdit.csrfProtectionEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("csrf-protection-enabled")
-    set(value) = setCsrfProtectionEnabled(value)
+    set(value) {
+        setCsrfProtectionEnabled(value)
+    }
 
 /** CSRF token expiration, in seconds. */
-var PolicyEdit.csrfExpirationTime: Long
+var PolicyEdit.csrfExpirationTime: NumberOrWord
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("csrf-expiration-time")
-    set(value) = setCsrfExpirationTime(value)
+    set(value) {
+        setCsrfExpirationTime(value)
+    }
 
 /** CSRF protection for HTTPS only. */
 var PolicyEdit.csrfSslOnly: Boolean
-    get() = writeOnly("csrf-ssl-only")
-    set(value) = setCsrfSslOnly(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("csrf-ssl-only")
+    set(value) {
+        setCsrfSslOnly(value)
+    }
+
+/** Login enforcement: URLs that need a login. One URL on each line. */
+var PolicyEdit.loginEnforcementAuthenticatedUrls: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("login-enforcement-authenticated-urls")
+    set(value) {
+        setLoginEnforcementAuthenticatedUrls(value)
+    }
+
+/** Login enforcement: expiration time, in seconds. */
+var PolicyEdit.loginEnforcementExpirationTime: NumberOrWord
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("login-enforcement-expiration-time")
+    set(value) {
+        setLoginEnforcementExpirationTime(value)
+    }
+
+/** Data Guard: file formats. The name of one format on each line. The order has no meaning. */
+var PolicyEdit.dataGuardFileContentFormats: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("data-guard-file-content-formats")
+    set(value) {
+        setDataGuardFileContentFormats(value)
+    }
+
+/**
+ * Logout pages. One page on each line: the URL, then the text that the request has and the text
+ * that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has
+ * no meaning.
+ */
+var PolicyEdit.logoutUrls: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("logout-urls")
+    set(value) {
+        setLogoutUrls(value)
+    }
+
+/** IP address intelligence. Default: `false`. */
+var PolicyEdit.ipIntelligence: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-intelligence")
+    set(value) {
+        setIpIntelligence(value)
+    }
+
+/**
+ * IP address intelligence: categories. One category on each line: its name, then alarm and block as
+ * true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has
+ * no meaning.
+ */
+var PolicyEdit.ipIntelligenceCategories: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("ip-intelligence-categories")
+    set(value) {
+        setIpIntelligenceCategories(value)
+    }
+
+/** Redirection protection. Default: `false`. */
+var PolicyEdit.redirectionProtection: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("redirection-protection")
+    set(value) {
+        setRedirectionProtection(value)
+    }
+
+/** Deception response pages by attack type. */
+var PolicyEdit.deceptionByAttackType: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("deception-by-attack-type")
+    set(value) {
+        setDeceptionByAttackType(value)
+    }
+
+/** Custom deception response pages. */
+var PolicyEdit.deceptionCustomResponses: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("deception-custom-responses")
+    set(value) {
+        setDeceptionCustomResponses(value)
+    }
+
+/** Server technology of the deception response pages. */
+var PolicyEdit.deceptionServerTechnology: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("deception-server-technology")
+    set(value) {
+        setDeceptionServerTechnology(value)
+    }
+
+/**
+ * Status codes of the deception response pages. One code on each line. The order has no meaning.
+ */
+var PolicyEdit.deceptionStatusCodes: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("deception-status-codes")
+    set(value) {
+        setDeceptionStatusCodes(value)
+    }
 
 /** URLs. */
 val PolicyEdit.urls: PartsEdit<PolicyUrlEdit>
@@ -432,16 +1305,618 @@ val PolicyEdit.signatureSets: PartsEdit<PolicySignatureSetEdit>
 val PolicyEdit.hostNames: PartsEdit<PolicyHostNameEdit>
     get() = hostNames()
 
+/** Disallowed geolocations. Each country that is not here is allowed. */
+val PolicyEdit.disallowedGeolocations: PartsEdit<PolicyDisallowedGeolocationEdit>
+    get() = disallowedGeolocations()
+
+/** Server technologies. */
+val PolicyEdit.serverTechnologies: PartsEdit<PolicyServerTechnologyEdit>
+    get() = serverTechnologies()
+
+/** XML profiles. */
+val PolicyEdit.xmlProfiles: PartsEdit<PolicyXmlProfileEdit>
+    get() = xmlProfiles()
+
+/** WebSocket URLs. */
+val PolicyEdit.websocketUrls: PartsEdit<PolicyWebsocketUrlEdit>
+    get() = websocketUrls()
+
+/** Login pages. */
+val PolicyEdit.loginPages: PartsEdit<PolicyLoginPageEdit>
+    get() = loginPages()
+
+/** Brute force protection. */
+val PolicyEdit.bruteForceProtections: PartsEdit<PolicyBruteForceEdit>
+    get() = bruteForceProtections()
+
+/** Navigation parameters. */
+val PolicyEdit.navigationParameters: PartsEdit<PolicyNavigationParameterEdit>
+    get() = navigationParameters()
+
+/** Flows. */
+val PolicyEdit.flows: PartsEdit<PolicyFlowEdit>
+    get() = flows()
+
+/** Parameters of a URL. */
+val PolicyEdit.urlParameters: PartsEdit<PolicyUrlParameterEdit>
+    get() = urlParameters()
+
+/** Parameters of a flow. */
+val PolicyEdit.flowParameters: PartsEdit<PolicyFlowParameterEdit>
+    get() = flowParameters()
+
+/** Access profiles. */
+val PolicyEdit.accessProfiles: PartsEdit<PolicyAccessProfileEdit>
+    get() = accessProfiles()
+
+/** IP address exceptions. */
+val PolicyEdit.ipExceptions: PartsEdit<PolicyIpExceptionEdit>
+    get() = ipExceptions()
+
+/** Redirection domains. */
+val PolicyEdit.redirectionDomains: PartsEdit<PolicyRedirectionDomainEdit>
+    get() = redirectionDomains()
+
+/** CSRF URLs. */
+val PolicyEdit.csrfUrls: PartsEdit<PolicyCsrfUrlEdit>
+    get() = csrfUrls()
+
+/** SSRF hosts. */
+val PolicyEdit.ssrfHosts: PartsEdit<PolicySsrfHostEdit>
+    get() = ssrfHosts()
+
+/** Webhooks. */
+val PolicyEdit.webhooks: PartsEdit<PolicyWebhookEdit>
+    get() = webhooks()
+
+/** Response pages. */
+val PolicyEdit.responsePages: PartsEdit<PolicyResponsePageEdit>
+    get() = responsePages()
+
+/** Deception response pages. */
+val PolicyEdit.deceptionResponsePages: PartsEdit<PolicyDeceptionResponsePageEdit>
+    get() = deceptionResponsePages()
+
+/** Microservices. */
+val PolicyEdit.microservices: PartsEdit<PolicyMicroserviceEdit>
+    get() = microservices()
+
+/** Inheritance of the sections. */
+val PolicyEdit.sections: PartsEdit<PolicySectionEdit>
+    get() = sections()
+
+/** id. */
+val PolicyBuildingDisallowedFiletypes.id: String?
+    get() = id().orElse(null)
+
+/** description. */
+val PolicyTemplates.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val PolicyTemplates.id: String?
+    get() = id().orElse(null)
+
+/** is-deprecated. */
+val PolicyTemplates.isDeprecated: Boolean?
+    get() = isDeprecated().orElse(null)
+
+/** policy-type. */
+val PolicyTemplates.policyType: String?
+    get() = policyType().orElse(null)
+
+/** template-type. */
+val PolicyTemplates.templateType: String?
+    get() = templateType().orElse(null)
+
+/** title. */
+val PolicyTemplates.title: String?
+    get() = title().orElse(null)
+
+/** Profile name. Only a replacement of the object changes it. */
+val PolicyAccessProfile.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Type. Default: `jwt`. Only a replacement of the object changes it. */
+val PolicyAccessProfile.type: String?
+    get() = type().orElse(null)
+
+/** Description. */
+val PolicyAccessProfile.description: String?
+    get() = description().orElse(null)
+
+/** Location of the access token. */
+val PolicyAccessProfile.locationIn: PolicyAccessProfile.LocationIn?
+    get() = locationIn().orElse(null)
+
+/**
+ * Name of the header or the parameter with the access token. BIG-IP takes only authorization for a
+ * header.
+ */
+val PolicyAccessProfile.locationName: String?
+    get() = locationName().orElse(null)
+
+/** Enforce the maximum length. Default: `true`. */
+val PolicyAccessProfile.enforceMaximumLength: Boolean?
+    get() = enforceMaximumLength().orElse(null)
+
+/** Maximum length. */
+val PolicyAccessProfile.maximumLength: Long?
+    get() = maximumLength().orNull()
+
+/** Enforce the validity period. Default: `true`. */
+val PolicyAccessProfile.enforceValidityPeriod: Boolean?
+    get() = enforceValidityPeriod().orElse(null)
+
+/** Verify the digital signature. Default: `true`. */
+val PolicyAccessProfile.verifyDigitalSignature: Boolean?
+    get() = verifyDigitalSignature().orElse(null)
+
+/**
+ * Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote
+ * and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its
+ * certificate chain, x5c.
+ */
+val PolicyAccessProfile.keyFiles: String?
+    get() = keyFiles().orElse(null)
+
+/** Extract the user name. Default: `true`. */
+val PolicyAccessProfile.usernameExtraction: Boolean?
+    get() = usernameExtraction().orElse(null)
+
+/** Claim with the user name. Default: `sub`. */
+val PolicyAccessProfile.usernameExtractionClaim: String?
+    get() = usernameExtractionClaim().orElse(null)
+
+/** User name is mandatory. Default: `true`. */
+val PolicyAccessProfile.usernameExtractionMandatory: Boolean?
+    get() = usernameExtractionMandatory().orElse(null)
+
+/** Profile name. Only a replacement of the object changes it. */
+var PolicyAccessProfileEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Type. Default: `jwt`. Only a replacement of the object changes it. */
+var PolicyAccessProfileEdit.type: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Description. */
+var PolicyAccessProfileEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/** Location of the access token. */
+var PolicyAccessProfileEdit.locationIn: PolicyAccessProfile.LocationIn
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("location-in")
+    set(value) {
+        setLocationIn(value)
+    }
+
+/**
+ * Name of the header or the parameter with the access token. BIG-IP takes only authorization for a
+ * header.
+ */
+var PolicyAccessProfileEdit.locationName: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("location-name")
+    set(value) {
+        setLocationName(value)
+    }
+
+/** Enforce the maximum length. Default: `true`. */
+var PolicyAccessProfileEdit.enforceMaximumLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("enforce-maximum-length")
+    set(value) {
+        setEnforceMaximumLength(value)
+    }
+
+/** Maximum length. */
+var PolicyAccessProfileEdit.maximumLength: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("maximum-length")
+    set(value) {
+        setMaximumLength(value)
+    }
+
+/** Enforce the validity period. Default: `true`. */
+var PolicyAccessProfileEdit.enforceValidityPeriod: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("enforce-validity-period")
+    set(value) {
+        setEnforceValidityPeriod(value)
+    }
+
+/** Verify the digital signature. Default: `true`. */
+var PolicyAccessProfileEdit.verifyDigitalSignature: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("verify-digital-signature")
+    set(value) {
+        setVerifyDigitalSignature(value)
+    }
+
+/**
+ * Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote
+ * and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its
+ * certificate chain, x5c.
+ */
+var PolicyAccessProfileEdit.keyFiles: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("key-files")
+    set(value) {
+        setKeyFiles(value)
+    }
+
+/** Extract the user name. Default: `true`. */
+var PolicyAccessProfileEdit.usernameExtraction: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("username-extraction")
+    set(value) {
+        setUsernameExtraction(value)
+    }
+
+/** Claim with the user name. Default: `sub`. */
+var PolicyAccessProfileEdit.usernameExtractionClaim: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("username-extraction-claim")
+    set(value) {
+        setUsernameExtractionClaim(value)
+    }
+
+/** User name is mandatory. Default: `true`. */
+var PolicyAccessProfileEdit.usernameExtractionMandatory: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("username-extraction-mandatory")
+    set(value) {
+        setUsernameExtractionMandatory(value)
+    }
+
+/**
+ * Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement
+ * of the object changes it.
+ */
+val PolicyBruteForce.url: String?
+    get() = url().orElse(null)
+
+/** Protect all login pages. Only the entry default has it. */
+val PolicyBruteForce.forAllLoginPages: Boolean?
+    get() = forAllLoginPages().orElse(null)
+
+/** Username: on. */
+val PolicyBruteForce.sameUserEnabled: Boolean?
+    get() = sameUserEnabled().orElse(null)
+
+/** Username: action. */
+val PolicyBruteForce.sameUserAction: PolicyBruteForce.SameUserAction?
+    get() = sameUserAction().orElse(null)
+
+/** Username: threshold. */
+val PolicyBruteForce.sameUserThreshold: Long?
+    get() = sameUserThreshold().orNull()
+
+/** Device ID: on. */
+val PolicyBruteForce.sameDeviceIdEnabled: Boolean?
+    get() = sameDeviceIdEnabled().orElse(null)
+
+/** Device ID: action. */
+val PolicyBruteForce.sameDeviceIdAction: PolicyBruteForce.SameDeviceIdAction?
+    get() = sameDeviceIdAction().orElse(null)
+
+/** Device ID: threshold. */
+val PolicyBruteForce.sameDeviceIdThreshold: Long?
+    get() = sameDeviceIdThreshold().orNull()
+
+/** IP address: on. */
+val PolicyBruteForce.sameIpEnabled: Boolean?
+    get() = sameIpEnabled().orElse(null)
+
+/** IP address: action. */
+val PolicyBruteForce.sameIpAction: PolicyBruteForce.SameIpAction?
+    get() = sameIpAction().orElse(null)
+
+/** IP address: threshold. */
+val PolicyBruteForce.sameIpThreshold: Long?
+    get() = sameIpThreshold().orNull()
+
+/** Client-side integrity bypass: on. */
+val PolicyBruteForce.clientSideIntegrityBypassEnabled: Boolean?
+    get() = clientSideIntegrityBypassEnabled().orElse(null)
+
+/** Client-side integrity bypass: action. */
+val PolicyBruteForce.clientSideIntegrityBypassAction: String?
+    get() = clientSideIntegrityBypassAction().orElse(null)
+
+/** Client-side integrity bypass: threshold. */
+val PolicyBruteForce.clientSideIntegrityBypassThreshold: Long?
+    get() = clientSideIntegrityBypassThreshold().orNull()
+
+/** CAPTCHA bypass: on. */
+val PolicyBruteForce.captchaBypassEnabled: Boolean?
+    get() = captchaBypassEnabled().orElse(null)
+
+/** CAPTCHA bypass: action. */
+val PolicyBruteForce.captchaBypassAction: PolicyBruteForce.CaptchaBypassAction?
+    get() = captchaBypassAction().orElse(null)
+
+/** CAPTCHA bypass: threshold. */
+val PolicyBruteForce.captchaBypassThreshold: Long?
+    get() = captchaBypassThreshold().orNull()
+
+/** Leaked credentials: on. */
+val PolicyBruteForce.leakedCredentialsEnabled: Boolean?
+    get() = leakedCredentialsEnabled().orElse(null)
+
+/** Leaked credentials: action. */
+val PolicyBruteForce.leakedCredentialsAction: PolicyBruteForce.LeakedCredentialsAction?
+    get() = leakedCredentialsAction().orElse(null)
+
+/** Distributed attack: action. */
+val PolicyBruteForce.distributedAttackAction: PolicyBruteForce.DistributedAttackAction?
+    get() = distributedAttackAction().orElse(null)
+
+/** Distributed attack: detect a distributed attack. */
+val PolicyBruteForce.detectDistributedAttack: Boolean?
+    get() = detectDistributedAttack().orElse(null)
+
+/** Distributed attack: failed logins that show an attack. */
+val PolicyBruteForce.failedLoginAttemptsRate: Long?
+    get() = failedLoginAttemptsRate().orNull()
+
+/** Distributed attack: detect credential stuffing. */
+val PolicyBruteForce.detectCredentialStuffing: Boolean?
+    get() = detectCredentialStuffing().orElse(null)
+
+/** Distributed attack: matches that show credential stuffing. */
+val PolicyBruteForce.credentialStuffingMatches: Long?
+    get() = credentialStuffingMatches().orNull()
+
+/** Measurement period, in seconds. */
+val PolicyBruteForce.measurementPeriod: Long?
+    get() = measurementPeriod().orNull()
+
+/** Detection period of a source, in seconds. */
+val PolicyBruteForce.sourceBasedDetectionPeriod: Long?
+    get() = sourceBasedDetectionPeriod().orNull()
+
+/** Time until a login is possible again, in seconds. */
+val PolicyBruteForce.reEnableLoginAfter: Long?
+    get() = reEnableLoginAfter().orNull()
+
+/** Duration of the prevention, in seconds. The service gives this number as text. */
+val PolicyBruteForce.preventionDuration: String?
+    get() = preventionDuration().orElse(null)
+
+/**
+ * Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement
+ * of the object changes it.
+ */
+var PolicyBruteForceEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Protect all login pages. Only the entry default has it. */
+var PolicyBruteForceEdit.forAllLoginPages: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("for-all-login-pages")
+    set(value) {
+        setForAllLoginPages(value)
+    }
+
+/** Username: on. */
+var PolicyBruteForceEdit.sameUserEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("same-user-enabled")
+    set(value) {
+        setSameUserEnabled(value)
+    }
+
+/** Username: action. */
+var PolicyBruteForceEdit.sameUserAction: PolicyBruteForce.SameUserAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("same-user-action")
+    set(value) {
+        setSameUserAction(value)
+    }
+
+/** Username: threshold. */
+var PolicyBruteForceEdit.sameUserThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("same-user-threshold")
+    set(value) {
+        setSameUserThreshold(value)
+    }
+
+/** Device ID: on. */
+var PolicyBruteForceEdit.sameDeviceIdEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("same-device-id-enabled")
+    set(value) {
+        setSameDeviceIdEnabled(value)
+    }
+
+/** Device ID: action. */
+var PolicyBruteForceEdit.sameDeviceIdAction: PolicyBruteForce.SameDeviceIdAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("same-device-id-action")
+    set(value) {
+        setSameDeviceIdAction(value)
+    }
+
+/** Device ID: threshold. */
+var PolicyBruteForceEdit.sameDeviceIdThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("same-device-id-threshold")
+    set(value) {
+        setSameDeviceIdThreshold(value)
+    }
+
+/** IP address: on. */
+var PolicyBruteForceEdit.sameIpEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("same-ip-enabled")
+    set(value) {
+        setSameIpEnabled(value)
+    }
+
+/** IP address: action. */
+var PolicyBruteForceEdit.sameIpAction: PolicyBruteForce.SameIpAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("same-ip-action")
+    set(value) {
+        setSameIpAction(value)
+    }
+
+/** IP address: threshold. */
+var PolicyBruteForceEdit.sameIpThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("same-ip-threshold")
+    set(value) {
+        setSameIpThreshold(value)
+    }
+
+/** Client-side integrity bypass: on. */
+var PolicyBruteForceEdit.clientSideIntegrityBypassEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("client-side-integrity-bypass-enabled")
+    set(value) {
+        setClientSideIntegrityBypassEnabled(value)
+    }
+
+/** Client-side integrity bypass: action. */
+var PolicyBruteForceEdit.clientSideIntegrityBypassAction: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("client-side-integrity-bypass-action")
+    set(value) {
+        setClientSideIntegrityBypassAction(value)
+    }
+
+/** Client-side integrity bypass: threshold. */
+var PolicyBruteForceEdit.clientSideIntegrityBypassThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("client-side-integrity-bypass-threshold")
+    set(value) {
+        setClientSideIntegrityBypassThreshold(value)
+    }
+
+/** CAPTCHA bypass: on. */
+var PolicyBruteForceEdit.captchaBypassEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("captcha-bypass-enabled")
+    set(value) {
+        setCaptchaBypassEnabled(value)
+    }
+
+/** CAPTCHA bypass: action. */
+var PolicyBruteForceEdit.captchaBypassAction: PolicyBruteForce.CaptchaBypassAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("captcha-bypass-action")
+    set(value) {
+        setCaptchaBypassAction(value)
+    }
+
+/** CAPTCHA bypass: threshold. */
+var PolicyBruteForceEdit.captchaBypassThreshold: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("captcha-bypass-threshold")
+    set(value) {
+        setCaptchaBypassThreshold(value)
+    }
+
+/** Leaked credentials: on. */
+var PolicyBruteForceEdit.leakedCredentialsEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("leaked-credentials-enabled")
+    set(value) {
+        setLeakedCredentialsEnabled(value)
+    }
+
+/** Leaked credentials: action. */
+var PolicyBruteForceEdit.leakedCredentialsAction: PolicyBruteForce.LeakedCredentialsAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("leaked-credentials-action")
+    set(value) {
+        setLeakedCredentialsAction(value)
+    }
+
+/** Distributed attack: action. */
+var PolicyBruteForceEdit.distributedAttackAction: PolicyBruteForce.DistributedAttackAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("distributed-attack-action")
+    set(value) {
+        setDistributedAttackAction(value)
+    }
+
+/** Distributed attack: detect a distributed attack. */
+var PolicyBruteForceEdit.detectDistributedAttack: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("detect-distributed-attack")
+    set(value) {
+        setDetectDistributedAttack(value)
+    }
+
+/** Distributed attack: failed logins that show an attack. */
+var PolicyBruteForceEdit.failedLoginAttemptsRate: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("failed-login-attempts-rate")
+    set(value) {
+        setFailedLoginAttemptsRate(value)
+    }
+
+/** Distributed attack: detect credential stuffing. */
+var PolicyBruteForceEdit.detectCredentialStuffing: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("detect-credential-stuffing")
+    set(value) {
+        setDetectCredentialStuffing(value)
+    }
+
+/** Distributed attack: matches that show credential stuffing. */
+var PolicyBruteForceEdit.credentialStuffingMatches: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("credential-stuffing-matches")
+    set(value) {
+        setCredentialStuffingMatches(value)
+    }
+
+/** Measurement period, in seconds. */
+var PolicyBruteForceEdit.measurementPeriod: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("measurement-period")
+    set(value) {
+        setMeasurementPeriod(value)
+    }
+
+/** Detection period of a source, in seconds. */
+var PolicyBruteForceEdit.sourceBasedDetectionPeriod: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("source-based-detection-period")
+    set(value) {
+        setSourceBasedDetectionPeriod(value)
+    }
+
+/** Time until a login is possible again, in seconds. */
+var PolicyBruteForceEdit.reEnableLoginAfter: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("re-enable-login-after")
+    set(value) {
+        setReEnableLoginAfter(value)
+    }
+
+/** Duration of the prevention, in seconds. The service gives this number as text. */
+var PolicyBruteForceEdit.preventionDuration: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("prevention-duration")
+    set(value) {
+        setPreventionDuration(value)
+    }
+
 /** Cookie name. Only a replacement of the object changes it. */
 val PolicyCookie.nameValue: String?
     get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyCookie.type: String?
+val PolicyCookie.type: PolicyCookie.Type?
     get() = type().orElse(null)
 
 /** Enforcement type. Default: `allow`. */
-val PolicyCookie.enforcementType: String?
+val PolicyCookie.enforcementType: PolicyCookie.EnforcementType?
     get() = enforcementType().orElse(null)
 
 /** Staging. */
@@ -474,60 +1949,188 @@ val PolicyCookie.maskValueInLogs: Boolean?
 
 /** Cookie name. Only a replacement of the object changes it. */
 var PolicyCookieEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-var PolicyCookieEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+var PolicyCookieEdit.type: PolicyCookie.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** Enforcement type. Default: `allow`. */
-var PolicyCookieEdit.enforcementType: String
-    get() = writeOnly("enforcement-type")
-    set(value) = setEnforcementType(value)
+var PolicyCookieEdit.enforcementType: PolicyCookie.EnforcementType
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("enforcement-type")
+    set(value) {
+        setEnforcementType(value)
+    }
 
 /** Staging. */
 var PolicyCookieEdit.performStaging: Boolean
-    get() = writeOnly("perform-staging")
-    set(value) = setPerformStaging(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
 
 /** Check attack signatures. Default: `true`. */
 var PolicyCookieEdit.attackSignaturesCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("attack-signatures-check")
-    set(value) = setAttackSignaturesCheck(value)
+    set(value) {
+        setAttackSignaturesCheck(value)
+    }
 
 /** Insert SameSite attribute. */
 var PolicyCookieEdit.insertSameSiteAttribute: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("insert-same-site-attribute")
-    set(value) = setInsertSameSiteAttribute(value)
+    set(value) {
+        setInsertSameSiteAttribute(value)
+    }
 
 /** Secure. */
 var PolicyCookieEdit.securedOverHttpsConnection: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("secured-over-https-connection")
-    set(value) = setSecuredOverHttpsConnection(value)
+    set(value) {
+        setSecuredOverHttpsConnection(value)
+    }
 
 /** HttpOnly. Default: `false`. */
 var PolicyCookieEdit.accessibleOnlyThroughTheHttpProtocol: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("accessible-only-through-the-http-protocol")
-    set(value) = setAccessibleOnlyThroughTheHttpProtocol(value)
+    set(value) {
+        setAccessibleOnlyThroughTheHttpProtocol(value)
+    }
 
 /** Base64 decoding of the value. */
 var PolicyCookieEdit.decodeValueAsBase64: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("decode-value-as-base64")
-    set(value) = setDecodeValueAsBase64(value)
+    set(value) {
+        setDecodeValueAsBase64(value)
+    }
 
 /** Mask value in logs. */
 var PolicyCookieEdit.maskValueInLogs: Boolean
-    get() = writeOnly("mask-value-in-logs")
-    set(value) = setMaskValueInLogs(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mask-value-in-logs")
+    set(value) {
+        setMaskValueInLogs(value)
+    }
+
+/** Method. Only a replacement of the object changes it. */
+val PolicyCsrfUrl.method: PolicyCsrfUrl.Method?
+    get() = method().orElse(null)
+
+/** URL. Only a replacement of the object changes it. */
+val PolicyCsrfUrl.url: String?
+    get() = url().orElse(null)
+
+/** Enforcement action. */
+val PolicyCsrfUrl.enforcementAction: PolicyCsrfUrl.EnforcementAction?
+    get() = enforcementAction().orElse(null)
+
+/** Required parameters. Default: `ignore`. */
+val PolicyCsrfUrl.requiredParameters: PolicyCsrfUrl.RequiredParameters?
+    get() = requiredParameters().orElse(null)
+
+/** Parameters. One parameter on each line. */
+val PolicyCsrfUrl.parametersList: String?
+    get() = parametersList().orElse(null)
+
+/** Method. Only a replacement of the object changes it. */
+var PolicyCsrfUrlEdit.method: PolicyCsrfUrl.Method
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("method")
+    set(value) {
+        setMethod(value)
+    }
+
+/** URL. Only a replacement of the object changes it. */
+var PolicyCsrfUrlEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Enforcement action. */
+var PolicyCsrfUrlEdit.enforcementAction: PolicyCsrfUrl.EnforcementAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("enforcement-action")
+    set(value) {
+        setEnforcementAction(value)
+    }
+
+/** Required parameters. Default: `ignore`. */
+var PolicyCsrfUrlEdit.requiredParameters: PolicyCsrfUrl.RequiredParameters
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("required-parameters")
+    set(value) {
+        setRequiredParameters(value)
+    }
+
+/** Parameters. One parameter on each line. */
+var PolicyCsrfUrlEdit.parametersList: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("parameters-list")
+    set(value) {
+        setParametersList(value)
+    }
+
+/** Status code. Only a replacement of the object changes it. */
+val PolicyDeceptionResponsePage.statusCode: String?
+    get() = statusCode().orElse(null)
+
+/** Response headers. */
+val PolicyDeceptionResponsePage.headers: String?
+    get() = headers().orElse(null)
+
+/** Response body. */
+val PolicyDeceptionResponsePage.body: String?
+    get() = body().orElse(null)
+
+/** Status code. Only a replacement of the object changes it. */
+var PolicyDeceptionResponsePageEdit.statusCode: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("status-code")
+    set(value) {
+        setStatusCode(value)
+    }
+
+/** Response headers. */
+var PolicyDeceptionResponsePageEdit.headers: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("headers")
+    set(value) {
+        setHeaders(value)
+    }
+
+/** Response body. */
+var PolicyDeceptionResponsePageEdit.body: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("body")
+    set(value) {
+        setBody(value)
+    }
+
+/** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
+val PolicyDisallowedGeolocation.countryCode: String?
+    get() = countryCode().orElse(null)
+
+/** Country. The device sets it. */
+val PolicyDisallowedGeolocation.countryName: String?
+    get() = countryName().orElse(null)
+
+/** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
+var PolicyDisallowedGeolocationEdit.countryCode: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("country-code")
+    set(value) {
+        setCountryCode(value)
+    }
 
 /** File type. Only a replacement of the object changes it. */
 val PolicyFiletype.nameValue: String?
     get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyFiletype.type: String?
+val PolicyFiletype.type: PolicyFiletype.Type?
     get() = type().orElse(null)
 
 /** Allowed. Default: `true`. */
@@ -576,75 +2179,372 @@ val PolicyFiletype.responseCheck: Boolean?
 
 /** File type. Only a replacement of the object changes it. */
 var PolicyFiletypeEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-var PolicyFiletypeEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+var PolicyFiletypeEdit.type: PolicyFiletype.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** Allowed. Default: `true`. */
 var PolicyFiletypeEdit.allowed: Boolean
-    get() = writeOnly("allowed")
-    set(value) = setAllowed(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allowed")
+    set(value) {
+        setAllowed(value)
+    }
 
 /** Staging. */
 var PolicyFiletypeEdit.performStaging: Boolean
-    get() = writeOnly("perform-staging")
-    set(value) = setPerformStaging(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
 
 /** Check URL length. Default: `true`. */
 var PolicyFiletypeEdit.checkUrlLength: Boolean
-    get() = writeOnly("check-url-length")
-    set(value) = setCheckUrlLength(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-url-length")
+    set(value) {
+        setCheckUrlLength(value)
+    }
 
 /** URL length. */
 var PolicyFiletypeEdit.urlLength: Long
-    get() = writeOnly("url-length")
-    set(value) = setUrlLength(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url-length")
+    set(value) {
+        setUrlLength(value)
+    }
 
 /** Check request length. Default: `true`. */
 var PolicyFiletypeEdit.checkRequestLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("check-request-length")
-    set(value) = setCheckRequestLength(value)
+    set(value) {
+        setCheckRequestLength(value)
+    }
 
 /** Request length. */
 var PolicyFiletypeEdit.requestLength: Long
-    get() = writeOnly("request-length")
-    set(value) = setRequestLength(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("request-length")
+    set(value) {
+        setRequestLength(value)
+    }
 
 /** Check query string length. Default: `true`. */
 var PolicyFiletypeEdit.checkQueryStringLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("check-query-string-length")
-    set(value) = setCheckQueryStringLength(value)
+    set(value) {
+        setCheckQueryStringLength(value)
+    }
 
 /** Query string length. */
 var PolicyFiletypeEdit.queryStringLength: Long
-    get() = writeOnly("query-string-length")
-    set(value) = setQueryStringLength(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("query-string-length")
+    set(value) {
+        setQueryStringLength(value)
+    }
 
 /** Check POST data length. Default: `true`. */
 var PolicyFiletypeEdit.checkPostDataLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("check-post-data-length")
-    set(value) = setCheckPostDataLength(value)
+    set(value) {
+        setCheckPostDataLength(value)
+    }
 
 /** POST data length. */
 var PolicyFiletypeEdit.postDataLength: Long
-    get() = writeOnly("post-data-length")
-    set(value) = setPostDataLength(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("post-data-length")
+    set(value) {
+        setPostDataLength(value)
+    }
 
 /** Apply response signatures. Default: `false`. */
 var PolicyFiletypeEdit.responseCheck: Boolean
-    get() = writeOnly("response-check")
-    set(value) = setResponseCheck(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("response-check")
+    set(value) {
+        setResponseCheck(value)
+    }
+
+/**
+ * From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object
+ * changes it.
+ */
+val PolicyFlow.fromUrl: String?
+    get() = fromUrl().orElse(null)
+
+/** To URL. Only a replacement of the object changes it. */
+val PolicyFlow.toUrl: String?
+    get() = toUrl().orElse(null)
+
+/** Method. Only a replacement of the object changes it. */
+val PolicyFlow.method: String?
+    get() = method().orElse(null)
+
+/** Allow a query string. Default: `true`. */
+val PolicyFlow.allowQueryString: Boolean?
+    get() = allowQueryString().orElse(null)
+
+/** Check the query string. Default: `true`. */
+val PolicyFlow.checkQueryString: Boolean?
+    get() = checkQueryString().orElse(null)
+
+/** Allow POST data. */
+val PolicyFlow.allowPostData: Boolean?
+    get() = allowPostData().orElse(null)
+
+/** Check POST data. */
+val PolicyFlow.checkPostData: Boolean?
+    get() = checkPostData().orElse(null)
+
+/** Frame target. */
+val PolicyFlow.frameIndex: Long?
+    get() = frameIndex().orNull()
+
+/**
+ * From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object
+ * changes it.
+ */
+var PolicyFlowEdit.fromUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("from-url")
+    set(value) {
+        setFromUrl(value)
+    }
+
+/** To URL. Only a replacement of the object changes it. */
+var PolicyFlowEdit.toUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("to-url")
+    set(value) {
+        setToUrl(value)
+    }
+
+/** Method. Only a replacement of the object changes it. */
+var PolicyFlowEdit.method: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("method")
+    set(value) {
+        setMethod(value)
+    }
+
+/** Allow a query string. Default: `true`. */
+var PolicyFlowEdit.allowQueryString: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-query-string")
+    set(value) {
+        setAllowQueryString(value)
+    }
+
+/** Check the query string. Default: `true`. */
+var PolicyFlowEdit.checkQueryString: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-query-string")
+    set(value) {
+        setCheckQueryString(value)
+    }
+
+/** Allow POST data. */
+var PolicyFlowEdit.allowPostData: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-post-data")
+    set(value) {
+        setAllowPostData(value)
+    }
+
+/** Check POST data. */
+var PolicyFlowEdit.checkPostData: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-post-data")
+    set(value) {
+        setCheckPostData(value)
+    }
+
+/** Frame target. */
+var PolicyFlowEdit.frameIndex: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("frame-index")
+    set(value) {
+        setFrameIndex(value)
+    }
+
+/**
+ * From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object
+ * changes it.
+ */
+val PolicyFlowParameter.fromUrl: String?
+    get() = fromUrl().orElse(null)
+
+/** To URL. Only a replacement of the object changes it. */
+val PolicyFlowParameter.toUrl: String?
+    get() = toUrl().orElse(null)
+
+/** Method. Only a replacement of the object changes it. */
+val PolicyFlowParameter.method: String?
+    get() = method().orElse(null)
+
+/** Parameter name. Only a replacement of the object changes it. */
+val PolicyFlowParameter.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyFlowParameter.type: PolicyFlowParameter.Type?
+    get() = type().orElse(null)
+
+/** Mandatory. Only an explicit parameter has it. Default: `false`. */
+val PolicyFlowParameter.mandatory: Boolean?
+    get() = mandatory().orElse(null)
+
+/** Parameter value type. */
+val PolicyFlowParameter.valueType: String?
+    get() = valueType().orElse(null)
+
+/** Parameter location. Default: `any`. */
+val PolicyFlowParameter.parameterLocation: String?
+    get() = parameterLocation().orElse(null)
+
+/** Staging. */
+val PolicyFlowParameter.performStaging: Boolean?
+    get() = performStaging().orElse(null)
+
+/** Sensitive parameter. Default: `false`. */
+val PolicyFlowParameter.sensitiveParameter: Boolean?
+    get() = sensitiveParameter().orElse(null)
+
+/** Allow empty value. Default: `true`. */
+val PolicyFlowParameter.allowEmptyValue: Boolean?
+    get() = allowEmptyValue().orElse(null)
+
+/** Allow repeated occurrences. */
+val PolicyFlowParameter.allowRepeatedParameterName: Boolean?
+    get() = allowRepeatedParameterName().orElse(null)
+
+/** Check attack signatures. Default: `true`. */
+val PolicyFlowParameter.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** Check maximum length. Default: `false`. */
+val PolicyFlowParameter.checkMaxValueLength: Boolean?
+    get() = checkMaxValueLength().orElse(null)
+
+/** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
+val PolicyFlowParameter.checkMetachars: Boolean?
+    get() = checkMetachars().orElse(null)
+
+/**
+ * From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object
+ * changes it.
+ */
+var PolicyFlowParameterEdit.fromUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("from-url")
+    set(value) {
+        setFromUrl(value)
+    }
+
+/** To URL. Only a replacement of the object changes it. */
+var PolicyFlowParameterEdit.toUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("to-url")
+    set(value) {
+        setToUrl(value)
+    }
+
+/** Method. Only a replacement of the object changes it. */
+var PolicyFlowParameterEdit.method: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("method")
+    set(value) {
+        setMethod(value)
+    }
+
+/** Parameter name. Only a replacement of the object changes it. */
+var PolicyFlowParameterEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyFlowParameterEdit.type: PolicyFlowParameter.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Mandatory. Only an explicit parameter has it. Default: `false`. */
+var PolicyFlowParameterEdit.mandatory: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mandatory")
+    set(value) {
+        setMandatory(value)
+    }
+
+/** Parameter value type. */
+var PolicyFlowParameterEdit.valueType: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("value-type")
+    set(value) {
+        setValueType(value)
+    }
+
+/** Parameter location. Default: `any`. */
+var PolicyFlowParameterEdit.parameterLocation: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("parameter-location")
+    set(value) {
+        setParameterLocation(value)
+    }
+
+/** Staging. */
+var PolicyFlowParameterEdit.performStaging: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
+
+/** Sensitive parameter. Default: `false`. */
+var PolicyFlowParameterEdit.sensitiveParameter: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sensitive-parameter")
+    set(value) {
+        setSensitiveParameter(value)
+    }
+
+/** Allow empty value. Default: `true`. */
+var PolicyFlowParameterEdit.allowEmptyValue: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-empty-value")
+    set(value) {
+        setAllowEmptyValue(value)
+    }
+
+/** Allow repeated occurrences. */
+var PolicyFlowParameterEdit.allowRepeatedParameterName: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("allow-repeated-parameter-name")
+    set(value) {
+        setAllowRepeatedParameterName(value)
+    }
+
+/** Check attack signatures. Default: `true`. */
+var PolicyFlowParameterEdit.attackSignaturesCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("attack-signatures-check")
+    set(value) {
+        setAttackSignaturesCheck(value)
+    }
+
+/** Check maximum length. Default: `false`. */
+var PolicyFlowParameterEdit.checkMaxValueLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("check-max-value-length")
+    set(value) {
+        setCheckMaxValueLength(value)
+    }
+
+/** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
+var PolicyFlowParameterEdit.checkMetachars: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-metachars")
+    set(value) {
+        setCheckMetachars(value)
+    }
 
 /** Header name. Only a replacement of the object changes it. */
 val PolicyHeader.nameValue: String?
     get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyHeader.type: String?
+val PolicyHeader.type: PolicyHeader.Type?
     get() = type().orElse(null)
 
 /** Mandatory. Default: `false`. */
@@ -689,63 +2589,91 @@ val PolicyHeader.urlNormalization: Boolean?
 
 /** Header name. Only a replacement of the object changes it. */
 var PolicyHeaderEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-var PolicyHeaderEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+var PolicyHeaderEdit.type: PolicyHeader.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** Mandatory. Default: `false`. */
 var PolicyHeaderEdit.mandatory: Boolean
-    get() = writeOnly("mandatory")
-    set(value) = setMandatory(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mandatory")
+    set(value) {
+        setMandatory(value)
+    }
 
 /** Check signatures. Default: `true`. */
 var PolicyHeaderEdit.checkSignatures: Boolean
-    get() = writeOnly("check-signatures")
-    set(value) = setCheckSignatures(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-signatures")
+    set(value) {
+        setCheckSignatures(value)
+    }
 
 /** Allow repeated occurrences. */
 var PolicyHeaderEdit.allowRepeatedOccurrences: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("allow-repeated-occurrences")
-    set(value) = setAllowRepeatedOccurrences(value)
+    set(value) {
+        setAllowRepeatedOccurrences(value)
+    }
 
 /** Mask value in logs. Default: `false`. */
 var PolicyHeaderEdit.maskValueInLogs: Boolean
-    get() = writeOnly("mask-value-in-logs")
-    set(value) = setMaskValueInLogs(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mask-value-in-logs")
+    set(value) {
+        setMaskValueInLogs(value)
+    }
 
 /** Detect a binary value. */
 var PolicyHeaderEdit.autoDetectBinaryValue: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("auto-detect-binary-value")
-    set(value) = setAutoDetectBinaryValue(value)
+    set(value) {
+        setAutoDetectBinaryValue(value)
+    }
 
 /** Base64 decoding of the value. */
 var PolicyHeaderEdit.decodeValueAsBase64: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("decode-value-as-base64")
-    set(value) = setDecodeValueAsBase64(value)
+    set(value) {
+        setDecodeValueAsBase64(value)
+    }
 
 /** HTML normalisation. */
 var PolicyHeaderEdit.htmlNormalization: Boolean
-    get() = writeOnly("html-normalization")
-    set(value) = setHtmlNormalization(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("html-normalization")
+    set(value) {
+        setHtmlNormalization(value)
+    }
 
 /** Violations of normalisation. */
 var PolicyHeaderEdit.normalizationViolations: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("normalization-violations")
-    set(value) = setNormalizationViolations(value)
+    set(value) {
+        setNormalizationViolations(value)
+    }
 
 /** Percent decoding. */
 var PolicyHeaderEdit.percentDecoding: Boolean
-    get() = writeOnly("percent-decoding")
-    set(value) = setPercentDecoding(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("percent-decoding")
+    set(value) {
+        setPercentDecoding(value)
+    }
 
 /** URL normalisation. */
 var PolicyHeaderEdit.urlNormalization: Boolean
-    get() = writeOnly("url-normalization")
-    set(value) = setUrlNormalization(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url-normalization")
+    set(value) {
+        setUrlNormalization(value)
+    }
 
 /** Host name. Only a replacement of the object changes it. */
 val PolicyHostName.nameValue: String?
@@ -757,39 +2685,515 @@ val PolicyHostName.includeSubdomains: Boolean?
 
 /** Host name. Only a replacement of the object changes it. */
 var PolicyHostNameEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Include subdomains. Default: `false`. */
 var PolicyHostNameEdit.includeSubdomains: Boolean
-    get() = writeOnly("include-subdomains")
-    set(value) = setIncludeSubdomains(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("include-subdomains")
+    set(value) {
+        setIncludeSubdomains(value)
+    }
+
+/** IP address. Only a replacement of the object changes it. */
+val PolicyIpException.address: String?
+    get() = address().orElse(null)
+
+/** Netmask. Only a replacement of the object changes it. */
+val PolicyIpException.mask: String?
+    get() = mask().orElse(null)
+
+/** Description. */
+val PolicyIpException.description: String?
+    get() = description().orElse(null)
+
+/** Block this IP address. Default: `policy-default`. */
+val PolicyIpException.blockRequests: PolicyIpException.BlockRequests?
+    get() = blockRequests().orElse(null)
+
+/** Ignore in anomaly detection. Default: `false`. */
+val PolicyIpException.ignoreAnomalies: Boolean?
+    get() = ignoreAnomalies().orElse(null)
+
+/** Ignore the IP address intelligence. Default: `false`. */
+val PolicyIpException.ignoreIpReputation: Boolean?
+    get() = ignoreIpReputation().orElse(null)
+
+/** Never learn the traffic. Default: `false`. */
+val PolicyIpException.neverLearnRequests: Boolean?
+    get() = neverLearnRequests().orElse(null)
+
+/** Never log the traffic. Default: `false`. */
+val PolicyIpException.neverLogRequests: Boolean?
+    get() = neverLogRequests().orElse(null)
+
+/** Policy Builder trusted IP address. Default: `false`. */
+val PolicyIpException.trustedByPolicyBuilder: Boolean?
+    get() = trustedByPolicyBuilder().orElse(null)
+
+/** IP address. Only a replacement of the object changes it. */
+var PolicyIpExceptionEdit.address: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("address")
+    set(value) {
+        setAddress(value)
+    }
+
+/** Netmask. Only a replacement of the object changes it. */
+var PolicyIpExceptionEdit.mask: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mask")
+    set(value) {
+        setMask(value)
+    }
+
+/** Description. */
+var PolicyIpExceptionEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/** Block this IP address. Default: `policy-default`. */
+var PolicyIpExceptionEdit.blockRequests: PolicyIpException.BlockRequests
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("block-requests")
+    set(value) {
+        setBlockRequests(value)
+    }
+
+/** Ignore in anomaly detection. Default: `false`. */
+var PolicyIpExceptionEdit.ignoreAnomalies: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ignore-anomalies")
+    set(value) {
+        setIgnoreAnomalies(value)
+    }
+
+/** Ignore the IP address intelligence. Default: `false`. */
+var PolicyIpExceptionEdit.ignoreIpReputation: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("ignore-ip-reputation")
+    set(value) {
+        setIgnoreIpReputation(value)
+    }
+
+/** Never learn the traffic. Default: `false`. */
+var PolicyIpExceptionEdit.neverLearnRequests: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("never-learn-requests")
+    set(value) {
+        setNeverLearnRequests(value)
+    }
+
+/** Never log the traffic. Default: `false`. */
+var PolicyIpExceptionEdit.neverLogRequests: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("never-log-requests")
+    set(value) {
+        setNeverLogRequests(value)
+    }
+
+/** Policy Builder trusted IP address. Default: `false`. */
+var PolicyIpExceptionEdit.trustedByPolicyBuilder: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("trusted-by-policy-builder")
+    set(value) {
+        setTrustedByPolicyBuilder(value)
+    }
+
+/**
+ * Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the
+ * object changes it.
+ */
+val PolicyLoginPage.url: String?
+    get() = url().orElse(null)
+
+/** Authentication type. */
+val PolicyLoginPage.authenticationType: PolicyLoginPage.AuthenticationType?
+    get() = authenticationType().orElse(null)
+
+/** Username parameter name. */
+val PolicyLoginPage.usernameParameterName: String?
+    get() = usernameParameterName().orElse(null)
+
+/** Password parameter name. */
+val PolicyLoginPage.passwordParameterName: String?
+    get() = passwordParameterName().orElse(null)
+
+/**
+ * Regular expression of the username. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+val PolicyLoginPage.usernameRegex: String?
+    get() = usernameRegex().orElse(null)
+
+/**
+ * Regular expression of the password. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+val PolicyLoginPage.passwordRegex: String?
+    get() = passwordRegex().orElse(null)
+
+/** Access validation: text that the response must have. */
+val PolicyLoginPage.responseContains: String?
+    get() = responseContains().orElse(null)
+
+/** Access validation: text that the response must not have. */
+val PolicyLoginPage.responseOmits: String?
+    get() = responseOmits().orElse(null)
+
+/** Access validation: status code that the response must have. */
+val PolicyLoginPage.responseHttpStatus: String?
+    get() = responseHttpStatus().orElse(null)
+
+/** Access validation: status codes that the response must not have. One code on each line. */
+val PolicyLoginPage.responseHttpStatusOmits: String?
+    get() = responseHttpStatusOmits().orElse(null)
+
+/** Access validation: header that the response must have. */
+val PolicyLoginPage.headerContains: String?
+    get() = headerContains().orElse(null)
+
+/** Access validation: match of the header that the response must have. */
+val PolicyLoginPage.headerContainsMatchCondition: PolicyLoginPage.HeaderContainsMatchCondition?
+    get() = headerContainsMatchCondition().orElse(null)
+
+/** Access validation: header that the response must not have. */
+val PolicyLoginPage.headerOmits: String?
+    get() = headerOmits().orElse(null)
+
+/** Access validation: match of the header that the response must not have. */
+val PolicyLoginPage.headerOmitsMatchCondition: PolicyLoginPage.HeaderOmitsMatchCondition?
+    get() = headerOmitsMatchCondition().orElse(null)
+
+/** Access validation: domain cookie that the response must have. */
+val PolicyLoginPage.cookieContains: String?
+    get() = cookieContains().orElse(null)
+
+/** Access validation: parameter that the page must have. */
+val PolicyLoginPage.parameterContains: String?
+    get() = parameterContains().orElse(null)
+
+/** In use. The device sets it. */
+val PolicyLoginPage.isReferenced: Boolean?
+    get() = isReferenced().orElse(null)
+
+/**
+ * Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the
+ * object changes it.
+ */
+var PolicyLoginPageEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Authentication type. */
+var PolicyLoginPageEdit.authenticationType: PolicyLoginPage.AuthenticationType
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authentication-type")
+    set(value) {
+        setAuthenticationType(value)
+    }
+
+/** Username parameter name. */
+var PolicyLoginPageEdit.usernameParameterName: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("username-parameter-name")
+    set(value) {
+        setUsernameParameterName(value)
+    }
+
+/** Password parameter name. */
+var PolicyLoginPageEdit.passwordParameterName: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("password-parameter-name")
+    set(value) {
+        setPasswordParameterName(value)
+    }
+
+/**
+ * Regular expression of the username. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+var PolicyLoginPageEdit.usernameRegex: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("username-regex")
+    set(value) {
+        setUsernameRegex(value)
+    }
+
+/**
+ * Regular expression of the password. With one group. BIG-IP uses it only with the authentication
+ * type request-body.
+ */
+var PolicyLoginPageEdit.passwordRegex: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("password-regex")
+    set(value) {
+        setPasswordRegex(value)
+    }
+
+/** Access validation: text that the response must have. */
+var PolicyLoginPageEdit.responseContains: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("response-contains")
+    set(value) {
+        setResponseContains(value)
+    }
+
+/** Access validation: text that the response must not have. */
+var PolicyLoginPageEdit.responseOmits: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("response-omits")
+    set(value) {
+        setResponseOmits(value)
+    }
+
+/** Access validation: status code that the response must have. */
+var PolicyLoginPageEdit.responseHttpStatus: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("response-http-status")
+    set(value) {
+        setResponseHttpStatus(value)
+    }
+
+/** Access validation: status codes that the response must not have. One code on each line. */
+var PolicyLoginPageEdit.responseHttpStatusOmits: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("response-http-status-omits")
+    set(value) {
+        setResponseHttpStatusOmits(value)
+    }
+
+/** Access validation: header that the response must have. */
+var PolicyLoginPageEdit.headerContains: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("header-contains")
+    set(value) {
+        setHeaderContains(value)
+    }
+
+/** Access validation: match of the header that the response must have. */
+var PolicyLoginPageEdit.headerContainsMatchCondition: PolicyLoginPage.HeaderContainsMatchCondition
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("header-contains-match-condition")
+    set(value) {
+        setHeaderContainsMatchCondition(value)
+    }
+
+/** Access validation: header that the response must not have. */
+var PolicyLoginPageEdit.headerOmits: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("header-omits")
+    set(value) {
+        setHeaderOmits(value)
+    }
+
+/** Access validation: match of the header that the response must not have. */
+var PolicyLoginPageEdit.headerOmitsMatchCondition: PolicyLoginPage.HeaderOmitsMatchCondition
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("header-omits-match-condition")
+    set(value) {
+        setHeaderOmitsMatchCondition(value)
+    }
+
+/** Access validation: domain cookie that the response must have. */
+var PolicyLoginPageEdit.cookieContains: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cookie-contains")
+    set(value) {
+        setCookieContains(value)
+    }
+
+/** Access validation: parameter that the page must have. */
+var PolicyLoginPageEdit.parameterContains: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("parameter-contains")
+    set(value) {
+        setParameterContains(value)
+    }
 
 /** Method. Only a replacement of the object changes it. */
 val PolicyMethod.nameValue: String?
     get() = nameValue().orElse(null)
 
 /** Act as method. Default: `GET`. */
-val PolicyMethod.actAsMethod: String?
+val PolicyMethod.actAsMethod: PolicyMethod.ActAsMethod?
     get() = actAsMethod().orElse(null)
 
 /** Method. Only a replacement of the object changes it. */
 var PolicyMethodEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Act as method. Default: `GET`. */
-var PolicyMethodEdit.actAsMethod: String
-    get() = writeOnly("act-as-method")
-    set(value) = setActAsMethod(value)
+var PolicyMethodEdit.actAsMethod: PolicyMethod.ActAsMethod
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("act-as-method")
+    set(value) {
+        setActAsMethod(value)
+    }
+
+/** Host name. Only a replacement of the object changes it. */
+val PolicyMicroservice.hostName: String?
+    get() = hostName().orElse(null)
+
+/** Type of the host name. Default: `wildcard`. Only a replacement of the object changes it. */
+val PolicyMicroservice.hostNameType: PolicyMicroservice.HostNameType?
+    get() = hostNameType().orElse(null)
+
+/** URL. Only a replacement of the object changes it. */
+val PolicyMicroservice.url: String?
+    get() = url().orElse(null)
+
+/** Type of the URL. Default: `wildcard`. Only a replacement of the object changes it. */
+val PolicyMicroservice.urlType: PolicyMicroservice.UrlType?
+    get() = urlType().orElse(null)
+
+/** Wildcard matches a slash. Only a wildcard URL has it. Default: `true`. */
+val PolicyMicroservice.wildcardIncludesSlash: Boolean?
+    get() = wildcardIncludesSlash().orElse(null)
+
+/** Description. */
+val PolicyMicroservice.description: String?
+    get() = description().orElse(null)
+
+/** Enforcement mode. Default: `policy-default`. */
+val PolicyMicroservice.enforcementMode: PolicyMicroservice.EnforcementMode?
+    get() = enforcementMode().orElse(null)
+
+/**
+ * Overridden violations. One violation on each line: its name, then alarm, block and learn as true
+ * or false. The order has no meaning.
+ */
+val PolicyMicroservice.violationOverrides: String?
+    get() = violationOverrides().orElse(null)
+
+/**
+ * Overridden evasion techniques. One technique on each line: its description, then enabled and
+ * learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit,
+ * such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
+ */
+val PolicyMicroservice.evasionOverrides: String?
+    get() = evasionOverrides().orElse(null)
+
+/**
+ * Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn
+ * as true or false, and its limit, or - if it has none. The checks of a maximum number need
+ * maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The
+ * order has no meaning.
+ */
+val PolicyMicroservice.httpProtocolOverrides: String?
+    get() = httpProtocolOverrides().orElse(null)
+
+/** Host name. Only a replacement of the object changes it. */
+var PolicyMicroserviceEdit.hostName: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("host-name")
+    set(value) {
+        setHostName(value)
+    }
+
+/** Type of the host name. Default: `wildcard`. Only a replacement of the object changes it. */
+var PolicyMicroserviceEdit.hostNameType: PolicyMicroservice.HostNameType
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("host-name-type")
+    set(value) {
+        setHostNameType(value)
+    }
+
+/** URL. Only a replacement of the object changes it. */
+var PolicyMicroserviceEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Type of the URL. Default: `wildcard`. Only a replacement of the object changes it. */
+var PolicyMicroserviceEdit.urlType: PolicyMicroservice.UrlType
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url-type")
+    set(value) {
+        setUrlType(value)
+    }
+
+/** Wildcard matches a slash. Only a wildcard URL has it. Default: `true`. */
+var PolicyMicroserviceEdit.wildcardIncludesSlash: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("wildcard-includes-slash")
+    set(value) {
+        setWildcardIncludesSlash(value)
+    }
+
+/** Description. */
+var PolicyMicroserviceEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/** Enforcement mode. Default: `policy-default`. */
+var PolicyMicroserviceEdit.enforcementMode: PolicyMicroservice.EnforcementMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("enforcement-mode")
+    set(value) {
+        setEnforcementMode(value)
+    }
+
+/**
+ * Overridden violations. One violation on each line: its name, then alarm, block and learn as true
+ * or false. The order has no meaning.
+ */
+var PolicyMicroserviceEdit.violationOverrides: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("violation-overrides")
+    set(value) {
+        setViolationOverrides(value)
+    }
+
+/**
+ * Overridden evasion techniques. One technique on each line: its description, then enabled and
+ * learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit,
+ * such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
+ */
+var PolicyMicroserviceEdit.evasionOverrides: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("evasion-overrides")
+    set(value) {
+        setEvasionOverrides(value)
+    }
+
+/**
+ * Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn
+ * as true or false, and its limit, or - if it has none. The checks of a maximum number need
+ * maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The
+ * order has no meaning.
+ */
+var PolicyMicroserviceEdit.httpProtocolOverrides: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("http-protocol-overrides")
+    set(value) {
+        setHttpProtocolOverrides(value)
+    }
+
+/** URL. The path of the URL, without the protocol. Only a replacement of the object changes it. */
+val PolicyNavigationParameter.url: String?
+    get() = url().orElse(null)
+
+/** Navigation parameter. Only a replacement of the object changes it. */
+val PolicyNavigationParameter.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** URL. The path of the URL, without the protocol. Only a replacement of the object changes it. */
+var PolicyNavigationParameterEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Navigation parameter. Only a replacement of the object changes it. */
+var PolicyNavigationParameterEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Parameter name. Only a replacement of the object changes it. */
 val PolicyParameter.nameValue: String?
     get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyParameter.type: String?
+val PolicyParameter.type: PolicyParameter.Type?
     get() = type().orElse(null)
+
+/** Mandatory. Only an explicit parameter has it. Default: `false`. */
+val PolicyParameter.mandatory: Boolean?
+    get() = mandatory().orElse(null)
 
 /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
 val PolicyParameter.level: String?
@@ -833,67 +3237,309 @@ val PolicyParameter.checkMetachars: Boolean?
 
 /** Parameter name. Only a replacement of the object changes it. */
 var PolicyParameterEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-var PolicyParameterEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+var PolicyParameterEdit.type: PolicyParameter.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Mandatory. Only an explicit parameter has it. Default: `false`. */
+var PolicyParameterEdit.mandatory: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mandatory")
+    set(value) {
+        setMandatory(value)
+    }
 
 /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
 var PolicyParameterEdit.level: String
-    get() = writeOnly("level")
-    set(value) = setLevel(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("level")
+    set(value) {
+        setLevel(value)
+    }
 
 /** Parameter value type. */
 var PolicyParameterEdit.valueType: String
-    get() = writeOnly("value-type")
-    set(value) = setValueType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("value-type")
+    set(value) {
+        setValueType(value)
+    }
 
 /** Parameter location. Default: `any`. */
 var PolicyParameterEdit.parameterLocation: String
-    get() = writeOnly("parameter-location")
-    set(value) = setParameterLocation(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("parameter-location")
+    set(value) {
+        setParameterLocation(value)
+    }
 
 /** Staging. */
 var PolicyParameterEdit.performStaging: Boolean
-    get() = writeOnly("perform-staging")
-    set(value) = setPerformStaging(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
 
 /** Sensitive parameter. Default: `false`. */
 var PolicyParameterEdit.sensitiveParameter: Boolean
-    get() = writeOnly("sensitive-parameter")
-    set(value) = setSensitiveParameter(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sensitive-parameter")
+    set(value) {
+        setSensitiveParameter(value)
+    }
 
 /** Allow empty value. Default: `true`. */
 var PolicyParameterEdit.allowEmptyValue: Boolean
-    get() = writeOnly("allow-empty-value")
-    set(value) = setAllowEmptyValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-empty-value")
+    set(value) {
+        setAllowEmptyValue(value)
+    }
 
 /** Allow repeated occurrences. Default: `false`. */
 var PolicyParameterEdit.allowRepeatedParameterName: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("allow-repeated-parameter-name")
-    set(value) = setAllowRepeatedParameterName(value)
+    set(value) {
+        setAllowRepeatedParameterName(value)
+    }
 
 /** Check attack signatures. Default: `true`. */
 var PolicyParameterEdit.attackSignaturesCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("attack-signatures-check")
-    set(value) = setAttackSignaturesCheck(value)
+    set(value) {
+        setAttackSignaturesCheck(value)
+    }
 
 /** Check maximum length. Default: `false`. */
 var PolicyParameterEdit.checkMaxValueLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("check-max-value-length")
-    set(value) = setCheckMaxValueLength(value)
+    set(value) {
+        setCheckMaxValueLength(value)
+    }
 
 /** Check characters on this parameter name. Default: `false`. */
 var PolicyParameterEdit.checkMetachars: Boolean
-    get() = writeOnly("check-metachars")
-    set(value) = setCheckMetachars(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-metachars")
+    set(value) {
+        setCheckMetachars(value)
+    }
+
+/** Domain name. Only a replacement of the object changes it. */
+val PolicyRedirectionDomain.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyRedirectionDomain.type: PolicyRedirectionDomain.Type?
+    get() = type().orElse(null)
+
+/** Include subdomains. Default: `false`. */
+val PolicyRedirectionDomain.includeSubdomains: Boolean?
+    get() = includeSubdomains().orElse(null)
+
+/** Domain name. Only a replacement of the object changes it. */
+var PolicyRedirectionDomainEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyRedirectionDomainEdit.type: PolicyRedirectionDomain.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Include subdomains. Default: `false`. */
+var PolicyRedirectionDomainEdit.includeSubdomains: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("include-subdomains")
+    set(value) {
+        setIncludeSubdomains(value)
+    }
+
+/** Type. Only a replacement of the object changes it. */
+val PolicyResponsePage.type: String?
+    get() = type().orElse(null)
+
+/** Response type. */
+val PolicyResponsePage.action: PolicyResponsePage.Action?
+    get() = action().orElse(null)
+
+/** Response headers. */
+val PolicyResponsePage.header: String?
+    get() = header().orElse(null)
+
+/** Response body. */
+val PolicyResponsePage.content: String?
+    get() = content().orElse(null)
+
+/** Redirect URL. */
+val PolicyResponsePage.redirectUrl: String?
+    get() = redirectUrl().orElse(null)
+
+/** AJAX blocking behaviour. */
+val PolicyResponsePage.ajaxEnabled: Boolean?
+    get() = ajaxEnabled().orElse(null)
+
+/** AJAX response. */
+val PolicyResponsePage.ajaxAction: PolicyResponsePage.AjaxAction?
+    get() = ajaxAction().orElse(null)
+
+/** AJAX popup message. */
+val PolicyResponsePage.ajaxPopupMessage: String?
+    get() = ajaxPopupMessage().orElse(null)
+
+/** AJAX custom response. */
+val PolicyResponsePage.ajaxCustomContent: String?
+    get() = ajaxCustomContent().orElse(null)
+
+/** AJAX redirect URL. */
+val PolicyResponsePage.ajaxRedirectUrl: String?
+    get() = ajaxRedirectUrl().orElse(null)
+
+/** Type. Only a replacement of the object changes it. */
+var PolicyResponsePageEdit.type: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Response type. */
+var PolicyResponsePageEdit.action: PolicyResponsePage.Action
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("action")
+    set(value) {
+        setAction(value)
+    }
+
+/** Response headers. */
+var PolicyResponsePageEdit.header: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("header")
+    set(value) {
+        setHeader(value)
+    }
+
+/** Response body. */
+var PolicyResponsePageEdit.content: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("content")
+    set(value) {
+        setContent(value)
+    }
+
+/** Redirect URL. */
+var PolicyResponsePageEdit.redirectUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("redirect-url")
+    set(value) {
+        setRedirectUrl(value)
+    }
+
+/** AJAX blocking behaviour. */
+var PolicyResponsePageEdit.ajaxEnabled: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ajax-enabled")
+    set(value) {
+        setAjaxEnabled(value)
+    }
+
+/** AJAX response. */
+var PolicyResponsePageEdit.ajaxAction: PolicyResponsePage.AjaxAction
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ajax-action")
+    set(value) {
+        setAjaxAction(value)
+    }
+
+/** AJAX popup message. */
+var PolicyResponsePageEdit.ajaxPopupMessage: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ajax-popup-message")
+    set(value) {
+        setAjaxPopupMessage(value)
+    }
+
+/** AJAX custom response. */
+var PolicyResponsePageEdit.ajaxCustomContent: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ajax-custom-content")
+    set(value) {
+        setAjaxCustomContent(value)
+    }
+
+/** AJAX redirect URL. */
+var PolicyResponsePageEdit.ajaxRedirectUrl: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ajax-redirect-url")
+    set(value) {
+        setAjaxRedirectUrl(value)
+    }
+
+/** Section. Only a replacement of the object changes it. */
+val PolicySection.type: String?
+    get() = type().orElse(null)
+
+/** Inheritance. A parent policy sets it. */
+val PolicySection.parentInheritanceStatus: PolicySection.ParentInheritanceStatus?
+    get() = parentInheritanceStatus().orElse(null)
+
+/** Inheritance in the child policy. A child policy sets it. */
+val PolicySection.childInheritanceStatus: PolicySection.ChildInheritanceStatus?
+    get() = childInheritanceStatus().orElse(null)
+
+/** Comment. Only a child policy has it. */
+val PolicySection.comment: String?
+    get() = comment().orElse(null)
+
+/** Section. Only a replacement of the object changes it. */
+var PolicySectionEdit.type: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Inheritance. A parent policy sets it. */
+var PolicySectionEdit.parentInheritanceStatus: PolicySection.ParentInheritanceStatus
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("parent-inheritance-status")
+    set(value) {
+        setParentInheritanceStatus(value)
+    }
+
+/** Inheritance in the child policy. A child policy sets it. */
+var PolicySectionEdit.childInheritanceStatus: PolicySection.ChildInheritanceStatus
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("child-inheritance-status")
+    set(value) {
+        setChildInheritanceStatus(value)
+    }
+
+/** Comment. Only a child policy has it. */
+var PolicySectionEdit.comment: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("comment")
+    set(value) {
+        setComment(value)
+    }
+
+/** Server technology. Only a replacement of the object changes it. */
+val PolicyServerTechnology.serverTechnology: ServerTechnologies?
+    get() = serverTechnology().orElse(null)
+
+/** The link of [serverTechnology], with the name of its target. It does not follow the link. */
+val PolicyServerTechnology.serverTechnologyLink: Link<ServerTechnologies>?
+    get() = serverTechnologyLink().orElse(null)
+
+/** Server technology. Only a replacement of the object changes it. */
+var PolicyServerTechnologyEdit.serverTechnology: Named<ServerTechnologies>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-technology")
+    set(value) {
+        setServerTechnology(value)
+    }
 
 /** Signature set. Only a replacement of the object changes it. */
-val PolicySignatureSet.signatureSet: String?
+val PolicySignatureSet.signatureSet: SignatureSets?
     get() = signatureSet().orElse(null)
+
+/** The link of [signatureSet], with the name of its target. It does not follow the link. */
+val PolicySignatureSet.signatureSetLink: Link<SignatureSets>?
+    get() = signatureSetLink().orElse(null)
 
 /** Alarm. Default: `true`. */
 val PolicySignatureSet.alarm: Boolean?
@@ -908,27 +3554,57 @@ val PolicySignatureSet.learn: Boolean?
     get() = learn().orElse(null)
 
 /** Signature set. Only a replacement of the object changes it. */
-var PolicySignatureSetEdit.signatureSet: String
-    get() = writeOnly("signature-set")
-    set(value) = setSignatureSet(value)
+var PolicySignatureSetEdit.signatureSet: Named<SignatureSets>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signature-set")
+    set(value) {
+        setSignatureSet(value)
+    }
 
 /** Alarm. Default: `true`. */
 var PolicySignatureSetEdit.alarm: Boolean
-    get() = writeOnly("alarm")
-    set(value) = setAlarm(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("alarm")
+    set(value) {
+        setAlarm(value)
+    }
 
 /** Block. Default: `true`. */
 var PolicySignatureSetEdit.block: Boolean
-    get() = writeOnly("block")
-    set(value) = setBlock(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("block")
+    set(value) {
+        setBlock(value)
+    }
 
 /** Learn. Default: `true`. */
 var PolicySignatureSetEdit.learn: Boolean
-    get() = writeOnly("learn")
-    set(value) = setLearn(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("learn")
+    set(value) {
+        setLearn(value)
+    }
+
+/** Host. Only a replacement of the object changes it. */
+val PolicySsrfHost.host: String?
+    get() = host().orElse(null)
+
+/** Action. */
+val PolicySsrfHost.action: PolicySsrfHost.Action?
+    get() = action().orElse(null)
+
+/** Host. Only a replacement of the object changes it. */
+var PolicySsrfHostEdit.host: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("host")
+    set(value) {
+        setHost(value)
+    }
+
+/** Action. */
+var PolicySsrfHostEdit.action: PolicySsrfHost.Action
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("action")
+    set(value) {
+        setAction(value)
+    }
 
 /** Protocol. Only a replacement of the object changes it. */
-val PolicyUrl.protocol: String?
+val PolicyUrl.protocol: PolicyUrl.Protocol?
     get() = protocol().orElse(null)
 
 /** URL. Only a replacement of the object changes it. */
@@ -936,7 +3612,7 @@ val PolicyUrl.nameValue: String?
     get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyUrl.type: String?
+val PolicyUrl.type: PolicyUrl.Type?
     get() = type().orElse(null)
 
 /** Method. Default: `*`. */
@@ -963,47 +3639,1667 @@ val PolicyUrl.attackSignaturesCheck: Boolean?
 val PolicyUrl.clickjackingProtection: Boolean?
     get() = clickjackingProtection().orElse(null)
 
+/** Refuse an upload of an executable file. */
+val PolicyUrl.disallowFileUploadOfExecutables: Boolean?
+    get() = disallowFileUploadOfExecutables().orElse(null)
+
+/** Body is mandatory. */
+val PolicyUrl.mandatoryBody: Boolean?
+    get() = mandatoryBody().orElse(null)
+
+/** Override the methods of the policy. */
+val PolicyUrl.overrideMethods: Boolean?
+    get() = overrideMethods().orElse(null)
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+val PolicyUrl.wildcardIncludesSlash: Boolean?
+    get() = wildcardIncludesSlash().orElse(null)
+
+/** HTML5 cross-domain requests: enforcement. */
+val PolicyUrl.corsEnforcementMode: PolicyUrl.CorsEnforcementMode?
+    get() = corsEnforcementMode().orElse(null)
+
+/** Allow rendering in frames. */
+val PolicyUrl.renderingInFrames: PolicyUrl.RenderingInFrames?
+    get() = renderingInFrames().orElse(null)
+
+/** Allow rendering in frames of this URL. */
+val PolicyUrl.renderingInFramesOnlyFrom: String?
+    get() = renderingInFramesOnlyFrom().orElse(null)
+
+/**
+ * Overridden methods. One method on each line, with true to allow it, such as DELETE false. The
+ * order has no meaning.
+ */
+val PolicyUrl.methodOverrides: String?
+    get() = methodOverrides().orElse(null)
+
+/** Check characters on this URL. Only a wildcard has it. */
+val PolicyUrl.metacharsCheck: Boolean?
+    get() = metacharsCheck().orElse(null)
+
+/**
+ * Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The
+ * order has no meaning.
+ */
+val PolicyUrl.metacharOverrides: String?
+    get() = metacharOverrides().orElse(null)
+
+/**
+ * Header-based content profiles. One profile on each line: the header, its value, the type, the
+ * name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is
+ * the default, such as * * form-data - disabled.
+ */
+val PolicyUrl.contentProfiles: String?
+    get() = contentProfiles().orElse(null)
+
+/**
+ * Positional parameters. One parameter on each line: the number of the segment of the URL, and the
+ * name. Only a wildcard has it. The order has no meaning.
+ */
+val PolicyUrl.positionalParameters: String?
+    get() = positionalParameters().orElse(null)
+
+/** Check flows to this URL. Only an explicit URL has it. */
+val PolicyUrl.flowsToThisUrlCheck: Boolean?
+    get() = flowsToThisUrlCheck().orElse(null)
+
+/** Entry point. */
+val PolicyUrl.isEntryPoint: Boolean?
+    get() = isEntryPoint().orElse(null)
+
+/** URL is a referrer. */
+val PolicyUrl.isReferrer: Boolean?
+    get() = isReferrer().orElse(null)
+
+/** URL can change the domain cookie. */
+val PolicyUrl.canChangeDomainCookie: Boolean?
+    get() = canChangeDomainCookie().orElse(null)
+
+/**
+ * Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space
+ * in a value is %20, and a quote is %22. The order has no meaning.
+ */
+val PolicyUrl.dynamicFlows: String?
+    get() = dynamicFlows().orElse(null)
+
+/** Access profile. */
+val PolicyUrl.accessProfile: String?
+    get() = accessProfile().orElse(null)
+
+/** HTML5 cross-domain requests: change of the allowed origins. */
+val PolicyUrl.corsAllowOriginsMode: PolicyUrl.CorsAllowOriginsMode?
+    get() = corsAllowOriginsMode().orElse(null)
+
+/**
+ * HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name,
+ * the port and true for its subdomains, such as https one.example 8443 true. The order has no
+ * meaning.
+ */
+val PolicyUrl.corsAllowedOrigins: String?
+    get() = corsAllowedOrigins().orElse(null)
+
+/** HTML5 cross-domain requests: replace the allowed methods. */
+val PolicyUrl.corsCheckAllowedMethods: Boolean?
+    get() = corsCheckAllowedMethods().orElse(null)
+
+/**
+ * HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+ */
+val PolicyUrl.corsAllowedMethods: String?
+    get() = corsAllowedMethods().orElse(null)
+
+/** HTML5 cross-domain requests: replace the allowed headers. */
+val PolicyUrl.corsCheckAllowedHeaders: Boolean?
+    get() = corsCheckAllowedHeaders().orElse(null)
+
+/**
+ * HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+ */
+val PolicyUrl.corsAllowedHeaders: String?
+    get() = corsAllowedHeaders().orElse(null)
+
+/** HTML5 cross-domain requests: replace the exposed headers. */
+val PolicyUrl.corsCheckExposedHeaders: Boolean?
+    get() = corsCheckExposedHeaders().orElse(null)
+
+/**
+ * HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+ */
+val PolicyUrl.corsExposedHeaders: String?
+    get() = corsExposedHeaders().orElse(null)
+
+/** HTML5 cross-domain requests: replace the credentials. */
+val PolicyUrl.corsCheckCredentials: Boolean?
+    get() = corsCheckCredentials().orElse(null)
+
+/** HTML5 cross-domain requests: allow credentials. */
+val PolicyUrl.corsAllowCredentials: Boolean?
+    get() = corsAllowCredentials().orElse(null)
+
+/** HTML5 cross-domain requests: replace the maximum age. */
+val PolicyUrl.corsCheckMaximumAge: Boolean?
+    get() = corsCheckMaximumAge().orElse(null)
+
+/** HTML5 cross-domain requests: maximum age, in seconds. */
+val PolicyUrl.corsMaximumAge: Long?
+    get() = corsMaximumAge().orNull()
+
 /** Protocol. Only a replacement of the object changes it. */
-var PolicyUrlEdit.protocol: String
-    get() = writeOnly("protocol")
-    set(value) = setProtocol(value)
+var PolicyUrlEdit.protocol: PolicyUrl.Protocol
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("protocol")
+    set(value) {
+        setProtocol(value)
+    }
 
 /** URL. Only a replacement of the object changes it. */
 var PolicyUrlEdit.nameValue: String
-    get() = writeOnly("name")
-    set(value) = setNameValue(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-var PolicyUrlEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+var PolicyUrlEdit.type: PolicyUrl.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** Method. Default: `*`. */
 var PolicyUrlEdit.method: String
-    get() = writeOnly("method")
-    set(value) = setMethod(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("method")
+    set(value) {
+        setMethod(value)
+    }
 
 /** Description. */
 var PolicyUrlEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** Allowed. Default: `true`. Only a replacement of the object changes it. */
 var PolicyUrlEdit.isAllowed: Boolean
-    get() = writeOnly("is-allowed")
-    set(value) = setIsAllowed(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-allowed")
+    set(value) {
+        setIsAllowed(value)
+    }
 
 /** Staging. */
 var PolicyUrlEdit.performStaging: Boolean
-    get() = writeOnly("perform-staging")
-    set(value) = setPerformStaging(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
 
 /** Check attack signatures. Default: `true`. */
 var PolicyUrlEdit.attackSignaturesCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("attack-signatures-check")
-    set(value) = setAttackSignaturesCheck(value)
+    set(value) {
+        setAttackSignaturesCheck(value)
+    }
 
 /** Clickjacking protection. Default: `false`. */
 var PolicyUrlEdit.clickjackingProtection: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("clickjacking-protection")
-    set(value) = setClickjackingProtection(value)
+    set(value) {
+        setClickjackingProtection(value)
+    }
+
+/** Refuse an upload of an executable file. */
+var PolicyUrlEdit.disallowFileUploadOfExecutables: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("disallow-file-upload-of-executables")
+    set(value) {
+        setDisallowFileUploadOfExecutables(value)
+    }
+
+/** Body is mandatory. */
+var PolicyUrlEdit.mandatoryBody: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mandatory-body")
+    set(value) {
+        setMandatoryBody(value)
+    }
+
+/** Override the methods of the policy. */
+var PolicyUrlEdit.overrideMethods: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("override-methods")
+    set(value) {
+        setOverrideMethods(value)
+    }
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+var PolicyUrlEdit.wildcardIncludesSlash: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("wildcard-includes-slash")
+    set(value) {
+        setWildcardIncludesSlash(value)
+    }
+
+/** HTML5 cross-domain requests: enforcement. */
+var PolicyUrlEdit.corsEnforcementMode: PolicyUrl.CorsEnforcementMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-enforcement-mode")
+    set(value) {
+        setCorsEnforcementMode(value)
+    }
+
+/** Allow rendering in frames. */
+var PolicyUrlEdit.renderingInFrames: PolicyUrl.RenderingInFrames
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rendering-in-frames")
+    set(value) {
+        setRenderingInFrames(value)
+    }
+
+/** Allow rendering in frames of this URL. */
+var PolicyUrlEdit.renderingInFramesOnlyFrom: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("rendering-in-frames-only-from")
+    set(value) {
+        setRenderingInFramesOnlyFrom(value)
+    }
+
+/**
+ * Overridden methods. One method on each line, with true to allow it, such as DELETE false. The
+ * order has no meaning.
+ */
+var PolicyUrlEdit.methodOverrides: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("method-overrides")
+    set(value) {
+        setMethodOverrides(value)
+    }
+
+/** Check characters on this URL. Only a wildcard has it. */
+var PolicyUrlEdit.metacharsCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("metachars-check")
+    set(value) {
+        setMetacharsCheck(value)
+    }
+
+/**
+ * Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The
+ * order has no meaning.
+ */
+var PolicyUrlEdit.metacharOverrides: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("metachar-overrides")
+    set(value) {
+        setMetacharOverrides(value)
+    }
+
+/**
+ * Header-based content profiles. One profile on each line: the header, its value, the type, the
+ * name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is
+ * the default, such as * * form-data - disabled.
+ */
+var PolicyUrlEdit.contentProfiles: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("content-profiles")
+    set(value) {
+        setContentProfiles(value)
+    }
+
+/**
+ * Positional parameters. One parameter on each line: the number of the segment of the URL, and the
+ * name. Only a wildcard has it. The order has no meaning.
+ */
+var PolicyUrlEdit.positionalParameters: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("positional-parameters")
+    set(value) {
+        setPositionalParameters(value)
+    }
+
+/** Check flows to this URL. Only an explicit URL has it. */
+var PolicyUrlEdit.flowsToThisUrlCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("flows-to-this-url-check")
+    set(value) {
+        setFlowsToThisUrlCheck(value)
+    }
+
+/** Entry point. */
+var PolicyUrlEdit.isEntryPoint: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-entry-point")
+    set(value) {
+        setIsEntryPoint(value)
+    }
+
+/** URL is a referrer. */
+var PolicyUrlEdit.isReferrer: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-referrer")
+    set(value) {
+        setIsReferrer(value)
+    }
+
+/** URL can change the domain cookie. */
+var PolicyUrlEdit.canChangeDomainCookie: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("can-change-domain-cookie")
+    set(value) {
+        setCanChangeDomainCookie(value)
+    }
+
+/**
+ * Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space
+ * in a value is %20, and a quote is %22. The order has no meaning.
+ */
+var PolicyUrlEdit.dynamicFlows: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("dynamic-flows")
+    set(value) {
+        setDynamicFlows(value)
+    }
+
+/** Access profile. */
+var PolicyUrlEdit.accessProfile: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("access-profile")
+    set(value) {
+        setAccessProfile(value)
+    }
+
+/** HTML5 cross-domain requests: change of the allowed origins. */
+var PolicyUrlEdit.corsAllowOriginsMode: PolicyUrl.CorsAllowOriginsMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-allow-origins-mode")
+    set(value) {
+        setCorsAllowOriginsMode(value)
+    }
+
+/**
+ * HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name,
+ * the port and true for its subdomains, such as https one.example 8443 true. The order has no
+ * meaning.
+ */
+var PolicyUrlEdit.corsAllowedOrigins: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-allowed-origins")
+    set(value) {
+        setCorsAllowedOrigins(value)
+    }
+
+/** HTML5 cross-domain requests: replace the allowed methods. */
+var PolicyUrlEdit.corsCheckAllowedMethods: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-check-allowed-methods")
+    set(value) {
+        setCorsCheckAllowedMethods(value)
+    }
+
+/**
+ * HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+ */
+var PolicyUrlEdit.corsAllowedMethods: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-allowed-methods")
+    set(value) {
+        setCorsAllowedMethods(value)
+    }
+
+/** HTML5 cross-domain requests: replace the allowed headers. */
+var PolicyUrlEdit.corsCheckAllowedHeaders: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-check-allowed-headers")
+    set(value) {
+        setCorsCheckAllowedHeaders(value)
+    }
+
+/**
+ * HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+ */
+var PolicyUrlEdit.corsAllowedHeaders: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-allowed-headers")
+    set(value) {
+        setCorsAllowedHeaders(value)
+    }
+
+/** HTML5 cross-domain requests: replace the exposed headers. */
+var PolicyUrlEdit.corsCheckExposedHeaders: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-check-exposed-headers")
+    set(value) {
+        setCorsCheckExposedHeaders(value)
+    }
+
+/**
+ * HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+ */
+var PolicyUrlEdit.corsExposedHeaders: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-exposed-headers")
+    set(value) {
+        setCorsExposedHeaders(value)
+    }
+
+/** HTML5 cross-domain requests: replace the credentials. */
+var PolicyUrlEdit.corsCheckCredentials: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-check-credentials")
+    set(value) {
+        setCorsCheckCredentials(value)
+    }
+
+/** HTML5 cross-domain requests: allow credentials. */
+var PolicyUrlEdit.corsAllowCredentials: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-allow-credentials")
+    set(value) {
+        setCorsAllowCredentials(value)
+    }
+
+/** HTML5 cross-domain requests: replace the maximum age. */
+var PolicyUrlEdit.corsCheckMaximumAge: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-check-maximum-age")
+    set(value) {
+        setCorsCheckMaximumAge(value)
+    }
+
+/** HTML5 cross-domain requests: maximum age, in seconds. */
+var PolicyUrlEdit.corsMaximumAge: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("cors-maximum-age")
+    set(value) {
+        setCorsMaximumAge(value)
+    }
+
+/** URL. Only a replacement of the object changes it. */
+val PolicyUrlParameter.url: String?
+    get() = url().orElse(null)
+
+/** Parameter name. Only a replacement of the object changes it. */
+val PolicyUrlParameter.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyUrlParameter.type: PolicyUrlParameter.Type?
+    get() = type().orElse(null)
+
+/** Mandatory. Only an explicit parameter has it. Default: `false`. */
+val PolicyUrlParameter.mandatory: Boolean?
+    get() = mandatory().orElse(null)
+
+/** Parameter value type. */
+val PolicyUrlParameter.valueType: String?
+    get() = valueType().orElse(null)
+
+/** Parameter location. Default: `any`. */
+val PolicyUrlParameter.parameterLocation: String?
+    get() = parameterLocation().orElse(null)
+
+/** Staging. */
+val PolicyUrlParameter.performStaging: Boolean?
+    get() = performStaging().orElse(null)
+
+/** Sensitive parameter. Default: `false`. */
+val PolicyUrlParameter.sensitiveParameter: Boolean?
+    get() = sensitiveParameter().orElse(null)
+
+/** Allow empty value. Default: `true`. */
+val PolicyUrlParameter.allowEmptyValue: Boolean?
+    get() = allowEmptyValue().orElse(null)
+
+/** Allow repeated occurrences. */
+val PolicyUrlParameter.allowRepeatedParameterName: Boolean?
+    get() = allowRepeatedParameterName().orElse(null)
+
+/** Check attack signatures. Default: `true`. */
+val PolicyUrlParameter.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** Check maximum length. Default: `false`. */
+val PolicyUrlParameter.checkMaxValueLength: Boolean?
+    get() = checkMaxValueLength().orElse(null)
+
+/** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
+val PolicyUrlParameter.checkMetachars: Boolean?
+    get() = checkMetachars().orElse(null)
+
+/** URL. Only a replacement of the object changes it. */
+var PolicyUrlParameterEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Parameter name. Only a replacement of the object changes it. */
+var PolicyUrlParameterEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyUrlParameterEdit.type: PolicyUrlParameter.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Mandatory. Only an explicit parameter has it. Default: `false`. */
+var PolicyUrlParameterEdit.mandatory: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("mandatory")
+    set(value) {
+        setMandatory(value)
+    }
+
+/** Parameter value type. */
+var PolicyUrlParameterEdit.valueType: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("value-type")
+    set(value) {
+        setValueType(value)
+    }
+
+/** Parameter location. Default: `any`. */
+var PolicyUrlParameterEdit.parameterLocation: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("parameter-location")
+    set(value) {
+        setParameterLocation(value)
+    }
+
+/** Staging. */
+var PolicyUrlParameterEdit.performStaging: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
+
+/** Sensitive parameter. Default: `false`. */
+var PolicyUrlParameterEdit.sensitiveParameter: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sensitive-parameter")
+    set(value) {
+        setSensitiveParameter(value)
+    }
+
+/** Allow empty value. Default: `true`. */
+var PolicyUrlParameterEdit.allowEmptyValue: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-empty-value")
+    set(value) {
+        setAllowEmptyValue(value)
+    }
+
+/** Allow repeated occurrences. */
+var PolicyUrlParameterEdit.allowRepeatedParameterName: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("allow-repeated-parameter-name")
+    set(value) {
+        setAllowRepeatedParameterName(value)
+    }
+
+/** Check attack signatures. Default: `true`. */
+var PolicyUrlParameterEdit.attackSignaturesCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("attack-signatures-check")
+    set(value) {
+        setAttackSignaturesCheck(value)
+    }
+
+/** Check maximum length. Default: `false`. */
+var PolicyUrlParameterEdit.checkMaxValueLength: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("check-max-value-length")
+    set(value) {
+        setCheckMaxValueLength(value)
+    }
+
+/** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
+var PolicyUrlParameterEdit.checkMetachars: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-metachars")
+    set(value) {
+        setCheckMetachars(value)
+    }
+
+/** Name. Only a replacement of the object changes it. */
+val PolicyWebhook.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Trigger event. */
+val PolicyWebhook.triggerEvent: PolicyWebhook.TriggerEvent?
+    get() = triggerEvent().orElse(null)
+
+/** URL. */
+val PolicyWebhook.url: String?
+    get() = url().orElse(null)
+
+/** Content type. */
+val PolicyWebhook.contentType: String?
+    get() = contentType().orElse(null)
+
+/** Body. */
+val PolicyWebhook.body: String?
+    get() = body().orElse(null)
+
+/** Name. Only a replacement of the object changes it. */
+var PolicyWebhookEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Trigger event. */
+var PolicyWebhookEdit.triggerEvent: PolicyWebhook.TriggerEvent
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("trigger-event")
+    set(value) {
+        setTriggerEvent(value)
+    }
+
+/** URL. */
+var PolicyWebhookEdit.url: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("url")
+    set(value) {
+        setUrl(value)
+    }
+
+/** Content type. */
+var PolicyWebhookEdit.contentType: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("content-type")
+    set(value) {
+        setContentType(value)
+    }
+
+/** Body. */
+var PolicyWebhookEdit.body: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("body")
+    set(value) {
+        setBody(value)
+    }
+
+/** Protocol. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.protocol: PolicyWebsocketUrl.Protocol?
+    get() = protocol().orElse(null)
+
+/** WebSocket URL. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.type: PolicyWebsocketUrl.Type?
+    get() = type().orElse(null)
+
+/** Description. */
+val PolicyWebsocketUrl.description: String?
+    get() = description().orElse(null)
+
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
+val PolicyWebsocketUrl.isAllowed: Boolean?
+    get() = isAllowed().orElse(null)
+
+/** Staging. */
+val PolicyWebsocketUrl.performStaging: Boolean?
+    get() = performStaging().orElse(null)
+
+/** Check attack signatures. */
+val PolicyWebsocketUrl.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
+
+/** Check the payload of messages. */
+val PolicyWebsocketUrl.checkPayload: Boolean?
+    get() = checkPayload().orElse(null)
+
+/** Allow plain text messages. Default: `true`. */
+val PolicyWebsocketUrl.allowTextMessage: Boolean?
+    get() = allowTextMessage().orElse(null)
+
+/** Allow JSON messages. */
+val PolicyWebsocketUrl.allowJsonMessage: Boolean?
+    get() = allowJsonMessage().orElse(null)
+
+/** Allow binary messages. */
+val PolicyWebsocketUrl.allowBinaryMessage: Boolean?
+    get() = allowBinaryMessage().orElse(null)
+
+/** Action on an extension that is not supported. */
+val PolicyWebsocketUrl.unsupportedExtensions: PolicyWebsocketUrl.UnsupportedExtensions?
+    get() = unsupportedExtensions().orElse(null)
+
+/** Check the largest size of a message frame. */
+val PolicyWebsocketUrl.checkMessageFrameMaxSize: Boolean?
+    get() = checkMessageFrameMaxSize().orElse(null)
+
+/** Largest size of a message frame, in bytes. */
+val PolicyWebsocketUrl.messageFrameMaxSize: Long?
+    get() = messageFrameMaxSize().orNull()
+
+/** Check the largest number of frames of a message. */
+val PolicyWebsocketUrl.checkMessageFrameMaxCount: Boolean?
+    get() = checkMessageFrameMaxCount().orElse(null)
+
+/** Largest number of frames of a message. */
+val PolicyWebsocketUrl.messageFrameMaxCount: Long?
+    get() = messageFrameMaxCount().orNull()
+
+/**
+ * Check the largest size of a binary message. The service gives it only while allow-binary-message
+ * is true.
+ */
+val PolicyWebsocketUrl.checkBinaryMessageMaxSize: Boolean?
+    get() = checkBinaryMessageMaxSize().orElse(null)
+
+/**
+ * Largest size of a binary message, in bytes. The service gives it only while allow-binary-message
+ * is true.
+ */
+val PolicyWebsocketUrl.binaryMessageMaxSize: Long?
+    get() = binaryMessageMaxSize().orNull()
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+val PolicyWebsocketUrl.wildcardIncludesSlash: Boolean?
+    get() = wildcardIncludesSlash().orElse(null)
+
+/** HTML5 cross-domain requests: enforcement. */
+val PolicyWebsocketUrl.corsEnforcementMode: PolicyWebsocketUrl.CorsEnforcementMode?
+    get() = corsEnforcementMode().orElse(null)
+
+/**
+ * HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name,
+ * the port and true for its subdomains, such as https one.example 8443 true. The order has no
+ * meaning.
+ */
+val PolicyWebsocketUrl.corsAllowedOrigins: String?
+    get() = corsAllowedOrigins().orElse(null)
+
+/** Check characters on this URL. Only a wildcard has it. */
+val PolicyWebsocketUrl.metacharsCheck: Boolean?
+    get() = metacharsCheck().orElse(null)
+
+/**
+ * Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The
+ * order has no meaning.
+ */
+val PolicyWebsocketUrl.metacharOverrides: String?
+    get() = metacharOverrides().orElse(null)
+
+/** JSON profile. */
+val PolicyWebsocketUrl.jsonProfile: String?
+    get() = jsonProfile().orElse(null)
+
+/** Plain text profile. */
+val PolicyWebsocketUrl.plainTextProfile: String?
+    get() = plainTextProfile().orElse(null)
+
+/** Protocol. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.protocol: PolicyWebsocketUrl.Protocol
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("protocol")
+    set(value) {
+        setProtocol(value)
+    }
+
+/** WebSocket URL. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.type: PolicyWebsocketUrl.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Description. */
+var PolicyWebsocketUrlEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
+var PolicyWebsocketUrlEdit.isAllowed: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-allowed")
+    set(value) {
+        setIsAllowed(value)
+    }
+
+/** Staging. */
+var PolicyWebsocketUrlEdit.performStaging: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("perform-staging")
+    set(value) {
+        setPerformStaging(value)
+    }
+
+/** Check attack signatures. */
+var PolicyWebsocketUrlEdit.attackSignaturesCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("attack-signatures-check")
+    set(value) {
+        setAttackSignaturesCheck(value)
+    }
+
+/** Check the payload of messages. */
+var PolicyWebsocketUrlEdit.checkPayload: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check-payload")
+    set(value) {
+        setCheckPayload(value)
+    }
+
+/** Allow plain text messages. Default: `true`. */
+var PolicyWebsocketUrlEdit.allowTextMessage: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-text-message")
+    set(value) {
+        setAllowTextMessage(value)
+    }
+
+/** Allow JSON messages. */
+var PolicyWebsocketUrlEdit.allowJsonMessage: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("allow-json-message")
+    set(value) {
+        setAllowJsonMessage(value)
+    }
+
+/** Allow binary messages. */
+var PolicyWebsocketUrlEdit.allowBinaryMessage: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("allow-binary-message")
+    set(value) {
+        setAllowBinaryMessage(value)
+    }
+
+/** Action on an extension that is not supported. */
+var PolicyWebsocketUrlEdit.unsupportedExtensions: PolicyWebsocketUrl.UnsupportedExtensions
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("unsupported-extensions")
+    set(value) {
+        setUnsupportedExtensions(value)
+    }
+
+/** Check the largest size of a message frame. */
+var PolicyWebsocketUrlEdit.checkMessageFrameMaxSize: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("check-message-frame-max-size")
+    set(value) {
+        setCheckMessageFrameMaxSize(value)
+    }
+
+/** Largest size of a message frame, in bytes. */
+var PolicyWebsocketUrlEdit.messageFrameMaxSize: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("message-frame-max-size")
+    set(value) {
+        setMessageFrameMaxSize(value)
+    }
+
+/** Check the largest number of frames of a message. */
+var PolicyWebsocketUrlEdit.checkMessageFrameMaxCount: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("check-message-frame-max-count")
+    set(value) {
+        setCheckMessageFrameMaxCount(value)
+    }
+
+/** Largest number of frames of a message. */
+var PolicyWebsocketUrlEdit.messageFrameMaxCount: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("message-frame-max-count")
+    set(value) {
+        setMessageFrameMaxCount(value)
+    }
+
+/**
+ * Check the largest size of a binary message. The service gives it only while allow-binary-message
+ * is true.
+ */
+var PolicyWebsocketUrlEdit.checkBinaryMessageMaxSize: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("check-binary-message-max-size")
+    set(value) {
+        setCheckBinaryMessageMaxSize(value)
+    }
+
+/**
+ * Largest size of a binary message, in bytes. The service gives it only while allow-binary-message
+ * is true.
+ */
+var PolicyWebsocketUrlEdit.binaryMessageMaxSize: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("binary-message-max-size")
+    set(value) {
+        setBinaryMessageMaxSize(value)
+    }
+
+/** Wildcard matches a slash. Only a wildcard has it. */
+var PolicyWebsocketUrlEdit.wildcardIncludesSlash: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("wildcard-includes-slash")
+    set(value) {
+        setWildcardIncludesSlash(value)
+    }
+
+/** HTML5 cross-domain requests: enforcement. */
+var PolicyWebsocketUrlEdit.corsEnforcementMode: PolicyWebsocketUrl.CorsEnforcementMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-enforcement-mode")
+    set(value) {
+        setCorsEnforcementMode(value)
+    }
+
+/**
+ * HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name,
+ * the port and true for its subdomains, such as https one.example 8443 true. The order has no
+ * meaning.
+ */
+var PolicyWebsocketUrlEdit.corsAllowedOrigins: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("cors-allowed-origins")
+    set(value) {
+        setCorsAllowedOrigins(value)
+    }
+
+/** Check characters on this URL. Only a wildcard has it. */
+var PolicyWebsocketUrlEdit.metacharsCheck: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("metachars-check")
+    set(value) {
+        setMetacharsCheck(value)
+    }
+
+/**
+ * Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The
+ * order has no meaning.
+ */
+var PolicyWebsocketUrlEdit.metacharOverrides: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("metachar-overrides")
+    set(value) {
+        setMetacharOverrides(value)
+    }
+
+/** JSON profile. */
+var PolicyWebsocketUrlEdit.jsonProfile: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("json-profile")
+    set(value) {
+        setJsonProfile(value)
+    }
+
+/** Plain text profile. */
+var PolicyWebsocketUrlEdit.plainTextProfile: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("plain-text-profile")
+    set(value) {
+        setPlainTextProfile(value)
+    }
+
+/** Profile name. Only a replacement of the object changes it. */
+val PolicyXmlProfile.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** Description. */
+val PolicyXmlProfile.description: String?
+    get() = description().orElse(null)
+
+/**
+ * Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when
+ * attachments-in-soap-messages is true too.
+ */
+val PolicyXmlProfile.inspectSoapAttachments: Boolean?
+    get() = inspectSoapAttachments().orElse(null)
+
+/** Allow attachments in SOAP messages. */
+val PolicyXmlProfile.attachmentsInSoapMessages: Boolean?
+    get() = attachmentsInSoapMessages().orElse(null)
+
+/** Profile name. Only a replacement of the object changes it. */
+var PolicyXmlProfileEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Description. */
+var PolicyXmlProfileEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/**
+ * Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when
+ * attachments-in-soap-messages is true too.
+ */
+var PolicyXmlProfileEdit.inspectSoapAttachments: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("inspect-soap-attachments")
+    set(value) {
+        setInspectSoapAttachments(value)
+    }
+
+/** Allow attachments in SOAP messages. */
+var PolicyXmlProfileEdit.attachmentsInSoapMessages: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("attachments-in-soap-messages")
+    set(value) {
+        setAttachmentsInSoapMessages(value)
+    }
+
+/** description. */
+val Refinements.description: String?
+    get() = description().orElse(null)
+
+/** examples. */
+val Refinements.examples: String?
+    get() = examples().orElse(null)
+
+/** group-name. */
+val Refinements.groupName: String?
+    get() = groupName().orElse(null)
+
+/** id. */
+val Refinements.id: String?
+    get() = id().orElse(null)
+
+/** title. */
+val Refinements.title: String?
+    get() = title().orElse(null)
+
+/** id. */
+val ResponseCodes.id: String?
+    get() = id().orElse(null)
+
+/** description. */
+val Sections.description: String?
+    get() = description().orElse(null)
+
+/** display-name. */
+val Sections.displayName: String?
+    get() = displayName().orElse(null)
+
+/** id. */
+val Sections.id: String?
+    get() = id().orElse(null)
+
+/** inheritance-exceptions. */
+val Sections.inheritanceExceptions: String?
+    get() = inheritanceExceptions().orElse(null)
+
+/** is-inheritable. */
+val Sections.isInheritable: Boolean?
+    get() = isInheritable().orElse(null)
+
+/** section-type. */
+val Sections.sectionType: String?
+    get() = sectionType().orElse(null)
+
+/** description. */
+val ServerTechnologies.description: String?
+    get() = description().orElse(null)
+
+/** has-deception-responses. */
+val ServerTechnologies.hasDeceptionResponses: Boolean?
+    get() = hasDeceptionResponses().orElse(null)
+
+/** id. */
+val ServerTechnologies.id: String?
+    get() = id().orElse(null)
+
+/** is-learnable. */
+val ServerTechnologies.isLearnable: Boolean?
+    get() = isLearnable().orElse(null)
+
+/** logo-file-name. */
+val ServerTechnologies.logoFileName: String?
+    get() = logoFileName().orElse(null)
+
+/** server-technology-display-name. */
+val ServerTechnologies.serverTechnologyDisplayName: String?
+    get() = serverTechnologyDisplayName().orElse(null)
+
+/** server-technology-name. */
+val ServerTechnologies.serverTechnologyName: String?
+    get() = serverTechnologyName().orElse(null)
+
+/** Name. Only a replacement of the object changes it. */
+val SignatureSets.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** User-defined. The device sets it. */
+val SignatureSets.userDefined: Boolean?
+    get() = userDefined().orElse(null)
+
+/** Type. Default: `filter-based`. Only a replacement of the object changes it. */
+val SignatureSets.type: SignatureSets.Type?
+    get() = type().orElse(null)
+
+/** Default blocking actions: alarm. Default: `true`. */
+val SignatureSets.defaultAlarm: Boolean?
+    get() = defaultAlarm().orElse(null)
+
+/** Default blocking actions: block. Default: `true`. */
+val SignatureSets.defaultBlock: Boolean?
+    get() = defaultBlock().orElse(null)
+
+/** Default blocking actions: learn. Default: `true`. */
+val SignatureSets.defaultLearn: Boolean?
+    get() = defaultLearn().orElse(null)
+
+/** Assign to policy by default. */
+val SignatureSets.assignToPolicyByDefault: Boolean?
+    get() = assignToPolicyByDefault().orElse(null)
+
+/**
+ * Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The
+ * order has no meaning.
+ */
+val SignatureSets.systems: String?
+    get() = systems().orElse(null)
+
+/** Filter: apply to. */
+val SignatureSets.filterSignatureType: String?
+    get() = filterSignatureType().orElse(null)
+
+/** Filter: comparison of the risk. */
+val SignatureSets.filterRisk: String?
+    get() = filterRisk().orElse(null)
+
+/** Filter: risk. */
+val SignatureSets.filterRiskValue: String?
+    get() = filterRiskValue().orElse(null)
+
+/** Filter: comparison of the accuracy. */
+val SignatureSets.filterAccuracy: String?
+    get() = filterAccuracy().orElse(null)
+
+/** Filter: accuracy. */
+val SignatureSets.filterAccuracyValue: String?
+    get() = filterAccuracyValue().orElse(null)
+
+/** Filter: user-defined. */
+val SignatureSets.filterUserDefined: String?
+    get() = filterUserDefined().orElse(null)
+
+/**
+ * Signatures. The name of one signature on each line. Only a manual set has it. The order has no
+ * meaning.
+ */
+val SignatureSets.signatures: String?
+    get() = signatures().orElse(null)
+
+/**
+ * Edits a `asm/signature-sets` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<SignatureSets>,
+    block: SignatureSetsEdit.() -> Unit = {},
+): SignatureSetsEdit = SignatureSetsEdit(draft, target).apply(block)
+
+/** Name. Only a replacement of the object changes it. */
+var SignatureSetsEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Type. Default: `filter-based`. Only a replacement of the object changes it. */
+var SignatureSetsEdit.type: SignatureSets.Type
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
+
+/** Default blocking actions: alarm. Default: `true`. */
+var SignatureSetsEdit.defaultAlarm: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("default-alarm")
+    set(value) {
+        setDefaultAlarm(value)
+    }
+
+/** Default blocking actions: block. Default: `true`. */
+var SignatureSetsEdit.defaultBlock: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("default-block")
+    set(value) {
+        setDefaultBlock(value)
+    }
+
+/** Default blocking actions: learn. Default: `true`. */
+var SignatureSetsEdit.defaultLearn: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("default-learn")
+    set(value) {
+        setDefaultLearn(value)
+    }
+
+/** Assign to policy by default. */
+var SignatureSetsEdit.assignToPolicyByDefault: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("assign-to-policy-by-default")
+    set(value) {
+        setAssignToPolicyByDefault(value)
+    }
+
+/**
+ * Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The
+ * order has no meaning.
+ */
+var SignatureSetsEdit.systems: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("systems")
+    set(value) {
+        setSystems(value)
+    }
+
+/** Filter: apply to. */
+var SignatureSetsEdit.filterSignatureType: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("filter-signature-type")
+    set(value) {
+        setFilterSignatureType(value)
+    }
+
+/** Filter: comparison of the risk. */
+var SignatureSetsEdit.filterRisk: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("filter-risk")
+    set(value) {
+        setFilterRisk(value)
+    }
+
+/** Filter: risk. */
+var SignatureSetsEdit.filterRiskValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("filter-risk-value")
+    set(value) {
+        setFilterRiskValue(value)
+    }
+
+/** Filter: comparison of the accuracy. */
+var SignatureSetsEdit.filterAccuracy: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("filter-accuracy")
+    set(value) {
+        setFilterAccuracy(value)
+    }
+
+/** Filter: accuracy. */
+var SignatureSetsEdit.filterAccuracyValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("filter-accuracy-value")
+    set(value) {
+        setFilterAccuracyValue(value)
+    }
+
+/** Filter: user-defined. */
+var SignatureSetsEdit.filterUserDefined: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("filter-user-defined")
+    set(value) {
+        setFilterUserDefined(value)
+    }
+
+/**
+ * Signatures. The name of one signature on each line. Only a manual set has it. The order has no
+ * meaning.
+ */
+var SignatureSetsEdit.signatures: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signatures")
+    set(value) {
+        setSignatures(value)
+    }
+
+/** bot-sigs-added. */
+val SignatureStatuses.botSigsAdded: Long?
+    get() = botSigsAdded().orNull()
+
+/** bot-sigs-deleted. */
+val SignatureStatuses.botSigsDeleted: Long?
+    get() = botSigsDeleted().orNull()
+
+/** bot-sigs-updated. */
+val SignatureStatuses.botSigsUpdated: Long?
+    get() = botSigsUpdated().orNull()
+
+/** id. */
+val SignatureStatuses.id: String?
+    get() = id().orElse(null)
+
+/** is-user-defined. */
+val SignatureStatuses.isUserDefined: Boolean?
+    get() = isUserDefined().orElse(null)
+
+/** load-time. */
+val SignatureStatuses.loadTime: String?
+    get() = loadTime().orElse(null)
+
+/** readme. */
+val SignatureStatuses.readme: String?
+    get() = readme().orElse(null)
+
+/** server-technologies-added. */
+val SignatureStatuses.serverTechnologiesAdded: Long?
+    get() = serverTechnologiesAdded().orNull()
+
+/** server-technologies-deleted. */
+val SignatureStatuses.serverTechnologiesDeleted: Long?
+    get() = serverTechnologiesDeleted().orNull()
+
+/** server-technologies-updated. */
+val SignatureStatuses.serverTechnologiesUpdated: Long?
+    get() = serverTechnologiesUpdated().orNull()
+
+/** sigs-added. */
+val SignatureStatuses.sigsAdded: Long?
+    get() = sigsAdded().orNull()
+
+/** sigs-deleted. */
+val SignatureStatuses.sigsDeleted: Long?
+    get() = sigsDeleted().orNull()
+
+/** sigs-total. */
+val SignatureStatuses.sigsTotal: Long?
+    get() = sigsTotal().orNull()
+
+/** sigs-updated. */
+val SignatureStatuses.sigsUpdated: Long?
+    get() = sigsUpdated().orNull()
+
+/** sigs-updated-major. */
+val SignatureStatuses.sigsUpdatedMajor: Long?
+    get() = sigsUpdatedMajor().orNull()
+
+/** sigs-updated-minor. */
+val SignatureStatuses.sigsUpdatedMinor: Long?
+    get() = sigsUpdatedMinor().orNull()
+
+/** tag. */
+val SignatureStatuses.tag: String?
+    get() = tag().orElse(null)
+
+/** timestamp. */
+val SignatureStatuses.timestamp: String?
+    get() = timestamp().orElse(null)
+
+/** display-name. */
+val SignatureSystemGroups.displayName: String?
+    get() = displayName().orElse(null)
+
+/** display-order. */
+val SignatureSystemGroups.displayOrder: Long?
+    get() = displayOrder().orNull()
+
+/** id. */
+val SignatureSystemGroups.id: String?
+    get() = id().orElse(null)
+
+/** id. */
+val SignatureSystems.id: String?
+    get() = id().orElse(null)
+
+/** Name. Only a replacement of the object changes it. */
+val Signatures.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** User-defined. The device sets it. */
+val Signatures.userDefined: Boolean?
+    get() = userDefined().orElse(null)
+
+/** Apply to. */
+val Signatures.signatureType: Signatures.SignatureType?
+    get() = signatureType().orElse(null)
+
+/** Attack type. */
+val Signatures.attackType: String?
+    get() = attackType().orElse(null)
+
+/** Systems. One system on each line. A space in a name is %20. The order has no meaning. */
+val Signatures.systems: String?
+    get() = systems().orElse(null)
+
+/** Accuracy. */
+val Signatures.accuracy: Signatures.Accuracy?
+    get() = accuracy().orElse(null)
+
+/** Risk. */
+val Signatures.risk: Signatures.Risk?
+    get() = risk().orElse(null)
+
+/** Description. */
+val Signatures.description: String?
+    get() = description().orElse(null)
+
+/** Rule. */
+val Signatures.rule: String?
+    get() = rule().orElse(null)
+
+/**
+ * Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison,
+ * the context, true to match the case, and the value. A space in a value is %20. The device sets
+ * it.
+ */
+val Signatures.keywords: String?
+    get() = keywords().orElse(null)
+
+/**
+ * Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets
+ * it.
+ */
+val Signatures.tag: String?
+    get() = tag().orElse(null)
+
+/**
+ * Edits a `asm/signatures` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<Signatures>,
+    block: SignaturesEdit.() -> Unit = {},
+): SignaturesEdit = SignaturesEdit(draft, target).apply(block)
+
+/** Name. Only a replacement of the object changes it. */
+var SignaturesEdit.nameValue: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("name")
+    set(value) {
+        setNameValue(value)
+    }
+
+/** Apply to. */
+var SignaturesEdit.signatureType: Signatures.SignatureType
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signature-type")
+    set(value) {
+        setSignatureType(value)
+    }
+
+/** Attack type. */
+var SignaturesEdit.attackType: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("attack-type")
+    set(value) {
+        setAttackType(value)
+    }
+
+/** Systems. One system on each line. A space in a name is %20. The order has no meaning. */
+var SignaturesEdit.systems: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("systems")
+    set(value) {
+        setSystems(value)
+    }
+
+/** Accuracy. */
+var SignaturesEdit.accuracy: Signatures.Accuracy
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("accuracy")
+    set(value) {
+        setAccuracy(value)
+    }
+
+/** Risk. */
+var SignaturesEdit.risk: Signatures.Risk
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("risk")
+    set(value) {
+        setRisk(value)
+    }
+
+/** Description. */
+var SignaturesEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/** Rule. */
+var SignaturesEdit.rule: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rule")
+    set(value) {
+        setRule(value)
+    }
+
+/** allow-microservice-override. */
+val SubViolationsEvasions.allowMicroserviceOverride: Boolean?
+    get() = allowMicroserviceOverride().orElse(null)
+
+/** description. */
+val SubViolationsEvasions.description: String?
+    get() = description().orElse(null)
+
+/** examples. */
+val SubViolationsEvasions.examples: String?
+    get() = examples().orElse(null)
+
+/** full-description. */
+val SubViolationsEvasions.fullDescription: String?
+    get() = fullDescription().orElse(null)
+
+/** id. */
+val SubViolationsEvasions.id: String?
+    get() = id().orElse(null)
+
+/** risk. */
+val SubViolationsEvasions.risk: String?
+    get() = risk().orElse(null)
+
+/** allow-microservice-override. */
+val SubViolationsHttpProtocols.allowMicroserviceOverride: Boolean?
+    get() = allowMicroserviceOverride().orElse(null)
+
+/** description. */
+val SubViolationsHttpProtocols.description: String?
+    get() = description().orElse(null)
+
+/** examples. */
+val SubViolationsHttpProtocols.examples: String?
+    get() = examples().orElse(null)
+
+/** full-description. */
+val SubViolationsHttpProtocols.fullDescription: String?
+    get() = fullDescription().orElse(null)
+
+/** id. */
+val SubViolationsHttpProtocols.id: String?
+    get() = id().orElse(null)
+
+/** risk. */
+val SubViolationsHttpProtocols.risk: String?
+    get() = risk().orElse(null)
+
+/** description. */
+val SubViolationsWebServicesSecurities.description: String?
+    get() = description().orElse(null)
+
+/** examples. */
+val SubViolationsWebServicesSecurities.examples: String?
+    get() = examples().orElse(null)
+
+/** full-description. */
+val SubViolationsWebServicesSecurities.fullDescription: String?
+    get() = fullDescription().orElse(null)
+
+/** id. */
+val SubViolationsWebServicesSecurities.id: String?
+    get() = id().orElse(null)
+
+/** risk. */
+val SubViolationsWebServicesSecurities.risk: String?
+    get() = risk().orElse(null)
+
+/** end-time. */
+val TasksApplyPolicy.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksApplyPolicy.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksApplyPolicy.id: String?
+    get() = id().orElse(null)
+
+/** start-time. */
+val TasksApplyPolicy.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. */
+val TasksApplyPolicy.status: String?
+    get() = status().orElse(null)
+
+/** end-time. */
+val TasksBulk.endTime: String?
+    get() = endTime().orElse(null)
+
+/** execution-start-time. */
+val TasksBulk.executionStartTime: String?
+    get() = executionStartTime().orElse(null)
+
+/** id. */
+val TasksBulk.id: String?
+    get() = id().orElse(null)
+
+/** start-time. */
+val TasksBulk.startTime: String?
+    get() = startTime().orElse(null)
+
+/** status. */
+val TasksBulk.status: String?
+    get() = status().orElse(null)
+
+/** timeout-seconds. */
+val TasksBulk.timeoutSeconds: Long?
+    get() = timeoutSeconds().orNull()
+
+/** transaction. */
+val TasksBulk.transaction: Boolean?
+    get() = transaction().orElse(null)
+
+/** allow-session-tracking. */
+val Violations.allowSessionTracking: Boolean?
+    get() = allowSessionTracking().orElse(null)
+
+/** allow-violation-access. */
+val Violations.allowViolationAccess: Boolean?
+    get() = allowViolationAccess().orElse(null)
+
+/** description. */
+val Violations.description: String?
+    get() = description().orElse(null)
+
+/** examples. */
+val Violations.examples: String?
+    get() = examples().orElse(null)
+
+/** id. */
+val Violations.id: String?
+    get() = id().orElse(null)
+
+/** is-user-defined. */
+val Violations.isUserDefined: Boolean?
+    get() = isUserDefined().orElse(null)
+
+/** risk. */
+val Violations.risk: String?
+    get() = risk().orElse(null)
+
+/** severity. */
+val Violations.severity: String?
+    get() = severity().orElse(null)
+
+/** title. */
+val Violations.title: String?
+    get() = title().orElse(null)
+
+/** type. */
+val Violations.type: String?
+    get() = type().orElse(null)
+
+/** id. */
+val VirtualServerProfiles.id: String?
+    get() = id().orElse(null)
+
+/** profile-name. */
+val VirtualServerProfiles.profileName: String?
+    get() = profileName().orElse(null)
+
+/** profile-type. */
+val VirtualServerProfiles.profileType: String?
+    get() = profileType().orElse(null)
+
+/** virtual-server-name. */
+val VirtualServerProfiles.virtualServerName: String?
+    get() = virtualServerName().orElse(null)

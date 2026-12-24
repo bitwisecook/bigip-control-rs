@@ -20,8 +20,8 @@ pub use report::Report;
 pub use retry::{Breaker, RetryPolicy, Retrying, Try};
 
 use std::fmt;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 /// Checks the standard hyphenated spelling of a UUID.
@@ -41,7 +41,16 @@ pub struct Call {
     deadline: Option<Instant>,
     cancelled: Arc<AtomicBool>,
     forbid_irreversible: bool,
+    exchange: Option<Duration>,
     retry: Arc<RetryPolicy>,
+    kept: Option<Kept>,
+}
+
+/// The kept answers that a call accepts.
+#[derive(Clone, Debug)]
+struct Kept {
+    limit: Duration,
+    oldest: Arc<Mutex<Option<clock::Moment>>>,
 }
 
 impl Call {
@@ -102,6 +111,52 @@ impl Call {
         self.forbid_irreversible
     }
 
+    /// The call, which accepts an answer that a cache read less than this time
+    /// ago. With zero, the device answers now, and a cache keeps the answer.
+    /// Every other call goes past each cache. It has its own
+    /// [`Self::oldest_answer`], and shares the cancellation.
+    #[must_use]
+    pub fn accept_kept(&self, limit: Duration) -> Self {
+        Self {
+            kept: Some(Kept {
+                limit,
+                oldest: Arc::default(),
+            }),
+            ..self.clone()
+        }
+    }
+
+    /// The call without [`Self::accept_kept`]: the device answers.
+    #[must_use]
+    pub fn fresh(&self) -> Self {
+        Self {
+            kept: None,
+            ..self.clone()
+        }
+    }
+
+    /// The limit of [`Self::accept_kept`], or `None` for a call that goes past
+    /// each cache.
+    #[must_use]
+    pub fn accepts_kept(&self) -> Option<Duration> {
+        self.kept.as_ref().map(|kept| kept.limit)
+    }
+
+    /// Records when the read of an answer started. A cache calls it.
+    pub fn answered_from(&self, read: clock::Moment) {
+        if let Some(kept) = &self.kept {
+            let mut oldest = kept.oldest.lock().unwrap_or_else(PoisonError::into_inner);
+            *oldest = Some(oldest.map_or(read, |oldest| oldest.earlier(read)));
+        }
+    }
+
+    /// The start of the oldest read that a cache gave to this call.
+    #[must_use]
+    pub fn oldest_answer(&self) -> Option<clock::Moment> {
+        let kept = self.kept.as_ref()?;
+        *kept.oldest.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// The time that is left, if the call has a deadline.
     #[must_use]
     pub fn remaining(&self) -> Option<Duration> {
@@ -115,6 +170,22 @@ impl Call {
         let mut call = self.clone();
         call.deadline = call.deadline.or_else(|| Instant::now().checked_add(limit));
         call
+    }
+
+    /// This call, with a longer limit for one exchange. It is for a command
+    /// that the device answers only when it is ready, such as a save.
+    #[must_use]
+    pub fn long_exchange(mut self, limit: Duration) -> Self {
+        self.exchange = Some(limit);
+        self
+    }
+
+    /// The longer limit of one exchange, but not more than the time that is
+    /// left. A transport takes the larger of this and its own limit.
+    #[must_use]
+    pub fn exchange_limit(&self) -> Option<Duration> {
+        let limit = self.exchange?;
+        Some(self.remaining().map_or(limit, |left| left.min(limit)))
     }
 
     /// Stops the call at its next check. Every clone sees it.
@@ -372,6 +443,9 @@ pub struct Native {
     pub message_id: Option<String>,
     /// The redacted native text.
     pub text: Option<String>,
+    /// The POSIX name of the network error of this host, such as
+    /// `ECONNREFUSED`, when the transport had one.
+    pub os_error: Option<Box<str>>,
     /// Each failed try of the exchange, with its time, class and delivery.
     pub attempts: Vec<Try>,
     /// The device: its authority.
@@ -380,7 +454,32 @@ pub struct Native {
     pub source: Option<Box<str>>,
 }
 
+/// The network errors that a problem names.
+const OS_ERRORS: [(std::io::ErrorKind, &str); 9] = {
+    use std::io::ErrorKind as K;
+    [
+        (K::ConnectionRefused, "ECONNREFUSED"),
+        (K::ConnectionReset, "ECONNRESET"),
+        (K::ConnectionAborted, "ECONNABORTED"),
+        (K::BrokenPipe, "EPIPE"),
+        (K::TimedOut, "ETIMEDOUT"),
+        (K::HostUnreachable, "EHOSTUNREACH"),
+        (K::NetworkUnreachable, "ENETUNREACH"),
+        (K::NetworkDown, "ENETDOWN"),
+        (K::AddrNotAvailable, "EADDRNOTAVAIL"),
+    ]
+};
+
 impl Native {
+    /// The POSIX name of a network error, such as `ECONNREFUSED`. It is the
+    /// same on each operating system. `None` for another error, such as a name
+    /// without an address.
+    #[must_use]
+    pub fn os_error_name(kind: std::io::ErrorKind) -> Option<&'static str> {
+        let found = OS_ERRORS.iter().find(|(one, _)| *one == kind);
+        found.map(|(_, name)| *name)
+    }
+
     /// Finds the message ID in native text: eight hexadecimal digits, then a
     /// colon and a severity digit. It reads no meaning from the text.
     #[must_use]
@@ -470,6 +569,13 @@ impl Problem {
         self
     }
 
+    /// Sets the network error, if the kind is one.
+    #[must_use]
+    pub fn os_error(mut self, kind: std::io::ErrorKind) -> Self {
+        self.native.os_error = Native::os_error_name(kind).map(Into::into);
+        self
+    }
+
     /// Sets the target.
     #[must_use]
     pub fn target(mut self, target: impl Into<String>) -> Self {
@@ -489,6 +595,7 @@ impl Problem {
             },
             device: native.device.or(before.device),
             source: native.source.or(before.source),
+            os_error: native.os_error.or(before.os_error),
             ..native
         });
         self
@@ -782,6 +889,11 @@ impl std::error::Error for Error {
 impl From<Error> for std::io::Error {
     fn from(error: Error) -> Self {
         use std::io::ErrorKind as K;
+        let named = |p: &Problem| {
+            let name = p.native.os_error.as_deref()?;
+            let found = OS_ERRORS.iter().find(|(_, one)| *one == name);
+            found.map(|(kind, _)| *kind)
+        };
         let kind = match &error {
             // A property that the view did not load: the fact is not found.
             Error::Invalid(p) if p.code == "bigip.view.not-loaded" => K::NotFound,
@@ -795,7 +907,8 @@ impl From<Error> for std::io::Error {
             Error::Exhausted(_) => K::ResourceBusy,
             Error::Cancelled(_) => K::Interrupted,
             Error::Integrity(_) => K::InvalidData,
-            // The kind of the cause: the transport names it in the code.
+            // The kind of the cause: the transport names it, or its code does.
+            Error::Unavailable(p) if let Some(kind) = named(p) => kind,
             Error::Unavailable(p) if p.code.ends_with(".refused") => K::ConnectionRefused,
             Error::Unavailable(p) if p.code.ends_with(".no-reply") => K::TimedOut,
             Error::Unavailable(_) => K::ConnectionReset,
@@ -869,6 +982,20 @@ mod tests {
             short
                 .remaining()
                 .is_some_and(|left| left <= Duration::from_secs(5))
+        );
+    }
+
+    #[test]
+    fn a_long_exchange_ends_with_the_call() {
+        let minutes = Duration::from_mins(10);
+        assert_eq!(Call::new().exchange_limit(), None);
+        let call = Call::new().long_exchange(minutes);
+        assert_eq!(call.exchange_limit(), Some(minutes));
+        let short = Call::within(Duration::from_secs(40)).long_exchange(minutes);
+        assert!(
+            short
+                .exchange_limit()
+                .is_some_and(|limit| limit <= Duration::from_secs(40))
         );
     }
 

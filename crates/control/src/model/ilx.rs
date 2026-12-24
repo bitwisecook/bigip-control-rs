@@ -166,10 +166,10 @@ read_kind! {
     /// ilx/plugin/extensions.
     ///
     /// Kind `ilx/plugin/extensions`. Access: read.
-    PluginExtensions, "ilx/plugin/extensions", Read
+    PluginExtension, "ilx/plugin/extensions", Read
 }
 
-impl<'v> PluginExtensions<'v> {
+impl<'v> PluginExtension<'v> {
     /// allowed-route-domains.
     ///
     /// # Errors

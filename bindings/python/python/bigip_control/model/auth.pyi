@@ -324,6 +324,9 @@ class PasswordPolicy(Object):
     @property
     def required_uppercase(self) -> int | None:
         """required-uppercase."""
+    @property
+    def lockout_duration(self) -> int | None:
+        """lockout-duration."""
 
 class RadiusLinks(ObjectLinks):
     """The state of each link of a ``auth/radius``."""
@@ -540,6 +543,9 @@ class User(Object):
     @property
     def shell(self) -> str | None:
         """shell."""
+    @property
+    def session_limit(self) -> int | None:
+        """session-limit."""
 
 __all__ = [
     "ApmAuth",

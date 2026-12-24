@@ -1,0 +1,7236 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-ltm"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/auth/profile#rule"
+
+[record.facts]
+form = "link"
+to = ["ltm/rule"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/application#category"
+
+[record.facts]
+form = "link"
+to = ["ltm/classification/category"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired"
+facts = { name = "serveExpired" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-client-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-client-timeout"
+facts = { name = "serveExpiredClientTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-reply-ttl"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-reply-ttl"
+facts = { name = "serveExpiredReplyTtl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-ttl"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-ttl"
+facts = { name = "serveExpiredTtl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-ttl-reset"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/dns/cache/global-settings#serve-expired-ttl-reset"
+facts = { name = "serveExpiredTtlReset" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/global-settings/connection#global-flow-eviction-policy"
+
+[record.facts]
+form = "link"
+to = ["ltm/eviction-policy"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/global-settings/general#mgmt-auto-last-hop"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/global-settings/general#mgmt-auto-last-hop"
+facts = { name = "mgmtAutoLastHop" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#associate-clientside-to-poolmember"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#associate-clientside-to-poolmember"
+facts = { name = "associateClientsideToPoolmember" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#ignore-peer-port"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#ignore-peer-port"
+facts = { name = "ignorePeerPort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#inherited-traffic-group"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#inherited-traffic-group"
+facts = { name = "inheritedTrafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#irule-scope-message"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#irule-scope-message"
+facts = { name = "iruleScopeMessage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#max-pending-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#max-pending-bytes"
+facts = { name = "maxPendingBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#max-pending-messages"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#max-pending-messages"
+facts = { name = "maxPendingMessages" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#max-retries"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#max-retries"
+facts = { name = "maxRetries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#mirror"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#mirror"
+facts = { name = "mirror" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#mirrored-message-sweeper-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#mirrored-message-sweeper-interval"
+facts = { name = "mirroredMessageSweeperInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#pending-request-sweeper-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#pending-request-sweeper-interval"
+facts = { name = "pendingRequestSweeperInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#per-peer-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#per-peer-stats"
+facts = { name = "perPeerStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#traffic-group"
+
+[record.facts]
+form = "link"
+to = ["cm/traffic-group"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#traffic-group"
+facts = { name = "trafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#transaction-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#transaction-timeout"
+facts = { name = "transactionTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#use-local-connection"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/router#use-local-connection"
+facts = { name = "useLocalConnection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#acct-application-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#acct-application-id"
+facts = { name = "acctApplicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#auth-application-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#auth-application-id"
+facts = { name = "authApplicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#discard-unroutable"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#discard-unroutable"
+facts = { name = "discardUnroutable" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#disconnect-peer-action"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#disconnect-peer-action"
+facts = { name = "disconnectPeerAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#dynamic-route-insertion"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#dynamic-route-insertion"
+facts = { name = "dynamicRouteInsertion" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#dynamic-route-lookup"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#dynamic-route-lookup"
+facts = { name = "dynamicRouteLookup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#dynamic-route-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#dynamic-route-timeout"
+facts = { name = "dynamicRouteTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#egress-critical-message-rate-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#egress-critical-message-rate-limit"
+facts = { name = "egressCriticalMessageRateLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#egress-major-message-rate-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#egress-major-message-rate-limit"
+facts = { name = "egressMajorMessageRateLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#firmware-revision"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#firmware-revision"
+facts = { name = "firmwareRevision" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#handshake-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#handshake-timeout"
+facts = { name = "handshakeTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#host-ip-address"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#host-ip-address"
+facts = { name = "hostIpAddress" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#ingress-critical-message-rate-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#ingress-critical-message-rate-limit"
+facts = { name = "ingressCriticalMessageRateLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#ingress-major-message-rate-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#ingress-major-message-rate-limit"
+facts = { name = "ingressMajorMessageRateLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#loop-detection"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#loop-detection"
+facts = { name = "loopDetection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#max-message-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#max-message-size"
+facts = { name = "maxMessageSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#max-retransmissions"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#max-retransmissions"
+facts = { name = "maxRetransmissions" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#max-watchdog-failures"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#max-watchdog-failures"
+facts = { name = "maxWatchdogFailures" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#peer-delay-critical-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#peer-delay-critical-limit"
+facts = { name = "peerDelayCriticalLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#peer-errors-major-threshold"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#peer-errors-major-threshold"
+facts = { name = "peerErrorsMajorThreshold" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#peer-timeouts-major-threshold"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#peer-timeouts-major-threshold"
+facts = { name = "peerTimeoutsMajorThreshold" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#persist-avp"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#persist-avp"
+facts = { name = "persistAvp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#persist-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#persist-timeout"
+facts = { name = "persistTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#persist-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#persist-type"
+facts = { name = "persistType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#reset-on-timeout"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#reset-on-timeout"
+facts = { name = "resetOnTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#respond-unroutable"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#respond-unroutable"
+facts = { name = "respondUnroutable" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-action"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-action"
+facts = { name = "retransmissionAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-limit-high"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-limit-high"
+facts = { name = "retransmissionQueueLimitHigh" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-limit-low"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-limit-low"
+facts = { name = "retransmissionQueueLimitLow" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-max-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-max-bytes"
+facts = { name = "retransmissionQueueMaxBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-max-messages"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-queue-max-messages"
+facts = { name = "retransmissionQueueMaxMessages" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#retransmission-timeout"
+facts = { name = "retransmissionTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#route-unconfigured-peers"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#route-unconfigured-peers"
+facts = { name = "routeUnconfiguredPeers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-id"
+facts = { name = "vendorId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-specific-acct-application-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-specific-acct-application-id"
+facts = { name = "vendorSpecificAcctApplicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-specific-auth-application-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-specific-auth-application-id"
+facts = { name = "vendorSpecificAuthApplicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-specific-vendor-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#vendor-specific-vendor-id"
+facts = { name = "vendorSpecificVendorId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#watchdog-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#watchdog-timeout"
+facts = { name = "watchdogTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/protocol#cur-pending-req-sweeper-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/protocol#cur-pending-req-sweeper-interval"
+facts = { name = "curPendingReqSweeperInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/protocol#disable-parser"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/protocol#disable-parser"
+facts = { name = "disableParser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/protocol#max-egress-buffer"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/protocol#max-egress-buffer"
+facts = { name = "maxEgressBuffer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/protocol#max-message-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/protocol#max-message-size"
+facts = { name = "maxMessageSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/protocol#no-response"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/protocol#no-response"
+facts = { name = "noResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/protocol#transaction-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/protocol#transaction-timeout"
+facts = { name = "transactionTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#ignore-client-port"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#ignore-client-port"
+facts = { name = "ignoreClientPort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#inherited-traffic-group"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#inherited-traffic-group"
+facts = { name = "inheritedTrafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#irule-scope-message"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#irule-scope-message"
+facts = { name = "iruleScopeMessage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#max-payload-pending-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#max-payload-pending-bytes"
+facts = { name = "maxPayloadPendingBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#max-pending-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#max-pending-bytes"
+facts = { name = "maxPendingBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#max-pending-messages"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#max-pending-messages"
+facts = { name = "maxPendingMessages" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#max-retries"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#max-retries"
+facts = { name = "maxRetries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#mirror"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#mirror"
+facts = { name = "mirror" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#mirrored-message-sweeper-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#mirrored-message-sweeper-interval"
+facts = { name = "mirroredMessageSweeperInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#per-peer-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#per-peer-stats"
+facts = { name = "perPeerStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#traffic-group"
+
+[record.facts]
+form = "link"
+to = ["cm/traffic-group"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#traffic-group"
+facts = { name = "trafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/generic/router#use-local-connection"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/generic/router#use-local-connection"
+facts = { name = "useLocalConnection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#inherited-traffic-group"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#inherited-traffic-group"
+facts = { name = "inheritedTrafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-payload-pending-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-payload-pending-bytes"
+facts = { name = "maxPayloadPendingBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-pending-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-pending-bytes"
+facts = { name = "maxPendingBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-pending-messages"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-pending-messages"
+facts = { name = "maxPendingMessages" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-retries"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#max-retries"
+facts = { name = "maxRetries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#per-peer-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#per-peer-stats"
+facts = { name = "perPeerStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#traffic-group"
+
+[record.facts]
+form = "link"
+to = ["cm/traffic-group"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#traffic-group"
+facts = { name = "trafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#use-local-connection"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/router#use-local-connection"
+facts = { name = "useLocalConnection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#client-will-handling-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#client-will-handling-mode"
+facts = { name = "clientWillHandlingMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#keepalive-int"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#keepalive-int"
+facts = { name = "keepaliveInt" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#peered-session-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#peered-session-mode"
+facts = { name = "peeredSessionMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#server-will-handling-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/mqtt/profile/session#server-will-handling-mode"
+facts = { name = "serverWillHandlingMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#concurrent-sessions-per-subscriber"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#concurrent-sessions-per-subscriber"
+facts = { name = "concurrentSessionsPerSubscriber" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/message-routing/sip/profile/router"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#dialog-establishment-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#dialog-establishment-timeout"
+facts = { name = "dialogEstablishmentTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#inherited-traffic-group"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#inherited-traffic-group"
+facts = { name = "inheritedTrafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-global-registrations"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-global-registrations"
+facts = { name = "maxGlobalRegistrations" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-pending-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-pending-bytes"
+facts = { name = "maxPendingBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-pending-messages"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-pending-messages"
+facts = { name = "maxPendingMessages" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-registrations-per-subscriber"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-registrations-per-subscriber"
+facts = { name = "maxRegistrationsPerSubscriber" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-retries"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#max-retries"
+facts = { name = "maxRetries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#mirror"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#mirror"
+facts = { name = "mirror" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#mirrored-message-sweeper-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#mirrored-message-sweeper-interval"
+facts = { name = "mirroredMessageSweeperInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#nonregister-subscriber-callout"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#nonregister-subscriber-callout"
+facts = { name = "nonregisterSubscriberCallout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#nonregister-subscriber-listener"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#nonregister-subscriber-listener"
+facts = { name = "nonregisterSubscriberListener" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#operation-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#operation-mode"
+facts = { name = "operationMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#per-peer-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#per-peer-stats"
+facts = { name = "perPeerStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#registration-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#registration-timeout"
+facts = { name = "registrationTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#traffic-group"
+
+[record.facts]
+form = "link"
+to = ["cm/traffic-group"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#traffic-group"
+facts = { name = "trafficGroup" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#use-local-connection"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/router#use-local-connection"
+facts = { name = "useLocalConnection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#allow-unknown-methods"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#allow-unknown-methods"
+facts = { name = "allowUnknownMethods" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/message-routing/sip/profile/session"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#do-not-connect-back"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#do-not-connect-back"
+facts = { name = "doNotConnectBack" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#enable-sip-firewall"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#enable-sip-firewall"
+facts = { name = "enableSipFirewall" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#generate-response-on-failure"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#generate-response-on-failure"
+facts = { name = "generateResponseOnFailure" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#honor-route-header"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#honor-route-header"
+facts = { name = "honorRouteHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#honor-route-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#honor-route-mode"
+facts = { name = "honorRouteMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#honor-via"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#honor-via"
+facts = { name = "honorVia" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#insert-record-route-header"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#insert-record-route-header"
+facts = { name = "insertRecordRouteHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#insert-via-header"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#insert-via-header"
+facts = { name = "insertViaHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#loop-detection"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#loop-detection"
+facts = { name = "loopDetection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#loop-detection-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#loop-detection-mode"
+facts = { name = "loopDetectionMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#maintenance-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#maintenance-mode"
+facts = { name = "maintenanceMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-forwards-check"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-forwards-check"
+facts = { name = "maxForwardsCheck" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-msg-header-count"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-msg-header-count"
+facts = { name = "maxMsgHeaderCount" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-msg-header-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-msg-header-size"
+facts = { name = "maxMsgHeaderSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-msg-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#max-msg-size"
+facts = { name = "maxMsgSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#passthru-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#passthru-mode"
+facts = { name = "passthruMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#record-route-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#record-route-mode"
+facts = { name = "recordRouteMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#service-port"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/sip/profile/session#service-port"
+facts = { name = "servicePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#adaptive"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#adaptive"
+facts = { name = "adaptive" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#adaptive-divergence-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#adaptive-divergence-type"
+facts = { name = "adaptiveDivergenceType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#adaptive-divergence-value"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#adaptive-divergence-value"
+facts = { name = "adaptiveDivergenceValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#adaptive-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#adaptive-limit"
+facts = { name = "adaptiveLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#adaptive-sampling-timespan"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#adaptive-sampling-timespan"
+facts = { name = "adaptiveSamplingTimespan" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#destination"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#interval"
+facts = { name = "interval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#manual-resume"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#manual-resume"
+facts = { name = "manualResume" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#time-until-up"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#time-until-up"
+facts = { name = "timeUntilUp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#timeout"
+facts = { name = "timeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#transparent"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#transparent"
+facts = { name = "transparent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/arp#up-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/arp#up-interval"
+facts = { name = "upInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/diameter#mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/diameter#mode"
+facts = { name = "mode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/firepass#max-load-average"
+
+[record.facts]
+form = "integer"
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#adaptive"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#adaptive"
+facts = { name = "adaptive" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#adaptive-divergence-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#adaptive-divergence-type"
+facts = { name = "adaptiveDivergenceType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#adaptive-divergence-value"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#adaptive-divergence-value"
+facts = { name = "adaptiveDivergenceValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#adaptive-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#adaptive-limit"
+facts = { name = "adaptiveLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#adaptive-sampling-timespan"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#adaptive-sampling-timespan"
+facts = { name = "adaptiveSamplingTimespan" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#destination"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#interval"
+facts = { name = "interval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#ip-dscp"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#ip-dscp"
+facts = { name = "ipDscp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#manual-resume"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#manual-resume"
+facts = { name = "manualResume" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#recv"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#recv"
+facts = { name = "recv" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#reverse"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#reverse"
+facts = { name = "reverse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#send"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#send"
+facts = { name = "send" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#time-until-up"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#time-until-up"
+facts = { name = "timeUntilUp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#timeout"
+facts = { name = "timeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#transparent"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#transparent"
+facts = { name = "transparent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/http2#up-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/http2#up-interval"
+facts = { name = "upInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#debug"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#debug"
+facts = { name = "debug" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#destination"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#interval"
+facts = { name = "interval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#manual-resume"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#manual-resume"
+facts = { name = "manualResume" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#mqtt-version"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#mqtt-version"
+facts = { name = "mqttVersion" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#time-until-up"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#time-until-up"
+facts = { name = "timeUntilUp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#timeout"
+facts = { name = "timeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/mqtt#up-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/monitor/mqtt#up-interval"
+facts = { name = "upInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/persistence/cookie#encrypt-cookie-poolname"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/persistence/cookie#encrypt-cookie-poolname"
+facts = { name = "encryptCookiePoolname" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/persistence/mcp#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/persistence/mcp#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/persistence/mcp#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/persistence/mcp#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/persistence/mcp#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/persistence/mcp#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/persistence/mcp#override-connection-limit"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/persistence/mcp#override-connection-limit"
+facts = { name = "overrideConnectionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy#strategy"
+
+[record.facts]
+form = "link"
+to = ["ltm/policy-strategy"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/aimcp#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/aimcp#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/aimcp#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/aimcp#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/aimcp#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/aimcp#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/classification#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/classification"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/classification#preset"
+
+[record.facts]
+form = "link"
+to = ["ltm/classification/ce"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/connector#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/connector#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/connector#connect-on-data"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/connector#connect-on-data"
+facts = { name = "connectOnData" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/connector#connection-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/connector#connection-timeout"
+facts = { name = "connectionTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/connector#entry-virtual-server"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/connector#entry-virtual-server"
+facts = { name = "entryVirtualServer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/connector#service-down-action"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/connector#service-down-action"
+facts = { name = "serviceDownAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dhcpv4#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/dhcpv4"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dhcpv4#lease-query-max-retry"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/dhcpv4#lease-query-max-retry"
+facts = { name = "leaseQueryMaxRetry" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dhcpv4#lease-query-only"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/dhcpv4#lease-query-only"
+facts = { name = "leaseQueryOnly" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dhcpv6#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/dhcpv6"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dhcpv6#lease-query-max-retry"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/dhcpv6#lease-query-max-retry"
+facts = { name = "leaseQueryMaxRetry" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dhcpv6#lease-query-only"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/dhcpv6#lease-query-only"
+facts = { name = "leaseQueryOnly" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dns#edns0-client-subnet-insert"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/dns#edns0-client-subnet-insert"
+facts = { name = "edns0ClientSubnetInsert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/dns#enable-odoh"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/dns#enable-odoh"
+facts = { name = "enableOdoh" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/doh-proxy#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/doh-proxy#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/doh-proxy#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/doh-proxy#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/doh-proxy#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/doh-proxy#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/doh-server#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/doh-server#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/doh-server#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/doh-server#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/doh-server#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/doh-server#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/fastl4"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-clientpkts-threshold"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-clientpkts-threshold"
+facts = { name = "otherPvaClientpktsThreshold" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-offload-direction"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-offload-direction"
+facts = { name = "otherPvaOffloadDirection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-serverpkts-threshold"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-serverpkts-threshold"
+facts = { name = "otherPvaServerpktsThreshold" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-whento-offload"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#other-pva-whento-offload"
+facts = { name = "otherPvaWhentoOffload" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#pva-offload-dynamic-priority"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#pva-offload-dynamic-priority"
+facts = { name = "pvaOffloadDynamicPriority" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#pva-offload-initial-priority"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#pva-offload-initial-priority"
+facts = { name = "pvaOffloadInitialPriority" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#reset-on-client-fin"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#reset-on-client-fin"
+facts = { name = "resetOnClientFin" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#syn-cookie-dsr-flow-reset-by"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#syn-cookie-dsr-flow-reset-by"
+facts = { name = "synCookieDsrFlowResetBy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#syn-cookie-mss"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#syn-cookie-mss"
+facts = { name = "synCookieMss" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#tcp-pva-offload-direction"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#tcp-pva-offload-direction"
+facts = { name = "tcpPvaOffloadDirection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fastl4#tcp-pva-whento-offload"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/fastl4#tcp-pva-whento-offload"
+facts = { name = "tcpPvaWhentoOffload" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ftp#allow-active-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ftp#allow-active-mode"
+facts = { name = "allowActiveMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ftp#enforce-tls-session-reuse"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ftp#enforce-tls-session-reuse"
+facts = { name = "enforceTlsSessionReuse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ftp#ftps-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ftp#ftps-mode"
+facts = { name = "ftpsMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#group-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#group-id"
+facts = { name = "groupId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#local-site-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#local-site-id"
+facts = { name = "localSiteId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#message-send-max-retries"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#message-send-max-retries"
+facts = { name = "messageSendMaxRetries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#message-timeout-ms"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#message-timeout-ms"
+facts = { name = "messageTimeoutMs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#metadata-refresh-interval-ms"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#metadata-refresh-interval-ms"
+facts = { name = "metadataRefreshIntervalMs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#read-broker-list"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#read-broker-list"
+facts = { name = "readBrokerList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#remote-site-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#remote-site-id"
+facts = { name = "remoteSiteId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#transport-name"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#transport-name"
+facts = { name = "transportName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#write-broker-list"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#write-broker-list"
+facts = { name = "writeBrokerList" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http#oneconnect-status-reuse"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/http#oneconnect-status-reuse"
+facts = { name = "oneconnectStatusReuse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http-compression#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/http-compression"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http2#include-content-length"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/http2#include-content-length"
+facts = { name = "includeContentLength" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http3#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/http3#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http3#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/http3#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http3#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/http3#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http3#header-table-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/http3#header-table-size"
+facts = { name = "headerTableSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/httprouter#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/httprouter#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/httprouter#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/httprouter#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/httprouter#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/httprouter#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/imap#activation-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/imap#activation-mode"
+facts = { name = "activationMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/imap#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/imap#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/imap#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/imap#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/imap#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/imap#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ipother#ip-ttl-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ipother#ip-ttl-mode"
+facts = { name = "ipTtlMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ipother#ip-ttl-v4"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ipother#ip-ttl-v4"
+facts = { name = "ipTtlV4" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ipother#ip-ttl-v6"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ipother#ip-ttl-v6"
+facts = { name = "ipTtlV6" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/json#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/json#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/json#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/json#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/json#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/json#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/json#maximum-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/json#maximum-bytes"
+facts = { name = "maximumBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/json#maximum-entries"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/json#maximum-entries"
+facts = { name = "maximumEntries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/json#maximum-non-json-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/json#maximum-non-json-bytes"
+facts = { name = "maximumNonJsonBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#egress-byte-rate-threshold-per-conn"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#egress-byte-rate-threshold-per-conn"
+facts = { name = "egressByteRateThresholdPerConn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#egress-msg-rate-threshold-per-conn"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#egress-msg-rate-threshold-per-conn"
+facts = { name = "egressMsgRateThresholdPerConn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#ingress-byte-rate-threshold-per-conn"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#ingress-byte-rate-threshold-per-conn"
+facts = { name = "ingressByteRateThresholdPerConn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/mr-ratelimit#ingress-msg-rate-threshold-per-conn"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/mr-ratelimit#ingress-msg-rate-threshold-per-conn"
+facts = { name = "ingressMsgRateThresholdPerConn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/netflow#sampling-rate"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/netflow#sampling-rate"
+facts = { name = "samplingRate" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ocsp#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ocsp#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ocsp#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ocsp#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ocsp#max-age"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ocsp#max-age"
+facts = { name = "maxAge" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/ocsp#nonce"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/ocsp#nonce"
+facts = { name = "nonce" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/pop3#activation-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/pop3#activation-mode"
+facts = { name = "activationMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/pop3#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/pop3#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/pop3#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/pop3#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/pop3#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/pop3#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/quic#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/quic#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/quic#bidi-concurrent-streams-per-connection"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/quic#bidi-concurrent-streams-per-connection"
+facts = { name = "bidiConcurrentStreamsPerConnection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/quic#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/quic#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/quic#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/quic#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/quic#spin-bit"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/quic#spin-bit"
+facts = { name = "spinBit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/quic#uni-concurrent-streams-per-connection"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/quic#uni-concurrent-streams-per-connection"
+facts = { name = "uniConcurrentStreamsPerConnection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/radius#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/radius"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/rewrite#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/rewrite"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/rewrite#java-ca-file"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-cert"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/rewrite#java-sign-key"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-key"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/rewrite#java-signer"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-cert"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sctp#rto-initial"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sctp#rto-initial"
+facts = { name = "rtoInitial" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sctp#rto-max"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sctp#rto-max"
+facts = { name = "rtoMax" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sctp#rto-min"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sctp#rto-min"
+facts = { name = "rtoMin" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sctp#sack-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sctp#sack-timeout"
+facts = { name = "sackTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/service#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/service#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/service#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/service#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/socks#ipv6"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/socks#ipv6"
+facts = { name = "ipv6" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/socks#route-domain"
+
+[record.facts]
+form = "link"
+to = ["net/route-domain"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/socks#tunnel-name"
+
+[record.facts]
+form = "link"
+to = ["net/tunnels/tunnel"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionclient#http-header"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionclient#http-header"
+facts = { name = "httpHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionclient#local-peer"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionclient#local-peer"
+facts = { name = "localPeer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionclient#session-lookup-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionclient#session-lookup-type"
+facts = { name = "sessionLookupType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionserver#http-header"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionserver#http-header"
+facts = { name = "httpHeader" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionserver#local-peer"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionserver#local-peer"
+facts = { name = "localPeer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionserver#session-lookup-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionserver#session-lookup-type"
+facts = { name = "sessionLookupType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/splitsessionserver#splitsessionclient"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/splitsessionserver#splitsessionclient"
+facts = { name = "splitsessionclient" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sse#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sse#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sse#defaults-from"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sse#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sse#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sse#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sse#max-buffered-msg-bytes"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sse#max-buffered-msg-bytes"
+facts = { name = "maxBufferedMsgBytes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/sse#max-field-name-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/sse#max-field-name-size"
+facts = { name = "maxFieldNameSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tcp#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/tcp"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tcp#push-flag"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tcp#push-flag"
+facts = { name = "pushFlag" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/tdr"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr#filters"
+
+[record.facts]
+form = "parts"
+to = ["ltm/profile/tdr/filters"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr#filters"
+facts = { name = "filters" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr#log-publisher"
+
+[record.facts]
+form = "link"
+to = ["sys/log-config/publisher"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr#log-publisher"
+facts = { name = "logPublisher" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr/filters#app-service"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr/filters#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr/filters#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr/filters#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr/filters#message-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr/filters#message-type"
+facts = { name = "messageType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr/filters#tdr-format"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr/filters#tdr-format"
+facts = { name = "tdrFormat" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/tdr/filters#traffic-direction"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/tdr/filters#traffic-direction"
+facts = { name = "trafficDirection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/udp#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/udp"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/udp#send-buffer-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/udp#send-buffer-size"
+facts = { name = "sendBufferSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/web-acceleration#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["ltm/profile/web-acceleration"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/websocket#compress-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/websocket#compress-mode"
+facts = { name = "compressMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/websocket#compression"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/websocket#compression"
+facts = { name = "compression" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/websocket#no-delay"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/websocket#no-delay"
+facts = { name = "noDelay" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/websocket#payload-processing-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/websocket#payload-processing-mode"
+facts = { name = "payloadProcessingMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/websocket#payload-protocol-profile"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/websocket#payload-protocol-profile"
+facts = { name = "payloadProtocolProfile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/websocket#window-bits"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/websocket#window-bits"
+facts = { name = "windowBits" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual-address#traffic-group"
+
+[record.facts]
+form = "link"
+to = ["cm/traffic-group"]
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/cipher/group#allow"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/cipher/group#allow"
+facts = { name = "allow" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/cipher/group#allow/name"
+facts = { form = "link", to = ["ltm/cipher/rule"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/cipher/group#allow/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/data-group/internal#records"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/data-group/internal#records"
+facts = { name = "records" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/data-group/internal#records/data"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/data-group/internal#records/data"
+facts = { name = "data" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/data-group/internal#records/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/data-group/internal#records/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow"
+facts = { name = "slowFlow" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/eviction-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/eviction-type"
+facts = { name = "evictionType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/grace-period"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/grace-period"
+facts = { name = "gracePeriod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/maximum"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/maximum"
+facts = { name = "maximum" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/threshold-bps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/threshold-bps"
+facts = { name = "thresholdBps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/throttling"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#slow-flow/throttling"
+facts = { name = "throttling" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies"
+facts = { name = "strategies" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-bytes"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-bytes"
+facts = { name = "biasBytes" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-bytes/delay"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-bytes/delay"
+facts = { name = "delay" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-bytes/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-bytes/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-fast"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-fast"
+facts = { name = "biasFast" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-fast/delay"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-fast/delay"
+facts = { name = "delay" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-fast/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-fast/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-idle"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-idle"
+facts = { name = "biasIdle" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-idle/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-idle/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-oldest"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-oldest"
+facts = { name = "biasOldest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-oldest/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-oldest/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-slow"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-slow"
+facts = { name = "biasSlow" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-slow/delay"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-slow/delay"
+facts = { name = "delay" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-slow/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/bias-slow/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-geographies"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-geographies"
+facts = { name = "lowPriorityGeographies" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-geographies/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-geographies/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-port"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-port"
+facts = { name = "lowPriorityPort" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-port/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-port/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-route-domain"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-route-domain"
+facts = { name = "lowPriorityRouteDomain" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-route-domain/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-route-domain/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-virtual-server"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-virtual-server"
+facts = { name = "lowPriorityVirtualServer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-virtual-server/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/eviction-policy#strategies/low-priority-virtual-server/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#media-proxy"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#media-proxy"
+facts = { name = "mediaProxy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#media-proxy/max-media-sessions"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#media-proxy/max-media-sessions"
+facts = { name = "maxMediaSessions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#media-proxy/media-inactivity-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#media-proxy/media-inactivity-timeout"
+facts = { name = "mediaInactivityTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#session"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#session"
+facts = { name = "session" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#session/max-session-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#session/max-session-timeout"
+facts = { name = "maxSessionTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#session/transaction-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/router#session/transaction-timeout"
+facts = { name = "transactionTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence"
+facts = { name = "persistence" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence/persist-key"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence/persist-key"
+facts = { name = "persistKey" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence/persist-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence/persist-timeout"
+facts = { name = "persistTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence/persist-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/message-routing/sip/profile/session#persistence/persist-type"
+facts = { name = "persistType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/node#fqdn"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#fqdn"
+facts = { name = "fqdn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/node#fqdn/address-family"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#fqdn/address-family"
+facts = { name = "addressFamily" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/node#fqdn/autopopulate"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#fqdn/autopopulate"
+facts = { name = "autopopulate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/node#fqdn/down-interval"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#fqdn/down-interval"
+facts = { name = "downInterval" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/node#fqdn/interval"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#fqdn/interval"
+facts = { name = "interval" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/pool/members#fqdn"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/pool/members#fqdn"
+facts = { name = "fqdn" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/pool/members#fqdn/autopopulate"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/pool/members#fqdn/autopopulate"
+facts = { name = "autopopulate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain"
+facts = { name = "certKeyChain" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/app-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/cert"
+facts = { form = "link", to = ["sys/file/ssl-cert"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/cert"
+facts = { name = "cert" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/chain"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/chain"
+facts = { name = "chain" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/key"
+facts = { form = "link", to = ["sys/file/ssl-key"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/key"
+facts = { name = "key" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/usage"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/client-ssl#cert-key-chain/usage"
+facts = { name = "usage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication"
+facts = { name = "authentication" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name"
+facts = { name = "userName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/format"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/format"
+facts = { name = "format" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/separator1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/separator1"
+facts = { name = "separator1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/separator2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/separator2"
+facts = { name = "separator2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/suboption-id1"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/suboption-id1"
+facts = { name = "suboptionId1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/suboption-id2"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/suboption-id2"
+facts = { name = "suboptionId2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/tcl"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/user-name/tcl"
+facts = { name = "tcl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/virtual"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#authentication/virtual"
+facts = { name = "virtual" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id"
+facts = { name = "relayAgentId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/add"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/add"
+facts = { name = "add" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/remove"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/remove"
+facts = { name = "remove" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions"
+facts = { name = "suboptions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/id1"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/id1"
+facts = { name = "id1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/id2"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/id2"
+facts = { name = "id2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/value1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/value1"
+facts = { name = "value1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/value2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#relay-agent-id/suboptions/value2"
+facts = { name = "value2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery"
+facts = { name = "subscriberDiscovery" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id"
+facts = { name = "subscriberId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/format"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/format"
+facts = { name = "format" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/separator1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/separator1"
+facts = { name = "separator1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/separator2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/separator2"
+facts = { name = "separator2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/suboption-id1"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/suboption-id1"
+facts = { name = "suboptionId1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/suboption-id2"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/suboption-id2"
+facts = { name = "suboptionId2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/tcl"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/tcl"
+facts = { name = "tcl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication"
+facts = { name = "authentication" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name"
+facts = { name = "userName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/format"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/format"
+facts = { name = "format" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/separator1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/separator1"
+facts = { name = "separator1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/separator2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/separator2"
+facts = { name = "separator2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/tcl"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/user-name/tcl"
+facts = { name = "tcl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/virtual"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#authentication/virtual"
+facts = { name = "virtual" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option"
+facts = { name = "remoteIdOption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/add"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/add"
+facts = { name = "add" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/enterprise-number"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/enterprise-number"
+facts = { name = "enterpriseNumber" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/remove"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/remove"
+facts = { name = "remove" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#remote-id-option/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery"
+facts = { name = "subscriberDiscovery" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id"
+facts = { name = "subscriberId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/format"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/format"
+facts = { name = "format" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/separator1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/separator1"
+facts = { name = "separator1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/separator2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/separator2"
+facts = { name = "separator2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/tcl"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-discovery/subscriber-id/tcl"
+facts = { name = "tcl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option"
+facts = { name = "subscriberIdOption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option/add"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option/add"
+facts = { name = "add" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option/remove"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option/remove"
+facts = { name = "remove" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/dhcpv6#subscriber-id-option/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement"
+facts = { name = "enforcement" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/allow-ws-header-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/allow-ws-header-name"
+facts = { name = "allowWsHeaderName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/excess-client-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/excess-client-headers"
+facts = { name = "excessClientHeaders" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/excess-server-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/excess-server-headers"
+facts = { name = "excessServerHeaders" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/known-methods"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/known-methods"
+facts = { name = "knownMethods" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/max-header-count"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/max-header-count"
+facts = { name = "maxHeaderCount" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/max-header-size"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/max-header-size"
+facts = { name = "maxHeaderSize" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/max-requests"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/max-requests"
+facts = { name = "maxRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/oversize-client-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/oversize-client-headers"
+facts = { name = "oversizeClientHeaders" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/oversize-server-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/oversize-server-headers"
+facts = { name = "oversizeServerHeaders" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/pipeline"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/pipeline"
+facts = { name = "pipeline" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/rfc-compliance"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/rfc-compliance"
+facts = { name = "rfcCompliance" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/truncated-redirects"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/truncated-redirects"
+facts = { name = "truncatedRedirects" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#enforcement/unknown-method"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#enforcement/unknown-method"
+facts = { name = "unknownMethod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy"
+facts = { name = "explicitProxy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/bad-request-message"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/bad-request-message"
+facts = { name = "badRequestMessage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/bad-response-message"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/bad-response-message"
+facts = { name = "badResponseMessage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/connect-error-message"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/connect-error-message"
+facts = { name = "connectErrorMessage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/default-connect-handling"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/default-connect-handling"
+facts = { name = "defaultConnectHandling" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/dns-error-message"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/dns-error-message"
+facts = { name = "dnsErrorMessage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/dns-resolver"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/dns-resolver"
+facts = { name = "dnsResolver" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/host-names"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/host-names"
+facts = { name = "hostNames" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/ipv6"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/ipv6"
+facts = { name = "ipv6" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/route-domain"
+facts = { form = "link", to = ["net/route-domain"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/route-domain"
+facts = { name = "routeDomain" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/tunnel-name"
+facts = { form = "link", to = ["net/tunnels/tunnel"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/tunnel-name"
+facts = { name = "tunnelName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/tunnel-on-any-request"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#explicit-proxy/tunnel-on-any-request"
+facts = { name = "tunnelOnAnyRequest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#hsts"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#hsts"
+facts = { name = "hsts" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#hsts/include-subdomains"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#hsts/include-subdomains"
+facts = { name = "includeSubdomains" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#hsts/maximum-age"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#hsts/maximum-age"
+facts = { name = "maximumAge" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#hsts/mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#hsts/mode"
+facts = { name = "mode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#hsts/preload"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#hsts/preload"
+facts = { name = "preload" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#sflow"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#sflow"
+facts = { name = "sflow" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#sflow/poll-interval"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#sflow/poll-interval"
+facts = { name = "pollInterval" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#sflow/poll-interval-global"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#sflow/poll-interval-global"
+facts = { name = "pollIntervalGlobal" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#sflow/sampling-rate"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#sflow/sampling-rate"
+facts = { name = "samplingRate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/http#sflow/sampling-rate-global"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/http#sflow/sampling-rate-global"
+facts = { name = "samplingRateGlobal" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress"
+facts = { name = "actionEgress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100"
+facts = { name = "limit_100" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-100/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50"
+facts = { name = "limit_50" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-50/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75"
+facts = { name = "limit_75" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-75/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90"
+facts = { name = "limit_90" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-egress/limit-90/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress"
+facts = { name = "actionIngress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100"
+facts = { name = "limit_100" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-100/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50"
+facts = { name = "limit_50" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-50/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75"
+facts = { name = "limit_75" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-75/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90"
+facts = { name = "limit_90" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-1"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-1"
+facts = { name = "priority_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-2"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-2"
+facts = { name = "priority_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-3"
+facts = { name = "priority_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-4"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/mr-ratelimit#action-ingress/limit-90/priority-4"
+facts = { name = "priority_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#request"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#request"
+facts = { name = "request" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#request/insert-xforwarded-for"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#request/insert-xforwarded-for"
+facts = { name = "insertXforwardedFor" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#request/insert-xforwarded-host"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#request/insert-xforwarded-host"
+facts = { name = "insertXforwardedHost" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#request/insert-xforwarded-proto"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#request/insert-xforwarded-proto"
+facts = { name = "insertXforwardedProto" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#request/rewrite-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#request/rewrite-headers"
+facts = { name = "rewriteHeaders" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#response"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#response"
+facts = { name = "response" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#response/rewrite-content"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#response/rewrite-content"
+facts = { name = "rewriteContent" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/rewrite#response/rewrite-headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/rewrite#response/rewrite-headers"
+facts = { name = "rewriteHeaders" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1"
+facts = { name = "conditionPattern_1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1/cmp-operator"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1/cmp-operator"
+facts = { name = "cmpOperator" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1/field-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1/field-name"
+facts = { name = "fieldName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1/field-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-1/field-value"
+facts = { name = "fieldValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2"
+facts = { name = "conditionPattern_2" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2/cmp-operator"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2/cmp-operator"
+facts = { name = "cmpOperator" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2/field-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2/field-name"
+facts = { name = "fieldName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2/field-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-2/field-value"
+facts = { name = "fieldValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3"
+facts = { name = "conditionPattern_3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3/cmp-operator"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3/cmp-operator"
+facts = { name = "cmpOperator" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3/field-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3/field-name"
+facts = { name = "fieldName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3/field-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-3/field-value"
+facts = { name = "fieldValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4"
+facts = { name = "conditionPattern_4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4/cmp-operator"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4/cmp-operator"
+facts = { name = "cmpOperator" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4/field-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4/field-name"
+facts = { name = "fieldName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4/field-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/profile/tdr/filters#condition-pattern-4/field-value"
+facts = { name = "fieldValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/rule#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/rule#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/rule#api-raw-values/verification-status"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/rule#api-raw-values/verification-status"
+facts = { name = "verificationStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual#source-address-translation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#source-address-translation"
+facts = { name = "sourceAddressTranslation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual#source-address-translation/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#source-address-translation/type"
+facts = { name = "type" }

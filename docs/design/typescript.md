@@ -181,7 +181,7 @@ I tested the row for a process that ended with the current module, a lost commit
 
 **An outcome is never a failure.** Its `state` is `committed` or `satisfied`. With `satisfied`, the device has the values, but nothing shows that this run made them, so `committed` is false and there is no revert. In the lab, each declaration of the Declarative API ended so after a crash. The name `committed` stays as in the other bindings.
 
-**A run can stay in doubt.** In the lab, a crash in the create of an iApp service or an iApps LX block had this result, because the device does not show who made it. The run is device-wide, so it stops each later change of that device through the same journal with `bigip.lock.held`. The core has no call that ends it. This is open.
+**A run can stay in doubt.** In the lab, a crash in the create of an iApp service or an iApps LX block had this result, because the device does not show who made it. The run is device-wide, so it stops each later change of that device through the same journal with `bigip.lock.held`. A person ends it with `run.review()` and then `run.close(review, { actor, reason })`: the close reads the device again, and refuses if it shows something else than the review. The state stays `in-doubt`, and nothing is sent. The [execution contracts](execution-contracts.md) have the rules.
 
 **A run that ended stays ended.** `once` with the ID of a run that did not commit rejects with the same error each time, and sends nothing. This is correct: the ID names one approved change, and its answer does not change. A new try is a new decision, so it needs a new ID. A draft that was never submitted has no run, so its ID is still free: for example, after a blocked preview or a refused approval.
 
@@ -193,7 +193,7 @@ One rule decides each type. A set that the library makes is a **closed union**, 
 
 - Closed: the state of a run, `delivery`, `class`, `kind`, the advice for a retry, the classification of a change, and the state of an object. The native module and the types are in one package, so they cannot disagree. A `switch` can then be complete, and `satisfies never` proves it.
 - Open: the MCP phase, the availability of an object, and messages.
-- Between them: `Word<"yes" | "no">` for a field with keywords in the catalogue. The editor offers the words, and the compiler accepts others, because the catalogue lists words that a field *also* accepts and not all of its values.
+- Between them: `Word<"yes" | "no">` for a field with keywords in the catalogue. The editor offers the words, and the compiler accepts others, because the catalogue lists words that a field *also* accepts and not all of its values. An edit is limited to the words only where the catalogue has the full set of them.
 
 The edit of a change is also closed: `set`, `clear`, `add`, `delete` or `secret`. A pending value is a `set` with the classification `pending`.
 

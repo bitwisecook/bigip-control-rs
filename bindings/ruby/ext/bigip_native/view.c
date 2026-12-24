@@ -105,3 +105,172 @@ view_differences(const bigip_view *view, VALUE owner)
     }
     return rb_obj_freeze(list);
 }
+
+/* ---------------------------------------------------------------- links and checks */
+
+#define VIEW(object) unwrap(object, &view_type, "BigIP::View::Handle")->pointer
+
+/* The error is a variable, which the call sets. */
+#define CHECK(call)                       \
+    do {                                  \
+        if ((call) != BIGIP_SUCCEEDED) {  \
+            raise_error(error, Qnil, Qnil); \
+        }                                 \
+    } while (0)
+
+/* [name, Key or nil, field, reason or nil, error or nil] for each link. Ruby owns the keys. */
+static VALUE
+links_body(VALUE data)
+{
+    const bigip_links *links = (const bigip_links *) data;
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_links_count(links); ++i) {
+        const bigip_key *key = bigip_links_key_at(links, i);
+        const bigip_error *error = bigip_links_error_at(links, i);
+        rb_ary_push(list, rb_ary_new_from_args(5, str(bigip_links_name_at(links, i)),
+                                               key == NULL ? Qnil : key_value(bigip_key_copy(key), true, Qnil),
+                                               str(bigip_links_field_at(links, i)),
+                                               str(bigip_links_reason_at(links, i)),
+                                               error == NULL ? Qnil : error_value(error, Qnil)));
+    }
+    return rb_assoc_new(list, bigip_links_complete(links) ? Qtrue : Qfalse);
+}
+
+static VALUE
+links_free(VALUE data)
+{
+    bigip_links_free((bigip_links *) data);
+    return Qnil;
+}
+
+static VALUE
+links_value(bigip_links *links)
+{
+    return rb_ensure(links_body, (VALUE) links, links_free, (VALUE) links);
+}
+
+/* handle.links(key, field, through, kind) => [[entry], complete] */
+static VALUE
+view_links(VALUE self, VALUE key, VALUE field, VALUE through, VALUE kind)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *field_text = arena_text(memory, field, "the field");
+    const char *through_text = arena_optional_text(memory, through, "the link of a part");
+    const char *kind_text = arena_optional_text(memory, kind, "the kind");
+    bigip_links *links = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_links(VIEW(self), key_of(key), field_text, through_text, kind_text, &links, &error));
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(key);
+    return links_value(links);
+}
+
+/* handle.users(key) => [[entry], complete] */
+static VALUE
+view_users(VALUE self, VALUE key)
+{
+    bigip_links *links = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_users(VIEW(self), key_of(key), &links, &error));
+    RB_GC_GUARD(key);
+    return links_value(links);
+}
+
+static VALUE
+view_check_field(VALUE self, VALUE key, VALUE field)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *field_text = arena_text(memory, field, "the field");
+    bigip_error *error = NULL;
+    CHECK(bigip_view_check_field(VIEW(self), key_of(key), field_text, &error));
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(key);
+    return Qnil;
+}
+
+static VALUE
+view_check_parts(VALUE self, VALUE key, VALUE field, VALUE kind)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *field_text = arena_text(memory, field, "the field");
+    const char *kind_text = arena_text(memory, kind, "the kind");
+    bigip_error *error = NULL;
+    CHECK(bigip_view_check_parts(VIEW(self), key_of(key), field_text, kind_text, &error));
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(key);
+    return Qnil;
+}
+
+static VALUE
+view_check_kind(VALUE self, VALUE kind)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *kind_text = arena_text(memory, kind, "the kind");
+    bigip_error *error = NULL;
+    CHECK(bigip_view_check_kind(VIEW(self), kind_text, &error));
+    RB_GC_GUARD(holder);
+    return Qnil;
+}
+
+/* An empty name is the only object of its kind. */
+static VALUE
+view_check_object(VALUE self, VALUE kind, VALUE name)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *kind_text = arena_text(memory, kind, "the kind");
+    const char *name_text = arena_text(memory, name, "the name");
+    bigip_error *error = NULL;
+    CHECK(bigip_view_check_object(VIEW(self), kind_text, *name_text == 0 ? NULL : name_text, &error));
+    RB_GC_GUARD(holder);
+    return Qnil;
+}
+
+/* handle.pair?(certificate, handle of the key, key) */
+static VALUE
+view_is_pair(VALUE self, VALUE certificate, VALUE other, VALUE key)
+{
+    bool pair = false;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_is_pair(VIEW(self), key_of(certificate), VIEW(other), key_of(key), &pair, &error));
+    RB_GC_GUARD(certificate);
+    RB_GC_GUARD(other);
+    RB_GC_GUARD(key);
+    return pair ? Qtrue : Qfalse;
+}
+
+/* handle.refused => {kind => error} */
+static VALUE
+view_refused(VALUE self)
+{
+    const bigip_view *view = VIEW(self);
+    VALUE found = rb_hash_new();
+    for (size_t i = 0; i < bigip_view_refused_count(view); ++i) {
+        const char *kind = bigip_view_refused_at(view, i);
+        bigip_error *error = NULL;
+        if (kind == NULL || bigip_view_check_kind(view, kind, &error) == BIGIP_SUCCEEDED) {
+            continue;
+        }
+        VALUE fields = error_fields_of(error);
+        bigip_error_free(error);
+        rb_hash_aset(found, str(kind), rb_funcall(mAdaptorNative, id_error, 2, fields, Qnil));
+    }
+    return rb_obj_freeze(found);
+}
+
+void
+define_view_methods(void)
+{
+    rb_define_method(cViewHandle, "links", view_links, 4);
+    rb_define_method(cViewHandle, "users", view_users, 1);
+    rb_define_method(cViewHandle, "check_field", view_check_field, 2);
+    rb_define_method(cViewHandle, "check_parts", view_check_parts, 3);
+    rb_define_method(cViewHandle, "check_kind", view_check_kind, 1);
+    rb_define_method(cViewHandle, "check_object", view_check_object, 2);
+    rb_define_method(cViewHandle, "pair?", view_is_pair, 3);
+    rb_define_method(cViewHandle, "refused", view_refused, 0);
+}

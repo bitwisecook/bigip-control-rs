@@ -13,6 +13,10 @@ change which routes are available and the shapes of the fields.
 - `ltm-virtual-fields.toml` explains each row in the public property table of
   the virtual server. It also identifies the rows where the vendor does not
   specify the semantics.
+- `documents/do.json` has the type of each property of a Declarative Onboarding
+  document. `tools/collect-document-schema.py` writes it from the schema that F5
+  publishes, and from `documents/do.toml`, which has the reviewed links, units
+  and secrets.
 - `v21-routes.json` lists the iControl REST routes. The Rust build changes it
   into a compact index.
 - `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
@@ -48,6 +52,13 @@ change which routes are available and the shapes of the fields.
   bigip-adaptor fail on a record that does not resolve. The public catalogue
   has no such record yet, as each one needs a scan or a capture of the pages
   of a device.
+- `types/` has one pack for each module, with the types and links that the
+  REST replies of a device in the lab prove. `tools/collect-lab-types.py` writes
+  them. A type there is for reading, and permits no write. A field with
+  `unstated = "unread"` has no known default, so a configuration text that does
+  not state it does not prove its value. A `member` record has a property in a
+  nested block, such as `ltm/profile/http#explicit-proxy/tunnel-name`. Nothing
+  reads the `member` records yet.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 
@@ -71,6 +82,68 @@ a field that a caller can set at any time, `create` for one that only a new
 object takes, and `none` for one that the device sets. A field with `secret`
 takes a token. `reviewed` is false for a kind whose fields come only from the
 vendor tables.
+
+## The documents of the engines
+
+`documents/` has the types of a whole document for each engine, such as an AS3
+declaration. They are not an input of the compiler and do not change the digest
+of the catalogue. The module `document` of `bigip-application` reads them. It
+checks a document and follows the links in it.
+
+| File | Source | Licence of the source |
+| --- | --- | --- |
+| `as3.json` | The AS3 3.56.0 schemas that F5 publishes, for a tenant and for one application | Apache-2.0 |
+| `as3-settings.json` | The schema of the AS3 settings, from the same version | Apache-2.0 |
+| `as3.review.json` | The facts that the schema leaves out. Each one has its reason | |
+| `fast.json` | The FAST 1.26.0 API, and the parameters of each template that F5 supplies | Apache-2.0 |
+| `fast.review.json` | The facts that this API leaves out | |
+| `do.json` | The Declarative Onboarding 1.47.0 schemas that F5 publishes | Apache-2.0 |
+| `do.toml` | The links, units and secrets of DO, reviewed by hand | |
+| `iapps.json` | The REST and tmsh references of F5 for the service and the template of an application | Facts only |
+| `iapps-lx.json` | The block reference of F5 for iApps LX, and our lab results | Facts only |
+| `declarative-api.json` | The quick start of F5 for the Declarative API | Facts only |
+
+The last three are written by hand, because F5 gives no schema for them. The
+others name the address, the commit and the SHA-256 of their source. A file has the
+names, types, words, limits, defaults and links, and no text of the source. To
+make one of these again, get the source at that commit:
+
+```
+python3 tools/import-document-schema.py as3-schema.json \
+    --engine as3 --version 3.56.0 --origin <address with the commit> \
+    --more Per_App=per-app-schema.json \
+    --review catalogue/documents/as3.review.json > catalogue/documents/as3.json
+```
+
+FAST has its API in YAML, and each template has a schema of its own. Another
+tool first makes one JSON Schema of them:
+
+```
+npm install --prefix fast-core @f5devcentral/f5-fast-core@0.26.0 --ignore-scripts
+node tools/collect-fast-schema.cjs fast-core f5-appsvcs-templates > fast-schema.json
+python3 tools/import-document-schema.py fast-schema.json \
+    --engine fast --version 1.26.0 --origin <address with the commit> \
+    --root FastApplicationDefinition FastApplicationDefinitionList \
+    --also Task Settings Info <each other reply> \
+    --review catalogue/documents/fast.review.json > catalogue/documents/fast.json
+```
+
+DO has a tool of its own, because its schema has another form. The second
+command makes the Rust types of the document from the first result:
+
+```
+python3 tools/collect-document-schema.py f5-declarative-onboarding
+python3 tools/generate-document-classes.py
+```
+
+To check your own documents:
+
+```
+cargo run -p bigip-application --example check_documents -- \
+    catalogue/documents/as3.json my-declaration.json
+```
+
+## The inputs of the manuals
 
 Two files in [`bindings`](../bindings/README.md) use these sources:
 

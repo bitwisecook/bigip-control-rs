@@ -1842,6 +1842,21 @@ module BigIP
 
         # use-offbox. Default: <tt>disabled</tt>.
         def use_offbox: () -> String?
+
+        # enable-bigiq-configuration.
+        def enable_bigiq_configuration: () -> String?
+
+        # offbox-protocol.
+        def offbox_protocol: () -> String?
+
+        # offbox-tcp-port.
+        def offbox_tcp_port: () -> Integer?
+
+        # tenant-id.
+        def tenant_id: () -> String?
+
+        # trigger-configuration-update.
+        def trigger_configuration_update: () -> String?
       end
 
       # analytics/gtm-wideip/report.

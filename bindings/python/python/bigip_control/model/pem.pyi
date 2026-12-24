@@ -262,7 +262,7 @@ class Policy(Object):
     def rules(self) -> str | None:
         """rules."""
 
-class PolicyRules(Object):
+class PolicyRule(Object):
     """pem/policy/rules.
 
     Kind ``pem/policy/rules``. Access: read.
@@ -320,7 +320,7 @@ class PolicyRules(Object):
     def flow_info_filters(self) -> str | None:
         """flow-info-filters."""
 
-class PolicyRulesFlowInfoFilters(Object):
+class PolicyRuleFlowInfoFilter(Object):
     """pem/policy/rules/flow-info-filters.
 
     Kind ``pem/policy/rules/flow-info-filters``. Access: read.
@@ -939,8 +939,8 @@ __all__ = [
     "ListenerLinks",
     "Pem",
     "Policy",
-    "PolicyRules",
-    "PolicyRulesFlowInfoFilters",
+    "PolicyRule",
+    "PolicyRuleFlowInfoFilter",
     "ProfileDiameterEndpoint",
     "ProfileRadiusAaa",
     "ProfileSpm",

@@ -57,7 +57,7 @@ class ClientsslOcspStaplingResponses;
 class DataGroupExternal;
 class DataGroupExternalEdit;
 class DataGroupInternal;
-class DataGroupInternalRecords;
+class DataGroupInternalRecord;
 class DefaultNodeMonitor;
 class DnsAnalyticsGlobalSettings;
 class DnsCacheGlobalSettings;
@@ -72,7 +72,7 @@ class DnsCacheValidatingResolver;
 class DnsDnsExpressDb;
 class DnsDnssecKey;
 class DnsDnssecZone;
-class DnsDnssecZoneExternalDelegations;
+class DnsDnssecZoneExternalDelegation;
 class DnsHpkeKey;
 class DnsHpkeProfile;
 class DnsNameserver;
@@ -104,7 +104,7 @@ class MessageRoutingDiameterProfileRouter;
 class MessageRoutingDiameterProfileSession;
 class MessageRoutingDiameterRoute;
 class MessageRoutingDiameterTransportConfig;
-class MessageRoutingDiameterTransportConfigProfiles;
+class MessageRoutingDiameterTransportConfigProfile;
 class MessageRoutingGenericPeer;
 class MessageRoutingGenericPmbrStatsProtocol;
 class MessageRoutingGenericPmbrStatsRouter;
@@ -112,7 +112,7 @@ class MessageRoutingGenericProtocol;
 class MessageRoutingGenericRoute;
 class MessageRoutingGenericRouter;
 class MessageRoutingGenericTransportConfig;
-class MessageRoutingGenericTransportConfigProfiles;
+class MessageRoutingGenericTransportConfigProfile;
 class MessageRoutingMqttPeer;
 class MessageRoutingMqttPmbrStatsRouter;
 class MessageRoutingMqttPmbrStatsSession;
@@ -120,7 +120,7 @@ class MessageRoutingMqttProfileRouter;
 class MessageRoutingMqttProfileSession;
 class MessageRoutingMqttRoute;
 class MessageRoutingMqttTransportConfig;
-class MessageRoutingMqttTransportConfigProfiles;
+class MessageRoutingMqttTransportConfigProfile;
 class MessageRoutingSipPeer;
 class MessageRoutingSipPmbrStatsRouter;
 class MessageRoutingSipPmbrStatsSession;
@@ -128,7 +128,7 @@ class MessageRoutingSipProfileRouter;
 class MessageRoutingSipProfileSession;
 class MessageRoutingSipRoute;
 class MessageRoutingSipTransportConfig;
-class MessageRoutingSipTransportConfigProfiles;
+class MessageRoutingSipTransportConfigProfile;
 class MonitorArp;
 class MonitorDiameter;
 class MonitorDns;
@@ -189,17 +189,17 @@ class PersistenceSsl;
 class PersistenceUniversal;
 class Policy;
 class PolicyStrategy;
-class PolicyStrategyOperands;
-class PolicyRules;
-class PolicyRulesActions;
-class PolicyRulesConditions;
+class PolicyStrategyOperand;
+class PolicyRule;
+class PolicyRuleAction;
+class PolicyRuleCondition;
 class Pool;
 class PoolEdit;
-class PoolMembers;
-class PoolMembersEdit;
+class PoolMember;
+class PoolMemberEdit;
 class ProfileAimcp;
 class ProfileAnalytics;
-class ProfileAnalyticsAlerts;
+class ProfileAnalyticsAlert;
 class ProfileAnalyticsTrafficCapture;
 class ProfileCertificateAuthority;
 class ProfileClassification;
@@ -264,7 +264,7 @@ class ProfileRequestAdapt;
 class ProfileRequestLog;
 class ProfileResponseAdapt;
 class ProfileRewrite;
-class ProfileRewriteUriRules;
+class ProfileRewriteUriRule;
 class ProfileRtsp;
 class ProfileSctp;
 class ProfileServerLdap;
@@ -285,7 +285,7 @@ class ProfileTcp;
 class ProfileTcpEdit;
 class ProfileTcpAnalytics;
 class ProfileTdr;
-class ProfileTdrFilters;
+class ProfileTdrFilter;
 class ProfileTftp;
 class ProfileTrafficAcceleration;
 class ProfileUdp;
@@ -315,13 +315,13 @@ class Virtual;
 class VirtualEdit;
 class VirtualAddress;
 class VirtualFwActive;
-class VirtualFwEnforcedPolicyRules;
-class VirtualFwStagedPolicyRules;
-class VirtualPolicies;
-class VirtualPoliciesEdit;
-class VirtualProfiles;
-class VirtualProfilesEdit;
-class VirtualSecurityNatRules;
+class VirtualFwEnforcedPolicyRule;
+class VirtualFwStagedPolicyRule;
+class VirtualPolicy;
+class VirtualPolicyEdit;
+class VirtualProfile;
+class VirtualProfileEdit;
+class VirtualSecurityNatRule;
 
 /**
  * ltm.
@@ -1546,7 +1546,7 @@ class DataGroupInternal : public ::bigip::model::Object {
     /** type. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** records. Each part, by name. */
-    ::std::map<::std::string, DataGroupInternalRecords> records() const;
+    ::std::map<::std::string, DataGroupInternalRecord> records() const;
 };
 
 /**
@@ -1554,15 +1554,15 @@ class DataGroupInternal : public ::bigip::model::Object {
  *
  * Kind `ltm/data-group/internal/records`. Access: read.
  */
-class DataGroupInternalRecords : public ::bigip::model::Object {
+class DataGroupInternalRecord : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/data-group/internal/records";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DataGroupInternalRecords(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DataGroupInternalRecords") {}
+    explicit DataGroupInternalRecord(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DataGroupInternalRecord") {}
     /** data. Default: ``. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> data() const { return text_("data"); }
 };
@@ -1625,6 +1625,18 @@ class DnsCacheGlobalSettings : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> cache_minimum_ttl() const { return integer_("cache-minimum-ttl"); }
     /** resolver-edns-buffer-size. Default: `4096`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> resolver_edns_buffer_size() const { return integer_("resolver-edns-buffer-size"); }
+    /** serve-expired. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> serve_expired() const { return text_("serve-expired"); }
+    /** serve-expired-client-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> serve_expired_client_timeout() const {
+        return integer_("serve-expired-client-timeout");
+    }
+    /** serve-expired-reply-ttl. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> serve_expired_reply_ttl() const { return integer_("serve-expired-reply-ttl"); }
+    /** serve-expired-ttl. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> serve_expired_ttl() const { return integer_("serve-expired-ttl"); }
+    /** serve-expired-ttl-reset. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> serve_expired_ttl_reset() const { return text_("serve-expired-ttl-reset"); }
 };
 
 /**
@@ -2036,15 +2048,15 @@ class DnsDnssecZone : public ::bigip::model::Object {
  *
  * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
  */
-class DnsDnssecZoneExternalDelegations : public ::bigip::model::Object {
+class DnsDnssecZoneExternalDelegation : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/dns/dnssec/zone/external-delegations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsDnssecZoneExternalDelegations(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsDnssecZoneExternalDelegations") {}
+    explicit DnsDnssecZoneExternalDelegation(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DnsDnssecZoneExternalDelegation") {}
 };
 
 /**
@@ -2254,6 +2266,8 @@ class GlobalSettingsGeneral : public ::bigip::model::Object {
     ::std::optional<::std::string> share_single_mac() const { return text_("share-single-mac"); }
     /** snat-packet-forward. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> snat_packet_forward() const { return text_("snat-packet-forward"); }
+    /** mgmt-auto-last-hop. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mgmt_auto_last_hop() const { return text_("mgmt-auto-last-hop"); }
 };
 
 /**
@@ -2684,33 +2698,167 @@ class MessageRoutingDiameterPmbrStatsSession : public ::bigip::model::Object {
 /**
  * ltm/message-routing/diameter/profile/router.
  *
- * Kind `ltm/message-routing/diameter/profile/router`. Access: refer.
+ * Kind `ltm/message-routing/diameter/profile/router`. Access: read.
  */
 class MessageRoutingDiameterProfileRouter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/diameter/profile/router";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingDiameterProfileRouter(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingDiameterProfileRouter") {}
+    /** associate-clientside-to-poolmember. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> associate_clientside_to_poolmember() const {
+        return text_("associate-clientside-to-poolmember");
+    }
+    /** ignore-peer-port. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_peer_port() const { return text_("ignore-peer-port"); }
+    /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
+    /** irule-scope-message. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> irule_scope_message() const { return text_("irule-scope-message"); }
+    /** max-pending-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_bytes() const { return integer_("max-pending-bytes"); }
+    /** max-pending-messages. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_messages() const { return integer_("max-pending-messages"); }
+    /** max-retries. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_retries() const { return integer_("max-retries"); }
+    /** mirror. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mirror() const { return text_("mirror"); }
+    /** mirrored-message-sweeper-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> mirrored_message_sweeper_interval() const {
+        return integer_("mirrored-message-sweeper-interval");
+    }
+    /** pending-request-sweeper-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> pending_request_sweeper_interval() const {
+        return integer_("pending-request-sweeper-interval");
+    }
+    /** per-peer-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> per_peer_stats() const { return text_("per-peer-stats"); }
+    /** traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> traffic_group() const { return text_("traffic-group"); }
+    /** transaction-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> transaction_timeout() const { return integer_("transaction-timeout"); }
+    /** use-local-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> use_local_connection() const { return text_("use-local-connection"); }
 };
 
 /**
  * ltm/message-routing/diameter/profile/session.
  *
- * Kind `ltm/message-routing/diameter/profile/session`. Access: refer.
+ * Kind `ltm/message-routing/diameter/profile/session`. Access: read.
  */
 class MessageRoutingDiameterProfileSession : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/diameter/profile/session";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingDiameterProfileSession(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingDiameterProfileSession") {}
+    /** acct-application-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> acct_application_id() const { return integer_("acct-application-id"); }
+    /** auth-application-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> auth_application_id() const { return integer_("auth-application-id"); }
+    /** discard-unroutable. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> discard_unroutable() const { return text_("discard-unroutable"); }
+    /** disconnect-peer-action. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> disconnect_peer_action() const { return text_("disconnect-peer-action"); }
+    /** dynamic-route-insertion. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_route_insertion() const { return text_("dynamic-route-insertion"); }
+    /** dynamic-route-lookup. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_route_lookup() const { return text_("dynamic-route-lookup"); }
+    /** dynamic-route-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> dynamic_route_timeout() const { return integer_("dynamic-route-timeout"); }
+    /** egress-critical-message-rate-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> egress_critical_message_rate_limit() const {
+        return integer_("egress-critical-message-rate-limit");
+    }
+    /** egress-major-message-rate-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> egress_major_message_rate_limit() const {
+        return integer_("egress-major-message-rate-limit");
+    }
+    /** firmware-revision. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> firmware_revision() const { return integer_("firmware-revision"); }
+    /** handshake-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> handshake_timeout() const { return integer_("handshake-timeout"); }
+    /** host-ip-address. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> host_ip_address() const { return text_("host-ip-address"); }
+    /** ingress-critical-message-rate-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ingress_critical_message_rate_limit() const {
+        return integer_("ingress-critical-message-rate-limit");
+    }
+    /** ingress-major-message-rate-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ingress_major_message_rate_limit() const {
+        return integer_("ingress-major-message-rate-limit");
+    }
+    /** loop-detection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> loop_detection() const { return text_("loop-detection"); }
+    /** max-message-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_message_size() const { return integer_("max-message-size"); }
+    /** max-retransmissions. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_retransmissions() const { return integer_("max-retransmissions"); }
+    /** max-watchdog-failures. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_watchdog_failures() const { return integer_("max-watchdog-failures"); }
+    /** peer-delay-critical-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> peer_delay_critical_limit() const { return integer_("peer-delay-critical-limit"); }
+    /** peer-errors-major-threshold. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> peer_errors_major_threshold() const {
+        return integer_("peer-errors-major-threshold");
+    }
+    /** peer-timeouts-major-threshold. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> peer_timeouts_major_threshold() const {
+        return integer_("peer-timeouts-major-threshold");
+    }
+    /** persist-avp. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> persist_avp() const { return text_("persist-avp"); }
+    /** persist-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> persist_timeout() const { return integer_("persist-timeout"); }
+    /** persist-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> persist_type() const { return text_("persist-type"); }
+    /** reset-on-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> reset_on_timeout() const { return text_("reset-on-timeout"); }
+    /** respond-unroutable. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> respond_unroutable() const { return text_("respond-unroutable"); }
+    /** retransmission-action. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> retransmission_action() const { return text_("retransmission-action"); }
+    /** retransmission-queue-limit-high. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> retransmission_queue_limit_high() const {
+        return integer_("retransmission-queue-limit-high");
+    }
+    /** retransmission-queue-limit-low. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> retransmission_queue_limit_low() const {
+        return integer_("retransmission-queue-limit-low");
+    }
+    /** retransmission-queue-max-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> retransmission_queue_max_bytes() const {
+        return integer_("retransmission-queue-max-bytes");
+    }
+    /** retransmission-queue-max-messages. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> retransmission_queue_max_messages() const {
+        return integer_("retransmission-queue-max-messages");
+    }
+    /** retransmission-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> retransmission_timeout() const { return integer_("retransmission-timeout"); }
+    /** route-unconfigured-peers. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> route_unconfigured_peers() const { return text_("route-unconfigured-peers"); }
+    /** vendor-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> vendor_id() const { return integer_("vendor-id"); }
+    /** vendor-specific-acct-application-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> vendor_specific_acct_application_id() const {
+        return integer_("vendor-specific-acct-application-id");
+    }
+    /** vendor-specific-auth-application-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> vendor_specific_auth_application_id() const {
+        return integer_("vendor-specific-auth-application-id");
+    }
+    /** vendor-specific-vendor-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> vendor_specific_vendor_id() const { return integer_("vendor-specific-vendor-id"); }
+    /** watchdog-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> watchdog_timeout() const { return integer_("watchdog-timeout"); }
 };
 
 /**
@@ -2750,15 +2898,15 @@ class MessageRoutingDiameterTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingDiameterTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingDiameterTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/diameter/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingDiameterTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingDiameterTransportConfigProfiles") {}
+    explicit MessageRoutingDiameterTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingDiameterTransportConfigProfile") {}
 };
 
 /**
@@ -2812,17 +2960,31 @@ class MessageRoutingGenericPmbrStatsRouter : public ::bigip::model::Object {
 /**
  * ltm/message-routing/generic/protocol.
  *
- * Kind `ltm/message-routing/generic/protocol`. Access: refer.
+ * Kind `ltm/message-routing/generic/protocol`. Access: read.
  */
 class MessageRoutingGenericProtocol : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/generic/protocol";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingGenericProtocol(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingGenericProtocol") {}
+    /** cur-pending-req-sweeper-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> cur_pending_req_sweeper_interval() const {
+        return integer_("cur-pending-req-sweeper-interval");
+    }
+    /** disable-parser. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> disable_parser() const { return text_("disable-parser"); }
+    /** max-egress-buffer. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_egress_buffer() const { return integer_("max-egress-buffer"); }
+    /** max-message-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_message_size() const { return integer_("max-message-size"); }
+    /** no-response. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> no_response() const { return text_("no-response"); }
+    /** transaction-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> transaction_timeout() const { return integer_("transaction-timeout"); }
 };
 
 /**
@@ -2844,17 +3006,43 @@ class MessageRoutingGenericRoute : public ::bigip::model::Object {
 /**
  * ltm/message-routing/generic/router.
  *
- * Kind `ltm/message-routing/generic/router`. Access: refer.
+ * Kind `ltm/message-routing/generic/router`. Access: read.
  */
 class MessageRoutingGenericRouter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/generic/router";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingGenericRouter(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingGenericRouter") {}
+    /** ignore-client-port. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_client_port() const { return text_("ignore-client-port"); }
+    /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
+    /** irule-scope-message. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> irule_scope_message() const { return text_("irule-scope-message"); }
+    /** max-payload-pending-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_payload_pending_bytes() const { return integer_("max-payload-pending-bytes"); }
+    /** max-pending-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_bytes() const { return integer_("max-pending-bytes"); }
+    /** max-pending-messages. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_messages() const { return integer_("max-pending-messages"); }
+    /** max-retries. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_retries() const { return integer_("max-retries"); }
+    /** mirror. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mirror() const { return text_("mirror"); }
+    /** mirrored-message-sweeper-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> mirrored_message_sweeper_interval() const {
+        return integer_("mirrored-message-sweeper-interval");
+    }
+    /** per-peer-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> per_peer_stats() const { return text_("per-peer-stats"); }
+    /** traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> traffic_group() const { return text_("traffic-group"); }
+    /** use-local-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> use_local_connection() const { return text_("use-local-connection"); }
 };
 
 /**
@@ -2878,15 +3066,15 @@ class MessageRoutingGenericTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingGenericTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingGenericTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/generic/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingGenericTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingGenericTransportConfigProfiles") {}
+    explicit MessageRoutingGenericTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingGenericTransportConfigProfile") {}
 };
 
 /**
@@ -2940,33 +3128,57 @@ class MessageRoutingMqttPmbrStatsSession : public ::bigip::model::Object {
 /**
  * ltm/message-routing/mqtt/profile/router.
  *
- * Kind `ltm/message-routing/mqtt/profile/router`. Access: refer.
+ * Kind `ltm/message-routing/mqtt/profile/router`. Access: read.
  */
 class MessageRoutingMqttProfileRouter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/mqtt/profile/router";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingMqttProfileRouter(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingMqttProfileRouter") {}
+    /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
+    /** max-payload-pending-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_payload_pending_bytes() const { return integer_("max-payload-pending-bytes"); }
+    /** max-pending-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_bytes() const { return integer_("max-pending-bytes"); }
+    /** max-pending-messages. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_messages() const { return integer_("max-pending-messages"); }
+    /** max-retries. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_retries() const { return integer_("max-retries"); }
+    /** per-peer-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> per_peer_stats() const { return text_("per-peer-stats"); }
+    /** traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> traffic_group() const { return text_("traffic-group"); }
+    /** use-local-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> use_local_connection() const { return text_("use-local-connection"); }
 };
 
 /**
  * ltm/message-routing/mqtt/profile/session.
  *
- * Kind `ltm/message-routing/mqtt/profile/session`. Access: refer.
+ * Kind `ltm/message-routing/mqtt/profile/session`. Access: read.
  */
 class MessageRoutingMqttProfileSession : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/mqtt/profile/session";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingMqttProfileSession(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingMqttProfileSession") {}
+    /** client-will-handling-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> client_will_handling_mode() const { return text_("client-will-handling-mode"); }
+    /** keepalive-int. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> keepalive_int() const { return integer_("keepalive-int"); }
+    /** peered-session-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> peered_session_mode() const { return text_("peered-session-mode"); }
+    /** server-will-handling-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> server_will_handling_mode() const { return text_("server-will-handling-mode"); }
 };
 
 /**
@@ -3006,15 +3218,15 @@ class MessageRoutingMqttTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingMqttTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingMqttTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/mqtt/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingMqttTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingMqttTransportConfigProfiles") {}
+    explicit MessageRoutingMqttTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingMqttTransportConfigProfile") {}
 };
 
 /**
@@ -3068,33 +3280,123 @@ class MessageRoutingSipPmbrStatsSession : public ::bigip::model::Object {
 /**
  * ltm/message-routing/sip/profile/router.
  *
- * Kind `ltm/message-routing/sip/profile/router`. Access: refer.
+ * Kind `ltm/message-routing/sip/profile/router`. Access: read.
  */
 class MessageRoutingSipProfileRouter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/sip/profile/router";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingSipProfileRouter(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingSipProfileRouter") {}
+    /** concurrent-sessions-per-subscriber. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> concurrent_sessions_per_subscriber() const {
+        return integer_("concurrent-sessions-per-subscriber");
+    }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** dialog-establishment-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> dialog_establishment_timeout() const {
+        return integer_("dialog-establishment-timeout");
+    }
+    /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
+    /** max-global-registrations. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_global_registrations() const { return integer_("max-global-registrations"); }
+    /** max-pending-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_bytes() const { return integer_("max-pending-bytes"); }
+    /** max-pending-messages. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_pending_messages() const { return integer_("max-pending-messages"); }
+    /** max-registrations-per-subscriber. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_registrations_per_subscriber() const {
+        return integer_("max-registrations-per-subscriber");
+    }
+    /** max-retries. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_retries() const { return integer_("max-retries"); }
+    /** mirror. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mirror() const { return text_("mirror"); }
+    /** mirrored-message-sweeper-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> mirrored_message_sweeper_interval() const {
+        return integer_("mirrored-message-sweeper-interval");
+    }
+    /** nonregister-subscriber-callout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> nonregister_subscriber_callout() const {
+        return text_("nonregister-subscriber-callout");
+    }
+    /** nonregister-subscriber-listener. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> nonregister_subscriber_listener() const {
+        return text_("nonregister-subscriber-listener");
+    }
+    /** operation-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> operation_mode() const { return text_("operation-mode"); }
+    /** per-peer-stats. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> per_peer_stats() const { return text_("per-peer-stats"); }
+    /** registration-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> registration_timeout() const { return integer_("registration-timeout"); }
+    /** traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> traffic_group() const { return text_("traffic-group"); }
+    /** use-local-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> use_local_connection() const { return text_("use-local-connection"); }
 };
 
 /**
  * ltm/message-routing/sip/profile/session.
  *
- * Kind `ltm/message-routing/sip/profile/session`. Access: refer.
+ * Kind `ltm/message-routing/sip/profile/session`. Access: read.
  */
 class MessageRoutingSipProfileSession : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/sip/profile/session";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MessageRoutingSipProfileSession(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MessageRoutingSipProfileSession") {}
+    /** allow-unknown-methods. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_unknown_methods() const { return text_("allow-unknown-methods"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** do-not-connect-back. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> do_not_connect_back() const { return text_("do-not-connect-back"); }
+    /** enable-sip-firewall. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> enable_sip_firewall() const { return text_("enable-sip-firewall"); }
+    /** generate-response-on-failure. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> generate_response_on_failure() const {
+        return text_("generate-response-on-failure");
+    }
+    /** honor-route-header. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> honor_route_header() const { return text_("honor-route-header"); }
+    /** honor-route-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> honor_route_mode() const { return text_("honor-route-mode"); }
+    /** honor-via. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> honor_via() const { return text_("honor-via"); }
+    /** insert-record-route-header. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> insert_record_route_header() const { return text_("insert-record-route-header"); }
+    /** insert-via-header. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> insert_via_header() const { return text_("insert-via-header"); }
+    /** loop-detection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> loop_detection() const { return text_("loop-detection"); }
+    /** loop-detection-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> loop_detection_mode() const { return text_("loop-detection-mode"); }
+    /** maintenance-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> maintenance_mode() const { return text_("maintenance-mode"); }
+    /** max-forwards-check. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> max_forwards_check() const { return text_("max-forwards-check"); }
+    /** max-msg-header-count. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_msg_header_count() const { return integer_("max-msg-header-count"); }
+    /** max-msg-header-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_msg_header_size() const { return integer_("max-msg-header-size"); }
+    /** max-msg-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_msg_size() const { return integer_("max-msg-size"); }
+    /** passthru-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> passthru_mode() const { return text_("passthru-mode"); }
+    /** record-route-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> record_route_mode() const { return text_("record-route-mode"); }
+    /** service-port. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> service_port() const { return integer_("service-port"); }
 };
 
 /**
@@ -3134,30 +3436,56 @@ class MessageRoutingSipTransportConfig : public ::bigip::model::Object {
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-class MessageRoutingSipTransportConfigProfiles : public ::bigip::model::Object {
+class MessageRoutingSipTransportConfigProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/message-routing/sip/transport-config/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MessageRoutingSipTransportConfigProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MessageRoutingSipTransportConfigProfiles") {}
+    explicit MessageRoutingSipTransportConfigProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MessageRoutingSipTransportConfigProfile") {}
 };
 
 /**
  * ltm/monitor/arp.
  *
- * Kind `ltm/monitor/arp`. Access: refer.
+ * Kind `ltm/monitor/arp`. Access: read.
  */
 class MonitorArp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/monitor/arp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MonitorArp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorArp") {}
+    /** adaptive. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> adaptive() const { return text_("adaptive"); }
+    /** adaptive-divergence-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> adaptive_divergence_type() const { return text_("adaptive-divergence-type"); }
+    /** adaptive-divergence-value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> adaptive_divergence_value() const { return integer_("adaptive-divergence-value"); }
+    /** adaptive-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> adaptive_limit() const { return integer_("adaptive-limit"); }
+    /** adaptive-sampling-timespan. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> adaptive_sampling_timespan() const {
+        return integer_("adaptive-sampling-timespan");
+    }
+    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
+    /** manual-resume. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
+    /** time-until-up. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> time_until_up() const { return integer_("time-until-up"); }
+    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
+    /** up-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> up_interval() const { return integer_("up-interval"); }
 };
 
 /**
@@ -3218,6 +3546,8 @@ class MonitorDiameter : public ::bigip::model::Object {
     }
     /** vendor-specific-vendor-id. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> vendor_specific_vendor_id() const { return text_("vendor-specific-vendor-id"); }
+    /** mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mode() const { return text_("mode"); }
 };
 
 /**
@@ -3352,7 +3682,7 @@ class MonitorFirepass : public ::bigip::model::Object {
     /** interval. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** max-load-average. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> max_load_average() const { return text_("max-load-average"); }
+    ::std::optional<::std::int64_t> max_load_average() const { return integer_("max-load-average"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** password. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3540,17 +3870,53 @@ class MonitorHttp : public ::bigip::model::Object {
 /**
  * ltm/monitor/http2.
  *
- * Kind `ltm/monitor/http2`. Access: refer.
+ * Kind `ltm/monitor/http2`. Access: read.
  */
 class MonitorHttp2 : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/monitor/http2";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MonitorHttp2(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "MonitorHttp2") {}
+    /** adaptive. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> adaptive() const { return text_("adaptive"); }
+    /** adaptive-divergence-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> adaptive_divergence_type() const { return text_("adaptive-divergence-type"); }
+    /** adaptive-divergence-value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> adaptive_divergence_value() const { return integer_("adaptive-divergence-value"); }
+    /** adaptive-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> adaptive_limit() const { return integer_("adaptive-limit"); }
+    /** adaptive-sampling-timespan. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> adaptive_sampling_timespan() const {
+        return integer_("adaptive-sampling-timespan");
+    }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
+    /** ip-dscp. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ip_dscp() const { return integer_("ip-dscp"); }
+    /** manual-resume. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
+    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> recv() const { return text_("recv"); }
+    /** reverse. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> reverse() const { return text_("reverse"); }
+    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> send() const { return text_("send"); }
+    /** time-until-up. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> time_until_up() const { return integer_("time-until-up"); }
+    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
+    /** up-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> up_interval() const { return integer_("up-interval"); }
 };
 
 /**
@@ -3851,16 +4217,32 @@ class MonitorModuleScore : public ::bigip::model::Object {
 /**
  * ltm/monitor/mqtt.
  *
- * Kind `ltm/monitor/mqtt`. Access: refer.
+ * Kind `ltm/monitor/mqtt`. Access: read.
  */
 class MonitorMqtt : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/monitor/mqtt";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit MonitorMqtt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorMqtt") {}
+    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> debug() const { return text_("debug"); }
+    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
+    /** manual-resume. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
+    /** mqtt-version. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mqtt_version() const { return text_("mqtt-version"); }
+    /** time-until-up. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> time_until_up() const { return integer_("time-until-up"); }
+    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+    /** up-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> up_interval() const { return integer_("up-interval"); }
 };
 
 /**
@@ -5354,6 +5736,8 @@ class PersistenceCookie : public ::bigip::model::Object {
     ::std::optional<::std::string> secure() const { return text_("secure"); }
     /** timeout. Default: `180`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> timeout() const { return text_("timeout"); }
+    /** encrypt-cookie-poolname. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> encrypt_cookie_poolname() const { return text_("encrypt-cookie-poolname"); }
 };
 
 /**
@@ -5515,17 +5899,25 @@ class PersistenceHost : public ::bigip::model::Object {
 /**
  * ltm/persistence/mcp.
  *
- * Kind `ltm/persistence/mcp`. Access: refer.
+ * Kind `ltm/persistence/mcp`. Access: read.
  */
 class PersistenceMcp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/persistence/mcp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PersistenceMcp(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PersistenceMcp") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** override-connection-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> override_connection_limit() const { return text_("override-connection-limit"); }
 };
 
 /**
@@ -5806,7 +6198,7 @@ class Policy : public ::bigip::model::Object {
     /** strategy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> strategy() const { return text_("strategy"); }
     /** rules. Each part, by name. */
-    ::std::map<::std::string, PolicyRules> rules() const;
+    ::std::map<::std::string, PolicyRule> rules() const;
 };
 
 /**
@@ -5838,15 +6230,15 @@ class PolicyStrategy : public ::bigip::model::Object {
  *
  * Kind `ltm/policy-strategy/operands`. Access: read.
  */
-class PolicyStrategyOperands : public ::bigip::model::Object {
+class PolicyStrategyOperand : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy-strategy/operands";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyStrategyOperands(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyStrategyOperands") {}
+    explicit PolicyStrategyOperand(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyStrategyOperand") {}
     /** all. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> all() const { return flag_("all"); }
     /** alpn. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6002,14 +6394,14 @@ class PolicyStrategyOperands : public ::bigip::model::Object {
  *
  * Kind `ltm/policy/rules`. Access: read.
  */
-class PolicyRules : public ::bigip::model::Object {
+class PolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRules") {}
+    explicit PolicyRule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6027,15 +6419,15 @@ class PolicyRules : public ::bigip::model::Object {
  *
  * Kind `ltm/policy/rules/actions`. Access: read.
  */
-class PolicyRulesActions : public ::bigip::model::Object {
+class PolicyRuleAction : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy/rules/actions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRulesActions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyRulesActions") {}
+    explicit PolicyRuleAction(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyRuleAction") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** application. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6263,15 +6655,15 @@ class PolicyRulesActions : public ::bigip::model::Object {
  *
  * Kind `ltm/policy/rules/conditions`. Access: read.
  */
-class PolicyRulesConditions : public ::bigip::model::Object {
+class PolicyRuleCondition : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/policy/rules/conditions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRulesConditions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyRulesConditions") {}
+    explicit PolicyRuleCondition(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyRuleCondition") {}
     /** address. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> address() const { return flag_("address"); }
     /** all. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6516,7 +6908,7 @@ class Pool : public ::bigip::model::Object {
     /** Autoscale group ID. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> autoscale_group_id() const { return text_("autoscale-group-id"); }
     /** Members. Each part, by name. */
-    ::std::map<::std::string, PoolMembers> members() const;
+    ::std::map<::std::string, PoolMember> members() const;
     /** Gateway failsafe device. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> gateway_failsafe_device() const { return text_("gateway-failsafe-device"); }
     /** Ignore persisted weight. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6601,7 +6993,7 @@ class PoolEdit : public ::bigip::model::Edit {
     /** Gives `autoscale-group-id` back its default. */
     void clear_autoscale_group_id() { unset_("autoscale-group-id"); }
     /** The edits of the parts of `members`, by name. */
-    ::bigip::model::PartsEdit<PoolMembersEdit> members() const { return parts_<PoolMembersEdit>("members"); }
+    ::bigip::model::PartsEdit<PoolMemberEdit> members() const { return parts_<PoolMemberEdit>("members"); }
     /** Sets `gateway-failsafe-device`. */
     void gateway_failsafe_device(::std::string_view value) {
         assign_("gateway-failsafe-device", ::bigip::Value(value));
@@ -6697,14 +7089,14 @@ class PoolEdit : public ::bigip::model::Edit {
  *
  * Kind `ltm/pool/members`. Access: manage.
  */
-class PoolMembers : public ::bigip::model::Object {
+class PoolMember : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/pool/members";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolMembers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolMembers") {}
+    explicit PoolMember(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolMember") {}
     /** Node. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> node() const { return text_("node"); }
     /** Address. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
@@ -6752,7 +7144,7 @@ class PoolMembers : public ::bigip::model::Object {
  * The changes to one `ltm/pool/members` in a transaction. Call a field to set it, and its `clear_` function
  * to give it back its default. It borrows the transaction and the key.
  */
-class PoolMembersEdit : public ::bigip::model::Edit {
+class PoolMemberEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/pool/members";
@@ -6760,8 +7152,8 @@ class PoolMembersEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PoolMembersEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PoolMembersEdit", ::std::move(path)) {}
+    PoolMemberEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "PoolMemberEdit", ::std::move(path)) {}
     /** Sets `node`. */
     void node(::std::string_view value) { assign_("node", ::bigip::Value(value)); }
     /** Gives `node` back its default. */
@@ -6843,17 +7235,23 @@ class PoolMembersEdit : public ::bigip::model::Edit {
 /**
  * ltm/profile/aimcp.
  *
- * Kind `ltm/profile/aimcp`. Access: refer.
+ * Kind `ltm/profile/aimcp`. Access: read.
  */
 class ProfileAimcp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/aimcp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileAimcp(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileAimcp") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -6960,15 +7358,15 @@ class ProfileAnalytics : public ::bigip::model::Object {
  *
  * Kind `ltm/profile/analytics/alerts`. Access: refer.
  */
-class ProfileAnalyticsAlerts : public ::bigip::model::Object {
+class ProfileAnalyticsAlert : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/analytics/alerts";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileAnalyticsAlerts(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileAnalyticsAlerts") {}
+    explicit ProfileAnalyticsAlert(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileAnalyticsAlert") {}
 };
 
 /**
@@ -7726,17 +8124,27 @@ class ProfileClientSslCertKeyChainEdit : public ::bigip::model::Edit {
 /**
  * ltm/profile/connector.
  *
- * Kind `ltm/profile/connector`. Access: refer.
+ * Kind `ltm/profile/connector`. Access: read.
  */
 class ProfileConnector : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/connector";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileConnector(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileConnector") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** connect-on-data. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> connect_on_data() const { return text_("connect-on-data"); }
+    /** connection-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> connection_timeout() const { return integer_("connection-timeout"); }
+    /** entry-virtual-server. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> entry_virtual_server() const { return text_("entry-virtual-server"); }
+    /** service-down-action. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> service_down_action() const { return text_("service-down-action"); }
 };
 
 /**
@@ -7775,6 +8183,10 @@ class ProfileDhcpv4 : public ::bigip::model::Object {
     ::std::optional<::std::string> ttl_dec_value() const { return text_("ttl-dec-value"); }
     /** ttl-value. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> ttl_value() const { return integer_("ttl-value"); }
+    /** lease-query-max-retry. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> lease_query_max_retry() const { return integer_("lease-query-max-retry"); }
+    /** lease-query-only. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> lease_query_only() const { return text_("lease-query-only"); }
 };
 
 /**
@@ -7807,6 +8219,10 @@ class ProfileDhcpv6 : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** transaction-timeout. Default: `45`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> transaction_timeout() const { return integer_("transaction-timeout"); }
+    /** lease-query-max-retry. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> lease_query_max_retry() const { return integer_("lease-query-max-retry"); }
+    /** lease-query-only. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> lease_query_only() const { return text_("lease-query-only"); }
 };
 
 /**
@@ -7933,6 +8349,10 @@ class ProfileDns : public ::bigip::model::Object {
     ::std::optional<::std::string> unhandled_query_action() const { return text_("unhandled-query-action"); }
     /** use-local-bind. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> use_local_bind() const { return text_("use-local-bind"); }
+    /** edns0-client-subnet-insert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> edns0_client_subnet_insert() const { return text_("edns0-client-subnet-insert"); }
+    /** enable-odoh. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> enable_odoh() const { return text_("enable-odoh"); }
 };
 
 /**
@@ -7976,33 +8396,45 @@ class ProfileDnsLogging : public ::bigip::model::Object {
 /**
  * ltm/profile/doh-proxy.
  *
- * Kind `ltm/profile/doh-proxy`. Access: refer.
+ * Kind `ltm/profile/doh-proxy`. Access: read.
  */
 class ProfileDohProxy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/doh-proxy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileDohProxy(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileDohProxy") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
  * ltm/profile/doh-server.
  *
- * Kind `ltm/profile/doh-server`. Access: refer.
+ * Kind `ltm/profile/doh-server`. Access: read.
  */
 class ProfileDohServer : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/doh-server";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileDohServer(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileDohServer") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -8191,6 +8623,38 @@ class ProfileFastl4 : public ::bigip::model::Object {
     ::std::optional<::std::string> tcp_wscale_mode() const { return text_("tcp-wscale-mode"); }
     /** timeout-recovery. Default: `disconnect`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> timeout_recovery() const { return text_("timeout-recovery"); }
+    /** other-pva-clientpkts-threshold. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> other_pva_clientpkts_threshold() const {
+        return integer_("other-pva-clientpkts-threshold");
+    }
+    /** other-pva-offload-direction. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> other_pva_offload_direction() const { return text_("other-pva-offload-direction"); }
+    /** other-pva-serverpkts-threshold. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> other_pva_serverpkts_threshold() const {
+        return integer_("other-pva-serverpkts-threshold");
+    }
+    /** other-pva-whento-offload. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> other_pva_whento_offload() const { return text_("other-pva-whento-offload"); }
+    /** pva-offload-dynamic-priority. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> pva_offload_dynamic_priority() const {
+        return text_("pva-offload-dynamic-priority");
+    }
+    /** pva-offload-initial-priority. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> pva_offload_initial_priority() const {
+        return text_("pva-offload-initial-priority");
+    }
+    /** reset-on-client-fin. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> reset_on_client_fin() const { return text_("reset-on-client-fin"); }
+    /** syn-cookie-dsr-flow-reset-by. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> syn_cookie_dsr_flow_reset_by() const {
+        return text_("syn-cookie-dsr-flow-reset-by");
+    }
+    /** syn-cookie-mss. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> syn_cookie_mss() const { return integer_("syn-cookie-mss"); }
+    /** tcp-pva-offload-direction. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tcp_pva_offload_direction() const { return text_("tcp-pva-offload-direction"); }
+    /** tcp-pva-whento-offload. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tcp_pva_whento_offload() const { return text_("tcp-pva-whento-offload"); }
 };
 
 /**
@@ -8405,6 +8869,66 @@ class ProfileFastl4Edit : public ::bigip::model::Edit {
     void timeout_recovery(::std::string_view value) { assign_("timeout-recovery", ::bigip::Value(value)); }
     /** Gives `timeout-recovery` back its default. */
     void clear_timeout_recovery() { unset_("timeout-recovery"); }
+    /** Sets `other-pva-clientpkts-threshold`. */
+    void other_pva_clientpkts_threshold(::std::int64_t value) {
+        assign_("other-pva-clientpkts-threshold", ::bigip::Value(value));
+    }
+    /** Gives `other-pva-clientpkts-threshold` back its default. */
+    void clear_other_pva_clientpkts_threshold() { unset_("other-pva-clientpkts-threshold"); }
+    /** Sets `other-pva-offload-direction`. */
+    void other_pva_offload_direction(::std::string_view value) {
+        assign_("other-pva-offload-direction", ::bigip::Value(value));
+    }
+    /** Gives `other-pva-offload-direction` back its default. */
+    void clear_other_pva_offload_direction() { unset_("other-pva-offload-direction"); }
+    /** Sets `other-pva-serverpkts-threshold`. */
+    void other_pva_serverpkts_threshold(::std::int64_t value) {
+        assign_("other-pva-serverpkts-threshold", ::bigip::Value(value));
+    }
+    /** Gives `other-pva-serverpkts-threshold` back its default. */
+    void clear_other_pva_serverpkts_threshold() { unset_("other-pva-serverpkts-threshold"); }
+    /** Sets `other-pva-whento-offload`. */
+    void other_pva_whento_offload(::std::string_view value) {
+        assign_("other-pva-whento-offload", ::bigip::Value(value));
+    }
+    /** Gives `other-pva-whento-offload` back its default. */
+    void clear_other_pva_whento_offload() { unset_("other-pva-whento-offload"); }
+    /** Sets `pva-offload-dynamic-priority`. */
+    void pva_offload_dynamic_priority(::std::string_view value) {
+        assign_("pva-offload-dynamic-priority", ::bigip::Value(value));
+    }
+    /** Gives `pva-offload-dynamic-priority` back its default. */
+    void clear_pva_offload_dynamic_priority() { unset_("pva-offload-dynamic-priority"); }
+    /** Sets `pva-offload-initial-priority`. */
+    void pva_offload_initial_priority(::std::string_view value) {
+        assign_("pva-offload-initial-priority", ::bigip::Value(value));
+    }
+    /** Gives `pva-offload-initial-priority` back its default. */
+    void clear_pva_offload_initial_priority() { unset_("pva-offload-initial-priority"); }
+    /** Sets `reset-on-client-fin`. */
+    void reset_on_client_fin(::std::string_view value) { assign_("reset-on-client-fin", ::bigip::Value(value)); }
+    /** Gives `reset-on-client-fin` back its default. */
+    void clear_reset_on_client_fin() { unset_("reset-on-client-fin"); }
+    /** Sets `syn-cookie-dsr-flow-reset-by`. */
+    void syn_cookie_dsr_flow_reset_by(::std::string_view value) {
+        assign_("syn-cookie-dsr-flow-reset-by", ::bigip::Value(value));
+    }
+    /** Gives `syn-cookie-dsr-flow-reset-by` back its default. */
+    void clear_syn_cookie_dsr_flow_reset_by() { unset_("syn-cookie-dsr-flow-reset-by"); }
+    /** Sets `syn-cookie-mss`. */
+    void syn_cookie_mss(::std::int64_t value) { assign_("syn-cookie-mss", ::bigip::Value(value)); }
+    /** Gives `syn-cookie-mss` back its default. */
+    void clear_syn_cookie_mss() { unset_("syn-cookie-mss"); }
+    /** Sets `tcp-pva-offload-direction`. */
+    void tcp_pva_offload_direction(::std::string_view value) {
+        assign_("tcp-pva-offload-direction", ::bigip::Value(value));
+    }
+    /** Gives `tcp-pva-offload-direction` back its default. */
+    void clear_tcp_pva_offload_direction() { unset_("tcp-pva-offload-direction"); }
+    /** Sets `tcp-pva-whento-offload`. */
+    void tcp_pva_whento_offload(::std::string_view value) { assign_("tcp-pva-whento-offload", ::bigip::Value(value)); }
+    /** Gives `tcp-pva-whento-offload` back its default. */
+    void clear_tcp_pva_whento_offload() { unset_("tcp-pva-whento-offload"); }
 };
 
 /**
@@ -8485,22 +9009,54 @@ class ProfileFtp : public ::bigip::model::Object {
     ::std::optional<::std::string> security() const { return text_("security"); }
     /** translate-extended. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> translate_extended() const { return text_("translate-extended"); }
+    /** allow-active-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_active_mode() const { return text_("allow-active-mode"); }
+    /** enforce-tls-session-reuse. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> enforce_tls_session_reuse() const { return text_("enforce-tls-session-reuse"); }
+    /** ftps-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ftps_mode() const { return text_("ftps-mode"); }
 };
 
 /**
  * ltm/profile/georedundancy.
  *
- * Kind `ltm/profile/georedundancy`. Access: refer.
+ * Kind `ltm/profile/georedundancy`. Access: read.
  */
 class ProfileGeoredundancy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/georedundancy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileGeoredundancy(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileGeoredundancy") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** group-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> group_id() const { return text_("group-id"); }
+    /** local-site-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> local_site_id() const { return text_("local-site-id"); }
+    /** message-send-max-retries. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> message_send_max_retries() const { return integer_("message-send-max-retries"); }
+    /** message-timeout-ms. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> message_timeout_ms() const { return integer_("message-timeout-ms"); }
+    /** metadata-refresh-interval-ms. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> metadata_refresh_interval_ms() const {
+        return integer_("metadata-refresh-interval-ms");
+    }
+    /** read-broker-list. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> read_broker_list() const { return text_("read-broker-list"); }
+    /** remote-site-id. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> remote_site_id() const { return text_("remote-site-id"); }
+    /** transport-name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> transport_name() const { return text_("transport-name"); }
+    /** write-broker-list. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> write_broker_list() const { return text_("write-broker-list"); }
 };
 
 /**
@@ -8622,6 +9178,8 @@ class ProfileHttp : public ::bigip::model::Object {
     ::std::optional<::std::string> via_response() const { return text_("via-response"); }
     /** xff-alternative-names. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> xff_alternative_names() const { return text_("xff-alternative-names"); }
+    /** oneconnect-status-reuse. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> oneconnect_status_reuse() const { return text_("oneconnect-status-reuse"); }
 };
 
 /**
@@ -8746,6 +9304,12 @@ class ProfileHttpEdit : public ::bigip::model::Edit {
     void xff_alternative_names(::std::string_view value) { assign_("xff-alternative-names", ::bigip::Value(value)); }
     /** Gives `xff-alternative-names` back its default. */
     void clear_xff_alternative_names() { unset_("xff-alternative-names"); }
+    /** Sets `oneconnect-status-reuse`. */
+    void oneconnect_status_reuse(::std::string_view value) {
+        assign_("oneconnect-status-reuse", ::bigip::Value(value));
+    }
+    /** Gives `oneconnect-status-reuse` back its default. */
+    void clear_oneconnect_status_reuse() { unset_("oneconnect-status-reuse"); }
 };
 
 /**
@@ -8984,6 +9548,8 @@ class ProfileHttp2 : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> receive_window() const { return integer_("receive-window"); }
     /** write-size. Default: `16384`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> write_size() const { return integer_("write-size"); }
+    /** include-content-length. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> include_content_length() const { return text_("include-content-length"); }
 };
 
 /**
@@ -9060,38 +9626,56 @@ class ProfileHttp2Edit : public ::bigip::model::Edit {
     void write_size(::std::int64_t value) { assign_("write-size", ::bigip::Value(value)); }
     /** Gives `write-size` back its default. */
     void clear_write_size() { unset_("write-size"); }
+    /** Sets `include-content-length`. */
+    void include_content_length(::std::string_view value) { assign_("include-content-length", ::bigip::Value(value)); }
+    /** Gives `include-content-length` back its default. */
+    void clear_include_content_length() { unset_("include-content-length"); }
 };
 
 /**
  * ltm/profile/http3.
  *
- * Kind `ltm/profile/http3`. Access: refer.
+ * Kind `ltm/profile/http3`. Access: read.
  */
 class ProfileHttp3 : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/http3";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileHttp3(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileHttp3") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** header-table-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> header_table_size() const { return integer_("header-table-size"); }
 };
 
 /**
  * ltm/profile/httprouter.
  *
- * Kind `ltm/profile/httprouter`. Access: refer.
+ * Kind `ltm/profile/httprouter`. Access: read.
  */
 class ProfileHttprouter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/httprouter";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileHttprouter(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileHttprouter") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -9172,16 +9756,24 @@ class ProfileIlx : public ::bigip::model::Object {
 /**
  * ltm/profile/imap.
  *
- * Kind `ltm/profile/imap`. Access: refer.
+ * Kind `ltm/profile/imap`. Access: read.
  */
 class ProfileImap : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/imap";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileImap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileImap") {}
+    /** activation-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> activation_mode() const { return text_("activation-mode"); }
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -9208,6 +9800,12 @@ class ProfileIpother : public ::bigip::model::Object {
     ::std::optional<::std::string> idle_timeout() const { return text_("idle-timeout"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** ip-ttl-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip_ttl_mode() const { return text_("ip-ttl-mode"); }
+    /** ip-ttl-v4. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ip_ttl_v4() const { return integer_("ip-ttl-v4"); }
+    /** ip-ttl-v6. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ip_ttl_v6() const { return integer_("ip-ttl-v6"); }
 };
 
 /**
@@ -9251,16 +9849,28 @@ class ProfileIpsecalg : public ::bigip::model::Object {
 /**
  * ltm/profile/json.
  *
- * Kind `ltm/profile/json`. Access: refer.
+ * Kind `ltm/profile/json`. Access: read.
  */
 class ProfileJson : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/json";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileJson(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileJson") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** maximum-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> maximum_bytes() const { return integer_("maximum-bytes"); }
+    /** maximum-entries. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> maximum_entries() const { return integer_("maximum-entries"); }
+    /** maximum-non-json-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> maximum_non_json_bytes() const { return integer_("maximum-non-json-bytes"); }
 };
 
 /**
@@ -9371,17 +9981,39 @@ class ProfileMqtt : public ::bigip::model::Object {
 /**
  * ltm/profile/mr-ratelimit.
  *
- * Kind `ltm/profile/mr-ratelimit`. Access: refer.
+ * Kind `ltm/profile/mr-ratelimit`. Access: read.
  */
 class ProfileMrRatelimit : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileMrRatelimit(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileMrRatelimit") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** egress-byte-rate-threshold-per-conn. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> egress_byte_rate_threshold_per_conn() const {
+        return integer_("egress-byte-rate-threshold-per-conn");
+    }
+    /** egress-msg-rate-threshold-per-conn. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> egress_msg_rate_threshold_per_conn() const {
+        return integer_("egress-msg-rate-threshold-per-conn");
+    }
+    /** ingress-byte-rate-threshold-per-conn. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ingress_byte_rate_threshold_per_conn() const {
+        return integer_("ingress-byte-rate-threshold-per-conn");
+    }
+    /** ingress-msg-rate-threshold-per-conn. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ingress_msg_rate_threshold_per_conn() const {
+        return integer_("ingress-msg-rate-threshold-per-conn");
+    }
 };
 
 /**
@@ -9456,6 +10088,8 @@ class ProfileNetflow : public ::bigip::model::Object {
     ::std::optional<::std::string> netflow_version() const { return text_("netflow-version"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** sampling-rate. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sampling_rate() const { return integer_("sampling-rate"); }
 };
 
 /**
@@ -9502,16 +10136,24 @@ class ProfileNtlm : public ::bigip::model::Object {
 /**
  * ltm/profile/ocsp.
  *
- * Kind `ltm/profile/ocsp`. Access: refer.
+ * Kind `ltm/profile/ocsp`. Access: read.
  */
 class ProfileOcsp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/ocsp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileOcsp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileOcsp") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** max-age. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_age() const { return integer_("max-age"); }
+    /** nonce. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> nonce() const { return text_("nonce"); }
 };
 
 /**
@@ -9719,16 +10361,24 @@ class ProfilePcp : public ::bigip::model::Object {
 /**
  * ltm/profile/pop3.
  *
- * Kind `ltm/profile/pop3`. Access: refer.
+ * Kind `ltm/profile/pop3`. Access: read.
  */
 class ProfilePop3 : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/pop3";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfilePop3(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfilePop3") {}
+    /** activation-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> activation_mode() const { return text_("activation-mode"); }
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -9788,16 +10438,32 @@ class ProfileQoe : public ::bigip::model::Object {
 /**
  * ltm/profile/quic.
  *
- * Kind `ltm/profile/quic`. Access: refer.
+ * Kind `ltm/profile/quic`. Access: read.
  */
 class ProfileQuic : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/quic";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileQuic(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileQuic") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** bidi-concurrent-streams-per-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> bidi_concurrent_streams_per_connection() const {
+        return integer_("bidi-concurrent-streams-per-connection");
+    }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** spin-bit. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> spin_bit() const { return text_("spin-bit"); }
+    /** uni-concurrent-streams-per-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> uni_concurrent_streams_per_connection() const {
+        return integer_("uni-concurrent-streams-per-connection");
+    }
 };
 
 /**
@@ -10046,15 +10712,15 @@ class ProfileRewrite : public ::bigip::model::Object {
  *
  * Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
  */
-class ProfileRewriteUriRules : public ::bigip::model::Object {
+class ProfileRewriteUriRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/rewrite/uri-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileRewriteUriRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileRewriteUriRules") {}
+    explicit ProfileRewriteUriRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileRewriteUriRule") {}
 };
 
 /**
@@ -10183,6 +10849,14 @@ class ProfileSctp : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> transmit_chunks() const { return integer_("transmit-chunks"); }
     /** alternate-addresses. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> alternate_addresses() const { return links_("alternate-addresses"); }
+    /** rto-initial. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> rto_initial() const { return integer_("rto-initial"); }
+    /** rto-max. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> rto_max() const { return integer_("rto-max"); }
+    /** rto-min. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> rto_min() const { return integer_("rto-min"); }
+    /** sack-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> sack_timeout() const { return integer_("sack-timeout"); }
 };
 
 /**
@@ -10549,17 +11223,21 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
 /**
  * ltm/profile/service.
  *
- * Kind `ltm/profile/service`. Access: refer.
+ * Kind `ltm/profile/service`. Access: read.
  */
 class ProfileService : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/service";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileService(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileService") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -10711,6 +11389,8 @@ class ProfileSocks : public ::bigip::model::Object {
     ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
     /** tunnel-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tunnel_name() const { return text_("tunnel-name"); }
+    /** ipv6. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ipv6() const { return text_("ipv6"); }
 };
 
 /**
@@ -10739,6 +11419,12 @@ class ProfileSplitsessionclient : public ::bigip::model::Object {
     ::std::optional<::std::string> peer_ip() const { return text_("peer-ip"); }
     /** peer-port. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> peer_port() const { return integer_("peer-port"); }
+    /** http-header. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> http_header() const { return text_("http-header"); }
+    /** local-peer. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> local_peer() const { return text_("local-peer"); }
+    /** session-lookup-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> session_lookup_type() const { return text_("session-lookup-type"); }
 };
 
 /**
@@ -10767,21 +11453,39 @@ class ProfileSplitsessionserver : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> listen_port() const { return integer_("listen-port"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** http-header. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> http_header() const { return text_("http-header"); }
+    /** local-peer. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> local_peer() const { return text_("local-peer"); }
+    /** session-lookup-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> session_lookup_type() const { return text_("session-lookup-type"); }
+    /** splitsessionclient. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> splitsessionclient() const { return text_("splitsessionclient"); }
 };
 
 /**
  * ltm/profile/sse.
  *
- * Kind `ltm/profile/sse`. Access: refer.
+ * Kind `ltm/profile/sse`. Access: read.
  */
 class ProfileSse : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/sse";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileSse(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileSse") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** max-buffered-msg-bytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_buffered_msg_bytes() const { return integer_("max-buffered-msg-bytes"); }
+    /** max-field-name-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_field_name_size() const { return integer_("max-field-name-size"); }
 };
 
 /**
@@ -11131,6 +11835,8 @@ class ProfileTcp : public ::bigip::model::Object {
     ::std::optional<::std::string> verified_accept() const { return text_("verified-accept"); }
     /** zero-window-timeout. Default: `20000`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> zero_window_timeout() const { return integer_("zero-window-timeout"); }
+    /** push-flag. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> push_flag() const { return text_("push-flag"); }
 };
 
 /**
@@ -11481,6 +12187,10 @@ class ProfileTcpEdit : public ::bigip::model::Edit {
     void zero_window_timeout(::std::int64_t value) { assign_("zero-window-timeout", ::bigip::Value(value)); }
     /** Gives `zero-window-timeout` back its default. */
     void clear_zero_window_timeout() { unset_("zero-window-timeout"); }
+    /** Sets `push-flag`. */
+    void push_flag(::std::string_view value) { assign_("push-flag", ::bigip::Value(value)); }
+    /** Gives `push-flag` back its default. */
+    void clear_push_flag() { unset_("push-flag"); }
 };
 
 /**
@@ -11541,32 +12251,52 @@ class ProfileTcpAnalytics : public ::bigip::model::Object {
 /**
  * ltm/profile/tdr.
  *
- * Kind `ltm/profile/tdr`. Access: refer.
+ * Kind `ltm/profile/tdr`. Access: read.
  */
 class ProfileTdr : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/tdr";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileTdr(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileTdr") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** filters. Each part, by name. */
+    ::std::map<::std::string, ProfileTdrFilter> filters() const;
+    /** log-publisher. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
 };
 
 /**
  * ltm/profile/tdr/filters.
  *
- * Kind `ltm/profile/tdr/filters`. Access: refer.
+ * Kind `ltm/profile/tdr/filters`. Access: read.
  */
-class ProfileTdrFilters : public ::bigip::model::Object {
+class ProfileTdrFilter : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/tdr/filters";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileTdrFilters(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileTdrFilters") {}
+    explicit ProfileTdrFilter(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileTdrFilter") {}
+    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** message-type. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> message_type() const { return text_("message-type"); }
+    /** tdr-format. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tdr_format() const { return text_("tdr-format"); }
+    /** traffic-direction. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> traffic_direction() const { return text_("traffic-direction"); }
 };
 
 /**
@@ -11675,6 +12405,8 @@ class ProfileUdp : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** proxy-mss. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_mss() const { return text_("proxy-mss"); }
+    /** send-buffer-size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> send_buffer_size() const { return integer_("send-buffer-size"); }
 };
 
 /**
@@ -11761,6 +12493,10 @@ class ProfileUdpEdit : public ::bigip::model::Edit {
     void proxy_mss(::std::string_view value) { assign_("proxy-mss", ::bigip::Value(value)); }
     /** Gives `proxy-mss` back its default. */
     void clear_proxy_mss() { unset_("proxy-mss"); }
+    /** Sets `send-buffer-size`. */
+    void send_buffer_size(::std::int64_t value) { assign_("send-buffer-size", ::bigip::Value(value)); }
+    /** Gives `send-buffer-size` back its default. */
+    void clear_send_buffer_size() { unset_("send-buffer-size"); }
 };
 
 /**
@@ -11967,6 +12703,18 @@ class ProfileWebsocket : public ::bigip::model::Object {
     ::std::optional<::std::string> masking() const { return text_("masking"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** compress-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> compress_mode() const { return text_("compress-mode"); }
+    /** compression. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> compression() const { return text_("compression"); }
+    /** no-delay. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> no_delay() const { return text_("no-delay"); }
+    /** payload-processing-mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> payload_processing_mode() const { return text_("payload-processing-mode"); }
+    /** payload-protocol-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> payload_protocol_profile() const { return text_("payload-protocol-profile"); }
+    /** window-bits. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> window_bits() const { return integer_("window-bits"); }
 };
 
 /**
@@ -12681,10 +13429,10 @@ class Virtual : public ::bigip::model::Object {
     /** fw-staged-policy-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
     /** policies. Each part, by name. */
-    ::std::map<::std::string, VirtualPolicies> policies() const;
+    ::std::map<::std::string, VirtualPolicy> policies() const;
     /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. Each part,
      * by name. */
-    ::std::map<::std::string, VirtualProfiles> profiles() const;
+    ::std::map<::std::string, VirtualProfile> profiles() const;
     /** security-nat-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> security_nat_rules() const { return text_("security-nat-rules"); }
     /** auth. @throws bigip::not_loaded_error If the load did not read it. */
@@ -12978,9 +13726,9 @@ class VirtualEdit : public ::bigip::model::Edit {
     /** Gives `fw-staged-policy-rules` back its default. */
     void clear_fw_staged_policy_rules() { unset_("fw-staged-policy-rules"); }
     /** The edits of the parts of `policies`, by name. */
-    ::bigip::model::PartsEdit<VirtualPoliciesEdit> policies() const { return parts_<VirtualPoliciesEdit>("policies"); }
+    ::bigip::model::PartsEdit<VirtualPolicyEdit> policies() const { return parts_<VirtualPolicyEdit>("policies"); }
     /** The edits of the parts of `profiles`, by name. */
-    ::bigip::model::PartsEdit<VirtualProfilesEdit> profiles() const { return parts_<VirtualProfilesEdit>("profiles"); }
+    ::bigip::model::PartsEdit<VirtualProfileEdit> profiles() const { return parts_<VirtualProfileEdit>("profiles"); }
     /** Sets `security-nat-rules`. */
     void security_nat_rules(::std::string_view value) { assign_("security-nat-rules", ::bigip::Value(value)); }
     /** Gives `security-nat-rules` back its default. */
@@ -13110,15 +13858,15 @@ class VirtualFwActive : public ::bigip::model::Object {
  *
  * Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
  */
-class VirtualFwEnforcedPolicyRules : public ::bigip::model::Object {
+class VirtualFwEnforcedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualFwEnforcedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualFwEnforcedPolicyRules") {}
+    explicit VirtualFwEnforcedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualFwEnforcedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13154,15 +13902,15 @@ class VirtualFwEnforcedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
  */
-class VirtualFwStagedPolicyRules : public ::bigip::model::Object {
+class VirtualFwStagedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualFwStagedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualFwStagedPolicyRules") {}
+    explicit VirtualFwStagedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualFwStagedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13198,22 +13946,22 @@ class VirtualFwStagedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `ltm/virtual/policies`. Access: manage.
  */
-class VirtualPolicies : public ::bigip::model::Object {
+class VirtualPolicy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/policies";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualPolicies(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualPolicies") {}
+    explicit VirtualPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualPolicy") {}
 };
 
 /**
  * The changes to one `ltm/virtual/policies` in a transaction. Call a field to set it, and its `clear_` function
  * to give it back its default. It borrows the transaction and the key.
  */
-class VirtualPoliciesEdit : public ::bigip::model::Edit {
+class VirtualPolicyEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/policies";
@@ -13221,8 +13969,8 @@ class VirtualPoliciesEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    VirtualPoliciesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "VirtualPoliciesEdit", ::std::move(path)) {}
+    VirtualPolicyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualPolicyEdit", ::std::move(path)) {}
 };
 
 /**
@@ -13230,15 +13978,15 @@ class VirtualPoliciesEdit : public ::bigip::model::Edit {
  *
  * Kind `ltm/virtual/profiles`. Access: manage.
  */
-class VirtualProfiles : public ::bigip::model::Object {
+class VirtualProfile : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualProfiles") {}
+    explicit VirtualProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualProfile") {}
     /** Profile. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> profile() const { return text_("profile"); }
     /** Side of the connection. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13249,7 +13997,7 @@ class VirtualProfiles : public ::bigip::model::Object {
  * The changes to one `ltm/virtual/profiles` in a transaction. Call a field to set it, and its `clear_` function
  * to give it back its default. It borrows the transaction and the key.
  */
-class VirtualProfilesEdit : public ::bigip::model::Edit {
+class VirtualProfileEdit : public ::bigip::model::Edit {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/profiles";
@@ -13257,8 +14005,8 @@ class VirtualProfilesEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    VirtualProfilesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "VirtualProfilesEdit", ::std::move(path)) {}
+    VirtualProfileEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualProfileEdit", ::std::move(path)) {}
     /** Sets `profile`. */
     void profile(::std::string_view value) { assign_("profile", ::bigip::Value(value)); }
     /** Gives `profile` back its default. */
@@ -13274,15 +14022,15 @@ class VirtualProfilesEdit : public ::bigip::model::Edit {
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
  */
-class VirtualSecurityNatRules : public ::bigip::model::Object {
+class VirtualSecurityNatRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualSecurityNatRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualSecurityNatRules") {}
+    explicit VirtualSecurityNatRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualSecurityNatRule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -13299,16 +14047,17 @@ class VirtualSecurityNatRules : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
-inline ::std::map<::std::string, DataGroupInternalRecords> DataGroupInternal::records() const {
-    return parts_<DataGroupInternalRecords>();
+inline ::std::map<::std::string, DataGroupInternalRecord> DataGroupInternal::records() const {
+    return parts_<DataGroupInternalRecord>();
 }
-inline ::std::map<::std::string, PolicyRules> Policy::rules() const { return parts_<PolicyRules>(); }
-inline ::std::map<::std::string, PoolMembers> Pool::members() const { return parts_<PoolMembers>(); }
+inline ::std::map<::std::string, PolicyRule> Policy::rules() const { return parts_<PolicyRule>(); }
+inline ::std::map<::std::string, PoolMember> Pool::members() const { return parts_<PoolMember>(); }
 inline ::std::map<::std::string, ProfileClientSslCertKeyChain> ProfileClientSsl::cert_key_chain() const {
     return parts_<ProfileClientSslCertKeyChain>();
 }
-inline ::std::map<::std::string, VirtualPolicies> Virtual::policies() const { return parts_<VirtualPolicies>(); }
-inline ::std::map<::std::string, VirtualProfiles> Virtual::profiles() const { return parts_<VirtualProfiles>(); }
+inline ::std::map<::std::string, ProfileTdrFilter> ProfileTdr::filters() const { return parts_<ProfileTdrFilter>(); }
+inline ::std::map<::std::string, VirtualPolicy> Virtual::policies() const { return parts_<VirtualPolicy>(); }
+inline ::std::map<::std::string, VirtualProfile> Virtual::profiles() const { return parts_<VirtualProfile>(); }
 } // namespace bigip::model::ltm
 
 #endif

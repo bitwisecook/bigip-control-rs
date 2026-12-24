@@ -67,6 +67,11 @@ let providers = Providers::in_memory().credentials(vault);
 let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
 ```
 
+For an account that cannot get a token, put it in each iControl REST request
+with `https.with_account_in_each_request()`. The library then makes no login, and
+asks the credentials provider for the password for each request. It never
+changes to this by itself after a failed login.
+
 The certificate of a device must come from a public certificate authority. The
 `ca` of the options takes a `CaCertificates` with your own authorities, such as
 that of your company. Then only those are trusted. The first call fails with
@@ -178,9 +183,14 @@ transfer.remove(&call, &staged.file)?;
 device must reach it from its management address. `files::artefact::make`
 makes a UCS, an SCF, a qkview or a capture, and gives the file, its size and
 its digest. A UCS saves the running configuration of all partitions first, so
-it needs `permit_save`. A passphrase is a secret reference. `Fetched::write_private`
-verifies the digest and publishes the contents to a new local file with
-owner-only permissions on Unix.
+it needs a permission: `true`, or `Permit` with `save`. A passphrase is a
+secret reference. From a device in FIPS mode or Common Criteria mode, the
+library gives out no UCS or SCF without encryption. Use a UCS with a passphrase,
+or set `unencrypted_export` in `Permit`. The result then says that this
+permission was used. The same permission is necessary while the db variable
+`security.configexport` is `false`. The library never changes it.
+`Fetched::write_private` verifies the digest and publishes the contents to a
+new local file with owner-only permissions on Unix.
 
 ## Bind and inspect catalogue routes
 
@@ -284,6 +294,16 @@ your listener port and run
 separate counters for the client and origin legs.
 
 <!-- example: source crates/control/examples/sample_connections.rs -->
+
+## Sample from an open device
+
+`Device::samples` gives the same reader for a device that is open. It uses the
+first REST driver of the device and its login, so there is no second login. A
+device without a REST driver gives `unsupported`.
+
+`ltm_log` of this reader gives the LTM log from a time to now, with the newest
+record first. A range without a record gives an empty text. When the log has too
+many lines (10,000 on 21.1.0.4), the error is `bigip.log.too-many-lines`.
 
 ## Plan a declared application
 
@@ -455,9 +475,9 @@ to its certificate and key, and shows if the two are a pair:
 - A field gives `Ok(None)` when it is not set or is null. A value that is not
   there for another reason is an error with the object, the field and the source:
   `bigip.view.not-loaded` when the load did not read it, `bigip.view.not-provided`
-  when the source never gives it, and `bigip.view.not-readable` when the source has
-  it and cannot read it. A value that does not fit the field gives
-  `bigip.view.not-recognised`.
+  when the source never gives it or leaves it out at a default that is not known,
+  and `bigip.view.not-readable` when the source has it and cannot read it. A value
+  that does not fit the field gives `bigip.view.not-recognised`.
 - A link to one kind gives the type of that kind, such as `ltm::Pool`. A link that
   can have more kinds gives `model::Any`, and `get::<ltm::ProfileTcp>()` gives it as
   a type. The method with the suffix `_name` gives only the path, and the load does

@@ -88,6 +88,62 @@ export interface SoftwareInventory {
   readonly volumes: readonly BootVolume[];
 }
 
+/** The Declarative Onboarding extension on a device, and the schema versions that it takes. */
+export interface OnboardingExtension {
+  readonly version: string;
+  readonly schemaCurrent: string;
+  readonly schemaMinimum: string;
+}
+
+/** One entry of `Common`, with the names of its properties and without their values. */
+export interface OnboardingEntry {
+  readonly class: string;
+  /** Null for the tenant itself, with a property such as `hostname`. The name of an SNMP community is hidden. */
+  readonly name: string | null;
+  readonly properties: readonly string[];
+}
+
+/** A change that Declarative Onboarding can make outside the document. `text` says it as a sentence. */
+export type OnboardingSideEffect = { readonly text: string } & (
+  /** `may-remove` is a class for which no test shows what the extension does. */
+  | { readonly kind: "remove" | "may-remove" | "create"; readonly class: string; readonly name: string }
+  | { readonly kind: "remove-communities" | "create-communities"; readonly count: number }
+  /** It removes each SNMP community that the document does not name. These are the numbers of communities. */
+  | { readonly kind: "other-communities"; readonly device: number; readonly document: number }
+  | { readonly kind: "module"; readonly module: string; readonly from: string; readonly to: string });
+
+/** What a deployment of a document would change, as far as the device shows it. It has no value of a document. */
+export interface OnboardingPreview {
+  readonly requested: readonly OnboardingEntry[];
+  /** The last document that the extension deployed. With `unknown`, its entries are not known. */
+  readonly previous:
+    | { readonly state: "applied"; readonly entries: readonly OnboardingEntry[] }
+    | { readonly state: "empty" | "unknown" };
+  /** What the extension read from the device, or why it refused the read. */
+  readonly observed:
+    | { readonly state: "inspected"; readonly entries: readonly OnboardingEntry[] }
+    | { readonly state: "refused"; readonly code: number; readonly reasons: readonly string[] };
+  readonly knownClasses: readonly string[];
+  /** What the last document had and this one does not have. Null if the last document is not known. */
+  readonly possibleRestores: readonly OnboardingEntry[] | null;
+  readonly sideEffects: readonly OnboardingSideEffect[];
+  /** False if `sideEffects` has only the classes that the document names. */
+  readonly sideEffectsKnown: boolean;
+  /** Database variables that the device does not have. A deployment refuses a document with one of them. */
+  readonly unknownVariables: readonly string[];
+}
+
+/** The result of one task. `unknown` is a reply that proves none of the other states. */
+export interface OnboardingTask {
+  readonly id: string;
+  readonly state: "running" | "succeeded" | "failed" | "unknown";
+  readonly resultCode: number | null;
+  /** True if the extension says that it put the configuration back. It can be incomplete. */
+  readonly rolledBack: boolean;
+  /** The ID of the BIG-IP message in the errors of the task, such as `01070623`. */
+  readonly messageId: string | null;
+}
+
 /** The settings of one service. */
 export type NetworkSettingsOf<S extends NetworkService> = Extract<NetworkSettings, { service: S }>;
 
@@ -101,6 +157,9 @@ export function baselineReads(device: DeviceHandle) {
     firstContact: (current: SecretToken) => read("firstContact", tokenOf(current, "current")),
     network: (service: NetworkService) => read("network", String(service)),
     software: () => read("software"),
+    onboardingExtension: () => read("onboardingExtension"),
+    onboardingPreview: (document: string) => read("onboardingPreview", document),
+    onboardingTask: (id: string) => read("onboardingTask", id),
   };
 }
 
@@ -127,6 +186,23 @@ export const reports = {
       : { service: "ntp", servers: settings.servers }) as NetworkSettingsOf<S>;
   },
   software: (json: string): SoftwareInventory => frozen(JSON.parse(json)),
+  onboardingExtension(json: string): OnboardingExtension {
+    const { version, schema_current, schema_minimum } = JSON.parse(json);
+    return Object.freeze({ version, schemaCurrent: schema_current, schemaMinimum: schema_minimum });
+  },
+  onboardingPreview(json: string): OnboardingPreview {
+    const preview = JSON.parse(json);
+    return frozen({
+      requested: preview.requested, previous: preview.previous, observed: preview.observed,
+      knownClasses: preview.known_classes, possibleRestores: preview.possible_restores,
+      sideEffects: preview.side_effects, sideEffectsKnown: preview.side_effects_known,
+      unknownVariables: preview.unknown_variables,
+    });
+  },
+  onboardingTask(json: string): OnboardingTask {
+    const { id, state, result_code, rolled_back, message_id } = JSON.parse(json);
+    return Object.freeze({ id, state, resultCode: result_code, rolledBack: rolled_back, messageId: message_id });
+  },
 };
 
 /** The drafts of `device.baseline`, with the `Draft` of the entry. */
@@ -237,5 +313,23 @@ export class Baseline extends BaselineDrafts<Draft> {
   /** Reads the images on the device and its boot volumes. It needs a driver with tmsh. */
   async software(options?: WaitOptions): Promise<SoftwareInventory> {
     return wait(options, this.#reads.software(), reports.software);
+  }
+
+  /** Reads which Declarative Onboarding extension the device has. A device without it gives a `NotFoundError`. */
+  async onboardingExtension(options?: WaitOptions): Promise<OnboardingExtension> {
+    return wait(options, this.#reads.onboardingExtension(), reports.onboardingExtension);
+  }
+
+  /**
+   * Shows what a deployment of this JSON text would change. It changes nothing. Read `sideEffects`: Declarative
+   * Onboarding also removes objects that the document does not name.
+   */
+  async onboardingPreview(document: string, options?: WaitOptions): Promise<OnboardingPreview> {
+    return wait(options, this.#reads.onboardingPreview(document), reports.onboardingPreview);
+  }
+
+  /** Reads the result of one Declarative Onboarding task, from the ID that the extension gave. */
+  async onboardingTask(id: string, options?: WaitOptions): Promise<OnboardingTask> {
+    return wait(options, this.#reads.onboardingTask(id), reports.onboardingTask);
   }
 }

@@ -270,6 +270,8 @@ export class PasswordPolicy extends $kinds.KindObject<
   get requiredSpecial(): number | null;
   /** required-uppercase. */
   get requiredUppercase(): number | null;
+  /** lockout-duration. */
+  get lockoutDuration(): number | null;
 }
 
 /**
@@ -486,4 +488,6 @@ export class User extends $kinds.KindObject<
   get promptForPassword(): never;
   /** shell. */
   get shell(): string | null;
+  /** session-limit. */
+  get sessionLimit(): number | null;
 }

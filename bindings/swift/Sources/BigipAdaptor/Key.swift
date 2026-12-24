@@ -4,8 +4,8 @@
 import BigipErrors
 import CBigip
 
-/// The key of an object: its catalogue kind and its full name. `Device.key(kind:path:)`
-/// makes one, and a view gives the key of each observation. The key of a part also has the
+/// The key of an object: its catalogue kind and its full name. A view gives the key of each
+/// observation. The key of a part also has the
 /// key of its object, so the same name in two objects gives two different keys.
 public struct Key: Sendable, Hashable, CustomStringConvertible {
     public let kind: String
@@ -17,6 +17,14 @@ public struct Key: Sendable, Hashable, CustomStringConvertible {
         self.kind = kind
         self.name = name
         self.owner = [owner]
+    }
+
+    /// The key of an object of a catalogue kind, such as `ltm/pool`. The one object of a kind
+    /// without names has an empty name. The first use of the key checks the kind.
+    public init(kind: String, name: String = "") {
+        self.kind = kind
+        self.name = name
+        owner = []
     }
 
     init(borrowing key: OpaquePointer) {
@@ -33,9 +41,9 @@ public struct Key: Sendable, Hashable, CustomStringConvertible {
     public func part(kind: String, name: String) -> Key { Key(kind: kind, name: name, owner: self) }
 
     /// Makes the C key. The caller frees it. No I/O.
-    func make(on device: OpaquePointer) throws(BigipError) -> OpaquePointer {
-        guard let parent else { return try BigipErrors.make { bigip_device_key(device, kind, name, $0, $1) } }
-        let owner = try parent.make(on: device)
+    func make() throws(BigipError) -> OpaquePointer {
+        guard let parent else { return try BigipErrors.make { bigip_key_new(kind, name, $0, $1) } }
+        let owner = try parent.make()
         defer { bigip_key_free(owner) }
         return try BigipErrors.make { bigip_key_part(owner, kind, name, $0, $1) }
     }

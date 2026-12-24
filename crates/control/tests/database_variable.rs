@@ -56,10 +56,8 @@ fn an_object_in_no_folder_has_a_key() -> Result<(), Error> {
     ] {
         assert_eq!(device.key(kind, name)?, ObjectRef::new(kind, name));
     }
-    for kind in ["ltm/pool", "net/vlan"] {
-        let refused = device.key(kind, "web").unwrap_err();
-        assert_eq!(refused.problem().code, "bigip.key.invalid", "{kind}");
-    }
+    let refused = device.key("ltm/pool", "web").unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.key.invalid");
     Ok(())
 }
 

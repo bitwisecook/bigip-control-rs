@@ -89,7 +89,7 @@ class Plugin(Object):
     def extensions(self) -> str | None:
         """extensions."""
 
-class PluginExtensions(Object):
+class PluginExtension(Object):
     """ilx/plugin/extensions.
 
     Kind ``ilx/plugin/extensions``. Access: read.
@@ -168,6 +168,6 @@ __all__ = [
     "Ilx",
     "NodeVersion",
     "Plugin",
-    "PluginExtensions",
+    "PluginExtension",
     "Workspace",
 ]

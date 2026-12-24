@@ -82,10 +82,13 @@ Save this script and pass the two-site release JSON as the first argument.
 import json
 import sys
 from pathlib import Path
+
 from bigip_control import application
 
+# Read a release from a file, and plan its stages. This step changes nothing.
 release = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 plan = application.plan(release)
+# Show the weight of each target after each stage. A weight of 10,000 is all the traffic.
 for stage in plan.stages:
     print(stage.number, "promotion" if stage.promotion else "canary")
     for site, allocation in stage.allocations.items():
