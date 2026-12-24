@@ -340,7 +340,6 @@ display = "Mask"
 name = "mirror"
 form = "text"
 keywords = ["enabled", "disabled"]
-closed = true
 default = "disabled"
 display = "Connection mirroring"
 
@@ -1076,7 +1075,6 @@ display = "Description"
 name = "ordering"
 form = "text"
 keywords = ["default", "fips", "hardware", "speed", "strength"]
-closed = true
 default = "default"
 display = "Order of the ciphers"
 
