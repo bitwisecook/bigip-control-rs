@@ -40,6 +40,7 @@ form for the members.
 import argparse
 import json
 import re
+import shlex
 import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Collection
@@ -339,7 +340,7 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
         if form in ("open", "closed"):
             found[place]["closed"] = form == "closed"
             if targets:
-                found[place]["keywords"] = targets.split()
+                found[place]["keywords"] = shlex.split(targets)
             continue
         if form in ("unit", "default", "rest"):
             found[place][form] = targets
@@ -439,6 +440,17 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
         kept = [word for word in facts["keywords"] if word.lower() not in same]
         facts["keywords"] = kept + sorted(words - {*kept})
     return facts
+
+
+def check_words(place: str, facts: dict, stated: dict) -> None:
+    """Two words without a bar between them on a page look like one word."""
+    known = stated.get("keywords", [])
+    for word in facts.get("keywords", []):
+        if re.search(r"\s", word) and word not in known:
+            raise SystemExit(
+                f"{place}: {word!r} has a space. Give its words in type-facts.tsv, "
+                "in quotation marks if BIG-IP has a word with a space."
+            )
 
 
 def lines_of(part: str, record: str, name: str, facts: dict) -> list[str]:
@@ -824,6 +836,7 @@ def main() -> None:
         lines = [HEADER.format(module=module, origin=origin)]
         for (place, record), facts in sorted(records.items()):
             rest = facts.pop("rest", None)
+            check_words(place, facts, stated.get(place, {}))
             forms[record, facts.get("form", "words only")] += 1
             lines += lines_of("model", record, place, facts)
             if rest:
