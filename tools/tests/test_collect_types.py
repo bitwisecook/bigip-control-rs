@@ -223,3 +223,14 @@ def test_a_link_can_have_the_word_all() -> None:
     link = {"form": "link", "to": ["auth/partition"]}
     facts = tool.joined({"form": "text"}, link, {"all"}, {"all"})
     assert facts == link | {"keywords": ["all"]}
+
+
+def test_a_block_with_members_stays_a_block_beside_a_kind(tmp_path: Path) -> None:
+    page = tmp_path / "security" / "security_profile"
+    page.mkdir(parents=True)
+    syntax = "MODIFY\n  modify profile [name]\n    urls [add | delete] {\n      [name] {\n        priority [integer]\n      }\n    }"
+    page.joinpath("index.json").write_text(json.dumps({"tmsh": {"syntax": syntax}}))
+    links = tool.Links(TABLE, {"security/profile", "security/profile/urls"})
+    assert "security/profile/urls#priority" in tool.reference_facts(tmp_path, links)
+    found = tool.reference_facts(tmp_path, links, {"security/profile#urls"})
+    assert found["security/profile#urls/priority"]["form"] == "integer"

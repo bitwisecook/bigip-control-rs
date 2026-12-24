@@ -1034,6 +1034,7 @@ apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
 apm/url-filter#confirmed-categories	links	ltm/classification/category
+asm/advanced-settings#value	text	
 asm/httpclass-asm#active-policy-name	link	asm/policy
 asm/httpclass-asm#predefined-policy	link	asm/predefined-policy
 asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	integer	
@@ -2250,6 +2251,19 @@ net/routing/profile/bgp#router-id	address
 net/routing/route-map/entries#match	block	
 net/routing/route-map/entries#match/as-path	link	net/routing/as-path
 net/routing/route-map/entries#match/community	block	
+net/routing/route-map/entries#match/community/list	link	net/routing/community-list
+net/routing/route-map/entries#match/extcommunity/list	link	net/routing/extcommunity-list
+net/routing/route-map/entries#match/ipv4/address/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv4/address/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv4/next-hop/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv4/next-hop/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv4/peer/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv6/address/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv6/address/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv6/next-hop/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/ipv6/next-hop/prefix-list	link	net/routing/prefix-list
+net/routing/route-map/entries#match/ipv6/peer/access-list	link	net/routing/access-list
+net/routing/route-map/entries#set/community/value	text	
 net/self#address	network	
 net/self#address-source	closed	from-management from-user
 net/self#allow-service	list	

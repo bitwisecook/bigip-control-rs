@@ -16,6 +16,8 @@ from pathlib import Path
 NAME = re.compile(r"[a-z][a-z0-9]*([-_.][a-z0-9]+)*$", re.I)
 TOKEN = re.compile(r"\.\.\.|[][{}()|]|\"[^\"]*\"|[^][{}()|\s]+")
 COMMAND = re.compile(r"^\s*(create|modify)\s+\S")
+# The start of a block that takes a list.
+VERB_BLOCK = re.compile(r"\[[^\]]*\b(add|replace-all-with)\b[^\]]*\]\s*\{\s*$")
 # The text after the options of `create` and `modify`.
 END = re.compile(
     r"^\s*(edit|list|show|delete|reset-stats|generate|mv|cp|run|load|save|publish|install|start|stop|restart|send-mail|help|tmsh)\s"
@@ -216,20 +218,47 @@ def closed_blocks(text: str) -> str:
     return "\n".join(kept + ["}"] * len(opened))
 
 
+def closed_lists(text: str) -> str:
+    """Closes a list of values that has no `}` before the next option of its block."""
+    kept: list[str] = []
+    owner, content = None, []
+    for line in text.splitlines():
+        indent = len(line) - len(line.lstrip())
+        if owner is not None and re.match(r"\s*[a-z][\w-]*(\s|$)", line):
+            values = "\n".join(content).strip()
+            is_list = values.startswith("[") and values.endswith("]")
+            if indent == owner and is_list and values.count("[") == values.count("]"):
+                kept.append("}")
+                owner = None
+        if VERB_BLOCK.search(line):
+            owner, content = indent, []
+        elif "}" in line or "{" in line:
+            owner = None
+        else:
+            content.append(line)
+        kept.append(line)
+    return "\n".join(kept)
+
+
 def body_of(syntax: str) -> str:
     """The text of the options of `create` and `modify`."""
     kept, is_inside = [], False
+    depth = start = 0
     for line in syntax.splitlines():
+        indent = len(line) - len(line.lstrip())
         if COMMAND.match(line):
             is_inside = True
+            depth, start = 0, indent
             kept.append("\n")
             # The options can be on the line of the command.
             kept.append(
                 re.sub(r"^\s*(create|modify)(\s+[^\s\[{(]+)+(\s+\[[^]{]*\])?", "", line)
             )
-        elif END.match(line):
+        # An option can have the name of a command, such as `list`.
+        elif END.match(line) and (depth <= 0 or indent <= start):
             is_inside = False
         elif is_inside:
+            depth += line.count("{") - line.count("}")
             kept.append(line)
     return closed_brackets("\n".join(kept).replace("options:", ""))
 
@@ -246,7 +275,7 @@ def pages(folder: Path) -> Iterator[tuple[str, str, dict[str, Option]]]:
         yield (
             kind,
             page.get("source_url", ""),
-            options_of(tokens_of(closed_blocks(body_of(syntax)))),
+            options_of(tokens_of(closed_blocks(closed_lists(body_of(syntax))))),
         )
 
 
