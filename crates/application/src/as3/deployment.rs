@@ -152,12 +152,7 @@ impl TenantDocument {
     /// the driver sends.
     #[must_use]
     pub fn deploy(&self, attempt: &str, lock_key: Option<&str>) -> Value {
-        let mut declaration = self.selective();
-        declaration["id"] = attempt.into();
-        if let Some(key) = lock_key {
-            declaration[self.tenant.as_str()][LOCK_KEY] = key.into();
-        }
-        request("deploy", &declaration)
+        addressed(self.selective(), &self.tenant, attempt, lock_key)
     }
 
     fn selective(&self) -> Value {
@@ -167,14 +162,20 @@ impl TenantDocument {
     }
 }
 
+fn addressed(mut declaration: Value, tenant: &str, attempt: &str, lock_key: Option<&str>) -> Value {
+    declaration["id"] = attempt.into();
+    if let Some(key) = lock_key {
+        declaration[tenant][LOCK_KEY] = key.into();
+    }
+    request("deploy", &declaration)
+}
+
 /// The request that removes a tenant, with each object in its partition. The
-/// path of the request names the tenant.
+/// path of the request names the tenant. AS3 refuses a declaration here, so no
+/// ID of the attempt finds the task after a lost reply.
 #[must_use]
-pub fn removal(schema_version: &str, attempt: &str) -> Value {
-    request(
-        "remove",
-        &json!({"class": "ADC", "schemaVersion": schema_version, "id": attempt}),
-    )
+pub fn removal() -> Value {
+    json!({"class": "AS3", "action": "remove", "persist": false})
 }
 
 fn request(action: &str, declaration: &Value) -> Value {
@@ -332,13 +333,16 @@ impl StoredTenant {
         &self.tenant
     }
 
-    /// The ID of the attempt that made the declaration.
+    /// The ID of the last request that AS3 accepted for the tenant. AS3 writes
+    /// it for a request that failed too, and does not write it when a restart
+    /// stopped the request. So it does not prove what the device has.
     #[must_use]
     pub fn id(&self) -> Option<&str> {
         self.declaration["id"].as_str()
     }
 
-    /// The key that [`TenantDocument::deploy`] takes.
+    /// The key that [`TenantDocument::deploy`] takes. It is the key of the stored
+    /// declaration, and the device can have other objects.
     #[must_use]
     pub fn lock_key(&self) -> &str {
         &self.lock_key
@@ -348,6 +352,16 @@ impl StoredTenant {
     #[must_use]
     pub const fn declaration(&self) -> &Value {
         &self.declaration
+    }
+
+    /// The request that deploys this declaration again on the same device. AS3
+    /// takes its own encrypted secrets back. `lock_key` is the key of the
+    /// declaration that the device has now.
+    #[must_use]
+    pub fn restore(&self, attempt: &str, lock_key: Option<&str>) -> Value {
+        let mut declaration = self.declaration.clone();
+        declaration["updateMode"] = "selective".into();
+        addressed(declaration, &self.tenant, attempt, lock_key)
     }
 }
 
@@ -367,8 +381,26 @@ pub enum TaskState {
 pub enum Outcome {
     NoChange,
     Success,
-    /// The text of the device can have a secret, so it is not here.
-    Failed,
+    Failed(Failure),
+}
+
+/// Why AS3 did not deploy a tenant. The text of the device can have a secret,
+/// so it is not here.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Failure {
+    /// Another request runs. This one changed nothing.
+    Busy,
+    /// The stored declaration has another lock key. Nothing changed.
+    Changed,
+    /// The declaration does not follow the types of AS3. Nothing changed.
+    Invalid,
+    /// This version of BIG-IP refuses a call that AS3 makes before a change.
+    Unsupported,
+    /// BIG-IP refused the configuration. Files can stay on the device.
+    Refused,
+    /// Another error, and nothing says what AS3 did before it.
+    Unknown,
 }
 
 /// The result of one tenant.
@@ -378,6 +410,8 @@ pub struct TenantResult {
     pub tenant: Option<String>,
     pub code: u16,
     pub outcome: Outcome,
+    /// The number of a BIG-IP message, such as `0107176c`.
+    pub message_id: Option<String>,
 }
 
 /// One record of `/mgmt/shared/appsvcs/task`.
@@ -385,7 +419,9 @@ pub struct TenantResult {
 pub struct Task {
     pub id: String,
     pub state: TaskState,
-    /// The ID of the attempt, if the record shows it.
+    /// A finished task that only compared the declaration with the device.
+    pub dry_run: bool,
+    /// The ID of the attempt. A task that runs does not show it.
     pub attempt: Option<String>,
     /// Empty until the task is finished.
     pub results: Vec<TenantResult>,
@@ -418,6 +454,7 @@ impl Task {
             Some("task cancelled") => TaskState::Cancelled,
             _ => TaskState::Finished,
         };
+        let dry_run = results.iter().any(|result| result["dryRun"] == true);
         let results = match state {
             TaskState::Finished => results.iter().map(result).collect::<Result<_, _>>()?,
             _ => vec![],
@@ -425,6 +462,7 @@ impl Task {
         Ok(Self {
             id,
             state,
+            dry_run,
             attempt: attempt.map(str::to_owned),
             results,
             changes: changes(&reply["traces"])?,
@@ -440,13 +478,15 @@ impl Task {
         items.iter().map(Self::from_reply).collect()
     }
 
-    /// What the task did with a tenant. None while it runs, after a cancel, and
-    /// if the task has no result for the tenant.
+    /// What the task did with a tenant, or what a dry run would do. None while it
+    /// runs, after a cancel, and if the task has no result for the tenant. A
+    /// request of this library has one tenant, so a result without a name is for
+    /// that one.
     #[must_use]
     pub fn outcome(&self, tenant: &str) -> Option<Outcome> {
         let own = self.results.iter().filter(|result| {
             let named = result.tenant.as_deref();
-            named == Some(tenant) || named.is_none() && result.outcome == Outcome::Failed
+            named.is_none_or(|name| name == tenant)
         });
         // AS3 can give more than one result for a tenant. A failure decides.
         own.map(|result| result.outcome).max()
@@ -459,15 +499,42 @@ fn result(result: &Value) -> Result<TenantResult, UnknownReply> {
     let outcome = match (code, result["message"].as_str()) {
         (200, Some("success")) => Outcome::Success,
         (200, Some("no change")) => Outcome::NoChange,
-        (400.., _) => Outcome::Failed,
+        (400.., message) => Outcome::Failed(failure(code, message.unwrap_or_default())),
         _ => return Err(UnknownReply("result message")),
     };
-    let tenant = result["tenant"].as_str().filter(|name| !name.is_empty());
+    // An error before the first change gives the tenants as a list.
+    let tenant = match &result["tenant"] {
+        Value::Array(names) if names.len() == 1 => &names[0],
+        name => name,
+    };
+    let tenant = tenant.as_str().filter(|name| !name.is_empty());
     Ok(TenantResult {
         tenant: tenant.map(str::to_owned),
         code,
         outcome,
+        message_id: result["response"].as_str().and_then(message_id),
     })
+}
+
+/// The texts of AS3 3.56.0 on 21.1.0.4.
+fn failure(code: u16, message: &str) -> Failure {
+    match code {
+        503 => Failure::Busy,
+        422 if message.starts_with("The hash you submitted does not match") => Failure::Changed,
+        422 if message == "declaration is invalid" => Failure::Invalid,
+        422 if message == "declaration failed" => Failure::Refused,
+        500 if message.contains("Direct access to /mgmt/tm/util/ is not permitted") => {
+            Failure::Unsupported
+        }
+        _ => Failure::Unknown,
+    }
+}
+
+/// The number at the start of a text such as `0107176c:3: Invalid address`.
+fn message_id(text: &str) -> Option<String> {
+    let (id, _) = text.split_once(':')?;
+    let is_id = id.len() == 8 && id.bytes().all(|byte| byte.is_ascii_hexdigit());
+    is_id.then(|| id.to_owned())
 }
 
 /// What a deployment does with an object.

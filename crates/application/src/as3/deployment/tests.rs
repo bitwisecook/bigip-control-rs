@@ -1,8 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The replies have the form of the examples and the source of AS3 3.56.0.
-//! A device has not shown them yet.
+//! The replies have the form that AS3 3.56.0 gave on 21.1.0.4, with invented
+//! names.
 
 use serde_json::{Value, json};
 
@@ -86,11 +86,7 @@ fn a_dry_run_asks_for_the_difference_and_keeps_the_other_controls() {
 
 #[test]
 fn each_request_follows_the_types_of_as3() {
-    for mut request in [
-        shop().dry_run(),
-        shop().deploy("run-1", None),
-        removal("3.56.0", "run-2"),
-    ] {
+    for mut request in [shop().dry_run(), shop().deploy("run-1", None), removal()] {
         let own = request["action"] != "remove";
         let filled = |protected| fill(&mut request, protected, b"abc");
         assert_eq!(shop().protected().iter().all(filled), own);
@@ -271,23 +267,99 @@ fn a_reference_to_a_secret_is_not_a_value() {
 }
 
 #[test]
-fn a_task_shows_the_attempt_while_it_runs() {
+fn a_task_shows_the_attempt_only_when_it_is_finished() {
     let reply = |message: &str| {
         json!({
             "id": "8c56", "declaration": {},
-            "results": [{"message": message, "tenant": "", "host": "", "runTime": 0, "code": 0, "declarationId": "run-1"}],
+            "results": [{"message": message, "tenant": "", "host": "", "runTime": 0, "code": 0}],
         })
     };
+    let mut first = reply("Declaration successfully submitted");
+    first["results"][0]["declarationId"] = "run-1".into();
+    assert_eq!(accepted(&first).unwrap(), "8c56");
     let running = Task::from_reply(&reply("in progress")).unwrap();
     assert_eq!(running.state, TaskState::Running);
-    assert_eq!(running.attempt.as_deref(), Some("run-1"));
-    assert_eq!(running.outcome("shop"), None);
+    assert_eq!(
+        (running.attempt.clone(), running.outcome("shop")),
+        (None, None)
+    );
     let cancelled = Task::from_reply(&reply("task cancelled")).unwrap();
     assert_eq!(cancelled.state, TaskState::Cancelled);
     assert_eq!(cancelled.outcome("shop"), None);
     let all = Task::list_from_reply(&json!({"items": [reply("in progress")]})).unwrap();
     assert_eq!(all, [running]);
     assert!(Task::from_reply(&reply("something new")).is_err());
+    let result = json!([{"code": 200, "message": "success", "dryRun": true, "tenant": "shop", "declarationId": "run-1"}]);
+    let dry = finished(&result, Value::Null);
+    assert_eq!((dry.dry_run, dry.attempt.as_deref()), (true, Some("run-1")));
+}
+
+#[test]
+fn a_failure_has_its_reason_and_the_number_of_the_message() {
+    let result = |code: u16, message: &str, tenant: Value| json!([{"code": code, "message": message, "host": "localhost", "tenant": tenant}]);
+    let list = json!(["shop"]);
+    for (code, message, tenant, reason) in [
+        (
+            503,
+            "Error: Configuration operation in progress on device localhost, please try again in 2 minutes",
+            list.clone(),
+            Failure::Busy,
+        ),
+        (
+            422,
+            "The hash you submitted does not match the hash on the current Tenant. Text.",
+            "shop".into(),
+            Failure::Changed,
+        ),
+        (
+            422,
+            "declaration is invalid",
+            list.clone(),
+            Failure::Invalid,
+        ),
+        (
+            500,
+            "execute bash command response=403 body={\"message\":\"Direct access to /mgmt/tm/util/ is not permitted.\"}",
+            list,
+            Failure::Unsupported,
+        ),
+        (
+            400,
+            "for action \"remove\", a declaration is not allowed.",
+            Value::Null,
+            Failure::Unknown,
+        ),
+    ] {
+        let task = finished(&result(code, message, tenant), Value::Null);
+        assert_eq!(task.outcome("shop"), Some(Outcome::Failed(reason)));
+        assert_eq!(task.results[0].message_id, None);
+    }
+    let mut refused = result(422, "declaration failed", "shop".into());
+    refused[0]["response"] =
+        "0107176c:3: Invalid Virtual Address, the IP address 192.0.2.40 already exists.".into();
+    let task = finished(&refused, Value::Null);
+    assert_eq!(
+        task.outcome("shop"),
+        Some(Outcome::Failed(Failure::Refused))
+    );
+    assert_eq!(task.results[0].message_id.as_deref(), Some("0107176c"));
+    assert!(!format!("{task:?}").contains("192.0.2.40"));
+}
+
+#[test]
+fn the_stored_declaration_goes_back_with_a_new_id_and_the_key_of_now() {
+    let request = stored().restore("run-2", Some("now"));
+    let declaration = &request["declaration"];
+    assert_eq!(
+        (&declaration["id"], &request["persist"]),
+        (&"run-2".into(), &false.into())
+    );
+    assert_eq!(declaration["shop"]["optimisticLockKey"], "now");
+    let stored = stored();
+    assert_eq!(
+        declaration["shop"]["web"],
+        stored.declaration()["shop"]["web"]
+    );
 }
 
 fn finished(results: &Value, traces: Value) -> Task {
@@ -305,7 +377,10 @@ fn a_failure_decides_and_has_no_text_of_the_device() {
         &json!([result(200, "success"), result(422, "declaration failed")]),
         Value::Null,
     );
-    assert_eq!(task.outcome("shop"), Some(Outcome::Failed));
+    assert_eq!(
+        task.outcome("shop"),
+        Some(Outcome::Failed(Failure::Refused))
+    );
     assert_eq!(task.outcome("blog"), None);
     assert!(!serde_json::to_string(&task).unwrap().contains(SECRET));
     let same = finished(&json!([result(200, "no change")]), Value::Null);
@@ -314,7 +389,16 @@ fn a_failure_decides_and_has_no_text_of_the_device() {
     let invalid =
         json!([{"code": 422, "errors": ["/shop/web: no"], "message": "declaration is invalid"}]);
     let early = finished(&invalid, Value::Null);
-    assert_eq!(early.outcome("shop"), Some(Outcome::Failed));
+    assert_eq!(
+        early.outcome("shop"),
+        Some(Outcome::Failed(Failure::Invalid))
+    );
+    // The second removal of a tenant names no tenant.
+    let gone = finished(
+        &json!([{"message": "no change", "host": "localhost", "code": 200}]),
+        Value::Null,
+    );
+    assert_eq!(gone.outcome("shop"), Some(Outcome::NoChange));
 }
 
 #[test]
@@ -327,7 +411,7 @@ fn a_difference_has_each_object_once_and_no_value() {
             "shopDesired": {monitor: {"properties": {"password": SECRET}}},
             "shopCurrent": {},
             "shopDiff": [
-                entry("N", json!(["shop"]), "auth partition"),
+                entry("N", json!(["/shop/"]), "auth partition"),
                 entry("N", json!(["/shop/web/"]), "sys folder"),
                 entry("D", json!(["/shop/web/old"]), "ltm pool"),
                 entry("E", json!([monitor, "properties", "password"]), "ltm monitor http"),
