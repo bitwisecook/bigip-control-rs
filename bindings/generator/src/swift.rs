@@ -254,6 +254,31 @@ fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
                  try _isPair(key)\n}}\n"
             );
         }
+        "sys/db" => {
+            for (text, name, value, read) in [
+                (
+                    "The value in the type that the range of the device gives, or nil for no value. It throws for a\n\
+                     secret, and if the source does not give the range, such as an SCF.",
+                    "typedValue",
+                    "VariableValue?",
+                    "_variable(.value)",
+                ),
+                (
+                    "The default of the device in its type. It throws as `typedValue` does.",
+                    "typedDefault",
+                    "VariableValue?",
+                    "_variable(.preset)",
+                ),
+                (
+                    "The values that the device permits, also for a secret.",
+                    "permits",
+                    "VariableRange",
+                    "_permits()",
+                ),
+            ] {
+                getter(out, text, name, &format!("BigipModel.{value}"), read);
+            }
+        }
         "ltm/pool/members" => out.push_str(
             "\n/// The address and the port of the member, or nil if the source does not give its address.\n\
              public var endpoint: BigipModel.Endpoint? { _memberEndpoint() }\n",

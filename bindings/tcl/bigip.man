@@ -285,6 +285,20 @@ absent value never looks empty. A flag is 1 or 0, an integer is an integer, and 
 links is a list of names. A field of parts, such as [const members], gives a dictionary
 from each name to the observation of the part. An observation of another kind causes the
 error [const {BIGIP INVALID bigip.tcl.argument}].
+[call [cmd ::bigip::model::sys::Db] [method typed_value] [arg observation]]
+[call [cmd ::bigip::model::sys::Db] [method typed_default] [arg observation]]
+Return the value or the default of a database variable in the type that the range of the
+device gives. A switch is 1 or 0, and no value is an empty string. A secret, and a source
+that does not give the range, such as an SCF, cause the error of a field that the load did
+not read.
+[call [cmd ::bigip::model::sys::Db] [method is_outside_range] [arg observation]]
+[call [cmd ::bigip::model::sys::Db] [method is_default_outside_range] [arg observation]]
+Return 1 if the range of the device does not permit the value or the default, which then is
+the text of the device.
+[call [cmd ::bigip::model::sys::Db] [method permits] [arg observation]]
+Returns a dictionary with the range, also for a secret: [const type] ([const words],
+[const integer], [const text], [const address], [const ports] or [const other]),
+[const words], [const min] and [const max], which are empty for no limit, and [const text].
 [call [arg KindEdit] [arg field] [arg tx] [arg key] [arg value]]
 Sets a field through [arg tx] [method set]. A text field keeps a decimal text as text.
 [call [arg KindEdit] [method clear_][arg field] [arg tx] [arg key]]

@@ -261,6 +261,32 @@ impl Scope<'_> {
             let value = format!("{method}().orElse(null)");
             self.val(&read, &name, &format!("{simple}?"), &value, &doc);
         }
+        if &*kind.id == "sys/db" {
+            let value = format!("{}?", self.model("VariableValue"));
+            let range = self.model("VariableRange");
+            for (name, result, call, doc) in [
+                (
+                    "typedValue",
+                    &value,
+                    "typedValue().orElse(null)",
+                    "The value in its own type, or null for no value. [value] is the text of the device. It throws for a secret, and if the source does not give the range, such as an SCF.",
+                ),
+                (
+                    "typedDefault",
+                    &value,
+                    "typedDefault().orElse(null)",
+                    "The default of the device in its own type, or null for no value. It throws as [typedValue] does.",
+                ),
+                (
+                    "permits",
+                    &range,
+                    "permits()",
+                    "The values that the device permits, also for a secret.",
+                ),
+            ] {
+                self.val(&read, name, result, call, doc);
+            }
+        }
         if &*kind.id == "ltm/pool/members" {
             let endpoint = format!("{}?", self.model("Endpoint"));
             self.val(

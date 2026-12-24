@@ -14,6 +14,7 @@
 #define TCL_THREADS 1
 #endif
 #include <tcl.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>

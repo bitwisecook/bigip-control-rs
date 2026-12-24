@@ -13,6 +13,7 @@ use crate::ffi::Out;
 use super::error::{ErrorOut, Outcome, status, text};
 use super::key::KeyHandle;
 use super::links::observed;
+use super::value::{optional, text_in};
 use super::view::ViewHandle;
 
 /// The type of a value.
@@ -189,6 +190,37 @@ pub extern "C" fn bigip_view_variable_default(
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || read(view, key, variable::default_value))
+}
+
+/// The range of a database variable, also of a secret, without a value. No I/O.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_variable_range(
+    view: Option<&ViewHandle>,
+    key: Option<&KeyHandle>,
+    out: Out<'_, Option<Box<VariableHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || read(view, key, |_| Ok(VariableValue::Unset)))
+}
+
+/// Reads a text of the device with a range of the device. No I/O.
+///
+/// # Safety
+/// The range is a readable C string, and so is the value if it is not NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_variable_read(
+    range: *const c_char,
+    value: *const c_char,
+    out: Out<'_, Option<Box<VariableHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (range, value) = unsafe { (text_in(range, "range")?, optional(value, "value")?) };
+        let range = ValueRange::read(range);
+        let value = value.map_or(VariableValue::Unset, |value| range.value(value));
+        Ok(VariableHandle::new(&value, &range))
+    })
 }
 
 /// The value that the handle lends.

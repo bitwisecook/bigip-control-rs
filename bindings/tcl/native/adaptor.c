@@ -183,6 +183,57 @@ cmd_member_endpoint(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
+static Tcl_Obj *
+number_value(const bigip_variable_value *value)
+{
+    if (value->type == BIGIP_VARIABLE_LARGE_NUMBER) {
+        return Tcl_ObjPrintf("%" PRIu64, value->large_number);
+    }
+    return value->type == BIGIP_VARIABLE_NUMBER ? Tcl_NewWideIntObj(value->number) : Tcl_NewObj();
+}
+
+/* The value of a database variable and its range. A list with no value is a variable without one. */
+static int
+cmd_variable(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    static const char *const types[] = {"other", "words", "integer", "text", "address", "ports"};
+    Tcl_Obj *given = NULL;
+    if (Tcl_ListObjIndex(interp, objv[1], 0, &given) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_variable_read(arena_text(&arena, state, objv[0]),
+                                              given == NULL ? NULL : arena_text(&arena, state, given), &variable,
+                                              &error);
+    arena_free(&arena);
+    if (result != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    const bigip_variable_value *value = bigip_variable_get(variable);
+    const bigip_variable_range *range = bigip_variable_permits(variable);
+    Tcl_Obj *words = Tcl_NewListObj(0, NULL);
+    for (size_t i = 0; i < range->word_count; ++i) {
+        Tcl_ListObjAppendElement(NULL, words, new_text(state, range->words[i]));
+    }
+    Tcl_Obj *permits = Tcl_NewDictObj();
+    put(permits, "type", Tcl_NewStringObj(types[range->type <= BIGIP_RANGE_PORTS ? range->type : 0], -1));
+    put(permits, "words", words);
+    put(permits, "min", number_value(&range->min));
+    put(permits, "max", number_value(&range->max));
+    put(permits, "text", new_text(state, range->text));
+    Tcl_Obj *found = Tcl_NewDictObj();
+    put(found, "value", value->type == BIGIP_VARIABLE_FLAG ? Tcl_NewIntObj(value->flag)
+                        : value->type == BIGIP_VARIABLE_UNSET ? Tcl_NewObj()
+                                                              : new_text(state, value->text));
+    put(found, "outside", Tcl_NewIntObj(value->type == BIGIP_VARIABLE_OUTSIDE));
+    put(found, "permits", permits);
+    bigip_variable_free(variable);
+    Tcl_SetObjResult(interp, found);
+    return TCL_OK;
+}
+
 static int
 cmd_device(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
@@ -254,6 +305,7 @@ static const Entry ENTRIES[] = {
     {"invoke", cmd_invoke, 4, "driver providers request timeout"},
     {"invoke_drivers", cmd_invoke_drivers, 4, "drivers providers request timeout"},
     {"member_endpoint", cmd_member_endpoint, 2, "name address"},
+    {"variable", cmd_variable, 2, "range value"},
     {"free", cmd_free, 1, "handle"},
     {"connection_https", cmd_connection_https, 4, "authority account verifies ca"},
     {"connection_ssh", cmd_connection_ssh, 3, "authority account knownHosts"},

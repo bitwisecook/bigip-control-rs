@@ -14,6 +14,15 @@
 #   $pool allow_nat $observation                ;# error bigip.view.not-loaded if not read
 #   dict keys [$pool members $observation]      ;# each member, by name
 #
+# A database variable also has a value in the type that the range of the device gives. A switch is
+# 1 or 0, and a value that the range does not permit is the text of the device:
+#
+#   set Db ::bigip::model::sys::Db
+#   $Db value $observation                      ;# enable
+#   $Db typed_value $observation                ;# 1
+#   $Db is_outside_range $observation           ;# 0
+#   dict get [$Db permits $observation] type    ;# words
+#
 # A kind that the library can manage also has an edit ensemble, such as
 # ::bigip::model::ltm::PoolEdit, that changes one object through a transaction:
 #
@@ -93,6 +102,15 @@ proc ::bigip::model::_build {module kinds} {
             key [list ::bigip::model::_key $kind $command] \
             name [list ::bigip::model::_name $kind $command] \
             field_state [list ::bigip::model::_field_state $kind $command]]
+        # The commands of sys/db that no field has.
+        if {$kind eq "sys/db"} {
+            foreach {name field} {typed_value value typed_default default-value} {
+                dict set map $name [list ::bigip::model::_typed $kind $command $field value]
+            }
+            dict set map is_outside_range [list ::bigip::model::_typed $kind $command value outside]
+            dict set map is_default_outside_range [list ::bigip::model::_typed $kind $command default-value outside]
+            dict set map permits [list ::bigip::model::_permits $kind $command]
+        }
         set editable [expr {[dict get $spec access] eq "manage"}]
         set edit ${command}Edit
         set editMap [dict create kind [list ::bigip::model::_constant $kind]]
@@ -205,6 +223,24 @@ proc ::bigip::model::_read {kind command id form observation} {
         }
         default {return $value}
     }
+}
+
+# The value or the default of a database variable, read with the range of the device.
+proc ::bigip::model::_typed {kind command id member observation} {
+    set text [_read $kind $command $id text $observation]
+    set given [list $text]
+    if {[_field_state $kind $command $observation $id] ne "known"} {
+        set given {}
+    }
+    set range [_read $kind $command value-range text $observation]
+    package require bigip::native 1.0
+    return [dict get [::bigip::_adaptor variable $range $given] $member]
+}
+
+proc ::bigip::model::_permits {kind command observation} {
+    set range [_read $kind $command value-range text $observation]
+    package require bigip::native 1.0
+    return [dict get [::bigip::_adaptor variable $range {}] permits]
 }
 
 # The parts of an observation of the kind of a part command, as a dictionary from each name to
