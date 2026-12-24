@@ -1280,7 +1280,7 @@ fn inherited(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Pr
         }
         let mut warn = |text: String| {
             let what = format!("a revert of the delete of {key} {text}");
-            let problem = Problem::new(Class::Unsupported, "bigip.preview.irreversible", what);
+            let problem = Problem::new(Class::Unsupported, "bigip.preview.inherited", what);
             out.push(problem.target(key.to_string()).operation("adaptor.preview"));
         };
         let name = parents::parent(object);
