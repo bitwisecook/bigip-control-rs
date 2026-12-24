@@ -22,6 +22,7 @@ import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Catalogue;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.Ref;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.ltm.Pool;
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
 import io.github.bitwisecook.bigip.model.ltm.PoolMember;
@@ -93,7 +94,7 @@ public class KindsTest {
             var view = device.load(key);
             var pool = view.get(Pool.class, POOL);
             assert pool.name().equals(POOL) && pool.ref().equals(key);
-            assert pool.loadBalancingMode().equals(Optional.of("round-robin")) : pool.loadBalancingMode();
+            assert pool.loadBalancingMode().equals(Optional.of(ValueOrText.of(Pool.LoadBalancingMode.ROUND_ROBIN))) : pool.loadBalancingMode();
             assert pool.description().isEmpty();
             assert List.copyOf(pool.members().keySet()).equals(List.of(WEB1, WEB2)) : pool.members();
             PoolMember web1 = pool.members().get(WEB1);
@@ -108,7 +109,7 @@ public class KindsTest {
             assert pool.equals(checkout(device)) && pool.hashCode() == checkout(device).hashCode();
             BigipObject object = pool;
             var mode = switch (object) {
-                case Pool p -> p.loadBalancingMode().orElseThrow();
+                case Pool p -> p.loadBalancingMode().orElseThrow().toString();
                 default -> "other";
             };
             assert mode.equals("round-robin");

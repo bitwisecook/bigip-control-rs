@@ -17,7 +17,9 @@ use bigip_call::{
     Call, Problem,
     secret::{SecretLookup, SecretToken, is_secret_field},
 };
-use bigip_object::{Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{
+    Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Provenance, Value,
+};
 use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport_fixture::{Device, Point, gtm};
 use serde_json::{Value as Json, json};
@@ -215,6 +217,43 @@ fn each_option_is_made_changed_and_given_back() {
         let fields = known.fields.iter().filter(|f| !f.device && !f.fixed);
         for field in fields.filter(|f| !other.contains(&&*f.name) && !is_secret_field(&f.name)) {
             round(kind, &field.name, &values(field));
+        }
+    }
+}
+
+/// `sys ntp` has no name, so no name goes into its command or its path.
+#[test]
+fn a_setting_without_a_name_is_written_without_one() {
+    let device = Device::with_pool("/P/checkout", &[]);
+    let provenance = Provenance {
+        source: "rest".into(),
+        revision: None,
+        complete: true,
+    };
+    // A load gives the key an empty name, and the object of a view has none.
+    let loaded = ObjectRef::new("sys/ntp", "");
+    let mut nameless = loaded.clone();
+    nameless.name = None;
+    let mut seen = Observation::present("east", loaded.clone(), provenance);
+    let zone = FieldState::explicit(Value::from("UTC"));
+    seen.fields.insert("timezone".into(), zone);
+    let baselines = BTreeMap::from([(loaded.clone(), seen)]);
+    for codec in &codecs(&device) {
+        for key in [&loaded, &nameless] {
+            let edit = Edit::Set {
+                key: key.clone(),
+                path: FieldPath::new(["timezone"]),
+                value: "Europe/London".into(),
+            };
+            let preview = preview(&baselines, &[edit], Some(&*codec.writes));
+            assert_eq!(preview.blockers, []);
+            let units = preview.units_for_execution();
+            let steps = format!("{:?}", units[0].steps);
+            let expected = match codec.name {
+                "rest" => "/mgmt/tm/sys/ntp\"",
+                _ => "modify sys ntp { timezone Europe/London }",
+            };
+            assert!(steps.contains(expected), "{steps}");
         }
     }
 }
@@ -1401,4 +1440,71 @@ fn the_data_of_a_record_is_cleared_and_given_back() {
             assert_eq!(stored(), before, "{}", codec.name);
         }
     }
+}
+
+/// REST gives and takes the name of a record as it is, and tmsh needs a
+/// backslash before each special character. The data has them in both.
+#[test]
+fn a_change_of_one_record_keeps_the_names_and_the_data_of_the_others() {
+    const KIND: &str = "ltm/data-group/internal/records";
+    let names = [r"a \ c", r"a \\ c", r#"a \"b\" \\ c"#, r#"a "b" c"#];
+    let typed = [
+        r"a \\ c",
+        r"a \\\\ c",
+        r#"a \\\"b\\\" \\\\ c"#,
+        r#"a \"b\" c"#,
+    ];
+    let hosts = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let records = names.map(|name| (name.to_owned(), r#"x \"y\""#.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    let [rest, tmsh] = &codecs(&device);
+    let view = load(
+        &Call::new(),
+        "east",
+        &rest.source,
+        &Read::key(hosts.clone()),
+    )
+    .unwrap();
+    let plan = |codec: &Codec, edit: Edit| {
+        let mut preview = preview(view.observations(), &[edit], Some(&*codec.writes));
+        match preview.blockers.pop() {
+            Some(blocker) => Err(blocker),
+            None => Ok(preview.units_for_execution()[0].steps[0].clone()),
+        }
+    };
+    for (name, typed) in names.iter().zip(typed) {
+        let edit = Edit::Set {
+            key: hosts.clone(),
+            path: FieldPath::new(["records", name, "data"]),
+            value: r#"new "q""#.into(),
+        };
+        let Ok(Step::Rest { body, .. }) = plan(rest, edit.clone()) else {
+            panic!("no step of REST for {name}");
+        };
+        let mut sent: Vec<_> = body["records"].as_array().unwrap().clone();
+        sent.sort_by_key(|record| names.iter().position(|name| record["name"] == **name));
+        let wanted = names.map(|other| {
+            let data = if other == *name {
+                r#"new \"q\""#
+            } else {
+                r#"x \"y\""#
+            };
+            json!({"name": other, "data": data})
+        });
+        assert_eq!(sent, wanted);
+        let Ok(Step::Tmsh { command }) = plan(tmsh, edit) else {
+            panic!("no step of tmsh for {name}");
+        };
+        let clause = format!(r#"records modify {{ "{typed}" {{ data "new \"q\"" }} }}"#);
+        assert!(command.ends_with(&clause), "{command}");
+    }
+    let add = Edit::Add {
+        key: hosts.clone().part(KIND, "a c?"),
+        fields: [("data".into(), "d".into())].into(),
+    };
+    assert!(plan(rest, add.clone()).is_ok());
+    let refused = plan(tmsh, add).unwrap_err();
+    assert_eq!(&*refused.code, "bigip.units.field");
+    assert!(refused.message.contains("use REST"), "{refused}");
 }

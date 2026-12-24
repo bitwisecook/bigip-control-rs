@@ -45,12 +45,15 @@ pool.monitor&.monitors&.grep(Ltm::MonitorTcp) do |monitor|
   puts "tcp #{monitor.interval} #{monitor.timeout}"
 end
 
+# A word of the BIG-IP is a symbol, such as :round_robin. The BIG-IP writes it with a hyphen.
+def words(mode) = mode.to_s.tr("_", "-")
+
 # Load the DNS objects of the archive. A wide IP has pools, and a DNS pool has members.
 dns = device.load(Gtm::WideipA, Gtm::PoolA)
 wide_ip = dns.fetch(Gtm::WideipA, "#{folder}/checkout.example.test")
-puts [wide_ip.kind, wide_ip.pool_lb_mode, *wide_ip.pools.keys].join(" ")
+puts [wide_ip.kind, words(wide_ip.pool_lb_mode), *wide_ip.pools.keys].join(" ")
 dns.all(Gtm::PoolA).each_value do |found|
-  puts [found.kind, found.load_balancing_mode, *found.members.keys].join(" ")
+  puts [found.kind, words(found.load_balancing_mode), *found.members.keys].join(" ")
 end
 
 # A QKView can leave data out. The method rules then raises an error, and gives no empty list.

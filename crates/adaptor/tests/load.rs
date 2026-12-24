@@ -922,6 +922,19 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
             );
             let servers = format!("{:?}", dns.field("name-servers"));
             assert!(servers.contains("192.0.2.53"), "{driver}: {servers}");
+
+            // The key of the object, which has no name, also names it in an edit.
+            let object = view.objects().next().unwrap();
+            assert_eq!(object.reference().name, None, "{driver}");
+            assert!(object.observation().is_some(), "{driver}");
+            let edit = Edit::Set {
+                key: object.reference().clone(),
+                path: FieldPath::new(["number-of-dots"]),
+                value: Value::Integer(3),
+            };
+            let plan = bigip_planner::plan(view.observations(), &[edit]);
+            assert!(plan.requirements.is_empty(), "{driver}: {plan:?}");
+            assert_eq!(plan.operations.len(), 1, "{driver}: {plan:?}");
         }
     }
     // A named object without its name is still refused.
