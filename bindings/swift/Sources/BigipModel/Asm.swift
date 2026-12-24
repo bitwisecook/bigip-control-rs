@@ -1469,6 +1469,125 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "learning-mode") }
         }
 
+        /// Allowed response status codes. One code on each line. The order has no meaning.
+        public var allowedResponseCodes: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allowed-response-codes")
+            }
+        }
+
+        /// Custom XFF headers. One header on each line.
+        public var customXffHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "custom-xff-headers")
+            }
+        }
+
+        /// Dynamic session ID in the URL.
+        public var useDynamicSessionIdInUrl: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "use-dynamic-session-id-in-url")
+            }
+        }
+
+        /// Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+        public var dynamicSessionIdInUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dynamic-session-id-in-url")
+            }
+        }
+
+        /// Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+        public var dynamicSessionIdDescription: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dynamic-session-id-description")
+            }
+        }
+
+        /// Automatic apply: frequency.
+        public var autoApplyFrequency: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-apply-frequency")
+            }
+        }
+
+        /// Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+        public var autoApplyOnAllDays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-all-days")
+            }
+        }
+
+        /// Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnMondays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-mondays")
+            }
+        }
+
+        /// Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnTuesdays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-tuesdays")
+            }
+        }
+
+        /// Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnWednesdays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-wednesdays")
+            }
+        }
+
+        /// Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnThursdays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-thursdays")
+            }
+        }
+
+        /// Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnFridays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-fridays")
+            }
+        }
+
+        /// Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnSaturdays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-saturdays")
+            }
+        }
+
+        /// Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        public var autoApplyOnSundays: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-on-sundays")
+            }
+        }
+
+        /// Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+        public var autoApplyAtAllTimes: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-apply-at-all-times")
+            }
+        }
+
+        /// Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+        public var autoApplyStartTime: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-apply-start-time")
+            }
+        }
+
+        /// Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+        public var autoApplyEndTime: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-apply-end-time")
+            }
+        }
+
         /// Minimum accuracy of signatures that are added automatically.
         public var minimumAccuracyForAutoAddedSignatures: Swift.String? {
             get throws(BigipErrors.BigipError) {
@@ -1810,6 +1929,155 @@ extension Asm {
         }
         /// Gives `learning-mode` back its default.
         public func clearLearningMode() throws(BigipErrors.BigipError) { try _target.clear("learning-mode") }
+
+        /// Sets `allowed-response-codes`.
+        public func set(allowedResponseCodes value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("allowed-response-codes", .text(value))
+        }
+        /// Gives `allowed-response-codes` back its default.
+        public func clearAllowedResponseCodes() throws(BigipErrors.BigipError) {
+            try _target.clear("allowed-response-codes")
+        }
+
+        /// Sets `custom-xff-headers`.
+        public func set(customXffHeaders value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("custom-xff-headers", .text(value))
+        }
+        /// Gives `custom-xff-headers` back its default.
+        public func clearCustomXffHeaders() throws(BigipErrors.BigipError) { try _target.clear("custom-xff-headers") }
+
+        /// Sets `use-dynamic-session-id-in-url`.
+        public func set(useDynamicSessionIdInUrl value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("use-dynamic-session-id-in-url", .flag(value))
+        }
+        /// Gives `use-dynamic-session-id-in-url` back its default.
+        public func clearUseDynamicSessionIdInUrl() throws(BigipErrors.BigipError) {
+            try _target.clear("use-dynamic-session-id-in-url")
+        }
+
+        /// Sets `dynamic-session-id-in-url`.
+        public func set(dynamicSessionIdInUrl value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("dynamic-session-id-in-url", .text(value))
+        }
+        /// Gives `dynamic-session-id-in-url` back its default.
+        public func clearDynamicSessionIdInUrl() throws(BigipErrors.BigipError) {
+            try _target.clear("dynamic-session-id-in-url")
+        }
+
+        /// Sets `dynamic-session-id-description`.
+        public func set(dynamicSessionIdDescription value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("dynamic-session-id-description", .text(value))
+        }
+        /// Gives `dynamic-session-id-description` back its default.
+        public func clearDynamicSessionIdDescription() throws(BigipErrors.BigipError) {
+            try _target.clear("dynamic-session-id-description")
+        }
+
+        /// Sets `auto-apply-frequency`.
+        public func set(autoApplyFrequency value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-frequency", .text(value))
+        }
+        /// Gives `auto-apply-frequency` back its default.
+        public func clearAutoApplyFrequency() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-frequency")
+        }
+
+        /// Sets `auto-apply-on-all-days`.
+        public func set(autoApplyOnAllDays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-all-days", .flag(value))
+        }
+        /// Gives `auto-apply-on-all-days` back its default.
+        public func clearAutoApplyOnAllDays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-all-days")
+        }
+
+        /// Sets `auto-apply-on-mondays`.
+        public func set(autoApplyOnMondays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-mondays", .flag(value))
+        }
+        /// Gives `auto-apply-on-mondays` back its default.
+        public func clearAutoApplyOnMondays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-mondays")
+        }
+
+        /// Sets `auto-apply-on-tuesdays`.
+        public func set(autoApplyOnTuesdays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-tuesdays", .flag(value))
+        }
+        /// Gives `auto-apply-on-tuesdays` back its default.
+        public func clearAutoApplyOnTuesdays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-tuesdays")
+        }
+
+        /// Sets `auto-apply-on-wednesdays`.
+        public func set(autoApplyOnWednesdays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-wednesdays", .flag(value))
+        }
+        /// Gives `auto-apply-on-wednesdays` back its default.
+        public func clearAutoApplyOnWednesdays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-wednesdays")
+        }
+
+        /// Sets `auto-apply-on-thursdays`.
+        public func set(autoApplyOnThursdays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-thursdays", .flag(value))
+        }
+        /// Gives `auto-apply-on-thursdays` back its default.
+        public func clearAutoApplyOnThursdays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-thursdays")
+        }
+
+        /// Sets `auto-apply-on-fridays`.
+        public func set(autoApplyOnFridays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-fridays", .flag(value))
+        }
+        /// Gives `auto-apply-on-fridays` back its default.
+        public func clearAutoApplyOnFridays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-fridays")
+        }
+
+        /// Sets `auto-apply-on-saturdays`.
+        public func set(autoApplyOnSaturdays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-saturdays", .flag(value))
+        }
+        /// Gives `auto-apply-on-saturdays` back its default.
+        public func clearAutoApplyOnSaturdays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-saturdays")
+        }
+
+        /// Sets `auto-apply-on-sundays`.
+        public func set(autoApplyOnSundays value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-on-sundays", .flag(value))
+        }
+        /// Gives `auto-apply-on-sundays` back its default.
+        public func clearAutoApplyOnSundays() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-on-sundays")
+        }
+
+        /// Sets `auto-apply-at-all-times`.
+        public func set(autoApplyAtAllTimes value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-at-all-times", .flag(value))
+        }
+        /// Gives `auto-apply-at-all-times` back its default.
+        public func clearAutoApplyAtAllTimes() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-at-all-times")
+        }
+
+        /// Sets `auto-apply-start-time`.
+        public func set(autoApplyStartTime value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-start-time", .text(value))
+        }
+        /// Gives `auto-apply-start-time` back its default.
+        public func clearAutoApplyStartTime() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-apply-start-time")
+        }
+
+        /// Sets `auto-apply-end-time`.
+        public func set(autoApplyEndTime value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("auto-apply-end-time", .text(value))
+        }
+        /// Gives `auto-apply-end-time` back its default.
+        public func clearAutoApplyEndTime() throws(BigipErrors.BigipError) { try _target.clear("auto-apply-end-time") }
 
         /// Sets `minimum-accuracy-for-auto-added-signatures`.
         public func set(minimumAccuracyForAutoAddedSignatures value: Swift.String) throws(BigipErrors.BigipError) {

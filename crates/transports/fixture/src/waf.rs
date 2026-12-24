@@ -438,6 +438,21 @@ impl Policies {
 /// switch is off, the device keeps no other field, and it drops a change of
 /// one without an error. A switch to on gives each other field a value.
 fn switched(segment: &str, settings: &mut Map<String, Value>) {
+    match segment {
+        "policy-builder" => {
+            if let Some(Value::Object(apply)) = settings.get_mut("autoApply") {
+                auto_apply(apply);
+            }
+            return;
+        }
+        "general" => {
+            let details = ["dynamicSessionIdInUrl", "dynamicSessionIdDescription"];
+            let on = settings.get("useDynamicSessionIdInUrl") == Some(&json!(true));
+            keep(settings, on, details.map(|name| (name, json!(""))));
+            return;
+        }
+        _ => {}
+    }
     let (kept, details) = match segment {
         "data-guard" => (
             ["enabled", "enforcementMode"].as_slice(),
@@ -461,7 +476,41 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
     }
 }
 
-/// Changes the fields. As the service does, it refuses a value of another type.
+/// Gives each field a value while it is on, and removes it while it is off.
+fn keep<const N: usize>(settings: &mut Map<String, Value>, on: bool, details: [(&str, Value); N]) {
+    for (name, value) in details {
+        if on {
+            settings.entry(name).or_insert(value);
+        } else {
+            settings.remove(name);
+        }
+    }
+}
+
+/// The automatic apply. The device forgets the days and the times with another
+/// frequency than `scheduled` (LAB-91).
+fn auto_apply(apply: &mut Map<String, Value>) {
+    let days = [
+        "applyOnMondays",
+        "applyOnTuesdays",
+        "applyOnWednesdays",
+        "applyOnThursdays",
+        "applyOnFridays",
+        "applyOnSaturdays",
+        "applyOnSundays",
+    ];
+    let scheduled = apply["frequency"] == "scheduled";
+    let all = ["applyOnAllDays", "applyAtAllTimes"];
+    keep(apply, scheduled, all.map(|name| (name, json!(true))));
+    let some = |name: &str| scheduled && apply[name] == false;
+    let (some_days, some_times) = (some("applyOnAllDays"), some("applyAtAllTimes"));
+    keep(apply, some_days, days.map(|name| (name, json!(false))));
+    let times = [("startTime", json!("00:00")), ("endTime", json!("23:59"))];
+    keep(apply, some_times, times);
+}
+
+/// Changes the fields. A group of values keeps those that the change does not
+/// name. As the service does, it refuses a value of another type.
 fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
         // The expiration of a CSRF token is a number or the word `disabled`.
@@ -475,7 +524,12 @@ fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
         {
             return Err(format!("The value of '{name}' has the wrong type."));
         }
-        fields.insert(name.clone(), value.clone());
+        match (fields.get_mut(name), value) {
+            (Some(Value::Object(group)), Value::Object(_)) => merge(group, value)?,
+            _ => {
+                fields.insert(name.clone(), value.clone());
+            }
+        }
     }
     Ok(())
 }

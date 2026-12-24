@@ -338,6 +338,257 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Allowed response status codes. One code on each line. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearAllowedResponseCodes</code>
+     */
+    public void setAllowedResponseCodes(String value) {
+        change("allowed-response-codes", value, "clearAllowedResponseCodes");
+    }
+
+    /** Clears <code>allowed-response-codes</code>: the field takes its default. */
+    public void clearAllowedResponseCodes() {
+        clearField("allowed-response-codes");
+    }
+
+    /**
+     * Sets: Custom XFF headers. One header on each line.
+     *
+     * @param value the value. Null is refused: call <code>clearCustomXffHeaders</code>
+     */
+    public void setCustomXffHeaders(String value) {
+        change("custom-xff-headers", value, "clearCustomXffHeaders");
+    }
+
+    /** Clears <code>custom-xff-headers</code>: the field takes its default. */
+    public void clearCustomXffHeaders() {
+        clearField("custom-xff-headers");
+    }
+
+    /**
+     * Sets: Dynamic session ID in the URL.
+     *
+     * @param value the value
+     */
+    public void setUseDynamicSessionIdInUrl(boolean value) {
+        change("use-dynamic-session-id-in-url", Value.of(value));
+    }
+
+    /** Clears <code>use-dynamic-session-id-in-url</code>: the field takes its default. */
+    public void clearUseDynamicSessionIdInUrl() {
+        clearField("use-dynamic-session-id-in-url");
+    }
+
+    /**
+     * Sets: Regular expression of a dynamic session ID. BIG-IP keeps it only while
+     * use-dynamic-session-id-in-url is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDynamicSessionIdInUrl</code>
+     */
+    public void setDynamicSessionIdInUrl(String value) {
+        change("dynamic-session-id-in-url", value, "clearDynamicSessionIdInUrl");
+    }
+
+    /** Clears <code>dynamic-session-id-in-url</code>: the field takes its default. */
+    public void clearDynamicSessionIdInUrl() {
+        clearField("dynamic-session-id-in-url");
+    }
+
+    /**
+     * Sets: Description of the dynamic session ID. BIG-IP keeps it only while
+     * use-dynamic-session-id-in-url is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDynamicSessionIdDescription</code>
+     */
+    public void setDynamicSessionIdDescription(String value) {
+        change("dynamic-session-id-description", value, "clearDynamicSessionIdDescription");
+    }
+
+    /** Clears <code>dynamic-session-id-description</code>: the field takes its default. */
+    public void clearDynamicSessionIdDescription() {
+        clearField("dynamic-session-id-description");
+    }
+
+    /**
+     * Sets: Automatic apply: frequency.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoApplyFrequency</code>
+     */
+    public void setAutoApplyFrequency(String value) {
+        change("auto-apply-frequency", value, "clearAutoApplyFrequency");
+    }
+
+    /** Clears <code>auto-apply-frequency</code>: the field takes its default. */
+    public void clearAutoApplyFrequency() {
+        clearField("auto-apply-frequency");
+    }
+
+    /**
+     * Sets: Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnAllDays(boolean value) {
+        change("auto-apply-on-all-days", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-all-days</code>: the field takes its default. */
+    public void clearAutoApplyOnAllDays() {
+        clearField("auto-apply-on-all-days");
+    }
+
+    /**
+     * Sets: Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnMondays(boolean value) {
+        change("auto-apply-on-mondays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-mondays</code>: the field takes its default. */
+    public void clearAutoApplyOnMondays() {
+        clearField("auto-apply-on-mondays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnTuesdays(boolean value) {
+        change("auto-apply-on-tuesdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-tuesdays</code>: the field takes its default. */
+    public void clearAutoApplyOnTuesdays() {
+        clearField("auto-apply-on-tuesdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnWednesdays(boolean value) {
+        change("auto-apply-on-wednesdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-wednesdays</code>: the field takes its default. */
+    public void clearAutoApplyOnWednesdays() {
+        clearField("auto-apply-on-wednesdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnThursdays(boolean value) {
+        change("auto-apply-on-thursdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-thursdays</code>: the field takes its default. */
+    public void clearAutoApplyOnThursdays() {
+        clearField("auto-apply-on-thursdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnFridays(boolean value) {
+        change("auto-apply-on-fridays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-fridays</code>: the field takes its default. */
+    public void clearAutoApplyOnFridays() {
+        clearField("auto-apply-on-fridays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnSaturdays(boolean value) {
+        change("auto-apply-on-saturdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-saturdays</code>: the field takes its default. */
+    public void clearAutoApplyOnSaturdays() {
+        clearField("auto-apply-on-saturdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnSundays(boolean value) {
+        change("auto-apply-on-sundays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-sundays</code>: the field takes its default. */
+    public void clearAutoApplyOnSundays() {
+        clearField("auto-apply-on-sundays");
+    }
+
+    /**
+     * Sets: Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyAtAllTimes(boolean value) {
+        change("auto-apply-at-all-times", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-at-all-times</code>: the field takes its default. */
+    public void clearAutoApplyAtAllTimes() {
+        clearField("auto-apply-at-all-times");
+    }
+
+    /**
+     * Sets: Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency
+     * is scheduled and auto-apply-at-all-times is false.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoApplyStartTime</code>
+     */
+    public void setAutoApplyStartTime(String value) {
+        change("auto-apply-start-time", value, "clearAutoApplyStartTime");
+    }
+
+    /** Clears <code>auto-apply-start-time</code>: the field takes its default. */
+    public void clearAutoApplyStartTime() {
+        clearField("auto-apply-start-time");
+    }
+
+    /**
+     * Sets: Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-at-all-times is false.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoApplyEndTime</code>
+     */
+    public void setAutoApplyEndTime(String value) {
+        change("auto-apply-end-time", value, "clearAutoApplyEndTime");
+    }
+
+    /** Clears <code>auto-apply-end-time</code>: the field takes its default. */
+    public void clearAutoApplyEndTime() {
+        clearField("auto-apply-end-time");
+    }
+
+    /**
      * Sets: Minimum accuracy of signatures that are added automatically.
      *
      * @param value the value. Null is refused: call <code>

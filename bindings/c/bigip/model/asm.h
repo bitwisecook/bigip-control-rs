@@ -2245,6 +2245,102 @@ static inline bigip_got bigip_asm_policy_get_learning_mode(bigip_asm_policy obje
                                                            const char **value) {
     return bigip_model_text(object.observation, "learning-mode", value);
 }
+/** Allowed response status codes. One code on each line. The order has no meaning. */
+static inline bigip_got bigip_asm_policy_get_allowed_response_codes(bigip_asm_policy object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "allowed-response-codes", value);
+}
+/** Custom XFF headers. One header on each line. */
+static inline bigip_got bigip_asm_policy_get_custom_xff_headers(bigip_asm_policy object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "custom-xff-headers", value);
+}
+/** Dynamic session ID in the URL. */
+static inline bigip_got bigip_asm_policy_get_use_dynamic_session_id_in_url(bigip_asm_policy object,
+                                                                           bool *value) {
+    return bigip_model_flag(object.observation, "use-dynamic-session-id-in-url", value);
+}
+/** Regular expression of a dynamic session ID. BIG-IP keeps it only while
+ * use-dynamic-session-id-in-url is true. */
+static inline bigip_got bigip_asm_policy_get_dynamic_session_id_in_url(bigip_asm_policy object,
+                                                                       const char **value) {
+    return bigip_model_text(object.observation, "dynamic-session-id-in-url", value);
+}
+/** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url
+ * is true. */
+static inline bigip_got bigip_asm_policy_get_dynamic_session_id_description(bigip_asm_policy object,
+                                                                            const char **value) {
+    return bigip_model_text(object.observation, "dynamic-session-id-description", value);
+}
+/** Automatic apply: frequency. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_frequency(bigip_asm_policy object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "auto-apply-frequency", value);
+}
+/** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_all_days(bigip_asm_policy object,
+                                                                    bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-all-days", value);
+}
+/** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_mondays(bigip_asm_policy object,
+                                                                   bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-mondays", value);
+}
+/** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_tuesdays(bigip_asm_policy object,
+                                                                    bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-tuesdays", value);
+}
+/** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_wednesdays(bigip_asm_policy object,
+                                                                      bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-wednesdays", value);
+}
+/** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_thursdays(bigip_asm_policy object,
+                                                                     bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-thursdays", value);
+}
+/** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_fridays(bigip_asm_policy object,
+                                                                   bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-fridays", value);
+}
+/** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_saturdays(bigip_asm_policy object,
+                                                                     bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-saturdays", value);
+}
+/** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_on_sundays(bigip_asm_policy object,
+                                                                   bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-on-sundays", value);
+}
+/** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_at_all_times(bigip_asm_policy object,
+                                                                     bool *value) {
+    return bigip_model_flag(object.observation, "auto-apply-at-all-times", value);
+}
+/** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+ * scheduled and auto-apply-at-all-times is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_start_time(bigip_asm_policy object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "auto-apply-start-time", value);
+}
+/** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+ * scheduled and auto-apply-at-all-times is false. */
+static inline bigip_got bigip_asm_policy_get_auto_apply_end_time(bigip_asm_policy object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "auto-apply-end-time", value);
+}
 /** Minimum accuracy of signatures that are added automatically. */
 static inline bigip_got
 bigip_asm_policy_get_minimum_accuracy_for_auto_added_signatures(bigip_asm_policy object,
@@ -2655,6 +2751,195 @@ static inline bigip_result bigip_asm_policy_set_learning_mode(bigip_asm_policy_e
 static inline bigip_result bigip_asm_policy_clear_learning_mode(bigip_asm_policy_edit edit,
                                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "learning-mode", error);
+}
+/** Sets `allowed-response-codes`. */
+static inline bigip_result bigip_asm_policy_set_allowed_response_codes(bigip_asm_policy_edit edit,
+                                                                       const char *value,
+                                                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "allowed-response-codes", value, error);
+}
+/** Gives `allowed-response-codes` back its default. */
+static inline bigip_result bigip_asm_policy_clear_allowed_response_codes(bigip_asm_policy_edit edit,
+                                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allowed-response-codes", error);
+}
+/** Sets `custom-xff-headers`. */
+static inline bigip_result bigip_asm_policy_set_custom_xff_headers(bigip_asm_policy_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "custom-xff-headers", value, error);
+}
+/** Gives `custom-xff-headers` back its default. */
+static inline bigip_result bigip_asm_policy_clear_custom_xff_headers(bigip_asm_policy_edit edit,
+                                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "custom-xff-headers", error);
+}
+/** Sets `use-dynamic-session-id-in-url`. */
+static inline bigip_result
+bigip_asm_policy_set_use_dynamic_session_id_in_url(bigip_asm_policy_edit edit, bool value,
+                                                   bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "use-dynamic-session-id-in-url", value, error);
+}
+/** Gives `use-dynamic-session-id-in-url` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_use_dynamic_session_id_in_url(bigip_asm_policy_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "use-dynamic-session-id-in-url", error);
+}
+/** Sets `dynamic-session-id-in-url`. */
+static inline bigip_result
+bigip_asm_policy_set_dynamic_session_id_in_url(bigip_asm_policy_edit edit, const char *value,
+                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "dynamic-session-id-in-url", value, error);
+}
+/** Gives `dynamic-session-id-in-url` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_dynamic_session_id_in_url(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "dynamic-session-id-in-url", error);
+}
+/** Sets `dynamic-session-id-description`. */
+static inline bigip_result
+bigip_asm_policy_set_dynamic_session_id_description(bigip_asm_policy_edit edit, const char *value,
+                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "dynamic-session-id-description", value, error);
+}
+/** Gives `dynamic-session-id-description` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_dynamic_session_id_description(bigip_asm_policy_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "dynamic-session-id-description", error);
+}
+/** Sets `auto-apply-frequency`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_frequency(bigip_asm_policy_edit edit,
+                                                                     const char *value,
+                                                                     bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-apply-frequency", value, error);
+}
+/** Gives `auto-apply-frequency` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_frequency(bigip_asm_policy_edit edit,
+                                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-frequency", error);
+}
+/** Sets `auto-apply-on-all-days`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_all_days(bigip_asm_policy_edit edit,
+                                                                       bool value,
+                                                                       bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-all-days", value, error);
+}
+/** Gives `auto-apply-on-all-days` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_on_all_days(bigip_asm_policy_edit edit,
+                                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-all-days", error);
+}
+/** Sets `auto-apply-on-mondays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_mondays(bigip_asm_policy_edit edit,
+                                                                      bool value,
+                                                                      bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-mondays", value, error);
+}
+/** Gives `auto-apply-on-mondays` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_on_mondays(bigip_asm_policy_edit edit,
+                                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-mondays", error);
+}
+/** Sets `auto-apply-on-tuesdays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_tuesdays(bigip_asm_policy_edit edit,
+                                                                       bool value,
+                                                                       bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-tuesdays", value, error);
+}
+/** Gives `auto-apply-on-tuesdays` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_on_tuesdays(bigip_asm_policy_edit edit,
+                                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-tuesdays", error);
+}
+/** Sets `auto-apply-on-wednesdays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_wednesdays(bigip_asm_policy_edit edit,
+                                                                         bool value,
+                                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-wednesdays", value, error);
+}
+/** Gives `auto-apply-on-wednesdays` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_auto_apply_on_wednesdays(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-wednesdays", error);
+}
+/** Sets `auto-apply-on-thursdays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_thursdays(bigip_asm_policy_edit edit,
+                                                                        bool value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-thursdays", value, error);
+}
+/** Gives `auto-apply-on-thursdays` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_auto_apply_on_thursdays(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-thursdays", error);
+}
+/** Sets `auto-apply-on-fridays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_fridays(bigip_asm_policy_edit edit,
+                                                                      bool value,
+                                                                      bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-fridays", value, error);
+}
+/** Gives `auto-apply-on-fridays` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_on_fridays(bigip_asm_policy_edit edit,
+                                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-fridays", error);
+}
+/** Sets `auto-apply-on-saturdays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_saturdays(bigip_asm_policy_edit edit,
+                                                                        bool value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-saturdays", value, error);
+}
+/** Gives `auto-apply-on-saturdays` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_auto_apply_on_saturdays(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-saturdays", error);
+}
+/** Sets `auto-apply-on-sundays`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_on_sundays(bigip_asm_policy_edit edit,
+                                                                      bool value,
+                                                                      bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-on-sundays", value, error);
+}
+/** Gives `auto-apply-on-sundays` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_on_sundays(bigip_asm_policy_edit edit,
+                                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-on-sundays", error);
+}
+/** Sets `auto-apply-at-all-times`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_at_all_times(bigip_asm_policy_edit edit,
+                                                                        bool value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "auto-apply-at-all-times", value, error);
+}
+/** Gives `auto-apply-at-all-times` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_auto_apply_at_all_times(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-at-all-times", error);
+}
+/** Sets `auto-apply-start-time`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_start_time(bigip_asm_policy_edit edit,
+                                                                      const char *value,
+                                                                      bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-apply-start-time", value, error);
+}
+/** Gives `auto-apply-start-time` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_start_time(bigip_asm_policy_edit edit,
+                                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-start-time", error);
+}
+/** Sets `auto-apply-end-time`. */
+static inline bigip_result bigip_asm_policy_set_auto_apply_end_time(bigip_asm_policy_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-apply-end-time", value, error);
+}
+/** Gives `auto-apply-end-time` back its default. */
+static inline bigip_result bigip_asm_policy_clear_auto_apply_end_time(bigip_asm_policy_edit edit,
+                                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-apply-end-time", error);
 }
 /** Sets `minimum-accuracy-for-auto-added-signatures`. */
 static inline bigip_result bigip_asm_policy_set_minimum_accuracy_for_auto_added_signatures(

@@ -373,6 +373,23 @@
             inspect_http_uploads {inspect-http-uploads flag 1 clear_inspect_http_uploads {} {}}
             fully_automatic_learning {fully-automatic-learning flag 1 clear_fully_automatic_learning {} {}}
             learning_mode {learning-mode text 1 clear_learning_mode {} {}}
+            allowed_response_codes {allowed-response-codes text 1 clear_allowed_response_codes {} {}}
+            custom_xff_headers {custom-xff-headers text 1 clear_custom_xff_headers {} {}}
+            use_dynamic_session_id_in_url {use-dynamic-session-id-in-url flag 1 clear_use_dynamic_session_id_in_url {} {}}
+            dynamic_session_id_in_url {dynamic-session-id-in-url text 1 clear_dynamic_session_id_in_url {} {}}
+            dynamic_session_id_description {dynamic-session-id-description text 1 clear_dynamic_session_id_description {} {}}
+            auto_apply_frequency {auto-apply-frequency text 1 clear_auto_apply_frequency {} {}}
+            auto_apply_on_all_days {auto-apply-on-all-days flag 1 clear_auto_apply_on_all_days {} {}}
+            auto_apply_on_mondays {auto-apply-on-mondays flag 1 clear_auto_apply_on_mondays {} {}}
+            auto_apply_on_tuesdays {auto-apply-on-tuesdays flag 1 clear_auto_apply_on_tuesdays {} {}}
+            auto_apply_on_wednesdays {auto-apply-on-wednesdays flag 1 clear_auto_apply_on_wednesdays {} {}}
+            auto_apply_on_thursdays {auto-apply-on-thursdays flag 1 clear_auto_apply_on_thursdays {} {}}
+            auto_apply_on_fridays {auto-apply-on-fridays flag 1 clear_auto_apply_on_fridays {} {}}
+            auto_apply_on_saturdays {auto-apply-on-saturdays flag 1 clear_auto_apply_on_saturdays {} {}}
+            auto_apply_on_sundays {auto-apply-on-sundays flag 1 clear_auto_apply_on_sundays {} {}}
+            auto_apply_at_all_times {auto-apply-at-all-times flag 1 clear_auto_apply_at_all_times {} {}}
+            auto_apply_start_time {auto-apply-start-time text 1 clear_auto_apply_start_time {} {}}
+            auto_apply_end_time {auto-apply-end-time text 1 clear_auto_apply_end_time {} {}}
             minimum_accuracy_for_auto_added_signatures {minimum-accuracy-for-auto-added-signatures text 1 clear_minimum_accuracy_for_auto_added_signatures {} {}}
             signature_staging {signature-staging flag 1 clear_signature_staging {} {}}
             data_guard_enabled {data-guard-enabled flag 1 clear_data_guard_enabled {} {}}

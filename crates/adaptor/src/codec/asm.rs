@@ -127,22 +127,96 @@ fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
         .collect()
 }
 
-/// The field that switches the resource of a setting on, such as
-/// `data-guard/enabled` for `data-guard/maskData`. While it is off, the device
-/// keeps no value of the other settings, and it drops a change of one without
-/// an error.
-fn switch_of<'k>(known: &'k KindSchema, field: &Field) -> Option<&'k Field> {
-    let (resource, name) = field.rest.split_once('/')?;
-    let switch = format!("{resource}/enabled");
-    (name != "enabled")
-        .then(|| known.fields.iter().find(|other| *other.rest == *switch))
-        .flatten()
+/// The settings that are a list in the service, by REST name. The model has the
+/// text with one item on each line. True for a list of numbers.
+const LISTS: [(&str, bool); 2] = [
+    ("general/allowedResponseCodes", true),
+    ("general/customXffHeaders", false),
+];
+
+/// The settings with a regular expression, by REST name. A backslash belongs to
+/// the value.
+const PATTERNS: [&str; 1] = ["general/dynamicSessionIdInUrl"];
+
+fn list_of(field: &Field) -> Option<bool> {
+    let found = LISTS.iter().find(|(rest, _)| *rest == &*field.rest)?;
+    Some(found.1)
 }
 
-/// True when a setting that the reply does not give has no value, because its
-/// resource is off.
+fn is_plain(field: &Field) -> bool {
+    list_of(field).is_some() || PATTERNS.contains(&&*field.rest)
+}
+
+/// Puts the text of the model in place of each list and each pattern. A list
+/// with an item that no line can hold stays as it is, and reads as opaque.
+fn plain_texts(kind: &Kind, reply: &mut Json) {
+    let known = crate::schema().get(kind);
+    let fields = known.into_iter().flat_map(|known| &known.fields);
+    for field in fields.filter(|field| is_plain(field)) {
+        let text = match reply.get(&*field.rest) {
+            Some(Json::String(text)) => Some(text.clone()),
+            Some(Json::Array(items)) => items
+                .iter()
+                .map(|item| link_or_text(item).filter(|t| !t.is_empty() && !t.contains('\n')))
+                .collect::<Option<Vec<_>>>()
+                .map(|items| items.join("\n")),
+            _ => None,
+        };
+        if let Some(text) = text {
+            // The reader of the reply takes the escapes away again.
+            reply[&*field.rest] = json!(bigip_object::escape(&text));
+        }
+    }
+}
+
+/// The JSON of the text of a list or a pattern.
+fn plain_value(field: &Field, key: &ObjectRef, text: &str) -> Result<Json, Problem> {
+    let Some(numbers) = list_of(field) else {
+        return Ok(json!(text));
+    };
+    let refuse = |line: &str| {
+        let what = if numbers { "a number" } else { "a value" };
+        Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!("{} needs {what} on each line, not {line:?}", field.name),
+        )
+        .target(key.to_string())
+    };
+    let items = text.lines().map(|line| match line.parse::<u32>() {
+        Ok(number) if numbers => Ok(json!(number)),
+        _ if numbers || line.trim().is_empty() => Err(refuse(line)),
+        _ => Ok(json!(line)),
+    });
+    items.collect::<Result<_, _>>().map(Json::Array)
+}
+
+/// The settings that another one depends on, each with the value that it must
+/// have, such as `data-guard/enabled` for `data-guard/maskData`. At any other
+/// value, the device gives no value of the setting, and it drops a change of it
+/// without an error.
+fn switches_of<'k>(known: &'k KindSchema, field: &Field) -> Vec<(&'k Field, Value)> {
+    let mut found: Vec<_> = bigip_planner::waf::switches(&known.kind, &field.name)
+        .into_iter()
+        .filter_map(|(name, on)| Some((known.get(name)?, on)))
+        .collect();
+    if let Some((resource, name)) = field.rest.split_once('/')
+        && name != "enabled"
+    {
+        let switch = format!("{resource}/enabled");
+        let switch = known.fields.iter().find(|other| *other.rest == *switch);
+        found.extend(switch.map(|switch| (switch, Value::Flag(true))));
+    }
+    found
+}
+
+/// True when a setting that the reply does not give has no value, because a
+/// setting that it depends on has another value.
 fn is_switched_off(known: &KindSchema, field: &Field, reply: &Json) -> bool {
-    switch_of(known, field).is_some_and(|switch| reply[&*switch.rest] == false)
+    switches_of(known, field).iter().any(|(switch, on)| {
+        let now = reply.get(&*switch.rest).and_then(link_or_text);
+        now.is_some_and(|now| now != on.to_string())
+    })
 }
 
 /// Refuses a value for a setting whose resource is off after the change. Gives
@@ -157,34 +231,33 @@ fn under_switches<'o>(
 ) -> Result<Vec<&'o Operation>, Problem> {
     let mut out = Vec::new();
     for op in ops {
-        let switch = op.field.as_deref().and_then(|name| {
-            let known = crate::schema().get(&op.target.kind)?;
-            switch_of(known, known.get(name)?)
-        });
-        let Some(switch) = switch else {
-            out.push(*op);
-            continue;
+        let known = crate::schema().get(&op.target.kind);
+        let field = |name: &str| known?.get(name);
+        let switches = match (known, op.field.as_deref().and_then(field)) {
+            (Some(known), Some(field)) => switches_of(known, field),
+            _ => vec![],
         };
-        let planned = ops.iter().find(|other| {
-            other.target == op.target && other.field.as_deref() == Some(&*switch.name)
-        });
-        let on = match planned.map(|other| &other.change) {
-            Some(Change::Set(value)) => *value == Value::Flag(true),
-            _ => {
-                baseline.is_some_and(|o| o.field(&switch.name).value() == Some(&Value::Flag(true)))
+        let is_on = |(switch, on): &(&Field, Value)| {
+            let planned = ops.iter().find(|other| {
+                other.target == op.target && other.field.as_deref() == Some(&*switch.name)
+            });
+            match planned.map(|other| &other.change) {
+                Some(change) => *change == Change::Set(on.clone()),
+                None => baseline.is_some_and(|o| o.field(&switch.name).value() == Some(on)),
             }
         };
-        match &op.change {
-            _ if on => out.push(*op),
-            Change::Clear => {}
-            _ => {
+        let off = switches.iter().find(|switch| !is_on(switch));
+        match (off, &op.change) {
+            (None, _) => out.push(*op),
+            (Some(_), Change::Clear) => {}
+            (Some((switch, on)), _) => {
                 let name = op.field.as_deref().unwrap_or_default();
+                let switch = &switch.name;
                 return Err(Problem::new(
                     Class::Invalid,
                     "bigip.units.field",
                     format!(
-                        "BIG-IP keeps no {name} while {switch} is false: set {switch} to true in the same transaction",
-                        switch = switch.name
+                        "BIG-IP keeps {name} only while {switch} is {on}: set {switch} to {on} in the same transaction"
                     ),
                 )
                 .target(op.target.to_string()));
@@ -195,12 +268,28 @@ fn under_switches<'o>(
 }
 
 /// Puts each value of a settings resource in the policy, under the name of
-/// the resource and its own.
-fn add_settings(policy: &mut Json, resource: &str, values: &Json) {
+/// the resource and its own. A group of values that the catalogue knows, such as
+/// `autoApply`, gives each of its values.
+fn add_settings(kind: &Kind, policy: &mut Json, resource: &str, values: &Json) {
+    let known = crate::schema().get(kind);
     for (name, value) in values.as_object().into_iter().flatten() {
-        if !matches!(name.as_str(), "kind" | "selfLink") {
-            policy[format!("{resource}/{name}")] = value.clone();
+        let path = format!("{resource}/{name}");
+        let group = format!("{path}/");
+        let mut fields = known.into_iter().flat_map(|known| &known.fields);
+        if value.is_object() && fields.any(|field| field.rest.starts_with(&group)) {
+            add_settings(kind, policy, &path, value);
+        } else if !matches!(name.as_str(), "kind" | "selfLink") {
+            policy[path] = value.clone();
         }
+    }
+}
+
+/// Puts a value in a body, by a REST name such as `autoApply/frequency`. The
+/// device keeps the other values of the group (LAB-91).
+fn put(body: &mut Json, name: &str, value: Json) {
+    match name.split_once('/') {
+        Some((group, name)) => put(&mut body[group], name, value),
+        None => body[name] = value,
     }
 }
 
@@ -372,9 +461,10 @@ impl<X: HttpExchange> AsmCodec<X> {
             fields.remove("id");
         }
         for (resource, values) in self.settings_of(call, &key.kind, &base)? {
-            add_settings(&mut reply, resource, &values);
+            add_settings(&key.kind, &mut reply, resource, &values);
         }
         plain_links(&key.kind, &mut reply);
+        plain_texts(&key.kind, &mut reply);
         let mut missing = Vec::new();
         for (part, page) in parts.iter().zip(pages) {
             let Some(mut page) = page else {
@@ -519,14 +609,16 @@ impl<X: HttpExchange> AsmCodec<X> {
 fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
     let mut steps: Vec<Step> = Vec::new();
     let mut patches: Vec<(String, Json)> = Vec::new();
-    let add_patch =
-        |patches: &mut Vec<(String, Json)>, path: String, name: &str, value: Json| match patches
-            .iter_mut()
-            .find(|(p, _)| *p == path)
-        {
-            Some((_, body)) => body[name] = value,
-            None => patches.push((path, json!({ name: value }))),
-        };
+    let add_patch = |patches: &mut Vec<(String, Json)>, path: String, name: &str, value: Json| {
+        let at = patches
+            .iter()
+            .position(|(p, _)| *p == path)
+            .unwrap_or_else(|| {
+                patches.push((path, json!({})));
+                patches.len() - 1
+            });
+        put(&mut patches[at].1, name, value);
+    };
     for op in ops {
         let target = &op.target;
         let path = match target.parent.as_deref() {
@@ -595,8 +687,13 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
 /// The JSON of a change of a field. The service checks the type of each value,
 /// so the default of a flag is a flag, not its word.
 fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
-    let value = crate::codec::rest::rest_change(kind, key, name, change)?;
     let known = crate::schema().get(kind).and_then(|k| k.get(name));
+    if let (Some(field), Change::Set(Value::Text(text))) = (known, change)
+        && is_plain(field)
+    {
+        return plain_value(field, key, text);
+    }
+    let value = crate::codec::rest::rest_change(kind, key, name, change)?;
     Ok(match (known.map(|field| &field.form), value.as_str()) {
         (Some(Form::Flag), Some("true")) => json!(true),
         (Some(Form::Flag), Some("false")) => json!(false),
@@ -1311,9 +1408,10 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
     reply["fullPath"] = json!(name);
     for resource in settings(&kind) {
         let values = reply.as_object_mut().and_then(|all| all.remove(resource));
-        add_settings(&mut reply, resource, &values.unwrap_or_default());
+        add_settings(&kind, &mut reply, resource, &values.unwrap_or_default());
     }
     plain_links(&kind, &mut reply);
+    plain_texts(&kind, &mut reply);
     for part in parts_fields(&kind) {
         let mut named = Vec::new();
         for item in policy[&part.segment].as_array().into_iter().flatten() {

@@ -179,6 +179,129 @@ form = "text"
 rest = "policy-builder/learningMode"
 display = "Learning mode"
 
+# The next two are lists in the service. The model has one item on each line.
+[[kind.field]]
+name = "allowed-response-codes"
+form = "text"
+rest = "general/allowedResponseCodes"
+display = "Allowed response status codes"
+summary = "One code on each line. The order has no meaning."
+
+[[kind.field]]
+name = "custom-xff-headers"
+form = "text"
+rest = "general/customXffHeaders"
+display = "Custom XFF headers"
+summary = "One header on each line."
+
+# While the first of these is off, the device does not give the other two.
+[[kind.field]]
+name = "use-dynamic-session-id-in-url"
+form = "flag"
+rest = "general/useDynamicSessionIdInUrl"
+display = "Dynamic session ID in the URL"
+
+[[kind.field]]
+name = "dynamic-session-id-in-url"
+form = "text"
+rest = "general/dynamicSessionIdInUrl"
+display = "Regular expression of a dynamic session ID"
+summary = "BIG-IP keeps it only while use-dynamic-session-id-in-url is true."
+
+[[kind.field]]
+name = "dynamic-session-id-description"
+form = "text"
+rest = "general/dynamicSessionIdDescription"
+display = "Description of the dynamic session ID"
+summary = "BIG-IP keeps it only while use-dynamic-session-id-in-url is true."
+
+# With another frequency than `scheduled`, 21.1.0.4 gives only the frequency. It
+# answers 200 to a change of a day or a time then, and drops it. It also forgets
+# the days and the times (LAB-91).
+[[kind.field]]
+name = "auto-apply-frequency"
+form = "text"
+rest = "policy-builder/autoApply/frequency"
+keywords = ["real-time", "scheduled", "never"]
+display = "Automatic apply: frequency"
+
+[[kind.field]]
+name = "auto-apply-on-all-days"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnAllDays"
+display = "Automatic apply: on all days"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled."
+
+[[kind.field]]
+name = "auto-apply-on-mondays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnMondays"
+display = "Automatic apply: on Mondays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-tuesdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnTuesdays"
+display = "Automatic apply: on Tuesdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-wednesdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnWednesdays"
+display = "Automatic apply: on Wednesdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-thursdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnThursdays"
+display = "Automatic apply: on Thursdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-fridays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnFridays"
+display = "Automatic apply: on Fridays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-saturdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnSaturdays"
+display = "Automatic apply: on Saturdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-sundays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnSundays"
+display = "Automatic apply: on Sundays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-at-all-times"
+form = "flag"
+rest = "policy-builder/autoApply/applyAtAllTimes"
+display = "Automatic apply: at all times"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled."
+
+[[kind.field]]
+name = "auto-apply-start-time"
+form = "text"
+rest = "policy-builder/autoApply/startTime"
+display = "Automatic apply: start time, as HH:MM"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."
+
+[[kind.field]]
+name = "auto-apply-end-time"
+form = "text"
+rest = "policy-builder/autoApply/endTime"
+display = "Automatic apply: end time, as HH:MM"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."
+
 [[kind.field]]
 name = "minimum-accuracy-for-auto-added-signatures"
 form = "text"

@@ -35,6 +35,24 @@ id = "*#description"
 [record.facts]
 form = "text"
 
+# A list of the WAF service. Each line is one item, so no line break goes to the
+# device.
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#allowed-response-codes"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#custom-xff-headers"
+
+[record.facts]
+form = "text"
+
 [[record]]
 part = "model"
 record = "content"

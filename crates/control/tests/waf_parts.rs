@@ -60,7 +60,8 @@ fn device() -> Device {
         "general": {"enforcementReadinessPeriod": 7, "maskCreditCardNumbersInRequest": true,
             "pathParameterHandling": "as-parameters", "triggerAsmIruleEvent": "disabled",
             "trustXff": false, "enableEventCorrelation": true,
-            "allowedResponseCodes": [400, 404]},
+            "allowedResponseCodes": [400, 404], "customXffHeaders": [],
+            "useDynamicSessionIdInUrl": false},
         "data-guard": {"enabled": true, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
             "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
             "maskData": true, "enforcementMode": "ignore-urls-in-list",
@@ -71,7 +72,8 @@ fn device() -> Device {
         "header-settings": {"maximumHttpHeaderLength": "8192"},
         "database-protection": {"databaseProtectionEnabled": false, "userSource": "apm"},
         "antivirus": {"inspectHttpUploads": false},
-        "policy-builder": {"fullyAutomatic": false, "learningMode": "manual"},
+        "policy-builder": {"fullyAutomatic": false, "learningMode": "manual",
+            "autoApply": {"frequency": "real-time"}},
         "signature-settings": {"minimumAccuracyForAutoAddedSignatures": "low",
             "signatureStaging": true}});
     device.add_waf_policy_at(ID, POLICY, &fields);
@@ -133,6 +135,9 @@ fn values(field: &Field) -> [Value; 2] {
     match field.form {
         Form::Flag => [Value::Flag(true), Value::Flag(false)],
         Form::Integer => [Value::Integer(10), Value::Integer(20)],
+        Form::Text if *field.name == *"allowed-response-codes" => {
+            ["400\n404", "503"].map(Value::from)
+        }
         Form::Text => {
             let word = |at: usize, other: &str| {
                 let keyword = field.keywords.get(at).map(ToString::to_string);
@@ -211,14 +216,16 @@ fn revert(outcome: &blocking::CommitOutcome) {
 /// Sets each field to its first or its second value.
 fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     for field in writable(&key.kind) {
-        // The device gives the details of these two only while they are on.
-        let switch = ["data-guard-enabled", "csrf-protection-enabled"];
-        let at = if switch.contains(&&*field.name) {
-            0
-        } else {
-            at
+        // The device gives the details of these only at one value.
+        let value = match &*field.name {
+            "data-guard-enabled" | "csrf-protection-enabled" | "use-dynamic-session-id-in-url" => {
+                true.into()
+            }
+            "auto-apply-on-all-days" | "auto-apply-at-all-times" => false.into(),
+            "auto-apply-frequency" => "scheduled".into(),
+            _ => values(field)[at].clone(),
         };
-        tx.set(key, &[&field.name], values(field)[at].clone());
+        tx.set(key, &[&field.name], value);
     }
 }
 
@@ -412,6 +419,127 @@ fn data_guard_and_its_details_change_in_one_request() {
         );
         revert(&outcome);
         assert_eq!(held(), off, "{carrier}");
+    }
+}
+
+fn commit(
+    adaptor: &blocking::Adaptor,
+    fields: &[(&str, Value)],
+) -> Result<blocking::CommitOutcome, Error> {
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    for (name, value) in fields {
+        tx.set(&policy(), &[name], value.clone());
+    }
+    tx.commit(&Call::new())
+}
+
+/// The device forgets the days and the times with another frequency, so the plan
+/// clears them, and a revert gives them back.
+#[test]
+fn a_revert_gives_the_schedule_of_the_automatic_apply_back() {
+    for (carrier, device, adaptor) in carriers() {
+        let held = || device.state().waf.by_id[ID].fields["policy-builder"]["autoApply"].clone();
+        let (frequency, all_days) = ("auto-apply-frequency", "auto-apply-on-all-days");
+        let monday = "auto-apply-on-mondays";
+        let (all_times, start) = ("auto-apply-at-all-times", "auto-apply-start-time");
+
+        // The device would answer 200 and drop each value.
+        for (fields, switch) in [
+            (vec![(all_days, false.into())], frequency),
+            (vec![(start, "09:00".into())], frequency),
+            (
+                vec![(frequency, "scheduled".into()), (monday, true.into())],
+                all_days,
+            ),
+            (
+                vec![(frequency, "scheduled".into()), (start, "09:00".into())],
+                all_times,
+            ),
+        ] {
+            let refused = commit(&adaptor, &fields).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.units.field");
+            assert!(refused.problem().message.contains(switch), "{refused:?}");
+        }
+
+        let made = commit(
+            &adaptor,
+            &[
+                (frequency, "scheduled".into()),
+                (all_days, false.into()),
+                (monday, true.into()),
+                (all_times, false.into()),
+                (start, "09:00".into()),
+            ],
+        )
+        .unwrap();
+        assert!(made.is_committed());
+        let schedule = held();
+        assert_eq!(schedule["applyOnMondays"], true);
+        assert_eq!(schedule["startTime"], "09:00");
+        assert_eq!(schedule["endTime"], "23:59");
+
+        let one = commit(&adaptor, &[(start, "10:00".into())]).unwrap();
+        assert_eq!(held()["applyOnMondays"], true, "{carrier}");
+        revert(&one);
+        assert_eq!(held(), schedule);
+
+        for (name, value) in [
+            (frequency, Value::from("never")),
+            (all_days, true.into()),
+            (all_times, true.into()),
+        ] {
+            let outcome = commit(&adaptor, &[(name, value)]).unwrap();
+            assert!(outcome.is_committed(), "{name}");
+            assert_ne!(held(), schedule);
+            revert(&outcome);
+            assert_eq!(held(), schedule, "{carrier} {name}");
+        }
+
+        // The change removes a value that the same transaction keeps.
+        let both = [(frequency, "never".into()), (start, "09:00".into())];
+        let refused = commit(&adaptor, &both).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.preview.path");
+        assert!(refused.problem().message.contains(start), "{refused:?}");
+        assert_eq!(held(), schedule);
+    }
+}
+
+#[test]
+fn lists_and_patterns_go_to_the_service_in_its_own_form() {
+    for (carrier, device, adaptor) in carriers() {
+        let held = || device.state().waf.by_id[ID].fields["general"].clone();
+        let before = held();
+        let pattern = r"\/sid=(\w+)\?x\\";
+        let outcome = commit(
+            &adaptor,
+            &[
+                ("allowed-response-codes", "503\n400".into()),
+                ("custom-xff-headers", "X-One\nX-Two".into()),
+                ("use-dynamic-session-id-in-url", true.into()),
+                ("dynamic-session-id-in-url", pattern.into()),
+            ],
+        )
+        .unwrap();
+        assert!(outcome.is_committed());
+        let now = held();
+        assert_eq!(now["allowedResponseCodes"], json!([503, 400]));
+        assert_eq!(now["customXffHeaders"], json!(["X-One", "X-Two"]));
+        assert_eq!(now["dynamicSessionIdInUrl"], pattern);
+        // The order of the codes has no meaning, so this changes nothing.
+        let applies = device.state().waf.applies;
+        commit(&adaptor, &[("allowed-response-codes", "400\n503".into())]).unwrap();
+        assert_eq!(device.state().waf.applies, applies, "{carrier}");
+        revert(&outcome);
+        assert_eq!(held(), before, "{carrier}");
+
+        for (name, text) in [
+            ("allowed-response-codes", "400\nnone"),
+            ("custom-xff-headers", "X-One\n\nX-Two"),
+        ] {
+            let refused = commit(&adaptor, &[(name, text.into())]).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.units.field", "{name}");
+        }
+        assert_eq!(held(), before);
     }
 }
 

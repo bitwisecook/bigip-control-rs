@@ -125,6 +125,107 @@ val Policy.fullyAutomaticLearning: Boolean?
 val Policy.learningMode: String?
     get() = learningMode().orElse(null)
 
+/** Allowed response status codes. One code on each line. The order has no meaning. */
+val Policy.allowedResponseCodes: String?
+    get() = allowedResponseCodes().orElse(null)
+
+/** Custom XFF headers. One header on each line. */
+val Policy.customXffHeaders: String?
+    get() = customXffHeaders().orElse(null)
+
+/** Dynamic session ID in the URL. */
+val Policy.useDynamicSessionIdInUrl: Boolean?
+    get() = useDynamicSessionIdInUrl().orElse(null)
+
+/**
+ * Regular expression of a dynamic session ID. BIG-IP keeps it only while
+ * use-dynamic-session-id-in-url is true.
+ */
+val Policy.dynamicSessionIdInUrl: String?
+    get() = dynamicSessionIdInUrl().orElse(null)
+
+/**
+ * Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url
+ * is true.
+ */
+val Policy.dynamicSessionIdDescription: String?
+    get() = dynamicSessionIdDescription().orElse(null)
+
+/** Automatic apply: frequency. */
+val Policy.autoApplyFrequency: String?
+    get() = autoApplyFrequency().orElse(null)
+
+/** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+val Policy.autoApplyOnAllDays: Boolean?
+    get() = autoApplyOnAllDays().orElse(null)
+
+/**
+ * Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnMondays: Boolean?
+    get() = autoApplyOnMondays().orElse(null)
+
+/**
+ * Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnTuesdays: Boolean?
+    get() = autoApplyOnTuesdays().orElse(null)
+
+/**
+ * Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnWednesdays: Boolean?
+    get() = autoApplyOnWednesdays().orElse(null)
+
+/**
+ * Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnThursdays: Boolean?
+    get() = autoApplyOnThursdays().orElse(null)
+
+/**
+ * Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnFridays: Boolean?
+    get() = autoApplyOnFridays().orElse(null)
+
+/**
+ * Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnSaturdays: Boolean?
+    get() = autoApplyOnSaturdays().orElse(null)
+
+/**
+ * Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+val Policy.autoApplyOnSundays: Boolean?
+    get() = autoApplyOnSundays().orElse(null)
+
+/** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+val Policy.autoApplyAtAllTimes: Boolean?
+    get() = autoApplyAtAllTimes().orElse(null)
+
+/**
+ * Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+ * scheduled and auto-apply-at-all-times is false.
+ */
+val Policy.autoApplyStartTime: String?
+    get() = autoApplyStartTime().orElse(null)
+
+/**
+ * Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled
+ * and auto-apply-at-all-times is false.
+ */
+val Policy.autoApplyEndTime: String?
+    get() = autoApplyEndTime().orElse(null)
+
 /** Minimum accuracy of signatures that are added automatically. */
 val Policy.minimumAccuracyForAutoAddedSignatures: String?
     get() = minimumAccuracyForAutoAddedSignatures().orElse(null)
@@ -324,6 +425,124 @@ var PolicyEdit.fullyAutomaticLearning: Boolean
 var PolicyEdit.learningMode: String
     get() = writeOnly("learning-mode")
     set(value) = setLearningMode(value)
+
+/** Allowed response status codes. One code on each line. The order has no meaning. */
+var PolicyEdit.allowedResponseCodes: String
+    get() = writeOnly("allowed-response-codes")
+    set(value) = setAllowedResponseCodes(value)
+
+/** Custom XFF headers. One header on each line. */
+var PolicyEdit.customXffHeaders: String
+    get() = writeOnly("custom-xff-headers")
+    set(value) = setCustomXffHeaders(value)
+
+/** Dynamic session ID in the URL. */
+var PolicyEdit.useDynamicSessionIdInUrl: Boolean
+    get() = writeOnly("use-dynamic-session-id-in-url")
+    set(value) = setUseDynamicSessionIdInUrl(value)
+
+/**
+ * Regular expression of a dynamic session ID. BIG-IP keeps it only while
+ * use-dynamic-session-id-in-url is true.
+ */
+var PolicyEdit.dynamicSessionIdInUrl: String
+    get() = writeOnly("dynamic-session-id-in-url")
+    set(value) = setDynamicSessionIdInUrl(value)
+
+/**
+ * Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url
+ * is true.
+ */
+var PolicyEdit.dynamicSessionIdDescription: String
+    get() = writeOnly("dynamic-session-id-description")
+    set(value) = setDynamicSessionIdDescription(value)
+
+/** Automatic apply: frequency. */
+var PolicyEdit.autoApplyFrequency: String
+    get() = writeOnly("auto-apply-frequency")
+    set(value) = setAutoApplyFrequency(value)
+
+/** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+var PolicyEdit.autoApplyOnAllDays: Boolean
+    get() = writeOnly("auto-apply-on-all-days")
+    set(value) = setAutoApplyOnAllDays(value)
+
+/**
+ * Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnMondays: Boolean
+    get() = writeOnly("auto-apply-on-mondays")
+    set(value) = setAutoApplyOnMondays(value)
+
+/**
+ * Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnTuesdays: Boolean
+    get() = writeOnly("auto-apply-on-tuesdays")
+    set(value) = setAutoApplyOnTuesdays(value)
+
+/**
+ * Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnWednesdays: Boolean
+    get() = writeOnly("auto-apply-on-wednesdays")
+    set(value) = setAutoApplyOnWednesdays(value)
+
+/**
+ * Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnThursdays: Boolean
+    get() = writeOnly("auto-apply-on-thursdays")
+    set(value) = setAutoApplyOnThursdays(value)
+
+/**
+ * Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnFridays: Boolean
+    get() = writeOnly("auto-apply-on-fridays")
+    set(value) = setAutoApplyOnFridays(value)
+
+/**
+ * Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnSaturdays: Boolean
+    get() = writeOnly("auto-apply-on-saturdays")
+    set(value) = setAutoApplyOnSaturdays(value)
+
+/**
+ * Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+ * auto-apply-on-all-days is false.
+ */
+var PolicyEdit.autoApplyOnSundays: Boolean
+    get() = writeOnly("auto-apply-on-sundays")
+    set(value) = setAutoApplyOnSundays(value)
+
+/** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+var PolicyEdit.autoApplyAtAllTimes: Boolean
+    get() = writeOnly("auto-apply-at-all-times")
+    set(value) = setAutoApplyAtAllTimes(value)
+
+/**
+ * Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+ * scheduled and auto-apply-at-all-times is false.
+ */
+var PolicyEdit.autoApplyStartTime: String
+    get() = writeOnly("auto-apply-start-time")
+    set(value) = setAutoApplyStartTime(value)
+
+/**
+ * Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled
+ * and auto-apply-at-all-times is false.
+ */
+var PolicyEdit.autoApplyEndTime: String
+    get() = writeOnly("auto-apply-end-time")
+    set(value) = setAutoApplyEndTime(value)
 
 /** Minimum accuracy of signatures that are added automatically. */
 var PolicyEdit.minimumAccuracyForAutoAddedSignatures: String

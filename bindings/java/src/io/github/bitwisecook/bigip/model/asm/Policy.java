@@ -277,6 +277,187 @@ public final class Policy extends TypedObject {
     }
 
     /**
+     * Allowed response status codes. One code on each line. The order has no meaning.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> allowedResponseCodes() {
+        return readText("allowed-response-codes");
+    }
+
+    /**
+     * Custom XFF headers. One header on each line.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> customXffHeaders() {
+        return readText("custom-xff-headers");
+    }
+
+    /**
+     * Dynamic session ID in the URL.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> useDynamicSessionIdInUrl() {
+        return readFlag("use-dynamic-session-id-in-url");
+    }
+
+    /**
+     * Regular expression of a dynamic session ID. BIG-IP keeps it only while
+     * use-dynamic-session-id-in-url is true.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dynamicSessionIdInUrl() {
+        return readText("dynamic-session-id-in-url");
+    }
+
+    /**
+     * Description of the dynamic session ID. BIG-IP keeps it only while
+     * use-dynamic-session-id-in-url is true.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> dynamicSessionIdDescription() {
+        return readText("dynamic-session-id-description");
+    }
+
+    /**
+     * Automatic apply: frequency.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> autoApplyFrequency() {
+        return readText("auto-apply-frequency");
+    }
+
+    /**
+     * Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnAllDays() {
+        return readFlag("auto-apply-on-all-days");
+    }
+
+    /**
+     * Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnMondays() {
+        return readFlag("auto-apply-on-mondays");
+    }
+
+    /**
+     * Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
+     * and auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnTuesdays() {
+        return readFlag("auto-apply-on-tuesdays");
+    }
+
+    /**
+     * Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
+     * and auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnWednesdays() {
+        return readFlag("auto-apply-on-wednesdays");
+    }
+
+    /**
+     * Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
+     * and auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnThursdays() {
+        return readFlag("auto-apply-on-thursdays");
+    }
+
+    /**
+     * Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnFridays() {
+        return readFlag("auto-apply-on-fridays");
+    }
+
+    /**
+     * Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled
+     * and auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnSaturdays() {
+        return readFlag("auto-apply-on-saturdays");
+    }
+
+    /**
+     * Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyOnSundays() {
+        return readFlag("auto-apply-on-sundays");
+    }
+
+    /**
+     * Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> autoApplyAtAllTimes() {
+        return readFlag("auto-apply-at-all-times");
+    }
+
+    /**
+     * Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-at-all-times is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> autoApplyStartTime() {
+        return readText("auto-apply-start-time");
+    }
+
+    /**
+     * Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-at-all-times is false.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> autoApplyEndTime() {
+        return readText("auto-apply-end-time");
+    }
+
+    /**
      * Minimum accuracy of signatures that are added automatically.
      *
      * @return the value, or empty when it is not set or is null

@@ -627,6 +627,57 @@ module BigIP
         # Learning mode.
         def learning_mode: () -> String?
 
+        # Allowed response status codes. One code on each line. The order has no meaning.
+        def allowed_response_codes: () -> String?
+
+        # Custom XFF headers. One header on each line.
+        def custom_xff_headers: () -> String?
+
+        # Dynamic session ID in the URL.
+        def use_dynamic_session_id_in_url: () -> bool?
+
+        # Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+        def dynamic_session_id_in_url: () -> String?
+
+        # Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+        def dynamic_session_id_description: () -> String?
+
+        # Automatic apply: frequency.
+        def auto_apply_frequency: () -> String?
+
+        # Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+        def auto_apply_on_all_days: () -> bool?
+
+        # Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_mondays: () -> bool?
+
+        # Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_tuesdays: () -> bool?
+
+        # Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_wednesdays: () -> bool?
+
+        # Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_thursdays: () -> bool?
+
+        # Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_fridays: () -> bool?
+
+        # Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_saturdays: () -> bool?
+
+        # Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_sundays: () -> bool?
+
+        # Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+        def auto_apply_at_all_times: () -> bool?
+
+        # Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+        def auto_apply_start_time: () -> String?
+
+        # Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+        def auto_apply_end_time: () -> String?
+
         # Minimum accuracy of signatures that are added automatically.
         def minimum_accuracy_for_auto_added_signatures: () -> String?
 
@@ -806,6 +857,91 @@ module BigIP
         def learning_mode=: (String value) -> String
         # Clears <tt>learning-mode</tt>.
         def clear_learning_mode: () -> self
+
+        # Allowed response status codes. One code on each line. The order has no meaning.
+        def allowed_response_codes=: (String value) -> String
+        # Clears <tt>allowed-response-codes</tt>.
+        def clear_allowed_response_codes: () -> self
+
+        # Custom XFF headers. One header on each line.
+        def custom_xff_headers=: (String value) -> String
+        # Clears <tt>custom-xff-headers</tt>.
+        def clear_custom_xff_headers: () -> self
+
+        # Dynamic session ID in the URL.
+        def use_dynamic_session_id_in_url=: (bool value) -> bool
+        # Clears <tt>use-dynamic-session-id-in-url</tt>.
+        def clear_use_dynamic_session_id_in_url: () -> self
+
+        # Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+        def dynamic_session_id_in_url=: (String value) -> String
+        # Clears <tt>dynamic-session-id-in-url</tt>.
+        def clear_dynamic_session_id_in_url: () -> self
+
+        # Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+        def dynamic_session_id_description=: (String value) -> String
+        # Clears <tt>dynamic-session-id-description</tt>.
+        def clear_dynamic_session_id_description: () -> self
+
+        # Automatic apply: frequency.
+        def auto_apply_frequency=: (String value) -> String
+        # Clears <tt>auto-apply-frequency</tt>.
+        def clear_auto_apply_frequency: () -> self
+
+        # Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+        def auto_apply_on_all_days=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-all-days</tt>.
+        def clear_auto_apply_on_all_days: () -> self
+
+        # Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_mondays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-mondays</tt>.
+        def clear_auto_apply_on_mondays: () -> self
+
+        # Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_tuesdays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-tuesdays</tt>.
+        def clear_auto_apply_on_tuesdays: () -> self
+
+        # Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_wednesdays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-wednesdays</tt>.
+        def clear_auto_apply_on_wednesdays: () -> self
+
+        # Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_thursdays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-thursdays</tt>.
+        def clear_auto_apply_on_thursdays: () -> self
+
+        # Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_fridays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-fridays</tt>.
+        def clear_auto_apply_on_fridays: () -> self
+
+        # Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_saturdays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-saturdays</tt>.
+        def clear_auto_apply_on_saturdays: () -> self
+
+        # Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+        def auto_apply_on_sundays=: (bool value) -> bool
+        # Clears <tt>auto-apply-on-sundays</tt>.
+        def clear_auto_apply_on_sundays: () -> self
+
+        # Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+        def auto_apply_at_all_times=: (bool value) -> bool
+        # Clears <tt>auto-apply-at-all-times</tt>.
+        def clear_auto_apply_at_all_times: () -> self
+
+        # Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+        def auto_apply_start_time=: (String value) -> String
+        # Clears <tt>auto-apply-start-time</tt>.
+        def clear_auto_apply_start_time: () -> self
+
+        # Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+        def auto_apply_end_time=: (String value) -> String
+        # Clears <tt>auto-apply-end-time</tt>.
+        def clear_auto_apply_end_time: () -> self
 
         # Minimum accuracy of signatures that are added automatically.
         def minimum_accuracy_for_auto_added_signatures=: (String value) -> String

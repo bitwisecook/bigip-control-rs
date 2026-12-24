@@ -685,6 +685,142 @@ impl<'v> Policy<'v> {
         self.0.text("learning-mode")
     }
 
+    /// Allowed response status codes. One code on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allowed_response_codes(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allowed-response-codes")
+    }
+
+    /// Custom XFF headers. One header on each line.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn custom_xff_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("custom-xff-headers")
+    }
+
+    /// Dynamic session ID in the URL.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn use_dynamic_session_id_in_url(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("use-dynamic-session-id-in-url")
+    }
+
+    /// Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn dynamic_session_id_in_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-session-id-in-url")
+    }
+
+    /// Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn dynamic_session_id_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-session-id-description")
+    }
+
+    /// Automatic apply: frequency.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auto-apply-frequency")
+    }
+
+    /// Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_all_days(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-all-days")
+    }
+
+    /// Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_mondays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-mondays")
+    }
+
+    /// Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_tuesdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-tuesdays")
+    }
+
+    /// Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_wednesdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-wednesdays")
+    }
+
+    /// Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_thursdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-thursdays")
+    }
+
+    /// Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_fridays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-fridays")
+    }
+
+    /// Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_saturdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-saturdays")
+    }
+
+    /// Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_on_sundays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-sundays")
+    }
+
+    /// Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_at_all_times(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-at-all-times")
+    }
+
+    /// Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auto-apply-start-time")
+    }
+
+    /// Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_apply_end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auto-apply-end-time")
+    }
+
     /// Minimum accuracy of signatures that are added automatically.
     ///
     /// # Errors
@@ -1164,6 +1300,250 @@ impl PolicyEdit<'_> {
     /// Clears `learning-mode`.
     pub fn clear_learning_mode(&mut self) -> &mut Self {
         self.0.clear("learning-mode");
+        self
+    }
+
+    /// Sets `allowed-response-codes`.
+    ///
+    /// Allowed response status codes. One code on each line. The order has no meaning.
+    pub fn set_allowed_response_codes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("allowed-response-codes", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allowed-response-codes`.
+    pub fn clear_allowed_response_codes(&mut self) -> &mut Self {
+        self.0.clear("allowed-response-codes");
+        self
+    }
+
+    /// Sets `custom-xff-headers`.
+    ///
+    /// Custom XFF headers. One header on each line.
+    pub fn set_custom_xff_headers(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("custom-xff-headers", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `custom-xff-headers`.
+    pub fn clear_custom_xff_headers(&mut self) -> &mut Self {
+        self.0.clear("custom-xff-headers");
+        self
+    }
+
+    /// Sets `use-dynamic-session-id-in-url`.
+    ///
+    /// Dynamic session ID in the URL.
+    pub fn set_use_dynamic_session_id_in_url(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("use-dynamic-session-id-in-url", Value::Flag(value));
+        self
+    }
+
+    /// Clears `use-dynamic-session-id-in-url`.
+    pub fn clear_use_dynamic_session_id_in_url(&mut self) -> &mut Self {
+        self.0.clear("use-dynamic-session-id-in-url");
+        self
+    }
+
+    /// Sets `dynamic-session-id-in-url`.
+    ///
+    /// Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    pub fn set_dynamic_session_id_in_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("dynamic-session-id-in-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `dynamic-session-id-in-url`.
+    pub fn clear_dynamic_session_id_in_url(&mut self) -> &mut Self {
+        self.0.clear("dynamic-session-id-in-url");
+        self
+    }
+
+    /// Sets `dynamic-session-id-description`.
+    ///
+    /// Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    pub fn set_dynamic_session_id_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("dynamic-session-id-description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `dynamic-session-id-description`.
+    pub fn clear_dynamic_session_id_description(&mut self) -> &mut Self {
+        self.0.clear("dynamic-session-id-description");
+        self
+    }
+
+    /// Sets `auto-apply-frequency`.
+    ///
+    /// Automatic apply: frequency.
+    pub fn set_auto_apply_frequency(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("auto-apply-frequency", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `auto-apply-frequency`.
+    pub fn clear_auto_apply_frequency(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-frequency");
+        self
+    }
+
+    /// Sets `auto-apply-on-all-days`.
+    ///
+    /// Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    pub fn set_auto_apply_on_all_days(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-all-days", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-all-days`.
+    pub fn clear_auto_apply_on_all_days(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-all-days");
+        self
+    }
+
+    /// Sets `auto-apply-on-mondays`.
+    ///
+    /// Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_mondays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-mondays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-mondays`.
+    pub fn clear_auto_apply_on_mondays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-mondays");
+        self
+    }
+
+    /// Sets `auto-apply-on-tuesdays`.
+    ///
+    /// Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_tuesdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-tuesdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-tuesdays`.
+    pub fn clear_auto_apply_on_tuesdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-tuesdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-wednesdays`.
+    ///
+    /// Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_wednesdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-wednesdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-wednesdays`.
+    pub fn clear_auto_apply_on_wednesdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-wednesdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-thursdays`.
+    ///
+    /// Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_thursdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-thursdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-thursdays`.
+    pub fn clear_auto_apply_on_thursdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-thursdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-fridays`.
+    ///
+    /// Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_fridays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-fridays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-fridays`.
+    pub fn clear_auto_apply_on_fridays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-fridays");
+        self
+    }
+
+    /// Sets `auto-apply-on-saturdays`.
+    ///
+    /// Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_saturdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-saturdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-saturdays`.
+    pub fn clear_auto_apply_on_saturdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-saturdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-sundays`.
+    ///
+    /// Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_sundays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-sundays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-sundays`.
+    pub fn clear_auto_apply_on_sundays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-sundays");
+        self
+    }
+
+    /// Sets `auto-apply-at-all-times`.
+    ///
+    /// Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    pub fn set_auto_apply_at_all_times(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-at-all-times", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-at-all-times`.
+    pub fn clear_auto_apply_at_all_times(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-at-all-times");
+        self
+    }
+
+    /// Sets `auto-apply-start-time`.
+    ///
+    /// Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    pub fn set_auto_apply_start_time(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("auto-apply-start-time", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `auto-apply-start-time`.
+    pub fn clear_auto_apply_start_time(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-start-time");
+        self
+    }
+
+    /// Sets `auto-apply-end-time`.
+    ///
+    /// Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    pub fn set_auto_apply_end_time(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("auto-apply-end-time", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `auto-apply-end-time`.
+    pub fn clear_auto_apply_end_time(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-end-time");
         self
     }
 

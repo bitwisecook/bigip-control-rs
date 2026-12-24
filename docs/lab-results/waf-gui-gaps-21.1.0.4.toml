@@ -231,27 +231,10 @@ verdict = "setting"
 part = "policy"
 page = "generalSettings"
 controls = [
-  "addAllowedResponseCodeInput",
-  "addCustomXffHeaderInput",
   "allowedGeolocations",
   "antivirusXmlProfiles",
   "disallowedGeolocations",
-  "policy.general.dynamicSessionIdDescription",
-  "policy.general.dynamicSessionIdInUrl",
-  "policy.general.useDynamicSessionIdInUrl",
   "policy.serverTechnologies",
-  "policy['policy-builder'].autoApply.applyAtAllTimes",
-  "policy['policy-builder'].autoApply.applyOnAllDays",
-  "policy['policy-builder'].autoApply.applyOnFridays",
-  "policy['policy-builder'].autoApply.applyOnMondays",
-  "policy['policy-builder'].autoApply.applyOnSaturdays",
-  "policy['policy-builder'].autoApply.applyOnSundays",
-  "policy['policy-builder'].autoApply.applyOnThursdays",
-  "policy['policy-builder'].autoApply.applyOnTuesdays",
-  "policy['policy-builder'].autoApply.applyOnWednesdays",
-  "policy['policy-builder'].autoApply.endTime",
-  "policy['policy-builder'].autoApply.frequency",
-  "policy['policy-builder'].autoApply.startTime",
 ]
 
 [[gap]]

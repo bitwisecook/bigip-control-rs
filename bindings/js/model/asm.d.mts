@@ -750,6 +750,40 @@ export class Policy extends $kinds.KindObject {
   get fullyAutomaticLearning(): boolean | null;
   /** Learning mode. */
   get learningMode(): string | null;
+  /** Allowed response status codes. One code on each line. The order has no meaning. */
+  get allowedResponseCodes(): string | null;
+  /** Custom XFF headers. One header on each line. */
+  get customXffHeaders(): string | null;
+  /** Dynamic session ID in the URL. */
+  get useDynamicSessionIdInUrl(): boolean | null;
+  /** Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
+  get dynamicSessionIdInUrl(): string | null;
+  /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
+  get dynamicSessionIdDescription(): string | null;
+  /** Automatic apply: frequency. */
+  get autoApplyFrequency(): string | null;
+  /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+  get autoApplyOnAllDays(): boolean | null;
+  /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnMondays(): boolean | null;
+  /** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnTuesdays(): boolean | null;
+  /** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnWednesdays(): boolean | null;
+  /** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnThursdays(): boolean | null;
+  /** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnFridays(): boolean | null;
+  /** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnSaturdays(): boolean | null;
+  /** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnSundays(): boolean | null;
+  /** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+  get autoApplyAtAllTimes(): boolean | null;
+  /** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
+  get autoApplyStartTime(): string | null;
+  /** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
+  get autoApplyEndTime(): string | null;
   /** Minimum accuracy of signatures that are added automatically. */
   get minimumAccuracyForAutoAddedSignatures(): string | null;
   /** Signature staging. */
@@ -909,6 +943,91 @@ export class PolicyEdit extends $kinds.KindEdit {
   set learningMode(value: string);
   /** Clears `learning-mode`. */
   clearLearningMode(): void;
+  /** Allowed response status codes. One code on each line. The order has no meaning. */
+  get allowedResponseCodes(): never;
+  set allowedResponseCodes(value: string);
+  /** Clears `allowed-response-codes`. */
+  clearAllowedResponseCodes(): void;
+  /** Custom XFF headers. One header on each line. */
+  get customXffHeaders(): never;
+  set customXffHeaders(value: string);
+  /** Clears `custom-xff-headers`. */
+  clearCustomXffHeaders(): void;
+  /** Dynamic session ID in the URL. */
+  get useDynamicSessionIdInUrl(): never;
+  set useDynamicSessionIdInUrl(value: boolean);
+  /** Clears `use-dynamic-session-id-in-url`. */
+  clearUseDynamicSessionIdInUrl(): void;
+  /** Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
+  get dynamicSessionIdInUrl(): never;
+  set dynamicSessionIdInUrl(value: string);
+  /** Clears `dynamic-session-id-in-url`. */
+  clearDynamicSessionIdInUrl(): void;
+  /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
+  get dynamicSessionIdDescription(): never;
+  set dynamicSessionIdDescription(value: string);
+  /** Clears `dynamic-session-id-description`. */
+  clearDynamicSessionIdDescription(): void;
+  /** Automatic apply: frequency. */
+  get autoApplyFrequency(): never;
+  set autoApplyFrequency(value: string);
+  /** Clears `auto-apply-frequency`. */
+  clearAutoApplyFrequency(): void;
+  /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+  get autoApplyOnAllDays(): never;
+  set autoApplyOnAllDays(value: boolean);
+  /** Clears `auto-apply-on-all-days`. */
+  clearAutoApplyOnAllDays(): void;
+  /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnMondays(): never;
+  set autoApplyOnMondays(value: boolean);
+  /** Clears `auto-apply-on-mondays`. */
+  clearAutoApplyOnMondays(): void;
+  /** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnTuesdays(): never;
+  set autoApplyOnTuesdays(value: boolean);
+  /** Clears `auto-apply-on-tuesdays`. */
+  clearAutoApplyOnTuesdays(): void;
+  /** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnWednesdays(): never;
+  set autoApplyOnWednesdays(value: boolean);
+  /** Clears `auto-apply-on-wednesdays`. */
+  clearAutoApplyOnWednesdays(): void;
+  /** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnThursdays(): never;
+  set autoApplyOnThursdays(value: boolean);
+  /** Clears `auto-apply-on-thursdays`. */
+  clearAutoApplyOnThursdays(): void;
+  /** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnFridays(): never;
+  set autoApplyOnFridays(value: boolean);
+  /** Clears `auto-apply-on-fridays`. */
+  clearAutoApplyOnFridays(): void;
+  /** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnSaturdays(): never;
+  set autoApplyOnSaturdays(value: boolean);
+  /** Clears `auto-apply-on-saturdays`. */
+  clearAutoApplyOnSaturdays(): void;
+  /** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
+  get autoApplyOnSundays(): never;
+  set autoApplyOnSundays(value: boolean);
+  /** Clears `auto-apply-on-sundays`. */
+  clearAutoApplyOnSundays(): void;
+  /** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
+  get autoApplyAtAllTimes(): never;
+  set autoApplyAtAllTimes(value: boolean);
+  /** Clears `auto-apply-at-all-times`. */
+  clearAutoApplyAtAllTimes(): void;
+  /** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
+  get autoApplyStartTime(): never;
+  set autoApplyStartTime(value: string);
+  /** Clears `auto-apply-start-time`. */
+  clearAutoApplyStartTime(): void;
+  /** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
+  get autoApplyEndTime(): never;
+  set autoApplyEndTime(value: string);
+  /** Clears `auto-apply-end-time`. */
+  clearAutoApplyEndTime(): void;
   /** Minimum accuracy of signatures that are added automatically. */
   get minimumAccuracyForAutoAddedSignatures(): never;
   set minimumAccuracyForAutoAddedSignatures(value: string);

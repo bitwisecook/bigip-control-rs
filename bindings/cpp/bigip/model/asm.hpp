@@ -1313,6 +1313,56 @@ class Policy : public ::bigip::model::Object {
     ::std::optional<bool> fully_automatic_learning() const { return flag_("fully-automatic-learning"); }
     /** Learning mode. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> learning_mode() const { return text_("learning-mode"); }
+    /** Allowed response status codes. One code on each line. The order has no meaning. @throws bigip::not_loaded_error
+     * If the load did not read it. */
+    ::std::optional<::std::string> allowed_response_codes() const { return text_("allowed-response-codes"); }
+    /** Custom XFF headers. One header on each line. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> custom_xff_headers() const { return text_("custom-xff-headers"); }
+    /** Dynamic session ID in the URL. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> use_dynamic_session_id_in_url() const { return flag_("use-dynamic-session-id-in-url"); }
+    /** Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+     * @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_session_id_in_url() const { return text_("dynamic-session-id-in-url"); }
+    /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> dynamic_session_id_description() const {
+        return text_("dynamic-session-id-description");
+    }
+    /** Automatic apply: frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> auto_apply_frequency() const { return text_("auto-apply-frequency"); }
+    /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_all_days() const { return flag_("auto-apply-on-all-days"); }
+    /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_mondays() const { return flag_("auto-apply-on-mondays"); }
+    /** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_tuesdays() const { return flag_("auto-apply-on-tuesdays"); }
+    /** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_wednesdays() const { return flag_("auto-apply-on-wednesdays"); }
+    /** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_thursdays() const { return flag_("auto-apply-on-thursdays"); }
+    /** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_fridays() const { return flag_("auto-apply-on-fridays"); }
+    /** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_saturdays() const { return flag_("auto-apply-on-saturdays"); }
+    /** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-on-all-days is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_on_sundays() const { return flag_("auto-apply-on-sundays"); }
+    /** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_apply_at_all_times() const { return flag_("auto-apply-at-all-times"); }
+    /** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-at-all-times is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> auto_apply_start_time() const { return text_("auto-apply-start-time"); }
+    /** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and
+     * auto-apply-at-all-times is false. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> auto_apply_end_time() const { return text_("auto-apply-end-time"); }
     /** Minimum accuracy of signatures that are added automatically. @throws bigip::not_loaded_error If the load did not
      * read it. */
     ::std::optional<::std::string> minimum_accuracy_for_auto_added_signatures() const {
@@ -1496,6 +1546,88 @@ class PolicyEdit : public ::bigip::model::Edit {
     void learning_mode(::std::string_view value) { assign_("learning-mode", ::bigip::Value(value)); }
     /** Gives `learning-mode` back its default. */
     void clear_learning_mode() { unset_("learning-mode"); }
+    /** Sets `allowed-response-codes`. */
+    void allowed_response_codes(::std::string_view value) { assign_("allowed-response-codes", ::bigip::Value(value)); }
+    /** Gives `allowed-response-codes` back its default. */
+    void clear_allowed_response_codes() { unset_("allowed-response-codes"); }
+    /** Sets `custom-xff-headers`. */
+    void custom_xff_headers(::std::string_view value) { assign_("custom-xff-headers", ::bigip::Value(value)); }
+    /** Gives `custom-xff-headers` back its default. */
+    void clear_custom_xff_headers() { unset_("custom-xff-headers"); }
+    /** Sets `use-dynamic-session-id-in-url`. */
+    void use_dynamic_session_id_in_url(bool value) { assign_("use-dynamic-session-id-in-url", ::bigip::Value(value)); }
+    void use_dynamic_session_id_in_url(const char *) = delete;
+    /** Gives `use-dynamic-session-id-in-url` back its default. */
+    void clear_use_dynamic_session_id_in_url() { unset_("use-dynamic-session-id-in-url"); }
+    /** Sets `dynamic-session-id-in-url`. */
+    void dynamic_session_id_in_url(::std::string_view value) {
+        assign_("dynamic-session-id-in-url", ::bigip::Value(value));
+    }
+    /** Gives `dynamic-session-id-in-url` back its default. */
+    void clear_dynamic_session_id_in_url() { unset_("dynamic-session-id-in-url"); }
+    /** Sets `dynamic-session-id-description`. */
+    void dynamic_session_id_description(::std::string_view value) {
+        assign_("dynamic-session-id-description", ::bigip::Value(value));
+    }
+    /** Gives `dynamic-session-id-description` back its default. */
+    void clear_dynamic_session_id_description() { unset_("dynamic-session-id-description"); }
+    /** Sets `auto-apply-frequency`. */
+    void auto_apply_frequency(::std::string_view value) { assign_("auto-apply-frequency", ::bigip::Value(value)); }
+    /** Gives `auto-apply-frequency` back its default. */
+    void clear_auto_apply_frequency() { unset_("auto-apply-frequency"); }
+    /** Sets `auto-apply-on-all-days`. */
+    void auto_apply_on_all_days(bool value) { assign_("auto-apply-on-all-days", ::bigip::Value(value)); }
+    void auto_apply_on_all_days(const char *) = delete;
+    /** Gives `auto-apply-on-all-days` back its default. */
+    void clear_auto_apply_on_all_days() { unset_("auto-apply-on-all-days"); }
+    /** Sets `auto-apply-on-mondays`. */
+    void auto_apply_on_mondays(bool value) { assign_("auto-apply-on-mondays", ::bigip::Value(value)); }
+    void auto_apply_on_mondays(const char *) = delete;
+    /** Gives `auto-apply-on-mondays` back its default. */
+    void clear_auto_apply_on_mondays() { unset_("auto-apply-on-mondays"); }
+    /** Sets `auto-apply-on-tuesdays`. */
+    void auto_apply_on_tuesdays(bool value) { assign_("auto-apply-on-tuesdays", ::bigip::Value(value)); }
+    void auto_apply_on_tuesdays(const char *) = delete;
+    /** Gives `auto-apply-on-tuesdays` back its default. */
+    void clear_auto_apply_on_tuesdays() { unset_("auto-apply-on-tuesdays"); }
+    /** Sets `auto-apply-on-wednesdays`. */
+    void auto_apply_on_wednesdays(bool value) { assign_("auto-apply-on-wednesdays", ::bigip::Value(value)); }
+    void auto_apply_on_wednesdays(const char *) = delete;
+    /** Gives `auto-apply-on-wednesdays` back its default. */
+    void clear_auto_apply_on_wednesdays() { unset_("auto-apply-on-wednesdays"); }
+    /** Sets `auto-apply-on-thursdays`. */
+    void auto_apply_on_thursdays(bool value) { assign_("auto-apply-on-thursdays", ::bigip::Value(value)); }
+    void auto_apply_on_thursdays(const char *) = delete;
+    /** Gives `auto-apply-on-thursdays` back its default. */
+    void clear_auto_apply_on_thursdays() { unset_("auto-apply-on-thursdays"); }
+    /** Sets `auto-apply-on-fridays`. */
+    void auto_apply_on_fridays(bool value) { assign_("auto-apply-on-fridays", ::bigip::Value(value)); }
+    void auto_apply_on_fridays(const char *) = delete;
+    /** Gives `auto-apply-on-fridays` back its default. */
+    void clear_auto_apply_on_fridays() { unset_("auto-apply-on-fridays"); }
+    /** Sets `auto-apply-on-saturdays`. */
+    void auto_apply_on_saturdays(bool value) { assign_("auto-apply-on-saturdays", ::bigip::Value(value)); }
+    void auto_apply_on_saturdays(const char *) = delete;
+    /** Gives `auto-apply-on-saturdays` back its default. */
+    void clear_auto_apply_on_saturdays() { unset_("auto-apply-on-saturdays"); }
+    /** Sets `auto-apply-on-sundays`. */
+    void auto_apply_on_sundays(bool value) { assign_("auto-apply-on-sundays", ::bigip::Value(value)); }
+    void auto_apply_on_sundays(const char *) = delete;
+    /** Gives `auto-apply-on-sundays` back its default. */
+    void clear_auto_apply_on_sundays() { unset_("auto-apply-on-sundays"); }
+    /** Sets `auto-apply-at-all-times`. */
+    void auto_apply_at_all_times(bool value) { assign_("auto-apply-at-all-times", ::bigip::Value(value)); }
+    void auto_apply_at_all_times(const char *) = delete;
+    /** Gives `auto-apply-at-all-times` back its default. */
+    void clear_auto_apply_at_all_times() { unset_("auto-apply-at-all-times"); }
+    /** Sets `auto-apply-start-time`. */
+    void auto_apply_start_time(::std::string_view value) { assign_("auto-apply-start-time", ::bigip::Value(value)); }
+    /** Gives `auto-apply-start-time` back its default. */
+    void clear_auto_apply_start_time() { unset_("auto-apply-start-time"); }
+    /** Sets `auto-apply-end-time`. */
+    void auto_apply_end_time(::std::string_view value) { assign_("auto-apply-end-time", ::bigip::Value(value)); }
+    /** Gives `auto-apply-end-time` back its default. */
+    void clear_auto_apply_end_time() { unset_("auto-apply-end-time"); }
     /** Sets `minimum-accuracy-for-auto-added-signatures`. */
     void minimum_accuracy_for_auto_added_signatures(::std::string_view value) {
         assign_("minimum-accuracy-for-auto-added-signatures", ::bigip::Value(value));

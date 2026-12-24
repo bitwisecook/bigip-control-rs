@@ -1036,3 +1036,173 @@ build = "21.1.0.4-0.0.3"
 page = "csrfProtectionForm"
 control = "$ctrl.csrf.config.sslOnly"
 field = "asm/policy#csrf-ssl-only"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/addAllowedResponseCodeInput"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.addAllowedResponseCodeInput"
+field = "asm/policy#allowed-response-codes"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/addCustomXffHeaderInput"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.addCustomXffHeaderInput"
+field = "asm/policy#custom-xff-headers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-dynamicSessionIdDescription"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.dynamicSessionIdDescription"
+field = "asm/policy#dynamic-session-id-description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-dynamicSessionIdInUrl"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.dynamicSessionIdInUrl"
+field = "asm/policy#dynamic-session-id-in-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-general-useDynamicSessionIdInUrl"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.general.useDynamicSessionIdInUrl"
+field = "asm/policy#use-dynamic-session-id-in-url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyAtAllTimes"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyAtAllTimes"
+field = "asm/policy#auto-apply-at-all-times"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnAllDays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnAllDays"
+field = "asm/policy#auto-apply-on-all-days"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnFridays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnFridays"
+field = "asm/policy#auto-apply-on-fridays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnMondays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnMondays"
+field = "asm/policy#auto-apply-on-mondays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnSaturdays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnSaturdays"
+field = "asm/policy#auto-apply-on-saturdays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnSundays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnSundays"
+field = "asm/policy#auto-apply-on-sundays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnThursdays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnThursdays"
+field = "asm/policy#auto-apply-on-thursdays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnTuesdays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnTuesdays"
+field = "asm/policy#auto-apply-on-tuesdays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-applyOnWednesdays"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.applyOnWednesdays"
+field = "asm/policy#auto-apply-on-wednesdays"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-endTime"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.endTime"
+field = "asm/policy#auto-apply-end-time"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-frequency"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.frequency"
+field = "asm/policy#auto-apply-frequency"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-policy-builder-autoApply-startTime"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['policy-builder'].autoApply.startTime"
+field = "asm/policy#auto-apply-start-time"

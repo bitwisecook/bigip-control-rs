@@ -24,6 +24,7 @@ pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
+pub mod waf;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -510,6 +511,7 @@ pub fn plan_with(
         }
         planner.edit(edit);
     }
+    waf::clear_details(baselines, &mut planner.plan);
     names::check(baselines, edits, &mut planner.plan);
     parts::check_places(baselines, &mut planner.plan);
     parts::check_waf_rules(baselines, &mut planner.plan);

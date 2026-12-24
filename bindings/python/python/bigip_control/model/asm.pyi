@@ -699,6 +699,57 @@ class Policy(Object):
     def learning_mode(self) -> str | None:
         """Learning mode."""
     @property
+    def allowed_response_codes(self) -> str | None:
+        """Allowed response status codes. One code on each line. The order has no meaning."""
+    @property
+    def custom_xff_headers(self) -> str | None:
+        """Custom XFF headers. One header on each line."""
+    @property
+    def use_dynamic_session_id_in_url(self) -> bool | None:
+        """Dynamic session ID in the URL."""
+    @property
+    def dynamic_session_id_in_url(self) -> str | None:
+        """Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true."""
+    @property
+    def dynamic_session_id_description(self) -> str | None:
+        """Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true."""
+    @property
+    def auto_apply_frequency(self) -> str | None:
+        """Automatic apply: frequency."""
+    @property
+    def auto_apply_on_all_days(self) -> bool | None:
+        """Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled."""
+    @property
+    def auto_apply_on_mondays(self) -> bool | None:
+        """Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_on_tuesdays(self) -> bool | None:
+        """Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_on_wednesdays(self) -> bool | None:
+        """Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_on_thursdays(self) -> bool | None:
+        """Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_on_fridays(self) -> bool | None:
+        """Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_on_saturdays(self) -> bool | None:
+        """Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_on_sundays(self) -> bool | None:
+        """Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    @property
+    def auto_apply_at_all_times(self) -> bool | None:
+        """Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled."""
+    @property
+    def auto_apply_start_time(self) -> str | None:
+        """Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."""
+    @property
+    def auto_apply_end_time(self) -> str | None:
+        """Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."""
+    @property
     def minimum_accuracy_for_auto_added_signatures(self) -> str | None:
         """Minimum accuracy of signatures that are added automatically."""
     @property
@@ -921,6 +972,125 @@ class PolicyEdit(Edit):
         """Learning mode."""
     def clear_learning_mode(self) -> None:
         """Clears ``learning-mode``."""
+    @property
+    def allowed_response_codes(self) -> str | None: ...
+    @allowed_response_codes.setter
+    def allowed_response_codes(self, value: str) -> None:
+        """Allowed response status codes. One code on each line. The order has no meaning."""
+    def clear_allowed_response_codes(self) -> None:
+        """Clears ``allowed-response-codes``."""
+    @property
+    def custom_xff_headers(self) -> str | None: ...
+    @custom_xff_headers.setter
+    def custom_xff_headers(self, value: str) -> None:
+        """Custom XFF headers. One header on each line."""
+    def clear_custom_xff_headers(self) -> None:
+        """Clears ``custom-xff-headers``."""
+    @property
+    def use_dynamic_session_id_in_url(self) -> bool | None: ...
+    @use_dynamic_session_id_in_url.setter
+    def use_dynamic_session_id_in_url(self, value: bool) -> None:
+        """Dynamic session ID in the URL."""
+    def clear_use_dynamic_session_id_in_url(self) -> None:
+        """Clears ``use-dynamic-session-id-in-url``."""
+    @property
+    def dynamic_session_id_in_url(self) -> str | None: ...
+    @dynamic_session_id_in_url.setter
+    def dynamic_session_id_in_url(self, value: str) -> None:
+        """Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true."""
+    def clear_dynamic_session_id_in_url(self) -> None:
+        """Clears ``dynamic-session-id-in-url``."""
+    @property
+    def dynamic_session_id_description(self) -> str | None: ...
+    @dynamic_session_id_description.setter
+    def dynamic_session_id_description(self, value: str) -> None:
+        """Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true."""
+    def clear_dynamic_session_id_description(self) -> None:
+        """Clears ``dynamic-session-id-description``."""
+    @property
+    def auto_apply_frequency(self) -> str | None: ...
+    @auto_apply_frequency.setter
+    def auto_apply_frequency(self, value: str) -> None:
+        """Automatic apply: frequency."""
+    def clear_auto_apply_frequency(self) -> None:
+        """Clears ``auto-apply-frequency``."""
+    @property
+    def auto_apply_on_all_days(self) -> bool | None: ...
+    @auto_apply_on_all_days.setter
+    def auto_apply_on_all_days(self, value: bool) -> None:
+        """Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled."""
+    def clear_auto_apply_on_all_days(self) -> None:
+        """Clears ``auto-apply-on-all-days``."""
+    @property
+    def auto_apply_on_mondays(self) -> bool | None: ...
+    @auto_apply_on_mondays.setter
+    def auto_apply_on_mondays(self, value: bool) -> None:
+        """Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_mondays(self) -> None:
+        """Clears ``auto-apply-on-mondays``."""
+    @property
+    def auto_apply_on_tuesdays(self) -> bool | None: ...
+    @auto_apply_on_tuesdays.setter
+    def auto_apply_on_tuesdays(self, value: bool) -> None:
+        """Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_tuesdays(self) -> None:
+        """Clears ``auto-apply-on-tuesdays``."""
+    @property
+    def auto_apply_on_wednesdays(self) -> bool | None: ...
+    @auto_apply_on_wednesdays.setter
+    def auto_apply_on_wednesdays(self, value: bool) -> None:
+        """Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_wednesdays(self) -> None:
+        """Clears ``auto-apply-on-wednesdays``."""
+    @property
+    def auto_apply_on_thursdays(self) -> bool | None: ...
+    @auto_apply_on_thursdays.setter
+    def auto_apply_on_thursdays(self, value: bool) -> None:
+        """Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_thursdays(self) -> None:
+        """Clears ``auto-apply-on-thursdays``."""
+    @property
+    def auto_apply_on_fridays(self) -> bool | None: ...
+    @auto_apply_on_fridays.setter
+    def auto_apply_on_fridays(self, value: bool) -> None:
+        """Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_fridays(self) -> None:
+        """Clears ``auto-apply-on-fridays``."""
+    @property
+    def auto_apply_on_saturdays(self) -> bool | None: ...
+    @auto_apply_on_saturdays.setter
+    def auto_apply_on_saturdays(self, value: bool) -> None:
+        """Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_saturdays(self) -> None:
+        """Clears ``auto-apply-on-saturdays``."""
+    @property
+    def auto_apply_on_sundays(self) -> bool | None: ...
+    @auto_apply_on_sundays.setter
+    def auto_apply_on_sundays(self, value: bool) -> None:
+        """Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."""
+    def clear_auto_apply_on_sundays(self) -> None:
+        """Clears ``auto-apply-on-sundays``."""
+    @property
+    def auto_apply_at_all_times(self) -> bool | None: ...
+    @auto_apply_at_all_times.setter
+    def auto_apply_at_all_times(self, value: bool) -> None:
+        """Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled."""
+    def clear_auto_apply_at_all_times(self) -> None:
+        """Clears ``auto-apply-at-all-times``."""
+    @property
+    def auto_apply_start_time(self) -> str | None: ...
+    @auto_apply_start_time.setter
+    def auto_apply_start_time(self, value: str) -> None:
+        """Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."""
+    def clear_auto_apply_start_time(self) -> None:
+        """Clears ``auto-apply-start-time``."""
+    @property
+    def auto_apply_end_time(self) -> str | None: ...
+    @auto_apply_end_time.setter
+    def auto_apply_end_time(self, value: str) -> None:
+        """Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."""
+    def clear_auto_apply_end_time(self) -> None:
+        """Clears ``auto-apply-end-time``."""
     @property
     def minimum_accuracy_for_auto_added_signatures(self) -> str | None: ...
     @minimum_accuracy_for_auto_added_signatures.setter
