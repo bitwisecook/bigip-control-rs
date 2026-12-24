@@ -1778,7 +1778,7 @@ export type NatSourceTranslationSpec<S extends $.Scope = $.Scope> = {
   /** eif-timeout. */
   readonly "eif-timeout"?: $.Value<S, number>;
   /** exclude-address-lists. */
-  readonly "exclude-address-lists"?: $.Links<
+  readonly "exclude-address-lists"?: $.Refs<
     S,
     "net/address-list" | "security/firewall/address-list"
   >;
@@ -2016,7 +2016,7 @@ export type SshSshpluginStatsSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `security/zone`. */
 export type ZoneSpec<S extends $.Scope = $.Scope> = {
   /** vlans. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;

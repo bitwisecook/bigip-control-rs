@@ -1706,7 +1706,7 @@ export type LsnPoolSpec<S extends $.Scope = $.Scope> = {
   /** translation-port-range. */
   readonly "translation-port-range"?: $.Value<S, number>;
   /** egress-interfaces. */
-  readonly "egress-interfaces"?: $.Links<
+  readonly "egress-interfaces"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;
@@ -4512,7 +4512,7 @@ export type NatSpec<S extends $.Scope = $.Scope> = {
   /** vlans-enabled. */
   readonly "vlans-enabled"?: $.Value<S, boolean>;
   /** vlans. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;
@@ -4552,7 +4552,7 @@ export type NodeSpec<S extends $.Scope = $.Scope> = {
   /** Dynamic ratio. Default: `1`. */
   readonly "dynamic-ratio"?: $.Value<S, number>;
   /** Health monitors. Default: `default`. */
-  readonly "monitor"?: $.Links<S, `ltm/monitor/${string}`, "none">;
+  readonly "monitor"?: $.Refs<S, `ltm/monitor/${string}`, "none">;
   /** Delay timeout. Default: `0`. */
   readonly "delay-timeout"?: $.Value<S, number>;
   /** Ratio. Default: `1`. */
@@ -5555,7 +5555,7 @@ export type PoolSpec<S extends $.Scope = $.Scope> = {
   /** Allow SNAT. Default: `yes`. */
   readonly "allow-snat"?: $.Value<S, "yes" | "no">;
   /** Health monitors. */
-  readonly "monitor"?: $.Links<S, `ltm/monitor/${string}`>;
+  readonly "monitor"?: $.Refs<S, `ltm/monitor/${string}`>;
   /** Autoscale group ID. */
   readonly "autoscale-group-id"?: $.Value<S, string>;
   /** Gateway failsafe device. */
@@ -6686,7 +6686,7 @@ export type ProfileHtmlSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** rules. */
-  readonly "rules"?: $.Links<S, `ltm/html-rule/${string}`>;
+  readonly "rules"?: $.Refs<S, `ltm/html-rule/${string}`>;
 };
 
 /** The components that a component of the kind `ltm/profile/html` uses. */
@@ -8982,7 +8982,7 @@ export type SnatSpec<S extends $.Scope = $.Scope> = {
   /** vlans-enabled. */
   readonly "vlans-enabled"?: $.Value<S, boolean>;
   /** vlans. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;
@@ -9315,7 +9315,7 @@ export type VirtualSpec<S extends $.Scope = $.Scope> = {
   /** Enforced firewall policy. Firewall policy actively applied to traffic. */
   readonly "fw-enforced-policy"?: $.Link<S, "security/firewall/policy">;
   /** VLANs and tunnels. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/vlan" | "net/vlan-group" | "net/tunnels/tunnel"
   >;

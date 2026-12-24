@@ -30,7 +30,7 @@ const components = {
   }),
   service: component("ltm/pool", "pool", {
     spec: {
-      "load-balancing-mode": "ratio-member", "min-up-members": 2, monitor: [{ ref: "health" }, "/Common/http"],
+      "load-balancing-mode": "ratio-member", "min-up-members": 2, monitor: [{ ref: "health" }],
       members: { "/Common/app:443": { address: "192.0.2.11", ratio: 3, monitor: "none" } },
     },
   }),

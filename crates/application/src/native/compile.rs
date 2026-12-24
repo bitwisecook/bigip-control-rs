@@ -301,6 +301,9 @@ fn compile_on(
                 .map(|content| content.artifact.clone()),
         });
         for edit in component_edits {
+            if edit.is_requirement() && edits.contains(&edit) {
+                continue;
+            }
             // Two components can use one entry, if both give it the same fields.
             if let Edit::Ensure { key, .. } = &edit
                 && let Some(other) = edits
@@ -317,7 +320,21 @@ fn compile_on(
             edits.push(edit);
         }
     }
-    for edit in &edits {
+    one_writer(&edits)?;
+    Ok(Workload {
+        application: document.application.clone(),
+        owner: document.owner.clone(),
+        authority: authority.into(),
+        resources,
+        dimensions,
+        bridges,
+        edits,
+    })
+}
+
+/// Refuses an entry that a table and a managed bridge both make.
+fn one_writer(edits: &[Edit]) -> Result<(), Problem> {
+    for edit in edits {
         if let Edit::Ensure { key, .. } = edit
             && edits
                 .iter()
@@ -328,15 +345,7 @@ fn compile_on(
             )));
         }
     }
-    Ok(Workload {
-        application: document.application.clone(),
-        owner: document.owner.clone(),
-        authority: authority.into(),
-        resources,
-        dimensions,
-        bridges,
-        edits,
-    })
+    Ok(())
 }
 
 fn key_of(
@@ -433,6 +442,8 @@ fn baseline_kind(kind: &str) -> bool {
         })
 }
 
+const SNAT_ADDRESS: &str = "ltm/snat-translation";
+
 type Dependencies = BTreeSet<String>;
 type Compiled<'a> = (&'a Instance<'a>, Vec<Edit>, Dependencies);
 
@@ -446,10 +457,8 @@ fn compile_component(
     let component = instance.component;
     let key = &inputs.keys[name];
     if component.management != Management::Managed {
-        return Ok((
-            vec![Edit::RequirePresent { key: key.clone() }],
-            BTreeSet::new(),
-        ));
+        let present = Edit::RequirePresent { key: key.clone() };
+        return Ok((vec![present], BTreeSet::new()));
     }
     let known = schema.get(&key.kind).expect("validated catalogue kind");
     let field = |name: &str| {
@@ -469,6 +478,7 @@ fn compile_component(
         inputs,
         authority,
         dependencies: BTreeSet::new(),
+        outside: BTreeSet::new(),
     };
     let mut desired = BTreeMap::new();
     let mut secret_edits = Vec::new();
@@ -541,7 +551,7 @@ fn compile_component(
     let entries = super::tables::edits(key, &spec, &used, &components, schema)?;
     links.entry_targets(&entries);
     edits.extend(entries);
-    Ok((edits, links.dependencies))
+    Ok(links.finish(edits))
 }
 
 /// The value of a field that takes no reference and no input.
@@ -639,7 +649,7 @@ fn spec_value(
     if let (Form::Link(kinds), Some(name)) = (&field.form, value.as_str())
         && name.starts_with('/')
     {
-        links.names(kinds, name);
+        links.outside(kinds, name);
         return Ok(Desired::Value(name.into()));
     }
     let candidate = match value {
@@ -678,6 +688,9 @@ struct Links<'a> {
     inputs: &'a Inputs<'a>,
     authority: &'a str,
     dependencies: Dependencies,
+    /// The objects that the document names only by their path. The plan requires
+    /// each of them, and writes and claims none.
+    outside: BTreeSet<ObjectRef>,
 }
 
 impl Links<'_> {
@@ -692,14 +705,41 @@ impl Links<'_> {
         }
     }
 
-    fn names(&mut self, kinds: &[Kind], name: &str) {
+    /// The edits after the requirements of the component, and what it needs first.
+    fn finish(self, edits: Vec<Edit>) -> (Vec<Edit>, Dependencies) {
+        let outside = self.outside.into_iter();
+        let required = outside.map(|key| Edit::RequirePresent { key });
+        (required.chain(edits).collect(), self.dependencies)
+    }
+
+    /// Requires an object that a path names, unless a component of the document
+    /// makes it. False if the path does not tell the kind of the object.
+    fn outside(&mut self, kinds: &[Kind], name: &str) -> bool {
+        if self.names(kinds, name) {
+            return true;
+        }
+        let [kind] = kinds else { return false };
+        let path = kind.path();
+        // The device makes the address of a SNAT pool with the pool, and it has
+        // the strategies itself.
+        if path.ends_with('*') || [SNAT_ADDRESS, "ltm/policy-strategy"].contains(&&*path) {
+            return false;
+        }
+        self.outside.insert(ObjectRef::new(kind.clone(), name));
+        true
+    }
+
+    fn names(&mut self, kinds: &[Kind], name: &str) -> bool {
         let provider = self.inputs.keys.iter().find(|(id, key)| {
             let placed = self.inputs.locations[*id];
             key.name.as_deref() == Some(name)
                 && kinds.iter().any(|kind| key.kind.is(kind))
                 && placed.is_none_or(|placed| placed == self.authority)
         });
-        self.dependencies.extend(provider.map(|(id, _)| id.clone()));
+        let provider = provider.map(|(id, _)| id.clone());
+        let found = provider.is_some();
+        self.dependencies.extend(provider);
+        found
     }
 
     /// The spec with the native name of each object that a rule names.
@@ -738,16 +778,19 @@ impl Links<'_> {
     /// can also be an address.
     fn resolve_values(&mut self, field: &Field, values: &[Json]) -> Result<Desired, Problem> {
         let kinds = field.form.targets();
-        let addresses = kinds
-            .iter()
-            .any(|kind| kind.path() == "ltm/snat-translation");
+        let addresses = kinds.iter().any(|kind| kind.path() == SNAT_ADDRESS);
         let mut names = Vec::new();
         for value in values {
             let text = value.as_str().filter(|name| {
                 name.starts_with('/') || addresses && name.parse::<std::net::IpAddr>().is_ok()
             });
             if let Some(name) = text {
-                self.names(kinds, name);
+                if !self.outside(kinds, name) && !addresses {
+                    return Err(invalid(format!(
+                        "{} names {name}, which can have more than one kind: add it to the document as a borrowed component",
+                        field.name
+                    )));
+                }
                 names.push(Value::from(name));
                 continue;
             }

@@ -287,7 +287,7 @@ export type LinkObjectSpec<S extends $.Scope = $.Scope> = {
   /** link-ratio. Default: `1`. */
   readonly "link-ratio"?: $.Value<S, number>;
   /** monitor. */
-  readonly "monitor"?: $.Links<S, `gtm/monitor/${string}`>;
+  readonly "monitor"?: $.Refs<S, `gtm/monitor/${string}`>;
   /** prepaid-segment. */
   readonly "prepaid-segment"?: $.Value<S, number>;
   /** service-provider. */
@@ -353,7 +353,7 @@ export type ListenerSpec<S extends $.Scope = $.Scope> = {
   /** rules. */
   readonly "rules"?: $.Links<S, "ltm/rule">;
   /** vlans. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;
@@ -392,7 +392,7 @@ export type ListenerDohProxySpec<S extends $.Scope = $.Scope> = {
   /** mask. */
   readonly "mask"?: $.Value<S, string>;
   /** persist. */
-  readonly "persist"?: $.Links<S, `ltm/persistence/${string}`>;
+  readonly "persist"?: $.Refs<S, `ltm/persistence/${string}`>;
   /** pool. */
   readonly "pool"?: $.Link<S, "ltm/pool">;
   /** port. */
@@ -406,7 +406,7 @@ export type ListenerDohProxySpec<S extends $.Scope = $.Scope> = {
   /** translate-port. */
   readonly "translate-port"?: $.Value<S, "enabled" | "disabled">;
   /** vlans. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;
@@ -445,7 +445,7 @@ export type ListenerDohServerSpec<S extends $.Scope = $.Scope> = {
   /** mask. */
   readonly "mask"?: $.Value<S, string>;
   /** persist. */
-  readonly "persist"?: $.Links<S, `ltm/persistence/${string}`>;
+  readonly "persist"?: $.Refs<S, `ltm/persistence/${string}`>;
   /** pool. */
   readonly "pool"?: $.Link<S, "ltm/pool">;
   /** port. */
@@ -459,7 +459,7 @@ export type ListenerDohServerSpec<S extends $.Scope = $.Scope> = {
   /** translate-port. */
   readonly "translate-port"?: $.Value<S, "enabled" | "disabled">;
   /** vlans. */
-  readonly "vlans"?: $.Links<
+  readonly "vlans"?: $.Refs<
     S,
     "net/tunnels/tunnel" | "net/vlan" | "net/vlan-group"
   >;
@@ -1908,7 +1908,7 @@ export type PoolASpec<S extends $.Scope = $.Scope> = {
   /** max-answers-returned. Default: `1`. */
   readonly "max-answers-returned"?: $.Value<S, number>;
   /** monitor. */
-  readonly "monitor"?: $.Links<S, `gtm/monitor/${string}`>;
+  readonly "monitor"?: $.Refs<S, `gtm/monitor/${string}`>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** qos-hit-ratio. Default: `5`. */
@@ -2066,7 +2066,7 @@ export type PoolAaaaSpec<S extends $.Scope = $.Scope> = {
   /** max-answers-returned. Default: `1`. */
   readonly "max-answers-returned"?: $.Value<S, number>;
   /** monitor. */
-  readonly "monitor"?: $.Links<S, `gtm/monitor/${string}`>;
+  readonly "monitor"?: $.Refs<S, `gtm/monitor/${string}`>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** qos-hit-ratio. Default: `5`. */
@@ -3045,7 +3045,7 @@ export type ServerSpec<S extends $.Scope = $.Scope> = {
   /** link-discovery. Default: `disabled`. */
   readonly "link-discovery"?: $.Value<S, $.Word<"disabled" | "enabled">>;
   /** monitor. */
-  readonly "monitor"?: $.Links<S, `gtm/monitor/${string}`>;
+  readonly "monitor"?: $.Refs<S, `gtm/monitor/${string}`>;
   /** prober-fallback. Default: `inherit`. */
   readonly "prober-fallback"?: $.Value<
     S,

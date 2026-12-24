@@ -4191,7 +4191,7 @@ export type PolicyPolicyItemSpec<S extends $.Scope = $.Scope> = {
   /** Item type. Default: `action`. */
   readonly "item-type"?: $.Value<S, string>;
   /** Agents. */
-  readonly "agents"?: $.Links<S, PolicyPolicyItemAgentsKind>;
+  readonly "agents"?: $.Refs<S, PolicyPolicyItemAgentsKind>;
 };
 
 /** The components that a component of the kind `apm/policy/policy-item` uses. */

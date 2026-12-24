@@ -233,11 +233,6 @@ components:
     spec: {rules: [/Common/_sys_https_redirect, {ref: redirect}, /P/last]}
   redirect: {kind: ltm/rule, role: edge, name: /P/redirect, spec: {code: 'when HTTP_REQUEST {}'}}
   last: {kind: ltm/rule, role: edge, name: /P/last, spec: {code: 'when HTTP_REQUEST {}'}}
-  service:
-    kind: ltm/pool
-    role: edge
-    name: /P/service
-    spec: {monitor: [/Common/http, /Common/tcp]}
   egress: {kind: ltm/snatpool, role: edge, name: /P/egress, spec: {members: [192.0.2.9, /P/192.0.2.8]}}
 ";
     let plan = workload(document);
@@ -261,10 +256,6 @@ components:
         list(&["/Common/_sys_https_redirect", "/P/redirect", "/P/last"])
     );
     assert_eq!(
-        value("/P/service", "monitor"),
-        bigip_control::Desired::Value("/Common/http and /Common/tcp".into())
-    );
-    assert_eq!(
         value("/P/egress", "members"),
         list(&["192.0.2.9", "/P/192.0.2.8"])
     );
@@ -278,6 +269,14 @@ components:
     let short = document.replace("/Common/_sys_https_redirect", "redirect");
     let problem = compile(&Document::parse(&short).unwrap(), "east-a", &placement()).unwrap_err();
     assert!(problem.message.contains("full paths"), "{problem}");
+
+    // A monitor has a kind of its own, and a path does not tell which.
+    let monitor = POOL_WORKLOAD.replace(
+        "load-balancing-mode: ratio-member",
+        "monitor: [/Common/http]",
+    );
+    let problem = compile(&Document::parse(&monitor).unwrap(), "east-a", &placement()).unwrap_err();
+    assert!(problem.message.contains("borrowed component"), "{problem}");
 }
 
 #[test]
@@ -960,6 +959,85 @@ fn checked_transaction_commits_and_reverts_without_writing_borrowed_pool() {
             .log
             .iter()
             .all(|(method, path)| method == "GET" || !path.contains("~P~shared"))
+    );
+}
+
+const BY_PATH: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/by-path
+    spec:
+      destination: 192.0.2.10:80
+      ip-protocol: tcp
+      rules: [/Common/redirect]
+";
+
+fn redirect() -> ObjectRef {
+    ObjectRef::new("ltm/rule", "/Common/redirect")
+}
+
+#[test]
+fn an_object_that_only_a_path_names_is_never_owned() {
+    let (device, fixture) = fixture();
+    fixture.add_object(
+        "ltm/rule",
+        "/Common/redirect",
+        &serde_json::json!({"apiAnonymous": "when HTTP_REQUEST { }"}),
+    );
+    let call = Call::new();
+    let mut tx = device
+        .workload(&workload(BY_PATH), Some("by-path"))
+        .unwrap();
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    let outcome = tx.commit(&call).unwrap();
+    assert!(outcome.is_committed());
+    let server = fixture.state().virtual_server("/P/by-path").unwrap();
+    assert_eq!(server["rules"], serde_json::json!(["/Common/redirect"]));
+    let keys = [ObjectRef::new("ltm/virtual", "/P/by-path"), redirect()];
+    let claims = device.claims(&keys).unwrap();
+    assert_eq!(claims[0].as_ref().unwrap().owner, "payments");
+    assert_eq!(claims[1], None);
+
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    assert!(fixture.state().virtual_server("/P/by-path").is_none());
+    assert_eq!(device.claims(&keys).unwrap(), [None, None]);
+    let state = fixture.state();
+    let writes = state.log.iter().filter(|(method, _)| method != "GET");
+    assert!(
+        !writes
+            .into_iter()
+            .any(|(_, path)| path.contains("/ltm/rule"))
+    );
+    assert!(state.gtm["ltm/rule"].contains_key("/Common/redirect"));
+}
+
+#[test]
+fn a_path_that_names_no_object_stops_before_a_write() {
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    let mut tx = device
+        .workload(&workload(BY_PATH), Some("no-rule"))
+        .unwrap();
+    tx.load(&call).unwrap();
+    let blockers = tx.preview().blockers.clone();
+    let [blocker] = blockers.as_slice() else {
+        panic!("{blockers:?}")
+    };
+    assert_eq!(blocker.code, "bigip.preview.absent");
+    assert!(blocker.message.contains("/Common/redirect"), "{blocker}");
+    assert!(tx.commit(&call).is_err());
+    let state = fixture.state();
+    assert!(
+        state.log.iter().all(|(method, _)| method == "GET"),
+        "{:?}",
+        state.log
     );
 }
 
