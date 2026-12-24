@@ -9,7 +9,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Native, Problem};
 use bigip_conf_tree::value::{IPAddress, ValueError};
 use bigip_driver_rest::{
     RestDriver,
@@ -27,6 +27,9 @@ const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
 const LOG_KIND: &str = "tm:sys:log:logstats";
 /// The start of the text of a 400 for a range without a record.
 const NO_RECORD: &str = "No log message found";
+/// The start of the line that the device sends in place of a long log. A line
+/// of the log starts with its time.
+const TOO_MANY_LINES: &str = "Maximum line count (";
 
 /// A qualified iRule and its bound statistics route.
 #[derive(Clone, Debug)]
@@ -147,7 +150,9 @@ impl<E: HttpExchange> RestSamples<E> {
     /// device sends it. A range without a record gives an empty text. The time
     /// goes to the device in whole seconds, rounded down.
     /// # Errors
-    /// A time before 1970, a role or transport error, an invalid reply, or a
+    /// `invalid`, code `bigip.log.too-many-lines`, when the device does not send
+    /// the log because it has too many lines since that time: 10,000 on 21.1.0.4.
+    /// Start later. A time before 1970, a role or transport error, an invalid reply, or a
     /// change of identity.
     pub fn ltm_log(&self, call: &Call, since: SystemTime) -> Result<String, Problem> {
         let since = utc(since).ok_or_else(|| {
@@ -170,6 +175,18 @@ impl<E: HttpExchange> RestSamples<E> {
             Err(problem) if no_record(&problem) => {
                 self.driver.verify_appliance(call, &self.identity, &path)?;
                 Ok(String::new())
+            }
+            Ok(log) if log.lines().any(|line| line.starts_with(TOO_MANY_LINES)) => {
+                Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.log.too-many-lines",
+                    format!("the log has too many lines since {since}; start later"),
+                )
+                .delivered(Delivery::Answered)
+                .native(Native {
+                    text: Some(log),
+                    ..Native::default()
+                }))
             }
             log => log,
         }

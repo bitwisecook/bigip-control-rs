@@ -258,7 +258,8 @@ first REST driver of the device and its login, so there is no second login. A
 device without a REST driver gives `unsupported`.
 
 `ltm_log` of this reader gives the LTM log from a time to now, with the newest
-record first. A range without a record gives an empty text.
+record first. A range without a record gives an empty text. When the log has too
+many lines (10,000 on 21.1.0.4), the error is `bigip.log.too-many-lines`.
 
 ## Plan a declared application
 
