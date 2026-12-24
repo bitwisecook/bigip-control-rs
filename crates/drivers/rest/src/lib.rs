@@ -747,10 +747,9 @@ impl<E: HttpExchange> RestDriver<E> {
                     let mut problem = reply_error(&request.path, &reply, class);
                     (self.classify)(&mut problem);
                     self.breaker.record(problem.class == Class::Unavailable);
-                    // A limit of requests: the device did not act on it, and
-                    // it can say when to come again.
+                    // A limit of requests: the device can say when to come again.
                     if reply.status == 429 {
-                        if tries.again_not_acted(&problem, retry_after(&reply.headers)) {
+                        if tries.again_limited(&problem, retry_after(&reply.headers)) {
                             continue;
                         }
                     } else if problem.class == Class::Unavailable
@@ -948,6 +947,15 @@ impl<E: HttpExchange> RestDriver<E> {
             match self.exchange.batch(call, &requests) {
                 Ok(replies) => {
                     self.breaker.record(false);
+                    let mut answered = paths.iter().zip(&replies);
+                    if let Some((path, limited)) = answered.find(|(_, reply)| reply.status == 429) {
+                        let mut problem = reply_error(path, limited, steps::READ.class);
+                        (self.classify)(&mut problem);
+                        if tries.again_limited(&problem, retry_after(&limited.headers)) {
+                            continue;
+                        }
+                        return Err(tries.fail(problem).source(SOURCE));
+                    }
                     return paths
                         .iter()
                         .zip(&replies)
@@ -1870,7 +1878,12 @@ mod tests {
             driver.transaction(&Call::new(), 7).unwrap().state,
             "COMPLETED"
         );
-        // A commit is not in the default policy: the limit is its error.
+        let replies = vec![Ok(ok()), Ok(limited.clone()), Ok(ok()), Ok(ok())];
+        let driver = RestDriver::new(Faults(Mutex::new(replies), Mutex::new(0)));
+        let paths = ["/mgmt/tm/a".to_owned(), "/mgmt/tm/b".to_owned()];
+        assert_eq!(driver.get_all(&Call::new(), &paths).unwrap().len(), 2);
+        assert_eq!(*driver.exchange().1.lock().unwrap(), 4);
+        // No write goes again: the limit is its error.
         let driver = RestDriver::new(Faults(Mutex::new(vec![Ok(limited)]), Mutex::new(0)));
         let problem = driver.commit(&Call::new(), 7).unwrap_err();
         assert_eq!(problem.class, Class::Exhausted);
