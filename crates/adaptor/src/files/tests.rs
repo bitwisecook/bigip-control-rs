@@ -1128,7 +1128,11 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
         let (refused, files, sent) = run_with("false", false, stderr, makes, None, permit);
         let refused = refused.unwrap_err();
         assert_eq!(refused.class, Class::Refused);
-        assert!(refused.message.contains("security.configexport is false"));
+        assert!(
+            refused
+                .message
+                .contains("security.configexport of the device is false")
+        );
         assert!(files.is_empty() && sent == 1);
     }
 

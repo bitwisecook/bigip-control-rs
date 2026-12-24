@@ -143,10 +143,10 @@ it needs a permission: `true`, or `Permit` with `save`. A passphrase is a
 secret reference. From a device in FIPS mode or Common Criteria mode, the
 library gives out no UCS or SCF without encryption. Use a UCS with a passphrase,
 or set `unencrypted_export` in `Permit`. The result then says that this
-permission was used. The device itself can still refuse such a save while its db
-variable `security.configexport` is `false`. The library never changes it. `Fetched::write_private`
-verifies the digest and publishes the contents to a new local file with
-owner-only permissions on Unix.
+permission was used. The same permission is necessary while the db variable
+`security.configexport` is `false`. The library never changes it.
+`Fetched::write_private` verifies the digest and publishes the contents to a
+new local file with owner-only permissions on Unix.
 
 ## Bind and inspect catalogue routes
 
