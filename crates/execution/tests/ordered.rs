@@ -294,6 +294,8 @@ fn a_refused_switch_preserves_the_prior_group_and_does_not_replay_either_write()
     let (code, message) = record.cause.as_ref().unwrap();
     assert_eq!(code, "bigip.rest.400");
     assert!(message.starts_with("after 1 of 2 units committed:"));
+    let left = format!("; not completed: change ltm monitor http {PROBE}");
+    assert!(message.contains(&left), "{message}");
     assert!(!message.contains("dummy-one"));
     assert_eq!(record.locks.len(), keys.len());
     assert!(

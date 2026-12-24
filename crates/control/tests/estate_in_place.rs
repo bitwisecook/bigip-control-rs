@@ -447,6 +447,20 @@ fn a_person_closes_a_stage_whose_undo_has_no_result() -> Result<(), Error> {
         );
         assert_eq!(lab.captions(), ["Begin", caption, "Start"], "{point:?}");
         assert_eq!(*lab.writes.lock().unwrap(), ["c", "b"]);
+
+        // An undo that stored the caption and did not apply it names the apply,
+        // and a new plan for the profile stops.
+        let stored = point == Point::AfterApply;
+        let message = &settled[0].cause.as_ref().unwrap().message;
+        let apply = format!("; not completed: apply apm profile access {PROFILE}");
+        assert_eq!(message.ends_with(&apply), stored, "{message}");
+        let mut tx = estate.adaptor().device("b")?.transaction(None);
+        let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+        tx.set(&item, &["caption"], Value::Text("Next".into()));
+        tx.load(&call)?;
+        let blockers = tx.check();
+        let pending = blockers.iter().any(|b| b.code == "bigip.cycle.pending");
+        assert_eq!(pending, stored, "{blockers:?}");
         assert_eq!(estate.status(&id)?, status);
     }
     Ok(())
