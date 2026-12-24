@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -77,8 +78,8 @@ public final class ManagementDhcp extends TypedObject implements Named<Managemen
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> requestOptions() {
-        return readList("request-options", text -> text);
+    public Optional<List<RequestOptions>> requestOptions() {
+        return readList("request-options", text -> word(text, RequestOptions.values()));
     }
 
     /**
@@ -88,7 +89,57 @@ public final class ManagementDhcp extends TypedObject implements Named<Managemen
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendOptions() {
-        return readText("send-options");
+    public Optional<List<SendOptions>> sendOptions() {
+        return readList("send-options", text -> word(text, SendOptions.values()));
+    }
+
+    /** The words of <code>request-options</code>. */
+    public enum RequestOptions implements Word {
+        /** <code>add</code>. */
+        ADD("add"),
+        /** <code>delete</code>. */
+        DELETE("delete"),
+        /** <code>modify</code>. */
+        MODIFY("modify"),
+        /** <code>replace-all-with</code>. */
+        REPLACE_ALL_WITH("replace-all-with"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequestOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>send-options</code>. */
+    public enum SendOptions implements Word {
+        /** <code>add</code>. */
+        ADD("add"),
+        /** <code>delete</code>. */
+        DELETE("delete"),
+        /** <code>modify</code>. */
+        MODIFY("modify"),
+        /** <code>replace-all-with</code>. */
+        REPLACE_ALL_WITH("replace-all-with"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SendOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -14,6 +14,14 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+class HaGroup;
+} // namespace bigip::model::sys
+
 /** The kinds of the module `cm`. */
 namespace bigip::model::cm {
 
@@ -105,7 +113,9 @@ class Cert : public ::bigip::model::Typed<Cert> {
     Cert(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Cert>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** certificate-key-size. */
@@ -139,7 +149,9 @@ class Cert : public ::bigip::model::Typed<Cert> {
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** serial-number. */
@@ -176,6 +188,50 @@ class ConfigSync : public ::bigip::model::Typed<ConfigSync> {
         : ::bigip::model::Typed<ConfigSync>(::std::move(view), observation) {}
 };
 
+/** The words of `chassis-type` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceChassisType {
+    individual,  /**< `individual` */
+    viprion,     /**< `viprion` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceChassisType) noexcept {
+    return {{"individual", "viprion"}};
+}
+
+/** The words of `failover-state` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceFailoverState {
+    active,      /**< `active` */
+    standby,     /**< `standby` */
+    unknown,     /**< `unknown` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DeviceFailoverState) noexcept {
+    return {{"active", "standby", "unknown"}};
+}
+
+/** The words of `self-device` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceSelfDevice {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceSelfDevice) noexcept { return {{"true", "false"}}; }
+
+/** The words of `mgmt-unicast-mode` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceMgmtUnicastMode {
+    both,        /**< `both` */
+    ipv4,        /**< `ipv4` */
+    ipv6,        /**< `ipv6` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DeviceMgmtUnicastMode) noexcept {
+    return {{"both", "ipv4", "ipv6"}};
+}
+
 /**
  * cm/device.
  *
@@ -195,7 +251,9 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
         return list_<::std::string>("active-modules");
     }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** base-mac. */
     ::std::optional<::std::string> base_mac() const { return text_("base-mac"); }
     /** build. */
@@ -205,11 +263,13 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** chassis-id. */
     ::std::optional<::std::string> chassis_id() const { return text_("chassis-id"); }
     /** chassis-type. Default: `individual`. */
-    ::std::optional<::std::string> chassis_type() const { return text_("chassis-type"); }
+    ::std::optional<::bigip::model::Word<DeviceChassisType>> chassis_type() const {
+        return word_<DeviceChassisType>("chassis-type");
+    }
     /** comment. */
     ::std::optional<::std::string> comment() const { return text_("comment"); }
     /** configsync-ip. */
-    ::std::optional<::std::string> configsync_ip() const { return text_("configsync-ip"); }
+    ::std::optional<::bigip::Address> configsync_ip() const { return address_("configsync-ip"); }
     /** contact. */
     ::std::optional<::std::string> contact() const { return text_("contact"); }
     /** description. */
@@ -217,7 +277,9 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** edition. */
     ::std::optional<::std::string> edition() const { return text_("edition"); }
     /** failover-state. Default: `unknown`. */
-    ::std::optional<::std::string> failover_state() const { return text_("failover-state"); }
+    ::std::optional<::bigip::model::Word<DeviceFailoverState>> failover_state() const {
+        return word_<DeviceFailoverState>("failover-state");
+    }
     /** ha-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> ha_capacity() const { return integer_("ha-capacity"); }
     /** hostname. */
@@ -231,17 +293,17 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     /** location. */
     ::std::optional<::std::string> location() const { return text_("location"); }
     /** management-ip. */
-    ::std::optional<::std::string> management_ip() const { return text_("management-ip"); }
+    ::std::optional<::bigip::Address> management_ip() const { return address_("management-ip"); }
     /** marketing-name. */
     ::std::optional<::std::string> marketing_name() const { return text_("marketing-name"); }
     /** mirror-ip. */
-    ::std::optional<::std::string> mirror_ip() const { return text_("mirror-ip"); }
+    ::std::optional<::bigip::Address> mirror_ip() const { return address_("mirror-ip"); }
     /** mirror-secondary-ip. */
-    ::std::optional<::std::string> mirror_secondary_ip() const { return text_("mirror-secondary-ip"); }
+    ::std::optional<::bigip::Address> mirror_secondary_ip() const { return address_("mirror-secondary-ip"); }
     /** multicast-interface. */
     ::std::optional<::std::string> multicast_interface() const { return text_("multicast-interface"); }
     /** multicast-ip. */
-    ::std::optional<::std::string> multicast_ip() const { return text_("multicast-ip"); }
+    ::std::optional<::bigip::Address> multicast_ip() const { return address_("multicast-ip"); }
     /** multicast-port. */
     ::std::optional<::std::int64_t> multicast_port() const { return integer_("multicast-port"); }
     /** optional-modules. */
@@ -249,13 +311,17 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
         return list_<::std::string>("optional-modules");
     }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** platform-id. */
     ::std::optional<::std::string> platform_id() const { return text_("platform-id"); }
     /** product. */
     ::std::optional<::std::string> product() const { return text_("product"); }
     /** self-device. Default: `false`. */
-    ::std::optional<::std::string> self_device() const { return text_("self-device"); }
+    ::std::optional<::bigip::model::Word<DeviceSelfDevice>> self_device() const {
+        return word_<DeviceSelfDevice>("self-device");
+    }
     /** time-limited-modules. */
     ::std::optional<::std::vector<::std::string>> time_limited_modules() const {
         return list_<::std::string>("time-limited-modules");
@@ -268,9 +334,22 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     ::std::optional<::std::string> version() const { return text_("version"); }
     /** alternate-ip. */
     ::std::optional<::std::string> alternate_ip() const { return text_("alternate-ip"); }
-    /** mgmt-unicast-mode. */
-    ::std::optional<::std::string> mgmt_unicast_mode() const { return text_("mgmt-unicast-mode"); }
+    /** mgmt-unicast-mode. Default: `both`. */
+    ::std::optional<::bigip::model::Word<DeviceMgmtUnicastMode>> mgmt_unicast_mode() const {
+        return word_<DeviceMgmtUnicastMode>("mgmt-unicast-mode");
+    }
 };
+
+/** The words of `type` of `cm/device-group`. A field gives them as a bigip::model::Word. */
+enum class DeviceGroupType {
+    sync_only,     /**< `sync-only` */
+    sync_failover, /**< `sync-failover` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceGroupType) noexcept {
+    return {{"sync-only", "sync-failover"}};
+}
 
 /**
  * cm/device-group.
@@ -287,15 +366,17 @@ class DeviceGroup : public ::bigip::model::Typed<DeviceGroup> {
     DeviceGroup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DeviceGroup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** asm-sync. Default: `disabled`. */
-    ::std::optional<::std::string> asm_sync() const { return text_("asm-sync"); }
+    ::std::optional<bool> asm_sync() const { return flag_("asm-sync"); }
     /** auto-sync. Default: `disabled`. */
-    ::std::optional<::std::string> auto_sync() const { return text_("auto-sync"); }
+    ::std::optional<bool> auto_sync() const { return flag_("auto-sync"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** full-load-on-sync. Default: `false`. */
-    ::std::optional<::std::string> full_load_on_sync() const { return text_("full-load-on-sync"); }
+    ::std::optional<bool> full_load_on_sync() const { return flag_("full-load-on-sync"); }
     /** hidden. Default: `false`. */
     ::std::optional<::std::string> hidden() const { return text_("hidden"); }
     /** incremental-config-sync-size-max. Default: `1024`. */
@@ -303,13 +384,15 @@ class DeviceGroup : public ::bigip::model::Typed<DeviceGroup> {
         return integer_("incremental-config-sync-size-max");
     }
     /** network-failover. Default: `enabled`. */
-    ::std::optional<::std::string> network_failover() const { return text_("network-failover"); }
+    ::std::optional<bool> network_failover() const { return flag_("network-failover"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** save-on-auto-sync. Default: `false`. */
-    ::std::optional<::std::string> save_on_auto_sync() const { return text_("save-on-auto-sync"); }
+    ::std::optional<bool> save_on_auto_sync() const { return flag_("save-on-auto-sync"); }
     /** type. Default: `sync-only`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<DeviceGroupType>> type() const { return word_<DeviceGroupType>("type"); }
     /** devices. */
     ::std::optional<::std::string> devices() const { return text_("devices"); }
 };
@@ -348,6 +431,30 @@ class FailoverStatus : public ::bigip::model::Typed<FailoverStatus> {
         : ::bigip::model::Typed<FailoverStatus>(::std::move(view), observation) {}
 };
 
+/** The words of `key-type` of `cm/key`. A field gives them as a bigip::model::Word. */
+enum class KeyKeyType {
+    rsa_private, /**< `rsa-private` */
+    dsa_private, /**< `dsa-private` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(KeyKeyType) noexcept {
+    return {{"rsa-private", "dsa-private"}};
+}
+
+/** The words of `security-type` of `cm/key`. A field gives them as a bigip::model::Word. */
+enum class KeySecurityType {
+    normal,      /**< `normal` */
+    fips,        /**< `fips` */
+    password,    /**< `password` */
+    nethsm,      /**< `nethsm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(KeySecurityType) noexcept {
+    return {{"normal", "fips", "password", "nethsm"}};
+}
+
 /**
  * cm/key.
  *
@@ -363,7 +470,9 @@ class KeyObject : public ::bigip::model::Typed<KeyObject> {
     KeyObject(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<KeyObject>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** certificate-text. */
@@ -379,17 +488,21 @@ class KeyObject : public ::bigip::model::Typed<KeyObject> {
     /** key-size. */
     ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
     /** key-type. Default: `rsa-private`. */
-    ::std::optional<::std::string> key_type() const { return text_("key-type"); }
+    ::std::optional<::bigip::model::Word<KeyKeyType>> key_type() const { return word_<KeyKeyType>("key-type"); }
     /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
     /** security-type. Default: `normal`. */
-    ::std::optional<::std::string> security_type() const { return text_("security-type"); }
+    ::std::optional<::bigip::model::Word<KeySecurityType>> security_type() const {
+        return word_<KeySecurityType>("security-type");
+    }
     /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. */
@@ -470,6 +583,40 @@ class SyncStatus : public ::bigip::model::Typed<SyncStatus> {
         : ::bigip::model::Typed<SyncStatus>(::std::move(view), observation) {}
 };
 
+/** The words of `auto-failback-enabled` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */
+enum class TrafficGroupAutoFailbackEnabled {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TrafficGroupAutoFailbackEnabled) noexcept {
+    return {{"enabled", "disabled", "false"}};
+}
+
+/** The words of `failover-method` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */
+enum class TrafficGroupFailoverMethod {
+    ha_score,    /**< `ha-score` */
+    ha_order,    /**< `ha-order` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TrafficGroupFailoverMethod) noexcept {
+    return {{"ha-score", "ha-order"}};
+}
+
+/** The words of `is-floating` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */
+enum class TrafficGroupIsFloating {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TrafficGroupIsFloating) noexcept {
+    return {{"false", "true"}};
+}
+
 /**
  * cm/traffic-group.
  *
@@ -485,9 +632,13 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
     TrafficGroup(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TrafficGroup>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** auto-failback-enabled. */
-    ::std::optional<::std::string> auto_failback_enabled() const { return text_("auto-failback-enabled"); }
+    ::std::optional<::bigip::model::Word<TrafficGroupAutoFailbackEnabled>> auto_failback_enabled() const {
+        return word_<TrafficGroupAutoFailbackEnabled>("auto-failback-enabled");
+    }
     /** auto-failback-time. Default: `60`. */
     ::std::optional<::std::int64_t> auto_failback_time() const { return integer_("auto-failback-time"); }
     /** default-device. */
@@ -495,17 +646,25 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** failover-method. Default: `ha-order`. */
-    ::std::optional<::std::string> failover_method() const { return text_("failover-method"); }
+    ::std::optional<::bigip::model::Word<TrafficGroupFailoverMethod>> failover_method() const {
+        return word_<TrafficGroupFailoverMethod>("failover-method");
+    }
     /** ha-group. */
-    ::std::optional<::std::string> ha_group() const { return text_("ha-group"); }
+    ::bigip::model::Link<::bigip::model::sys::HaGroup> ha_group() const {
+        return link_<::bigip::model::sys::HaGroup>("ha-group");
+    }
     /** ha-load-factor. Default: `1`. */
     ::std::optional<::std::int64_t> ha_load_factor() const { return integer_("ha-load-factor"); }
     /** is-floating. Default: `true`. */
-    ::std::optional<::std::string> is_floating() const { return text_("is-floating"); }
+    ::std::optional<::bigip::model::Word<TrafficGroupIsFloating>> is_floating() const {
+        return word_<TrafficGroupIsFloating>("is-floating");
+    }
     /** mac. */
     ::std::optional<::std::string> mac() const { return text_("mac"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** unit-id. */
     ::std::optional<::std::int64_t> unit_id() const { return integer_("unit-id"); }
     /** ha-order. */
@@ -513,6 +672,17 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
         return links_<::bigip::model::cm::DeviceObject>("ha-order");
     }
 };
+
+/** The words of `status` of `cm/trust-domain`. A field gives them as a bigip::model::Word. */
+enum class TrustDomainStatus {
+    initialized, /**< `initialized` */
+    not_set,     /**< `not-set` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TrustDomainStatus) noexcept {
+    return {{"initialized", "not-set"}};
+}
 
 /**
  * cm/trust-domain.
@@ -529,7 +699,9 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     TrustDomain(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<TrustDomain>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** ca-cert. */
     ::bigip::model::Link<::bigip::model::cm::Cert> ca_cert() const {
         return link_<::bigip::model::cm::Cert>("ca-cert");
@@ -539,7 +711,9 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
         return link_<::bigip::model::cm::Cert>("ca-cert-bundle");
     }
     /** ca-devices. */
-    ::std::optional<::std::string> ca_devices() const { return text_("ca-devices"); }
+    ::bigip::model::Links<::bigip::model::cm::DeviceObject> ca_devices() const {
+        return links_<::bigip::model::cm::DeviceObject>("ca-devices");
+    }
     /** ca-key. */
     ::bigip::model::Link<::bigip::model::cm::KeyObject> ca_key() const {
         return link_<::bigip::model::cm::KeyObject>("ca-key");
@@ -553,9 +727,13 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** non-ca-devices. */
-    ::std::optional<::std::string> non_ca_devices() const { return text_("non-ca-devices"); }
+    ::bigip::model::Links<::bigip::model::cm::DeviceObject> non_ca_devices() const {
+        return links_<::bigip::model::cm::DeviceObject>("non-ca-devices");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
     /** remove-device. */
@@ -567,13 +745,17 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     /** signature. */
     ::std::optional<::std::string> signature() const { return text_("signature"); }
     /** status. Default: `not-set`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TrustDomainStatus>> status() const {
+        return word_<TrustDomainStatus>("status");
+    }
     /** trust-group. */
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> trust_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("trust-group");
     }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** delete. */
+    ::std::optional<::std::vector<::std::string>> delete_() const { return list_<::std::string>("delete"); }
 };
 
 /**

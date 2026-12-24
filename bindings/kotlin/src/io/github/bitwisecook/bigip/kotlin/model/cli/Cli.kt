@@ -15,7 +15,10 @@ import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.NumberOrWord
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.cli.AdminPartitions
 import io.github.bitwisecook.bigip.model.cli.AliasPrivate
 import io.github.bitwisecook.bigip.model.cli.AliasShared
@@ -26,8 +29,12 @@ import io.github.bitwisecook.bigip.model.cli.ScriptEdit
 import io.github.bitwisecook.bigip.model.cli.Version
 
 /** update-partition. */
-val AdminPartitions.updatePartition: String?
+val AdminPartitions.updatePartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = updatePartition().orElse(null)
+
+/** The link of [updatePartition], with the name of its target. It does not follow the link. */
+val AdminPartitions.updatePartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = updatePartitionLink().orElse(null)
 
 /** tm-command. */
 val AliasPrivate.tmCommand: String?
@@ -38,12 +45,28 @@ val AliasPrivate.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val AliasPrivate.tmPartition: String?
+val AliasPrivate.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AliasPrivate.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** user. */
 val AliasPrivate.user: String?
     get() = user().orElse(null)
+
+/** app-service. */
+val AliasPrivate.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AliasPrivate.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** command. */
+val AliasPrivate.command: String?
+    get() = command().orElse(null)
 
 /** tm-command. */
 val AliasShared.tmCommand: String?
@@ -54,11 +77,27 @@ val AliasShared.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val AliasShared.tmPartition: String?
+val AliasShared.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AliasShared.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
+/** app-service. */
+val AliasShared.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AliasShared.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** command. */
+val AliasShared.command: String?
+    get() = command().orElse(null)
+
 /** audit. */
-val GlobalSettings.audit: String?
+val GlobalSettings.audit: Boolean?
     get() = audit().orElse(null)
 
 /** description. */
@@ -66,7 +105,7 @@ val GlobalSettings.description: String?
     get() = description().orElse(null)
 
 /** idle-timeout. Default: `0`. */
-val GlobalSettings.idleTimeout: String?
+val GlobalSettings.idleTimeout: NumberOrWord?
     get() = idleTimeout().orElse(null)
 
 /** scf-backup-number. */
@@ -74,15 +113,15 @@ val GlobalSettings.scfBackupNumber: Long?
     get() = scfBackupNumber().orNull()
 
 /** service. */
-val GlobalSettings.service: String?
+val GlobalSettings.service: GlobalSettings.Service?
     get() = service().orElse(null)
 
 /** alias-path. */
-val Preference.aliasPath: String?
-    get() = aliasPath().orElse(null)
+val Preference.aliasPath: Links<io.github.bitwisecook.bigip.model.sys.Folder>
+    get() = aliasPath()
 
 /** confirm-edit. Default: `enabled`. */
-val Preference.confirmEdit: String?
+val Preference.confirmEdit: Boolean?
     get() = confirmEdit().orElse(null)
 
 /** display-threshold. Default: `100`. */
@@ -90,11 +129,11 @@ val Preference.displayThreshold: Long?
     get() = displayThreshold().orNull()
 
 /** editor. Default: `vi`. */
-val Preference.editor: String?
+val Preference.editor: Preference.Editor?
     get() = editor().orElse(null)
 
-/** history-date-time. */
-val Preference.historyDateTime: String?
+/** history-date-time. Default: `disabled`. */
+val Preference.historyDateTime: Boolean?
     get() = historyDateTime().orElse(null)
 
 /** history-file-size. Default: `10000`. */
@@ -106,27 +145,31 @@ val Preference.historySize: Long?
     get() = historySize().orNull()
 
 /** keymap. Default: `default`. */
-val Preference.keymap: String?
+val Preference.keymap: Preference.Keymap?
     get() = keymap().orElse(null)
 
 /** list-all-properties. Default: `disabled`. */
-val Preference.listAllProperties: String?
+val Preference.listAllProperties: Boolean?
     get() = listAllProperties().orElse(null)
 
 /** pager. Default: `enabled`. */
-val Preference.pager: String?
+val Preference.pager: Boolean?
     get() = pager().orElse(null)
 
 /** tm-partition. */
-val Preference.tmPartition: String?
+val Preference.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Preference.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** prompt. */
 val Preference.prompt: List<String>?
     get() = prompt().orElse(null)
 
 /** show-aliases. Default: `enabled`. */
-val Preference.showAliases: String?
+val Preference.showAliases: Boolean?
     get() = showAliases().orElse(null)
 
 /** show-imported-versions. Default: `disabled`. */
@@ -134,11 +177,11 @@ val Preference.showImportedVersions: String?
     get() = showImportedVersions().orElse(null)
 
 /** stat-units. Default: `default`. */
-val Preference.statUnits: String?
+val Preference.statUnits: Preference.StatUnits?
     get() = statUnits().orElse(null)
 
 /** suppress-warnings. Default: `none`. */
-val Preference.suppressWarnings: String?
+val Preference.suppressWarnings: List<ValueOrText<Preference.SuppressWarnings>>?
     get() = suppressWarnings().orElse(null)
 
 /** table-indent-width. Default: `2`. */
@@ -146,7 +189,7 @@ val Preference.tableIndentWidth: Long?
     get() = tableIndentWidth().orNull()
 
 /** tcl-syntax-highlighting. Default: `disabled`. */
-val Preference.tclSyntaxHighlighting: String?
+val Preference.tclSyntaxHighlighting: Boolean?
     get() = tclSyntaxHighlighting().orElse(null)
 
 /** user. */
@@ -154,12 +197,20 @@ val Preference.user: String?
     get() = user().orElse(null)
 
 /** video. Default: `enabled`. */
-val Preference.video: String?
+val Preference.video: Boolean?
     get() = video().orElse(null)
 
 /** warn. Default: `bell`. */
-val Preference.warn: String?
+val Preference.warn: Preference.Warn?
     get() = warn().orElse(null)
+
+/** app-service. */
+val Preference.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Preference.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** Definition. */
 val Script.definition: String?
@@ -174,20 +225,44 @@ val Script.ignoreVerification: Boolean?
     get() = ignoreVerification().orElse(null)
 
 /** Signing status. Default: `init`. The device sets it. */
-val Script.totalSigningStatus: String?
+val Script.totalSigningStatus: ValueOrText<Script.TotalSigningStatus>?
     get() = totalSigningStatus().orElse(null)
 
 /** Result of the signature check. Default: `none`. The device sets it. */
-val Script.verificationStatus: String?
+val Script.verificationStatus: ValueOrText<Script.VerificationStatus>?
     get() = verificationStatus().orElse(null)
 
-/** app-service. */
-val Script.appService: String?
+/** Application service. */
+val Script.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Script.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** Checksum of the script. */
+val Script.scriptChecksum: String?
+    get() = scriptChecksum().orElse(null)
+
+/** Signature of the script. */
+val Script.scriptSignature: String?
+    get() = scriptSignature().orElse(null)
+
+/** Key that signed the script. The device sets it. */
+val Script.signingKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
+    get() = signingKey().orElse(null)
+
+/** The link of [signingKey], with the name of its target. It does not follow the link. */
+val Script.signingKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
+    get() = signingKeyLink().orElse(null)
+
 /** tm-partition. */
-val Script.tmPartition: String?
+val Script.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Script.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** proc. */
 val Script.proc: String?
@@ -197,25 +272,9 @@ val Script.proc: String?
 val Script.publicCert: String?
     get() = publicCert().orElse(null)
 
-/** script-checksum. */
-val Script.scriptChecksum: String?
-    get() = scriptChecksum().orElse(null)
-
-/** script-signature. */
-val Script.scriptSignature: String?
-    get() = scriptSignature().orElse(null)
-
 /** signing-action. Default: `none`. */
 val Script.signingAction: String?
     get() = signingAction().orElse(null)
-
-/** signing-key. */
-val Script.signingKey: io.github.bitwisecook.bigip.model.sys.FileSslKey?
-    get() = signingKey().orElse(null)
-
-/** The link of [signingKey], with the name of its target. It does not follow the link. */
-val Script.signingKeyLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>?
-    get() = signingKeyLink().orElse(null)
 
 /**
  * Edits a `cli/script` in this transaction, in a block or with the edit that it returns. No I/O.
@@ -244,15 +303,29 @@ var ScriptEdit.ignoreVerification: Boolean
         setIgnoreVerification(value)
     }
 
-/** app-service. */
-var ScriptEdit.appService: String
+/** Application service. */
+var ScriptEdit.appService: Named<io.github.bitwisecook.bigip.model.sys.ApplicationService>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
     set(value) {
         setAppService(value)
     }
 
+/** Checksum of the script. */
+var ScriptEdit.scriptChecksum: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("script-checksum")
+    set(value) {
+        setScriptChecksum(value)
+    }
+
+/** Signature of the script. */
+var ScriptEdit.scriptSignature: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("script-signature")
+    set(value) {
+        setScriptSignature(value)
+    }
+
 /** tm-partition. */
-var ScriptEdit.tmPartition: String
+var ScriptEdit.tmPartition: Named<io.github.bitwisecook.bigip.model.auth.Partition>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
     set(value) {
         setTmPartition(value)
@@ -272,32 +345,11 @@ var ScriptEdit.publicCert: String
         setPublicCert(value)
     }
 
-/** script-checksum. */
-var ScriptEdit.scriptChecksum: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("script-checksum")
-    set(value) {
-        setScriptChecksum(value)
-    }
-
-/** script-signature. */
-var ScriptEdit.scriptSignature: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("script-signature")
-    set(value) {
-        setScriptSignature(value)
-    }
-
 /** signing-action. Default: `none`. */
 var ScriptEdit.signingAction: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signing-action")
     set(value) {
         setSigningAction(value)
-    }
-
-/** signing-key. */
-var ScriptEdit.signingKey: Named<io.github.bitwisecook.bigip.model.sys.FileSslKey>
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("signing-key")
-    set(value) {
-        setSigningKey(value)
     }
 
 /** active. */

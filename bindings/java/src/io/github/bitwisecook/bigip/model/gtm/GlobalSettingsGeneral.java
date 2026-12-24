@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -45,8 +49,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoDiscovery() {
-        return readText("auto-discovery");
+    public Optional<Boolean> autoDiscovery() {
+        return readFlag("auto-discovery");
     }
 
     /**
@@ -78,8 +82,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheLdnsServers() {
-        return readText("cache-ldns-servers");
+    public Optional<Boolean> cacheLdnsServers() {
+        return readFlag("cache-ldns-servers");
     }
 
     /**
@@ -89,8 +93,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> domainNameCheck() {
-        return readText("domain-name-check");
+    public Optional<ValueOrText<DomainNameCheck>> domainNameCheck() {
+        return readOpenWord("domain-name-check", DomainNameCheck.values());
     }
 
     /**
@@ -100,8 +104,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> drainPersistentRequests() {
-        return readText("drain-persistent-requests");
+    public Optional<Boolean> drainPersistentRequests() {
+        return readFlag("drain-persistent-requests");
     }
 
     /**
@@ -122,8 +126,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> gtmSetsRecursion() {
-        return readText("gtm-sets-recursion");
+    public Optional<Boolean> gtmSetsRecursion() {
+        return readFlag("gtm-sets-recursion");
     }
 
     /**
@@ -144,8 +148,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> monitorDisabledObjects() {
-        return readText("monitor-disabled-objects");
+    public Optional<Boolean> monitorDisabledObjects() {
+        return readFlag("monitor-disabled-objects");
     }
 
     /**
@@ -162,12 +166,23 @@ public final class GlobalSettingsGeneral extends TypedObject
     /**
      * peer-leader.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> peerLeader() {
-        return readText("peer-leader");
+    public Optional<Server> peerLeader() {
+        return peerLeaderLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #peerLeader}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Server>> peerLeaderLink() {
+        return readLink("peer-leader", Server.class);
     }
 
     /**
@@ -210,8 +225,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> synchronization() {
-        return readText("synchronization");
+    public Optional<Boolean> synchronization() {
+        return readFlag("synchronization");
     }
 
     /**
@@ -254,8 +269,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> synchronizeZoneFiles() {
-        return readText("synchronize-zone-files");
+    public Optional<Boolean> synchronizeZoneFiles() {
+        return readFlag("synchronize-zone-files");
     }
 
     /**
@@ -276,7 +291,298 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualsDependOnServerState() {
-        return readText("virtuals-depend-on-server-state");
+    public Optional<Boolean> virtualsDependOnServerState() {
+        return readFlag("virtuals-depend-on-server-state");
+    }
+
+    /**
+     * allow-nxdomain-override.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AllowNxdomainOverride>> allowNxdomainOverride() {
+        return readOpenWord("allow-nxdomain-override", AllowNxdomainOverride.values());
+    }
+
+    /**
+     * ignore-ltm-rate-limit-modes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<IgnoreLtmRateLimitModes>> ignoreLtmRateLimitModes() {
+        return readList(
+                "ignore-ltm-rate-limit-modes",
+                text -> word(text, IgnoreLtmRateLimitModes.values()));
+    }
+
+    /**
+     * iquery-cipher-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> iqueryCipherList() {
+        return readText("iquery-cipher-list");
+    }
+
+    /**
+     * iquery-crl-validation-depth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IqueryCrlValidationDepth> iqueryCrlValidationDepth() {
+        return readWord("iquery-crl-validation-depth", IqueryCrlValidationDepth.values());
+    }
+
+    /**
+     * iquery-minimum-tls-version.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> iqueryMinimumTlsVersion() {
+        return readText("iquery-minimum-tls-version");
+    }
+
+    /**
+     * iquery-reverify-on-crl-becoming-active.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> iqueryReverifyOnCrlBecomingActive() {
+        return readFlag("iquery-reverify-on-crl-becoming-active");
+    }
+
+    /**
+     * iquery-reverify-on-crl-expiring.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> iqueryReverifyOnCrlExpiring() {
+        return readFlag("iquery-reverify-on-crl-expiring");
+    }
+
+    /**
+     * iquery-reverify-on-crl-file-update.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> iqueryReverifyOnCrlFileUpdate() {
+        return readFlag("iquery-reverify-on-crl-file-update");
+    }
+
+    /**
+     * iquery-use-expired-crls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> iqueryUseExpiredCrls() {
+        return readFlag("iquery-use-expired-crls");
+    }
+
+    /**
+     * iquery-use-not-yet-active-crls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> iqueryUseNotYetActiveCrls() {
+        return readFlag("iquery-use-not-yet-active-crls");
+    }
+
+    /**
+     * iquery-use-revoked-certs.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IqueryUseRevokedCerts> iqueryUseRevokedCerts() {
+        return readWord("iquery-use-revoked-certs", IqueryUseRevokedCerts.values());
+    }
+
+    /**
+     * nsec3-types-bitmap-strict.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Nsec3TypesBitmapStrict>> nsec3TypesBitmapStrict() {
+        return readOpenWord("nsec3-types-bitmap-strict", Nsec3TypesBitmapStrict.values());
+    }
+
+    /**
+     * topology-allow-zero-scores.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> topologyAllowZeroScores() {
+        return readFlag("topology-allow-zero-scores");
+    }
+
+    /**
+     * wideip-zone-nameserver.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> wideipZoneNameserver() {
+        return readText("wideip-zone-nameserver");
+    }
+
+    /** The words of <code>domain-name-check</code>. */
+    public enum DomainNameCheck implements Word {
+        /** <code>allow-underscore</code>. */
+        ALLOW_UNDERSCORE("allow-underscore"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        DomainNameCheck(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>allow-nxdomain-override</code>. */
+    public enum AllowNxdomainOverride implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        AllowNxdomainOverride(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ignore-ltm-rate-limit-modes</code>. */
+    public enum IgnoreLtmRateLimitModes implements Word {
+        /** <code>destination</code>. */
+        DESTINATION("destination"),
+        /** <code>object</code>. */
+        OBJECT("object"),
+        /** <code>object-destination</code>. */
+        OBJECT_DESTINATION("object-destination"),
+        /** <code>object-source</code>. */
+        OBJECT_SOURCE("object-source"),
+        /** <code>object-source-destination</code>. */
+        OBJECT_SOURCE_DESTINATION("object-source-destination"),
+        /** <code>source</code>. */
+        SOURCE("source"),
+        /** <code>source-destination</code>. */
+        SOURCE_DESTINATION("source-destination"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IgnoreLtmRateLimitModes(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>iquery-crl-validation-depth</code>. */
+    public enum IqueryCrlValidationDepth implements Word {
+        /** <code>full</code>. */
+        FULL("full"),
+        /** <code>device</code>. */
+        DEVICE("device"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IqueryCrlValidationDepth(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>iquery-use-revoked-certs</code>. */
+    public enum IqueryUseRevokedCerts implements Word {
+        /** <code>never</code>. */
+        NEVER("never"),
+        /** <code>existing</code>. */
+        EXISTING("existing"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IqueryUseRevokedCerts(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>nsec3-types-bitmap-strict</code>. */
+    public enum Nsec3TypesBitmapStrict implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        Nsec3TypesBitmapStrict(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * security/dos/behavioral-signature.
  *
- * <p>Kind <code>security/dos/behavioral-signature</code>. Access: refer.
+ * <p>Kind <code>security/dos/behavioral-signature</code>. Access: read.
  */
 public final class DosBehavioralSignature extends TypedObject
         implements Named<DosBehavioralSignature> {
@@ -22,7 +26,7 @@ public final class DosBehavioralSignature extends TypedObject
     public static final String KIND = "security/dos/behavioral-signature";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,96 @@ public final class DosBehavioralSignature extends TypedObject
      */
     public DosBehavioralSignature(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * alias.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> alias() {
+        return readText("alias");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * origin-vs.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> originVs() {
+        return readText("origin-vs");
+    }
+
+    /**
+     * shared. Default: <code>enabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> shared() {
+        return readText("shared");
+    }
+
+    /**
+     * status. Default: <code>new</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Status> status() {
+        return readWord("status", Status.values());
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>approved</code>. */
+        APPROVED("approved"),
+        /** <code>new</code>. */
+        NEW("new"),
+        /** <code>revoked</code>. */
+        REVOKED("revoked"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

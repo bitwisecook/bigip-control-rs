@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
 import type * as $sys from "./sys.mjs";
 
 /**
@@ -34,7 +35,9 @@ export class AdminPartitions extends $kinds.KindObject<
   static readonly KIND: "cli/admin-partitions";
   static readonly ACCESS: "read";
   /** update-partition. */
-  get updatePartition(): string | null;
+  get updatePartition(): $auth.Partition | null;
+  /** The full path that `updatePartition` gives, also if the load did not read the object. */
+  get updatePartitionName(): string | null;
 }
 
 /**
@@ -52,9 +55,17 @@ export class AliasPrivate extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** user. */
   get user(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** command. */
+  get command(): string | null;
 }
 
 /**
@@ -72,7 +83,15 @@ export class AliasShared extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** command. */
+  get command(): string | null;
 }
 
 /**
@@ -86,15 +105,15 @@ export class GlobalSettings extends $kinds.KindObject<
   static readonly KIND: "cli/global-settings";
   static readonly ACCESS: "read";
   /** audit. */
-  get audit(): string | null;
+  get audit(): boolean | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `0`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "disabled" | null;
   /** scf-backup-number. */
   get scfBackupNumber(): number | null;
   /** service. */
-  get service(): string | null;
+  get service(): $kinds.Word<"number" | "name"> | null;
 }
 
 /**
@@ -120,47 +139,68 @@ export class Preference extends $kinds.KindObject<
   static readonly KIND: "cli/preference";
   static readonly ACCESS: "read";
   /** alias-path. */
-  get aliasPath(): string | null;
+  get aliasPath(): $kinds.Links<$sys.Folder>;
   /** confirm-edit. Default: `enabled`. */
-  get confirmEdit(): string | null;
+  get confirmEdit(): boolean | null;
   /** display-threshold. Default: `100`. */
   get displayThreshold(): number | null;
   /** editor. Default: `vi`. */
-  get editor(): string | null;
-  /** history-date-time. */
-  get historyDateTime(): string | null;
+  get editor(): $kinds.Word<"nano" | "vi"> | null;
+  /** history-date-time. Default: `disabled`. */
+  get historyDateTime(): boolean | null;
   /** history-file-size. Default: `10000`. */
   get historyFileSize(): number | null;
   /** history-size. Default: `500`. */
   get historySize(): number | null;
   /** keymap. Default: `default`. */
-  get keymap(): string | null;
+  get keymap(): $kinds.Word<"default" | "emacs" | "vi"> | null;
   /** list-all-properties. Default: `disabled`. */
-  get listAllProperties(): string | null;
+  get listAllProperties(): boolean | null;
   /** pager. Default: `enabled`. */
-  get pager(): string | null;
+  get pager(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** prompt. */
   get prompt(): readonly string[] | null;
   /** show-aliases. Default: `enabled`. */
-  get showAliases(): string | null;
+  get showAliases(): boolean | null;
   /** show-imported-versions. Default: `disabled`. */
-  get showImportedVersions(): string | null;
+  get showImportedVersions(): $kinds.Word<"disabled"> | null;
   /** stat-units. Default: `default`. */
-  get statUnits(): string | null;
+  get statUnits():
+    | $kinds.Word<
+      | "default"
+      | "exa"
+      | "gig"
+      | "kil"
+      | "meg"
+      | "peta"
+      | "raw"
+      | "tera"
+      | "yotta"
+      | "zetta"
+    >
+    | null;
   /** suppress-warnings. Default: `none`. */
-  get suppressWarnings(): string | null;
+  get suppressWarnings():
+    | readonly $kinds.Word<"all" | "config-version">[]
+    | null;
   /** table-indent-width. Default: `2`. */
   get tableIndentWidth(): number | null;
   /** tcl-syntax-highlighting. Default: `disabled`. */
-  get tclSyntaxHighlighting(): string | null;
+  get tclSyntaxHighlighting(): boolean | null;
   /** user. */
   get user(): string | null;
   /** video. Default: `enabled`. */
-  get video(): string | null;
+  get video(): boolean | null;
   /** warn. Default: `bell`. */
-  get warn(): string | null;
+  get warn(): $kinds.Word<"bell" | "disabled" | "visual-bell"> | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -180,27 +220,35 @@ export class Script extends $kinds.KindObject<
   /** Signature is not checked. Default: `false`. */
   get ignoreVerification(): boolean | null;
   /** Signing status. Default: `init`. The device sets it. */
-  get totalSigningStatus(): string | null;
+  get totalSigningStatus():
+    | $kinds.Word<"checksum" | "init" | "not-all-signed" | "one-cert-signed">
+    | null;
   /** Result of the signature check. Default: `none`. The device sets it. */
-  get verificationStatus(): string | null;
-  /** app-service. */
-  get appService(): string | null;
+  get verificationStatus():
+    | $kinds.Word<"checksum-verified" | "signature-verified">
+    | null;
+  /** Application service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** Checksum of the script. */
+  get scriptChecksum(): string | null;
+  /** Signature of the script. */
+  get scriptSignature(): string | null;
+  /** Key that signed the script. The device sets it. */
+  get signingKey(): $sys.FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proc. */
   get proc(): string | null;
   /** public-cert. */
   get publicCert(): string | null;
-  /** script-checksum. */
-  get scriptChecksum(): string | null;
-  /** script-signature. */
-  get scriptSignature(): string | null;
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
-  /** signing-key. */
-  get signingKey(): $sys.FileSslKey | null;
-  /** The full path that `signingKey` gives, also if the load did not read the object. */
-  get signingKeyName(): string | null;
 }
 
 /** The fields of `cli/script` that an edit can set. */
@@ -211,22 +259,20 @@ export interface ScriptFields {
   description?: string;
   /** Signature is not checked. Default: `false`. */
   ignoreVerification?: boolean;
-  /** app-service. */
-  appService?: string;
+  /** Application service. */
+  appService?: $kinds.LinkInput<"sys/application/service">;
+  /** Checksum of the script. */
+  scriptChecksum?: string;
+  /** Signature of the script. */
+  scriptSignature?: string;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** proc. */
   proc?: string;
   /** public-cert. */
   publicCert?: string;
-  /** script-checksum. */
-  scriptChecksum?: string;
-  /** script-signature. */
-  scriptSignature?: string;
   /** signing-action. Default: `none`. */
   signingAction?: string;
-  /** signing-key. */
-  signingKey?: $kinds.LinkInput<"sys/file/ssl-key">;
 }
 
 /** The changes to one `cli/script` in a transaction. */

@@ -6,6 +6,7 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
 
@@ -44,7 +45,8 @@ public final class ProfileOneConnectEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileOneConnectEdit setAppService(String value) {
+    public ProfileOneConnectEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -65,7 +67,7 @@ public final class ProfileOneConnectEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileOneConnectEdit setDefaultsFrom(String value) {
+    public ProfileOneConnectEdit setDefaultsFrom(Named<ProfileOneConnect> value) {
         change("defaults-from", value);
         return this;
     }
@@ -128,7 +130,7 @@ public final class ProfileOneConnectEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileOneConnectEdit setLimitType(String value) {
+    public ProfileOneConnectEdit setLimitType(ProfileOneConnect.LimitType value) {
         change("limit-type", value);
         return this;
     }
@@ -212,7 +214,8 @@ public final class ProfileOneConnectEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileOneConnectEdit setTmPartition(String value) {
+    public ProfileOneConnectEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -233,8 +236,8 @@ public final class ProfileOneConnectEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileOneConnectEdit setSharePools(String value) {
-        change("share-pools", value);
+    public ProfileOneConnectEdit setSharePools(boolean value) {
+        change("share-pools", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -254,7 +257,7 @@ public final class ProfileOneConnectEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileOneConnectEdit setSourceMask(String value) {
+    public ProfileOneConnectEdit setSourceMask(Address value) {
         change("source-mask", value);
         return this;
     }

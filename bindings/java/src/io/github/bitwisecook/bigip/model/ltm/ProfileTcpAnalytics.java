@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -39,12 +40,25 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -54,8 +68,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectCity() {
-        return readText("collect-city");
+    public Optional<Boolean> collectCity() {
+        return readFlag("collect-city");
     }
 
     /**
@@ -65,8 +79,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectContinent() {
-        return readText("collect-continent");
+    public Optional<Boolean> collectContinent() {
+        return readFlag("collect-continent");
     }
 
     /**
@@ -76,8 +90,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectCountry() {
-        return readText("collect-country");
+    public Optional<Boolean> collectCountry() {
+        return readFlag("collect-country");
     }
 
     /**
@@ -87,8 +101,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectNexthop() {
-        return readText("collect-nexthop");
+    public Optional<Boolean> collectNexthop() {
+        return readFlag("collect-nexthop");
     }
 
     /**
@@ -98,8 +112,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectPostCode() {
-        return readText("collect-post-code");
+    public Optional<Boolean> collectPostCode() {
+        return readFlag("collect-post-code");
     }
 
     /**
@@ -109,8 +123,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectRegion() {
-        return readText("collect-region");
+    public Optional<Boolean> collectRegion() {
+        return readFlag("collect-region");
     }
 
     /**
@@ -120,8 +134,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectRemoteHostIp() {
-        return readText("collect-remote-host-ip");
+    public Optional<Boolean> collectRemoteHostIp() {
+        return readFlag("collect-remote-host-ip");
     }
 
     /**
@@ -131,8 +145,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectRemoteHostSubnet() {
-        return readText("collect-remote-host-subnet");
+    public Optional<Boolean> collectRemoteHostSubnet() {
+        return readFlag("collect-remote-host-subnet");
     }
 
     /**
@@ -142,8 +156,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectedByClientSide() {
-        return readText("collected-by-client-side");
+    public Optional<Boolean> collectedByClientSide() {
+        return readFlag("collected-by-client-side");
     }
 
     /**
@@ -153,8 +167,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectedByServerSide() {
-        return readText("collected-by-server-side");
+    public Optional<Boolean> collectedByServerSide() {
+        return readFlag("collected-by-server-side");
     }
 
     /**
@@ -164,8 +178,8 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectedStatsExternalLogging() {
-        return readText("collected-stats-external-logging");
+    public Optional<Boolean> collectedStatsExternalLogging() {
+        return readFlag("collected-stats-external-logging");
     }
 
     /**
@@ -175,19 +189,30 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectedStatsInternalLogging() {
-        return readText("collected-stats-internal-logging");
+    public Optional<Boolean> collectedStatsInternalLogging() {
+        return readFlag("collected-stats-internal-logging");
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileTcpAnalytics> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileTcpAnalytics>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileTcpAnalytics.class);
     }
 
     /**
@@ -204,22 +229,49 @@ public final class ProfileTcpAnalytics extends TypedObject implements Named<Prof
     /**
      * external-logging-publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> externalLoggingPublisher() {
-        return readText("external-logging-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+            externalLoggingPublisher() {
+        return externalLoggingPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #externalLoggingPublisher}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            externalLoggingPublisherLink() {
+        return readLink(
+                "external-logging-publisher",
+                io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 }

@@ -10,20 +10,22 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
 /**
  * sys/db.
  *
- * <p>Kind <code>sys/db</code>. Access: read.
+ * <p>Kind <code>sys/db</code>. Access: manage.
  */
 public final class Db extends TypedObject implements Named<Db> {
     /** The kind. */
     public static final String KIND = "sys/db";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -37,29 +39,7 @@ public final class Db extends TypedObject implements Named<Db> {
     }
 
     /**
-     * default-value.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> defaultValue() {
-        return readText("default-value");
-    }
-
-    /**
-     * scf-config.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> scfConfig() {
-        return readText("scf-config");
-    }
-
-    /**
-     * value.
+     * Value.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -70,7 +50,18 @@ public final class Db extends TypedObject implements Named<Db> {
     }
 
     /**
-     * value-range.
+     * Default value. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> defaultValue() {
+        return readText("default-value");
+    }
+
+    /**
+     * Range of the value. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -78,5 +69,58 @@ public final class Db extends TypedObject implements Named<Db> {
      */
     public Optional<String> valueRange() {
         return readText("value-range");
+    }
+
+    /**
+     * In a single configuration file. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ScfConfig>> scfConfig() {
+        return readOpenWord("scf-config", ScfConfig.values());
+    }
+
+    /**
+     * Realm. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> realm() {
+        return readText("realm");
+    }
+
+    /**
+     * Description. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /** The words of <code>scf-config</code>. */
+    public enum ScfConfig implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        ScfConfig(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

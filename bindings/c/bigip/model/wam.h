@@ -48,7 +48,7 @@ typedef struct bigip_wam_application {
 /**
  * wam/domain/list.
  *
- * Kind `wam/domain/list`. Access: refer.
+ * Kind `wam/domain/list`. Access: read.
  */
 typedef struct bigip_wam_domain_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -328,14 +328,14 @@ static inline bigip_got bigip_wam_application_get_predefined(bigip_wam_applicati
 /** roi-report-collect-statistics. */
 static inline bigip_got
 bigip_wam_application_get_roi_report_collect_statistics(bigip_wam_application object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "roi-report-collect-statistics", value);
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "roi-report-collect-statistics", value);
 }
 /** roi-report-email-addresses. */
 static inline bigip_got
 bigip_wam_application_get_roi_report_email_addresses(bigip_wam_application object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "roi-report-email-addresses", value);
+                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "roi-report-email-addresses", value);
 }
 /** roi-report-frequency. Default: `every-month`. */
 static inline bigip_got bigip_wam_application_get_roi_report_frequency(bigip_wam_application object,
@@ -367,12 +367,27 @@ static inline bigip_got bigip_wam_application_get_send_metadata(bigip_wam_applic
 
 /** The kind `wam/domain/list`. */
 #define BIGIP_WAM_DOMAIN_LIST_KIND "wam/domain/list"
-/** The access to `wam/domain/list`: `refer`. */
-#define BIGIP_WAM_DOMAIN_LIST_ACCESS "refer"
+/** The access to `wam/domain/list`: `read`. */
+#define BIGIP_WAM_DOMAIN_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/domain/list`. */
 static inline bool bigip_wam_domain_list_of(const bigip_observation *observation,
                                             bigip_wam_domain_list *object) {
     return bigip_model_of(observation, "wam/domain/list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_domain_list_get_app_service(bigip_wam_domain_list object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_wam_domain_list_get_description(bigip_wam_domain_list object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** domains. */
+static inline bigip_got bigip_wam_domain_list_get_domains(bigip_wam_domain_list object,
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "domains", value);
 }
 
 // wam/object-type
@@ -444,8 +459,8 @@ static inline bigip_got bigip_wam_policy_get_app_service(bigip_wam_policy object
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** code. */
-static inline bigip_got bigip_wam_policy_get_code(bigip_wam_policy object, const char **value) {
-    return bigip_model_text(object.observation, "code", value);
+static inline bigip_got bigip_wam_policy_get_code(bigip_wam_policy object, int64_t *value) {
+    return bigip_model_integer(object.observation, "code", value);
 }
 /** copy-from. */
 static inline bigip_got bigip_wam_policy_get_copy_from(bigip_wam_policy object,
@@ -535,6 +550,504 @@ static inline bigip_got bigip_wam_policy_nodes_get_substitutions(bigip_wam_polic
 static inline bigip_got bigip_wam_policy_nodes_get_variation(bigip_wam_policy_nodes object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "variation", value);
+}
+/** always-proxy. */
+static inline bigip_got bigip_wam_policy_nodes_get_always_proxy(bigip_wam_policy_nodes object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "always-proxy", value);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_policy_nodes_get_app_service(bigip_wam_policy_nodes object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** arg-alias. */
+static inline bigip_got bigip_wam_policy_nodes_get_arg_alias(bigip_wam_policy_nodes object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "arg-alias", value);
+}
+/** arg-direction. */
+static inline bigip_got bigip_wam_policy_nodes_get_arg_direction(bigip_wam_policy_nodes object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "arg-direction", value);
+}
+/** arg-name. */
+static inline bigip_got bigip_wam_policy_nodes_get_arg_name(bigip_wam_policy_nodes object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "arg-name", value);
+}
+/** arg-ordinal. */
+static inline bigip_got bigip_wam_policy_nodes_get_arg_ordinal(bigip_wam_policy_nodes object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "arg-ordinal", value);
+}
+/** assembly-compression. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_compression(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "assembly-compression", value);
+}
+/** assembly-compression-ows. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_compression_ows(bigip_wam_policy_nodes object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "assembly-compression-ows", value);
+}
+/** assembly-concatenation. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_concatenation(bigip_wam_policy_nodes object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "assembly-concatenation", value);
+}
+/** assembly-concatenation-sets. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_concatenation_sets(bigip_wam_policy_nodes object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "assembly-concatenation-sets", value);
+}
+/** assembly-css-inlining. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_css_inlining(bigip_wam_policy_nodes object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "assembly-css-inlining", value);
+}
+/** assembly-css-inlining-urls. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_css_inlining_urls(bigip_wam_policy_nodes object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "assembly-css-inlining-urls", value);
+}
+/** assembly-css-reorder. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_css_reorder(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "assembly-css-reorder", value);
+}
+/** assembly-css-reorder-cache-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_css_reorder_cache_size(bigip_wam_policy_nodes object,
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-css-reorder-cache-size", value);
+}
+/** assembly-css-reorder-urls. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_css_reorder_urls(bigip_wam_policy_nodes object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "assembly-css-reorder-urls", value);
+}
+/** assembly-dns-prefetch. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_dns_prefetch(bigip_wam_policy_nodes object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "assembly-dns-prefetch", value);
+}
+/** assembly-dns-prefetch-domain-lists. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_dns_prefetch_domain_lists(bigip_wam_policy_nodes object,
+                                                              bigip_names *value) {
+    return bigip_model_links(object.observation, "assembly-dns-prefetch-domain-lists", value);
+}
+/** assembly-dns-prefetch-https-automatic. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_dns_prefetch_https_automatic(bigip_wam_policy_nodes object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "assembly-dns-prefetch-https-automatic", value);
+}
+/** assembly-dns-prefetch-https-enable. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_dns_prefetch_https_enable(bigip_wam_policy_nodes object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "assembly-dns-prefetch-https-enable", value);
+}
+/** assembly-ibr. */
+static inline bigip_got bigip_wam_policy_nodes_get_assembly_ibr(bigip_wam_policy_nodes object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "assembly-ibr", value);
+}
+/** assembly-icc-css-inlining-max-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_icc_css_inlining_max_size(bigip_wam_policy_nodes object,
+                                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-icc-css-inlining-max-size", value);
+}
+/** assembly-icc-force. */
+static inline bigip_got bigip_wam_policy_nodes_get_assembly_icc_force(bigip_wam_policy_nodes object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "assembly-icc-force", value);
+}
+/** assembly-icc-image-max-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_icc_image_max_size(bigip_wam_policy_nodes object,
+                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-icc-image-max-size", value);
+}
+/** assembly-icc-js-inlining-max-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_icc_js_inlining_max_size(bigip_wam_policy_nodes object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-icc-js-inlining-max-size", value);
+}
+/** assembly-icc-max-num-urls. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_icc_max_num_urls(bigip_wam_policy_nodes object,
+                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-icc-max-num-urls", value);
+}
+/** assembly-icc-min-client-expiry. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_icc_min_client_expiry(bigip_wam_policy_nodes object,
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-icc-min-client-expiry", value);
+}
+/** assembly-image-inlining. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_image_inlining(bigip_wam_policy_nodes object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "assembly-image-inlining", value);
+}
+/** assembly-image-inlining-max-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_image_inlining_max_size(bigip_wam_policy_nodes object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-image-inlining-max-size", value);
+}
+/** assembly-image-inlining-urls. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_image_inlining_urls(bigip_wam_policy_nodes object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "assembly-image-inlining-urls", value);
+}
+/** assembly-intelligent-client-cache. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_intelligent_client_cache(bigip_wam_policy_nodes object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "assembly-intelligent-client-cache", value);
+}
+/** assembly-js-inlining. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_js_inlining(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "assembly-js-inlining", value);
+}
+/** assembly-js-inlining-urls. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_js_inlining_urls(bigip_wam_policy_nodes object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "assembly-js-inlining-urls", value);
+}
+/** assembly-js-reorder. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_js_reorder(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "assembly-js-reorder", value);
+}
+/** assembly-js-reorder-cache-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_js_reorder_cache_size(bigip_wam_policy_nodes object,
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "assembly-js-reorder-cache-size", value);
+}
+/** assembly-js-reorder-urls. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_js_reorder_urls(bigip_wam_policy_nodes object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "assembly-js-reorder-urls", value);
+}
+/** assembly-minification. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_minification(bigip_wam_policy_nodes object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "assembly-minification", value);
+}
+/** assembly-multiconnect. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_multiconnect(bigip_wam_policy_nodes object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "assembly-multiconnect", value);
+}
+/** assembly-on-proxies. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_on_proxies(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "assembly-on-proxies", value);
+}
+/** assembly-pdf-linearization. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_assembly_pdf_linearization(bigip_wam_policy_nodes object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "assembly-pdf-linearization", value);
+}
+/** cache-complete-only. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_cache_complete_only(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "cache-complete-only", value);
+}
+/** cache-first-hit. */
+static inline bigip_got bigip_wam_policy_nodes_get_cache_first_hit(bigip_wam_policy_nodes object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "cache-first-hit", value);
+}
+/** cache-mode. */
+static inline bigip_got bigip_wam_policy_nodes_get_cache_mode(bigip_wam_policy_nodes object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "cache-mode", value);
+}
+/** cache-priority. */
+static inline bigip_got bigip_wam_policy_nodes_get_cache_priority(bigip_wam_policy_nodes object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "cache-priority", value);
+}
+/** cache-stand-in-period. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_cache_stand_in_period(bigip_wam_policy_nodes object, int64_t *value) {
+    return bigip_model_integer(object.observation, "cache-stand-in-period", value);
+}
+/** code. */
+static inline bigip_got bigip_wam_policy_nodes_get_code(bigip_wam_policy_nodes object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "code", value);
+}
+/** coherency. */
+static inline bigip_got bigip_wam_policy_nodes_get_coherency(bigip_wam_policy_nodes object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "coherency", value);
+}
+/** defaults-from. */
+static inline bigip_got bigip_wam_policy_nodes_get_defaults_from(bigip_wam_policy_nodes object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** description. */
+static inline bigip_got bigip_wam_policy_nodes_get_description(bigip_wam_policy_nodes object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** factor. */
+static inline bigip_got bigip_wam_policy_nodes_get_factor(bigip_wam_policy_nodes object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "factor", value);
+}
+/** jpeg-progressive-encoding. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_jpeg_progressive_encoding(bigip_wam_policy_nodes object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "jpeg-progressive-encoding", value);
+}
+/** jpeg-quality. */
+static inline bigip_got bigip_wam_policy_nodes_get_jpeg_quality(bigip_wam_policy_nodes object,
+                                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "jpeg-quality", value);
+}
+/** jpeg-quality-is-relative. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_jpeg_quality_is_relative(bigip_wam_policy_nodes object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "jpeg-quality-is-relative", value);
+}
+/** jpeg-strip-exif. */
+static inline bigip_got bigip_wam_policy_nodes_get_jpeg_strip_exif(bigip_wam_policy_nodes object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "jpeg-strip-exif", value);
+}
+/** jpeg-strip-keeps-copyright. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_jpeg_strip_keeps_copyright(bigip_wam_policy_nodes object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "jpeg-strip-keeps-copyright", value);
+}
+/** jpegxr-quality. */
+static inline bigip_got bigip_wam_policy_nodes_get_jpegxr_quality(bigip_wam_policy_nodes object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "jpegxr-quality", value);
+}
+/** lifetime-cache-control-extensions. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_cache_control_extensions(bigip_wam_policy_nodes object,
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "lifetime-cache-control-extensions", value);
+}
+/** lifetime-cache-max-age. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_cache_max_age(bigip_wam_policy_nodes object, int64_t *value) {
+    return bigip_model_integer(object.observation, "lifetime-cache-max-age", value);
+}
+/** lifetime-honor-ows. */
+static inline bigip_got bigip_wam_policy_nodes_get_lifetime_honor_ows(bigip_wam_policy_nodes object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "lifetime-honor-ows", value);
+}
+/** lifetime-honor-ows-values. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_honor_ows_values(bigip_wam_policy_nodes object,
+                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "lifetime-honor-ows-values", value);
+}
+/** lifetime-honor-request. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_honor_request(bigip_wam_policy_nodes object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "lifetime-honor-request", value);
+}
+/** lifetime-honor-request-values. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_honor_request_values(bigip_wam_policy_nodes object,
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "lifetime-honor-request-values", value);
+}
+/** lifetime-http-heuristic. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_http_heuristic(bigip_wam_policy_nodes object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "lifetime-http-heuristic", value);
+}
+/** lifetime-insert-no-cache. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_insert_no_cache(bigip_wam_policy_nodes object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "lifetime-insert-no-cache", value);
+}
+/** lifetime-preserve-response. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_preserve_response(bigip_wam_policy_nodes object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "lifetime-preserve-response", value);
+}
+/** lifetime-preserve-response-values. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_preserve_response_values(bigip_wam_policy_nodes object,
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "lifetime-preserve-response-values", value);
+}
+/** lifetime-response-max-age. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_response_max_age(bigip_wam_policy_nodes object,
+                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "lifetime-response-max-age", value);
+}
+/** lifetime-response-s-maxage. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_response_s_maxage(bigip_wam_policy_nodes object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "lifetime-response-s-maxage", value);
+}
+/** lifetime-stand-in-codes. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_stand_in_codes(bigip_wam_policy_nodes object,
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "lifetime-stand-in-codes", value);
+}
+/** lifetime-use-heuristic. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_lifetime_use_heuristic(bigip_wam_policy_nodes object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "lifetime-use-heuristic", value);
+}
+/** none. */
+static inline bigip_got bigip_wam_policy_nodes_get_none(bigip_wam_policy_nodes object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "none", value);
+}
+/** object-max-size. */
+static inline bigip_got bigip_wam_policy_nodes_get_object_max_size(bigip_wam_policy_nodes object,
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "object-max-size", value);
+}
+/** object-min-size. */
+static inline bigip_got bigip_wam_policy_nodes_get_object_min_size(bigip_wam_policy_nodes object,
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "object-min-size", value);
+}
+/** optimize-for-client. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_optimize_for_client(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "optimize-for-client", value);
+}
+/** optimize-image. */
+static inline bigip_got bigip_wam_policy_nodes_get_optimize_image(bigip_wam_policy_nodes object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "optimize-image", value);
+}
+/** options. */
+static inline bigip_got bigip_wam_policy_nodes_get_options(bigip_wam_policy_nodes object,
+                                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "options", value);
+}
+/** order. */
+static inline bigip_got bigip_wam_policy_nodes_get_order(bigip_wam_policy_nodes object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "order", value);
+}
+/** png-256-colors. */
+static inline bigip_got bigip_wam_policy_nodes_get_png_256_colors(bigip_wam_policy_nodes object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "png-256-colors", value);
+}
+/** request-queueing. */
+static inline bigip_got bigip_wam_policy_nodes_get_request_queueing(bigip_wam_policy_nodes object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "request-queueing", value);
+}
+/** response-codes-cached. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_response_codes_cached(bigip_wam_policy_nodes object,
+                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "response-codes-cached", value);
+}
+/** value-case-sensitive. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_value_case_sensitive(bigip_wam_policy_nodes object, const char **value) {
+    return bigip_model_text(object.observation, "value-case-sensitive", value);
+}
+/** video-acceleration-ad-policy. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_video_acceleration_ad_policy(bigip_wam_policy_nodes object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "video-acceleration-ad-policy", value);
+}
+/** video-optimization-ad-frequency. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_video_optimization_ad_frequency(bigip_wam_policy_nodes object,
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "video-optimization-ad-frequency", value);
+}
+/** video-optimization-fast-start. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_video_optimization_fast_start(bigip_wam_policy_nodes object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "video-optimization-fast-start", value);
+}
+/** video-optimization-insert-ad. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_video_optimization_insert_ad(bigip_wam_policy_nodes object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "video-optimization-insert-ad", value);
+}
+/** video-optimization-max-bitrate. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_video_optimization_max_bitrate(bigip_wam_policy_nodes object,
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "video-optimization-max-bitrate", value);
+}
+/** video-optimization-preroll-ad. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_video_optimization_preroll_ad(bigip_wam_policy_nodes object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "video-optimization-preroll-ad", value);
+}
+/** viewstate-cache. */
+static inline bigip_got bigip_wam_policy_nodes_get_viewstate_cache(bigip_wam_policy_nodes object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "viewstate-cache", value);
+}
+/** viewstate-cache-size. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_viewstate_cache_size(bigip_wam_policy_nodes object, int64_t *value) {
+    return bigip_model_integer(object.observation, "viewstate-cache-size", value);
+}
+/** viewstate-tag. */
+static inline bigip_got bigip_wam_policy_nodes_get_viewstate_tag(bigip_wam_policy_nodes object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "viewstate-tag", value);
+}
+/** webp-quality. */
+static inline bigip_got bigip_wam_policy_nodes_get_webp_quality(bigip_wam_policy_nodes object,
+                                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "webp-quality", value);
 }
 
 // wam/policy/nodes/invalidations
@@ -928,8 +1441,8 @@ bigip_wam_policy_nodes_substitutions_get_dst_type(bigip_wam_policy_nodes_substit
 /** dst-urls. */
 static inline bigip_got
 bigip_wam_policy_nodes_substitutions_get_dst_urls(bigip_wam_policy_nodes_substitutions object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "dst-urls", value);
+                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "dst-urls", value);
 }
 /** src-alias. */
 static inline bigip_got
@@ -1099,8 +1612,8 @@ bigip_wam_resource_domain_list_get_description(bigip_wam_resource_domain_list ob
 /** domains. */
 static inline bigip_got
 bigip_wam_resource_domain_list_get_domains(bigip_wam_resource_domain_list object,
-                                           const char **value) {
-    return bigip_model_text(object.observation, "domains", value);
+                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "domains", value);
 }
 /** tm-partition. */
 static inline bigip_got

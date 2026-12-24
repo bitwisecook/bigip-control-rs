@@ -228,7 +228,7 @@ typedef struct bigip_security_bot_defense_profile {
 /**
  * security/bot-defense/profile/anomaly-category-overrides.
  *
- * Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_anomaly_category_override {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -264,7 +264,7 @@ typedef struct bigip_security_bot_defense_profile_external_domain {
 /**
  * security/bot-defense/profile/micro-services.
  *
- * Kind `security/bot-defense/profile/micro-services`. Access: refer.
+ * Kind `security/bot-defense/profile/micro-services`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_micro_service {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -282,7 +282,7 @@ typedef struct bigip_security_bot_defense_profile_micro_service_class_override {
 /**
  * security/bot-defense/profile/micro-services/urls.
  *
- * Kind `security/bot-defense/profile/micro-services/urls`. Access: refer.
+ * Kind `security/bot-defense/profile/micro-services/urls`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_micro_service_url {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -291,7 +291,7 @@ typedef struct bigip_security_bot_defense_profile_micro_service_url {
 /**
  * security/bot-defense/profile/signature-category-overrides.
  *
- * Kind `security/bot-defense/profile/signature-category-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/signature-category-overrides`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_signature_category_override {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -300,7 +300,7 @@ typedef struct bigip_security_bot_defense_profile_signature_category_override {
 /**
  * security/bot-defense/profile/signature-overrides.
  *
- * Kind `security/bot-defense/profile/signature-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/signature-overrides`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_signature_override {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -408,7 +408,7 @@ typedef struct bigip_security_cloud_services_cmd {
 /**
  * security/cloud-services/connector.
  *
- * Kind `security/cloud-services/connector`. Access: refer.
+ * Kind `security/cloud-services/connector`. Access: read.
  */
 typedef struct bigip_security_cloud_services_connector {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -417,7 +417,7 @@ typedef struct bigip_security_cloud_services_connector {
 /**
  * security/cloud-services/endpoint.
  *
- * Kind `security/cloud-services/endpoint`. Access: refer.
+ * Kind `security/cloud-services/endpoint`. Access: read.
  */
 typedef struct bigip_security_cloud_services_endpoint {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -507,7 +507,7 @@ typedef struct bigip_security_debug_matcher {
 /**
  * security/debug/register.
  *
- * Kind `security/debug/register`. Access: refer.
+ * Kind `security/debug/register`. Access: read.
  */
 typedef struct bigip_security_debug_register {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -615,7 +615,7 @@ typedef struct bigip_security_dos_auto_thresholds_tps_based {
 /**
  * security/dos/autodos-file-object.
  *
- * Kind `security/dos/autodos-file-object`. Access: refer.
+ * Kind `security/dos/autodos-file-object`. Access: read.
  */
 typedef struct bigip_security_dos_autodos_file_object {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -624,7 +624,7 @@ typedef struct bigip_security_dos_autodos_file_object {
 /**
  * security/dos/behavioral-signature.
  *
- * Kind `security/dos/behavioral-signature`. Access: refer.
+ * Kind `security/dos/behavioral-signature`. Access: read.
  */
 typedef struct bigip_security_dos_behavioral_signature {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -669,7 +669,7 @@ typedef struct bigip_security_dos_dns_nxdomain_stat {
 /**
  * security/dos/dos-signature.
  *
- * Kind `security/dos/dos-signature`. Access: refer.
+ * Kind `security/dos/dos-signature`. Access: read.
  */
 typedef struct bigip_security_dos_dos_signature {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -678,7 +678,7 @@ typedef struct bigip_security_dos_dos_signature {
 /**
  * security/dos/dynamic-signatures.
  *
- * Kind `security/dos/dynamic-signatures`. Access: refer.
+ * Kind `security/dos/dynamic-signatures`. Access: read.
  */
 typedef struct bigip_security_dos_dynamic_signatures {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -705,7 +705,7 @@ typedef struct bigip_security_dos_ipv6_ext_hdr {
 /**
  * security/dos/l4bdos-file-object.
  *
- * Kind `security/dos/l4bdos-file-object`. Access: refer.
+ * Kind `security/dos/l4bdos-file-object`. Access: read.
  */
 typedef struct bigip_security_dos_l4bdos_file_object {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -741,7 +741,7 @@ typedef struct bigip_security_dos_profile_application {
 /**
  * security/dos/profile/custom-signatures.
  *
- * Kind `security/dos/profile/custom-signatures`. Access: refer.
+ * Kind `security/dos/profile/custom-signatures`. Access: read.
  */
 typedef struct bigip_security_dos_profile_custom_signature {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1109,7 +1109,7 @@ typedef struct bigip_security_flowspec_route_injector_flowspec_advertised_route_
 /**
  * security/flowspec-route-injector/profile.
  *
- * Kind `security/flowspec-route-injector/profile`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile`. Access: read.
  */
 typedef struct bigip_security_flowspec_route_injector_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1118,7 +1118,7 @@ typedef struct bigip_security_flowspec_route_injector_profile {
 /**
  * security/flowspec-route-injector/profile/neighbor.
  *
- * Kind `security/flowspec-route-injector/profile/neighbor`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile/neighbor`. Access: read.
  */
 typedef struct bigip_security_flowspec_route_injector_profile_neighbor {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1307,7 +1307,7 @@ typedef struct bigip_security_log_profile {
 /**
  * security/log/profile/antifraud.
  *
- * Kind `security/log/profile/antifraud`. Access: refer.
+ * Kind `security/log/profile/antifraud`. Access: read.
  */
 typedef struct bigip_security_log_profile_antifraud {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1460,7 +1460,7 @@ typedef struct bigip_security_nat_source_translation {
 /**
  * security/packet-filter/default-rules.
  *
- * Kind `security/packet-filter/default-rules`. Access: refer.
+ * Kind `security/packet-filter/default-rules`. Access: read.
  */
 typedef struct bigip_security_packet_filter_default_rules {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1469,7 +1469,7 @@ typedef struct bigip_security_packet_filter_default_rules {
 /**
  * security/packet-filter/policy.
  *
- * Kind `security/packet-filter/policy`. Access: refer.
+ * Kind `security/packet-filter/policy`. Access: read.
  */
 typedef struct bigip_security_packet_filter_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1478,7 +1478,7 @@ typedef struct bigip_security_packet_filter_policy {
 /**
  * security/packet-filter/policy/rules.
  *
- * Kind `security/packet-filter/policy/rules`. Access: refer.
+ * Kind `security/packet-filter/policy/rules`. Access: read.
  */
 typedef struct bigip_security_packet_filter_policy_rule {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1640,7 +1640,7 @@ typedef struct bigip_security_protocol_inspection_auto_update_settings {
 /**
  * security/protocol-inspection/auto-update/status.
  *
- * Kind `security/protocol-inspection/auto-update/status`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/status`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_auto_update_status {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1649,7 +1649,7 @@ typedef struct bigip_security_protocol_inspection_auto_update_status {
 /**
  * security/protocol-inspection/common-config.
  *
- * Kind `security/protocol-inspection/common-config`. Access: refer.
+ * Kind `security/protocol-inspection/common-config`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_common_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1730,7 +1730,7 @@ typedef struct bigip_security_protocol_inspection_learning_suggestions {
 /**
  * security/protocol-inspection/profile.
  *
- * Kind `security/protocol-inspection/profile`. Access: refer.
+ * Kind `security/protocol-inspection/profile`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1784,7 +1784,7 @@ typedef struct bigip_security_protocol_inspection_service_config_objects {
 /**
  * security/protocol-inspection/signature.
  *
- * Kind `security/protocol-inspection/signature`. Access: refer.
+ * Kind `security/protocol-inspection/signature`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_signature {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1847,7 +1847,7 @@ typedef struct bigip_security_scrubber_dwbl_scrubber_stat {
 /**
  * security/scrubber/profile.
  *
- * Kind `security/scrubber/profile`. Access: refer.
+ * Kind `security/scrubber/profile`. Access: read.
  */
 typedef struct bigip_security_scrubber_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1865,7 +1865,7 @@ typedef struct bigip_security_scrubber_profile_scrubber_category {
 /**
  * security/scrubber/profile/scrubber-netflow-protected-server.
  *
- * Kind `security/scrubber/profile/scrubber-netflow-protected-server`. Access: refer.
+ * Kind `security/scrubber/profile/scrubber-netflow-protected-server`. Access: read.
  */
 typedef struct bigip_security_scrubber_profile_scrubber_netflow_protected_server {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1910,7 +1910,7 @@ typedef struct bigip_security_scrubber_unredirect {
 /**
  * security/shared-objects/address-list.
  *
- * Kind `security/shared-objects/address-list`. Access: refer.
+ * Kind `security/shared-objects/address-list`. Access: read.
  */
 typedef struct bigip_security_shared_objects_address_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1919,7 +1919,7 @@ typedef struct bigip_security_shared_objects_address_list {
 /**
  * security/shared-objects/port-list.
  *
- * Kind `security/shared-objects/port-list`. Access: refer.
+ * Kind `security/shared-objects/port-list`. Access: read.
  */
 typedef struct bigip_security_shared_objects_port_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1973,7 +1973,7 @@ typedef struct bigip_security_ssh_sshplugin_stats {
 /**
  * security/zone.
  *
- * Kind `security/zone`. Access: refer.
+ * Kind `security/zone`. Access: read.
  */
 typedef struct bigip_security_zone {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2040,35 +2040,35 @@ bigip_security_analytics_settings_get_smtp_config(bigip_security_analytics_setti
                                                   const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
-/** dns-collect-stats. */
+/** dns-collect-stats. Default: `enabled`. */
 static inline bigip_got
 bigip_security_analytics_settings_get_dns_collect_stats(bigip_security_analytics_settings object,
                                                         const char **value) {
     return bigip_model_text(object.observation, "dns-collect-stats", value);
 }
-/** dosl3-collect-stats. */
+/** dosl3-collect-stats. Default: `enabled`. */
 static inline bigip_got
 bigip_security_analytics_settings_get_dosl3_collect_stats(bigip_security_analytics_settings object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "dosl3-collect-stats", value);
 }
-/** fw-acl-collect-stats. */
+/** fw-acl-collect-stats. Default: `enabled`. */
 static inline bigip_got
 bigip_security_analytics_settings_get_fw_acl_collect_stats(bigip_security_analytics_settings object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "fw-acl-collect-stats", value);
 }
-/** fw-drops-collect-stats. */
+/** fw-drops-collect-stats. Default: `enabled`. */
 static inline bigip_got bigip_security_analytics_settings_get_fw_drops_collect_stats(
     bigip_security_analytics_settings object, const char **value) {
     return bigip_model_text(object.observation, "fw-drops-collect-stats", value);
 }
-/** ip-reputation-collect-stats. */
+/** ip-reputation-collect-stats. Default: `enabled`. */
 static inline bigip_got bigip_security_analytics_settings_get_ip_reputation_collect_stats(
     bigip_security_analytics_settings object, const char **value) {
     return bigip_model_text(object.observation, "ip-reputation-collect-stats", value);
 }
-/** sip-collect-stats. */
+/** sip-collect-stats. Default: `enabled`. */
 static inline bigip_got
 bigip_security_analytics_settings_get_sip_collect_stats(bigip_security_analytics_settings object,
                                                         const char **value) {
@@ -2302,6 +2302,32 @@ static inline bigip_got
 bigip_security_anti_fraud_profile_get_users(bigip_security_anti_fraud_profile object,
                                             const char **value) {
     return bigip_model_text(object.observation, "users", value);
+}
+/** dummy-alert-html-maximum-length. */
+static inline bigip_got bigip_security_anti_fraud_profile_get_dummy_alert_html_maximum_length(
+    bigip_security_anti_fraud_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "dummy-alert-html-maximum-length", value);
+}
+/** geolocation. */
+static inline bigip_got
+bigip_security_anti_fraud_profile_get_geolocation(bigip_security_anti_fraud_profile object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "geolocation", value);
+}
+/** javascript-grace-threshold. */
+static inline bigip_got bigip_security_anti_fraud_profile_get_javascript_grace_threshold(
+    bigip_security_anti_fraud_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "javascript-grace-threshold", value);
+}
+/** javascript-removal-location. */
+static inline bigip_got bigip_security_anti_fraud_profile_get_javascript_removal_location(
+    bigip_security_anti_fraud_profile object, const char **value) {
+    return bigip_model_text(object.observation, "javascript-removal-location", value);
+}
+/** local-syslog-publisher. */
+static inline bigip_got bigip_security_anti_fraud_profile_get_local_syslog_publisher(
+    bigip_security_anti_fraud_profile object, const char **value) {
+    return bigip_model_text(object.observation, "local-syslog-publisher", value);
 }
 
 // security/anti-fraud/profile/rules
@@ -2597,6 +2623,28 @@ static inline bigip_got bigip_security_blacklist_publisher_profile_get_route_dom
 static inline bigip_got bigip_security_blacklist_publisher_profile_get_traffic_group(
     bigip_security_blacklist_publisher_profile object, const char **value) {
     return bigip_model_text(object.observation, "traffic-group", value);
+}
+/** bgp-flowspec-advertisement-action. */
+static inline bigip_got
+bigip_security_blacklist_publisher_profile_get_bgp_flowspec_advertisement_action(
+    bigip_security_blacklist_publisher_profile object, const char **value) {
+    return bigip_model_text(object.observation, "bgp-flowspec-advertisement-action", value);
+}
+/** bgp-flowspec-dscp-value. */
+static inline bigip_got bigip_security_blacklist_publisher_profile_get_bgp_flowspec_dscp_value(
+    bigip_security_blacklist_publisher_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "bgp-flowspec-dscp-value", value);
+}
+/** bgp-flowspec-rate-limit. */
+static inline bigip_got bigip_security_blacklist_publisher_profile_get_bgp_flowspec_rate_limit(
+    bigip_security_blacklist_publisher_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "bgp-flowspec-rate-limit", value);
+}
+/** route-advertisement-nexthop-v6. */
+static inline bigip_got
+bigip_security_blacklist_publisher_profile_get_route_advertisement_nexthop_v6(
+    bigip_security_blacklist_publisher_profile object, const char **value) {
+    return bigip_model_text(object.observation, "route-advertisement-nexthop-v6", value);
 }
 
 // security/bot-defense/anomaly
@@ -2912,6 +2960,12 @@ static inline bigip_got bigip_security_bot_defense_profile_get_api_access_strict
     bigip_security_bot_defense_profile object, const char **value) {
     return bigip_model_text(object.observation, "api-access-strict-mitigation", value);
 }
+/** app-service. */
+static inline bigip_got
+bigip_security_bot_defense_profile_get_app_service(bigip_security_bot_defense_profile object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 /** browser-mitigation-action. */
 static inline bigip_got bigip_security_bot_defense_profile_get_browser_mitigation_action(
     bigip_security_bot_defense_profile object, const char **value) {
@@ -2935,6 +2989,18 @@ static inline bool bigip_security_bot_defense_profile_next_class_overrides(
 static inline bigip_got bigip_security_bot_defense_profile_get_cross_domain_requests(
     bigip_security_bot_defense_profile object, const char **value) {
     return bigip_model_text(object.observation, "cross-domain-requests", value);
+}
+/** defaults-from. */
+static inline bigip_got
+bigip_security_bot_defense_profile_get_defaults_from(bigip_security_bot_defense_profile object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** description. */
+static inline bigip_got
+bigip_security_bot_defense_profile_get_description(bigip_security_bot_defense_profile object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "description", value);
 }
 /** deviceid-mode. */
 static inline bigip_got
@@ -2997,6 +3063,11 @@ static inline bool bigip_security_bot_defense_profile_next_micro_services(
 static inline bigip_got bigip_security_bot_defense_profile_get_perform_challenge_in_transparent(
     bigip_security_bot_defense_profile object, const char **value) {
     return bigip_model_text(object.observation, "perform-challenge-in-transparent", value);
+}
+/** redirect-to-pool-name. */
+static inline bigip_got bigip_security_bot_defense_profile_get_redirect_to_pool_name(
+    bigip_security_bot_defense_profile object, const char **value) {
+    return bigip_model_text(object.observation, "redirect-to-pool-name", value);
 }
 /** signature-category-overrides. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there
  * is none. */
@@ -3098,8 +3169,8 @@ static inline bool bigip_security_bot_defense_profile_next_whitelist(
 /** The kind `security/bot-defense/profile/anomaly-category-overrides`. */
 #define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_ANOMALY_CATEGORY_OVERRIDE_KIND                          \
     "security/bot-defense/profile/anomaly-category-overrides"
-/** The access to `security/bot-defense/profile/anomaly-category-overrides`: `refer`. */
-#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_ANOMALY_CATEGORY_OVERRIDE_ACCESS "refer"
+/** The access to `security/bot-defense/profile/anomaly-category-overrides`: `read`. */
+#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_ANOMALY_CATEGORY_OVERRIDE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/bot-defense/profile/anomaly-category-overrides`. */
 static inline bool bigip_security_bot_defense_profile_anomaly_category_override_of(
@@ -3107,6 +3178,17 @@ static inline bool bigip_security_bot_defense_profile_anomaly_category_override_
     bigip_security_bot_defense_profile_anomaly_category_override *object) {
     return bigip_model_of(observation, "security/bot-defense/profile/anomaly-category-overrides",
                           &object->observation);
+}
+/** action. */
+static inline bigip_got bigip_security_bot_defense_profile_anomaly_category_override_get_action(
+    bigip_security_bot_defense_profile_anomaly_category_override object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_bot_defense_profile_anomaly_category_override_get_app_service(
+    bigip_security_bot_defense_profile_anomaly_category_override object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // security/bot-defense/profile/anomaly-overrides
@@ -3167,8 +3249,8 @@ static inline bool bigip_security_bot_defense_profile_external_domain_of(
 /** The kind `security/bot-defense/profile/micro-services`. */
 #define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_KIND                                      \
     "security/bot-defense/profile/micro-services"
-/** The access to `security/bot-defense/profile/micro-services`: `refer`. */
-#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_ACCESS "refer"
+/** The access to `security/bot-defense/profile/micro-services`: `read`. */
+#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/bot-defense/profile/micro-services`. */
 static inline bool bigip_security_bot_defense_profile_micro_service_of(
@@ -3176,6 +3258,82 @@ static inline bool bigip_security_bot_defense_profile_micro_service_of(
     bigip_security_bot_defense_profile_micro_service *object) {
     return bigip_model_of(observation, "security/bot-defense/profile/micro-services",
                           &object->observation);
+}
+/** action. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_action(
+    bigip_security_bot_defense_profile_micro_service object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** class-overrides. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_class_overrides(
+    bigip_security_bot_defense_profile_micro_service object, const char *name,
+    bigip_security_bot_defense_profile_micro_service_class_override *part) {
+    return bigip_model_part(object.observation,
+                            "security/bot-defense/profile/micro-services/class-overrides", name,
+                            &part->observation);
+}
+/** The next part of `class-overrides` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_security_bot_defense_profile_micro_service_next_class_overrides(
+    bigip_security_bot_defense_profile_micro_service object, size_t *cursor, const char **name,
+    bigip_security_bot_defense_profile_micro_service_class_override *part) {
+    return bigip_model_next_part(object.observation,
+                                 "security/bot-defense/profile/micro-services/class-overrides",
+                                 cursor, name, &part->observation);
+}
+/** description. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_description(
+    bigip_security_bot_defense_profile_micro_service object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** detection-threshold. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_detection_threshold(
+    bigip_security_bot_defense_profile_micro_service object, int64_t *value) {
+    return bigip_model_integer(object.observation, "detection-threshold", value);
+}
+/** detection-time. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_detection_time(
+    bigip_security_bot_defense_profile_micro_service object, int64_t *value) {
+    return bigip_model_integer(object.observation, "detection-time", value);
+}
+/** enforcement-mode. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_enforcement_mode(
+    bigip_security_bot_defense_profile_micro_service object, const char **value) {
+    return bigip_model_text(object.observation, "enforcement-mode", value);
+}
+/** hostname. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_hostname(
+    bigip_security_bot_defense_profile_micro_service object, const char **value) {
+    return bigip_model_text(object.observation, "hostname", value);
+}
+/** match-order. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_match_order(
+    bigip_security_bot_defense_profile_micro_service object, int64_t *value) {
+    return bigip_model_integer(object.observation, "match-order", value);
+}
+/** mitigation-time. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_mitigation_time(
+    bigip_security_bot_defense_profile_micro_service object, int64_t *value) {
+    return bigip_model_integer(object.observation, "mitigation-time", value);
+}
+/** type. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_type(
+    bigip_security_bot_defense_profile_micro_service object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** urls. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_get_urls(
+    bigip_security_bot_defense_profile_micro_service object, const char *name,
+    bigip_security_bot_defense_profile_micro_service_url *part) {
+    return bigip_model_part(object.observation, "security/bot-defense/profile/micro-services/urls",
+                            name, &part->observation);
+}
+/** The next part of `urls` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_security_bot_defense_profile_micro_service_next_urls(
+    bigip_security_bot_defense_profile_micro_service object, size_t *cursor, const char **name,
+    bigip_security_bot_defense_profile_micro_service_url *part) {
+    return bigip_model_next_part(object.observation,
+                                 "security/bot-defense/profile/micro-services/urls", cursor, name,
+                                 &part->observation);
 }
 
 // security/bot-defense/profile/micro-services/class-overrides
@@ -3200,8 +3358,8 @@ static inline bool bigip_security_bot_defense_profile_micro_service_class_overri
 /** The kind `security/bot-defense/profile/micro-services/urls`. */
 #define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_URL_KIND                                  \
     "security/bot-defense/profile/micro-services/urls"
-/** The access to `security/bot-defense/profile/micro-services/urls`: `refer`. */
-#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_URL_ACCESS "refer"
+/** The access to `security/bot-defense/profile/micro-services/urls`: `read`. */
+#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_MICRO_SERVICE_URL_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/bot-defense/profile/micro-services/urls`. */
 static inline bool bigip_security_bot_defense_profile_micro_service_url_of(
@@ -3210,14 +3368,24 @@ static inline bool bigip_security_bot_defense_profile_micro_service_url_of(
     return bigip_model_of(observation, "security/bot-defense/profile/micro-services/urls",
                           &object->observation);
 }
+/** match-order. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_url_get_match_order(
+    bigip_security_bot_defense_profile_micro_service_url object, int64_t *value) {
+    return bigip_model_integer(object.observation, "match-order", value);
+}
+/** url. */
+static inline bigip_got bigip_security_bot_defense_profile_micro_service_url_get_url(
+    bigip_security_bot_defense_profile_micro_service_url object, const char **value) {
+    return bigip_model_text(object.observation, "url", value);
+}
 
 // security/bot-defense/profile/signature-category-overrides
 
 /** The kind `security/bot-defense/profile/signature-category-overrides`. */
 #define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_SIGNATURE_CATEGORY_OVERRIDE_KIND                        \
     "security/bot-defense/profile/signature-category-overrides"
-/** The access to `security/bot-defense/profile/signature-category-overrides`: `refer`. */
-#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_SIGNATURE_CATEGORY_OVERRIDE_ACCESS "refer"
+/** The access to `security/bot-defense/profile/signature-category-overrides`: `read`. */
+#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_SIGNATURE_CATEGORY_OVERRIDE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/bot-defense/profile/signature-category-overrides`. */
 static inline bool bigip_security_bot_defense_profile_signature_category_override_of(
@@ -3226,14 +3394,19 @@ static inline bool bigip_security_bot_defense_profile_signature_category_overrid
     return bigip_model_of(observation, "security/bot-defense/profile/signature-category-overrides",
                           &object->observation);
 }
+/** action. */
+static inline bigip_got bigip_security_bot_defense_profile_signature_category_override_get_action(
+    bigip_security_bot_defense_profile_signature_category_override object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
 
 // security/bot-defense/profile/signature-overrides
 
 /** The kind `security/bot-defense/profile/signature-overrides`. */
 #define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_SIGNATURE_OVERRIDE_KIND                                 \
     "security/bot-defense/profile/signature-overrides"
-/** The access to `security/bot-defense/profile/signature-overrides`: `refer`. */
-#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_SIGNATURE_OVERRIDE_ACCESS "refer"
+/** The access to `security/bot-defense/profile/signature-overrides`: `read`. */
+#define BIGIP_SECURITY_BOT_DEFENSE_PROFILE_SIGNATURE_OVERRIDE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/bot-defense/profile/signature-overrides`. */
 static inline bool bigip_security_bot_defense_profile_signature_override_of(
@@ -3241,6 +3414,16 @@ static inline bool bigip_security_bot_defense_profile_signature_override_of(
     bigip_security_bot_defense_profile_signature_override *object) {
     return bigip_model_of(observation, "security/bot-defense/profile/signature-overrides",
                           &object->observation);
+}
+/** action. */
+static inline bigip_got bigip_security_bot_defense_profile_signature_override_get_action(
+    bigip_security_bot_defense_profile_signature_override object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** rate-limit-tps. */
+static inline bigip_got bigip_security_bot_defense_profile_signature_override_get_rate_limit_tps(
+    bigip_security_bot_defense_profile_signature_override object, int64_t *value) {
+    return bigip_model_integer(object.observation, "rate-limit-tps", value);
 }
 
 // security/bot-defense/profile/site-domains
@@ -3297,6 +3480,11 @@ static inline bigip_got bigip_security_bot_defense_profile_whitelist_get_disable
     bigip_security_bot_defense_profile_whitelist object, const char **value) {
     return bigip_model_text(object.observation, "disable-verification", value);
 }
+/** geolocation. */
+static inline bigip_got bigip_security_bot_defense_profile_whitelist_get_geolocation(
+    bigip_security_bot_defense_profile_whitelist object, const char **value) {
+    return bigip_model_text(object.observation, "geolocation", value);
+}
 /** match-order. */
 static inline bigip_got bigip_security_bot_defense_profile_whitelist_get_match_order(
     bigip_security_bot_defense_profile_whitelist object, int64_t *value) {
@@ -3325,17 +3513,40 @@ bigip_security_bot_defense_signature_of(const bigip_observation *observation,
                                         bigip_security_bot_defense_signature *object) {
     return bigip_model_of(observation, "security/bot-defense/signature", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_security_bot_defense_signature_get_app_service(bigip_security_bot_defense_signature object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 /** category. */
 static inline bigip_got
 bigip_security_bot_defense_signature_get_category(bigip_security_bot_defense_signature object,
                                                   const char **value) {
     return bigip_model_text(object.observation, "category", value);
 }
-/** risk. */
+/** domains. */
+static inline bigip_got
+bigip_security_bot_defense_signature_get_domains(bigip_security_bot_defense_signature object,
+                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "domains", value);
+}
+/** risk. Default: `medium`. */
 static inline bigip_got
 bigip_security_bot_defense_signature_get_risk(bigip_security_bot_defense_signature object,
                                               const char **value) {
     return bigip_model_text(object.observation, "risk", value);
+}
+/** rule. */
+static inline bigip_got
+bigip_security_bot_defense_signature_get_rule(bigip_security_bot_defense_signature object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "rule", value);
+}
+/** signature-references. */
+static inline bigip_got bigip_security_bot_defense_signature_get_signature_references(
+    bigip_security_bot_defense_signature object, const char **value) {
+    return bigip_model_text(object.observation, "signature-references", value);
 }
 /** user-defined. */
 static inline bigip_got
@@ -3356,6 +3567,16 @@ static inline bool bigip_security_bot_defense_signature_category_of(
     const bigip_observation *observation, bigip_security_bot_defense_signature_category *object) {
     return bigip_model_of(observation, "security/bot-defense/signature-category",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_bot_defense_signature_category_get_app_service(
+    bigip_security_bot_defense_signature_category object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** class. */
+static inline bigip_got bigip_security_bot_defense_signature_category_get_class(
+    bigip_security_bot_defense_signature_category object, const char **value) {
+    return bigip_model_text(object.observation, "class", value);
 }
 /** tm-class. */
 static inline bigip_got bigip_security_bot_defense_signature_category_get_tm_class(
@@ -3408,6 +3629,26 @@ static inline bool
 bigip_security_cloud_services_application_of(const bigip_observation *observation,
                                              bigip_security_cloud_services_application *object) {
     return bigip_model_of(observation, "security/cloud-services/application", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_cloud_services_application_get_app_service(
+    bigip_security_cloud_services_application object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** application-id. */
+static inline bigip_got bigip_security_cloud_services_application_get_application_id(
+    bigip_security_cloud_services_application object, const char **value) {
+    return bigip_model_text(object.observation, "application-id", value);
+}
+/** description. */
+static inline bigip_got bigip_security_cloud_services_application_get_description(
+    bigip_security_cloud_services_application object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** endpoints. */
+static inline bigip_got bigip_security_cloud_services_application_get_endpoints(
+    bigip_security_cloud_services_application object, bigip_names *value) {
+    return bigip_model_links(object.observation, "endpoints", value);
 }
 /** parameters. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_cloud_services_application_get_parameters(
@@ -3503,26 +3744,145 @@ static inline bool bigip_security_cloud_services_cmd_of(const bigip_observation 
 
 /** The kind `security/cloud-services/connector`. */
 #define BIGIP_SECURITY_CLOUD_SERVICES_CONNECTOR_KIND "security/cloud-services/connector"
-/** The access to `security/cloud-services/connector`: `refer`. */
-#define BIGIP_SECURITY_CLOUD_SERVICES_CONNECTOR_ACCESS "refer"
+/** The access to `security/cloud-services/connector`: `read`. */
+#define BIGIP_SECURITY_CLOUD_SERVICES_CONNECTOR_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/cloud-services/connector`. */
 static inline bool
 bigip_security_cloud_services_connector_of(const bigip_observation *observation,
                                            bigip_security_cloud_services_connector *object) {
     return bigip_model_of(observation, "security/cloud-services/connector", &object->observation);
 }
+/** activation-note. */
+static inline bigip_got bigip_security_cloud_services_connector_get_activation_note(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "activation-note", value);
+}
+/** activation-time. */
+static inline bigip_got bigip_security_cloud_services_connector_get_activation_time(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "activation-time", value);
+}
+/** app-service. */
+static inline bigip_got bigip_security_cloud_services_connector_get_app_service(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** clientside-key. */
+static inline bigip_got bigip_security_cloud_services_connector_get_clientside_key(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "clientside-key", value);
+}
+/** clientside-url. */
+static inline bigip_got bigip_security_cloud_services_connector_get_clientside_url(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "clientside-url", value);
+}
+/** control-key. */
+static inline bigip_got bigip_security_cloud_services_connector_get_control_key(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "control-key", value);
+}
+/** control-url. */
+static inline bigip_got bigip_security_cloud_services_connector_get_control_url(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "control-url", value);
+}
+/** deployment-id. */
+static inline bigip_got bigip_security_cloud_services_connector_get_deployment_id(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "deployment-id", value);
+}
+/** description. */
+static inline bigip_got bigip_security_cloud_services_connector_get_description(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** expiration-time. */
+static inline bigip_got bigip_security_cloud_services_connector_get_expiration_time(
+    bigip_security_cloud_services_connector object, const char **value) {
+    return bigip_model_text(object.observation, "expiration-time", value);
+}
+/** params. */
+static inline bigip_got
+bigip_security_cloud_services_connector_get_params(bigip_security_cloud_services_connector object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "params", value);
+}
 
 // security/cloud-services/endpoint
 
 /** The kind `security/cloud-services/endpoint`. */
 #define BIGIP_SECURITY_CLOUD_SERVICES_ENDPOINT_KIND "security/cloud-services/endpoint"
-/** The access to `security/cloud-services/endpoint`: `refer`. */
-#define BIGIP_SECURITY_CLOUD_SERVICES_ENDPOINT_ACCESS "refer"
+/** The access to `security/cloud-services/endpoint`: `read`. */
+#define BIGIP_SECURITY_CLOUD_SERVICES_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/cloud-services/endpoint`. */
 static inline bool
 bigip_security_cloud_services_endpoint_of(const bigip_observation *observation,
                                           bigip_security_cloud_services_endpoint *object) {
     return bigip_model_of(observation, "security/cloud-services/endpoint", &object->observation);
+}
+/** api. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_cloud_services_endpoint_get_api(bigip_security_cloud_services_endpoint object,
+                                               const char *name,
+                                               bigip_security_cloud_services_endpoint_api *part) {
+    return bigip_model_part(object.observation, "security/cloud-services/endpoint/api", name,
+                            &part->observation);
+}
+/** The next part of `api` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_security_cloud_services_endpoint_next_api(bigip_security_cloud_services_endpoint object,
+                                                size_t *cursor, const char **name,
+                                                bigip_security_cloud_services_endpoint_api *part) {
+    return bigip_model_next_part(object.observation, "security/cloud-services/endpoint/api", cursor,
+                                 name, &part->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_app_service(
+    bigip_security_cloud_services_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** cache-size. Default: `0`. */
+static inline bigip_got
+bigip_security_cloud_services_endpoint_get_cache_size(bigip_security_cloud_services_endpoint object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "cache-size", value);
+}
+/** compression. Default: `disabled`. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_compression(
+    bigip_security_cloud_services_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "compression", value);
+}
+/** description. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_description(
+    bigip_security_cloud_services_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** dns-resolver. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_dns_resolver(
+    bigip_security_cloud_services_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "dns-resolver", value);
+}
+/** hostname. */
+static inline bigip_got
+bigip_security_cloud_services_endpoint_get_hostname(bigip_security_cloud_services_endpoint object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "hostname", value);
+}
+/** max-connections. Default: `0`. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_max_connections(
+    bigip_security_cloud_services_endpoint object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-connections", value);
+}
+/** service-class. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_service_class(
+    bigip_security_cloud_services_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "service-class", value);
+}
+/** ssl-profile. */
+static inline bigip_got bigip_security_cloud_services_endpoint_get_ssl_profile(
+    bigip_security_cloud_services_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "ssl-profile", value);
 }
 
 // security/cloud-services/endpoint-stats
@@ -3564,6 +3924,11 @@ static inline bool
 bigip_security_datasync_background_tasks_of(const bigip_observation *observation,
                                             bigip_security_datasync_background_tasks *object) {
     return bigip_model_of(observation, "security/datasync/background-tasks", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_datasync_background_tasks_get_app_service(
+    bigip_security_datasync_background_tasks object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 /** daily-start-time. */
 static inline bigip_got bigip_security_datasync_background_tasks_get_daily_start_time(
@@ -3656,8 +4021,8 @@ bigip_security_datasync_global_profile_of(const bigip_observation *observation,
 }
 /** activation-epoch. Default: `2147483647`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_activation_epoch(
-    bigip_security_datasync_global_profile object, const char **value) {
-    return bigip_model_text(object.observation, "activation-epoch", value);
+    bigip_security_datasync_global_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "activation-epoch", value);
 }
 /** app-service. */
 static inline bigip_got bigip_security_datasync_global_profile_get_app_service(
@@ -3671,14 +4036,14 @@ static inline bigip_got bigip_security_datasync_global_profile_get_create_timest
 }
 /** deactivation-epoch. Default: `2147483647`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_deactivation_epoch(
-    bigip_security_datasync_global_profile object, const char **value) {
-    return bigip_model_text(object.observation, "deactivation-epoch", value);
+    bigip_security_datasync_global_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "deactivation-epoch", value);
 }
 /** grace-time. Default: `2147483647`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_grace_time(bigip_security_datasync_global_profile object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "grace-time", value);
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "grace-time", value);
 }
 /** hash-alg. Default: `default`. */
 static inline bigip_got
@@ -3701,14 +4066,14 @@ bigip_security_datasync_global_profile_get_master_key(bigip_security_datasync_gl
 /** max-rows. Default: `2147483647`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_max_rows(bigip_security_datasync_global_profile object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "max-rows", value);
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "max-rows", value);
 }
 /** min-rows. Default: `2147483647`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_min_rows(bigip_security_datasync_global_profile object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "min-rows", value);
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "min-rows", value);
 }
 /** mode-of-op. Default: `default`. */
 static inline bigip_got
@@ -3729,19 +4094,19 @@ static inline bigip_got bigip_security_datasync_global_profile_get_tm_partition(
 }
 /** regen-interval. Default: `2147483647`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_regen_interval(
-    bigip_security_datasync_global_profile object, const char **value) {
-    return bigip_model_text(object.observation, "regen-interval", value);
+    bigip_security_datasync_global_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "regen-interval", value);
 }
 /** regen-time-offset. Default: `2147483647`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_regen_time_offset(
-    bigip_security_datasync_global_profile object, const char **value) {
-    return bigip_model_text(object.observation, "regen-time-offset", value);
+    bigip_security_datasync_global_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "regen-time-offset", value);
 }
 /** rsa-bits. Default: `2147483647`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_rsa_bits(bigip_security_datasync_global_profile object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "rsa-bits", value);
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "rsa-bits", value);
 }
 /** rsa-exp. Default: `default`. */
 static inline bigip_got
@@ -3809,8 +4174,8 @@ static inline bigip_got bigip_security_datasync_local_profile_get_keep_conf_file
 /** max-gen-rows. */
 static inline bigip_got
 bigip_security_datasync_local_profile_get_max_gen_rows(bigip_security_datasync_local_profile object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "max-gen-rows", value);
+                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "max-gen-rows", value);
 }
 /** min-cpu-percent. */
 static inline bigip_got bigip_security_datasync_local_profile_get_min_cpu_percent(
@@ -3834,7 +4199,7 @@ bigip_security_datasync_local_profile_get_rows_bulk(bigip_security_datasync_loca
                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "rows-bulk", value);
 }
-/** max-iowait-percent. */
+/** max-iowait-percent. Default: `0`. */
 static inline bigip_got bigip_security_datasync_local_profile_get_max_iowait_percent(
     bigip_security_datasync_local_profile object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-iowait-percent", value);
@@ -3963,12 +4328,30 @@ static inline bool bigip_security_debug_matcher_of(const bigip_observation *obse
 
 /** The kind `security/debug/register`. */
 #define BIGIP_SECURITY_DEBUG_REGISTER_KIND "security/debug/register"
-/** The access to `security/debug/register`: `refer`. */
-#define BIGIP_SECURITY_DEBUG_REGISTER_ACCESS "refer"
+/** The access to `security/debug/register`: `read`. */
+#define BIGIP_SECURITY_DEBUG_REGISTER_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/debug/register`. */
 static inline bool bigip_security_debug_register_of(const bigip_observation *observation,
                                                     bigip_security_debug_register *object) {
     return bigip_model_of(observation, "security/debug/register", &object->observation);
+}
+/** description. */
+static inline bigip_got
+bigip_security_debug_register_get_description(bigip_security_debug_register object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** match-ip-version. */
+static inline bigip_got
+bigip_security_debug_register_get_match_ip_version(bigip_security_debug_register object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "match-ip-version", value);
+}
+/** protocol. */
+static inline bigip_got
+bigip_security_debug_register_get_protocol(bigip_security_debug_register object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "protocol", value);
 }
 
 // security/device-id/attribute
@@ -3983,13 +4366,19 @@ bigip_security_device_id_attribute_of(const bigip_observation *observation,
                                       bigip_security_device_id_attribute *object) {
     return bigip_model_of(observation, "security/device-id/attribute", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_security_device_id_attribute_get_app_service(bigip_security_device_id_attribute object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 /** collect. */
 static inline bigip_got
 bigip_security_device_id_attribute_get_collect(bigip_security_device_id_attribute object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "collect", value);
+                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "collect", value);
 }
-/** id. */
+/** id. Default: `0`. */
 static inline bigip_got
 bigip_security_device_id_attribute_get_id(bigip_security_device_id_attribute object,
                                           int64_t *value) {
@@ -4202,26 +4591,75 @@ static inline bool bigip_security_dos_auto_thresholds_tps_based_of(
 
 /** The kind `security/dos/autodos-file-object`. */
 #define BIGIP_SECURITY_DOS_AUTODOS_FILE_OBJECT_KIND "security/dos/autodos-file-object"
-/** The access to `security/dos/autodos-file-object`: `refer`. */
-#define BIGIP_SECURITY_DOS_AUTODOS_FILE_OBJECT_ACCESS "refer"
+/** The access to `security/dos/autodos-file-object`: `read`. */
+#define BIGIP_SECURITY_DOS_AUTODOS_FILE_OBJECT_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/autodos-file-object`. */
 static inline bool
 bigip_security_dos_autodos_file_object_of(const bigip_observation *observation,
                                           bigip_security_dos_autodos_file_object *object) {
     return bigip_model_of(observation, "security/dos/autodos-file-object", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_security_dos_autodos_file_object_get_app_service(
+    bigip_security_dos_autodos_file_object object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** ca-file. */
+static inline bigip_got
+bigip_security_dos_autodos_file_object_get_ca_file(bigip_security_dos_autodos_file_object object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "ca-file", value);
+}
+/** certificate-verification. */
+static inline bigip_got bigip_security_dos_autodos_file_object_get_certificate_verification(
+    bigip_security_dos_autodos_file_object object, const char **value) {
+    return bigip_model_text(object.observation, "certificate-verification", value);
+}
+/** source-path. */
+static inline bigip_got bigip_security_dos_autodos_file_object_get_source_path(
+    bigip_security_dos_autodos_file_object object, const char **value) {
+    return bigip_model_text(object.observation, "source-path", value);
+}
 
 // security/dos/behavioral-signature
 
 /** The kind `security/dos/behavioral-signature`. */
 #define BIGIP_SECURITY_DOS_BEHAVIORAL_SIGNATURE_KIND "security/dos/behavioral-signature"
-/** The access to `security/dos/behavioral-signature`: `refer`. */
-#define BIGIP_SECURITY_DOS_BEHAVIORAL_SIGNATURE_ACCESS "refer"
+/** The access to `security/dos/behavioral-signature`: `read`. */
+#define BIGIP_SECURITY_DOS_BEHAVIORAL_SIGNATURE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/behavioral-signature`. */
 static inline bool
 bigip_security_dos_behavioral_signature_of(const bigip_observation *observation,
                                            bigip_security_dos_behavioral_signature *object) {
     return bigip_model_of(observation, "security/dos/behavioral-signature", &object->observation);
+}
+/** alias. */
+static inline bigip_got
+bigip_security_dos_behavioral_signature_get_alias(bigip_security_dos_behavioral_signature object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "alias", value);
+}
+/** app-service. */
+static inline bigip_got bigip_security_dos_behavioral_signature_get_app_service(
+    bigip_security_dos_behavioral_signature object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** origin-vs. */
+static inline bigip_got bigip_security_dos_behavioral_signature_get_origin_vs(
+    bigip_security_dos_behavioral_signature object, const char **value) {
+    return bigip_model_text(object.observation, "origin-vs", value);
+}
+/** shared. Default: `enabled`. */
+static inline bigip_got
+bigip_security_dos_behavioral_signature_get_shared(bigip_security_dos_behavioral_signature object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "shared", value);
+}
+/** status. Default: `new`. */
+static inline bigip_got
+bigip_security_dos_behavioral_signature_get_status(bigip_security_dos_behavioral_signature object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "status", value);
 }
 
 // security/dos/bot-signature
@@ -4250,8 +4688,8 @@ bigip_security_dos_bot_signature_get_category(bigip_security_dos_bot_signature o
 /** domains. */
 static inline bigip_got
 bigip_security_dos_bot_signature_get_domains(bigip_security_dos_bot_signature object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "domains", value);
+                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "domains", value);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -4352,6 +4790,12 @@ bigip_security_dos_device_config_get_threshold_sensitivity(bigip_security_dos_de
                                                            const char **value) {
     return bigip_model_text(object.observation, "threshold-sensitivity", value);
 }
+/** ip-uncommon-protolist. */
+static inline bigip_got
+bigip_security_dos_device_config_get_ip_uncommon_protolist(bigip_security_dos_device_config object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "ip-uncommon-protolist", value);
+}
 
 // security/dos/dns-nxdomain-stat
 
@@ -4370,25 +4814,170 @@ bigip_security_dos_dns_nxdomain_stat_of(const bigip_observation *observation,
 
 /** The kind `security/dos/dos-signature`. */
 #define BIGIP_SECURITY_DOS_DOS_SIGNATURE_KIND "security/dos/dos-signature"
-/** The access to `security/dos/dos-signature`: `refer`. */
-#define BIGIP_SECURITY_DOS_DOS_SIGNATURE_ACCESS "refer"
+/** The access to `security/dos/dos-signature`: `read`. */
+#define BIGIP_SECURITY_DOS_DOS_SIGNATURE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/dos-signature`. */
 static inline bool bigip_security_dos_dos_signature_of(const bigip_observation *observation,
                                                        bigip_security_dos_dos_signature *object) {
     return bigip_model_of(observation, "security/dos/dos-signature", &object->observation);
+}
+/** alias. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_alias(bigip_security_dos_dos_signature object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "alias", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_app_service(bigip_security_dos_dos_signature object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** approval-state. Default: `unapproved`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_approval_state(bigip_security_dos_dos_signature object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "approval-state", value);
+}
+/** description. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_description(bigip_security_dos_dos_signature object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** family. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_family(bigip_security_dos_dos_signature object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "family", value);
+}
+/** hardware-offload. Default: `enabled`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_hardware_offload(bigip_security_dos_dos_signature object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "hardware-offload", value);
+}
+/** manual-detection-threshold. Default: `infinite`. */
+static inline bigip_got bigip_security_dos_dos_signature_get_manual_detection_threshold(
+    bigip_security_dos_dos_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "manual-detection-threshold", value);
+}
+/** manual-mitigation-threshold. Default: `infinite`. */
+static inline bigip_got bigip_security_dos_dos_signature_get_manual_mitigation_threshold(
+    bigip_security_dos_dos_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "manual-mitigation-threshold", value);
+}
+/** multiplier-mitigation-percentage. Default: `inherited-default`. */
+static inline bigip_got bigip_security_dos_dos_signature_get_multiplier_mitigation_percentage(
+    bigip_security_dos_dos_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "multiplier-mitigation-percentage", value);
+}
+/** origin. Default: `user-defined`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_origin(bigip_security_dos_dos_signature object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "origin", value);
+}
+/** parent-context. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_parent_context(bigip_security_dos_dos_signature object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "parent-context", value);
+}
+/** parent-context-type. Default: `unspecified`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_parent_context_type(bigip_security_dos_dos_signature object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "parent-context-type", value);
+}
+/** parent-profile. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_parent_profile(bigip_security_dos_dos_signature object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "parent-profile", value);
+}
+/** predicates. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_predicates(bigip_security_dos_dos_signature object,
+                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "predicates", value);
+}
+/** shareability-state. Default: `not-shareable`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_shareability_state(bigip_security_dos_dos_signature object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "shareability-state", value);
+}
+/** state. Default: `disabled`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_state(bigip_security_dos_dos_signature object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "state", value);
+}
+/** tags. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_tags(bigip_security_dos_dos_signature object,
+                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "tags", value);
+}
+/** threshold-mode. Default: `manual`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_threshold_mode(bigip_security_dos_dos_signature object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "threshold-mode", value);
+}
+/** type. Default: `persistent`. */
+static inline bigip_got
+bigip_security_dos_dos_signature_get_type(bigip_security_dos_dos_signature object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "type", value);
 }
 
 // security/dos/dynamic-signatures
 
 /** The kind `security/dos/dynamic-signatures`. */
 #define BIGIP_SECURITY_DOS_DYNAMIC_SIGNATURES_KIND "security/dos/dynamic-signatures"
-/** The access to `security/dos/dynamic-signatures`: `refer`. */
-#define BIGIP_SECURITY_DOS_DYNAMIC_SIGNATURES_ACCESS "refer"
+/** The access to `security/dos/dynamic-signatures`: `read`. */
+#define BIGIP_SECURITY_DOS_DYNAMIC_SIGNATURES_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/dynamic-signatures`. */
 static inline bool
 bigip_security_dos_dynamic_signatures_of(const bigip_observation *observation,
                                          bigip_security_dos_dynamic_signatures *object) {
     return bigip_model_of(observation, "security/dos/dynamic-signatures", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_dos_dynamic_signatures_get_app_service(bigip_security_dos_dynamic_signatures object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** context-name. */
+static inline bigip_got
+bigip_security_dos_dynamic_signatures_get_context_name(bigip_security_dos_dynamic_signatures object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "context-name", value);
+}
+/** detection-threshold. Default: `0`. */
+static inline bigip_got bigip_security_dos_dynamic_signatures_get_detection_threshold(
+    bigip_security_dos_dynamic_signatures object, int64_t *value) {
+    return bigip_model_integer(object.observation, "detection-threshold", value);
+}
+/** enforce. Default: `disabled`. */
+static inline bigip_got
+bigip_security_dos_dynamic_signatures_get_enforce(bigip_security_dos_dynamic_signatures object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "enforce", value);
+}
+/** mitigation-threshold. Default: `0`. */
+static inline bigip_got bigip_security_dos_dynamic_signatures_get_mitigation_threshold(
+    bigip_security_dos_dynamic_signatures object, int64_t *value) {
+    return bigip_model_integer(object.observation, "mitigation-threshold", value);
+}
+/** status. Default: `enabled`. */
+static inline bigip_got
+bigip_security_dos_dynamic_signatures_get_status(bigip_security_dos_dynamic_signatures object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "status", value);
 }
 
 // security/dos/ip-uncommon-protolist
@@ -4436,13 +5025,42 @@ bigip_security_dos_ipv6_ext_hdr_get_frame_types(bigip_security_dos_ipv6_ext_hdr 
 
 /** The kind `security/dos/l4bdos-file-object`. */
 #define BIGIP_SECURITY_DOS_L4BDOS_FILE_OBJECT_KIND "security/dos/l4bdos-file-object"
-/** The access to `security/dos/l4bdos-file-object`: `refer`. */
-#define BIGIP_SECURITY_DOS_L4BDOS_FILE_OBJECT_ACCESS "refer"
+/** The access to `security/dos/l4bdos-file-object`: `read`. */
+#define BIGIP_SECURITY_DOS_L4BDOS_FILE_OBJECT_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/l4bdos-file-object`. */
 static inline bool
 bigip_security_dos_l4bdos_file_object_of(const bigip_observation *observation,
                                          bigip_security_dos_l4bdos_file_object *object) {
     return bigip_model_of(observation, "security/dos/l4bdos-file-object", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_dos_l4bdos_file_object_get_app_service(bigip_security_dos_l4bdos_file_object object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** ca-file. */
+static inline bigip_got
+bigip_security_dos_l4bdos_file_object_get_ca_file(bigip_security_dos_l4bdos_file_object object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "ca-file", value);
+}
+/** certificate-verification. */
+static inline bigip_got bigip_security_dos_l4bdos_file_object_get_certificate_verification(
+    bigip_security_dos_l4bdos_file_object object, const char **value) {
+    return bigip_model_text(object.observation, "certificate-verification", value);
+}
+/** context-name. */
+static inline bigip_got
+bigip_security_dos_l4bdos_file_object_get_context_name(bigip_security_dos_l4bdos_file_object object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "context-name", value);
+}
+/** source-path. */
+static inline bigip_got
+bigip_security_dos_l4bdos_file_object_get_source_path(bigip_security_dos_l4bdos_file_object object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "source-path", value);
 }
 
 // security/dos/network-whitelist
@@ -4545,6 +5163,20 @@ bigip_security_dos_profile_get_creation_user(bigip_security_dos_profile object,
                                              const char **value) {
     return bigip_model_text(object.observation, "creation-user", value);
 }
+/** custom-signatures. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_dos_profile_get_custom_signatures(
+    bigip_security_dos_profile object, const char *name,
+    bigip_security_dos_profile_custom_signature *part) {
+    return bigip_model_part(object.observation, "security/dos/profile/custom-signatures", name,
+                            &part->observation);
+}
+/** The next part of `custom-signatures` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_security_dos_profile_next_custom_signatures(
+    bigip_security_dos_profile object, size_t *cursor, const char **name,
+    bigip_security_dos_profile_custom_signature *part) {
+    return bigip_model_next_part(object.observation, "security/dos/profile/custom-signatures",
+                                 cursor, name, &part->observation);
+}
 /** last-modified-time. */
 static inline bigip_got
 bigip_security_dos_profile_get_last_modified_time(bigip_security_dos_profile object,
@@ -4589,19 +5221,64 @@ static inline bigip_got bigip_security_dos_profile_application_get_url_patterns(
     bigip_security_dos_profile_application object, const char **value) {
     return bigip_model_text(object.observation, "url-patterns", value);
 }
+/** fastl4-acceleration-profile. */
+static inline bigip_got bigip_security_dos_profile_application_get_fastl4_acceleration_profile(
+    bigip_security_dos_profile_application object, const char **value) {
+    return bigip_model_text(object.observation, "fastl4-acceleration-profile", value);
+}
+/** rtbh-duration-sec. */
+static inline bigip_got bigip_security_dos_profile_application_get_rtbh_duration_sec(
+    bigip_security_dos_profile_application object, int64_t *value) {
+    return bigip_model_integer(object.observation, "rtbh-duration-sec", value);
+}
+/** rtbh-enable. */
+static inline bigip_got bigip_security_dos_profile_application_get_rtbh_enable(
+    bigip_security_dos_profile_application object, const char **value) {
+    return bigip_model_text(object.observation, "rtbh-enable", value);
+}
+/** scrubbing-duration-sec. */
+static inline bigip_got bigip_security_dos_profile_application_get_scrubbing_duration_sec(
+    bigip_security_dos_profile_application object, int64_t *value) {
+    return bigip_model_integer(object.observation, "scrubbing-duration-sec", value);
+}
+/** scrubbing-enable. */
+static inline bigip_got bigip_security_dos_profile_application_get_scrubbing_enable(
+    bigip_security_dos_profile_application object, const char **value) {
+    return bigip_model_text(object.observation, "scrubbing-enable", value);
+}
 
 // security/dos/profile/custom-signatures
 
 /** The kind `security/dos/profile/custom-signatures`. */
 #define BIGIP_SECURITY_DOS_PROFILE_CUSTOM_SIGNATURE_KIND "security/dos/profile/custom-signatures"
-/** The access to `security/dos/profile/custom-signatures`: `refer`. */
-#define BIGIP_SECURITY_DOS_PROFILE_CUSTOM_SIGNATURE_ACCESS "refer"
+/** The access to `security/dos/profile/custom-signatures`: `read`. */
+#define BIGIP_SECURITY_DOS_PROFILE_CUSTOM_SIGNATURE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/dos/profile/custom-signatures`.
  */
 static inline bool bigip_security_dos_profile_custom_signature_of(
     const bigip_observation *observation, bigip_security_dos_profile_custom_signature *object) {
     return bigip_model_of(observation, "security/dos/profile/custom-signatures",
                           &object->observation);
+}
+/** manual-detection-threshold. */
+static inline bigip_got bigip_security_dos_profile_custom_signature_get_manual_detection_threshold(
+    bigip_security_dos_profile_custom_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "manual-detection-threshold", value);
+}
+/** manual-mitigation-threshold. */
+static inline bigip_got bigip_security_dos_profile_custom_signature_get_manual_mitigation_threshold(
+    bigip_security_dos_profile_custom_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "manual-mitigation-threshold", value);
+}
+/** state. */
+static inline bigip_got bigip_security_dos_profile_custom_signature_get_state(
+    bigip_security_dos_profile_custom_signature object, const char **value) {
+    return bigip_model_text(object.observation, "state", value);
+}
+/** threshold-mode. */
+static inline bigip_got bigip_security_dos_profile_custom_signature_get_threshold_mode(
+    bigip_security_dos_profile_custom_signature object, const char **value) {
+    return bigip_model_text(object.observation, "threshold-mode", value);
 }
 
 // security/dos/profile/dos-network
@@ -4625,6 +5302,11 @@ static inline bigip_got bigip_security_dos_profile_dos_network_get_app_service(
 static inline bigip_got bigip_security_dos_profile_dos_network_get_behavioral_analysis(
     bigip_security_dos_profile_dos_network object, const char **value) {
     return bigip_model_text(object.observation, "behavioral-analysis", value);
+}
+/** multiplier-mitigation-percentage. */
+static inline bigip_got bigip_security_dos_profile_dos_network_get_multiplier_mitigation_percentage(
+    bigip_security_dos_profile_dos_network object, int64_t *value) {
+    return bigip_model_integer(object.observation, "multiplier-mitigation-percentage", value);
 }
 
 // security/dos/profile/protocol-dns
@@ -4701,6 +5383,12 @@ static inline bigip_got bigip_security_dos_profile_protocol_sip_get_prot_err_atc
 static inline bigip_got bigip_security_dos_profile_protocol_sip_get_prot_err_attack_detection(
     bigip_security_dos_profile_protocol_sip object, const char **value) {
     return bigip_model_text(object.observation, "prot-err-attack-detection", value);
+}
+/** multiplier-mitigation-percentage. */
+static inline bigip_got
+bigip_security_dos_profile_protocol_sip_get_multiplier_mitigation_percentage(
+    bigip_security_dos_profile_protocol_sip object, int64_t *value) {
+    return bigip_model_integer(object.observation, "multiplier-mitigation-percentage", value);
 }
 
 // security/dos/spva-stats
@@ -4945,6 +5633,11 @@ static inline bigip_got bigip_security_firewall_global_fqdn_policy_get_refresh_i
     bigip_security_firewall_global_fqdn_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "refresh-interval", value);
 }
+/** app-service. */
+static inline bigip_got bigip_security_firewall_global_fqdn_policy_get_app_service(
+    bigip_security_firewall_global_fqdn_policy object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 
 // security/firewall/global-rules
 
@@ -5176,6 +5869,11 @@ static inline bigip_got bigip_security_firewall_management_ip_rules_rules_get_sc
 static inline bigip_got bigip_security_firewall_management_ip_rules_rules_get_status(
     bigip_security_firewall_management_ip_rules_rules object, const char **value) {
     return bigip_model_text(object.observation, "status", value);
+}
+/** uuid. */
+static inline bigip_got bigip_security_firewall_management_ip_rules_rules_get_uuid(
+    bigip_security_firewall_management_ip_rules_rules object, const char **value) {
+    return bigip_model_text(object.observation, "uuid", value);
 }
 
 // security/firewall/matching-rule
@@ -5848,6 +6546,28 @@ static inline bigip_got bigip_security_firewall_rule_list_rule_get_virtual_serve
     bigip_security_firewall_rule_list_rule object, const char **value) {
     return bigip_model_text(object.observation, "virtual-server", value);
 }
+/** classification-policy. */
+static inline bigip_got bigip_security_firewall_rule_list_rule_get_classification_policy(
+    bigip_security_firewall_rule_list_rule object, const char **value) {
+    return bigip_model_text(object.observation, "classification-policy", value);
+}
+/** ips-profile. */
+static inline bigip_got bigip_security_firewall_rule_list_rule_get_ips_profile(
+    bigip_security_firewall_rule_list_rule object, const char **value) {
+    return bigip_model_text(object.observation, "ips-profile", value);
+}
+/** rule-list. */
+static inline bigip_got
+bigip_security_firewall_rule_list_rule_get_rule_list(bigip_security_firewall_rule_list_rule object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "rule-list", value);
+}
+/** uuid. */
+static inline bigip_got
+bigip_security_firewall_rule_list_rule_get_uuid(bigip_security_firewall_rule_list_rule object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "uuid", value);
+}
 
 // security/firewall/rule-stat
 
@@ -5905,8 +6625,8 @@ bigip_security_firewall_schedule_get_date_valid_start(bigip_security_firewall_sc
 /** days-of-week. Default: `127`. */
 static inline bigip_got
 bigip_security_firewall_schedule_get_days_of_week(bigip_security_firewall_schedule object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "days-of-week", value);
+                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "days-of-week", value);
 }
 /** description. */
 static inline bigip_got
@@ -5956,6 +6676,12 @@ static inline bigip_got
 bigip_security_firewall_user_domain_get_tm_partition(bigip_security_firewall_user_domain object,
                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
+}
+/** ifmap-service. */
+static inline bigip_got
+bigip_security_firewall_user_domain_get_ifmap_service(bigip_security_firewall_user_domain object,
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "ifmap-service", value);
 }
 
 // security/firewall/user-group-entity
@@ -6055,8 +6781,8 @@ static inline bool bigip_security_flowspec_route_injector_flowspec_advertised_ro
 /** The kind `security/flowspec-route-injector/profile`. */
 #define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_KIND                                        \
     "security/flowspec-route-injector/profile"
-/** The access to `security/flowspec-route-injector/profile`: `refer`. */
-#define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_ACCESS "refer"
+/** The access to `security/flowspec-route-injector/profile`: `read`. */
+#define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/flowspec-route-injector/profile`. */
 static inline bool bigip_security_flowspec_route_injector_profile_of(
@@ -6064,14 +6790,70 @@ static inline bool bigip_security_flowspec_route_injector_profile_of(
     return bigip_model_of(observation, "security/flowspec-route-injector/profile",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_get_app_service(
+    bigip_security_flowspec_route_injector_profile object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_get_description(
+    bigip_security_flowspec_route_injector_profile object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** max-flowspec-routes-limit. */
+static inline bigip_got
+bigip_security_flowspec_route_injector_profile_get_max_flowspec_routes_limit(
+    bigip_security_flowspec_route_injector_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-flowspec-routes-limit", value);
+}
+/** neighbor. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_get_neighbor(
+    bigip_security_flowspec_route_injector_profile object, const char *name,
+    bigip_security_flowspec_route_injector_profile_neighbor *part) {
+    return bigip_model_part(object.observation, "security/flowspec-route-injector/profile/neighbor",
+                            name, &part->observation);
+}
+/** The next part of `neighbor` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_security_flowspec_route_injector_profile_next_neighbor(
+    bigip_security_flowspec_route_injector_profile object, size_t *cursor, const char **name,
+    bigip_security_flowspec_route_injector_profile_neighbor *part) {
+    return bigip_model_next_part(object.observation,
+                                 "security/flowspec-route-injector/profile/neighbor", cursor, name,
+                                 &part->observation);
+}
+/** route-domain. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_get_route_domain(
+    bigip_security_flowspec_route_injector_profile object, const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
+}
+/** rules. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_get_rules(
+    bigip_security_flowspec_route_injector_profile object, const char *name,
+    bigip_security_flowspec_route_injector_profile_rule *part) {
+    return bigip_model_part(object.observation, "security/flowspec-route-injector/profile/rules",
+                            name, &part->observation);
+}
+/** The next part of `rules` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_security_flowspec_route_injector_profile_next_rules(
+    bigip_security_flowspec_route_injector_profile object, size_t *cursor, const char **name,
+    bigip_security_flowspec_route_injector_profile_rule *part) {
+    return bigip_model_next_part(object.observation,
+                                 "security/flowspec-route-injector/profile/rules", cursor, name,
+                                 &part->observation);
+}
+/** security-log-profile. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_get_security_log_profile(
+    bigip_security_flowspec_route_injector_profile object, const char **value) {
+    return bigip_model_text(object.observation, "security-log-profile", value);
+}
 
 // security/flowspec-route-injector/profile/neighbor
 
 /** The kind `security/flowspec-route-injector/profile/neighbor`. */
 #define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_NEIGHBOR_KIND                               \
     "security/flowspec-route-injector/profile/neighbor"
-/** The access to `security/flowspec-route-injector/profile/neighbor`: `refer`. */
-#define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_NEIGHBOR_ACCESS "refer"
+/** The access to `security/flowspec-route-injector/profile/neighbor`: `read`. */
+#define BIGIP_SECURITY_FLOWSPEC_ROUTE_INJECTOR_PROFILE_NEIGHBOR_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/flowspec-route-injector/profile/neighbor`. */
 static inline bool bigip_security_flowspec_route_injector_profile_neighbor_of(
@@ -6079,6 +6861,60 @@ static inline bool bigip_security_flowspec_route_injector_profile_neighbor_of(
     bigip_security_flowspec_route_injector_profile_neighbor *object) {
     return bigip_model_of(observation, "security/flowspec-route-injector/profile/neighbor",
                           &object->observation);
+}
+/** adj-out. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_get_adj_out(
+    bigip_security_flowspec_route_injector_profile_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "adj-out", value);
+}
+/** bgp-multiple-instance. */
+static inline bigip_got
+bigip_security_flowspec_route_injector_profile_neighbor_get_bgp_multiple_instance(
+    bigip_security_flowspec_route_injector_profile_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "bgp-multiple-instance", value);
+}
+/** extended-asn-cap. */
+static inline bigip_got
+bigip_security_flowspec_route_injector_profile_neighbor_get_extended_asn_cap(
+    bigip_security_flowspec_route_injector_profile_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "extended-asn-cap", value);
+}
+/** graceful-restart. */
+static inline bigip_got
+bigip_security_flowspec_route_injector_profile_neighbor_get_graceful_restart(
+    bigip_security_flowspec_route_injector_profile_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "graceful-restart", value);
+}
+/** graceful-restart-time. */
+static inline bigip_got
+bigip_security_flowspec_route_injector_profile_neighbor_get_graceful_restart_time(
+    bigip_security_flowspec_route_injector_profile_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "graceful-restart-time", value);
+}
+/** hold-time. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_get_hold_time(
+    bigip_security_flowspec_route_injector_profile_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "hold-time", value);
+}
+/** local-address. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_get_local_address(
+    bigip_security_flowspec_route_injector_profile_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "local-address", value);
+}
+/** local-as. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_get_local_as(
+    bigip_security_flowspec_route_injector_profile_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "local-as", value);
+}
+/** remote-as. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_get_remote_as(
+    bigip_security_flowspec_route_injector_profile_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "remote-as", value);
+}
+/** router-id. */
+static inline bigip_got bigip_security_flowspec_route_injector_profile_neighbor_get_router_id(
+    bigip_security_flowspec_route_injector_profile_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "router-id", value);
 }
 
 // security/flowspec-route-injector/profile/rules
@@ -6315,6 +7151,11 @@ static inline bigip_got bigip_security_ip_intelligence_global_policy_get_tm_name
 static inline bigip_got bigip_security_ip_intelligence_global_policy_get_tm_partition(
     bigip_security_ip_intelligence_global_policy object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
+}
+/** app-service. */
+static inline bigip_got bigip_security_ip_intelligence_global_policy_get_app_service(
+    bigip_security_ip_intelligence_global_policy object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // security/ip-intelligence/info
@@ -6592,6 +7433,21 @@ static inline bigip_got
 bigip_security_log_profile_get_protocol_sip(bigip_security_log_profile object, const char **value) {
     return bigip_model_text(object.observation, "protocol-sip", value);
 }
+/** antifraud. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_log_profile_get_antifraud(bigip_security_log_profile object, const char *name,
+                                         bigip_security_log_profile_antifraud *part) {
+    return bigip_model_part(object.observation, "security/log/profile/antifraud", name,
+                            &part->observation);
+}
+/** The next part of `antifraud` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_security_log_profile_next_antifraud(bigip_security_log_profile object, size_t *cursor,
+                                          const char **name,
+                                          bigip_security_log_profile_antifraud *part) {
+    return bigip_model_next_part(object.observation, "security/log/profile/antifraud", cursor, name,
+                                 &part->observation);
+}
 /** hidden. */
 static inline bigip_got bigip_security_log_profile_get_hidden(bigip_security_log_profile object,
                                                               const char **value) {
@@ -6602,13 +7458,45 @@ static inline bigip_got bigip_security_log_profile_get_hidden(bigip_security_log
 
 /** The kind `security/log/profile/antifraud`. */
 #define BIGIP_SECURITY_LOG_PROFILE_ANTIFRAUD_KIND "security/log/profile/antifraud"
-/** The access to `security/log/profile/antifraud`: `refer`. */
-#define BIGIP_SECURITY_LOG_PROFILE_ANTIFRAUD_ACCESS "refer"
+/** The access to `security/log/profile/antifraud`: `read`. */
+#define BIGIP_SECURITY_LOG_PROFILE_ANTIFRAUD_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/log/profile/antifraud`. */
 static inline bool
 bigip_security_log_profile_antifraud_of(const bigip_observation *observation,
                                         bigip_security_log_profile_antifraud *object) {
     return bigip_model_of(observation, "security/log/profile/antifraud", &object->observation);
+}
+/** encode-fields. */
+static inline bigip_got
+bigip_security_log_profile_antifraud_get_encode_fields(bigip_security_log_profile_antifraud object,
+                                                       bigip_names *value) {
+    return bigip_model_links(object.observation, "encode-fields", value);
+}
+/** events. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_log_profile_antifraud_get_events(bigip_security_log_profile_antifraud object,
+                                                const char *name,
+                                                bigip_security_log_profile_antifraud_event *part) {
+    return bigip_model_part(object.observation, "security/log/profile/antifraud/events", name,
+                            &part->observation);
+}
+/** The next part of `events` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_security_log_profile_antifraud_next_events(bigip_security_log_profile_antifraud object,
+                                                 size_t *cursor, const char **name,
+                                                 bigip_security_log_profile_antifraud_event *part) {
+    return bigip_model_next_part(object.observation, "security/log/profile/antifraud/events",
+                                 cursor, name, &part->observation);
+}
+/** rate-limit-template. */
+static inline bigip_got bigip_security_log_profile_antifraud_get_rate_limit_template(
+    bigip_security_log_profile_antifraud object, const char **value) {
+    return bigip_model_text(object.observation, "rate-limit-template", value);
+}
+/** remote-publisher. */
+static inline bigip_got bigip_security_log_profile_antifraud_get_remote_publisher(
+    bigip_security_log_profile_antifraud object, const char **value) {
+    return bigip_model_text(object.observation, "remote-publisher", value);
 }
 
 // security/log/profile/antifraud/events
@@ -7145,13 +8033,35 @@ static inline bigip_got bigip_security_nat_source_translation_get_egress_interfa
     bigip_security_nat_source_translation object, bigip_names *value) {
     return bigip_model_links(object.observation, "egress-interfaces", value);
 }
+/** eif-timeout. */
+static inline bigip_got
+bigip_security_nat_source_translation_get_eif_timeout(bigip_security_nat_source_translation object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "eif-timeout", value);
+}
+/** exclude-address-lists. */
+static inline bigip_got bigip_security_nat_source_translation_get_exclude_address_lists(
+    bigip_security_nat_source_translation object, bigip_names *value) {
+    return bigip_model_links(object.observation, "exclude-address-lists", value);
+}
+/** exclude-addresses. */
+static inline bigip_got bigip_security_nat_source_translation_get_exclude_addresses(
+    bigip_security_nat_source_translation object, bigip_names *value) {
+    return bigip_model_links(object.observation, "exclude-addresses", value);
+}
+/** proxy-arp. */
+static inline bigip_got
+bigip_security_nat_source_translation_get_proxy_arp(bigip_security_nat_source_translation object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "proxy-arp", value);
+}
 
 // security/packet-filter/default-rules
 
 /** The kind `security/packet-filter/default-rules`. */
 #define BIGIP_SECURITY_PACKET_FILTER_DEFAULT_RULES_KIND "security/packet-filter/default-rules"
-/** The access to `security/packet-filter/default-rules`: `refer`. */
-#define BIGIP_SECURITY_PACKET_FILTER_DEFAULT_RULES_ACCESS "refer"
+/** The access to `security/packet-filter/default-rules`: `read`. */
+#define BIGIP_SECURITY_PACKET_FILTER_DEFAULT_RULES_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/packet-filter/default-rules`. */
 static inline bool
 bigip_security_packet_filter_default_rules_of(const bigip_observation *observation,
@@ -7159,31 +8069,81 @@ bigip_security_packet_filter_default_rules_of(const bigip_observation *observati
     return bigip_model_of(observation, "security/packet-filter/default-rules",
                           &object->observation);
 }
+/** policy. */
+static inline bigip_got bigip_security_packet_filter_default_rules_get_policy(
+    bigip_security_packet_filter_default_rules object, const char **value) {
+    return bigip_model_text(object.observation, "policy", value);
+}
 
 // security/packet-filter/policy
 
 /** The kind `security/packet-filter/policy`. */
 #define BIGIP_SECURITY_PACKET_FILTER_POLICY_KIND "security/packet-filter/policy"
-/** The access to `security/packet-filter/policy`: `refer`. */
-#define BIGIP_SECURITY_PACKET_FILTER_POLICY_ACCESS "refer"
+/** The access to `security/packet-filter/policy`: `read`. */
+#define BIGIP_SECURITY_PACKET_FILTER_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/packet-filter/policy`. */
 static inline bool
 bigip_security_packet_filter_policy_of(const bigip_observation *observation,
                                        bigip_security_packet_filter_policy *object) {
     return bigip_model_of(observation, "security/packet-filter/policy", &object->observation);
 }
+/** description. */
+static inline bigip_got
+bigip_security_packet_filter_policy_get_description(bigip_security_packet_filter_policy object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** rules. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_packet_filter_policy_get_rules(bigip_security_packet_filter_policy object,
+                                              const char *name,
+                                              bigip_security_packet_filter_policy_rule *part) {
+    return bigip_model_part(object.observation, "security/packet-filter/policy/rules", name,
+                            &part->observation);
+}
+/** The next part of `rules` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_security_packet_filter_policy_next_rules(bigip_security_packet_filter_policy object,
+                                               size_t *cursor, const char **name,
+                                               bigip_security_packet_filter_policy_rule *part) {
+    return bigip_model_next_part(object.observation, "security/packet-filter/policy/rules", cursor,
+                                 name, &part->observation);
+}
 
 // security/packet-filter/policy/rules
 
 /** The kind `security/packet-filter/policy/rules`. */
 #define BIGIP_SECURITY_PACKET_FILTER_POLICY_RULE_KIND "security/packet-filter/policy/rules"
-/** The access to `security/packet-filter/policy/rules`: `refer`. */
-#define BIGIP_SECURITY_PACKET_FILTER_POLICY_RULE_ACCESS "refer"
+/** The access to `security/packet-filter/policy/rules`: `read`. */
+#define BIGIP_SECURITY_PACKET_FILTER_POLICY_RULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/packet-filter/policy/rules`. */
 static inline bool
 bigip_security_packet_filter_policy_rule_of(const bigip_observation *observation,
                                             bigip_security_packet_filter_policy_rule *object) {
     return bigip_model_of(observation, "security/packet-filter/policy/rules", &object->observation);
+}
+/** action. */
+static inline bigip_got
+bigip_security_packet_filter_policy_rule_get_action(bigip_security_packet_filter_policy_rule object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** description. */
+static inline bigip_got bigip_security_packet_filter_policy_rule_get_description(
+    bigip_security_packet_filter_policy_rule object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** log. */
+static inline bigip_got
+bigip_security_packet_filter_policy_rule_get_log(bigip_security_packet_filter_policy_rule object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "log", value);
+}
+/** status. */
+static inline bigip_got
+bigip_security_packet_filter_policy_rule_get_status(bigip_security_packet_filter_policy_rule object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "status", value);
 }
 
 // security/packet-filter/rule-stat
@@ -7447,8 +8407,8 @@ static inline bool bigip_security_protocol_inspection_auto_update_settings_of(
 /** The kind `security/protocol-inspection/auto-update/status`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_AUTO_UPDATE_STATUS_KIND                                 \
     "security/protocol-inspection/auto-update/status"
-/** The access to `security/protocol-inspection/auto-update/status`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_AUTO_UPDATE_STATUS_ACCESS "refer"
+/** The access to `security/protocol-inspection/auto-update/status`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_AUTO_UPDATE_STATUS_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/protocol-inspection/auto-update/status`. */
 static inline bool bigip_security_protocol_inspection_auto_update_status_of(
@@ -7457,14 +8417,29 @@ static inline bool bigip_security_protocol_inspection_auto_update_status_of(
     return bigip_model_of(observation, "security/protocol-inspection/auto-update/status",
                           &object->observation);
 }
+/** last-updated-time. The device sets it. */
+static inline bigip_got bigip_security_protocol_inspection_auto_update_status_get_last_updated_time(
+    bigip_security_protocol_inspection_auto_update_status object, const char **value) {
+    return bigip_model_text(object.observation, "last-updated-time", value);
+}
+/** message. The device sets it. */
+static inline bigip_got bigip_security_protocol_inspection_auto_update_status_get_message(
+    bigip_security_protocol_inspection_auto_update_status object, const char **value) {
+    return bigip_model_text(object.observation, "message", value);
+}
+/** progress-status. The device sets it. */
+static inline bigip_got bigip_security_protocol_inspection_auto_update_status_get_progress_status(
+    bigip_security_protocol_inspection_auto_update_status object, const char **value) {
+    return bigip_model_text(object.observation, "progress-status", value);
+}
 
 // security/protocol-inspection/common-config
 
 /** The kind `security/protocol-inspection/common-config`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_KIND                                      \
     "security/protocol-inspection/common-config"
-/** The access to `security/protocol-inspection/common-config`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_ACCESS "refer"
+/** The access to `security/protocol-inspection/common-config`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_COMMON_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/protocol-inspection/common-config`. */
 static inline bool bigip_security_protocol_inspection_common_config_of(
@@ -7472,6 +8447,26 @@ static inline bool bigip_security_protocol_inspection_common_config_of(
     bigip_security_protocol_inspection_common_config *object) {
     return bigip_model_of(observation, "security/protocol-inspection/common-config",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_get_app_service(
+    bigip_security_protocol_inspection_common_config object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** compliance. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_get_compliance(
+    bigip_security_protocol_inspection_common_config object, bigip_names *value) {
+    return bigip_model_links(object.observation, "compliance", value);
+}
+/** description. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_get_description(
+    bigip_security_protocol_inspection_common_config object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** service. */
+static inline bigip_got bigip_security_protocol_inspection_common_config_get_service(
+    bigip_security_protocol_inspection_common_config object, bigip_names *value) {
+    return bigip_model_links(object.observation, "service", value);
 }
 
 // security/protocol-inspection/common-config-compliance-meta
@@ -7604,14 +8599,74 @@ static inline bool bigip_security_protocol_inspection_learning_suggestions_of(
 
 /** The kind `security/protocol-inspection/profile`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_KIND "security/protocol-inspection/profile"
-/** The access to `security/protocol-inspection/profile`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_ACCESS "refer"
+/** The access to `security/protocol-inspection/profile`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/protocol-inspection/profile`. */
 static inline bool
 bigip_security_protocol_inspection_profile_of(const bigip_observation *observation,
                                               bigip_security_protocol_inspection_profile *object) {
     return bigip_model_of(observation, "security/protocol-inspection/profile",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_app_service(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** auto-add-new-inspections. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_auto_add_new_inspections(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "auto-add-new-inspections", value);
+}
+/** auto-publish-suggestion. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_auto_publish_suggestion(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "auto-publish-suggestion", value);
+}
+/** avr-stat-collect. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_avr_stat_collect(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "avr-stat-collect", value);
+}
+/** common-config. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_common_config(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "common-config", value);
+}
+/** common-config-merge-type. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_common_config_merge_type(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "common-config-merge-type", value);
+}
+/** compliance-enable. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_compliance_enable(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "compliance-enable", value);
+}
+/** defaults-from. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_defaults_from(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** description. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_description(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** services. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_services(
+    bigip_security_protocol_inspection_profile object, bigip_names *value) {
+    return bigip_model_links(object.observation, "services", value);
+}
+/** signature-enable. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_signature_enable(
+    bigip_security_protocol_inspection_profile object, const char **value) {
+    return bigip_model_text(object.observation, "signature-enable", value);
+}
+/** staging-period. */
+static inline bigip_got bigip_security_protocol_inspection_profile_get_staging_period(
+    bigip_security_protocol_inspection_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "staging-period", value);
 }
 
 // security/protocol-inspection/profile-status
@@ -7696,14 +8751,114 @@ static inline bool bigip_security_protocol_inspection_service_config_objects_of(
 
 /** The kind `security/protocol-inspection/signature`. */
 #define BIGIP_SECURITY_PROTOCOL_INSPECTION_SIGNATURE_KIND "security/protocol-inspection/signature"
-/** The access to `security/protocol-inspection/signature`: `refer`. */
-#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SIGNATURE_ACCESS "refer"
+/** The access to `security/protocol-inspection/signature`: `read`. */
+#define BIGIP_SECURITY_PROTOCOL_INSPECTION_SIGNATURE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/protocol-inspection/signature`.
  */
 static inline bool bigip_security_protocol_inspection_signature_of(
     const bigip_observation *observation, bigip_security_protocol_inspection_signature *object) {
     return bigip_model_of(observation, "security/protocol-inspection/signature",
                           &object->observation);
+}
+/** accuracy. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_accuracy(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "accuracy", value);
+}
+/** action. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_action(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** app-service. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_app_service(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** attack-type. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_attack_type(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "attack-type", value);
+}
+/** description. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_description(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** direction. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_direction(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "direction", value);
+}
+/** documentation. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_documentation(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "documentation", value);
+}
+/** id. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_id(
+    bigip_security_protocol_inspection_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "id", value);
+}
+/** last-updated. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_last_updated(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "last-updated", value);
+}
+/** log. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_log(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "log", value);
+}
+/** performance-impact. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_performance_impact(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "performance-impact", value);
+}
+/** protocol. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_protocol(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "protocol", value);
+}
+/** reference-links. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_reference_links(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "reference-links", value);
+}
+/** references. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_references(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "references", value);
+}
+/** revision. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_revision(
+    bigip_security_protocol_inspection_signature object, int64_t *value) {
+    return bigip_model_integer(object.observation, "revision", value);
+}
+/** risk. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_risk(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "risk", value);
+}
+/** service. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_service(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "service", value);
+}
+/** sig. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_sig(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "sig", value);
+}
+/** systems. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_systems(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "systems", value);
+}
+/** user-defined. */
+static inline bigip_got bigip_security_protocol_inspection_signature_get_user_defined(
+    bigip_security_protocol_inspection_signature object, const char **value) {
+    return bigip_model_text(object.observation, "user-defined", value);
 }
 
 // security/protocol-inspection/staging
@@ -7797,12 +8952,54 @@ bigip_security_scrubber_dwbl_scrubber_stat_of(const bigip_observation *observati
 
 /** The kind `security/scrubber/profile`. */
 #define BIGIP_SECURITY_SCRUBBER_PROFILE_KIND "security/scrubber/profile"
-/** The access to `security/scrubber/profile`: `refer`. */
-#define BIGIP_SECURITY_SCRUBBER_PROFILE_ACCESS "refer"
+/** The access to `security/scrubber/profile`: `read`. */
+#define BIGIP_SECURITY_SCRUBBER_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/scrubber/profile`. */
 static inline bool bigip_security_scrubber_profile_of(const bigip_observation *observation,
                                                       bigip_security_scrubber_profile *object) {
     return bigip_model_of(observation, "security/scrubber/profile", &object->observation);
+}
+/** advertisement-ttl. */
+static inline bigip_got
+bigip_security_scrubber_profile_get_advertisement_ttl(bigip_security_scrubber_profile object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "advertisement-ttl", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_scrubber_profile_get_app_service(bigip_security_scrubber_profile object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** limit. */
+static inline bigip_got
+bigip_security_scrubber_profile_get_limit(bigip_security_scrubber_profile object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "limit", value);
+}
+/** scrubber-netflow-protected-server. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if
+ * there is none. */
+static inline bigip_got bigip_security_scrubber_profile_get_scrubber_netflow_protected_server(
+    bigip_security_scrubber_profile object, const char *name,
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server *part) {
+    return bigip_model_part(object.observation,
+                            "security/scrubber/profile/scrubber-netflow-protected-server", name,
+                            &part->observation);
+}
+/** The next part of `scrubber-netflow-protected-server` from a cursor that starts at 0, or false
+ * after the last. */
+static inline bool bigip_security_scrubber_profile_next_scrubber_netflow_protected_server(
+    bigip_security_scrubber_profile object, size_t *cursor, const char **name,
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server *part) {
+    return bigip_model_next_part(object.observation,
+                                 "security/scrubber/profile/scrubber-netflow-protected-server",
+                                 cursor, name, &part->observation);
+}
+/** value. */
+static inline bigip_got
+bigip_security_scrubber_profile_get_value(bigip_security_scrubber_profile object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "value", value);
 }
 
 // security/scrubber/profile/scrubber-categories
@@ -7826,8 +9023,8 @@ static inline bool bigip_security_scrubber_profile_scrubber_category_of(
 /** The kind `security/scrubber/profile/scrubber-netflow-protected-server`. */
 #define BIGIP_SECURITY_SCRUBBER_PROFILE_SCRUBBER_NETFLOW_PROTECTED_SERVER_KIND                     \
     "security/scrubber/profile/scrubber-netflow-protected-server"
-/** The access to `security/scrubber/profile/scrubber-netflow-protected-server`: `refer`. */
-#define BIGIP_SECURITY_SCRUBBER_PROFILE_SCRUBBER_NETFLOW_PROTECTED_SERVER_ACCESS "refer"
+/** The access to `security/scrubber/profile/scrubber-netflow-protected-server`: `read`. */
+#define BIGIP_SECURITY_SCRUBBER_PROFILE_SCRUBBER_NETFLOW_PROTECTED_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `security/scrubber/profile/scrubber-netflow-protected-server`. */
 static inline bool bigip_security_scrubber_profile_scrubber_netflow_protected_server_of(
@@ -7836,6 +9033,60 @@ static inline bool bigip_security_scrubber_profile_scrubber_netflow_protected_se
     return bigip_model_of(observation,
                           "security/scrubber/profile/scrubber-netflow-protected-server",
                           &object->observation);
+}
+/** advertisement-method. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_advertisement_method(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "advertisement-method", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_app_service(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** bgp-flowspec-advertisement-action. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_bgp_flowspec_advertisement_action(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "bgp-flowspec-advertisement-action", value);
+}
+/** bgp-flowspec-dscp-value. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_bgp_flowspec_dscp_value(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, int64_t *value) {
+    return bigip_model_integer(object.observation, "bgp-flowspec-dscp-value", value);
+}
+/** bgp-flowspec-rate-limit. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_bgp_flowspec_rate_limit(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, int64_t *value) {
+    return bigip_model_integer(object.observation, "bgp-flowspec-rate-limit", value);
+}
+/** blacklist-category. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_blacklist_category(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "blacklist-category", value);
+}
+/** next-hop. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_next_hop(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "next-hop", value);
+}
+/** next-hop-v6. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_next_hop_v6(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "next-hop-v6", value);
+}
+/** route-domain-name. */
+static inline bigip_got
+bigip_security_scrubber_profile_scrubber_netflow_protected_server_get_route_domain_name(
+    bigip_security_scrubber_profile_scrubber_netflow_protected_server object, const char **value) {
+    return bigip_model_text(object.observation, "route-domain-name", value);
 }
 
 // security/scrubber/profile/scrubber-rt-domain
@@ -7905,8 +9156,8 @@ bigip_security_scrubber_unredirect_of(const bigip_observation *observation,
 
 /** The kind `security/shared-objects/address-list`. */
 #define BIGIP_SECURITY_SHARED_OBJECTS_ADDRESS_LIST_KIND "security/shared-objects/address-list"
-/** The access to `security/shared-objects/address-list`: `refer`. */
-#define BIGIP_SECURITY_SHARED_OBJECTS_ADDRESS_LIST_ACCESS "refer"
+/** The access to `security/shared-objects/address-list`: `read`. */
+#define BIGIP_SECURITY_SHARED_OBJECTS_ADDRESS_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/shared-objects/address-list`. */
 static inline bool
 bigip_security_shared_objects_address_list_of(const bigip_observation *observation,
@@ -7914,18 +9165,63 @@ bigip_security_shared_objects_address_list_of(const bigip_observation *observati
     return bigip_model_of(observation, "security/shared-objects/address-list",
                           &object->observation);
 }
+/** address-lists. */
+static inline bigip_got bigip_security_shared_objects_address_list_get_address_lists(
+    bigip_security_shared_objects_address_list object, bigip_names *value) {
+    return bigip_model_links(object.observation, "address-lists", value);
+}
+/** addresses. */
+static inline bigip_got bigip_security_shared_objects_address_list_get_addresses(
+    bigip_security_shared_objects_address_list object, bigip_names *value) {
+    return bigip_model_links(object.observation, "addresses", value);
+}
+/** app-service. */
+static inline bigip_got bigip_security_shared_objects_address_list_get_app_service(
+    bigip_security_shared_objects_address_list object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_security_shared_objects_address_list_get_description(
+    bigip_security_shared_objects_address_list object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** fqdns. */
+static inline bigip_got bigip_security_shared_objects_address_list_get_fqdns(
+    bigip_security_shared_objects_address_list object, bigip_names *value) {
+    return bigip_model_links(object.observation, "fqdns", value);
+}
+/** geo. */
+static inline bigip_got bigip_security_shared_objects_address_list_get_geo(
+    bigip_security_shared_objects_address_list object, bigip_names *value) {
+    return bigip_model_links(object.observation, "geo", value);
+}
 
 // security/shared-objects/port-list
 
 /** The kind `security/shared-objects/port-list`. */
 #define BIGIP_SECURITY_SHARED_OBJECTS_PORT_LIST_KIND "security/shared-objects/port-list"
-/** The access to `security/shared-objects/port-list`: `refer`. */
-#define BIGIP_SECURITY_SHARED_OBJECTS_PORT_LIST_ACCESS "refer"
+/** The access to `security/shared-objects/port-list`: `read`. */
+#define BIGIP_SECURITY_SHARED_OBJECTS_PORT_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/shared-objects/port-list`. */
 static inline bool
 bigip_security_shared_objects_port_list_of(const bigip_observation *observation,
                                            bigip_security_shared_objects_port_list *object) {
     return bigip_model_of(observation, "security/shared-objects/port-list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_security_shared_objects_port_list_get_app_service(
+    bigip_security_shared_objects_port_list object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_security_shared_objects_port_list_get_description(
+    bigip_security_shared_objects_port_list object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** port-lists. */
+static inline bigip_got bigip_security_shared_objects_port_list_get_port_lists(
+    bigip_security_shared_objects_port_list object, bigip_names *value) {
+    return bigip_model_links(object.observation, "port-lists", value);
 }
 
 // security/ssh/ciphers
@@ -7981,6 +9277,12 @@ static inline bigip_got bigip_security_ssh_profile_get_rules(bigip_security_ssh_
                                                              const char **value) {
     return bigip_model_text(object.observation, "rules", value);
 }
+/** lang-env-tolerance. */
+static inline bigip_got
+bigip_security_ssh_profile_get_lang_env_tolerance(bigip_security_ssh_profile object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "lang-env-tolerance", value);
+}
 
 // security/ssh/profile/auth-info
 
@@ -8027,14 +9329,14 @@ bigip_security_ssh_profile_rule_get_description(bigip_security_ssh_profile_rule 
 /** identity-groups. */
 static inline bigip_got
 bigip_security_ssh_profile_rule_get_identity_groups(bigip_security_ssh_profile_rule object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "identity-groups", value);
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "identity-groups", value);
 }
 /** identity-users. */
 static inline bigip_got
 bigip_security_ssh_profile_rule_get_identity_users(bigip_security_ssh_profile_rule object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "identity-users", value);
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "identity-users", value);
 }
 /** log. Default: `no`. */
 static inline bigip_got
@@ -8078,12 +9380,17 @@ bigip_security_ssh_sshplugin_stats_get_vs_name(bigip_security_ssh_sshplugin_stat
 
 /** The kind `security/zone`. */
 #define BIGIP_SECURITY_ZONE_KIND "security/zone"
-/** The access to `security/zone`: `refer`. */
-#define BIGIP_SECURITY_ZONE_ACCESS "refer"
+/** The access to `security/zone`: `read`. */
+#define BIGIP_SECURITY_ZONE_ACCESS "read"
 /** True, and the object, if the observation has the kind `security/zone`. */
 static inline bool bigip_security_zone_of(const bigip_observation *observation,
                                           bigip_security_zone *object) {
     return bigip_model_of(observation, "security/zone", &object->observation);
+}
+/** vlans. */
+static inline bigip_got bigip_security_zone_get_vlans(bigip_security_zone object,
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "vlans", value);
 }
 
 #ifdef __cplusplus

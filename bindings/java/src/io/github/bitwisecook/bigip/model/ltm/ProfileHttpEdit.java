@@ -47,8 +47,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setAcceptXff(String value) {
-        change("accept-xff", value);
+    public ProfileHttpEdit setAcceptXff(boolean value) {
+        change("accept-xff", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -68,7 +68,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setAppService(String value) {
+    public ProfileHttpEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -110,7 +111,7 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setDefaultsFrom(String value) {
+    public ProfileHttpEdit setDefaultsFrom(Named<ProfileHttp> value) {
         change("defaults-from", value);
         return this;
     }
@@ -278,8 +279,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setInsertXforwardedFor(String value) {
-        change("insert-xforwarded-for", value);
+    public ProfileHttpEdit setInsertXforwardedFor(boolean value) {
+        change("insert-xforwarded-for", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -341,8 +342,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setOneconnectTransformations(String value) {
-        change("oneconnect-transformations", value);
+    public ProfileHttpEdit setOneconnectTransformations(boolean value) {
+        change("oneconnect-transformations", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -362,7 +363,8 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setTmPartition(String value) {
+    public ProfileHttpEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -383,7 +385,7 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setProxyType(String value) {
+    public ProfileHttpEdit setProxyType(ProfileHttp.ProxyType value) {
         change("proxy-type", value);
         return this;
     }
@@ -404,7 +406,7 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setRedirectRewrite(String value) {
+    public ProfileHttpEdit setRedirectRewrite(ProfileHttp.RedirectRewrite value) {
         change("redirect-rewrite", value);
         return this;
     }
@@ -530,7 +532,7 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setViaRequest(String value) {
+    public ProfileHttpEdit setViaRequest(ProfileHttp.ViaRequest value) {
         change("via-request", value);
         return this;
     }
@@ -551,7 +553,7 @@ public final class ProfileHttpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpEdit setViaResponse(String value) {
+    public ProfileHttpEdit setViaResponse(ProfileHttp.ViaResponse value) {
         change("via-response", value);
         return this;
     }

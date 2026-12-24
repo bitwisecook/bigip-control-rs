@@ -49,7 +49,18 @@ public final class OwaspPolicyScore extends TypedObject implements Named<OwaspPo
     }
 
     /**
-     * last-update-micros.
+     * expiration-micros. Default: <code>9223372036854775807</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong expirationMicros() {
+        return readInteger("expiration-micros");
+    }
+
+    /**
+     * last-update-micros. Default: <code>9223372036854775807</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -71,7 +82,7 @@ public final class OwaspPolicyScore extends TypedObject implements Named<OwaspPo
     }
 
     /**
-     * policy-score.
+     * policy-score. Default: <code>2147483647</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -82,7 +93,7 @@ public final class OwaspPolicyScore extends TypedObject implements Named<OwaspPo
     }
 
     /**
-     * signature-staging-enabled.
+     * signature-staging-enabled. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

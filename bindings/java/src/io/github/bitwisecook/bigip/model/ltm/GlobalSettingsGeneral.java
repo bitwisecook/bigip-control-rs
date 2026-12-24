@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -67,8 +68,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maintenanceMode() {
-        return readText("maintenance-mode");
+    public Optional<Boolean> maintenanceMode() {
+        return readFlag("maintenance-mode");
     }
 
     /**
@@ -78,8 +79,8 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> shareSingleMac() {
-        return readText("share-single-mac");
+    public Optional<ShareSingleMac> shareSingleMac() {
+        return readWord("share-single-mac", ShareSingleMac.values());
     }
 
     /**
@@ -89,18 +90,41 @@ public final class GlobalSettingsGeneral extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snatPacketForward() {
-        return readText("snat-packet-forward");
+    public Optional<Boolean> snatPacketForward() {
+        return readFlag("snat-packet-forward");
     }
 
     /**
-     * mgmt-auto-last-hop.
+     * mgmt-auto-last-hop. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mgmtAutoLastHop() {
-        return readText("mgmt-auto-last-hop");
+    public Optional<Boolean> mgmtAutoLastHop() {
+        return readFlag("mgmt-auto-last-hop");
+    }
+
+    /** The words of <code>share-single-mac</code>. */
+    public enum ShareSingleMac implements Word {
+        /** <code>unique</code>. */
+        UNIQUE("unique"),
+        /** <code>global</code>. */
+        GLOBAL("global"),
+        /** <code>vmw-compat</code>. */
+        VMW_COMPAT("vmw-compat"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ShareSingleMac(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

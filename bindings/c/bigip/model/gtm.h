@@ -120,7 +120,7 @@ typedef struct bigip_gtm_listener {
 /**
  * gtm/listener-doh-proxy.
  *
- * Kind `gtm/listener-doh-proxy`. Access: refer.
+ * Kind `gtm/listener-doh-proxy`. Access: read.
  */
 typedef struct bigip_gtm_listener_doh_proxy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -129,7 +129,7 @@ typedef struct bigip_gtm_listener_doh_proxy {
 /**
  * gtm/listener-doh-proxy/profiles.
  *
- * Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
+ * Kind `gtm/listener-doh-proxy/profiles`. Access: read.
  */
 typedef struct bigip_gtm_listener_doh_proxy_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -138,7 +138,7 @@ typedef struct bigip_gtm_listener_doh_proxy_profile {
 /**
  * gtm/listener-doh-server.
  *
- * Kind `gtm/listener-doh-server`. Access: refer.
+ * Kind `gtm/listener-doh-server`. Access: read.
  */
 typedef struct bigip_gtm_listener_doh_server {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -147,7 +147,7 @@ typedef struct bigip_gtm_listener_doh_server {
 /**
  * gtm/listener-doh-server/profiles.
  *
- * Kind `gtm/listener-doh-server/profiles`. Access: refer.
+ * Kind `gtm/listener-doh-server/profiles`. Access: read.
  */
 typedef struct bigip_gtm_listener_doh_server_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1092,6 +1092,78 @@ static inline bigip_got bigip_gtm_global_settings_general_get_virtuals_depend_on
     bigip_gtm_global_settings_general object, const char **value) {
     return bigip_model_text(object.observation, "virtuals-depend-on-server-state", value);
 }
+/** allow-nxdomain-override. */
+static inline bigip_got bigip_gtm_global_settings_general_get_allow_nxdomain_override(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "allow-nxdomain-override", value);
+}
+/** ignore-ltm-rate-limit-modes. */
+static inline bigip_got bigip_gtm_global_settings_general_get_ignore_ltm_rate_limit_modes(
+    bigip_gtm_global_settings_general object, bigip_names *value) {
+    return bigip_model_links(object.observation, "ignore-ltm-rate-limit-modes", value);
+}
+/** iquery-cipher-list. */
+static inline bigip_got
+bigip_gtm_global_settings_general_get_iquery_cipher_list(bigip_gtm_global_settings_general object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "iquery-cipher-list", value);
+}
+/** iquery-crl-validation-depth. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_crl_validation_depth(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-crl-validation-depth", value);
+}
+/** iquery-minimum-tls-version. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_minimum_tls_version(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-minimum-tls-version", value);
+}
+/** iquery-reverify-on-crl-becoming-active. */
+static inline bigip_got
+bigip_gtm_global_settings_general_get_iquery_reverify_on_crl_becoming_active(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-reverify-on-crl-becoming-active", value);
+}
+/** iquery-reverify-on-crl-expiring. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_reverify_on_crl_expiring(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-reverify-on-crl-expiring", value);
+}
+/** iquery-reverify-on-crl-file-update. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_reverify_on_crl_file_update(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-reverify-on-crl-file-update", value);
+}
+/** iquery-use-expired-crls. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_use_expired_crls(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-use-expired-crls", value);
+}
+/** iquery-use-not-yet-active-crls. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_use_not_yet_active_crls(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-use-not-yet-active-crls", value);
+}
+/** iquery-use-revoked-certs. */
+static inline bigip_got bigip_gtm_global_settings_general_get_iquery_use_revoked_certs(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "iquery-use-revoked-certs", value);
+}
+/** nsec3-types-bitmap-strict. */
+static inline bigip_got bigip_gtm_global_settings_general_get_nsec3_types_bitmap_strict(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "nsec3-types-bitmap-strict", value);
+}
+/** topology-allow-zero-scores. */
+static inline bigip_got bigip_gtm_global_settings_general_get_topology_allow_zero_scores(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "topology-allow-zero-scores", value);
+}
+/** wideip-zone-nameserver. */
+static inline bigip_got bigip_gtm_global_settings_general_get_wideip_zone_nameserver(
+    bigip_gtm_global_settings_general object, const char **value) {
+    return bigip_model_text(object.observation, "wideip-zone-nameserver", value);
+}
 
 // gtm/global-settings/load-balancing
 
@@ -1190,6 +1262,12 @@ static inline bigip_got bigip_gtm_global_settings_load_balancing_get_verify_vs_a
     bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "verify-vs-availability", value);
 }
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_global_settings_load_balancing_get_topology_prefer_edns0_client_subnet(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
 
 // gtm/global-settings/metrics
 
@@ -1263,8 +1341,8 @@ bigip_gtm_global_settings_metrics_get_metrics_caching(bigip_gtm_global_settings_
 }
 /** metrics-collection-protocols. Default: `icmp`. */
 static inline bigip_got bigip_gtm_global_settings_metrics_get_metrics_collection_protocols(
-    bigip_gtm_global_settings_metrics object, const char **value) {
-    return bigip_model_text(object.observation, "metrics-collection-protocols", value);
+    bigip_gtm_global_settings_metrics object, bigip_names *value) {
+    return bigip_model_links(object.observation, "metrics-collection-protocols", value);
 }
 /** path-ttl. Default: `2400`. */
 static inline bigip_got
@@ -1294,8 +1372,8 @@ static inline bool bigip_gtm_global_settings_metrics_exclusions_of(
 }
 /** addresses. */
 static inline bigip_got bigip_gtm_global_settings_metrics_exclusions_get_addresses(
-    bigip_gtm_global_settings_metrics_exclusions object, const char **value) {
-    return bigip_model_text(object.observation, "addresses", value);
+    bigip_gtm_global_settings_metrics_exclusions object, bigip_names *value) {
+    return bigip_model_links(object.observation, "addresses", value);
 }
 
 // gtm/iquery
@@ -1416,6 +1494,14 @@ static inline bigip_got bigip_gtm_link_get_uplink_address(bigip_gtm_link object,
 /** weighting. Default: `ratio`. */
 static inline bigip_got bigip_gtm_link_get_weighting(bigip_gtm_link object, const char **value) {
     return bigip_model_text(object.observation, "weighting", value);
+}
+/** min. */
+static inline bigip_got bigip_gtm_link_get_min(bigip_gtm_link object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min", value);
+}
+/** of. */
+static inline bigip_got bigip_gtm_link_get_of(bigip_gtm_link object, bigip_names *value) {
+    return bigip_model_links(object.observation, "of", value);
 }
 
 // gtm/listener
@@ -1539,50 +1625,272 @@ static inline bigip_got bigip_gtm_listener_get_vlans(bigip_gtm_listener object,
 
 /** The kind `gtm/listener-doh-proxy`. */
 #define BIGIP_GTM_LISTENER_DOH_PROXY_KIND "gtm/listener-doh-proxy"
-/** The access to `gtm/listener-doh-proxy`: `refer`. */
-#define BIGIP_GTM_LISTENER_DOH_PROXY_ACCESS "refer"
+/** The access to `gtm/listener-doh-proxy`: `read`. */
+#define BIGIP_GTM_LISTENER_DOH_PROXY_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-proxy`. */
 static inline bool bigip_gtm_listener_doh_proxy_of(const bigip_observation *observation,
                                                    bigip_gtm_listener_doh_proxy *object) {
     return bigip_model_of(observation, "gtm/listener-doh-proxy", &object->observation);
+}
+/** address. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_address(bigip_gtm_listener_doh_proxy object, const char **value) {
+    return bigip_model_text(object.observation, "address", value);
+}
+/** advertise. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_advertise(bigip_gtm_listener_doh_proxy object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "advertise", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_app_service(bigip_gtm_listener_doh_proxy object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** auto-lasthop. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_auto_lasthop(bigip_gtm_listener_doh_proxy object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "auto-lasthop", value);
+}
+/** description. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_description(bigip_gtm_listener_doh_proxy object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** fallback-persistence. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_fallback_persistence(bigip_gtm_listener_doh_proxy object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "fallback-persistence", value);
+}
+/** last-hop-pool. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_last_hop_pool(bigip_gtm_listener_doh_proxy object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "last-hop-pool", value);
+}
+/** mask. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_get_mask(bigip_gtm_listener_doh_proxy object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "mask", value);
+}
+/** persist. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_persist(bigip_gtm_listener_doh_proxy object, bigip_names *value) {
+    return bigip_model_links(object.observation, "persist", value);
+}
+/** pool. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_get_pool(bigip_gtm_listener_doh_proxy object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "pool", value);
+}
+/** port. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_get_port(bigip_gtm_listener_doh_proxy object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "port", value);
+}
+/** profiles. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_profiles(bigip_gtm_listener_doh_proxy object, const char *name,
+                                          bigip_gtm_listener_doh_proxy_profile *part) {
+    return bigip_model_part(object.observation, "gtm/listener-doh-proxy/profiles", name,
+                            &part->observation);
+}
+/** The next part of `profiles` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_gtm_listener_doh_proxy_next_profiles(bigip_gtm_listener_doh_proxy object, size_t *cursor,
+                                           const char **name,
+                                           bigip_gtm_listener_doh_proxy_profile *part) {
+    return bigip_model_next_part(object.observation, "gtm/listener-doh-proxy/profiles", cursor,
+                                 name, &part->observation);
+}
+/** rules. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_get_rules(bigip_gtm_listener_doh_proxy object,
+                                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "rules", value);
+}
+/** source-port. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_source_port(bigip_gtm_listener_doh_proxy object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "source-port", value);
+}
+/** translate-address. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_translate_address(bigip_gtm_listener_doh_proxy object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "translate-address", value);
+}
+/** translate-port. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_get_translate_port(bigip_gtm_listener_doh_proxy object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "translate-port", value);
+}
+/** vlans. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_get_vlans(bigip_gtm_listener_doh_proxy object,
+                                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "vlans", value);
 }
 
 // gtm/listener-doh-proxy/profiles
 
 /** The kind `gtm/listener-doh-proxy/profiles`. */
 #define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILE_KIND "gtm/listener-doh-proxy/profiles"
-/** The access to `gtm/listener-doh-proxy/profiles`: `refer`. */
-#define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILE_ACCESS "refer"
+/** The access to `gtm/listener-doh-proxy/profiles`: `read`. */
+#define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-proxy/profiles`. */
 static inline bool
 bigip_gtm_listener_doh_proxy_profile_of(const bigip_observation *observation,
                                         bigip_gtm_listener_doh_proxy_profile *object) {
     return bigip_model_of(observation, "gtm/listener-doh-proxy/profiles", &object->observation);
 }
+/** context. */
+static inline bigip_got
+bigip_gtm_listener_doh_proxy_profile_get_context(bigip_gtm_listener_doh_proxy_profile object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "context", value);
+}
 
 // gtm/listener-doh-server
 
 /** The kind `gtm/listener-doh-server`. */
 #define BIGIP_GTM_LISTENER_DOH_SERVER_KIND "gtm/listener-doh-server"
-/** The access to `gtm/listener-doh-server`: `refer`. */
-#define BIGIP_GTM_LISTENER_DOH_SERVER_ACCESS "refer"
+/** The access to `gtm/listener-doh-server`: `read`. */
+#define BIGIP_GTM_LISTENER_DOH_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-server`. */
 static inline bool bigip_gtm_listener_doh_server_of(const bigip_observation *observation,
                                                     bigip_gtm_listener_doh_server *object) {
     return bigip_model_of(observation, "gtm/listener-doh-server", &object->observation);
+}
+/** address. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_address(bigip_gtm_listener_doh_server object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "address", value);
+}
+/** advertise. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_advertise(bigip_gtm_listener_doh_server object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "advertise", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_app_service(bigip_gtm_listener_doh_server object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** auto-lasthop. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_auto_lasthop(bigip_gtm_listener_doh_server object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "auto-lasthop", value);
+}
+/** description. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_description(bigip_gtm_listener_doh_server object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** fallback-persistence. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_fallback_persistence(bigip_gtm_listener_doh_server object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "fallback-persistence", value);
+}
+/** last-hop-pool. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_last_hop_pool(bigip_gtm_listener_doh_server object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "last-hop-pool", value);
+}
+/** mask. */
+static inline bigip_got bigip_gtm_listener_doh_server_get_mask(bigip_gtm_listener_doh_server object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "mask", value);
+}
+/** persist. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_persist(bigip_gtm_listener_doh_server object,
+                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "persist", value);
+}
+/** pool. */
+static inline bigip_got bigip_gtm_listener_doh_server_get_pool(bigip_gtm_listener_doh_server object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "pool", value);
+}
+/** port. */
+static inline bigip_got bigip_gtm_listener_doh_server_get_port(bigip_gtm_listener_doh_server object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "port", value);
+}
+/** profiles. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_profiles(bigip_gtm_listener_doh_server object, const char *name,
+                                           bigip_gtm_listener_doh_server_profile *part) {
+    return bigip_model_part(object.observation, "gtm/listener-doh-server/profiles", name,
+                            &part->observation);
+}
+/** The next part of `profiles` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_gtm_listener_doh_server_next_profiles(bigip_gtm_listener_doh_server object, size_t *cursor,
+                                            const char **name,
+                                            bigip_gtm_listener_doh_server_profile *part) {
+    return bigip_model_next_part(object.observation, "gtm/listener-doh-server/profiles", cursor,
+                                 name, &part->observation);
+}
+/** rules. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_rules(bigip_gtm_listener_doh_server object, bigip_names *value) {
+    return bigip_model_links(object.observation, "rules", value);
+}
+/** source-port. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_source_port(bigip_gtm_listener_doh_server object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "source-port", value);
+}
+/** translate-address. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_translate_address(bigip_gtm_listener_doh_server object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "translate-address", value);
+}
+/** translate-port. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_translate_port(bigip_gtm_listener_doh_server object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "translate-port", value);
+}
+/** vlans. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_get_vlans(bigip_gtm_listener_doh_server object, bigip_names *value) {
+    return bigip_model_links(object.observation, "vlans", value);
 }
 
 // gtm/listener-doh-server/profiles
 
 /** The kind `gtm/listener-doh-server/profiles`. */
 #define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILE_KIND "gtm/listener-doh-server/profiles"
-/** The access to `gtm/listener-doh-server/profiles`: `refer`. */
-#define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILE_ACCESS "refer"
+/** The access to `gtm/listener-doh-server/profiles`: `read`. */
+#define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-server/profiles`. */
 static inline bool
 bigip_gtm_listener_doh_server_profile_of(const bigip_observation *observation,
                                          bigip_gtm_listener_doh_server_profile *object) {
     return bigip_model_of(observation, "gtm/listener-doh-server/profiles", &object->observation);
+}
+/** context. */
+static inline bigip_got
+bigip_gtm_listener_doh_server_profile_get_context(bigip_gtm_listener_doh_server_profile object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "context", value);
 }
 
 // gtm/listener/profiles
@@ -2201,6 +2509,11 @@ static inline bigip_got bigip_gtm_monitor_http_get_username(bigip_gtm_monitor_ht
                                                             const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
+/** recv-status-code. */
+static inline bigip_got bigip_gtm_monitor_http_get_recv_status_code(bigip_gtm_monitor_http object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "recv-status-code", value);
+}
 
 // gtm/monitor/https
 
@@ -2309,6 +2622,16 @@ static inline bigip_got bigip_gtm_monitor_https_get_username(bigip_gtm_monitor_h
                                                              const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
+/** recv-status-code. */
+static inline bigip_got bigip_gtm_monitor_https_get_recv_status_code(bigip_gtm_monitor_https object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "recv-status-code", value);
+}
+/** sni-server-name. */
+static inline bigip_got bigip_gtm_monitor_https_get_sni_server_name(bigip_gtm_monitor_https object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "sni-server-name", value);
+}
 
 // gtm/monitor/imap
 
@@ -2385,6 +2708,11 @@ static inline bigip_got bigip_gtm_monitor_imap_get_timeout(bigip_gtm_monitor_ima
 static inline bigip_got bigip_gtm_monitor_imap_get_username(bigip_gtm_monitor_imap object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "username", value);
+}
+/** transparent. */
+static inline bigip_got bigip_gtm_monitor_imap_get_transparent(bigip_gtm_monitor_imap object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "transparent", value);
 }
 
 // gtm/monitor/ldap
@@ -3286,6 +3614,24 @@ bigip_gtm_monitor_radius_accounting_get_username(bigip_gtm_monitor_radius_accoun
                                                  const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
+/** check-until-up. */
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_check_until_up(bigip_gtm_monitor_radius_accounting object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "check-until-up", value);
+}
+/** manual-resume. */
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_manual_resume(bigip_gtm_monitor_radius_accounting object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "manual-resume", value);
+}
+/** time-until-up. */
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_time_until_up(bigip_gtm_monitor_radius_accounting object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "time-until-up", value);
+}
 
 // gtm/monitor/real-server
 
@@ -3548,6 +3894,11 @@ static inline bigip_got bigip_gtm_monitor_sip_get_timeout(bigip_gtm_monitor_sip 
                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
+/** username. */
+static inline bigip_got bigip_gtm_monitor_sip_get_username(bigip_gtm_monitor_sip object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "username", value);
+}
 
 // gtm/monitor/smtp
 
@@ -3694,8 +4045,13 @@ static inline bigip_got bigip_gtm_monitor_snmp_get_timeout(bigip_gtm_monitor_snm
 }
 /** version. */
 static inline bigip_got bigip_gtm_monitor_snmp_get_version(bigip_gtm_monitor_snmp object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "version", value);
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "version", value);
+}
+/** attempts. */
+static inline bigip_got bigip_gtm_monitor_snmp_get_attempts(bigip_gtm_monitor_snmp object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "attempts", value);
 }
 
 // gtm/monitor/snmp-link
@@ -3782,8 +4138,13 @@ static inline bigip_got bigip_gtm_monitor_snmp_link_get_timeout(bigip_gtm_monito
 }
 /** version. */
 static inline bigip_got bigip_gtm_monitor_snmp_link_get_version(bigip_gtm_monitor_snmp_link object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "version", value);
+                                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "version", value);
+}
+/** attempts. */
+static inline bigip_got bigip_gtm_monitor_snmp_link_get_attempts(bigip_gtm_monitor_snmp_link object,
+                                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "attempts", value);
 }
 
 // gtm/monitor/soap
@@ -4160,6 +4521,11 @@ static inline bigip_got bigip_gtm_monitor_udp_get_transparent(bigip_gtm_monitor_
                                                               const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
+/** recv. */
+static inline bigip_got bigip_gtm_monitor_udp_get_recv(bigip_gtm_monitor_udp object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "recv", value);
+}
 
 // gtm/monitor/wap
 
@@ -4179,8 +4545,8 @@ static inline bigip_got bigip_gtm_monitor_wap_get_accounting_node(bigip_gtm_moni
 }
 /** accounting-port. */
 static inline bigip_got bigip_gtm_monitor_wap_get_accounting_port(bigip_gtm_monitor_wap object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "accounting-port", value);
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "accounting-port", value);
 }
 /** app-service. */
 static inline bigip_got bigip_gtm_monitor_wap_get_app_service(bigip_gtm_monitor_wap object,
@@ -4267,6 +4633,11 @@ static inline bigip_got bigip_gtm_monitor_wap_get_timeout(bigip_gtm_monitor_wap 
                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
+/** check-until-up. */
+static inline bigip_got bigip_gtm_monitor_wap_get_check_until_up(bigip_gtm_monitor_wap object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "check-until-up", value);
+}
 
 // gtm/monitor/wmi
 
@@ -4326,8 +4697,8 @@ static inline bigip_got bigip_gtm_monitor_wmi_get_method(bigip_gtm_monitor_wmi o
 }
 /** metrics. */
 static inline bigip_got bigip_gtm_monitor_wmi_get_metrics(bigip_gtm_monitor_wmi object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "metrics", value);
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "metrics", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_gtm_monitor_wmi_get_tm_partition(bigip_gtm_monitor_wmi object,
@@ -4363,6 +4734,11 @@ static inline bigip_got bigip_gtm_monitor_wmi_get_url(bigip_gtm_monitor_wmi obje
 static inline bigip_got bigip_gtm_monitor_wmi_get_username(bigip_gtm_monitor_wmi object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
+}
+/** command. */
+static inline bigip_got bigip_gtm_monitor_wmi_get_command(bigip_gtm_monitor_wmi object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "command", value);
 }
 
 // gtm/path
@@ -4584,6 +4960,31 @@ static inline bool bigip_gtm_pool_a_next_members(bigip_gtm_pool_a object, size_t
     return bigip_model_next_part(object.observation, "gtm/pool/a/members", cursor, name,
                                  &part->observation);
 }
+/** from. */
+static inline bigip_got bigip_gtm_pool_a_get_from(bigip_gtm_pool_a object, bigip_names *value) {
+    return bigip_model_links(object.observation, "from", value);
+}
+/** min. */
+static inline bigip_got bigip_gtm_pool_a_get_min(bigip_gtm_pool_a object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min", value);
+}
+/** min-members-up-mode. */
+static inline bigip_got bigip_gtm_pool_a_get_min_members_up_mode(bigip_gtm_pool_a object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "min-members-up-mode", value);
+}
+/** of. */
+static inline bigip_got bigip_gtm_pool_a_get_of(bigip_gtm_pool_a object, bigip_names *value) {
+    return bigip_model_links(object.observation, "of", value);
+}
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_a_get_ratio(bigip_gtm_pool_a object, const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
+/** require. */
+static inline bigip_got bigip_gtm_pool_a_get_require(bigip_gtm_pool_a object, int64_t *value) {
+    return bigip_model_integer(object.observation, "require", value);
+}
 
 // gtm/pool/a/members
 
@@ -4799,6 +5200,29 @@ static inline bool bigip_gtm_pool_aaaa_next_members(bigip_gtm_pool_aaaa object, 
     return bigip_model_next_part(object.observation, "gtm/pool/aaaa/members", cursor, name,
                                  &part->observation);
 }
+/** from. */
+static inline bigip_got bigip_gtm_pool_aaaa_get_from(bigip_gtm_pool_aaaa object,
+                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "from", value);
+}
+/** min. */
+static inline bigip_got bigip_gtm_pool_aaaa_get_min(bigip_gtm_pool_aaaa object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min", value);
+}
+/** of. */
+static inline bigip_got bigip_gtm_pool_aaaa_get_of(bigip_gtm_pool_aaaa object, bigip_names *value) {
+    return bigip_model_links(object.observation, "of", value);
+}
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_aaaa_get_ratio(bigip_gtm_pool_aaaa object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
+/** require. */
+static inline bigip_got bigip_gtm_pool_aaaa_get_require(bigip_gtm_pool_aaaa object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "require", value);
+}
 
 // gtm/pool/aaaa/members
 
@@ -4970,6 +5394,11 @@ static inline bool bigip_gtm_pool_cname_next_members(bigip_gtm_pool_cname object
     return bigip_model_next_part(object.observation, "gtm/pool/cname/members", cursor, name,
                                  &part->observation);
 }
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_cname_get_ratio(bigip_gtm_pool_cname object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
 
 // gtm/pool/cname/members
 
@@ -5014,6 +5443,106 @@ bigip_gtm_pool_cname_member_get_description(bigip_gtm_pool_cname_member object,
 static inline bool bigip_gtm_pool_https_of(const bigip_observation *observation,
                                            bigip_gtm_pool_https *object) {
     return bigip_model_of(observation, "gtm/pool/https", &object->observation);
+}
+/** alternate-mode. */
+static inline bigip_got bigip_gtm_pool_https_get_alternate_mode(bigip_gtm_pool_https object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "alternate-mode", value);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_pool_https_get_app_service(bigip_gtm_pool_https object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_gtm_pool_https_get_description(bigip_gtm_pool_https object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** fallback-mode. */
+static inline bigip_got bigip_gtm_pool_https_get_fallback_mode(bigip_gtm_pool_https object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "fallback-mode", value);
+}
+/** load-balancing-mode. */
+static inline bigip_got bigip_gtm_pool_https_get_load_balancing_mode(bigip_gtm_pool_https object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "load-balancing-mode", value);
+}
+/** manual-resume. */
+static inline bigip_got bigip_gtm_pool_https_get_manual_resume(bigip_gtm_pool_https object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "manual-resume", value);
+}
+/** max-answers-returned. */
+static inline bigip_got bigip_gtm_pool_https_get_max_answers_returned(bigip_gtm_pool_https object,
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "max-answers-returned", value);
+}
+/** min-members-up-mode. */
+static inline bigip_got bigip_gtm_pool_https_get_min_members_up_mode(bigip_gtm_pool_https object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "min-members-up-mode", value);
+}
+/** qos-hit-ratio. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_hit_ratio(bigip_gtm_pool_https object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-hit-ratio", value);
+}
+/** qos-hops. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_hops(bigip_gtm_pool_https object,
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-hops", value);
+}
+/** qos-kilobytes-second. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_kilobytes_second(bigip_gtm_pool_https object,
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
+}
+/** qos-lcs. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_lcs(bigip_gtm_pool_https object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-lcs", value);
+}
+/** qos-packet-rate. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_packet_rate(bigip_gtm_pool_https object,
+                                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-packet-rate", value);
+}
+/** qos-rtt. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_rtt(bigip_gtm_pool_https object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-rtt", value);
+}
+/** qos-topology. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_topology(bigip_gtm_pool_https object,
+                                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-topology", value);
+}
+/** qos-vs-capacity. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_vs_capacity(bigip_gtm_pool_https object,
+                                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-vs-capacity", value);
+}
+/** qos-vs-score. */
+static inline bigip_got bigip_gtm_pool_https_get_qos_vs_score(bigip_gtm_pool_https object,
+                                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-vs-score", value);
+}
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_https_get_ratio(bigip_gtm_pool_https object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
+/** ttl. */
+static inline bigip_got bigip_gtm_pool_https_get_ttl(bigip_gtm_pool_https object, int64_t *value) {
+    return bigip_model_integer(object.observation, "ttl", value);
+}
+/** verify-member-availability. */
+static inline bigip_got
+bigip_gtm_pool_https_get_verify_member_availability(bigip_gtm_pool_https object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_https_get_members(bigip_gtm_pool_https object,
@@ -5193,6 +5722,10 @@ static inline bool bigip_gtm_pool_mx_next_members(bigip_gtm_pool_mx object, size
     return bigip_model_next_part(object.observation, "gtm/pool/mx/members", cursor, name,
                                  &part->observation);
 }
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_mx_get_ratio(bigip_gtm_pool_mx object, const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
 
 // gtm/pool/mx/members
 
@@ -5364,6 +5897,11 @@ static inline bool bigip_gtm_pool_naptr_next_members(bigip_gtm_pool_naptr object
     return bigip_model_next_part(object.observation, "gtm/pool/naptr/members", cursor, name,
                                  &part->observation);
 }
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_naptr_get_ratio(bigip_gtm_pool_naptr object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
 
 // gtm/pool/naptr/members
 
@@ -5529,6 +6067,11 @@ static inline bool bigip_gtm_pool_srv_next_members(bigip_gtm_pool_srv object, si
     return bigip_model_next_part(object.observation, "gtm/pool/srv/members", cursor, name,
                                  &part->observation);
 }
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_srv_get_ratio(bigip_gtm_pool_srv object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
 
 // gtm/pool/srv/members
 
@@ -5572,6 +6115,105 @@ static inline bigip_got bigip_gtm_pool_srv_member_get_description(bigip_gtm_pool
 static inline bool bigip_gtm_pool_svcb_of(const bigip_observation *observation,
                                           bigip_gtm_pool_svcb *object) {
     return bigip_model_of(observation, "gtm/pool/svcb", &object->observation);
+}
+/** alternate-mode. */
+static inline bigip_got bigip_gtm_pool_svcb_get_alternate_mode(bigip_gtm_pool_svcb object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "alternate-mode", value);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_pool_svcb_get_app_service(bigip_gtm_pool_svcb object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_gtm_pool_svcb_get_description(bigip_gtm_pool_svcb object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** fallback-mode. */
+static inline bigip_got bigip_gtm_pool_svcb_get_fallback_mode(bigip_gtm_pool_svcb object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "fallback-mode", value);
+}
+/** load-balancing-mode. */
+static inline bigip_got bigip_gtm_pool_svcb_get_load_balancing_mode(bigip_gtm_pool_svcb object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "load-balancing-mode", value);
+}
+/** manual-resume. */
+static inline bigip_got bigip_gtm_pool_svcb_get_manual_resume(bigip_gtm_pool_svcb object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "manual-resume", value);
+}
+/** max-answers-returned. */
+static inline bigip_got bigip_gtm_pool_svcb_get_max_answers_returned(bigip_gtm_pool_svcb object,
+                                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "max-answers-returned", value);
+}
+/** min-members-up-mode. */
+static inline bigip_got bigip_gtm_pool_svcb_get_min_members_up_mode(bigip_gtm_pool_svcb object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "min-members-up-mode", value);
+}
+/** qos-hit-ratio. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_hit_ratio(bigip_gtm_pool_svcb object,
+                                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-hit-ratio", value);
+}
+/** qos-hops. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_hops(bigip_gtm_pool_svcb object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-hops", value);
+}
+/** qos-kilobytes-second. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_kilobytes_second(bigip_gtm_pool_svcb object,
+                                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
+}
+/** qos-lcs. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_lcs(bigip_gtm_pool_svcb object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-lcs", value);
+}
+/** qos-packet-rate. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_packet_rate(bigip_gtm_pool_svcb object,
+                                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-packet-rate", value);
+}
+/** qos-rtt. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_rtt(bigip_gtm_pool_svcb object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-rtt", value);
+}
+/** qos-topology. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_topology(bigip_gtm_pool_svcb object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-topology", value);
+}
+/** qos-vs-capacity. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_vs_capacity(bigip_gtm_pool_svcb object,
+                                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-vs-capacity", value);
+}
+/** qos-vs-score. */
+static inline bigip_got bigip_gtm_pool_svcb_get_qos_vs_score(bigip_gtm_pool_svcb object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "qos-vs-score", value);
+}
+/** ratio. */
+static inline bigip_got bigip_gtm_pool_svcb_get_ratio(bigip_gtm_pool_svcb object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "ratio", value);
+}
+/** ttl. */
+static inline bigip_got bigip_gtm_pool_svcb_get_ttl(bigip_gtm_pool_svcb object, int64_t *value) {
+    return bigip_model_integer(object.observation, "ttl", value);
+}
+/** verify-member-availability. */
+static inline bigip_got
+bigip_gtm_pool_svcb_get_verify_member_availability(bigip_gtm_pool_svcb object, const char **value) {
+    return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_pool_svcb_get_members(bigip_gtm_pool_svcb object,
@@ -5724,6 +6366,46 @@ static inline bigip_got bigip_gtm_region_get_db_type(bigip_gtm_region object, co
 static inline bigip_got bigip_gtm_region_get_description(bigip_gtm_region object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "description", value);
+}
+/** continent. */
+static inline bigip_got bigip_gtm_region_get_continent(bigip_gtm_region object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "continent", value);
+}
+/** country. */
+static inline bigip_got bigip_gtm_region_get_country(bigip_gtm_region object, const char **value) {
+    return bigip_model_text(object.observation, "country", value);
+}
+/** datacenter. */
+static inline bigip_got bigip_gtm_region_get_datacenter(bigip_gtm_region object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "datacenter", value);
+}
+/** geoip-isp. */
+static inline bigip_got bigip_gtm_region_get_geoip_isp(bigip_gtm_region object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "geoip-isp", value);
+}
+/** isp. */
+static inline bigip_got bigip_gtm_region_get_isp(bigip_gtm_region object, const char **value) {
+    return bigip_model_text(object.observation, "isp", value);
+}
+/** not. */
+static inline bigip_got bigip_gtm_region_get_not(bigip_gtm_region object, const char **value) {
+    return bigip_model_text(object.observation, "not", value);
+}
+/** pool. */
+static inline bigip_got bigip_gtm_region_get_pool(bigip_gtm_region object, const char **value) {
+    return bigip_model_text(object.observation, "pool", value);
+}
+/** region-name. */
+static inline bigip_got bigip_gtm_region_get_region_name(bigip_gtm_region object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "region-name", value);
+}
+/** state. */
+static inline bigip_got bigip_gtm_region_get_state(bigip_gtm_region object, const char **value) {
+    return bigip_model_text(object.observation, "state", value);
 }
 
 // gtm/rule
@@ -5975,6 +6657,32 @@ static inline bool bigip_gtm_server_next_virtual_servers(bigip_gtm_server object
                                                          bigip_gtm_server_virtual_server *part) {
     return bigip_model_next_part(object.observation, "gtm/server/virtual-servers", cursor, name,
                                  &part->observation);
+}
+/** from. */
+static inline bigip_got bigip_gtm_server_get_from(bigip_gtm_server object, bigip_names *value) {
+    return bigip_model_links(object.observation, "from", value);
+}
+/** iquery-cipher-list. */
+static inline bigip_got bigip_gtm_server_get_iquery_cipher_list(bigip_gtm_server object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "iquery-cipher-list", value);
+}
+/** iquery-minimum-tls-version. */
+static inline bigip_got bigip_gtm_server_get_iquery_minimum_tls_version(bigip_gtm_server object,
+                                                                        const char **value) {
+    return bigip_model_text(object.observation, "iquery-minimum-tls-version", value);
+}
+/** min. */
+static inline bigip_got bigip_gtm_server_get_min(bigip_gtm_server object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min", value);
+}
+/** of. */
+static inline bigip_got bigip_gtm_server_get_of(bigip_gtm_server object, bigip_names *value) {
+    return bigip_model_links(object.observation, "of", value);
+}
+/** require. */
+static inline bigip_got bigip_gtm_server_get_require(bigip_gtm_server object, int64_t *value) {
+    return bigip_model_integer(object.observation, "require", value);
 }
 
 // gtm/server/devices
@@ -6250,6 +6958,17 @@ static inline bigip_got bigip_gtm_wideip_a_get_rules(bigip_gtm_wideip_a object,
                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_a_get_aliases(bigip_gtm_wideip_a object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_a_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_a object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_a_get_pools(bigip_gtm_wideip_a object, const char *name,
                                                      bigip_gtm_wideip_a_pool *part) {
@@ -6390,6 +7109,17 @@ static inline bigip_got bigip_gtm_wideip_aaaa_get_undefined(bigip_gtm_wideip_aaa
 static inline bigip_got bigip_gtm_wideip_aaaa_get_rules(bigip_gtm_wideip_aaaa object,
                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
+}
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_aaaa_get_aliases(bigip_gtm_wideip_aaaa object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_aaaa object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_aaaa_get_pools(bigip_gtm_wideip_aaaa object,
@@ -6535,6 +7265,17 @@ static inline bigip_got bigip_gtm_wideip_cname_get_rules(bigip_gtm_wideip_cname 
                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_cname_get_aliases(bigip_gtm_wideip_cname object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_cname_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_cname object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_cname_get_pools(bigip_gtm_wideip_cname object,
                                                          const char *name,
@@ -6581,6 +7322,89 @@ static inline bigip_got bigip_gtm_wideip_cname_pool_get_ratio(bigip_gtm_wideip_c
 static inline bool bigip_gtm_wideip_https_of(const bigip_observation *observation,
                                              bigip_gtm_wideip_https *object) {
     return bigip_model_of(observation, "gtm/wideip/https", &object->observation);
+}
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_https_get_aliases(bigip_gtm_wideip_https object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_wideip_https_get_app_service(bigip_gtm_wideip_https object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_gtm_wideip_https_get_description(bigip_gtm_wideip_https object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** failure-rcode. */
+static inline bigip_got bigip_gtm_wideip_https_get_failure_rcode(bigip_gtm_wideip_https object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "failure-rcode", value);
+}
+/** failure-rcode-response. */
+static inline bigip_got
+bigip_gtm_wideip_https_get_failure_rcode_response(bigip_gtm_wideip_https object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "failure-rcode-response", value);
+}
+/** failure-rcode-ttl. */
+static inline bigip_got bigip_gtm_wideip_https_get_failure_rcode_ttl(bigip_gtm_wideip_https object,
+                                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
+}
+/** last-resort-pool. */
+static inline bigip_got bigip_gtm_wideip_https_get_last_resort_pool(bigip_gtm_wideip_https object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "last-resort-pool", value);
+}
+/** load-balancing-decision-log-verbosity. */
+static inline bigip_got
+bigip_gtm_wideip_https_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_https object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
+}
+/** minimal-response. */
+static inline bigip_got bigip_gtm_wideip_https_get_minimal_response(bigip_gtm_wideip_https object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "minimal-response", value);
+}
+/** persist-cidr-ipv4. */
+static inline bigip_got bigip_gtm_wideip_https_get_persist_cidr_ipv4(bigip_gtm_wideip_https object,
+                                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
+}
+/** persist-cidr-ipv6. */
+static inline bigip_got bigip_gtm_wideip_https_get_persist_cidr_ipv6(bigip_gtm_wideip_https object,
+                                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
+}
+/** persistence. */
+static inline bigip_got bigip_gtm_wideip_https_get_persistence(bigip_gtm_wideip_https object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "persistence", value);
+}
+/** pool-lb-mode. */
+static inline bigip_got bigip_gtm_wideip_https_get_pool_lb_mode(bigip_gtm_wideip_https object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "pool-lb-mode", value);
+}
+/** rules. */
+static inline bigip_got bigip_gtm_wideip_https_get_rules(bigip_gtm_wideip_https object,
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "rules", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_https_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_https object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
+/** ttl-persistence. */
+static inline bigip_got bigip_gtm_wideip_https_get_ttl_persistence(bigip_gtm_wideip_https object,
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_https_get_pools(bigip_gtm_wideip_https object,
@@ -6722,6 +7546,17 @@ static inline bigip_got bigip_gtm_wideip_mx_get_undefined(bigip_gtm_wideip_mx ob
 static inline bigip_got bigip_gtm_wideip_mx_get_rules(bigip_gtm_wideip_mx object,
                                                       bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
+}
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_mx_get_aliases(bigip_gtm_wideip_mx object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_mx_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_mx object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_mx_get_pools(bigip_gtm_wideip_mx object, const char *name,
@@ -6866,6 +7701,17 @@ static inline bigip_got bigip_gtm_wideip_naptr_get_rules(bigip_gtm_wideip_naptr 
                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_naptr_get_aliases(bigip_gtm_wideip_naptr object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_naptr object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_naptr_get_pools(bigip_gtm_wideip_naptr object,
                                                          const char *name,
@@ -7008,6 +7854,17 @@ static inline bigip_got bigip_gtm_wideip_srv_get_rules(bigip_gtm_wideip_srv obje
                                                        bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_srv_get_aliases(bigip_gtm_wideip_srv object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_srv_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_srv object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_srv_get_pools(bigip_gtm_wideip_srv object,
                                                        const char *name,
@@ -7054,6 +7911,88 @@ static inline bigip_got bigip_gtm_wideip_srv_pool_get_ratio(bigip_gtm_wideip_srv
 static inline bool bigip_gtm_wideip_svcb_of(const bigip_observation *observation,
                                             bigip_gtm_wideip_svcb *object) {
     return bigip_model_of(observation, "gtm/wideip/svcb", &object->observation);
+}
+/** aliases. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_aliases(bigip_gtm_wideip_svcb object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "aliases", value);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_app_service(bigip_gtm_wideip_svcb object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_description(bigip_gtm_wideip_svcb object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** failure-rcode. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_failure_rcode(bigip_gtm_wideip_svcb object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "failure-rcode", value);
+}
+/** failure-rcode-response. */
+static inline bigip_got
+bigip_gtm_wideip_svcb_get_failure_rcode_response(bigip_gtm_wideip_svcb object, const char **value) {
+    return bigip_model_text(object.observation, "failure-rcode-response", value);
+}
+/** failure-rcode-ttl. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_failure_rcode_ttl(bigip_gtm_wideip_svcb object,
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
+}
+/** last-resort-pool. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_last_resort_pool(bigip_gtm_wideip_svcb object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "last-resort-pool", value);
+}
+/** load-balancing-decision-log-verbosity. */
+static inline bigip_got
+bigip_gtm_wideip_svcb_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_svcb object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
+}
+/** minimal-response. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_minimal_response(bigip_gtm_wideip_svcb object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "minimal-response", value);
+}
+/** persist-cidr-ipv4. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_persist_cidr_ipv4(bigip_gtm_wideip_svcb object,
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
+}
+/** persist-cidr-ipv6. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_persist_cidr_ipv6(bigip_gtm_wideip_svcb object,
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
+}
+/** persistence. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_persistence(bigip_gtm_wideip_svcb object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "persistence", value);
+}
+/** pool-lb-mode. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_pool_lb_mode(bigip_gtm_wideip_svcb object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "pool-lb-mode", value);
+}
+/** rules. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_rules(bigip_gtm_wideip_svcb object,
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "rules", value);
+}
+/** topology-prefer-edns0-client-subnet. */
+static inline bigip_got
+bigip_gtm_wideip_svcb_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_svcb object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "topology-prefer-edns0-client-subnet", value);
+}
+/** ttl-persistence. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_ttl_persistence(bigip_gtm_wideip_svcb object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** pools. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_svcb_get_pools(bigip_gtm_wideip_svcb object,

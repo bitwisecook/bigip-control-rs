@@ -23,13 +23,25 @@
         }
     }
     LtmPools {
-        kind cloud/ltm/pools access refer
+        kind cloud/ltm/pools access read
         fields {
+            auth_partition {auth-partition link 1 clear_auth_partition {} {}}
+            description {description text 1 clear_description {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            object_id {object-id integer 1 clear_object_id {} {}}
+            pool_member_references {pool-member-references links 1 clear_pool_member_references {} {}}
         }
     }
     LtmVirtualServers {
-        kind cloud/ltm/virtual-servers access refer
+        kind cloud/ltm/virtual-servers access read
         fields {
+            address {address address 1 clear_address {} {}}
+            auth_partition {auth-partition link 1 clear_auth_partition {} {}}
+            description {description text 1 clear_description {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            object_id {object-id integer 1 clear_object_id {} {}}
+            pool_reference {pool-reference link 1 clear_pool_reference {} {}}
+            port {port integer 1 clear_port {} {}}
         }
     }
     ServicesIapp {

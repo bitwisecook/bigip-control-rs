@@ -121,8 +121,8 @@ public final class PasswordPolicy extends TypedObject implements Named<PasswordP
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> policyEnforcement() {
-        return readText("policy-enforcement");
+    public Optional<Boolean> policyEnforcement() {
+        return readFlag("policy-enforcement");
     }
 
     /**
@@ -170,7 +170,7 @@ public final class PasswordPolicy extends TypedObject implements Named<PasswordP
     }
 
     /**
-     * lockout-duration.
+     * lockout-duration. Unit: seconds. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

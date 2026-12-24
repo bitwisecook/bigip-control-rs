@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -40,12 +43,25 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +71,8 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> attrName() {
-        return readText("attr-name");
+    public Optional<List<String>> attrName() {
+        return readList("attr-name", text -> text);
     }
 
     /**
@@ -77,8 +93,8 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> groupMemberScope() {
-        return readText("group-member-scope");
+    public Optional<GroupMemberScope> groupMemberScope() {
+        return readWord("group-member-scope", GroupMemberScope.values());
     }
 
     /**
@@ -88,8 +104,8 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> groupMembershipScope() {
-        return readText("group-membership-scope");
+    public Optional<GroupMembershipScope> groupMembershipScope() {
+        return readWord("group-membership-scope", GroupMembershipScope.values());
     }
 
     /**
@@ -121,19 +137,30 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> modifyType() {
-        return readText("modify-type");
+    public Optional<ModifyType> modifyType() {
+        return readWord("modify-type", ModifyType.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -161,12 +188,23 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
     /**
      * server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> server() {
-        return readText("server");
+    public Optional<AaaLdap> server() {
+        return serverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #server}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaLdap>> serverLink() {
+        return readLink("server", AaaLdap.class);
     }
 
     /**
@@ -176,8 +214,8 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> showExtendedError() {
-        return readText("show-extended-error");
+    public Optional<Boolean> showExtendedError() {
+        return readFlag("show-extended-error");
     }
 
     /**
@@ -187,8 +225,8 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
     }
 
     /**
@@ -200,5 +238,101 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      */
     public Optional<String> userDn() {
         return readText("user-dn");
+    }
+
+    /** The words of <code>group-member-scope</code>. */
+    public enum GroupMemberScope implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>direct</code>. */
+        DIRECT("direct"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        GroupMemberScope(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>group-membership-scope</code>. */
+    public enum GroupMembershipScope implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>direct</code>. */
+        DIRECT("direct"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        GroupMembershipScope(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>modify-type</code>. */
+    public enum ModifyType implements Word {
+        /** <code>add</code>. */
+        ADD("add"),
+        /** <code>modify</code>. */
+        MODIFY("modify"),
+        /** <code>delete</code>. */
+        DELETE("delete"),
+        /** <code>modify-last</code>. */
+        MODIFY_LAST("modify-last"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ModifyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>query</code>. */
+        QUERY("query"),
+        /** <code>auth</code>. */
+        AUTH("auth"),
+        /** <code>modify</code>. */
+        MODIFY("modify"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

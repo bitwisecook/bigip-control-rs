@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -38,7 +39,40 @@ public final class OwaspPolicySetting extends TypedObject implements Named<Owasp
     }
 
     /**
-     * last-update-micros.
+     * enforced-properties.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> enforcedProperties() {
+        return readList("enforced-properties", text -> text);
+    }
+
+    /**
+     * expiration-micros. Default: <code>9223372036854775807</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong expirationMicros() {
+        return readInteger("expiration-micros");
+    }
+
+    /**
+     * ignored-properties.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ignoredProperties() {
+        return readList("ignored-properties", text -> text);
+    }
+
+    /**
+     * last-update-micros. Default: <code>9223372036854775807</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

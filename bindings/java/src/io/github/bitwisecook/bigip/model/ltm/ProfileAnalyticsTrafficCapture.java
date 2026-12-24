@@ -8,13 +8,18 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * ltm/profile/analytics/traffic-capture.
  *
- * <p>Kind <code>ltm/profile/analytics/traffic-capture</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/analytics/traffic-capture</code>. Access: read.
  */
 public final class ProfileAnalyticsTrafficCapture extends TypedObject
         implements Named<ProfileAnalyticsTrafficCapture> {
@@ -22,7 +27,7 @@ public final class ProfileAnalyticsTrafficCapture extends TypedObject
     public static final String KIND = "ltm/profile/analytics/traffic-capture";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,332 @@ public final class ProfileAnalyticsTrafficCapture extends TypedObject
      */
     public ProfileAnalyticsTrafficCapture(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * captured-protocols.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CapturedProtocols> capturedProtocols() {
+        return readWord("captured-protocols", CapturedProtocols.values());
+    }
+
+    /**
+     * client-ips.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> clientIps() {
+        return readList("client-ips", text -> text);
+    }
+
+    /**
+     * dos-activity.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosActivity> dosActivity() {
+        return readWord("dos-activity", DosActivity.values());
+    }
+
+    /**
+     * node-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> nodeAddresses() {
+        return readList("node-addresses", text -> text);
+    }
+
+    /**
+     * request-captured-parts.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RequestCapturedParts> requestCapturedParts() {
+        return readWord("request-captured-parts", RequestCapturedParts.values());
+    }
+
+    /**
+     * request-content-filter-search-part.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RequestContentFilterSearchPart> requestContentFilterSearchPart() {
+        return readWord(
+                "request-content-filter-search-part", RequestContentFilterSearchPart.values());
+    }
+
+    /**
+     * request-content-filter-search-string.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestContentFilterSearchString() {
+        return readText("request-content-filter-search-string");
+    }
+
+    /**
+     * response-captured-parts.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ResponseCapturedParts> responseCapturedParts() {
+        return readWord("response-captured-parts", ResponseCapturedParts.values());
+    }
+
+    /**
+     * response-content-filter-search-part.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ResponseContentFilterSearchPart> responseContentFilterSearchPart() {
+        return readWord(
+                "response-content-filter-search-part", ResponseContentFilterSearchPart.values());
+    }
+
+    /**
+     * response-content-filter-search-string.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> responseContentFilterSearchString() {
+        return readText("response-content-filter-search-string");
+    }
+
+    /**
+     * url-filter-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<UrlFilterType> urlFilterType() {
+        return readWord("url-filter-type", UrlFilterType.values());
+    }
+
+    /**
+     * virtual-servers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> virtualServers() {
+        return readList("virtual-servers", text -> text);
+    }
+
+    /** The words of <code>captured-protocols</code>. */
+    public enum CapturedProtocols implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>https</code>. */
+        HTTPS("https"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CapturedProtocols(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dos-activity</code>. */
+    public enum DosActivity implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>mitigated-by-dosl7</code>. */
+        MITIGATED_BY_DOSL7("mitigated-by-dosl7"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DosActivity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-captured-parts</code>. */
+    public enum RequestCapturedParts implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>headers</code>. */
+        HEADERS("headers"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequestCapturedParts(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-content-filter-search-part</code>. */
+    public enum RequestContentFilterSearchPart implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>headers</code>. */
+        HEADERS("headers"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>uri</code>. */
+        URI("uri"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequestContentFilterSearchPart(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-captured-parts</code>. */
+    public enum ResponseCapturedParts implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>headers</code>. */
+        HEADERS("headers"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ResponseCapturedParts(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-content-filter-search-part</code>. */
+    public enum ResponseContentFilterSearchPart implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>headers</code>. */
+        HEADERS("headers"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ResponseContentFilterSearchPart(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>url-filter-type</code>. */
+    public enum UrlFilterType implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>black-list</code>. */
+        BLACK_LIST("black-list"),
+        /** <code>white-list</code>. */
+        WHITE_LIST("white-list"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        UrlFilterType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

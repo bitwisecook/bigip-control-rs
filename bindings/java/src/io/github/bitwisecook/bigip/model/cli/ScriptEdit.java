@@ -102,12 +102,13 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
-     * Sets: app-service.
+     * Sets: Application service.
      *
      * @param value the value
      * @return this edit
      */
-    public ScriptEdit setAppService(String value) {
+    public ScriptEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -123,12 +124,55 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
+     * Sets: Checksum of the script.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ScriptEdit setScriptChecksum(String value) {
+        change("script-checksum", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>script-checksum</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearScriptChecksum() {
+        clearField("script-checksum");
+        return this;
+    }
+
+    /**
+     * Sets: Signature of the script.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ScriptEdit setScriptSignature(String value) {
+        change("script-signature", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>script-signature</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearScriptSignature() {
+        clearField("script-signature");
+        return this;
+    }
+
+    /**
      * Sets: tm-partition.
      *
      * @param value the value
      * @return this edit
      */
-    public ScriptEdit setTmPartition(String value) {
+    public ScriptEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -186,48 +230,6 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
-     * Sets: script-checksum.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ScriptEdit setScriptChecksum(String value) {
-        change("script-checksum", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>script-checksum</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ScriptEdit clearScriptChecksum() {
-        clearField("script-checksum");
-        return this;
-    }
-
-    /**
-     * Sets: script-signature.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ScriptEdit setScriptSignature(String value) {
-        change("script-signature", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>script-signature</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ScriptEdit clearScriptSignature() {
-        clearField("script-signature");
-        return this;
-    }
-
-    /**
      * Sets: signing-action. Default: <code>none</code>.
      *
      * @param value the value
@@ -245,27 +247,6 @@ public final class ScriptEdit extends Edit {
      */
     public ScriptEdit clearSigningAction() {
         clearField("signing-action");
-        return this;
-    }
-
-    /**
-     * Sets: signing-key.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ScriptEdit setSigningKey(Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
-        change("signing-key", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>signing-key</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ScriptEdit clearSigningKey() {
-        clearField("signing-key");
         return this;
     }
 }

@@ -37,8 +37,13 @@ func (AuthAPMAuth) Kind() string { return KindAuthAPMAuth }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthAPMAuth) Ref() Ref[AuthAPMAuth] { return Ref[AuthAPMAuth]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o AuthAPMAuth) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AuthAPMAuth.AppService] with its state.
+func (o AuthAPMAuth) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AuthAPMAuth) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Debug returns debug. debug. Default: disabled.
 func (o AuthAPMAuth) Debug() (string, error) { return text(o.node, "debug") }
@@ -46,11 +51,102 @@ func (o AuthAPMAuth) Debug() (string, error) { return text(o.node, "debug") }
 // Description returns description. description.
 func (o AuthAPMAuth) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthAPMAuth) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthAPMAuth.TmPartition] with its state.
+func (o AuthAPMAuth) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// ProfileAccess returns profile-access. profile-access.
-func (o AuthAPMAuth) ProfileAccess() (string, error) { return text(o.node, "profile-access") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthAPMAuth) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// ProfileAccessLink returns the link of [AuthAPMAuth.ProfileAccess] with its state.
+func (o AuthAPMAuth) ProfileAccessLink() Link[APMProfileAccess] {
+	return linkOf[APMProfileAccess](o.node, "profile-access")
+}
+
+// ProfileAccess follows the link profile-access. profile-access.
+func (o AuthAPMAuth) ProfileAccess() (APMProfileAccess, error) { return o.ProfileAccessLink().Get() }
+
+// AuthCertLDAPScope is a word of the method Scope of [AuthCertLDAP]. A device of a later version
+// can give another word.
+type AuthCertLDAPScope string
+
+// The words that the catalogue has.
+const (
+	AuthCertLDAPScopeBase AuthCertLDAPScope = "base"
+	AuthCertLDAPScopeOne  AuthCertLDAPScope = "one"
+	AuthCertLDAPScopeSub  AuthCertLDAPScope = "sub"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthCertLDAPScope) Known() bool {
+	switch word {
+	case AuthCertLDAPScopeBase, AuthCertLDAPScopeOne, AuthCertLDAPScopeSub:
+		return true
+	}
+	return false
+}
+
+// AuthCertLDAPSSL is a word of the method SSL of [AuthCertLDAP]. A device of a later version
+// can give another word.
+type AuthCertLDAPSSL string
+
+// The words that the catalogue has.
+const (
+	AuthCertLDAPSSLDisabled AuthCertLDAPSSL = "disabled"
+	AuthCertLDAPSSLEnabled  AuthCertLDAPSSL = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthCertLDAPSSL) Known() bool {
+	switch word {
+	case AuthCertLDAPSSLDisabled, AuthCertLDAPSSLEnabled:
+		return true
+	}
+	return false
+}
+
+// AuthCertLDAPSSLCNAMEField is a word of the method SSLCNAMEField of [AuthCertLDAP]. A device of a later version
+// can give another word.
+type AuthCertLDAPSSLCNAMEField string
+
+// The words that the catalogue has.
+const (
+	AuthCertLDAPSSLCNAMEFieldSubjectnameCn AuthCertLDAPSSLCNAMEField = "subjectname-cn"
+	AuthCertLDAPSSLCNAMEFieldSanOther      AuthCertLDAPSSLCNAMEField = "san-other"
+	AuthCertLDAPSSLCNAMEFieldSanX400       AuthCertLDAPSSLCNAMEField = "san-x400"
+	AuthCertLDAPSSLCNAMEFieldSanDirname    AuthCertLDAPSSLCNAMEField = "san-dirname"
+	AuthCertLDAPSSLCNAMEFieldSanIpadd      AuthCertLDAPSSLCNAMEField = "san-ipadd"
+	AuthCertLDAPSSLCNAMEFieldSanRid        AuthCertLDAPSSLCNAMEField = "san-rid"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthCertLDAPSSLCNAMEField) Known() bool {
+	switch word {
+	case AuthCertLDAPSSLCNAMEFieldSubjectnameCn, AuthCertLDAPSSLCNAMEFieldSanOther, AuthCertLDAPSSLCNAMEFieldSanX400, AuthCertLDAPSSLCNAMEFieldSanDirname, AuthCertLDAPSSLCNAMEFieldSanIpadd, AuthCertLDAPSSLCNAMEFieldSanRid:
+		return true
+	}
+	return false
+}
+
+// AuthCertLDAPSSO is a word of the method SSO of [AuthCertLDAP]. A device of a later version
+// can give another word.
+type AuthCertLDAPSSO string
+
+// The words that the catalogue has.
+const (
+	AuthCertLDAPSSOOn  AuthCertLDAPSSO = "on"
+	AuthCertLDAPSSOOff AuthCertLDAPSSO = "off"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthCertLDAPSSO) Known() bool {
+	switch word {
+	case AuthCertLDAPSSOOn, AuthCertLDAPSSOOff:
+		return true
+	}
+	return false
+}
 
 // AuthCertLDAP is an object of the kind auth/cert-ldap.
 //
@@ -68,8 +164,13 @@ func (AuthCertLDAP) Kind() string { return KindAuthCertLDAP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthCertLDAP) Ref() Ref[AuthCertLDAP] { return Ref[AuthCertLDAP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o AuthCertLDAP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AuthCertLDAP.AppService] with its state.
+func (o AuthCertLDAP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AuthCertLDAP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BindDn returns bind-dn. bind-dn.
 func (o AuthCertLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
@@ -81,13 +182,13 @@ func (o AuthCertLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") 
 func (o AuthCertLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
-func (o AuthCertLDAP) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
+func (o AuthCertLDAP) CheckHostAttr() (bool, error) { return flag(o.node, "check-host-attr") }
 
 // CheckRolesGroup returns check-roles-group. check-roles-group. Default: disabled.
-func (o AuthCertLDAP) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
+func (o AuthCertLDAP) CheckRolesGroup() (bool, error) { return flag(o.node, "check-roles-group") }
 
 // Debug returns debug. debug. Default: disabled.
-func (o AuthCertLDAP) Debug() (string, error) { return text(o.node, "debug") }
+func (o AuthCertLDAP) Debug() (bool, error) { return flag(o.node, "debug") }
 
 // Description returns description. description.
 func (o AuthCertLDAP) Description() (string, error) { return text(o.node, "description") }
@@ -99,12 +200,12 @@ func (o AuthCertLDAP) Filter() (string, error) { return text(o.node, "filter") }
 func (o AuthCertLDAP) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
 // IgnoreAuthInfoUnavail returns ignore-auth-info-unavail. ignore-auth-info-unavail. Default: no.
-func (o AuthCertLDAP) IgnoreAuthInfoUnavail() (string, error) {
-	return text(o.node, "ignore-auth-info-unavail")
+func (o AuthCertLDAP) IgnoreAuthInfoUnavail() (bool, error) {
+	return flag(o.node, "ignore-auth-info-unavail")
 }
 
 // IgnoreUnknownUser returns ignore-unknown-user. ignore-unknown-user. Default: disabled.
-func (o AuthCertLDAP) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
+func (o AuthCertLDAP) IgnoreUnknownUser() (bool, error) { return flag(o.node, "ignore-unknown-user") }
 
 // LoginAttribute returns login-attribute. login-attribute.
 func (o AuthCertLDAP) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
@@ -115,14 +216,21 @@ func (o AuthCertLDAP) LoginFilter() (string, error) { return text(o.node, "login
 // LoginName returns login-name. login-name.
 func (o AuthCertLDAP) LoginName() (string, error) { return text(o.node, "login-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthCertLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthCertLDAP.TmPartition] with its state.
+func (o AuthCertLDAP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthCertLDAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 389.
 func (o AuthCertLDAP) Port() (int64, error) { return integer(o.node, "port") }
 
 // Scope returns scope. scope. Default: sub.
-func (o AuthCertLDAP) Scope() (string, error) { return text(o.node, "scope") }
+func (o AuthCertLDAP) Scope() (AuthCertLDAPScope, error) {
+	return word[AuthCertLDAPScope](o.node, "scope")
+}
 
 // SearchBaseDn returns search-base-dn. search-base-dn.
 func (o AuthCertLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
@@ -131,40 +239,99 @@ func (o AuthCertLDAP) SearchBaseDn() (string, error) { return text(o.node, "sear
 func (o AuthCertLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
-func (o AuthCertLDAP) Servers() (string, error) { return text(o.node, "servers") }
+func (o AuthCertLDAP) Servers() ([]string, error) { return list(o.node, "servers", asWord[string]) }
 
 // SSL returns ssl. ssl. Default: disabled.
-func (o AuthCertLDAP) SSL() (string, error) { return text(o.node, "ssl") }
+func (o AuthCertLDAP) SSL() (AuthCertLDAPSSL, error) { return word[AuthCertLDAPSSL](o.node, "ssl") }
 
-// SSLCACertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
-func (o AuthCertLDAP) SSLCACertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
+// SSLCACertFileLink returns the link of [AuthCertLDAP.SSLCACertFile] with its state.
+func (o AuthCertLDAP) SSLCACertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ssl-ca-cert-file")
+}
+
+// SSLCACertFile follows the link ssl-ca-cert-file. ssl-ca-cert-file.
+func (o AuthCertLDAP) SSLCACertFile() (SysFileSSLCert, error) { return o.SSLCACertFileLink().Get() }
 
 // SSLCheckPeer returns ssl-check-peer. ssl-check-peer. Default: disabled.
-func (o AuthCertLDAP) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
+func (o AuthCertLDAP) SSLCheckPeer() (bool, error) { return flag(o.node, "ssl-check-peer") }
 
 // SSLCiphers returns ssl-ciphers. ssl-ciphers.
 func (o AuthCertLDAP) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
 
-// SSLClientCert returns ssl-client-cert. ssl-client-cert.
-func (o AuthCertLDAP) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
+// SSLClientCertLink returns the link of [AuthCertLDAP.SSLClientCert] with its state.
+func (o AuthCertLDAP) SSLClientCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ssl-client-cert")
+}
 
-// SSLClientKey returns ssl-client-key. ssl-client-key.
-func (o AuthCertLDAP) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
+// SSLClientCert follows the link ssl-client-cert. ssl-client-cert.
+func (o AuthCertLDAP) SSLClientCert() (SysFileSSLCert, error) { return o.SSLClientCertLink().Get() }
+
+// SSLClientKeyLink returns the link of [AuthCertLDAP.SSLClientKey] with its state.
+func (o AuthCertLDAP) SSLClientKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "ssl-client-key")
+}
+
+// SSLClientKey follows the link ssl-client-key. ssl-client-key.
+func (o AuthCertLDAP) SSLClientKey() (SysFileSSLKey, error) { return o.SSLClientKeyLink().Get() }
 
 // SSLCNAMEField returns ssl-cname-field. ssl-cname-field. Default: subjectname-cn.
-func (o AuthCertLDAP) SSLCNAMEField() (string, error) { return text(o.node, "ssl-cname-field") }
+func (o AuthCertLDAP) SSLCNAMEField() (AuthCertLDAPSSLCNAMEField, error) {
+	return word[AuthCertLDAPSSLCNAMEField](o.node, "ssl-cname-field")
+}
 
 // SSLCNAMEOtheroid returns ssl-cname-otheroid. ssl-cname-otheroid.
 func (o AuthCertLDAP) SSLCNAMEOtheroid() (string, error) { return text(o.node, "ssl-cname-otheroid") }
 
 // SSO returns sso. sso. Default: off.
-func (o AuthCertLDAP) SSO() (string, error) { return text(o.node, "sso") }
+func (o AuthCertLDAP) SSO() (AuthCertLDAPSSO, error) { return word[AuthCertLDAPSSO](o.node, "sso") }
 
 // Version returns version. version. Default: 3.
 func (o AuthCertLDAP) Version() (int64, error) { return integer(o.node, "version") }
 
 // Warnings returns warnings. warnings. Default: enabled.
-func (o AuthCertLDAP) Warnings() (string, error) { return text(o.node, "warnings") }
+func (o AuthCertLDAP) Warnings() (bool, error) { return flag(o.node, "warnings") }
+
+// Referrals returns referrals. referrals. Default: yes.
+func (o AuthCertLDAP) Referrals() (bool, error) { return flag(o.node, "referrals") }
+
+// AuthLDAPScope is a word of the method Scope of [AuthLDAP]. A device of a later version
+// can give another word.
+type AuthLDAPScope string
+
+// The words that the catalogue has.
+const (
+	AuthLDAPScopeBase AuthLDAPScope = "base"
+	AuthLDAPScopeOne  AuthLDAPScope = "one"
+	AuthLDAPScopeSub  AuthLDAPScope = "sub"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthLDAPScope) Known() bool {
+	switch word {
+	case AuthLDAPScopeBase, AuthLDAPScopeOne, AuthLDAPScopeSub:
+		return true
+	}
+	return false
+}
+
+// AuthLDAPSSL is a word of the method SSL of [AuthLDAP]. A device of a later version
+// can give another word.
+type AuthLDAPSSL string
+
+// The words that the catalogue has.
+const (
+	AuthLDAPSSLDisabled AuthLDAPSSL = "disabled"
+	AuthLDAPSSLEnabled  AuthLDAPSSL = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthLDAPSSL) Known() bool {
+	switch word {
+	case AuthLDAPSSLDisabled, AuthLDAPSSLEnabled:
+		return true
+	}
+	return false
+}
 
 // AuthLDAP is an object of the kind auth/ldap.
 //
@@ -182,8 +349,13 @@ func (AuthLDAP) Kind() string { return KindAuthLDAP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthLDAP) Ref() Ref[AuthLDAP] { return Ref[AuthLDAP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o AuthLDAP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AuthLDAP.AppService] with its state.
+func (o AuthLDAP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AuthLDAP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // BindDn returns bind-dn. bind-dn.
 func (o AuthLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
@@ -195,13 +367,13 @@ func (o AuthLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 func (o AuthLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
-func (o AuthLDAP) CheckHostAttr() (string, error) { return text(o.node, "check-host-attr") }
+func (o AuthLDAP) CheckHostAttr() (bool, error) { return flag(o.node, "check-host-attr") }
 
 // CheckRolesGroup returns check-roles-group. check-roles-group. Default: disabled.
-func (o AuthLDAP) CheckRolesGroup() (string, error) { return text(o.node, "check-roles-group") }
+func (o AuthLDAP) CheckRolesGroup() (bool, error) { return flag(o.node, "check-roles-group") }
 
 // Debug returns debug. debug. Default: disabled.
-func (o AuthLDAP) Debug() (string, error) { return text(o.node, "debug") }
+func (o AuthLDAP) Debug() (bool, error) { return flag(o.node, "debug") }
 
 // Description returns description. description.
 func (o AuthLDAP) Description() (string, error) { return text(o.node, "description") }
@@ -221,24 +393,29 @@ func (o AuthLDAP) GroupMemberAttribute() (string, error) {
 func (o AuthLDAP) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
 // IgnoreAuthInfoUnavail returns ignore-auth-info-unavail. ignore-auth-info-unavail. Default: no.
-func (o AuthLDAP) IgnoreAuthInfoUnavail() (string, error) {
-	return text(o.node, "ignore-auth-info-unavail")
+func (o AuthLDAP) IgnoreAuthInfoUnavail() (bool, error) {
+	return flag(o.node, "ignore-auth-info-unavail")
 }
 
 // IgnoreUnknownUser returns ignore-unknown-user. ignore-unknown-user. Default: disabled.
-func (o AuthLDAP) IgnoreUnknownUser() (string, error) { return text(o.node, "ignore-unknown-user") }
+func (o AuthLDAP) IgnoreUnknownUser() (bool, error) { return flag(o.node, "ignore-unknown-user") }
 
 // LoginAttribute returns login-attribute. login-attribute.
 func (o AuthLDAP) LoginAttribute() (string, error) { return text(o.node, "login-attribute") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthLDAP.TmPartition] with its state.
+func (o AuthLDAP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthLDAP) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 389.
 func (o AuthLDAP) Port() (int64, error) { return integer(o.node, "port") }
 
 // Scope returns scope. scope. Default: sub.
-func (o AuthLDAP) Scope() (string, error) { return text(o.node, "scope") }
+func (o AuthLDAP) Scope() (AuthLDAPScope, error) { return word[AuthLDAPScope](o.node, "scope") }
 
 // SearchBaseDn returns search-base-dn. search-base-dn.
 func (o AuthLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
@@ -247,25 +424,40 @@ func (o AuthLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-b
 func (o AuthLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
-func (o AuthLDAP) Servers() (string, error) { return text(o.node, "servers") }
+func (o AuthLDAP) Servers() ([]string, error) { return list(o.node, "servers", asWord[string]) }
 
 // SSL returns ssl. ssl. Default: disabled.
-func (o AuthLDAP) SSL() (string, error) { return text(o.node, "ssl") }
+func (o AuthLDAP) SSL() (AuthLDAPSSL, error) { return word[AuthLDAPSSL](o.node, "ssl") }
 
-// SSLCACertFile returns ssl-ca-cert-file. ssl-ca-cert-file.
-func (o AuthLDAP) SSLCACertFile() (string, error) { return text(o.node, "ssl-ca-cert-file") }
+// SSLCACertFileLink returns the link of [AuthLDAP.SSLCACertFile] with its state.
+func (o AuthLDAP) SSLCACertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ssl-ca-cert-file")
+}
+
+// SSLCACertFile follows the link ssl-ca-cert-file. ssl-ca-cert-file.
+func (o AuthLDAP) SSLCACertFile() (SysFileSSLCert, error) { return o.SSLCACertFileLink().Get() }
 
 // SSLCheckPeer returns ssl-check-peer. ssl-check-peer. Default: disabled.
-func (o AuthLDAP) SSLCheckPeer() (string, error) { return text(o.node, "ssl-check-peer") }
+func (o AuthLDAP) SSLCheckPeer() (bool, error) { return flag(o.node, "ssl-check-peer") }
 
 // SSLCiphers returns ssl-ciphers. ssl-ciphers.
 func (o AuthLDAP) SSLCiphers() (string, error) { return text(o.node, "ssl-ciphers") }
 
-// SSLClientCert returns ssl-client-cert. ssl-client-cert.
-func (o AuthLDAP) SSLClientCert() (string, error) { return text(o.node, "ssl-client-cert") }
+// SSLClientCertLink returns the link of [AuthLDAP.SSLClientCert] with its state.
+func (o AuthLDAP) SSLClientCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ssl-client-cert")
+}
 
-// SSLClientKey returns ssl-client-key. ssl-client-key.
-func (o AuthLDAP) SSLClientKey() (string, error) { return text(o.node, "ssl-client-key") }
+// SSLClientCert follows the link ssl-client-cert. ssl-client-cert.
+func (o AuthLDAP) SSLClientCert() (SysFileSSLCert, error) { return o.SSLClientCertLink().Get() }
+
+// SSLClientKeyLink returns the link of [AuthLDAP.SSLClientKey] with its state.
+func (o AuthLDAP) SSLClientKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "ssl-client-key")
+}
+
+// SSLClientKey follows the link ssl-client-key. ssl-client-key.
+func (o AuthLDAP) SSLClientKey() (SysFileSSLKey, error) { return o.SSLClientKeyLink().Get() }
 
 // UserTemplate returns user-template. user-template.
 func (o AuthLDAP) UserTemplate() (string, error) { return text(o.node, "user-template") }
@@ -274,7 +466,16 @@ func (o AuthLDAP) UserTemplate() (string, error) { return text(o.node, "user-tem
 func (o AuthLDAP) Version() (int64, error) { return integer(o.node, "version") }
 
 // Warnings returns warnings. warnings. Default: enabled.
-func (o AuthLDAP) Warnings() (string, error) { return text(o.node, "warnings") }
+func (o AuthLDAP) Warnings() (bool, error) { return flag(o.node, "warnings") }
+
+// GroupMemberAttr returns group-member-attr. group-member-attr.
+func (o AuthLDAP) GroupMemberAttr() (string, error) { return text(o.node, "group-member-attr") }
+
+// Include returns include. include.
+func (o AuthLDAP) Include() (string, error) { return text(o.node, "include") }
+
+// Referrals returns referrals. referrals. Default: yes.
+func (o AuthLDAP) Referrals() (bool, error) { return flag(o.node, "referrals") }
 
 // AuthLoginFailures is an object of the kind auth/login-failures.
 //
@@ -292,8 +493,13 @@ func (AuthLoginFailures) Kind() string { return KindAuthLoginFailures }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthLoginFailures) Ref() Ref[AuthLoginFailures] { return Ref[AuthLoginFailures]{o.NativeKey()} }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthLoginFailures) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthLoginFailures.TmPartition] with its state.
+func (o AuthLoginFailures) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthLoginFailures) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // AuthPartition is an object of the kind auth/partition.
 //
@@ -335,8 +541,13 @@ func (AuthPassword) Kind() string { return KindAuthPassword }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthPassword) Ref() Ref[AuthPassword] { return Ref[AuthPassword]{o.NativeKey()} }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthPassword) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthPassword.TmPartition] with its state.
+func (o AuthPassword) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthPassword) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // AuthPasswordPolicy is an object of the kind auth/password-policy.
 //
@@ -384,8 +595,8 @@ func (o AuthPasswordPolicy) PasswordMemory() (int64, error) {
 }
 
 // PolicyEnforcement returns policy-enforcement. policy-enforcement.
-func (o AuthPasswordPolicy) PolicyEnforcement() (string, error) {
-	return text(o.node, "policy-enforcement")
+func (o AuthPasswordPolicy) PolicyEnforcement() (bool, error) {
+	return flag(o.node, "policy-enforcement")
 }
 
 // RequiredLowercase returns required-lowercase. required-lowercase.
@@ -408,9 +619,37 @@ func (o AuthPasswordPolicy) RequiredUppercase() (int64, error) {
 	return integer(o.node, "required-uppercase")
 }
 
-// LockoutDuration returns lockout-duration. lockout-duration.
+// LockoutDuration returns lockout-duration. lockout-duration. Unit: seconds. Default: 0.
 func (o AuthPasswordPolicy) LockoutDuration() (int64, error) {
 	return integer(o.node, "lockout-duration")
+}
+
+// AuthRadiusServiceType is a word of the method ServiceType of [AuthRadius]. A device of a later version
+// can give another word.
+type AuthRadiusServiceType string
+
+// The words that the catalogue has.
+const (
+	AuthRadiusServiceTypeDefault                AuthRadiusServiceType = "default"
+	AuthRadiusServiceTypeLogin                  AuthRadiusServiceType = "login"
+	AuthRadiusServiceTypeFramed                 AuthRadiusServiceType = "framed"
+	AuthRadiusServiceTypeCallbackLogin          AuthRadiusServiceType = "callback-login"
+	AuthRadiusServiceTypeCallbackFramed         AuthRadiusServiceType = "callback-framed"
+	AuthRadiusServiceTypeOutbound               AuthRadiusServiceType = "outbound"
+	AuthRadiusServiceTypeAdministrative         AuthRadiusServiceType = "administrative"
+	AuthRadiusServiceTypeNasPrompt              AuthRadiusServiceType = "nas-prompt"
+	AuthRadiusServiceTypeAuthenticateOnly       AuthRadiusServiceType = "authenticate-only"
+	AuthRadiusServiceTypeCallCheck              AuthRadiusServiceType = "call-check"
+	AuthRadiusServiceTypeCallbackAdministrative AuthRadiusServiceType = "callback-administrative"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthRadiusServiceType) Known() bool {
+	switch word {
+	case AuthRadiusServiceTypeDefault, AuthRadiusServiceTypeLogin, AuthRadiusServiceTypeFramed, AuthRadiusServiceTypeCallbackLogin, AuthRadiusServiceTypeCallbackFramed, AuthRadiusServiceTypeOutbound, AuthRadiusServiceTypeAdministrative, AuthRadiusServiceTypeNasPrompt, AuthRadiusServiceTypeAuthenticateOnly, AuthRadiusServiceTypeCallCheck, AuthRadiusServiceTypeCallbackAdministrative:
+		return true
+	}
+	return false
 }
 
 // AuthRadius is an object of the kind auth/radius.
@@ -430,28 +669,40 @@ func (AuthRadius) Kind() string { return KindAuthRadius }
 func (o AuthRadius) Ref() Ref[AuthRadius] { return Ref[AuthRadius]{o.NativeKey()} }
 
 // AccountingBug returns accounting-bug. accounting-bug. Default: disabled.
-func (o AuthRadius) AccountingBug() (string, error) { return text(o.node, "accounting-bug") }
+func (o AuthRadius) AccountingBug() (bool, error) { return flag(o.node, "accounting-bug") }
 
-// AppService returns app-service. app-service.
-func (o AuthRadius) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AuthRadius.AppService] with its state.
+func (o AuthRadius) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AuthRadius) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ClientID returns client-id. client-id.
 func (o AuthRadius) ClientID() (string, error) { return text(o.node, "client-id") }
 
 // Debug returns debug. debug. Default: disabled.
-func (o AuthRadius) Debug() (string, error) { return text(o.node, "debug") }
+func (o AuthRadius) Debug() (bool, error) { return flag(o.node, "debug") }
 
 // Description returns description. description.
 func (o AuthRadius) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthRadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthRadius.TmPartition] with its state.
+func (o AuthRadius) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthRadius) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Retries returns retries. retries. Default: 3.
 func (o AuthRadius) Retries() (int64, error) { return integer(o.node, "retries") }
 
 // ServiceType returns service-type. service-type. Default: authenticate-only.
-func (o AuthRadius) ServiceType() (string, error) { return text(o.node, "service-type") }
+func (o AuthRadius) ServiceType() (AuthRadiusServiceType, error) {
+	return word[AuthRadiusServiceType](o.node, "service-type")
+}
 
 // Servers follows the links servers. servers.
 func (o AuthRadius) Servers() Links[AuthRadiusServer] {
@@ -474,14 +725,26 @@ func (AuthRadiusServer) Kind() string { return KindAuthRadiusServer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthRadiusServer) Ref() Ref[AuthRadiusServer] { return Ref[AuthRadiusServer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o AuthRadiusServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AuthRadiusServer.AppService] with its state.
+func (o AuthRadiusServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AuthRadiusServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o AuthRadiusServer) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthRadiusServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthRadiusServer.TmPartition] with its state.
+func (o AuthRadiusServer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthRadiusServer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 1812.
 func (o AuthRadiusServer) Port() (int64, error) { return integer(o.node, "port") }
@@ -517,6 +780,60 @@ func (o AuthRemoteRole) Description() (string, error) { return text(o.node, "des
 // RoleInfo returns role-info. role-info.
 func (o AuthRemoteRole) RoleInfo() (string, error) { return text(o.node, "role-info") }
 
+// AuthRemoteRoleRoleInfoConsole is a word of the method Console of [AuthRemoteRoleRoleInfo]. A device of a later version
+// can give another word.
+type AuthRemoteRoleRoleInfoConsole string
+
+// The words that the catalogue has.
+const (
+	AuthRemoteRoleRoleInfoConsoleDisabled AuthRemoteRoleRoleInfoConsole = "disabled"
+	AuthRemoteRoleRoleInfoConsoleTmsh     AuthRemoteRoleRoleInfoConsole = "tmsh"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthRemoteRoleRoleInfoConsole) Known() bool {
+	switch word {
+	case AuthRemoteRoleRoleInfoConsoleDisabled, AuthRemoteRoleRoleInfoConsoleTmsh:
+		return true
+	}
+	return false
+}
+
+// AuthRemoteRoleRoleInfoRole is a word of the method Role of [AuthRemoteRoleRoleInfo]. A device of a later version
+// can give another word.
+type AuthRemoteRoleRoleInfoRole string
+
+// The words that the catalogue has.
+const (
+	AuthRemoteRoleRoleInfoRoleAccelerationPolicyEditor                      AuthRemoteRoleRoleInfoRole = "acceleration-policy-editor"
+	AuthRemoteRoleRoleInfoRoleAdmin                                         AuthRemoteRoleRoleInfoRole = "admin"
+	AuthRemoteRoleRoleInfoRoleFraudProtectionManager                        AuthRemoteRoleRoleInfoRole = "fraud-protection-manager"
+	AuthRemoteRoleRoleInfoRoleApplicationEditor                             AuthRemoteRoleRoleInfoRole = "application-editor"
+	AuthRemoteRoleRoleInfoRoleAuditor                                       AuthRemoteRoleRoleInfoRole = "auditor"
+	AuthRemoteRoleRoleInfoRoleCertificateManager                            AuthRemoteRoleRoleInfoRole = "certificate-manager"
+	AuthRemoteRoleRoleInfoRoleFirewallManager                               AuthRemoteRoleRoleInfoRole = "firewall-manager"
+	AuthRemoteRoleRoleInfoRoleGuest                                         AuthRemoteRoleRoleInfoRole = "guest"
+	AuthRemoteRoleRoleInfoRoleIruleManager                                  AuthRemoteRoleRoleInfoRole = "irule-manager"
+	AuthRemoteRoleRoleInfoRoleLogManager                                    AuthRemoteRoleRoleInfoRole = "log-manager"
+	AuthRemoteRoleRoleInfoRoleManager                                       AuthRemoteRoleRoleInfoRole = "manager"
+	AuthRemoteRoleRoleInfoRoleNoAccess                                      AuthRemoteRoleRoleInfoRole = "no-access"
+	AuthRemoteRoleRoleInfoRoleOperator                                      AuthRemoteRoleRoleInfoRole = "operator"
+	AuthRemoteRoleRoleInfoRoleResourceAdmin                                 AuthRemoteRoleRoleInfoRole = "resource-admin"
+	AuthRemoteRoleRoleInfoRoleUserManager                                   AuthRemoteRoleRoleInfoRole = "user-manager"
+	AuthRemoteRoleRoleInfoRoleWebApplicationSecurityAdministrator           AuthRemoteRoleRoleInfoRole = "web-application-security-administrator"
+	AuthRemoteRoleRoleInfoRoleWebApplicationSecurityEditor                  AuthRemoteRoleRoleInfoRole = "web-application-security-editor"
+	AuthRemoteRoleRoleInfoRoleWebApplicationSecurityOperationsAdministrator AuthRemoteRoleRoleInfoRole = "web-application-security-operations-administrator"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthRemoteRoleRoleInfoRole) Known() bool {
+	switch word {
+	case AuthRemoteRoleRoleInfoRoleAccelerationPolicyEditor, AuthRemoteRoleRoleInfoRoleAdmin, AuthRemoteRoleRoleInfoRoleFraudProtectionManager, AuthRemoteRoleRoleInfoRoleApplicationEditor, AuthRemoteRoleRoleInfoRoleAuditor, AuthRemoteRoleRoleInfoRoleCertificateManager, AuthRemoteRoleRoleInfoRoleFirewallManager, AuthRemoteRoleRoleInfoRoleGuest, AuthRemoteRoleRoleInfoRoleIruleManager, AuthRemoteRoleRoleInfoRoleLogManager, AuthRemoteRoleRoleInfoRoleManager, AuthRemoteRoleRoleInfoRoleNoAccess, AuthRemoteRoleRoleInfoRoleOperator, AuthRemoteRoleRoleInfoRoleResourceAdmin, AuthRemoteRoleRoleInfoRoleUserManager, AuthRemoteRoleRoleInfoRoleWebApplicationSecurityAdministrator, AuthRemoteRoleRoleInfoRoleWebApplicationSecurityEditor, AuthRemoteRoleRoleInfoRoleWebApplicationSecurityOperationsAdministrator:
+		return true
+	}
+	return false
+}
+
 // AuthRemoteRoleRoleInfo is an object of the kind auth/remote-role/role-info.
 //
 // auth/remote-role/role-info.
@@ -539,10 +856,12 @@ func (o AuthRemoteRoleRoleInfo) Ref() Ref[AuthRemoteRoleRoleInfo] {
 func (o AuthRemoteRoleRoleInfo) Attribute() (string, error) { return text(o.node, "attribute") }
 
 // Console returns console. console.
-func (o AuthRemoteRoleRoleInfo) Console() (string, error) { return text(o.node, "console") }
+func (o AuthRemoteRoleRoleInfo) Console() (AuthRemoteRoleRoleInfoConsole, error) {
+	return word[AuthRemoteRoleRoleInfoConsole](o.node, "console")
+}
 
 // Deny returns deny. deny.
-func (o AuthRemoteRoleRoleInfo) Deny() (string, error) { return text(o.node, "deny") }
+func (o AuthRemoteRoleRoleInfo) Deny() (bool, error) { return flag(o.node, "deny") }
 
 // Description returns description. description.
 func (o AuthRemoteRoleRoleInfo) Description() (string, error) { return text(o.node, "description") }
@@ -551,11 +870,71 @@ func (o AuthRemoteRoleRoleInfo) Description() (string, error) { return text(o.no
 func (o AuthRemoteRoleRoleInfo) LineOrder() (int64, error) { return integer(o.node, "line-order") }
 
 // Role returns role. role.
-func (o AuthRemoteRoleRoleInfo) Role() (string, error) { return text(o.node, "role") }
+func (o AuthRemoteRoleRoleInfo) Role() (AuthRemoteRoleRoleInfoRole, error) {
+	return word[AuthRemoteRoleRoleInfoRole](o.node, "role")
+}
 
-// UserPartition returns user-partition. user-partition.
-func (o AuthRemoteRoleRoleInfo) UserPartition() (string, error) {
-	return text(o.node, "user-partition")
+// UserPartitionLink returns the link of [AuthRemoteRoleRoleInfo.UserPartition] with its state.
+func (o AuthRemoteRoleRoleInfo) UserPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "user-partition")
+}
+
+// UserPartition follows the link user-partition. user-partition.
+func (o AuthRemoteRoleRoleInfo) UserPartition() (AuthPartition, error) {
+	return o.UserPartitionLink().Get()
+}
+
+// AuthRemoteUserDefaultRole is a word of the method DefaultRole of [AuthRemoteUser]. A device of a later version
+// can give another word.
+type AuthRemoteUserDefaultRole string
+
+// The words that the catalogue has.
+const (
+	AuthRemoteUserDefaultRoleAccelerationPolicyEditor                      AuthRemoteUserDefaultRole = "acceleration-policy-editor"
+	AuthRemoteUserDefaultRoleAdmin                                         AuthRemoteUserDefaultRole = "admin"
+	AuthRemoteUserDefaultRoleFraudProtectionManager                        AuthRemoteUserDefaultRole = "fraud-protection-manager"
+	AuthRemoteUserDefaultRoleApplicationEditor                             AuthRemoteUserDefaultRole = "application-editor"
+	AuthRemoteUserDefaultRoleAuditor                                       AuthRemoteUserDefaultRole = "auditor"
+	AuthRemoteUserDefaultRoleFirewallManager                               AuthRemoteUserDefaultRole = "firewall-manager"
+	AuthRemoteUserDefaultRoleGuest                                         AuthRemoteUserDefaultRole = "guest"
+	AuthRemoteUserDefaultRoleIruleManager                                  AuthRemoteUserDefaultRole = "irule-manager"
+	AuthRemoteUserDefaultRoleLogManager                                    AuthRemoteUserDefaultRole = "log-manager"
+	AuthRemoteUserDefaultRoleManager                                       AuthRemoteUserDefaultRole = "manager"
+	AuthRemoteUserDefaultRoleNoAccess                                      AuthRemoteUserDefaultRole = "no-access"
+	AuthRemoteUserDefaultRoleOperator                                      AuthRemoteUserDefaultRole = "operator"
+	AuthRemoteUserDefaultRoleResourceAdmin                                 AuthRemoteUserDefaultRole = "resource-admin"
+	AuthRemoteUserDefaultRoleUserManager                                   AuthRemoteUserDefaultRole = "user-manager"
+	AuthRemoteUserDefaultRoleWebApplicationSecurityAdministrator           AuthRemoteUserDefaultRole = "web-application-security-administrator"
+	AuthRemoteUserDefaultRoleWebApplicationSecurityEditor                  AuthRemoteUserDefaultRole = "web-application-security-editor"
+	AuthRemoteUserDefaultRoleWebApplicationSecurityOperationsAdministrator AuthRemoteUserDefaultRole = "web-application-security-operations-administrator"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthRemoteUserDefaultRole) Known() bool {
+	switch word {
+	case AuthRemoteUserDefaultRoleAccelerationPolicyEditor, AuthRemoteUserDefaultRoleAdmin, AuthRemoteUserDefaultRoleFraudProtectionManager, AuthRemoteUserDefaultRoleApplicationEditor, AuthRemoteUserDefaultRoleAuditor, AuthRemoteUserDefaultRoleFirewallManager, AuthRemoteUserDefaultRoleGuest, AuthRemoteUserDefaultRoleIruleManager, AuthRemoteUserDefaultRoleLogManager, AuthRemoteUserDefaultRoleManager, AuthRemoteUserDefaultRoleNoAccess, AuthRemoteUserDefaultRoleOperator, AuthRemoteUserDefaultRoleResourceAdmin, AuthRemoteUserDefaultRoleUserManager, AuthRemoteUserDefaultRoleWebApplicationSecurityAdministrator, AuthRemoteUserDefaultRoleWebApplicationSecurityEditor, AuthRemoteUserDefaultRoleWebApplicationSecurityOperationsAdministrator:
+		return true
+	}
+	return false
+}
+
+// AuthRemoteUserRemoteConsoleAccess is a word of the method RemoteConsoleAccess of [AuthRemoteUser]. A device of a later version
+// can give another word.
+type AuthRemoteUserRemoteConsoleAccess string
+
+// The words that the catalogue has.
+const (
+	AuthRemoteUserRemoteConsoleAccessDisabled AuthRemoteUserRemoteConsoleAccess = "disabled"
+	AuthRemoteUserRemoteConsoleAccessTmsh     AuthRemoteUserRemoteConsoleAccess = "tmsh"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthRemoteUserRemoteConsoleAccess) Known() bool {
+	switch word {
+	case AuthRemoteUserRemoteConsoleAccessDisabled, AuthRemoteUserRemoteConsoleAccessTmsh:
+		return true
+	}
+	return false
 }
 
 // AuthRemoteUser is an object of the kind auth/remote-user.
@@ -574,18 +953,51 @@ func (AuthRemoteUser) Kind() string { return KindAuthRemoteUser }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthRemoteUser) Ref() Ref[AuthRemoteUser] { return Ref[AuthRemoteUser]{o.NativeKey()} }
 
+// DefaultPartitionLink returns the link of [AuthRemoteUser.DefaultPartition] with its state.
+func (o AuthRemoteUser) DefaultPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "default-partition")
+}
+
 // DefaultPartition returns default-partition. default-partition.
-func (o AuthRemoteUser) DefaultPartition() (string, error) { return text(o.node, "default-partition") }
+func (o AuthRemoteUser) DefaultPartition() (LinkOrWord[AuthPartition], error) {
+	return linkOrWord[AuthPartition](o.node, "default-partition")
+}
 
 // DefaultRole returns default-role. default-role.
-func (o AuthRemoteUser) DefaultRole() (string, error) { return text(o.node, "default-role") }
+func (o AuthRemoteUser) DefaultRole() (AuthRemoteUserDefaultRole, error) {
+	return word[AuthRemoteUserDefaultRole](o.node, "default-role")
+}
 
 // Description returns description. description.
 func (o AuthRemoteUser) Description() (string, error) { return text(o.node, "description") }
 
 // RemoteConsoleAccess returns remote-console-access. remote-console-access.
-func (o AuthRemoteUser) RemoteConsoleAccess() (string, error) {
-	return text(o.node, "remote-console-access")
+func (o AuthRemoteUser) RemoteConsoleAccess() (AuthRemoteUserRemoteConsoleAccess, error) {
+	return word[AuthRemoteUserRemoteConsoleAccess](o.node, "remote-console-access")
+}
+
+// AuthSourceType is a word of the method Type of [AuthSource]. A device of a later version
+// can give another word.
+type AuthSourceType string
+
+// The words that the catalogue has.
+const (
+	AuthSourceTypeActiveDirectory AuthSourceType = "active-directory"
+	AuthSourceTypeLDAP            AuthSourceType = "ldap"
+	AuthSourceTypeLocal           AuthSourceType = "local"
+	AuthSourceTypeRadius          AuthSourceType = "radius"
+	AuthSourceTypeTacacs          AuthSourceType = "tacacs"
+	AuthSourceTypeCertLDAP        AuthSourceType = "cert-ldap"
+	AuthSourceTypeAPMAuth         AuthSourceType = "apm-auth"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthSourceType) Known() bool {
+	switch word {
+	case AuthSourceTypeActiveDirectory, AuthSourceTypeLDAP, AuthSourceTypeLocal, AuthSourceTypeRadius, AuthSourceTypeTacacs, AuthSourceTypeCertLDAP, AuthSourceTypeAPMAuth:
+		return true
+	}
+	return false
 }
 
 // AuthSource is an object of the kind auth/source.
@@ -608,10 +1020,48 @@ func (o AuthSource) Ref() Ref[AuthSource] { return Ref[AuthSource]{o.NativeKey()
 func (o AuthSource) Description() (string, error) { return text(o.node, "description") }
 
 // Fallback returns fallback. fallback.
-func (o AuthSource) Fallback() (string, error) { return text(o.node, "fallback") }
+func (o AuthSource) Fallback() (bool, error) { return flag(o.node, "fallback") }
 
 // Type returns type. type.
-func (o AuthSource) Type() (string, error) { return text(o.node, "type") }
+func (o AuthSource) Type() (AuthSourceType, error) { return word[AuthSourceType](o.node, "type") }
+
+// AuthTacacsAccounting is a word of the method Accounting of [AuthTacacs]. A device of a later version
+// can give another word.
+type AuthTacacsAccounting string
+
+// The words that the catalogue has.
+const (
+	AuthTacacsAccountingSendToFirstServer AuthTacacsAccounting = "send-to-first-server"
+	AuthTacacsAccountingSendToAllServers  AuthTacacsAccounting = "send-to-all-servers"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthTacacsAccounting) Known() bool {
+	switch word {
+	case AuthTacacsAccountingSendToFirstServer, AuthTacacsAccountingSendToAllServers:
+		return true
+	}
+	return false
+}
+
+// AuthTacacsAuthentication is a word of the method Authentication of [AuthTacacs]. A device of a later version
+// can give another word.
+type AuthTacacsAuthentication string
+
+// The words that the catalogue has.
+const (
+	AuthTacacsAuthenticationUseFirstServer AuthTacacsAuthentication = "use-first-server"
+	AuthTacacsAuthenticationUseAllServers  AuthTacacsAuthentication = "use-all-servers"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthTacacsAuthentication) Known() bool {
+	switch word {
+	case AuthTacacsAuthenticationUseFirstServer, AuthTacacsAuthenticationUseAllServers:
+		return true
+	}
+	return false
+}
 
 // AuthTacacs is an object of the kind auth/tacacs.
 //
@@ -630,25 +1080,39 @@ func (AuthTacacs) Kind() string { return KindAuthTacacs }
 func (o AuthTacacs) Ref() Ref[AuthTacacs] { return Ref[AuthTacacs]{o.NativeKey()} }
 
 // Accounting returns accounting. accounting. Default: send-to-first-server.
-func (o AuthTacacs) Accounting() (string, error) { return text(o.node, "accounting") }
+func (o AuthTacacs) Accounting() (AuthTacacsAccounting, error) {
+	return word[AuthTacacsAccounting](o.node, "accounting")
+}
 
-// AppService returns app-service. app-service.
-func (o AuthTacacs) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AuthTacacs.AppService] with its state.
+func (o AuthTacacs) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AuthTacacs) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Authentication returns authentication. authentication. Default: use-first-server.
-func (o AuthTacacs) Authentication() (string, error) { return text(o.node, "authentication") }
+func (o AuthTacacs) Authentication() (AuthTacacsAuthentication, error) {
+	return word[AuthTacacsAuthentication](o.node, "authentication")
+}
 
 // Debug returns debug. debug. Default: disabled.
-func (o AuthTacacs) Debug() (string, error) { return text(o.node, "debug") }
+func (o AuthTacacs) Debug() (bool, error) { return flag(o.node, "debug") }
 
 // Description returns description. description.
 func (o AuthTacacs) Description() (string, error) { return text(o.node, "description") }
 
 // Encryption returns encryption. encryption. Default: enabled.
-func (o AuthTacacs) Encryption() (string, error) { return text(o.node, "encryption") }
+func (o AuthTacacs) Encryption() (bool, error) { return flag(o.node, "encryption") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthTacacs) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthTacacs.TmPartition] with its state.
+func (o AuthTacacs) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthTacacs) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Protocol returns protocol. protocol.
 func (o AuthTacacs) Protocol() (string, error) { return text(o.node, "protocol") }
@@ -657,13 +1121,33 @@ func (o AuthTacacs) Protocol() (string, error) { return text(o.node, "protocol")
 func (o AuthTacacs) Secret() (string, error) { return text(o.node, "secret") }
 
 // Servers returns servers. servers.
-func (o AuthTacacs) Servers() (string, error) { return text(o.node, "servers") }
+func (o AuthTacacs) Servers() ([]string, error) { return list(o.node, "servers", asWord[string]) }
 
 // Service returns service. service.
 func (o AuthTacacs) Service() (string, error) { return text(o.node, "service") }
 
 // Timeout returns timeout. timeout. Default: 10.
 func (o AuthTacacs) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// AuthUserShell is a word of the method Shell of [AuthUser]. A device of a later version
+// can give another word.
+type AuthUserShell string
+
+// The words that the catalogue has.
+const (
+	AuthUserShellBash AuthUserShell = "bash"
+	AuthUserShellNone AuthUserShell = "none"
+	AuthUserShellTmsh AuthUserShell = "tmsh"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AuthUserShell) Known() bool {
+	switch word {
+	case AuthUserShellBash, AuthUserShellNone, AuthUserShellTmsh:
+		return true
+	}
+	return false
+}
 
 // AuthUser is an object of the kind auth/user.
 //
@@ -687,8 +1171,13 @@ func (o AuthUser) Description() (string, error) { return text(o.node, "descripti
 // EncryptedPassword returns encrypted-password. encrypted-password.
 func (o AuthUser) EncryptedPassword() (string, error) { return text(o.node, "encrypted-password") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AuthUser) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AuthUser.TmPartition] with its state.
+func (o AuthUser) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AuthUser) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o AuthUser) Password() (string, error) { return text(o.node, "password") }
@@ -697,7 +1186,10 @@ func (o AuthUser) Password() (string, error) { return text(o.node, "password") }
 func (o AuthUser) PromptForPassword() (bool, error) { return flag(o.node, "prompt-for-password") }
 
 // Shell returns shell. shell.
-func (o AuthUser) Shell() (string, error) { return text(o.node, "shell") }
+func (o AuthUser) Shell() (AuthUserShell, error) { return word[AuthUserShell](o.node, "shell") }
 
-// SessionLimit returns session-limit. session-limit.
+// SessionLimit returns session-limit. session-limit. Default: 0.
 func (o AuthUser) SessionLimit() (int64, error) { return integer(o.node, "session-limit") }
+
+// Where returns where. where.
+func (o AuthUser) Where() (string, error) { return text(o.node, "where") }

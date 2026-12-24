@@ -19,15 +19,19 @@
             id {id text 1 clear_id {} {}}
             message {message text 1 clear_message {} {}}
             severity {severity text 1 clear_severity {} {}}
+            severity_enums {severity-enums list 1 clear_severity_enums {} {}}
             type {type text 1 clear_type {} {}}
+            type_enums {type-enums list 1 clear_type_enums {} {}}
         }
     }
     AdvancedSettings {
         kind asm/advanced-settings access read
         fields {
             format {format text 1 clear_format {} {}}
+            format_enums {format-enums list 1 clear_format_enums {} {}}
             id {id text 1 clear_id {} {}}
             is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            is_user_defined_enums {is-user-defined-enums list 1 clear_is_user_defined_enums {} {}}
             max_value {max-value integer 1 clear_max_value {} {}}
             min_value {min-value integer 1 clear_min_value {} {}}
             units {units text 1 clear_units {} {}}
@@ -41,8 +45,15 @@
         }
     }
     Certificates {
-        kind asm/certificates access refer
+        kind asm/certificates access read
         fields {
+            certificate_type {certificate-type text 1 clear_certificate_type {} {}}
+            certificate_type_enums {certificate-type-enums list 1 clear_certificate_type_enums {} {}}
+            contents {contents text 1 clear_contents {} {}}
+            expiration_datetime {expiration-datetime text 1 clear_expiration_datetime {} {}}
+            id {id text 1 clear_id {} {}}
+            is_referenced {is-referenced flag 1 clear_is_referenced {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
         }
     }
     DeviceSync {
@@ -51,28 +62,230 @@
         }
     }
     EventsBotDefenseEvents {
-        kind asm/events/bot-defense-events access refer
+        kind asm/events/bot-defense-events access read
         fields {
+            actual_mitigation_action {actual-mitigation-action text 1 clear_actual_mitigation_action {} {}}
+            actual_mitigation_action_reason {actual-mitigation-action-reason text 1 clear_actual_mitigation_action_reason {} {}}
+            actual_verification_action_reason {actual-verification-action-reason text 1 clear_actual_verification_action_reason {} {}}
+            additional_signatures {additional-signatures text 1 clear_additional_signatures {} {}}
+            anomaly {anomaly list 1 clear_anomaly {} {}}
+            anomaly_categories {anomaly-categories list 1 clear_anomaly_categories {} {}}
+            bot_name {bot-name text 1 clear_bot_name {} {}}
+            bot_signature {bot-signature text 1 clear_bot_signature {} {}}
+            bot_signature_category {bot-signature-category text 1 clear_bot_signature_category {} {}}
+            browser_actual_verification_action {browser-actual-verification-action text 1 clear_browser_actual_verification_action {} {}}
+            browser_configured_verification_action {browser-configured-verification-action text 1 clear_browser_configured_verification_action {} {}}
+            browser_verification_status {browser-verification-status text 1 clear_browser_verification_status {} {}}
+            captcha_status {captcha-status text 1 clear_captcha_status {} {}}
+            challenge_failure_reason {challenge-failure-reason text 1 clear_challenge_failure_reason {} {}}
+            classification {classification text 1 clear_classification {} {}}
+            client_ip {client-ip text 1 clear_client_ip {} {}}
+            configured_mitigation_action {configured-mitigation-action text 1 clear_configured_mitigation_action {} {}}
+            configured_mitigation_action_reason {configured-mitigation-action-reason text 1 clear_configured_mitigation_action_reason {} {}}
+            country_code {country-code text 1 clear_country_code {} {}}
+            destination_ip {destination-ip text 1 clear_destination_ip {} {}}
+            destination_port {destination-port integer 1 clear_destination_port {} {}}
+            device_id {device-id text 1 clear_device_id {} {}}
+            device_id_action {device-id-action text 1 clear_device_id_action {} {}}
+            device_id_status {device-id-status text 1 clear_device_id_status {} {}}
+            enforced_by {enforced-by text 1 clear_enforced_by {} {}}
+            headless_browser_js_signatures {headless-browser-js-signatures text 1 clear_headless_browser_js_signatures {} {}}
+            host_name {host-name text 1 clear_host_name {} {}}
+            http_method {http-method text 1 clear_http_method {} {}}
+            http_protocol_info {http-protocol-info text 1 clear_http_protocol_info {} {}}
+            http_request {http-request text 1 clear_http_request {} {}}
+            id {id text 1 clear_id {} {}}
+            is_human_behaviour {is-human-behaviour flag 1 clear_is_human_behaviour {} {}}
+            is_mobile_app {is-mobile-app flag 1 clear_is_mobile_app {} {}}
+            is_mobile_device_debugger_enabled {is-mobile-device-debugger-enabled flag 1 clear_is_mobile_device_debugger_enabled {} {}}
+            is_visible {is-visible flag 1 clear_is_visible {} {}}
+            is_visible_enums {is-visible-enums list 1 clear_is_visible_enums {} {}}
+            microservice_matched_wildcard_host {microservice-matched-wildcard-host text 1 clear_microservice_matched_wildcard_host {} {}}
+            microservice_matched_wildcard_url {microservice-matched-wildcard-url text 1 clear_microservice_matched_wildcard_url {} {}}
+            microservice_name {microservice-name text 1 clear_microservice_name {} {}}
+            microservice_type {microservice-type text 1 clear_microservice_type {} {}}
+            mobile_app_display_name {mobile-app-display-name text 1 clear_mobile_app_display_name {} {}}
+            mobile_app_emulation_mode {mobile-app-emulation-mode text 1 clear_mobile_app_emulation_mode {} {}}
+            mobile_app_jailbroken_rooted {mobile-app-jailbroken-rooted text 1 clear_mobile_app_jailbroken_rooted {} {}}
+            mobile_app_version {mobile-app-version text 1 clear_mobile_app_version {} {}}
+            mobile_device_debugger_mode {mobile-device-debugger-mode text 1 clear_mobile_device_debugger_mode {} {}}
+            mobile_device_debugger_mode_enums {mobile-device-debugger-mode-enums list 1 clear_mobile_device_debugger_mode_enums {} {}}
+            mobile_human_behavior_mode {mobile-human-behavior-mode text 1 clear_mobile_human_behavior_mode {} {}}
+            mobile_human_behavior_mode_enums {mobile-human-behavior-mode-enums list 1 clear_mobile_human_behavior_mode_enums {} {}}
+            mobile_imei {mobile-imei text 1 clear_mobile_imei {} {}}
+            mobile_os_id {mobile-os-id text 1 clear_mobile_os_id {} {}}
+            previous_initiated_action {previous-initiated-action text 1 clear_previous_initiated_action {} {}}
+            previous_initiated_action_status {previous-initiated-action-status text 1 clear_previous_initiated_action_status {} {}}
+            previous_request_datetime {previous-request-datetime text 1 clear_previous_request_datetime {} {}}
+            previous_support_id {previous-support-id text 1 clear_previous_support_id {} {}}
+            primary_anomaly_category {primary-anomaly-category text 1 clear_primary_anomaly_category {} {}}
+            profile_name {profile-name text 1 clear_profile_name {} {}}
+            reason {reason text 1 clear_reason {} {}}
+            request_datetime {request-datetime text 1 clear_request_datetime {} {}}
+            request_status {request-status text 1 clear_request_status {} {}}
+            request_uri {request-uri text 1 clear_request_uri {} {}}
+            schema {schema text 1 clear_schema {} {}}
+            session_id {session-id text 1 clear_session_id {} {}}
+            slot {slot integer 1 clear_slot {} {}}
+            source_port {source-port integer 1 clear_source_port {} {}}
+            support_id {support-id text 1 clear_support_id {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }
     EventsBotIncidents {
-        kind asm/events/bot-incidents access refer
+        kind asm/events/bot-incidents access read
         fields {
+            anomaly {anomaly list 1 clear_anomaly {} {}}
+            anomaly_categories {anomaly-categories list 1 clear_anomaly_categories {} {}}
+            bot_defense_event_references {bot-defense-event-references list 1 clear_bot_defense_event_references {} {}}
+            bot_incident_id {bot-incident-id text 1 clear_bot_incident_id {} {}}
+            bot_incident_status {bot-incident-status text 1 clear_bot_incident_status {} {}}
+            bot_incident_status_enums {bot-incident-status-enums list 1 clear_bot_incident_status_enums {} {}}
+            bot_name {bot-name text 1 clear_bot_name {} {}}
+            bot_profile {bot-profile text 1 clear_bot_profile {} {}}
+            bot_signature {bot-signature text 1 clear_bot_signature {} {}}
+            bot_signature_category {bot-signature-category text 1 clear_bot_signature_category {} {}}
+            client_class {client-class text 1 clear_client_class {} {}}
+            duration_in_seconds {duration-in-seconds integer 1 clear_duration_in_seconds {} {}}
+            first_request_datetime {first-request-datetime text 1 clear_first_request_datetime {} {}}
+            id {id text 1 clear_id {} {}}
+            incident_name {incident-name text 1 clear_incident_name {} {}}
+            last_request_datetime {last-request-datetime text 1 clear_last_request_datetime {} {}}
+            request_count {request-count integer 1 clear_request_count {} {}}
+            source {source text 1 clear_source {} {}}
+            top_i_ps {top-i-ps list 1 clear_top_i_ps {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }
     EventsBruteForceAttacks {
-        kind asm/events/brute-force-attacks access refer
+        kind asm/events/brute-force-attacks access read
         fields {
+            anomaly_attack_type {anomaly-attack-type text 1 clear_anomaly_attack_type {} {}}
+            anomaly_attack_type_enums {anomaly-attack-type-enums list 1 clear_anomaly_attack_type_enums {} {}}
+            attack_status {attack-status text 1 clear_attack_status {} {}}
+            attack_status_enums {attack-status-enums list 1 clear_attack_status_enums {} {}}
+            current_mitigation {current-mitigation text 1 clear_current_mitigation {} {}}
+            current_mitigation_enums {current-mitigation-enums list 1 clear_current_mitigation_enums {} {}}
+            detected_failed_logins {detected-failed-logins integer 1 clear_detected_failed_logins {} {}}
+            detected_login_attempts {detected-login-attempts integer 1 clear_detected_login_attempts {} {}}
+            detection_mode {detection-mode text 1 clear_detection_mode {} {}}
+            detection_mode_enums {detection-mode-enums list 1 clear_detection_mode_enums {} {}}
+            failed_logins_threshold {failed-logins-threshold integer 1 clear_failed_logins_threshold {} {}}
+            id {id text 1 clear_id {} {}}
+            is_read {is-read flag 1 clear_is_read {} {}}
+            login_page_protocol {login-page-protocol text 1 clear_login_page_protocol {} {}}
+            login_page_protocol_enums {login-page-protocol-enums list 1 clear_login_page_protocol_enums {} {}}
+            login_page_url {login-page-url text 1 clear_login_page_url {} {}}
+            mitigation_end_time {mitigation-end-time text 1 clear_mitigation_end_time {} {}}
+            mitigation_start_time {mitigation-start-time text 1 clear_mitigation_start_time {} {}}
+            normal_failed_logins {normal-failed-logins integer 1 clear_normal_failed_logins {} {}}
+            normal_login_attempts {normal-login-attempts integer 1 clear_normal_login_attempts {} {}}
+            total_blocking_page_challenges {total-blocking-page-challenges integer 1 clear_total_blocking_page_challenges {} {}}
+            total_captcha_challenges {total-captcha-challenges integer 1 clear_total_captcha_challenges {} {}}
+            total_client_side_integrity_challenges {total-client-side-integrity-challenges integer 1 clear_total_client_side_integrity_challenges {} {}}
+            total_drops {total-drops integer 1 clear_total_drops {} {}}
+            total_mitigated_login_attempts {total-mitigated-login-attempts integer 1 clear_total_mitigated_login_attempts {} {}}
+            total_passed_captcha_challenges {total-passed-captcha-challenges integer 1 clear_total_passed_captcha_challenges {} {}}
+            total_passed_client_side_integrity_challenges {total-passed-client-side-integrity-challenges integer 1 clear_total_passed_client_side_integrity_challenges {} {}}
+            total_successful_mitigations {total-successful-mitigations integer 1 clear_total_successful_mitigations {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }
     EventsIncidents {
-        kind asm/events/incidents access refer
+        kind asm/events/incidents access read
         fields {
+            average_violation_rating {average-violation-rating integer 1 clear_average_violation_rating {} {}}
+            client_ip {client-ip text 1 clear_client_ip {} {}}
+            description {description text 1 clear_description {} {}}
+            device_id {device-id text 1 clear_device_id {} {}}
+            duration_in_seconds {duration-in-seconds integer 1 clear_duration_in_seconds {} {}}
+            first_request_datetime {first-request-datetime text 1 clear_first_request_datetime {} {}}
+            geolocation_country_code {geolocation-country-code text 1 clear_geolocation_country_code {} {}}
+            id {id text 1 clear_id {} {}}
+            incident_severity {incident-severity text 1 clear_incident_severity {} {}}
+            incident_severity_enums {incident-severity-enums list 1 clear_incident_severity_enums {} {}}
+            incident_status {incident-status text 1 clear_incident_status {} {}}
+            incident_status_enums {incident-status-enums list 1 clear_incident_status_enums {} {}}
+            incident_subtype {incident-subtype text 1 clear_incident_subtype {} {}}
+            is_read {is-read flag 1 clear_is_read {} {}}
+            last_request_datetime {last-request-datetime text 1 clear_last_request_datetime {} {}}
+            request_count {request-count integer 1 clear_request_count {} {}}
+            request_references {request-references list 1 clear_request_references {} {}}
+            requests_blocked_percent {requests-blocked-percent integer 1 clear_requests_blocked_percent {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }
     EventsRequests {
-        kind asm/events/requests access refer
+        kind asm/events/requests access read
         fields {
+            accept_status {accept-status text 1 clear_accept_status {} {}}
+            accept_status_enums {accept-status-enums list 1 clear_accept_status_enums {} {}}
+            authentication_type {authentication-type text 1 clear_authentication_type {} {}}
+            authentication_type_enums {authentication-type-enums list 1 clear_authentication_type_enums {} {}}
+            blocking_exception_reason {blocking-exception-reason text 1 clear_blocking_exception_reason {} {}}
+            blocking_exception_reason_enums {blocking-exception-reason-enums list 1 clear_blocking_exception_reason_enums {} {}}
+            captcha_result {captcha-result text 1 clear_captcha_result {} {}}
+            captcha_result_enums {captcha-result-enums list 1 clear_captcha_result_enums {} {}}
+            challenge_failure_reason {challenge-failure-reason text 1 clear_challenge_failure_reason {} {}}
+            challenge_failure_reason_enums {challenge-failure-reason-enums list 1 clear_challenge_failure_reason_enums {} {}}
+            client_ip {client-ip text 1 clear_client_ip {} {}}
+            client_ip_intelligence {client-ip-intelligence list 1 clear_client_ip_intelligence {} {}}
+            client_port {client-port integer 1 clear_client_port {} {}}
+            client_type {client-type text 1 clear_client_type {} {}}
+            client_type_enums {client-type-enums list 1 clear_client_type_enums {} {}}
+            comment {comment text 1 clear_comment {} {}}
+            comment_base64_encoded {comment-base64-encoded flag 1 clear_comment_base64_encoded {} {}}
+            device_id {device-id text 1 clear_device_id {} {}}
+            direction {direction text 1 clear_direction {} {}}
+            direction_enums {direction-enums list 1 clear_direction_enums {} {}}
+            enforced_by {enforced-by text 1 clear_enforced_by {} {}}
+            enforced_by_enums {enforced-by-enums list 1 clear_enforced_by_enums {} {}}
+            enforcement_action {enforcement-action text 1 clear_enforcement_action {} {}}
+            enforcement_action_enums {enforcement-action-enums list 1 clear_enforcement_action_enums {} {}}
+            geolocation_country_code {geolocation-country-code text 1 clear_geolocation_country_code {} {}}
+            host {host text 1 clear_host {} {}}
+            id {id text 1 clear_id {} {}}
+            injected_deception_traps {injected-deception-traps list 1 clear_injected_deception_traps {} {}}
+            is_read {is-read flag 1 clear_is_read {} {}}
+            is_visible {is-visible flag 1 clear_is_visible {} {}}
+            is_visible_enums {is-visible-enums list 1 clear_is_visible_enums {} {}}
+            login_result {login-result text 1 clear_login_result {} {}}
+            login_result_enums {login-result-enums list 1 clear_login_result_enums {} {}}
+            matched_logging_profile {matched-logging-profile flag 1 clear_matched_logging_profile {} {}}
+            matched_microservice {matched-microservice text 1 clear_matched_microservice {} {}}
+            max_request_cookie_length {max-request-cookie-length integer 1 clear_max_request_cookie_length {} {}}
+            max_request_header_length {max-request-header-length integer 1 clear_max_request_header_length {} {}}
+            method {method text 1 clear_method {} {}}
+            method_enums {method-enums list 1 clear_method_enums {} {}}
+            microservice_host_name {microservice-host-name text 1 clear_microservice_host_name {} {}}
+            microservice_url {microservice-url text 1 clear_microservice_url {} {}}
+            mobile_app_name {mobile-app-name text 1 clear_mobile_app_name {} {}}
+            mobile_app_version {mobile-app-version text 1 clear_mobile_app_version {} {}}
+            operation_id {operation-id text 1 clear_operation_id {} {}}
+            protocol_info {protocol-info text 1 clear_protocol_info {} {}}
+            request_content_type {request-content-type text 1 clear_request_content_type {} {}}
+            request_datetime {request-datetime text 1 clear_request_datetime {} {}}
+            request_status {request-status text 1 clear_request_status {} {}}
+            request_status_enums {request-status-enums list 1 clear_request_status_enums {} {}}
+            response_code {response-code integer 1 clear_response_code {} {}}
+            response_content_type {response-content-type text 1 clear_response_content_type {} {}}
+            response_datetime {response-datetime text 1 clear_response_datetime {} {}}
+            schema {schema text 1 clear_schema {} {}}
+            schema_enums {schema-enums list 1 clear_schema_enums {} {}}
+            server_ip {server-ip text 1 clear_server_ip {} {}}
+            server_port {server-port integer 1 clear_server_port {} {}}
+            session_awareness_data {session-awareness-data list 1 clear_session_awareness_data {} {}}
+            session_id {session-id text 1 clear_session_id {} {}}
+            signatures_cves {signatures-cves list 1 clear_signatures_cves {} {}}
+            slot {slot integer 1 clear_slot {} {}}
+            suggestion_references {suggestion-references list 1 clear_suggestion_references {} {}}
+            tag_references {tag-references list 1 clear_tag_references {} {}}
+            url {url text 1 clear_url {} {}}
+            username {username text 1 clear_username {} {}}
+            violations {violations list 1 clear_violations {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
+            web_socket_message_type {web-socket-message-type text 1 clear_web_socket_message_type {} {}}
+            web_socket_message_type_enums {web-socket-message-type-enums list 1 clear_web_socket_message_type_enums {} {}}
         }
     }
     FileContentDetectionFormats {
@@ -101,14 +314,20 @@
         kind asm/http-methods access read
         fields {
             default_act_as {default-act-as text 1 clear_default_act_as {} {}}
+            default_act_as_enums {default-act-as-enums list 1 clear_default_act_as_enums {} {}}
             id {id text 1 clear_id {} {}}
             is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            is_user_defined_enums {is-user-defined-enums list 1 clear_is_user_defined_enums {} {}}
             method_name {method-name text 1 clear_method_name {} {}}
         }
     }
     HttpclassAsm {
-        kind asm/httpclass-asm access refer
+        kind asm/httpclass-asm access read
         fields {
+            active_policy_name {active-policy-name link 1 clear_active_policy_name {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            language {language text 1 clear_language {} {}}
+            predefined_policy {predefined-policy link 1 clear_predefined_policy {} {}}
         }
     }
     IncidentTypes {
@@ -119,19 +338,32 @@
         }
     }
     MonitorsBruteForceLoginPages {
-        kind asm/monitors/brute-force-login-pages access refer
+        kind asm/monitors/brute-force-login-pages access read
         fields {
+            failed_logins_count {failed-logins-count integer 1 clear_failed_logins_count {} {}}
+            failed_logins_threshold {failed-logins-threshold integer 1 clear_failed_logins_threshold {} {}}
+            id {id text 1 clear_id {} {}}
+            login_page_protocol {login-page-protocol text 1 clear_login_page_protocol {} {}}
+            login_page_protocol_enums {login-page-protocol-enums list 1 clear_login_page_protocol_enums {} {}}
+            login_page_url {login-page-url text 1 clear_login_page_url {} {}}
+            login_stress {login-stress integer 1 clear_login_stress {} {}}
+            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }
     MonitorsPolicyBuilderCentralConfigurationAddresses {
-        kind asm/monitors/policy-builder/central-configuration-addresses access refer
+        kind asm/monitors/policy-builder/central-configuration-addresses access read
         fields {
+            id {id text 1 clear_id {} {}}
+            ip_address {ip-address text 1 clear_ip_address {} {}}
+            is_connected {is-connected flag 1 clear_is_connected {} {}}
+            port {port integer 1 clear_port {} {}}
         }
     }
     OwaspPolicyScore {
         kind asm/owasp/policy-score access read
         fields {
             error_message {error-message text 1 clear_error_message {} {}}
+            expiration_micros {expiration-micros integer 1 clear_expiration_micros {} {}}
             last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
             policy_id {policy-id text 1 clear_policy_id {} {}}
             policy_score {policy-score integer 1 clear_policy_score {} {}}
@@ -141,6 +373,9 @@
     OwaspPolicySetting {
         kind asm/owasp/policy-setting access read
         fields {
+            enforced_properties {enforced-properties list 1 clear_enforced_properties {} {}}
+            expiration_micros {expiration-micros integer 1 clear_expiration_micros {} {}}
+            ignored_properties {ignored-properties list 1 clear_ignored_properties {} {}}
             last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
             policy_id {policy-id text 1 clear_policy_id {} {}}
         }
@@ -396,13 +631,18 @@
         }
     }
     PolicyDiffs {
-        kind asm/policy-diffs access refer
+        kind asm/policy-diffs access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
         }
     }
     PolicyGroups {
-        kind asm/policy-groups access refer
+        kind asm/policy-groups access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            policy_references {policy-references list 1 clear_policy_references {} {}}
         }
     }
     PolicyTemplates {
@@ -411,8 +651,11 @@
             description {description text 1 clear_description {} {}}
             id {id text 1 clear_id {} {}}
             is_deprecated {is-deprecated flag 1 clear_is_deprecated {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
             policy_type {policy-type text 1 clear_policy_type {} {}}
+            policy_type_enums {policy-type-enums list 1 clear_policy_type_enums {} {}}
             template_type {template-type text 1 clear_template_type {} {}}
+            template_type_enums {template-type-enums list 1 clear_template_type_enums {} {}}
             title {title text 1 clear_title {} {}}
         }
     }
@@ -842,6 +1085,7 @@
             examples {examples text 1 clear_examples {} {}}
             group_name {group-name text 1 clear_group_name {} {}}
             id {id text 1 clear_id {} {}}
+            risk {risk text 1 clear_risk {} {}}
             title {title text 1 clear_title {} {}}
         }
     }
@@ -857,8 +1101,12 @@
         }
     }
     SavedFilters {
-        kind asm/saved-filters access refer
+        kind asm/saved-filters access read
         fields {
+            filter {filter text 1 clear_filter {} {}}
+            filter_kind {filter-kind text 1 clear_filter_kind {} {}}
+            id {id text 1 clear_id {} {}}
+            order_by {order-by text 1 clear_order_by {} {}}
         }
     }
     Sections {
@@ -870,6 +1118,7 @@
             inheritance_exceptions {inheritance-exceptions text 1 clear_inheritance_exceptions {} {}}
             is_inheritable {is-inheritable flag 1 clear_is_inheritable {} {}}
             section_type {section-type text 1 clear_section_type {} {}}
+            section_type_enums {section-type-enums list 1 clear_section_type_enums {} {}}
         }
     }
     ServerTechnologies {
@@ -913,6 +1162,7 @@
             id {id text 1 clear_id {} {}}
             is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
             load_time {load-time text 1 clear_load_time {} {}}
+            modified_signatures {modified-signatures list 1 clear_modified_signatures {} {}}
             readme {readme text 1 clear_readme {} {}}
             server_technologies_added {server-technologies-added integer 1 clear_server_technologies_added {} {}}
             server_technologies_deleted {server-technologies-deleted integer 1 clear_server_technologies_deleted {} {}}
@@ -924,7 +1174,11 @@
             sigs_updated_major {sigs-updated-major integer 1 clear_sigs_updated_major {} {}}
             sigs_updated_minor {sigs-updated-minor integer 1 clear_sigs_updated_minor {} {}}
             tag {tag text 1 clear_tag {} {}}
+            tag_policy {tag-policy text 1 clear_tag_policy {} {}}
             timestamp {timestamp text 1 clear_timestamp {} {}}
+            update_mode {update-mode text 1 clear_update_mode {} {}}
+            update_mode_enums {update-mode-enums list 1 clear_update_mode_enums {} {}}
+            updated_by {updated-by text 1 clear_updated_by {} {}}
         }
     }
     SignatureSystemGroups {
@@ -990,13 +1244,22 @@
         }
     }
     Tags {
-        kind asm/tags access refer
+        kind asm/tags access read
         fields {
+            id {id text 1 clear_id {} {}}
         }
     }
     TasksApiProtectionProfileConfig {
-        kind asm/tasks/api-protection-profile-config access refer
+        kind asm/tasks/api-protection-profile-config access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            policy_name {policy-name text 1 clear_policy_name {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksApplyPolicy {
@@ -1007,183 +1270,528 @@
             id {id text 1 clear_id {} {}}
             start_time {start-time text 1 clear_start_time {} {}}
             status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksApplyServerTechnologies {
-        kind asm/tasks/apply-server-technologies access refer
+        kind asm/tasks/apply-server-technologies access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            get_messages_only {get-messages-only flag 1 clear_get_messages_only {} {}}
+            id {id text 1 clear_id {} {}}
+            include_implied_server_technologies {include-implied-server-technologies flag 1 clear_include_implied_server_technologies {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            server_technology_references {server-technology-references list 1 clear_server_technology_references {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksAssociateIdlFilesToGraphqlProfile {
-        kind asm/tasks/associate-idl-files-to-graphql-profile access refer
+        kind asm/tasks/associate-idl-files-to-graphql-profile access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksAssociateJsonValidationFilesToJsonProfile {
-        kind asm/tasks/associate-json-validation-files-to-json-profile access refer
+        kind asm/tasks/associate-json-validation-files-to-json-profile access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            follow_schema_links {follow-schema-links flag 1 clear_follow_schema_links {} {}}
+            id {id text 1 clear_id {} {}}
+            json_validation_files {json-validation-files list 1 clear_json_validation_files {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksAssociateXmlValidationFilesToXmlProfile {
-        kind asm/tasks/associate-xml-validation-files-to-xml-profile access refer
+        kind asm/tasks/associate-xml-validation-files-to-xml-profile access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            follow_schema_links {follow-schema-links flag 1 clear_follow_schema_links {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            xml_validation_files {xml-validation-files list 1 clear_xml_validation_files {} {}}
         }
     }
     TasksBulk {
         kind asm/tasks/bulk access read
         fields {
+            asm_bulk_deploy_file {asm-bulk-deploy-file text 1 clear_asm_bulk_deploy_file {} {}}
+            bulk_deploy_file {bulk-deploy-file text 1 clear_bulk_deploy_file {} {}}
             end_time {end-time text 1 clear_end_time {} {}}
+            errors {errors list 1 clear_errors {} {}}
             execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
             id {id text 1 clear_id {} {}}
             start_time {start-time text 1 clear_start_time {} {}}
             status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
             timeout_seconds {timeout-seconds integer 1 clear_timeout_seconds {} {}}
             transaction {transaction flag 1 clear_transaction {} {}}
         }
     }
     TasksCheckSignatures {
-        kind asm/tasks/check-signatures access refer
+        kind asm/tasks/check-signatures access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksCheckThreatCampaigns {
-        kind asm/tasks/check-threat-campaigns access refer
+        kind asm/tasks/check-threat-campaigns access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksExportDataProtection {
-        kind asm/tasks/export-data-protection access refer
+        kind asm/tasks/export-data-protection access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksExportPolicy {
-        kind asm/tasks/export-policy access refer
+        kind asm/tasks/export-policy access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            export_suggestions {export-suggestions flag 1 clear_export_suggestions {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            format {format text 1 clear_format {} {}}
+            format_enums {format-enums list 1 clear_format_enums {} {}}
+            id {id text 1 clear_id {} {}}
+            include_vulnerability_assessment_configuration_and_data {include-vulnerability-assessment-configuration-and-data flag 1 clear_include_vulnerability_assessment_configuration_and_data {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            minimal {minimal flag 1 clear_minimal {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksExportPolicyTemplate {
-        kind asm/tasks/export-policy-template access refer
+        kind asm/tasks/export-policy-template access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksExportRequests {
-        kind asm/tasks/export-requests access refer
+        kind asm/tasks/export-requests access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            filter {filter text 1 clear_filter {} {}}
+            id {id text 1 clear_id {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            order_by {order-by text 1 clear_order_by {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksExportSignatures {
-        kind asm/tasks/export-signatures access refer
+        kind asm/tasks/export-signatures access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            format {format text 1 clear_format {} {}}
+            format_enums {format-enums list 1 clear_format_enums {} {}}
+            id {id text 1 clear_id {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            signatures_filter {signatures-filter text 1 clear_signatures_filter {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            tag {tag text 1 clear_tag {} {}}
         }
     }
     TasksExportSuggestions {
-        kind asm/tasks/export-suggestions access refer
+        kind asm/tasks/export-suggestions access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            filter {filter text 1 clear_filter {} {}}
+            id {id text 1 clear_id {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksExportToFile {
-        kind asm/tasks/export-to-file access refer
+        kind asm/tasks/export-to-file access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            filter {filter text 1 clear_filter {} {}}
+            id {id text 1 clear_id {} {}}
+            inline {inline flag 1 clear_inline {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            order_by {order-by text 1 clear_order_by {} {}}
+            rest_path {rest-path text 1 clear_rest_path {} {}}
+            rest_path_enums {rest-path-enums list 1 clear_rest_path_enums {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksGetVulnerabilityAssessmentSubscriptions {
-        kind asm/tasks/get-vulnerability-assessment-subscriptions access refer
+        kind asm/tasks/get-vulnerability-assessment-subscriptions access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksImportCertificate {
-        kind asm/tasks/import-certificate access refer
+        kind asm/tasks/import-certificate access read
         fields {
+            certificate_name {certificate-name text 1 clear_certificate_name {} {}}
+            certificate_type {certificate-type text 1 clear_certificate_type {} {}}
+            certificate_type_enums {certificate-type-enums list 1 clear_certificate_type_enums {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            save_expired_or_untrusted_certificate {save-expired-or-untrusted-certificate flag 1 clear_save_expired_or_untrusted_certificate {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksImportDataProtection {
-        kind asm/tasks/import-data-protection access refer
+        kind asm/tasks/import-data-protection access read
         fields {
+            algorithm_selection {algorithm-selection list 1 clear_algorithm_selection {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            grace_accepting_interval_in_minutes {grace-accepting-interval-in-minutes integer 1 clear_grace_accepting_interval_in_minutes {} {}}
+            grace_signing_interval_in_minutes {grace-signing-interval-in-minutes integer 1 clear_grace_signing_interval_in_minutes {} {}}
+            id {id text 1 clear_id {} {}}
+            import_text {import-text text 1 clear_import_text {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksImportOpenApi {
-        kind asm/tasks/import-open-api access refer
+        kind asm/tasks/import-open-api access read
         fields {
+            api_content_format {api-content-format text 1 clear_api_content_format {} {}}
+            api_content_format_enums {api-content-format-enums list 1 clear_api_content_format_enums {} {}}
+            api_type {api-type text 1 clear_api_type {} {}}
+            api_type_enums {api-type-enums list 1 clear_api_type_enums {} {}}
+            application_language {application-language text 1 clear_application_language {} {}}
+            application_language_enums {application-language-enums list 1 clear_application_language_enums {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            policy_description {policy-description text 1 clear_policy_description {} {}}
+            policy_name {policy-name text 1 clear_policy_name {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            username {username text 1 clear_username {} {}}
         }
     }
     TasksImportPolicy {
-        kind asm/tasks/import-policy access refer
+        kind asm/tasks/import-policy access read
         fields {
+            application_language_enums {application-language-enums list 1 clear_application_language_enums {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            get_policy_attributes_only {get-policy-attributes-only flag 1 clear_get_policy_attributes_only {} {}}
+            id {id text 1 clear_id {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            policy_description {policy-description text 1 clear_policy_description {} {}}
+            policy_type {policy-type text 1 clear_policy_type {} {}}
+            policy_type_enums {policy-type-enums list 1 clear_policy_type_enums {} {}}
+            retain_inheritance_settings {retain-inheritance-settings flag 1 clear_retain_inheritance_settings {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksImportPolicyTemplate {
-        kind asm/tasks/import-policy-template access refer
+        kind asm/tasks/import-policy-template access read
         fields {
+            description {description text 1 clear_description {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            title {title text 1 clear_title {} {}}
         }
     }
     TasksImportVulnerabilities {
-        kind asm/tasks/import-vulnerabilities access refer
+        kind asm/tasks/import-vulnerabilities access read
         fields {
+            domain_names {domain-names list 1 clear_domain_names {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            import_all_domain_names {import-all-domain-names flag 1 clear_import_all_domain_names {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            only_get_domain_names {only-get-domain-names flag 1 clear_only_get_domain_names {} {}}
+            scan_id {scan-id text 1 clear_scan_id {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            subscription_id {subscription-id text 1 clear_subscription_id {} {}}
         }
     }
     TasksInitiateVulnerabilityAssessment {
-        kind asm/tasks/initiate-vulnerability-assessment access refer
+        kind asm/tasks/initiate-vulnerability-assessment access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            subscription_id {subscription-id text 1 clear_subscription_id {} {}}
         }
     }
     TasksPolicyDiff {
-        kind asm/tasks/policy-diff access refer
+        kind asm/tasks/policy-diff access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksPolicyMerge {
-        kind asm/tasks/policy-merge access refer
+        kind asm/tasks/policy-merge access read
         fields {
+            add_missing_entities_to_first {add-missing-entities-to-first flag 1 clear_add_missing_entities_to_first {} {}}
+            add_missing_entities_to_second {add-missing-entities-to-second flag 1 clear_add_missing_entities_to_second {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            handle_common_entities {handle-common-entities text 1 clear_handle_common_entities {} {}}
+            handle_common_entities_enums {handle-common-entities-enums list 1 clear_handle_common_entities_enums {} {}}
+            id {id text 1 clear_id {} {}}
+            item_filter {item-filter text 1 clear_item_filter {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksResolveVulnerabilities {
-        kind asm/tasks/resolve-vulnerabilities access refer
+        kind asm/tasks/resolve-vulnerabilities access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            get_pre_resolve_messages {get-pre-resolve-messages flag 1 clear_get_pre_resolve_messages {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            stage_vulnerabilities {stage-vulnerabilities flag 1 clear_stage_vulnerabilities {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            vulnerability_references {vulnerability-references list 1 clear_vulnerability_references {} {}}
         }
     }
     TasksTerminateVulnerabilityAssessment {
-        kind asm/tasks/terminate-vulnerability-assessment access refer
+        kind asm/tasks/terminate-vulnerability-assessment access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksUpdateEnforcer {
-        kind asm/tasks/update-enforcer access refer
+        kind asm/tasks/update-enforcer access read
         fields {
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksUpdateSignatures {
-        kind asm/tasks/update-signatures access refer
+        kind asm/tasks/update-signatures access read
         fields {
+            allow_older_timestamp {allow-older-timestamp flag 1 clear_allow_older_timestamp {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     TasksUpdateThreatCampaigns {
-        kind asm/tasks/update-threat-campaigns access refer
+        kind asm/tasks/update-threat-campaigns access read
         fields {
+            allow_older_timestamp {allow-older-timestamp flag 1 clear_allow_older_timestamp {} {}}
+            end_time {end-time text 1 clear_end_time {} {}}
+            execution_start_time {execution-start-time text 1 clear_execution_start_time {} {}}
+            file {file text 1 clear_file {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_base64 {is-base64 flag 1 clear_is_base64 {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            start_time {start-time text 1 clear_start_time {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
         }
     }
     ThreatCampaignStatuses {
-        kind asm/threat-campaign-statuses access refer
+        kind asm/threat-campaign-statuses access read
         fields {
+            id {id text 1 clear_id {} {}}
+            load_time {load-time text 1 clear_load_time {} {}}
+            modified_threat_campaigns {modified-threat-campaigns list 1 clear_modified_threat_campaigns {} {}}
+            threat_campaigns_added {threat-campaigns-added integer 1 clear_threat_campaigns_added {} {}}
+            threat_campaigns_deleted {threat-campaigns-deleted integer 1 clear_threat_campaigns_deleted {} {}}
+            threat_campaigns_total {threat-campaigns-total integer 1 clear_threat_campaigns_total {} {}}
+            threat_campaigns_updated {threat-campaigns-updated integer 1 clear_threat_campaigns_updated {} {}}
+            timestamp {timestamp text 1 clear_timestamp {} {}}
+            update_mode {update-mode text 1 clear_update_mode {} {}}
+            update_mode_enums {update-mode-enums list 1 clear_update_mode_enums {} {}}
+            updated_by {updated-by text 1 clear_updated_by {} {}}
         }
     }
     ThreatCampaigns {
-        kind asm/threat-campaigns access refer
+        kind asm/threat-campaigns access read
         fields {
+            collateral_damage {collateral-damage text 1 clear_collateral_damage {} {}}
+            description {description text 1 clear_description {} {}}
+            display_name {display-name text 1 clear_display_name {} {}}
+            first_observed {first-observed text 1 clear_first_observed {} {}}
+            id {id text 1 clear_id {} {}}
+            intent {intent text 1 clear_intent {} {}}
+            last_observed {last-observed text 1 clear_last_observed {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            malwares {malwares list 1 clear_malwares {} {}}
+            payload_analysis {payload-analysis text 1 clear_payload_analysis {} {}}
+            payload_tactics {payload-tactics text 1 clear_payload_tactics {} {}}
+            prevention {prevention text 1 clear_prevention {} {}}
+            references {references list 1 clear_references {} {}}
+            remediation {remediation text 1 clear_remediation {} {}}
+            risk {risk text 1 clear_risk {} {}}
+            risk_enums {risk-enums list 1 clear_risk_enums {} {}}
+            source_datetime {source-datetime text 1 clear_source_datetime {} {}}
+            status {status text 1 clear_status {} {}}
+            status_enums {status-enums list 1 clear_status_enums {} {}}
+            system {system list 1 clear_system {} {}}
+            target_info {target-info text 1 clear_target_info {} {}}
+            threat_actor_description {threat-actor-description text 1 clear_threat_actor_description {} {}}
+            threat_actor_name {threat-actor-name text 1 clear_threat_actor_name {} {}}
         }
     }
     Violations {
         kind asm/violations access read
         fields {
             allow_session_tracking {allow-session-tracking flag 1 clear_allow_session_tracking {} {}}
+            allow_session_tracking_enums {allow-session-tracking-enums list 1 clear_allow_session_tracking_enums {} {}}
             allow_violation_access {allow-violation-access flag 1 clear_allow_violation_access {} {}}
+            deleted_datetime {deleted-datetime text 1 clear_deleted_datetime {} {}}
             description {description text 1 clear_description {} {}}
             examples {examples text 1 clear_examples {} {}}
             id {id text 1 clear_id {} {}}
+            is_deleted {is-deleted flag 1 clear_is_deleted {} {}}
             is_user_defined {is-user-defined flag 1 clear_is_user_defined {} {}}
             risk {risk text 1 clear_risk {} {}}
             severity {severity text 1 clear_severity {} {}}
+            severity_enums {severity-enums list 1 clear_severity_enums {} {}}
             title {title text 1 clear_title {} {}}
             type {type text 1 clear_type {} {}}
+            type_enums {type-enums list 1 clear_type_enums {} {}}
         }
     }
     VirtualServerProfiles {
@@ -1192,6 +1800,7 @@
             id {id text 1 clear_id {} {}}
             profile_name {profile-name text 1 clear_profile_name {} {}}
             profile_type {profile-type text 1 clear_profile_type {} {}}
+            profile_type_enums {profile-type-enums list 1 clear_profile_type_enums {} {}}
             virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
         }
     }

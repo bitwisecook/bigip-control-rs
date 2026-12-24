@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,8 +46,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> address() {
-        return readText("address");
+    public Optional<Address> address() {
+        return readAddress("address");
     }
 
     /**
@@ -54,8 +57,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultEntry() {
-        return readText("default-entry");
+    public Optional<ValueOrText<DefaultEntry>> defaultEntry() {
+        return readOpenWord("default-entry", DefaultEntry.values());
     }
 
     /**
@@ -76,8 +79,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignore() {
-        return readText("ignore");
+    public Optional<ValueOrText<Ignore>> ignore() {
+        return readOpenWord("ignore", Ignore.values());
     }
 
     /**
@@ -87,8 +90,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> kod() {
-        return readText("kod");
+    public Optional<ValueOrText<Kod>> kod() {
+        return readOpenWord("kod", Kod.values());
     }
 
     /**
@@ -98,8 +101,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> limited() {
-        return readText("limited");
+    public Optional<ValueOrText<Limited>> limited() {
+        return readOpenWord("limited", Limited.values());
     }
 
     /**
@@ -109,8 +112,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lowPriorityTrap() {
-        return readText("low-priority-trap");
+    public Optional<ValueOrText<LowPriorityTrap>> lowPriorityTrap() {
+        return readOpenWord("low-priority-trap", LowPriorityTrap.values());
     }
 
     /**
@@ -120,8 +123,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mask() {
-        return readText("mask");
+    public Optional<Address> mask() {
+        return readAddress("mask");
     }
 
     /**
@@ -131,8 +134,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noModify() {
-        return readText("no-modify");
+    public Optional<ValueOrText<NoModify>> noModify() {
+        return readOpenWord("no-modify", NoModify.values());
     }
 
     /**
@@ -142,8 +145,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noPeer() {
-        return readText("no-peer");
+    public Optional<ValueOrText<NoPeer>> noPeer() {
+        return readOpenWord("no-peer", NoPeer.values());
     }
 
     /**
@@ -153,8 +156,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noQuery() {
-        return readText("no-query");
+    public Optional<ValueOrText<NoQuery>> noQuery() {
+        return readOpenWord("no-query", NoQuery.values());
     }
 
     /**
@@ -164,8 +167,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noServePackets() {
-        return readText("no-serve-packets");
+    public Optional<ValueOrText<NoServePackets>> noServePackets() {
+        return readOpenWord("no-serve-packets", NoServePackets.values());
     }
 
     /**
@@ -175,8 +178,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noTrap() {
-        return readText("no-trap");
+    public Optional<ValueOrText<NoTrap>> noTrap() {
+        return readOpenWord("no-trap", NoTrap.values());
     }
 
     /**
@@ -186,8 +189,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> noTrust() {
-        return readText("no-trust");
+    public Optional<ValueOrText<NoTrust>> noTrust() {
+        return readOpenWord("no-trust", NoTrust.values());
     }
 
     /**
@@ -197,8 +200,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonNtpPort() {
-        return readText("non-ntp-port");
+    public Optional<ValueOrText<NonNtpPort>> nonNtpPort() {
+        return readOpenWord("non-ntp-port", NonNtpPort.values());
     }
 
     /**
@@ -208,8 +211,8 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ntpPort() {
-        return readText("ntp-port");
+    public Optional<ValueOrText<NtpPort>> ntpPort() {
+        return readOpenWord("ntp-port", NtpPort.values());
     }
 
     /**
@@ -219,7 +222,287 @@ public final class NtpRestrict extends TypedObject implements Named<NtpRestrict>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> version() {
-        return readText("version");
+    public Optional<ValueOrText<VersionWord>> version() {
+        return readOpenWord("version", VersionWord.values());
+    }
+
+    /** The words of <code>default-entry</code>. */
+    public enum DefaultEntry implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        DefaultEntry(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ignore</code>. */
+    public enum Ignore implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        Ignore(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>kod</code>. */
+    public enum Kod implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        Kod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>limited</code>. */
+    public enum Limited implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        Limited(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>low-priority-trap</code>. */
+    public enum LowPriorityTrap implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        LowPriorityTrap(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-modify</code>. */
+    public enum NoModify implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NoModify(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-peer</code>. */
+    public enum NoPeer implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NoPeer(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-query</code>. */
+    public enum NoQuery implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NoQuery(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-serve-packets</code>. */
+    public enum NoServePackets implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NoServePackets(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-trap</code>. */
+    public enum NoTrap implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NoTrap(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-trust</code>. */
+    public enum NoTrust implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NoTrust(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>non-ntp-port</code>. */
+    public enum NonNtpPort implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NonNtpPort(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ntp-port</code>. */
+    public enum NtpPort implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        NtpPort(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>version</code>. */
+    public enum VersionWord implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        VersionWord(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

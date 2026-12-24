@@ -8,20 +8,27 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * security/dos/dos-signature.
  *
- * <p>Kind <code>security/dos/dos-signature</code>. Access: refer.
+ * <p>Kind <code>security/dos/dos-signature</code>. Access: read.
  */
 public final class DosDosSignature extends TypedObject implements Named<DosDosSignature> {
     /** The kind. */
     public static final String KIND = "security/dos/dos-signature";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +39,397 @@ public final class DosDosSignature extends TypedObject implements Named<DosDosSi
      */
     public DosDosSignature(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * alias.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> alias() {
+        return readText("alias");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * approval-state. Default: <code>unapproved</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApprovalState> approvalState() {
+        return readWord("approval-state", ApprovalState.values());
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * family.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Family> family() {
+        return readWord("family", Family.values());
+    }
+
+    /**
+     * hardware-offload. Default: <code>enabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> hardwareOffload() {
+        return readFlag("hardware-offload");
+    }
+
+    /**
+     * manual-detection-threshold. Default: <code>infinite</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> manualDetectionThreshold() {
+        return readNumberOrWord("manual-detection-threshold");
+    }
+
+    /**
+     * manual-mitigation-threshold. Default: <code>infinite</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> manualMitigationThreshold() {
+        return readNumberOrWord("manual-mitigation-threshold");
+    }
+
+    /**
+     * multiplier-mitigation-percentage. Default: <code>inherited-default</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> multiplierMitigationPercentage() {
+        return readNumberOrWord("multiplier-mitigation-percentage");
+    }
+
+    /**
+     * origin. Default: <code>user-defined</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Origin> origin() {
+        return readWord("origin", Origin.values());
+    }
+
+    /**
+     * parent-context.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> parentContext() {
+        return readText("parent-context");
+    }
+
+    /**
+     * parent-context-type. Default: <code>unspecified</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> parentContextType() {
+        return readText("parent-context-type");
+    }
+
+    /**
+     * parent-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> parentProfile() {
+        return parentProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #parentProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> parentProfileLink() {
+        return readLink("parent-profile", BigipObject.class);
+    }
+
+    /**
+     * predicates.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> predicates() {
+        return readList("predicates", text -> text);
+    }
+
+    /**
+     * shareability-state. Default: <code>not-shareable</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ShareabilityState> shareabilityState() {
+        return readWord("shareability-state", ShareabilityState.values());
+    }
+
+    /**
+     * state. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<State> state() {
+        return readWord("state", State.values());
+    }
+
+    /**
+     * tags.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> tags() {
+        return readList("tags", text -> text);
+    }
+
+    /**
+     * threshold-mode. Default: <code>manual</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ThresholdMode> thresholdMode() {
+        return readWord("threshold-mode", ThresholdMode.values());
+    }
+
+    /**
+     * type. Default: <code>persistent</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
+    }
+
+    /** The words of <code>approval-state</code>. */
+    public enum ApprovalState implements Word {
+        /** <code>unapproved</code>. */
+        UNAPPROVED("unapproved"),
+        /** <code>manually-approved</code>. */
+        MANUALLY_APPROVED("manually-approved"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ApprovalState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>family</code>. */
+    public enum Family implements Word {
+        /** <code>dns</code>. */
+        DNS("dns"),
+        /** <code>network</code>. */
+        NETWORK("network"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>tls</code>. */
+        TLS("tls"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Family(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>origin</code>. */
+    public enum Origin implements Word {
+        /** <code>dynamic-bdos</code>. */
+        DYNAMIC_BDOS("dynamic-bdos"),
+        /** <code>user-defined</code>. */
+        USER_DEFINED("user-defined"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Origin(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>shareability-state</code>. */
+    public enum ShareabilityState implements Word {
+        /** <code>not-shareable</code>. */
+        NOT_SHAREABLE("not-shareable"),
+        /** <code>fully-shareable</code>. */
+        FULLY_SHAREABLE("fully-shareable"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ShareabilityState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>state</code>. */
+    public enum State implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>learn-only</code>. */
+        LEARN_ONLY("learn-only"),
+        /** <code>detect-only</code>. */
+        DETECT_ONLY("detect-only"),
+        /** <code>mitigate</code>. */
+        MITIGATE("mitigate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        State(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>threshold-mode</code>. */
+    public enum ThresholdMode implements Word {
+        /** <code>manual</code>. */
+        MANUAL("manual"),
+        /** <code>manual-multiplier-mitigation</code>. */
+        MANUAL_MULTIPLIER_MITIGATION("manual-multiplier-mitigation"),
+        /** <code>stress-based-mitigation</code>. */
+        STRESS_BASED_MITIGATION("stress-based-mitigation"),
+        /** <code>fully-automatic</code>. */
+        FULLY_AUTOMATIC("fully-automatic"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ThresholdMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>dynamic</code>. */
+        DYNAMIC("dynamic"),
+        /** <code>persistent</code>. */
+        PERSISTENT("persistent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

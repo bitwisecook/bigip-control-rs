@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -45,8 +46,8 @@ public final class GlobalSettingsLoadBalancing extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failureRcode() {
-        return readText("failure-rcode");
+    public Optional<FailureRcode> failureRcode() {
+        return readWord("failure-rcode", FailureRcode.values());
     }
 
     /**
@@ -56,8 +57,8 @@ public final class GlobalSettingsLoadBalancing extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failureRcodeResponse() {
-        return readText("failure-rcode-response");
+    public Optional<Boolean> failureRcodeResponse() {
+        return readFlag("failure-rcode-response");
     }
 
     /**
@@ -78,8 +79,8 @@ public final class GlobalSettingsLoadBalancing extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignorePathTtl() {
-        return readText("ignore-path-ttl");
+    public Optional<Boolean> ignorePathTtl() {
+        return readFlag("ignore-path-ttl");
     }
 
     /**
@@ -188,8 +189,8 @@ public final class GlobalSettingsLoadBalancing extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> respectFallbackDependency() {
-        return readText("respect-fallback-dependency");
+    public Optional<Boolean> respectFallbackDependency() {
+        return readFlag("respect-fallback-dependency");
     }
 
     /**
@@ -210,8 +211,8 @@ public final class GlobalSettingsLoadBalancing extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> topologyLongestMatch() {
-        return readText("topology-longest-match");
+    public Optional<Boolean> topologyLongestMatch() {
+        return readFlag("topology-longest-match");
     }
 
     /**
@@ -221,7 +222,47 @@ public final class GlobalSettingsLoadBalancing extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verifyVsAvailability() {
-        return readText("verify-vs-availability");
+    public Optional<Boolean> verifyVsAvailability() {
+        return readFlag("verify-vs-availability");
+    }
+
+    /**
+     * topology-prefer-edns0-client-subnet.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> topologyPreferEdns0ClientSubnet() {
+        return readFlag("topology-prefer-edns0-client-subnet");
+    }
+
+    /** The words of <code>failure-rcode</code>. */
+    public enum FailureRcode implements Word {
+        /** <code>noerror</code>. */
+        NOERROR("noerror"),
+        /** <code>formerr</code>. */
+        FORMERR("formerr"),
+        /** <code>servfail</code>. */
+        SERVFAIL("servfail"),
+        /** <code>nxdomain</code>. */
+        NXDOMAIN("nxdomain"),
+        /** <code>notimpl</code>. */
+        NOTIMPL("notimpl"),
+        /** <code>refused</code>. */
+        REFUSED("refused"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailureRcode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -10,11 +10,14 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * ltm/profile/rewrite/uri-rules.
  *
- * <p>Kind <code>ltm/profile/rewrite/uri-rules</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/rewrite/uri-rules</code>. Access: read.
  */
 public final class ProfileRewriteUriRule extends TypedObject
         implements Named<ProfileRewriteUriRule> {
@@ -22,7 +25,7 @@ public final class ProfileRewriteUriRule extends TypedObject
     public static final String KIND = "ltm/profile/rewrite/uri-rules";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,39 @@ public final class ProfileRewriteUriRule extends TypedObject
      */
     public ProfileRewriteUriRule(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>both</code>. */
+        BOTH("both"),
+        /** <code>request</code>. */
+        REQUEST("request"),
+        /** <code>response</code>. */
+        RESPONSE("response"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

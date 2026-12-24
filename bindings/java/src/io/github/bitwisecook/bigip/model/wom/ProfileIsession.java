@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,19 +47,32 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> adaptiveCompression() {
-        return readText("adaptive-compression");
+    public Optional<Boolean> adaptiveCompression() {
+        return readFlag("adaptive-compression");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -68,8 +82,8 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> compression() {
-        return readText("compression");
+    public Optional<Boolean> compression() {
+        return readFlag("compression");
     }
 
     /**
@@ -90,8 +104,8 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dataEncryption() {
-        return readText("data-encryption");
+    public Optional<Boolean> dataEncryption() {
+        return readFlag("data-encryption");
     }
 
     /**
@@ -101,8 +115,8 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deduplication() {
-        return readText("deduplication");
+    public Optional<Boolean> deduplication() {
+        return readFlag("deduplication");
     }
 
     /**
@@ -156,19 +170,30 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Boolean> mode() {
+        return readFlag("mode");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -178,8 +203,8 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> portTransparency() {
-        return readText("port-transparency");
+    public Optional<Boolean> portTransparency() {
+        return readFlag("port-transparency");
     }
 
     /**
@@ -189,8 +214,8 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> reuseConnection() {
-        return readText("reuse-connection");
+    public Optional<Boolean> reuseConnection() {
+        return readFlag("reuse-connection");
     }
 
     /**
@@ -200,7 +225,32 @@ public final class ProfileIsession extends TypedObject implements Named<ProfileI
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> targetVirtual() {
-        return readText("target-virtual");
+    public Optional<TargetVirtual> targetVirtual() {
+        return readWord("target-virtual", TargetVirtual.values());
+    }
+
+    /** The words of <code>target-virtual</code>. */
+    public enum TargetVirtual implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>host-match-all</code>. */
+        HOST_MATCH_ALL("host-match-all"),
+        /** <code>host-match-no-isession</code>. */
+        HOST_MATCH_NO_ISESSION("host-match-no-isession"),
+        /** <code>virtual-match-all</code>. */
+        VIRTUAL_MATCH_ALL("virtual-match-all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TargetVirtual(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

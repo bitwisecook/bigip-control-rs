@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +42,25 @@ public final class ProtocolRadiusAvp extends TypedObject implements Named<Protoc
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +70,8 @@ public final class ProtocolRadiusAvp extends TypedObject implements Named<Protoc
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dataType() {
-        return readText("data-type");
+    public Optional<DataType> dataType() {
+        return readWord("data-type", DataType.values());
     }
 
     /**
@@ -95,12 +110,23 @@ public final class ProtocolRadiusAvp extends TypedObject implements Named<Protoc
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -134,5 +160,40 @@ public final class ProtocolRadiusAvp extends TypedObject implements Named<Protoc
      */
     public OptionalLong vendorType() {
         return readInteger("vendor-type");
+    }
+
+    /** The words of <code>data-type</code>. */
+    public enum DataType implements Word {
+        /** <code>3gpp-rat-type</code>. */
+        N3GPP_RAT_TYPE("3gpp-rat-type"),
+        /** <code>3gpp-user-location-info</code>. */
+        N3GPP_USER_LOCATION_INFO("3gpp-user-location-info"),
+        /** <code>integer</code>. */
+        INTEGER("integer"),
+        /** <code>ipaddr</code>. */
+        IPADDR("ipaddr"),
+        /** <code>ipv6addr</code>. */
+        IPV6ADDR("ipv6addr"),
+        /** <code>ipv6prefix</code>. */
+        IPV6PREFIX("ipv6prefix"),
+        /** <code>octet</code>. */
+        OCTET("octet"),
+        /** <code>string</code>. */
+        STRING("string"),
+        /** <code>time</code>. */
+        TIME("time"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DataType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

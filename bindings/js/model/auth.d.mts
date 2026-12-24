@@ -9,6 +9,8 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $apm from "./apm.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * auth.
@@ -33,15 +35,21 @@ export class ApmAuth extends $kinds.KindObject<
   static readonly KIND: "auth/apm-auth";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. Default: `disabled`. */
   get debug(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** profile-access. */
-  get profileAccess(): string | null;
+  get profileAccess(): $apm.ProfileAccess | null;
+  /** The full path that `profileAccess` gives, also if the load did not read the object. */
+  get profileAccessName(): string | null;
 }
 
 /**
@@ -55,19 +63,25 @@ export class CertLdap extends $kinds.KindObject<
   static readonly KIND: "auth/cert-ldap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bind-dn. */
   get bindDn(): string | null;
-  /** bind-pw. */
-  get bindPw(): string | null;
+  /**
+   * bind-pw.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get bindPw(): never;
   /** bind-timeout. Default: `30`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
-  get checkHostAttr(): string | null;
+  get checkHostAttr(): boolean | null;
   /** check-roles-group. Default: `disabled`. */
-  get checkRolesGroup(): string | null;
+  get checkRolesGroup(): boolean | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** filter. */
@@ -75,9 +89,9 @@ export class CertLdap extends $kinds.KindObject<
   /** idle-timeout. Default: `3600`. */
   get idleTimeout(): number | null;
   /** ignore-auth-info-unavail. Default: `no`. */
-  get ignoreAuthInfoUnavail(): string | null;
+  get ignoreAuthInfoUnavail(): boolean | null;
   /** ignore-unknown-user. Default: `disabled`. */
-  get ignoreUnknownUser(): string | null;
+  get ignoreUnknownUser(): boolean | null;
   /** login-attribute. */
   get loginAttribute(): string | null;
   /** login-filter. */
@@ -85,39 +99,58 @@ export class CertLdap extends $kinds.KindObject<
   /** login-name. */
   get loginName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `389`. */
   get port(): number | null;
   /** scope. Default: `sub`. */
-  get scope(): string | null;
+  get scope(): $kinds.Word<"base" | "one" | "sub"> | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
   /** search-timeout. Default: `30`. */
   get searchTimeout(): number | null;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** ssl. Default: `disabled`. */
-  get ssl(): string | null;
+  get ssl(): $kinds.Word<"disabled" | "enabled"> | null;
   /** ssl-ca-cert-file. */
-  get sslCaCertFile(): string | null;
+  get sslCaCertFile(): $sys.FileSslCert | null;
+  /** The full path that `sslCaCertFile` gives, also if the load did not read the object. */
+  get sslCaCertFileName(): string | null;
   /** ssl-check-peer. Default: `disabled`. */
-  get sslCheckPeer(): string | null;
+  get sslCheckPeer(): boolean | null;
   /** ssl-ciphers. */
   get sslCiphers(): string | null;
   /** ssl-client-cert. */
-  get sslClientCert(): string | null;
+  get sslClientCert(): $sys.FileSslCert | null;
+  /** The full path that `sslClientCert` gives, also if the load did not read the object. */
+  get sslClientCertName(): string | null;
   /** ssl-client-key. */
-  get sslClientKey(): string | null;
+  get sslClientKey(): $sys.FileSslKey | null;
+  /** The full path that `sslClientKey` gives, also if the load did not read the object. */
+  get sslClientKeyName(): string | null;
   /** ssl-cname-field. Default: `subjectname-cn`. */
-  get sslCnameField(): string | null;
+  get sslCnameField():
+    | $kinds.Word<
+      | "subjectname-cn"
+      | "san-other"
+      | "san-x400"
+      | "san-dirname"
+      | "san-ipadd"
+      | "san-rid"
+    >
+    | null;
   /** ssl-cname-otheroid. */
   get sslCnameOtheroid(): string | null;
   /** sso. Default: `off`. */
-  get sso(): string | null;
+  get sso(): $kinds.Word<"on" | "off"> | null;
   /** version. Default: `3`. */
   get version(): number | null;
   /** warnings. Default: `enabled`. */
-  get warnings(): string | null;
+  get warnings(): boolean | null;
+  /** referrals. Default: `yes`. */
+  get referrals(): boolean | null;
 }
 
 /**
@@ -131,19 +164,25 @@ export class Ldap extends $kinds.KindObject<
   static readonly KIND: "auth/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bind-dn. */
   get bindDn(): string | null;
-  /** bind-pw. */
-  get bindPw(): string | null;
+  /**
+   * bind-pw.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get bindPw(): never;
   /** bind-timeout. Default: `30`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
-  get checkHostAttr(): string | null;
+  get checkHostAttr(): boolean | null;
   /** check-roles-group. Default: `disabled`. */
-  get checkRolesGroup(): string | null;
+  get checkRolesGroup(): boolean | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** filter. */
@@ -155,41 +194,55 @@ export class Ldap extends $kinds.KindObject<
   /** idle-timeout. Default: `3600`. */
   get idleTimeout(): number | null;
   /** ignore-auth-info-unavail. Default: `no`. */
-  get ignoreAuthInfoUnavail(): string | null;
+  get ignoreAuthInfoUnavail(): boolean | null;
   /** ignore-unknown-user. Default: `disabled`. */
-  get ignoreUnknownUser(): string | null;
+  get ignoreUnknownUser(): boolean | null;
   /** login-attribute. */
   get loginAttribute(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `389`. */
   get port(): number | null;
   /** scope. Default: `sub`. */
-  get scope(): string | null;
+  get scope(): $kinds.Word<"base" | "one" | "sub"> | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
   /** search-timeout. Default: `30`. */
   get searchTimeout(): number | null;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** ssl. Default: `disabled`. */
-  get ssl(): string | null;
+  get ssl(): $kinds.Word<"disabled" | "enabled"> | null;
   /** ssl-ca-cert-file. */
-  get sslCaCertFile(): string | null;
+  get sslCaCertFile(): $sys.FileSslCert | null;
+  /** The full path that `sslCaCertFile` gives, also if the load did not read the object. */
+  get sslCaCertFileName(): string | null;
   /** ssl-check-peer. Default: `disabled`. */
-  get sslCheckPeer(): string | null;
+  get sslCheckPeer(): boolean | null;
   /** ssl-ciphers. */
   get sslCiphers(): string | null;
   /** ssl-client-cert. */
-  get sslClientCert(): string | null;
+  get sslClientCert(): $sys.FileSslCert | null;
+  /** The full path that `sslClientCert` gives, also if the load did not read the object. */
+  get sslClientCertName(): string | null;
   /** ssl-client-key. */
-  get sslClientKey(): string | null;
+  get sslClientKey(): $sys.FileSslKey | null;
+  /** The full path that `sslClientKey` gives, also if the load did not read the object. */
+  get sslClientKeyName(): string | null;
   /** user-template. */
   get userTemplate(): string | null;
   /** version. Default: `3`. */
   get version(): number | null;
   /** warnings. Default: `enabled`. */
-  get warnings(): string | null;
+  get warnings(): boolean | null;
+  /** group-member-attr. */
+  get groupMemberAttr(): string | null;
+  /** include. */
+  get include(): string | null;
+  /** referrals. Default: `yes`. */
+  get referrals(): boolean | null;
 }
 
 /**
@@ -203,7 +256,9 @@ export class LoginFailures extends $kinds.KindObject<
   static readonly KIND: "auth/login-failures";
   static readonly ACCESS: "read";
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -233,7 +288,9 @@ export class Password extends $kinds.KindObject<
   static readonly KIND: "auth/password";
   static readonly ACCESS: "read";
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -261,7 +318,7 @@ export class PasswordPolicy extends $kinds.KindObject<
   /** password-memory. */
   get passwordMemory(): number | null;
   /** policy-enforcement. */
-  get policyEnforcement(): string | null;
+  get policyEnforcement(): boolean | null;
   /** required-lowercase. */
   get requiredLowercase(): number | null;
   /** required-numeric. */
@@ -270,7 +327,7 @@ export class PasswordPolicy extends $kinds.KindObject<
   get requiredSpecial(): number | null;
   /** required-uppercase. */
   get requiredUppercase(): number | null;
-  /** lockout-duration. */
+  /** lockout-duration. Unit: seconds. Default: `0`. */
   get lockoutDuration(): number | null;
 }
 
@@ -285,21 +342,39 @@ export class Radius extends $kinds.KindObject<
   static readonly KIND: "auth/radius";
   static readonly ACCESS: "read";
   /** accounting-bug. Default: `disabled`. */
-  get accountingBug(): string | null;
+  get accountingBug(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-id. */
   get clientId(): string | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** retries. Default: `3`. */
   get retries(): number | null;
   /** service-type. Default: `authenticate-only`. */
-  get serviceType(): string | null;
+  get serviceType():
+    | $kinds.Word<
+      | "default"
+      | "login"
+      | "framed"
+      | "callback-login"
+      | "callback-framed"
+      | "outbound"
+      | "administrative"
+      | "nas-prompt"
+      | "authenticate-only"
+      | "call-check"
+      | "callback-administrative"
+    >
+    | null;
   /** servers. */
   get servers(): $kinds.Links<RadiusServer>;
 }
@@ -315,11 +390,15 @@ export class RadiusServer extends $kinds.KindObject<
   static readonly KIND: "auth/radius-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `1812`. */
   get port(): number | null;
   /**
@@ -363,17 +442,40 @@ export class RemoteRoleRoleInfo extends $kinds.KindObject<
   /** attribute. */
   get attribute(): string | null;
   /** console. */
-  get console(): string | null;
+  get console(): $kinds.Word<"disabled" | "tmsh"> | null;
   /** deny. */
-  get deny(): string | null;
+  get deny(): boolean | null;
   /** description. */
   get description(): string | null;
   /** line-order. */
   get lineOrder(): number | null;
   /** role. */
-  get role(): string | null;
+  get role():
+    | $kinds.Word<
+      | "acceleration-policy-editor"
+      | "admin"
+      | "fraud-protection-manager"
+      | "application-editor"
+      | "auditor"
+      | "certificate-manager"
+      | "firewall-manager"
+      | "guest"
+      | "irule-manager"
+      | "log-manager"
+      | "manager"
+      | "no-access"
+      | "operator"
+      | "resource-admin"
+      | "user-manager"
+      | "web-application-security-administrator"
+      | "web-application-security-editor"
+      | "web-application-security-operations-administrator"
+    >
+    | null;
   /** user-partition. */
-  get userPartition(): string | null;
+  get userPartition(): Partition | null;
+  /** The full path that `userPartition` gives, also if the load did not read the object. */
+  get userPartitionName(): string | null;
 }
 
 /**
@@ -387,13 +489,35 @@ export class RemoteUser extends $kinds.KindObject<
   static readonly KIND: "auth/remote-user";
   static readonly ACCESS: "read";
   /** default-partition. */
-  get defaultPartition(): string | null;
+  get defaultPartition(): Partition | "all" | null;
+  /** The full path that `defaultPartition` gives, also if the load did not read the object. */
+  get defaultPartitionName(): string | null;
   /** default-role. */
-  get defaultRole(): string | null;
+  get defaultRole():
+    | $kinds.Word<
+      | "acceleration-policy-editor"
+      | "admin"
+      | "fraud-protection-manager"
+      | "application-editor"
+      | "auditor"
+      | "firewall-manager"
+      | "guest"
+      | "irule-manager"
+      | "log-manager"
+      | "manager"
+      | "no-access"
+      | "operator"
+      | "resource-admin"
+      | "user-manager"
+      | "web-application-security-administrator"
+      | "web-application-security-editor"
+      | "web-application-security-operations-administrator"
+    >
+    | null;
   /** description. */
   get description(): string | null;
   /** remote-console-access. */
-  get remoteConsoleAccess(): string | null;
+  get remoteConsoleAccess(): $kinds.Word<"disabled" | "tmsh"> | null;
 }
 
 /**
@@ -409,9 +533,19 @@ export class Source extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** fallback. */
-  get fallback(): string | null;
+  get fallback(): boolean | null;
   /** type. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "active-directory"
+      | "ldap"
+      | "local"
+      | "radius"
+      | "tacacs"
+      | "cert-ldap"
+      | "apm-auth"
+    >
+    | null;
 }
 
 /**
@@ -425,19 +559,27 @@ export class Tacacs extends $kinds.KindObject<
   static readonly KIND: "auth/tacacs";
   static readonly ACCESS: "read";
   /** accounting. Default: `send-to-first-server`. */
-  get accounting(): string | null;
+  get accounting():
+    | $kinds.Word<"send-to-first-server" | "send-to-all-servers">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** authentication. Default: `use-first-server`. */
-  get authentication(): string | null;
+  get authentication():
+    | $kinds.Word<"use-first-server" | "use-all-servers">
+    | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** encryption. Default: `enabled`. */
-  get encryption(): string | null;
+  get encryption(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** protocol. */
   get protocol(): string | null;
   /**
@@ -447,7 +589,7 @@ export class Tacacs extends $kinds.KindObject<
    */
   get secret(): never;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** service. */
   get service(): string | null;
   /** timeout. Default: `10`. */
@@ -473,7 +615,9 @@ export class User extends $kinds.KindObject<
    */
   get encryptedPassword(): never;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -487,7 +631,9 @@ export class User extends $kinds.KindObject<
    */
   get promptForPassword(): never;
   /** shell. */
-  get shell(): string | null;
-  /** session-limit. */
+  get shell(): $kinds.Word<"bash" | "tmsh"> | null;
+  /** session-limit. Default: `0`. */
   get sessionLimit(): number | null;
+  /** where. */
+  get where(): string | null;
 }

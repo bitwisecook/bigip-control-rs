@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * sys/crypto/acme-provider.
  *
- * <p>Kind <code>sys/crypto/acme-provider</code>. Access: refer.
+ * <p>Kind <code>sys/crypto/acme-provider</code>. Access: read.
  */
 public final class CryptoAcmeProvider extends TypedObject implements Named<CryptoAcmeProvider> {
     /** The kind. */
     public static final String KIND = "sys/crypto/acme-provider";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,228 @@ public final class CryptoAcmeProvider extends TypedObject implements Named<Crypt
      */
     public CryptoAcmeProvider(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * accepted-tos. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> acceptedTos() {
+        return readFlag("accepted-tos");
+    }
+
+    /**
+     * account-action. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AccountAction> accountAction() {
+        return readWord("account-action", AccountAction.values());
+    }
+
+    /**
+     * account-key.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslKey> accountKey() {
+        return accountKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #accountKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslKey>> accountKeyLink() {
+        return readLink("account-key", FileSslKey.class);
+    }
+
+    /**
+     * account-status.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> accountStatus() {
+        return readText("account-status");
+    }
+
+    /**
+     * account-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> accountUrl() {
+        return readText("account-url");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
+    }
+
+    /**
+     * challenge-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> challengeType() {
+        return readList("challenge-type", text -> text);
+    }
+
+    /**
+     * contacts.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> contacts() {
+        return readText("contacts");
+    }
+
+    /**
+     * crl-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslCrl> crlName() {
+        return crlNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #crlName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCrl>> crlNameLink() {
+        return readLink("crl-name", FileSslCrl.class);
+    }
+
+    /**
+     * directory-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> directoryUrl() {
+        return readText("directory-url");
+    }
+
+    /**
+     * eab-algorithm. Default: <code>HS256</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> eabAlgorithm() {
+        return readText("eab-algorithm");
+    }
+
+    /**
+     * eab-kid.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> eabKid() {
+        return readText("eab-kid");
+    }
+
+    /**
+     * internal-proxy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> internalProxy() {
+        return readText("internal-proxy");
+    }
+
+    /**
+     * trusted-ca-cert.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslCert> trustedCaCert() {
+        return trustedCaCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustedCaCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> trustedCaCertLink() {
+        return readLink("trusted-ca-cert", FileSslCert.class);
+    }
+
+    /** The words of <code>account-action</code>. */
+    public enum AccountAction implements Word {
+        /** <code>activate</code>. */
+        ACTIVATE("activate"),
+        /** <code>deactivate</code>. */
+        DEACTIVATE("deactivate"),
+        /** <code>update</code>. */
+        UPDATE("update"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AccountAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

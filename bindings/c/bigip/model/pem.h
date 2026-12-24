@@ -48,7 +48,7 @@ typedef struct bigip_pem_global_settings_analytics {
 /**
  * pem/global-settings/gx.
  *
- * Kind `pem/global-settings/gx`. Access: refer.
+ * Kind `pem/global-settings/gx`. Access: read.
  */
 typedef struct bigip_pem_global_settings_gx {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -57,7 +57,7 @@ typedef struct bigip_pem_global_settings_gx {
 /**
  * pem/global-settings/hsl-flow.
  *
- * Kind `pem/global-settings/hsl-flow`. Access: refer.
+ * Kind `pem/global-settings/hsl-flow`. Access: read.
  */
 typedef struct bigip_pem_global_settings_hsl_flow {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -66,7 +66,7 @@ typedef struct bigip_pem_global_settings_hsl_flow {
 /**
  * pem/global-settings/hsl-report.
  *
- * Kind `pem/global-settings/hsl-report`. Access: refer.
+ * Kind `pem/global-settings/hsl-report`. Access: read.
  */
 typedef struct bigip_pem_global_settings_hsl_report {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -84,7 +84,7 @@ typedef struct bigip_pem_global_settings_insert_content {
 /**
  * pem/global-settings/policy.
  *
- * Kind `pem/global-settings/policy`. Access: refer.
+ * Kind `pem/global-settings/policy`. Access: read.
  */
 typedef struct bigip_pem_global_settings_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -541,38 +541,68 @@ bigip_pem_global_settings_analytics_get_subscriber_aware(bigip_pem_global_settin
 
 /** The kind `pem/global-settings/gx`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_GX_KIND "pem/global-settings/gx"
-/** The access to `pem/global-settings/gx`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_GX_ACCESS "refer"
+/** The access to `pem/global-settings/gx`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_GX_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/gx`. */
 static inline bool bigip_pem_global_settings_gx_of(const bigip_observation *observation,
                                                    bigip_pem_global_settings_gx *object) {
     return bigip_model_of(observation, "pem/global-settings/gx", &object->observation);
+}
+/** gx-immediate-reporting. */
+static inline bigip_got
+bigip_pem_global_settings_gx_get_gx_immediate_reporting(bigip_pem_global_settings_gx object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "gx-immediate-reporting", value);
+}
+/** gx-usage-record-merge. */
+static inline bigip_got
+bigip_pem_global_settings_gx_get_gx_usage_record_merge(bigip_pem_global_settings_gx object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "gx-usage-record-merge", value);
 }
 
 // pem/global-settings/hsl-flow
 
 /** The kind `pem/global-settings/hsl-flow`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_KIND "pem/global-settings/hsl-flow"
-/** The access to `pem/global-settings/hsl-flow`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_ACCESS "refer"
+/** The access to `pem/global-settings/hsl-flow`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/hsl-flow`. */
 static inline bool
 bigip_pem_global_settings_hsl_flow_of(const bigip_observation *observation,
                                       bigip_pem_global_settings_hsl_flow *object) {
     return bigip_model_of(observation, "pem/global-settings/hsl-flow", &object->observation);
 }
+/** report-on-interim. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_flow_get_report_on_interim(bigip_pem_global_settings_hsl_flow object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "report-on-interim", value);
+}
+/** report-on-start. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_flow_get_report_on_start(bigip_pem_global_settings_hsl_flow object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "report-on-start", value);
+}
 
 // pem/global-settings/hsl-report
 
 /** The kind `pem/global-settings/hsl-report`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_KIND "pem/global-settings/hsl-report"
-/** The access to `pem/global-settings/hsl-report`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_ACCESS "refer"
+/** The access to `pem/global-settings/hsl-report`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/hsl-report`. */
 static inline bool
 bigip_pem_global_settings_hsl_report_of(const bigip_observation *observation,
                                         bigip_pem_global_settings_hsl_report *object) {
     return bigip_model_of(observation, "pem/global-settings/hsl-report", &object->observation);
+}
+/** format-version. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_report_get_format_version(bigip_pem_global_settings_hsl_report object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "format-version", value);
 }
 
 // pem/global-settings/insert-content
@@ -597,12 +627,24 @@ static inline bigip_got bigip_pem_global_settings_insert_content_get_max_duratio
 
 /** The kind `pem/global-settings/policy`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_KIND "pem/global-settings/policy"
-/** The access to `pem/global-settings/policy`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_ACCESS "refer"
+/** The access to `pem/global-settings/policy`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/policy`. */
 static inline bool bigip_pem_global_settings_policy_of(const bigip_observation *observation,
                                                        bigip_pem_global_settings_policy *object) {
     return bigip_model_of(observation, "pem/global-settings/policy", &object->observation);
+}
+/** mandatory-action-list. */
+static inline bigip_got
+bigip_pem_global_settings_policy_get_mandatory_action_list(bigip_pem_global_settings_policy object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "mandatory-action-list", value);
+}
+/** single-rule-match-mode. */
+static inline bigip_got
+bigip_pem_global_settings_policy_get_single_rule_match_mode(bigip_pem_global_settings_policy object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "single-rule-match-mode", value);
 }
 
 // pem/global-settings/quota-mgmt
@@ -659,6 +701,11 @@ static inline bigip_got
 bigip_pem_global_settings_session_mgmt_attributes_get_flow_term_on_sess_delete(
     bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
     return bigip_model_text(object.observation, "flow-term-on-sess-delete", value);
+}
+/** mode. */
+static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_get_mode(
+    bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
+    return bigip_model_text(object.observation, "mode", value);
 }
 
 // pem/global-settings/subscriber-activity-log
@@ -857,13 +904,13 @@ static inline bigip_got bigip_pem_policy_rule_get_app_service(bigip_pem_policy_r
 }
 /** dscp-marking-downlink. Default: `64`. */
 static inline bigip_got
-bigip_pem_policy_rule_get_dscp_marking_downlink(bigip_pem_policy_rule object, const char **value) {
-    return bigip_model_text(object.observation, "dscp-marking-downlink", value);
+bigip_pem_policy_rule_get_dscp_marking_downlink(bigip_pem_policy_rule object, int64_t *value) {
+    return bigip_model_integer(object.observation, "dscp-marking-downlink", value);
 }
 /** dscp-marking-uplink. Default: `64`. */
 static inline bigip_got bigip_pem_policy_rule_get_dscp_marking_uplink(bigip_pem_policy_rule object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "dscp-marking-uplink", value);
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "dscp-marking-uplink", value);
 }
 /** gate-status. Default: `enabled`. */
 static inline bigip_got bigip_pem_policy_rule_get_gate_status(bigip_pem_policy_rule object,
@@ -882,13 +929,13 @@ static inline bigip_got bigip_pem_policy_rule_get_irule(bigip_pem_policy_rule ob
 }
 /** l2-marking-downlink. Default: `8`. */
 static inline bigip_got bigip_pem_policy_rule_get_l2_marking_downlink(bigip_pem_policy_rule object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "l2-marking-downlink", value);
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "l2-marking-downlink", value);
 }
 /** l2-marking-uplink. Default: `8`. */
 static inline bigip_got bigip_pem_policy_rule_get_l2_marking_uplink(bigip_pem_policy_rule object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "l2-marking-uplink", value);
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "l2-marking-uplink", value);
 }
 /** precedence. */
 static inline bigip_got bigip_pem_policy_rule_get_precedence(bigip_pem_policy_rule object,
@@ -958,8 +1005,8 @@ static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_app_service(
 /** dscp-code. Default: `64`. */
 static inline bigip_got
 bigip_pem_policy_rule_flow_info_filter_get_dscp_code(bigip_pem_policy_rule_flow_info_filter object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "dscp-code", value);
+                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "dscp-code", value);
 }
 /** dst-ip-addr. */
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_dst_ip_addr(
@@ -1010,6 +1057,11 @@ static inline bigip_got
 bigip_pem_policy_rule_flow_info_filter_get_src_port(bigip_pem_policy_rule_flow_info_filter object,
                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "src-port", value);
+}
+/** ecn-detection. */
+static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_ecn_detection(
+    bigip_pem_policy_rule_flow_info_filter object, const char **value) {
+    return bigip_model_text(object.observation, "ecn-detection", value);
 }
 
 // pem/profile/diameter-endpoint
@@ -1090,6 +1142,21 @@ static inline bigip_got
 bigip_pem_profile_diameter_endpoint_get_supported_apps(bigip_pem_profile_diameter_endpoint object,
                                                        const char **value) {
     return bigip_model_text(object.observation, "supported-apps", value);
+}
+/** gx-session-id-prefix. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_gx_session_id_prefix(
+    bigip_pem_profile_diameter_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "gx-session-id-prefix", value);
+}
+/** gy-session-id-prefix. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_gy_session_id_prefix(
+    bigip_pem_profile_diameter_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "gy-session-id-prefix", value);
+}
+/** sd-session-id-prefix. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_sd_session_id_prefix(
+    bigip_pem_profile_diameter_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "sd-session-id-prefix", value);
 }
 
 // pem/profile/radius-aaa
@@ -1524,6 +1591,11 @@ bigip_pem_quota_mgmt_rating_group_get_request_on_install(bigip_pem_quota_mgmt_ra
                                                          const char **value) {
     return bigip_model_text(object.observation, "request-on-install", value);
 }
+/** default-breach-action. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_breach_action(
+    bigip_pem_quota_mgmt_rating_group object, const char **value) {
+    return bigip_model_text(object.observation, "default-breach-action", value);
+}
 
 // pem/reporting/format-script
 
@@ -1918,8 +1990,8 @@ static inline bigip_got bigip_pem_subscriber_get_app_service(bigip_pem_subscribe
 }
 /** ip-address-list. */
 static inline bigip_got bigip_pem_subscriber_get_ip_address_list(bigip_pem_subscriber object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "ip-address-list", value);
+                                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "ip-address-list", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_pem_subscriber_get_tm_partition(bigip_pem_subscriber object,
@@ -1983,6 +2055,12 @@ static inline bigip_got
 bigip_pem_subscriber_attribute_get_well_known_attr_id(bigip_pem_subscriber_attribute object,
                                                       const char **value) {
     return bigip_model_text(object.observation, "well-known-attr-id", value);
+}
+/** import. */
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_import(bigip_pem_subscriber_attribute object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "import", value);
 }
 
 // pem/subscribers

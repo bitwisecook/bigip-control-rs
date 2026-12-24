@@ -9,6 +9,10 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import apm as _apm
+from bigip_control.model import ltm as _ltm
+from bigip_control.model import net as _net
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -27,6 +31,38 @@ class ApiProtection(Object):
     Kind ``api-protection``. Access: refer.
     """
 
+class ProfileApiprotectionDnsMode(Word):
+    """The words of ``ProfileApiprotection.dns_mode``."""
+
+    IPV4_ONLY = "ipv4-only"
+    IPV6_ONLY = "ipv6-only"
+    IPV6_PREFER = "ipv6-prefer"
+
+class ProfileApiprotectionLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/profile/apiprotection``."""
+
+    @property
+    def access_profile(self) -> Link[_apm.ProfileAccess]:
+        """access-profile."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def default_response(self) -> Link[Response]:
+        """default-response."""
+    @property
+    def default_server(self) -> Link[Server]:
+        """default-server."""
+    @property
+    def defaults_from(self) -> Link[ProfileApiprotection]:
+        """defaults-from."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def per_request_policy(self) -> Link[_apm.PolicyAccessPolicy]:
+        """per-request-policy."""
+
 class ProfileApiprotection(Object):
     """api-protection/profile/apiprotection.
 
@@ -34,14 +70,41 @@ class ProfileApiprotection(Object):
     """
 
     @property
+    def links(self) -> ProfileApiprotectionLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_profile(self) -> _apm.ProfileAccess | None:
+        """access-profile."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def base_path(self) -> str | None:
+        """base-path."""
+    @property
     def black_white_lists(self) -> Mapping[str, ProfileApiprotectionBlackWhiteList]:
         """black-white-lists."""
     @property
     def create_security_policy(self) -> str | None:
         """create-security-policy."""
     @property
-    def dns_mode(self) -> str | None:
+    def default_response(self) -> Response | None:
+        """default-response."""
+    @property
+    def default_server(self) -> Server | None:
+        """default-server."""
+    @property
+    def defaults_from(self) -> ProfileApiprotection | str | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dns_mode(self) -> ProfileApiprotectionDnsMode | None:
         """dns-mode."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
     @property
     def last_generated_path_id(self) -> int | None:
         """last-generated-path-id."""
@@ -49,8 +112,14 @@ class ProfileApiprotection(Object):
     def max_concurrent_subsessions(self) -> int | None:
         """max-concurrent-subsessions."""
     @property
+    def openapi_version(self) -> str | None:
+        """openapi-version."""
+    @property
     def paths(self) -> Mapping[str, ProfileApiprotectionPath]:
         """paths."""
+    @property
+    def per_request_policy(self) -> _apm.PolicyAccessPolicy | None:
+        """per-request-policy."""
     @property
     def rate_limiting_configs(
         self,
@@ -69,7 +138,7 @@ class ProfileApiprotection(Object):
     def servers(self) -> Mapping[str, ProfileApiprotectionServer]:
         """servers."""
     @property
-    def use_pool(self) -> str | None:
+    def use_pool(self) -> bool | None:
         """use-pool."""
 
 class ProfileApiprotectionBlackWhiteList(Object):
@@ -78,11 +147,46 @@ class ProfileApiprotectionBlackWhiteList(Object):
     Kind ``api-protection/profile/apiprotection/black-white-lists``. Access: refer.
     """
 
+class ProfileApiprotectionPathLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/profile/apiprotection/paths``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def server(self) -> Link[Server]:
+        """server."""
+
 class ProfileApiprotectionPath(Object):
     """api-protection/profile/apiprotection/paths.
 
-    Kind ``api-protection/profile/apiprotection/paths``. Access: refer.
+    Kind ``api-protection/profile/apiprotection/paths``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileApiprotectionPathLinks:
+        """Each link of the object with its state."""
+    @property
+    def active(self) -> bool | None:
+        """active."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def method(self) -> str | None:
+        """method."""
+    @property
+    def path_id(self) -> int | None:
+        """path-id."""
+    @property
+    def server(self) -> Server | None:
+        """server."""
+    @property
+    def uri(self) -> str | None:
+        """uri."""
 
 class ProfileApiprotectionRateLimitingConfig(Object):
     """api-protection/profile/apiprotection/rate-limiting-configs.
@@ -108,11 +212,49 @@ class ProfileApiprotectionServer(Object):
     Kind ``api-protection/profile/apiprotection/servers``. Access: refer.
     """
 
+class RateLimitingConfigLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/rate-limiting-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class RateLimitingConfig(Object):
     """api-protection/rate-limiting-config.
 
-    Kind ``api-protection/rate-limiting-config``. Access: refer.
+    Kind ``api-protection/rate-limiting-config``. Access: read.
     """
+
+    @property
+    def links(self) -> RateLimitingConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def enable_quota(self) -> str | None:
+        """enable-quota. Default: ``true``."""
+    @property
+    def enable_spike_limit(self) -> str | None:
+        """enable-spike-limit. Default: ``true``."""
+    @property
+    def keys(self) -> Mapping[str, RateLimitingConfigKey]:
+        """keys."""
+    @property
+    def max_quota_requests(self) -> str | None:
+        """max-quota-requests."""
+    @property
+    def max_spike_requests(self) -> str | None:
+        """max-spike-requests."""
+    @property
+    def quota_interval(self) -> int | None:
+        """quota-interval. Default: ``1``."""
+    @property
+    def spike_interval(self) -> int | None:
+        """spike-interval. Default: ``10``."""
 
 class RateLimitingConfigKey(Object):
     """api-protection/rate-limiting-config/keys.
@@ -120,43 +262,149 @@ class RateLimitingConfigKey(Object):
     Kind ``api-protection/rate-limiting-config/keys``. Access: refer.
     """
 
+class RateLimitingKeyLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/rate-limiting-key``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class RateLimitingKey(Object):
     """api-protection/rate-limiting-key.
 
-    Kind ``api-protection/rate-limiting-key``. Access: refer.
+    Kind ``api-protection/rate-limiting-key``. Access: read.
     """
+
+    @property
+    def links(self) -> RateLimitingKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def key_name(self) -> str | None:
+        """key-name."""
+    @property
+    def key_value(self) -> str | None:
+        """key-value."""
+
+class ResponseLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/response``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class Response(Object):
     """api-protection/response.
 
-    Kind ``api-protection/response``. Access: refer.
+    Kind ``api-protection/response``. Access: read.
     """
+
+    @property
+    def links(self) -> ResponseLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def headers(self) -> Mapping[str, ResponseHeader]:
+        """headers."""
+    @property
+    def status_code(self) -> str | None:
+        """status-code."""
+    @property
+    def status_string(self) -> str | None:
+        """status-string."""
+
+class ResponseHeaderLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/response/headers``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class ResponseHeader(Object):
     """api-protection/response/headers.
 
-    Kind ``api-protection/response/headers``. Access: refer.
+    Kind ``api-protection/response/headers``. Access: read.
     """
+
+    @property
+    def links(self) -> ResponseHeaderLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def header_name(self) -> str | None:
+        """header-name."""
+    @property
+    def header_value(self) -> str | None:
+        """header-value."""
+
+class ServerLinks(ObjectLinks):
+    """The state of each link of a ``api-protection/server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile."""
 
 class Server(Object):
     """api-protection/server.
 
-    Kind ``api-protection/server``. Access: refer.
+    Kind ``api-protection/server``. Access: read.
     """
+
+    @property
+    def links(self) -> ServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def serverssl_profile(self) -> _ltm.ProfileServerSsl | None:
+        """serverssl-profile."""
+    @property
+    def url(self) -> str | None:
+        """url."""
 
 __all__ = [
     "ApiProtection",
     "ProfileApiprotection",
     "ProfileApiprotectionBlackWhiteList",
+    "ProfileApiprotectionDnsMode",
+    "ProfileApiprotectionLinks",
     "ProfileApiprotectionPath",
+    "ProfileApiprotectionPathLinks",
     "ProfileApiprotectionRateLimitingConfig",
     "ProfileApiprotectionRateLimitingKey",
     "ProfileApiprotectionResponse",
     "ProfileApiprotectionServer",
     "RateLimitingConfig",
     "RateLimitingConfigKey",
+    "RateLimitingConfigLinks",
     "RateLimitingKey",
+    "RateLimitingKeyLinks",
     "Response",
     "ResponseHeader",
+    "ResponseHeaderLinks",
+    "ResponseLinks",
     "Server",
+    "ServerLinks",
 ]

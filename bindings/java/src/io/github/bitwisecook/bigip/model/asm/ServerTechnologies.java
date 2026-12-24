@@ -48,7 +48,7 @@ public final class ServerTechnologies extends TypedObject implements Named<Serve
     }
 
     /**
-     * has-deception-responses.
+     * has-deception-responses. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -70,7 +70,7 @@ public final class ServerTechnologies extends TypedObject implements Named<Serve
     }
 
     /**
-     * is-learnable.
+     * is-learnable. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

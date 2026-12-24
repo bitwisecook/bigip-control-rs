@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,34 +42,46 @@ public final class CosGlobalSettings extends TypedObject implements Named<CosGlo
     /**
      * default-map-8021p.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultMap8021p() {
-        return readText("default-map-8021p");
+    public Links<CosMap8021p> defaultMap8021p() {
+        return readLinks("default-map-8021p", null, CosMap8021p.class);
     }
 
     /**
      * default-map-dscp.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultMapDscp() {
-        return readText("default-map-dscp");
+    public Links<CosMapDscp> defaultMapDscp() {
+        return readLinks("default-map-dscp", null, CosMapDscp.class);
     }
 
     /**
      * default-traffic-priority.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultTrafficPriority() {
-        return readText("default-traffic-priority");
+    public Optional<CosTrafficPriority> defaultTrafficPriority() {
+        return defaultTrafficPriorityLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultTrafficPriority}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<CosTrafficPriority>> defaultTrafficPriorityLink() {
+        return readLink("default-traffic-priority", CosTrafficPriority.class);
     }
 
     /**
@@ -98,7 +113,28 @@ public final class CosGlobalSettings extends TypedObject implements Named<CosGlo
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> precedence() {
-        return readText("precedence");
+    public Optional<Precedence> precedence() {
+        return readWord("precedence", Precedence.values());
+    }
+
+    /** The words of <code>precedence</code>. */
+    public enum Precedence implements Word {
+        /** <code>dscp-only</code>. */
+        DSCP_ONLY("dscp-only"),
+        /** <code>8021p-only</code>. */
+        N8021P_ONLY("8021p-only"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Precedence(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

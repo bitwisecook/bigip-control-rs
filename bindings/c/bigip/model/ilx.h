@@ -100,6 +100,11 @@ bigip_ilx_global_settings_get_debug_port_blacklist(bigip_ilx_global_settings obj
                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "debug-port-blacklist", value);
 }
+/** log-publisher. */
+static inline bigip_got
+bigip_ilx_global_settings_get_log_publisher(bigip_ilx_global_settings object, const char **value) {
+    return bigip_model_text(object.observation, "log-publisher", value);
+}
 
 // ilx/node-version
 
@@ -291,6 +296,12 @@ static inline bigip_got
 bigip_ilx_plugin_extension_get_trace_level(bigip_ilx_plugin_extension object, int64_t *value) {
     return bigip_model_integer(object.observation, "trace-level", value);
 }
+/** log-publisher. */
+static inline bigip_got
+bigip_ilx_plugin_extension_get_log_publisher(bigip_ilx_plugin_extension object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "log-publisher", value);
+}
 
 // ilx/workspace
 
@@ -317,6 +328,61 @@ static inline bigip_got bigip_ilx_workspace_get_staged_directory(bigip_ilx_works
 static inline bigip_got bigip_ilx_workspace_get_version(bigip_ilx_workspace object,
                                                         const char **value) {
     return bigip_model_text(object.observation, "version", value);
+}
+/** archive. */
+static inline bigip_got bigip_ilx_workspace_get_archive(bigip_ilx_workspace object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "archive", value);
+}
+/** ca-file. */
+static inline bigip_got bigip_ilx_workspace_get_ca_file(bigip_ilx_workspace object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "ca-file", value);
+}
+/** certificate-verification. */
+static inline bigip_got bigip_ilx_workspace_get_certificate_verification(bigip_ilx_workspace object,
+                                                                         const char **value) {
+    return bigip_model_text(object.observation, "certificate-verification", value);
+}
+/** extension. */
+static inline bigip_got bigip_ilx_workspace_get_extension(bigip_ilx_workspace object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "extension", value);
+}
+/** file. */
+static inline bigip_got bigip_ilx_workspace_get_file(bigip_ilx_workspace object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "file", value);
+}
+/** from-archive. */
+static inline bigip_got bigip_ilx_workspace_get_from_archive(bigip_ilx_workspace object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "from-archive", value);
+}
+/** from-plugin. */
+static inline bigip_got bigip_ilx_workspace_get_from_plugin(bigip_ilx_workspace object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "from-plugin", value);
+}
+/** from-uri. */
+static inline bigip_got bigip_ilx_workspace_get_from_uri(bigip_ilx_workspace object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "from-uri", value);
+}
+/** from-workspace. */
+static inline bigip_got bigip_ilx_workspace_get_from_workspace(bigip_ilx_workspace object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "from-workspace", value);
+}
+/** node-version. */
+static inline bigip_got bigip_ilx_workspace_get_node_version(bigip_ilx_workspace object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "node-version", value);
+}
+/** rule. */
+static inline bigip_got bigip_ilx_workspace_get_rule(bigip_ilx_workspace object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "rule", value);
 }
 
 #ifdef __cplusplus

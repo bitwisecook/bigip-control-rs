@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * sys/dynad/instrumentation.
  *
- * <p>Kind <code>sys/dynad/instrumentation</code>. Access: refer.
+ * <p>Kind <code>sys/dynad/instrumentation</code>. Access: read.
  */
 public final class DynadInstrumentation extends TypedObject implements Named<DynadInstrumentation> {
     /** The kind. */
     public static final String KIND = "sys/dynad/instrumentation";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,16 @@ public final class DynadInstrumentation extends TypedObject implements Named<Dyn
      */
     public DynadInstrumentation(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * active. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> active() {
+        return readText("active");
     }
 }

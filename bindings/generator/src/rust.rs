@@ -78,7 +78,7 @@ fn index_file(interface: &Interface) -> String {
          //! `bigip.view.not-recognised`.\n\n",
     );
     out.push_str(
-        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n",
+        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n#[cfg(feature = \"model-sys\")]\nmod variables;\n\n",
     );
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
     out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\npub use network::Network;\n");

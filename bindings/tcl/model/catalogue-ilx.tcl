@@ -16,6 +16,7 @@
         kind ilx/global-settings access read
         fields {
             debug_port_blacklist {debug-port-blacklist integer 1 clear_debug_port_blacklist {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
         }
     }
     NodeVersion {
@@ -26,15 +27,15 @@
     Plugin {
         kind ilx/plugin access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             disk_space {disk-space integer 1 clear_disk_space {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
-            from_workspace {from-workspace text 1 clear_from_workspace {} {}}
-            log_publisher {log-publisher text 1 clear_log_publisher {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            from_workspace {from-workspace link 1 clear_from_workspace {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             plugin_id {plugin-id integer 1 clear_plugin_id {} {}}
             revision {revision integer 1 clear_revision {} {}}
             staged_directory {staged-directory text 1 clear_staged_directory {} {}}
@@ -45,7 +46,7 @@
         kind ilx/plugin/extensions access read
         fields {
             allowed_route_domains {allowed-route-domains text 1 clear_allowed_route_domains {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             command_arguments {command-arguments text 1 clear_command_arguments {} {}}
             command_options {command-options text 1 clear_command_options {} {}}
             concurrency_mode {concurrency-mode text 1 clear_concurrency_mode {} {}}
@@ -61,14 +62,26 @@
             max_restarts {max-restarts integer 1 clear_max_restarts {} {}}
             restart_interval {restart-interval integer 1 clear_restart_interval {} {}}
             trace_level {trace-level integer 1 clear_trace_level {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
         }
     }
     Workspace {
         kind ilx/workspace access read
         fields {
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             staged_directory {staged-directory text 0 clear_staged_directory {} {}}
             version {version text 1 clear_version {} {}}
+            archive {archive text 1 clear_archive {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
+            certificate_verification {certificate-verification text 1 clear_certificate_verification {} {}}
+            extension {extension text 1 clear_extension {} {}}
+            file {file text 1 clear_file {} {}}
+            from_archive {from-archive text 1 clear_from_archive {} {}}
+            from_plugin {from-plugin link 1 clear_from_plugin {} {}}
+            from_uri {from-uri text 1 clear_from_uri {} {}}
+            from_workspace {from-workspace link 1 clear_from_workspace {} {}}
+            node_version {node-version text 1 clear_node_version {} {}}
+            rule {rule text 1 clear_rule {} {}}
         }
     }
 }

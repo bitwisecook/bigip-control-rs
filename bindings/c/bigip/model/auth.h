@@ -322,8 +322,8 @@ static inline bigip_got bigip_auth_cert_ldap_get_search_timeout(bigip_auth_cert_
 }
 /** servers. */
 static inline bigip_got bigip_auth_cert_ldap_get_servers(bigip_auth_cert_ldap object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "servers", value);
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "servers", value);
 }
 /** ssl. Default: `disabled`. */
 static inline bigip_got bigip_auth_cert_ldap_get_ssl(bigip_auth_cert_ldap object,
@@ -379,6 +379,11 @@ static inline bigip_got bigip_auth_cert_ldap_get_version(bigip_auth_cert_ldap ob
 static inline bigip_got bigip_auth_cert_ldap_get_warnings(bigip_auth_cert_ldap object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "warnings", value);
+}
+/** referrals. Default: `yes`. */
+static inline bigip_got bigip_auth_cert_ldap_get_referrals(bigip_auth_cert_ldap object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "referrals", value);
 }
 
 // auth/ldap
@@ -483,8 +488,8 @@ static inline bigip_got bigip_auth_ldap_get_search_timeout(bigip_auth_ldap objec
     return bigip_model_integer(object.observation, "search-timeout", value);
 }
 /** servers. */
-static inline bigip_got bigip_auth_ldap_get_servers(bigip_auth_ldap object, const char **value) {
-    return bigip_model_text(object.observation, "servers", value);
+static inline bigip_got bigip_auth_ldap_get_servers(bigip_auth_ldap object, bigip_names *value) {
+    return bigip_model_links(object.observation, "servers", value);
 }
 /** ssl. Default: `disabled`. */
 static inline bigip_got bigip_auth_ldap_get_ssl(bigip_auth_ldap object, const char **value) {
@@ -527,6 +532,19 @@ static inline bigip_got bigip_auth_ldap_get_version(bigip_auth_ldap object, int6
 /** warnings. Default: `enabled`. */
 static inline bigip_got bigip_auth_ldap_get_warnings(bigip_auth_ldap object, const char **value) {
     return bigip_model_text(object.observation, "warnings", value);
+}
+/** group-member-attr. */
+static inline bigip_got bigip_auth_ldap_get_group_member_attr(bigip_auth_ldap object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "group-member-attr", value);
+}
+/** include. */
+static inline bigip_got bigip_auth_ldap_get_include(bigip_auth_ldap object, const char **value) {
+    return bigip_model_text(object.observation, "include", value);
+}
+/** referrals. Default: `yes`. */
+static inline bigip_got bigip_auth_ldap_get_referrals(bigip_auth_ldap object, const char **value) {
+    return bigip_model_text(object.observation, "referrals", value);
 }
 
 // auth/login-failures
@@ -661,7 +679,7 @@ bigip_auth_password_policy_get_required_uppercase(bigip_auth_password_policy obj
                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "required-uppercase", value);
 }
-/** lockout-duration. */
+/** lockout-duration. Unit: seconds. Default: `0`. */
 static inline bigip_got
 bigip_auth_password_policy_get_lockout_duration(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "lockout-duration", value);
@@ -960,8 +978,8 @@ static inline bigip_got bigip_auth_tacacs_get_secret(bigip_auth_tacacs object, c
 }
 /** servers. */
 static inline bigip_got bigip_auth_tacacs_get_servers(bigip_auth_tacacs object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "servers", value);
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "servers", value);
 }
 /** service. */
 static inline bigip_got bigip_auth_tacacs_get_service(bigip_auth_tacacs object,
@@ -1012,9 +1030,13 @@ static inline bigip_got bigip_auth_user_get_prompt_for_password(bigip_auth_user 
 static inline bigip_got bigip_auth_user_get_shell(bigip_auth_user object, const char **value) {
     return bigip_model_text(object.observation, "shell", value);
 }
-/** session-limit. */
+/** session-limit. Default: `0`. */
 static inline bigip_got bigip_auth_user_get_session_limit(bigip_auth_user object, int64_t *value) {
     return bigip_model_integer(object.observation, "session-limit", value);
+}
+/** where. */
+static inline bigip_got bigip_auth_user_get_where(bigip_auth_user object, const char **value) {
+    return bigip_model_text(object.observation, "where", value);
 }
 
 #ifdef __cplusplus

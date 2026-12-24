@@ -10,11 +10,14 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * ltm/classification/auto-update/settings.
  *
- * <p>Kind <code>ltm/classification/auto-update/settings</code>. Access: refer.
+ * <p>Kind <code>ltm/classification/auto-update/settings</code>. Access: read.
  */
 public final class ClassificationAutoUpdateSettings extends TypedObject
         implements Named<ClassificationAutoUpdateSettings> {
@@ -22,7 +25,7 @@ public final class ClassificationAutoUpdateSettings extends TypedObject
     public static final String KIND = "ltm/classification/auto-update/settings";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,50 @@ public final class ClassificationAutoUpdateSettings extends TypedObject
      */
     public ClassificationAutoUpdateSettings(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * auto-update-interval. Default: <code>weekly</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AutoUpdateInterval> autoUpdateInterval() {
+        return readWord("auto-update-interval", AutoUpdateInterval.values());
+    }
+
+    /**
+     * enabled. Default: <code>no</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
+
+    /** The words of <code>auto-update-interval</code>. */
+    public enum AutoUpdateInterval implements Word {
+        /** <code>daily</code>. */
+        DAILY("daily"),
+        /** <code>monthly</code>. */
+        MONTHLY("monthly"),
+        /** <code>weekly</code>. */
+        WEEKLY("weekly"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoUpdateInterval(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

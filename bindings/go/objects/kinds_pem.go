@@ -7,6 +7,7 @@ package objects
 
 import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // PEM is an object of the kind pem.
@@ -24,6 +25,26 @@ func (PEM) Kind() string { return KindPEM }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEM) Ref() Ref[PEM] { return Ref[PEM]{o.NativeKey()} }
+
+// PEMForwardingEndpointSourcePort is a word of the method SourcePort of [PEMForwardingEndpoint]. A device of a later version
+// can give another word.
+type PEMForwardingEndpointSourcePort string
+
+// The words that the catalogue has.
+const (
+	PEMForwardingEndpointSourcePortChangeObject   PEMForwardingEndpointSourcePort = "change"
+	PEMForwardingEndpointSourcePortPreserve       PEMForwardingEndpointSourcePort = "preserve"
+	PEMForwardingEndpointSourcePortPreserveStrict PEMForwardingEndpointSourcePort = "preserve-strict"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMForwardingEndpointSourcePort) Known() bool {
+	switch word {
+	case PEMForwardingEndpointSourcePortChangeObject, PEMForwardingEndpointSourcePortPreserve, PEMForwardingEndpointSourcePortPreserveStrict:
+		return true
+	}
+	return false
+}
 
 // PEMForwardingEndpoint is an object of the kind pem/forwarding-endpoint.
 //
@@ -43,8 +64,15 @@ func (o PEMForwardingEndpoint) Ref() Ref[PEMForwardingEndpoint] {
 	return Ref[PEMForwardingEndpoint]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMForwardingEndpoint) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMForwardingEndpoint.AppService] with its state.
+func (o PEMForwardingEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMForwardingEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o PEMForwardingEndpoint) Description() (string, error) { return text(o.node, "description") }
@@ -52,26 +80,41 @@ func (o PEMForwardingEndpoint) Description() (string, error) { return text(o.nod
 // EndpointType returns endpoint-type. endpoint-type. Default: transparent.
 func (o PEMForwardingEndpoint) EndpointType() (string, error) { return text(o.node, "endpoint-type") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMForwardingEndpoint) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMForwardingEndpoint.TmPartition] with its state.
+func (o PEMForwardingEndpoint) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// Pool returns pool. pool.
-func (o PEMForwardingEndpoint) Pool() (string, error) { return text(o.node, "pool") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMForwardingEndpoint) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// SNATPool returns snat-pool. snat-pool.
-func (o PEMForwardingEndpoint) SNATPool() (string, error) { return text(o.node, "snat-pool") }
+// PoolLink returns the link of [PEMForwardingEndpoint.Pool] with its state.
+func (o PEMForwardingEndpoint) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o PEMForwardingEndpoint) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// SNATPoolLink returns the link of [PEMForwardingEndpoint.SNATPool] with its state.
+func (o PEMForwardingEndpoint) SNATPoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "snat-pool")
+}
+
+// SNATPool follows the link snat-pool. snat-pool.
+func (o PEMForwardingEndpoint) SNATPool() (LTMSnatpool, error) { return o.SNATPoolLink().Get() }
 
 // SourcePort returns source-port. source-port. Default: preserve.
-func (o PEMForwardingEndpoint) SourcePort() (string, error) { return text(o.node, "source-port") }
+func (o PEMForwardingEndpoint) SourcePort() (PEMForwardingEndpointSourcePort, error) {
+	return word[PEMForwardingEndpointSourcePort](o.node, "source-port")
+}
 
 // TranslateAddress returns translate-address. translate-address. Default: disabled.
-func (o PEMForwardingEndpoint) TranslateAddress() (string, error) {
-	return text(o.node, "translate-address")
+func (o PEMForwardingEndpoint) TranslateAddress() (bool, error) {
+	return flag(o.node, "translate-address")
 }
 
 // TranslateService returns translate-service. translate-service. Default: disabled.
-func (o PEMForwardingEndpoint) TranslateService() (string, error) {
-	return text(o.node, "translate-service")
+func (o PEMForwardingEndpoint) TranslateService() (bool, error) {
+	return flag(o.node, "translate-service")
 }
 
 // PEMGlobalSettingsAnalytics is an object of the kind pem/global-settings/analytics.
@@ -93,18 +136,18 @@ func (o PEMGlobalSettingsAnalytics) Ref() Ref[PEMGlobalSettingsAnalytics] {
 }
 
 // Mode returns mode. mode. Default: disabled.
-func (o PEMGlobalSettingsAnalytics) Mode() (string, error) { return text(o.node, "mode") }
+func (o PEMGlobalSettingsAnalytics) Mode() (bool, error) { return flag(o.node, "mode") }
 
 // SubscriberAware returns subscriber-aware. subscriber-aware. Default: disabled.
-func (o PEMGlobalSettingsAnalytics) SubscriberAware() (string, error) {
-	return text(o.node, "subscriber-aware")
+func (o PEMGlobalSettingsAnalytics) SubscriberAware() (bool, error) {
+	return flag(o.node, "subscriber-aware")
 }
 
 // PEMGlobalSettingsGx is an object of the kind pem/global-settings/gx.
 //
 // pem/global-settings/gx.
 //
-// Kind pem/global-settings/gx. Access: refer.
+// Kind pem/global-settings/gx. Access: read.
 type PEMGlobalSettingsGx struct{ node }
 
 // KindPEMGlobalSettingsGx is the kind of [PEMGlobalSettingsGx], for a load.
@@ -118,11 +161,21 @@ func (o PEMGlobalSettingsGx) Ref() Ref[PEMGlobalSettingsGx] {
 	return Ref[PEMGlobalSettingsGx]{o.NativeKey()}
 }
 
+// GxImmediateReporting returns gx-immediate-reporting. gx-immediate-reporting.
+func (o PEMGlobalSettingsGx) GxImmediateReporting() (bool, error) {
+	return flag(o.node, "gx-immediate-reporting")
+}
+
+// GxUsageRecordMerge returns gx-usage-record-merge. gx-usage-record-merge.
+func (o PEMGlobalSettingsGx) GxUsageRecordMerge() (bool, error) {
+	return flag(o.node, "gx-usage-record-merge")
+}
+
 // PEMGlobalSettingsHslFlow is an object of the kind pem/global-settings/hsl-flow.
 //
 // pem/global-settings/hsl-flow.
 //
-// Kind pem/global-settings/hsl-flow. Access: refer.
+// Kind pem/global-settings/hsl-flow. Access: read.
 type PEMGlobalSettingsHslFlow struct{ node }
 
 // KindPEMGlobalSettingsHslFlow is the kind of [PEMGlobalSettingsHslFlow], for a load.
@@ -136,11 +189,21 @@ func (o PEMGlobalSettingsHslFlow) Ref() Ref[PEMGlobalSettingsHslFlow] {
 	return Ref[PEMGlobalSettingsHslFlow]{o.NativeKey()}
 }
 
+// ReportOnInterim returns report-on-interim. report-on-interim.
+func (o PEMGlobalSettingsHslFlow) ReportOnInterim() (bool, error) {
+	return flag(o.node, "report-on-interim")
+}
+
+// ReportOnStart returns report-on-start. report-on-start.
+func (o PEMGlobalSettingsHslFlow) ReportOnStart() (bool, error) {
+	return flag(o.node, "report-on-start")
+}
+
 // PEMGlobalSettingsHslReport is an object of the kind pem/global-settings/hsl-report.
 //
 // pem/global-settings/hsl-report.
 //
-// Kind pem/global-settings/hsl-report. Access: refer.
+// Kind pem/global-settings/hsl-report. Access: read.
 type PEMGlobalSettingsHslReport struct{ node }
 
 // KindPEMGlobalSettingsHslReport is the kind of [PEMGlobalSettingsHslReport], for a load.
@@ -152,6 +215,11 @@ func (PEMGlobalSettingsHslReport) Kind() string { return KindPEMGlobalSettingsHs
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMGlobalSettingsHslReport) Ref() Ref[PEMGlobalSettingsHslReport] {
 	return Ref[PEMGlobalSettingsHslReport]{o.NativeKey()}
+}
+
+// FormatVersion returns format-version. format-version.
+func (o PEMGlobalSettingsHslReport) FormatVersion() (string, error) {
+	return text(o.node, "format-version")
 }
 
 // PEMGlobalSettingsInsertContent is an object of the kind pem/global-settings/insert-content.
@@ -181,7 +249,7 @@ func (o PEMGlobalSettingsInsertContent) MaxDuration() (int64, error) {
 //
 // pem/global-settings/policy.
 //
-// Kind pem/global-settings/policy. Access: refer.
+// Kind pem/global-settings/policy. Access: read.
 type PEMGlobalSettingsPolicy struct{ node }
 
 // KindPEMGlobalSettingsPolicy is the kind of [PEMGlobalSettingsPolicy], for a load.
@@ -193,6 +261,16 @@ func (PEMGlobalSettingsPolicy) Kind() string { return KindPEMGlobalSettingsPolic
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMGlobalSettingsPolicy) Ref() Ref[PEMGlobalSettingsPolicy] {
 	return Ref[PEMGlobalSettingsPolicy]{o.NativeKey()}
+}
+
+// MandatoryActionList returns mandatory-action-list. mandatory-action-list.
+func (o PEMGlobalSettingsPolicy) MandatoryActionList() (string, error) {
+	return text(o.node, "mandatory-action-list")
+}
+
+// SingleRuleMatchMode returns single-rule-match-mode. single-rule-match-mode.
+func (o PEMGlobalSettingsPolicy) SingleRuleMatchMode() (bool, error) {
+	return flag(o.node, "single-rule-match-mode")
 }
 
 // PEMGlobalSettingsQuotaMgmt is an object of the kind pem/global-settings/quota-mgmt.
@@ -247,14 +325,17 @@ func (o PEMGlobalSettingsSessionMgmtAttributes) Ref() Ref[PEMGlobalSettingsSessi
 }
 
 // ClearOnNasReboot returns clear-on-nas-reboot. clear-on-nas-reboot. Default: disabled.
-func (o PEMGlobalSettingsSessionMgmtAttributes) ClearOnNasReboot() (string, error) {
-	return text(o.node, "clear-on-nas-reboot")
+func (o PEMGlobalSettingsSessionMgmtAttributes) ClearOnNasReboot() (bool, error) {
+	return flag(o.node, "clear-on-nas-reboot")
 }
 
 // FlowTermOnSessDelete returns flow-term-on-sess-delete. flow-term-on-sess-delete.
-func (o PEMGlobalSettingsSessionMgmtAttributes) FlowTermOnSessDelete() (string, error) {
-	return text(o.node, "flow-term-on-sess-delete")
+func (o PEMGlobalSettingsSessionMgmtAttributes) FlowTermOnSessDelete() (bool, error) {
+	return flag(o.node, "flow-term-on-sess-delete")
 }
+
+// Mode returns mode. mode.
+func (o PEMGlobalSettingsSessionMgmtAttributes) Mode() (bool, error) { return flag(o.node, "mode") }
 
 // PEMGlobalSettingsSubscriberActivityLog is an object of the kind pem/global-settings/subscriber-activity-log.
 //
@@ -281,14 +362,39 @@ func (o PEMGlobalSettingsSubscriberActivityLog) TmName() (string, error) {
 	return text(o.node, "tm-name")
 }
 
-// Publisher returns publisher. publisher.
-func (o PEMGlobalSettingsSubscriberActivityLog) Publisher() (string, error) {
-	return text(o.node, "publisher")
+// PublisherLink returns the link of [PEMGlobalSettingsSubscriberActivityLog.Publisher] with its state.
+func (o PEMGlobalSettingsSubscriberActivityLog) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o PEMGlobalSettingsSubscriberActivityLog) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
 }
 
 // StaticSubscriberIDs follows the links static-subscriber-ids. static-subscriber-ids.
 func (o PEMGlobalSettingsSubscriberActivityLog) StaticSubscriberIDs() Links[PEMSubscriber] {
 	return linksOf[PEMSubscriber](o.node, "static-subscriber-ids", "")
+}
+
+// PEMInterceptionEndpointPersistence is a word of the method Persistence of [PEMInterceptionEndpoint]. A device of a later version
+// can give another word.
+type PEMInterceptionEndpointPersistence string
+
+// The words that the catalogue has.
+const (
+	PEMInterceptionEndpointPersistenceDestinationIP PEMInterceptionEndpointPersistence = "destination-ip"
+	PEMInterceptionEndpointPersistenceDisabled      PEMInterceptionEndpointPersistence = "disabled"
+	PEMInterceptionEndpointPersistenceSourceIP      PEMInterceptionEndpointPersistence = "source-ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMInterceptionEndpointPersistence) Known() bool {
+	switch word {
+	case PEMInterceptionEndpointPersistenceDestinationIP, PEMInterceptionEndpointPersistenceDisabled, PEMInterceptionEndpointPersistenceSourceIP:
+		return true
+	}
+	return false
 }
 
 // PEMInterceptionEndpoint is an object of the kind pem/interception-endpoint.
@@ -309,17 +415,36 @@ func (o PEMInterceptionEndpoint) Ref() Ref[PEMInterceptionEndpoint] {
 	return Ref[PEMInterceptionEndpoint]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMInterceptionEndpoint) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMInterceptionEndpoint.AppService] with its state.
+func (o PEMInterceptionEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMInterceptionEndpoint) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o PEMInterceptionEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [PEMInterceptionEndpoint.TmPartition] with its state.
+func (o PEMInterceptionEndpoint) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMInterceptionEndpoint) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Persistence returns persistence. persistence. Default: disabled.
-func (o PEMInterceptionEndpoint) Persistence() (string, error) { return text(o.node, "persistence") }
+func (o PEMInterceptionEndpoint) Persistence() (PEMInterceptionEndpointPersistence, error) {
+	return word[PEMInterceptionEndpointPersistence](o.node, "persistence")
+}
 
-// Pool returns pool. pool.
-func (o PEMInterceptionEndpoint) Pool() (string, error) { return text(o.node, "pool") }
+// PoolLink returns the link of [PEMInterceptionEndpoint.Pool] with its state.
+func (o PEMInterceptionEndpoint) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
+
+// Pool follows the link pool. pool.
+func (o PEMInterceptionEndpoint) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
 // PEMIrule is an object of the kind pem/irule.
 //
@@ -337,8 +462,13 @@ func (PEMIrule) Kind() string { return KindPEMIrule }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMIrule) Ref() Ref[PEMIrule] { return Ref[PEMIrule]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o PEMIrule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMIrule.AppService] with its state.
+func (o PEMIrule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMIrule) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Check returns check. check.
 func (o PEMIrule) Check() (string, error) { return text(o.node, "check") }
@@ -365,21 +495,41 @@ func (PEMListener) Kind() string { return KindPEMListener }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMListener) Ref() Ref[PEMListener] { return Ref[PEMListener]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o PEMListener) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMListener.AppService] with its state.
+func (o PEMListener) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMListener) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o PEMListener) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMListener) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMListener.TmPartition] with its state.
+func (o PEMListener) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
 
-// ProfileSpm returns profile-spm. profile-spm.
-func (o PEMListener) ProfileSpm() (string, error) { return text(o.node, "profile-spm") }
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMListener) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// ProfileSubscriberMgmt returns profile-subscriber-mgmt. profile-subscriber-mgmt.
-func (o PEMListener) ProfileSubscriberMgmt() (string, error) {
-	return text(o.node, "profile-subscriber-mgmt")
+// ProfileSpmLink returns the link of [PEMListener.ProfileSpm] with its state.
+func (o PEMListener) ProfileSpmLink() Link[PEMProfileSpm] {
+	return linkOf[PEMProfileSpm](o.node, "profile-spm")
+}
+
+// ProfileSpm follows the link profile-spm. profile-spm.
+func (o PEMListener) ProfileSpm() (PEMProfileSpm, error) { return o.ProfileSpmLink().Get() }
+
+// ProfileSubscriberMgmtLink returns the link of [PEMListener.ProfileSubscriberMgmt] with its state.
+func (o PEMListener) ProfileSubscriberMgmtLink() Link[PEMProfileSubscriberMgmt] {
+	return linkOf[PEMProfileSubscriberMgmt](o.node, "profile-subscriber-mgmt")
+}
+
+// ProfileSubscriberMgmt follows the link profile-subscriber-mgmt. profile-subscriber-mgmt.
+func (o PEMListener) ProfileSubscriberMgmt() (PEMProfileSubscriberMgmt, error) {
+	return o.ProfileSubscriberMgmtLink().Get()
 }
 
 // VirtualServers follows the links virtual-servers. virtual-servers.
@@ -403,20 +553,30 @@ func (PEMPolicy) Kind() string { return KindPEMPolicy }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMPolicy) Ref() Ref[PEMPolicy] { return Ref[PEMPolicy]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o PEMPolicy) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMPolicy.AppService] with its state.
+func (o PEMPolicy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMPolicy) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o PEMPolicy) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMPolicy) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMPolicy.TmPartition] with its state.
+func (o PEMPolicy) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Status returns status. status. Default: enabled.
-func (o PEMPolicy) Status() (string, error) { return text(o.node, "status") }
+func (o PEMPolicy) Status() (bool, error) { return flag(o.node, "status") }
 
 // Transactional returns transactional. transactional. Default: disabled.
-func (o PEMPolicy) Transactional() (string, error) { return text(o.node, "transactional") }
+func (o PEMPolicy) Transactional() (bool, error) { return flag(o.node, "transactional") }
 
 // Rules returns rules. rules.
 func (o PEMPolicy) Rules() (string, error) { return text(o.node, "rules") }
@@ -437,21 +597,26 @@ func (PEMPolicyRule) Kind() string { return KindPEMPolicyRule }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMPolicyRule) Ref() Ref[PEMPolicyRule] { return Ref[PEMPolicyRule]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o PEMPolicyRule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMPolicyRule.AppService] with its state.
+func (o PEMPolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMPolicyRule) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DscpMarkingDownlink returns dscp-marking-downlink. dscp-marking-downlink. Default: 64.
-func (o PEMPolicyRule) DscpMarkingDownlink() (string, error) {
-	return text(o.node, "dscp-marking-downlink")
+func (o PEMPolicyRule) DscpMarkingDownlink() (int64, error) {
+	return integer(o.node, "dscp-marking-downlink")
 }
 
 // DscpMarkingUplink returns dscp-marking-uplink. dscp-marking-uplink. Default: 64.
-func (o PEMPolicyRule) DscpMarkingUplink() (string, error) {
-	return text(o.node, "dscp-marking-uplink")
+func (o PEMPolicyRule) DscpMarkingUplink() (int64, error) {
+	return integer(o.node, "dscp-marking-uplink")
 }
 
 // GateStatus returns gate-status. gate-status. Default: enabled.
-func (o PEMPolicyRule) GateStatus() (string, error) { return text(o.node, "gate-status") }
+func (o PEMPolicyRule) GateStatus() (bool, error) { return flag(o.node, "gate-status") }
 
 // Intercept returns intercept. intercept.
 func (o PEMPolicyRule) Intercept() (string, error) { return text(o.node, "intercept") }
@@ -460,12 +625,12 @@ func (o PEMPolicyRule) Intercept() (string, error) { return text(o.node, "interc
 func (o PEMPolicyRule) Irule() (string, error) { return text(o.node, "irule") }
 
 // L2MarkingDownlink returns l2-marking-downlink. l2-marking-downlink. Default: 8.
-func (o PEMPolicyRule) L2MarkingDownlink() (string, error) {
-	return text(o.node, "l2-marking-downlink")
+func (o PEMPolicyRule) L2MarkingDownlink() (int64, error) {
+	return integer(o.node, "l2-marking-downlink")
 }
 
 // L2MarkingUplink returns l2-marking-uplink. l2-marking-uplink. Default: 8.
-func (o PEMPolicyRule) L2MarkingUplink() (string, error) { return text(o.node, "l2-marking-uplink") }
+func (o PEMPolicyRule) L2MarkingUplink() (int64, error) { return integer(o.node, "l2-marking-uplink") }
 
 // Precedence returns precedence. precedence.
 func (o PEMPolicyRule) Precedence() (int64, error) { return integer(o.node, "precedence") }
@@ -485,8 +650,8 @@ func (o PEMPolicyRule) ServiceChain() (string, error) { return text(o.node, "ser
 func (o PEMPolicyRule) TclFilter() (string, error) { return text(o.node, "tcl-filter") }
 
 // TCPAnalyticsEnable returns tcp-analytics-enable. tcp-analytics-enable. Default: disabled.
-func (o PEMPolicyRule) TCPAnalyticsEnable() (string, error) {
-	return text(o.node, "tcp-analytics-enable")
+func (o PEMPolicyRule) TCPAnalyticsEnable() (bool, error) {
+	return flag(o.node, "tcp-analytics-enable")
 }
 
 // TCPOptimizationDownlink returns tcp-optimization-downlink. tcp-optimization-downlink.
@@ -501,6 +666,64 @@ func (o PEMPolicyRule) TCPOptimizationUplink() (string, error) {
 
 // FlowInfoFilters returns flow-info-filters. flow-info-filters.
 func (o PEMPolicyRule) FlowInfoFilters() (string, error) { return text(o.node, "flow-info-filters") }
+
+// PEMPolicyRuleFlowInfoFilterL2Endpoint is a word of the method L2Endpoint of [PEMPolicyRuleFlowInfoFilter]. A device of a later version
+// can give another word.
+type PEMPolicyRuleFlowInfoFilterL2Endpoint string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleFlowInfoFilterL2EndpointDisabled PEMPolicyRuleFlowInfoFilterL2Endpoint = "disabled"
+	PEMPolicyRuleFlowInfoFilterL2EndpointVLAN     PEMPolicyRuleFlowInfoFilterL2Endpoint = "vlan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleFlowInfoFilterL2Endpoint) Known() bool {
+	switch word {
+	case PEMPolicyRuleFlowInfoFilterL2EndpointDisabled, PEMPolicyRuleFlowInfoFilterL2EndpointVLAN:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleFlowInfoFilterOperation is a word of the method Operation of [PEMPolicyRuleFlowInfoFilter]. A device of a later version
+// can give another word.
+type PEMPolicyRuleFlowInfoFilterOperation string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleFlowInfoFilterOperationMatch   PEMPolicyRuleFlowInfoFilterOperation = "match"
+	PEMPolicyRuleFlowInfoFilterOperationNomatch PEMPolicyRuleFlowInfoFilterOperation = "nomatch"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleFlowInfoFilterOperation) Known() bool {
+	switch word {
+	case PEMPolicyRuleFlowInfoFilterOperationMatch, PEMPolicyRuleFlowInfoFilterOperationNomatch:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleFlowInfoFilterProto is a word of the method Proto of [PEMPolicyRuleFlowInfoFilter]. A device of a later version
+// can give another word.
+type PEMPolicyRuleFlowInfoFilterProto string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleFlowInfoFilterProtoTCP PEMPolicyRuleFlowInfoFilterProto = "tcp"
+	PEMPolicyRuleFlowInfoFilterProtoUDP PEMPolicyRuleFlowInfoFilterProto = "udp"
+	PEMPolicyRuleFlowInfoFilterProtoAny PEMPolicyRuleFlowInfoFilterProto = "any"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleFlowInfoFilterProto) Known() bool {
+	switch word {
+	case PEMPolicyRuleFlowInfoFilterProtoTCP, PEMPolicyRuleFlowInfoFilterProtoUDP, PEMPolicyRuleFlowInfoFilterProtoAny:
+		return true
+	}
+	return false
+}
 
 // PEMPolicyRuleFlowInfoFilter is an object of the kind pem/policy/rules/flow-info-filters.
 //
@@ -520,20 +743,34 @@ func (o PEMPolicyRuleFlowInfoFilter) Ref() Ref[PEMPolicyRuleFlowInfoFilter] {
 	return Ref[PEMPolicyRuleFlowInfoFilter]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMPolicyRuleFlowInfoFilter) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMPolicyRuleFlowInfoFilter.AppService] with its state.
+func (o PEMPolicyRuleFlowInfoFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMPolicyRuleFlowInfoFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DscpCode returns dscp-code. dscp-code. Default: 64.
-func (o PEMPolicyRuleFlowInfoFilter) DscpCode() (string, error) { return text(o.node, "dscp-code") }
+func (o PEMPolicyRuleFlowInfoFilter) DscpCode() (int64, error) { return integer(o.node, "dscp-code") }
 
 // DstIPAddr returns dst-ip-addr. dst-ip-addr.
-func (o PEMPolicyRuleFlowInfoFilter) DstIPAddr() (string, error) { return text(o.node, "dst-ip-addr") }
+func (o PEMPolicyRuleFlowInfoFilter) DstIPAddr() (model.Network, error) {
+	return network(o.node, "dst-ip-addr")
+}
 
 // DstPort returns dst-port. dst-port. Default: 0.
 func (o PEMPolicyRuleFlowInfoFilter) DstPort() (int64, error) { return integer(o.node, "dst-port") }
 
-// FromVLAN returns from-vlan. from-vlan.
-func (o PEMPolicyRuleFlowInfoFilter) FromVLAN() (string, error) { return text(o.node, "from-vlan") }
+// FromVLANLink returns the link of [PEMPolicyRuleFlowInfoFilter.FromVLAN] with its state.
+func (o PEMPolicyRuleFlowInfoFilter) FromVLANLink() Link[Object] {
+	return linkOf[Object](o.node, "from-vlan")
+}
+
+// FromVLAN follows the link from-vlan. from-vlan.
+func (o PEMPolicyRuleFlowInfoFilter) FromVLAN() (Object, error) { return o.FromVLANLink().Get() }
 
 // IPAddrType returns ip-addr-type. ip-addr-type. Default: any.
 func (o PEMPolicyRuleFlowInfoFilter) IPAddrType() (string, error) {
@@ -541,19 +778,52 @@ func (o PEMPolicyRuleFlowInfoFilter) IPAddrType() (string, error) {
 }
 
 // L2Endpoint returns l2-endpoint. l2-endpoint. Default: disabled.
-func (o PEMPolicyRuleFlowInfoFilter) L2Endpoint() (string, error) { return text(o.node, "l2-endpoint") }
+func (o PEMPolicyRuleFlowInfoFilter) L2Endpoint() (PEMPolicyRuleFlowInfoFilterL2Endpoint, error) {
+	return word[PEMPolicyRuleFlowInfoFilterL2Endpoint](o.node, "l2-endpoint")
+}
 
 // Operation returns operation. operation. Default: match.
-func (o PEMPolicyRuleFlowInfoFilter) Operation() (string, error) { return text(o.node, "operation") }
+func (o PEMPolicyRuleFlowInfoFilter) Operation() (PEMPolicyRuleFlowInfoFilterOperation, error) {
+	return word[PEMPolicyRuleFlowInfoFilterOperation](o.node, "operation")
+}
 
 // Proto returns proto. proto. Default: any.
-func (o PEMPolicyRuleFlowInfoFilter) Proto() (string, error) { return text(o.node, "proto") }
+func (o PEMPolicyRuleFlowInfoFilter) Proto() (PEMPolicyRuleFlowInfoFilterProto, error) {
+	return word[PEMPolicyRuleFlowInfoFilterProto](o.node, "proto")
+}
 
 // SrcIPAddr returns src-ip-addr. src-ip-addr.
-func (o PEMPolicyRuleFlowInfoFilter) SrcIPAddr() (string, error) { return text(o.node, "src-ip-addr") }
+func (o PEMPolicyRuleFlowInfoFilter) SrcIPAddr() (model.Network, error) {
+	return network(o.node, "src-ip-addr")
+}
 
 // SrcPort returns src-port. src-port. Default: 0.
 func (o PEMPolicyRuleFlowInfoFilter) SrcPort() (int64, error) { return integer(o.node, "src-port") }
+
+// EcnDetection returns ecn-detection. ecn-detection.
+func (o PEMPolicyRuleFlowInfoFilter) EcnDetection() (bool, error) {
+	return flag(o.node, "ecn-detection")
+}
+
+// PEMProfileDiameterEndpointSupportedApps is a word of the method SupportedApps of [PEMProfileDiameterEndpoint]. A device of a later version
+// can give another word.
+type PEMProfileDiameterEndpointSupportedApps string
+
+// The words that the catalogue has.
+const (
+	PEMProfileDiameterEndpointSupportedAppsGx PEMProfileDiameterEndpointSupportedApps = "Gx"
+	PEMProfileDiameterEndpointSupportedAppsGy PEMProfileDiameterEndpointSupportedApps = "Gy"
+	PEMProfileDiameterEndpointSupportedAppsSd PEMProfileDiameterEndpointSupportedApps = "Sd"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProfileDiameterEndpointSupportedApps) Known() bool {
+	switch word {
+	case PEMProfileDiameterEndpointSupportedAppsGx, PEMProfileDiameterEndpointSupportedAppsGy, PEMProfileDiameterEndpointSupportedAppsSd:
+		return true
+	}
+	return false
+}
 
 // PEMProfileDiameterEndpoint is an object of the kind pem/profile/diameter-endpoint.
 //
@@ -573,9 +843,14 @@ func (o PEMProfileDiameterEndpoint) Ref() Ref[PEMProfileDiameterEndpoint] {
 	return Ref[PEMProfileDiameterEndpoint]{o.NativeKey()}
 }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o PEMProfileDiameterEndpoint) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// DefaultsFromLink returns the link of [PEMProfileDiameterEndpoint.DefaultsFrom] with its state.
+func (o PEMProfileDiameterEndpoint) DefaultsFromLink() Link[PEMProfileDiameterEndpoint] {
+	return linkOf[PEMProfileDiameterEndpoint](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o PEMProfileDiameterEndpoint) DefaultsFrom() (PEMProfileDiameterEndpoint, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // DestinationHost returns destination-host. destination-host.
@@ -606,14 +881,24 @@ func (o PEMProfileDiameterEndpoint) OriginRealm() (string, error) {
 	return text(o.node, "origin-realm")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProfileDiameterEndpoint) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [PEMProfileDiameterEndpoint.TmPartition] with its state.
+func (o PEMProfileDiameterEndpoint) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PEMProtocolProfileGx returns pem-protocol-profile-gx. pem-protocol-profile-gx.
-func (o PEMProfileDiameterEndpoint) PEMProtocolProfileGx() (string, error) {
-	return text(o.node, "pem-protocol-profile-gx")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProfileDiameterEndpoint) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// PEMProtocolProfileGxLink returns the link of [PEMProfileDiameterEndpoint.PEMProtocolProfileGx] with its state.
+func (o PEMProfileDiameterEndpoint) PEMProtocolProfileGxLink() Link[PEMProtocolProfileGx] {
+	return linkOf[PEMProtocolProfileGx](o.node, "pem-protocol-profile-gx")
+}
+
+// PEMProtocolProfileGx follows the link pem-protocol-profile-gx. pem-protocol-profile-gx.
+func (o PEMProfileDiameterEndpoint) PEMProtocolProfileGx() (PEMProtocolProfileGx, error) {
+	return o.PEMProtocolProfileGxLink().Get()
 }
 
 // PEMProtocolProfileGy returns pem-protocol-profile-gy. pem-protocol-profile-gy.
@@ -627,8 +912,23 @@ func (o PEMProfileDiameterEndpoint) ProductName() (string, error) {
 }
 
 // SupportedApps returns supported-apps. supported-apps.
-func (o PEMProfileDiameterEndpoint) SupportedApps() (string, error) {
-	return text(o.node, "supported-apps")
+func (o PEMProfileDiameterEndpoint) SupportedApps() (PEMProfileDiameterEndpointSupportedApps, error) {
+	return word[PEMProfileDiameterEndpointSupportedApps](o.node, "supported-apps")
+}
+
+// GxSessionIDPrefix returns gx-session-id-prefix. gx-session-id-prefix.
+func (o PEMProfileDiameterEndpoint) GxSessionIDPrefix() (string, error) {
+	return text(o.node, "gx-session-id-prefix")
+}
+
+// GySessionIDPrefix returns gy-session-id-prefix. gy-session-id-prefix.
+func (o PEMProfileDiameterEndpoint) GySessionIDPrefix() (string, error) {
+	return text(o.node, "gy-session-id-prefix")
+}
+
+// SdSessionIDPrefix returns sd-session-id-prefix. sd-session-id-prefix.
+func (o PEMProfileDiameterEndpoint) SdSessionIDPrefix() (string, error) {
+	return text(o.node, "sd-session-id-prefix")
 }
 
 // PEMProfileRadiusAAA is an object of the kind pem/profile/radius-aaa.
@@ -649,17 +949,36 @@ func (o PEMProfileRadiusAAA) Ref() Ref[PEMProfileRadiusAAA] {
 	return Ref[PEMProfileRadiusAAA]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMProfileRadiusAAA) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProfileRadiusAAA.AppService] with its state.
+func (o PEMProfileRadiusAAA) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o PEMProfileRadiusAAA) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o PEMProfileRadiusAAA) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [PEMProfileRadiusAAA.DefaultsFrom] with its state.
+func (o PEMProfileRadiusAAA) DefaultsFromLink() Link[PEMProfileRadiusAAA] {
+	return linkOf[PEMProfileRadiusAAA](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o PEMProfileRadiusAAA) DefaultsFrom() (PEMProfileRadiusAAA, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // Description returns description. description.
 func (o PEMProfileRadiusAAA) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProfileRadiusAAA) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMProfileRadiusAAA.TmPartition] with its state.
+func (o PEMProfileRadiusAAA) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProfileRadiusAAA) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o PEMProfileRadiusAAA) Password() (string, error) { return text(o.node, "password") }
@@ -693,11 +1012,21 @@ func (PEMProfileSpm) Kind() string { return KindPEMProfileSpm }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMProfileSpm) Ref() Ref[PEMProfileSpm] { return Ref[PEMProfileSpm]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o PEMProfileSpm) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProfileSpm.AppService] with its state.
+func (o PEMProfileSpm) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o PEMProfileSpm) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// AppService follows the link app-service. app-service.
+func (o PEMProfileSpm) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DefaultsFromLink returns the link of [PEMProfileSpm.DefaultsFrom] with its state.
+func (o PEMProfileSpm) DefaultsFromLink() Link[PEMProfileSpm] {
+	return linkOf[PEMProfileSpm](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o PEMProfileSpm) DefaultsFrom() (PEMProfileSpm, error) { return o.DefaultsFromLink().Get() }
 
 // Description returns description. description.
 func (o PEMProfileSpm) Description() (string, error) { return text(o.node, "description") }
@@ -705,11 +1034,21 @@ func (o PEMProfileSpm) Description() (string, error) { return text(o.node, "desc
 // FastPEM returns fast-pem. fast-pem. Default: enabled.
 func (o PEMProfileSpm) FastPEM() (string, error) { return text(o.node, "fast-pem") }
 
-// FastVsName returns fast-vs-name. fast-vs-name.
-func (o PEMProfileSpm) FastVsName() (string, error) { return text(o.node, "fast-vs-name") }
+// FastVsNameLink returns the link of [PEMProfileSpm.FastVsName] with its state.
+func (o PEMProfileSpm) FastVsNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "fast-vs-name")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProfileSpm) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// FastVsName follows the link fast-vs-name. fast-vs-name.
+func (o PEMProfileSpm) FastVsName() (LTMVirtual, error) { return o.FastVsNameLink().Get() }
+
+// TmPartitionLink returns the link of [PEMProfileSpm.TmPartition] with its state.
+func (o PEMProfileSpm) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProfileSpm) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // GlobalPoliciesHighPrecedence follows the links global-policies-high-precedence. global-policies-high-precedence.
 func (o PEMProfileSpm) GlobalPoliciesHighPrecedence() Links[PEMPolicy] {
@@ -744,28 +1083,76 @@ func (o PEMProfileSubscriberMgmt) Ref() Ref[PEMProfileSubscriberMgmt] {
 	return Ref[PEMProfileSubscriberMgmt]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMProfileSubscriberMgmt) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProfileSubscriberMgmt.AppService] with its state.
+func (o PEMProfileSubscriberMgmt) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o PEMProfileSubscriberMgmt) DefaultsFrom() (string, error) {
-	return text(o.node, "defaults-from")
+// AppService follows the link app-service. app-service.
+func (o PEMProfileSubscriberMgmt) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultsFromLink returns the link of [PEMProfileSubscriberMgmt.DefaultsFrom] with its state.
+func (o PEMProfileSubscriberMgmt) DefaultsFromLink() Link[PEMProfileSubscriberMgmt] {
+	return linkOf[PEMProfileSubscriberMgmt](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o PEMProfileSubscriberMgmt) DefaultsFrom() (PEMProfileSubscriberMgmt, error) {
+	return o.DefaultsFromLink().Get()
 }
 
 // Description returns description. description.
 func (o PEMProfileSubscriberMgmt) Description() (string, error) { return text(o.node, "description") }
 
 // DropUnknownTrafficFromServerSide returns drop-unknown-traffic-from-server-side. drop-unknown-traffic-from-server-side.
-func (o PEMProfileSubscriberMgmt) DropUnknownTrafficFromServerSide() (string, error) {
-	return text(o.node, "drop-unknown-traffic-from-server-side")
+func (o PEMProfileSubscriberMgmt) DropUnknownTrafficFromServerSide() (bool, error) {
+	return flag(o.node, "drop-unknown-traffic-from-server-side")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProfileSubscriberMgmt) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMProfileSubscriberMgmt.TmPartition] with its state.
+func (o PEMProfileSubscriberMgmt) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProfileSubscriberMgmt) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SessCreationFromServerSide returns sess-creation-from-server-side. sess-creation-from-server-side. Default: enabled.
-func (o PEMProfileSubscriberMgmt) SessCreationFromServerSide() (string, error) {
-	return text(o.node, "sess-creation-from-server-side")
+func (o PEMProfileSubscriberMgmt) SessCreationFromServerSide() (bool, error) {
+	return flag(o.node, "sess-creation-from-server-side")
+}
+
+// PEMProtocolDiameterAvpDataType is a word of the method DataType of [PEMProtocolDiameterAvp]. A device of a later version
+// can give another word.
+type PEMProtocolDiameterAvpDataType string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolDiameterAvpDataTypeEnumerated  PEMProtocolDiameterAvpDataType = "enumerated"
+	PEMProtocolDiameterAvpDataTypeFloat32     PEMProtocolDiameterAvpDataType = "float32"
+	PEMProtocolDiameterAvpDataTypeFloat64     PEMProtocolDiameterAvpDataType = "float64"
+	PEMProtocolDiameterAvpDataTypeGrouped     PEMProtocolDiameterAvpDataType = "grouped"
+	PEMProtocolDiameterAvpDataTypeInteger32   PEMProtocolDiameterAvpDataType = "integer32"
+	PEMProtocolDiameterAvpDataTypeInteger64   PEMProtocolDiameterAvpDataType = "integer64"
+	PEMProtocolDiameterAvpDataTypeOctetstring PEMProtocolDiameterAvpDataType = "octetstring"
+	PEMProtocolDiameterAvpDataTypeRatType     PEMProtocolDiameterAvpDataType = "rat-type"
+	PEMProtocolDiameterAvpDataTypeTime        PEMProtocolDiameterAvpDataType = "time"
+	PEMProtocolDiameterAvpDataTypeUnsigned32  PEMProtocolDiameterAvpDataType = "unsigned32"
+	PEMProtocolDiameterAvpDataTypeUnsigned64  PEMProtocolDiameterAvpDataType = "unsigned64"
+	PEMProtocolDiameterAvpDataTypeUtf8string  PEMProtocolDiameterAvpDataType = "utf8string"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolDiameterAvpDataType) Known() bool {
+	switch word {
+	case PEMProtocolDiameterAvpDataTypeEnumerated, PEMProtocolDiameterAvpDataTypeFloat32, PEMProtocolDiameterAvpDataTypeFloat64, PEMProtocolDiameterAvpDataTypeGrouped, PEMProtocolDiameterAvpDataTypeInteger32, PEMProtocolDiameterAvpDataTypeInteger64, PEMProtocolDiameterAvpDataTypeOctetstring, PEMProtocolDiameterAvpDataTypeRatType, PEMProtocolDiameterAvpDataTypeTime, PEMProtocolDiameterAvpDataTypeUnsigned32, PEMProtocolDiameterAvpDataTypeUnsigned64, PEMProtocolDiameterAvpDataTypeUtf8string:
+		return true
+	}
+	return false
 }
 
 // PEMProtocolDiameterAvp is an object of the kind pem/protocol/diameter-avp.
@@ -786,14 +1173,23 @@ func (o PEMProtocolDiameterAvp) Ref() Ref[PEMProtocolDiameterAvp] {
 	return Ref[PEMProtocolDiameterAvp]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMProtocolDiameterAvp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProtocolDiameterAvp.AppService] with its state.
+func (o PEMProtocolDiameterAvp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolDiameterAvp) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // AvpCode returns avp-code. avp-code. Default: 1.
 func (o PEMProtocolDiameterAvp) AvpCode() (int64, error) { return integer(o.node, "avp-code") }
 
 // DataType returns data-type. data-type. Default: octetstring.
-func (o PEMProtocolDiameterAvp) DataType() (string, error) { return text(o.node, "data-type") }
+func (o PEMProtocolDiameterAvp) DataType() (PEMProtocolDiameterAvpDataType, error) {
+	return word[PEMProtocolDiameterAvpDataType](o.node, "data-type")
+}
 
 // Description returns description. description.
 func (o PEMProtocolDiameterAvp) Description() (string, error) { return text(o.node, "description") }
@@ -804,8 +1200,15 @@ func (o PEMProtocolDiameterAvp) Length() (int64, error) { return integer(o.node,
 // ParentAvp returns parent-avp. parent-avp.
 func (o PEMProtocolDiameterAvp) ParentAvp() (string, error) { return text(o.node, "parent-avp") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProtocolDiameterAvp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMProtocolDiameterAvp.TmPartition] with its state.
+func (o PEMProtocolDiameterAvp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProtocolDiameterAvp) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // VendorID returns vendor-id. vendor-id.
 func (o PEMProtocolDiameterAvp) VendorID() (int64, error) { return integer(o.node, "vendor-id") }
@@ -846,14 +1249,47 @@ func (o PEMProtocolProfileGx) Ref() Ref[PEMProtocolProfileGx] {
 	return Ref[PEMProtocolProfileGx]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMProtocolProfileGx) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProtocolProfileGx.AppService] with its state.
+func (o PEMProtocolProfileGx) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolProfileGx) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o PEMProtocolProfileGx) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProtocolProfileGx) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMProtocolProfileGx.TmPartition] with its state.
+func (o PEMProtocolProfileGx) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProtocolProfileGx) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// PEMProtocolProfileRadiusSubscriberIDType is a word of the method SubscriberIDType of [PEMProtocolProfileRadius]. A device of a later version
+// can give another word.
+type PEMProtocolProfileRadiusSubscriberIDType string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileRadiusSubscriberIDTypeE164    PEMProtocolProfileRadiusSubscriberIDType = "e164"
+	PEMProtocolProfileRadiusSubscriberIDTypeImsi    PEMProtocolProfileRadiusSubscriberIDType = "imsi"
+	PEMProtocolProfileRadiusSubscriberIDTypeNai     PEMProtocolProfileRadiusSubscriberIDType = "nai"
+	PEMProtocolProfileRadiusSubscriberIDTypePrivate PEMProtocolProfileRadiusSubscriberIDType = "private"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileRadiusSubscriberIDType) Known() bool {
+	switch word {
+	case PEMProtocolProfileRadiusSubscriberIDTypeE164, PEMProtocolProfileRadiusSubscriberIDTypeImsi, PEMProtocolProfileRadiusSubscriberIDTypeNai, PEMProtocolProfileRadiusSubscriberIDTypePrivate:
+		return true
+	}
+	return false
+}
 
 // PEMProtocolProfileRadius is an object of the kind pem/protocol/profile/radius.
 //
@@ -873,18 +1309,58 @@ func (o PEMProtocolProfileRadius) Ref() Ref[PEMProtocolProfileRadius] {
 	return Ref[PEMProtocolProfileRadius]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMProtocolProfileRadius) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProtocolProfileRadius.AppService] with its state.
+func (o PEMProtocolProfileRadius) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolProfileRadius) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o PEMProtocolProfileRadius) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProtocolProfileRadius) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMProtocolProfileRadius.TmPartition] with its state.
+func (o PEMProtocolProfileRadius) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProtocolProfileRadius) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SubscriberIDType returns subscriber-id-type. subscriber-id-type. Default: e164.
-func (o PEMProtocolProfileRadius) SubscriberIDType() (string, error) {
-	return text(o.node, "subscriber-id-type")
+func (o PEMProtocolProfileRadius) SubscriberIDType() (PEMProtocolProfileRadiusSubscriberIDType, error) {
+	return word[PEMProtocolProfileRadiusSubscriberIDType](o.node, "subscriber-id-type")
+}
+
+// PEMProtocolRadiusAvpDataType is a word of the method DataType of [PEMProtocolRadiusAvp]. A device of a later version
+// can give another word.
+type PEMProtocolRadiusAvpDataType string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolRadiusAvpDataTypeN3gppRatType          PEMProtocolRadiusAvpDataType = "3gpp-rat-type"
+	PEMProtocolRadiusAvpDataTypeN3gppUserLocationInfo PEMProtocolRadiusAvpDataType = "3gpp-user-location-info"
+	PEMProtocolRadiusAvpDataTypeInteger               PEMProtocolRadiusAvpDataType = "integer"
+	PEMProtocolRadiusAvpDataTypeIpaddr                PEMProtocolRadiusAvpDataType = "ipaddr"
+	PEMProtocolRadiusAvpDataTypeIpv6addr              PEMProtocolRadiusAvpDataType = "ipv6addr"
+	PEMProtocolRadiusAvpDataTypeIpv6prefix            PEMProtocolRadiusAvpDataType = "ipv6prefix"
+	PEMProtocolRadiusAvpDataTypeOctet                 PEMProtocolRadiusAvpDataType = "octet"
+	PEMProtocolRadiusAvpDataTypeString                PEMProtocolRadiusAvpDataType = "string"
+	PEMProtocolRadiusAvpDataTypeTime                  PEMProtocolRadiusAvpDataType = "time"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolRadiusAvpDataType) Known() bool {
+	switch word {
+	case PEMProtocolRadiusAvpDataTypeN3gppRatType, PEMProtocolRadiusAvpDataTypeN3gppUserLocationInfo, PEMProtocolRadiusAvpDataTypeInteger, PEMProtocolRadiusAvpDataTypeIpaddr, PEMProtocolRadiusAvpDataTypeIpv6addr, PEMProtocolRadiusAvpDataTypeIpv6prefix, PEMProtocolRadiusAvpDataTypeOctet, PEMProtocolRadiusAvpDataTypeString, PEMProtocolRadiusAvpDataTypeTime:
+		return true
+	}
+	return false
 }
 
 // PEMProtocolRadiusAvp is an object of the kind pem/protocol/radius-avp.
@@ -905,11 +1381,20 @@ func (o PEMProtocolRadiusAvp) Ref() Ref[PEMProtocolRadiusAvp] {
 	return Ref[PEMProtocolRadiusAvp]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMProtocolRadiusAvp) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMProtocolRadiusAvp.AppService] with its state.
+func (o PEMProtocolRadiusAvp) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolRadiusAvp) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DataType returns data-type. data-type. Default: string.
-func (o PEMProtocolRadiusAvp) DataType() (string, error) { return text(o.node, "data-type") }
+func (o PEMProtocolRadiusAvp) DataType() (PEMProtocolRadiusAvpDataType, error) {
+	return word[PEMProtocolRadiusAvpDataType](o.node, "data-type")
+}
 
 // Description returns description. description.
 func (o PEMProtocolRadiusAvp) Description() (string, error) { return text(o.node, "description") }
@@ -920,8 +1405,13 @@ func (o PEMProtocolRadiusAvp) MaxLength() (int64, error) { return integer(o.node
 // MinLength returns min-length. min-length. Default: 1.
 func (o PEMProtocolRadiusAvp) MinLength() (int64, error) { return integer(o.node, "min-length") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMProtocolRadiusAvp) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMProtocolRadiusAvp.TmPartition] with its state.
+func (o PEMProtocolRadiusAvp) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMProtocolRadiusAvp) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Type returns type. type. Default: 1.
 func (o PEMProtocolRadiusAvp) Type() (int64, error) { return integer(o.node, "type") }
@@ -931,6 +1421,26 @@ func (o PEMProtocolRadiusAvp) VendorID() (int64, error) { return integer(o.node,
 
 // VendorType returns vendor-type. vendor-type.
 func (o PEMProtocolRadiusAvp) VendorType() (int64, error) { return integer(o.node, "vendor-type") }
+
+// PEMQuotaMgmtRatingGroupDefaultBreachAction is a word of the method DefaultBreachAction of [PEMQuotaMgmtRatingGroup]. A device of a later version
+// can give another word.
+type PEMQuotaMgmtRatingGroupDefaultBreachAction string
+
+// The words that the catalogue has.
+const (
+	PEMQuotaMgmtRatingGroupDefaultBreachActionTerminate PEMQuotaMgmtRatingGroupDefaultBreachAction = "terminate"
+	PEMQuotaMgmtRatingGroupDefaultBreachActionAllow     PEMQuotaMgmtRatingGroupDefaultBreachAction = "allow"
+	PEMQuotaMgmtRatingGroupDefaultBreachActionRedirect  PEMQuotaMgmtRatingGroupDefaultBreachAction = "redirect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMQuotaMgmtRatingGroupDefaultBreachAction) Known() bool {
+	switch word {
+	case PEMQuotaMgmtRatingGroupDefaultBreachActionTerminate, PEMQuotaMgmtRatingGroupDefaultBreachActionAllow, PEMQuotaMgmtRatingGroupDefaultBreachActionRedirect:
+		return true
+	}
+	return false
+}
 
 // PEMQuotaMgmtRatingGroup is an object of the kind pem/quota-mgmt/rating-group.
 //
@@ -950,8 +1460,15 @@ func (o PEMQuotaMgmtRatingGroup) Ref() Ref[PEMQuotaMgmtRatingGroup] {
 	return Ref[PEMQuotaMgmtRatingGroup]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMQuotaMgmtRatingGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMQuotaMgmtRatingGroup.AppService] with its state.
+func (o PEMQuotaMgmtRatingGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMQuotaMgmtRatingGroup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DefaultForwardingEndpoint returns default-forwarding-endpoint. default-forwarding-endpoint.
 func (o PEMQuotaMgmtRatingGroup) DefaultForwardingEndpoint() (string, error) {
@@ -981,8 +1498,15 @@ func (o PEMQuotaMgmtRatingGroup) DefaultValidityTime() (int64, error) {
 // Description returns description. description.
 func (o PEMQuotaMgmtRatingGroup) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMQuotaMgmtRatingGroup) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMQuotaMgmtRatingGroup.TmPartition] with its state.
+func (o PEMQuotaMgmtRatingGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMQuotaMgmtRatingGroup) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RatingGroupID returns rating-group-id. rating-group-id.
 func (o PEMQuotaMgmtRatingGroup) RatingGroupID() (int64, error) {
@@ -990,8 +1514,13 @@ func (o PEMQuotaMgmtRatingGroup) RatingGroupID() (int64, error) {
 }
 
 // RequestOnInstall returns request-on-install. request-on-install. Default: no.
-func (o PEMQuotaMgmtRatingGroup) RequestOnInstall() (string, error) {
-	return text(o.node, "request-on-install")
+func (o PEMQuotaMgmtRatingGroup) RequestOnInstall() (bool, error) {
+	return flag(o.node, "request-on-install")
+}
+
+// DefaultBreachAction returns default-breach-action. default-breach-action.
+func (o PEMQuotaMgmtRatingGroup) DefaultBreachAction() (PEMQuotaMgmtRatingGroupDefaultBreachAction, error) {
+	return word[PEMQuotaMgmtRatingGroupDefaultBreachAction](o.node, "default-breach-action")
 }
 
 // PEMReportingFormatScript is an object of the kind pem/reporting/format-script.
@@ -1012,8 +1541,15 @@ func (o PEMReportingFormatScript) Ref() Ref[PEMReportingFormatScript] {
 	return Ref[PEMReportingFormatScript]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMReportingFormatScript) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMReportingFormatScript.AppService] with its state.
+func (o PEMReportingFormatScript) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMReportingFormatScript) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Definition returns definition. definition.
 func (o PEMReportingFormatScript) Definition() (string, error) { return text(o.node, "definition") }
@@ -1021,8 +1557,15 @@ func (o PEMReportingFormatScript) Definition() (string, error) { return text(o.n
 // Description returns description. description.
 func (o PEMReportingFormatScript) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMReportingFormatScript) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMReportingFormatScript.TmPartition] with its state.
+func (o PEMReportingFormatScript) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMReportingFormatScript) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PEMServiceChainEndpoint is an object of the kind pem/service-chain-endpoint.
 //
@@ -1042,11 +1585,25 @@ func (o PEMServiceChainEndpoint) Ref() Ref[PEMServiceChainEndpoint] {
 	return Ref[PEMServiceChainEndpoint]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMServiceChainEndpoint) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMServiceChainEndpoint.AppService] with its state.
+func (o PEMServiceChainEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMServiceChainEndpoint) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o PEMServiceChainEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [PEMServiceChainEndpoint.TmPartition] with its state.
+func (o PEMServiceChainEndpoint) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMServiceChainEndpoint) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PEMSessiondb is an object of the kind pem/sessiondb.
 //
@@ -1385,6 +1942,31 @@ func (PEMStatsTethering) Kind() string { return KindPEMStatsTethering }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMStatsTethering) Ref() Ref[PEMStatsTethering] { return Ref[PEMStatsTethering]{o.NativeKey()} }
 
+// PEMSubscriberSubscriberIDType is a word of the method SubscriberIDType of [PEMSubscriber]. A device of a later version
+// can give another word.
+type PEMSubscriberSubscriberIDType string
+
+// The words that the catalogue has.
+const (
+	PEMSubscriberSubscriberIDTypeDHCP       PEMSubscriberSubscriberIDType = "dhcp"
+	PEMSubscriberSubscriberIDTypeDHCPCustom PEMSubscriberSubscriberIDType = "dhcp-custom"
+	PEMSubscriberSubscriberIDTypeE164       PEMSubscriberSubscriberIDType = "e164"
+	PEMSubscriberSubscriberIDTypeImsi       PEMSubscriberSubscriberIDType = "imsi"
+	PEMSubscriberSubscriberIDTypeMACAddress PEMSubscriberSubscriberIDType = "mac-address"
+	PEMSubscriberSubscriberIDTypeMACDHCP    PEMSubscriberSubscriberIDType = "mac-dhcp"
+	PEMSubscriberSubscriberIDTypeNai        PEMSubscriberSubscriberIDType = "nai"
+	PEMSubscriberSubscriberIDTypePrivate    PEMSubscriberSubscriberIDType = "private"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMSubscriberSubscriberIDType) Known() bool {
+	switch word {
+	case PEMSubscriberSubscriberIDTypeDHCP, PEMSubscriberSubscriberIDTypeDHCPCustom, PEMSubscriberSubscriberIDTypeE164, PEMSubscriberSubscriberIDTypeImsi, PEMSubscriberSubscriberIDTypeMACAddress, PEMSubscriberSubscriberIDTypeMACDHCP, PEMSubscriberSubscriberIDTypeNai, PEMSubscriberSubscriberIDTypePrivate:
+		return true
+	}
+	return false
+}
+
 // PEMSubscriber is an object of the kind pem/subscriber.
 //
 // pem/subscriber.
@@ -1401,20 +1983,59 @@ func (PEMSubscriber) Kind() string { return KindPEMSubscriber }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMSubscriber) Ref() Ref[PEMSubscriber] { return Ref[PEMSubscriber]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o PEMSubscriber) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMSubscriber.AppService] with its state.
+func (o PEMSubscriber) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMSubscriber) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // IPAddressList returns ip-address-list. ip-address-list.
-func (o PEMSubscriber) IPAddressList() (string, error) { return text(o.node, "ip-address-list") }
+func (o PEMSubscriber) IPAddressList() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "ip-address-list", orText(model.ParseAddress))
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMSubscriber) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMSubscriber.TmPartition] with its state.
+func (o PEMSubscriber) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMSubscriber) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SubscriberIDType returns subscriber-id-type. subscriber-id-type. Default: imsi.
-func (o PEMSubscriber) SubscriberIDType() (string, error) { return text(o.node, "subscriber-id-type") }
+func (o PEMSubscriber) SubscriberIDType() (PEMSubscriberSubscriberIDType, error) {
+	return word[PEMSubscriberSubscriberIDType](o.node, "subscriber-id-type")
+}
 
 // Policies follows the links policies. policies.
 func (o PEMSubscriber) Policies() Links[PEMPolicy] { return linksOf[PEMPolicy](o.node, "policies", "") }
+
+// PEMSubscriberAttributeWellKnownAttrID is a word of the method WellKnownAttrID of [PEMSubscriberAttribute]. A device of a later version
+// can give another word.
+type PEMSubscriberAttributeWellKnownAttrID string
+
+// The words that the catalogue has.
+const (
+	PEMSubscriberAttributeWellKnownAttrIDCalledStationID  PEMSubscriberAttributeWellKnownAttrID = "called-station-id"
+	PEMSubscriberAttributeWellKnownAttrIDCallingStationID PEMSubscriberAttributeWellKnownAttrID = "calling-station-id"
+	PEMSubscriberAttributeWellKnownAttrIDImeisv           PEMSubscriberAttributeWellKnownAttrID = "imeisv"
+	PEMSubscriberAttributeWellKnownAttrIDImsi             PEMSubscriberAttributeWellKnownAttrID = "imsi"
+	PEMSubscriberAttributeWellKnownAttrIDIpaddr           PEMSubscriberAttributeWellKnownAttrID = "ipaddr"
+	PEMSubscriberAttributeWellKnownAttrIDNotDefined       PEMSubscriberAttributeWellKnownAttrID = "not-defined"
+	PEMSubscriberAttributeWellKnownAttrIDSubsID           PEMSubscriberAttributeWellKnownAttrID = "subs-id"
+	PEMSubscriberAttributeWellKnownAttrIDUserLocationInfo PEMSubscriberAttributeWellKnownAttrID = "user-location-info"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMSubscriberAttributeWellKnownAttrID) Known() bool {
+	switch word {
+	case PEMSubscriberAttributeWellKnownAttrIDCalledStationID, PEMSubscriberAttributeWellKnownAttrIDCallingStationID, PEMSubscriberAttributeWellKnownAttrIDImeisv, PEMSubscriberAttributeWellKnownAttrIDImsi, PEMSubscriberAttributeWellKnownAttrIDIpaddr, PEMSubscriberAttributeWellKnownAttrIDNotDefined, PEMSubscriberAttributeWellKnownAttrIDSubsID, PEMSubscriberAttributeWellKnownAttrIDUserLocationInfo:
+		return true
+	}
+	return false
+}
 
 // PEMSubscriberAttribute is an object of the kind pem/subscriber-attribute.
 //
@@ -1434,25 +2055,42 @@ func (o PEMSubscriberAttribute) Ref() Ref[PEMSubscriberAttribute] {
 	return Ref[PEMSubscriberAttribute]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o PEMSubscriberAttribute) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [PEMSubscriberAttribute.AppService] with its state.
+func (o PEMSubscriberAttribute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMSubscriberAttribute) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o PEMSubscriberAttribute) Description() (string, error) { return text(o.node, "description") }
 
 // Export returns export. export. Default: enabled.
-func (o PEMSubscriberAttribute) Export() (string, error) { return text(o.node, "export") }
+func (o PEMSubscriberAttribute) Export() (bool, error) { return flag(o.node, "export") }
 
 // TmImport returns tm-import. tm-import. Default: enabled.
 func (o PEMSubscriberAttribute) TmImport() (string, error) { return text(o.node, "tm-import") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o PEMSubscriberAttribute) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [PEMSubscriberAttribute.TmPartition] with its state.
+func (o PEMSubscriberAttribute) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o PEMSubscriberAttribute) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // WellKnownAttrID returns well-known-attr-id. well-known-attr-id. Default: not-defined.
-func (o PEMSubscriberAttribute) WellKnownAttrID() (string, error) {
-	return text(o.node, "well-known-attr-id")
+func (o PEMSubscriberAttribute) WellKnownAttrID() (PEMSubscriberAttributeWellKnownAttrID, error) {
+	return word[PEMSubscriberAttributeWellKnownAttrID](o.node, "well-known-attr-id")
 }
+
+// Import returns import. import.
+func (o PEMSubscriberAttribute) Import() (bool, error) { return flag(o.node, "import") }
 
 // PEMSubscribers is an object of the kind pem/subscribers.
 //

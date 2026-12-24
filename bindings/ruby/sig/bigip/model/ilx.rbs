@@ -22,8 +22,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsLinks
+
         # debug-port-blacklist.
         def debug_port_blacklist: () -> Integer?
+
+        # log-publisher.
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>ilx/global-settings</tt>.
+      class GlobalSettingsLinks < ::BigIP::Model::ObjectLinks
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # ilx/node-version.
@@ -41,8 +52,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PluginLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cache-path.
         def cache_path: () -> String?
@@ -62,13 +76,13 @@ module BigIP
         def enabled?: () -> bool
 
         # from-workspace.
-        def from_workspace: () -> String?
+        def from_workspace: () -> (::BigIP::Model::Ilx::Workspace)?
 
         # log-publisher. Default: <tt>/Common/local-db-publisher</tt>.
-        def log_publisher: () -> String?
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # plugin-id. Default: <tt>0</tt>.
         def plugin_id: () -> Integer?
@@ -83,6 +97,14 @@ module BigIP
         def extensions: () -> String?
       end
 
+      # The state of each link of a <tt>ilx/plugin</tt>.
+      class PluginLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def from_workspace: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Workspace]
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # ilx/plugin/extensions.
       #
       # Kind <tt>ilx/plugin/extensions</tt>. Access: read.
@@ -90,11 +112,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PluginExtensionLinks
+
         # allowed-route-domains.
         def allowed_route_domains: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # command-arguments.
         def command_arguments: () -> String?
@@ -103,7 +128,7 @@ module BigIP
         def command_options: () -> String?
 
         # concurrency-mode. Default: <tt>dedicated</tt>.
-        def concurrency_mode: () -> String?
+        def concurrency_mode: () -> (:dedicated | :single | String)?
 
         # data-groups.
         def data_groups: () -> String?
@@ -130,7 +155,8 @@ module BigIP
         def heartbeat_interval: () -> Integer?
 
         # ilx-logging. Default: <tt>disabled</tt>.
-        def ilx_logging: () -> String?
+        def ilx_logging: () -> bool?
+        def ilx_logging?: () -> bool
 
         # max-restarts. Default: <tt>5</tt>.
         def max_restarts: () -> Integer?
@@ -140,6 +166,15 @@ module BigIP
 
         # trace-level. Default: <tt>0</tt>.
         def trace_level: () -> Integer?
+
+        # log-publisher.
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>ilx/plugin/extensions</tt>.
+      class PluginExtensionLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # ilx/workspace.
@@ -149,14 +184,59 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WorkspaceLinks
+
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # staged-directory. The device sets it.
         def staged_directory: () -> String?
 
         # version.
         def version: () -> String?
+
+        # archive.
+        def archive: () -> String?
+
+        # ca-file.
+        def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
+
+        # certificate-verification.
+        def certificate_verification: () -> bool?
+        def certificate_verification?: () -> bool
+
+        # extension.
+        def extension: () -> String?
+
+        # file.
+        def file: () -> String?
+
+        # from-archive.
+        def from_archive: () -> String?
+
+        # from-plugin.
+        def from_plugin: () -> (::BigIP::Model::Ilx::Plugin)?
+
+        # from-uri.
+        def from_uri: () -> String?
+
+        # from-workspace.
+        def from_workspace: () -> (::BigIP::Model::Ilx::Workspace)?
+
+        # node-version.
+        def node_version: () -> String?
+
+        # rule.
+        def rule: () -> String?
+      end
+
+      # The state of each link of a <tt>ilx/workspace</tt>.
+      class WorkspaceLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def from_plugin: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Plugin]
+        def from_workspace: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Workspace]
       end
     end
   end

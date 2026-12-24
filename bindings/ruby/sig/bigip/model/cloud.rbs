@@ -33,18 +33,72 @@ module BigIP
 
       # cloud/ltm/pools.
       #
-      # Kind <tt>cloud/ltm/pools</tt>. Access: refer.
+      # Kind <tt>cloud/ltm/pools</tt>. Access: read.
       class LtmPools < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> LtmPoolsLinks
+
+        # auth-partition.
+        def auth_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # description.
+        def description: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # object-id.
+        def object_id_value: () -> Integer?
+
+        # pool-member-references.
+        def pool_member_references: () -> ::BigIP::Model::Links[::BigIP::Model::Cloud::LtmPoolMembers]
+      end
+
+      # The state of each link of a <tt>cloud/ltm/pools</tt>.
+      class LtmPoolsLinks < ::BigIP::Model::ObjectLinks
+        def auth_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pool_member_references: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cloud::LtmPoolMembers]]
       end
 
       # cloud/ltm/virtual-servers.
       #
-      # Kind <tt>cloud/ltm/virtual-servers</tt>. Access: refer.
+      # Kind <tt>cloud/ltm/virtual-servers</tt>. Access: read.
       class LtmVirtualServers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> LtmVirtualServersLinks
+
+        # address.
+        def address: () -> ::BigIP::Address?
+
+        # auth-partition.
+        def auth_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # description.
+        def description: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # object-id.
+        def object_id_value: () -> Integer?
+
+        # pool-reference.
+        def pool_reference: () -> (::BigIP::Model::Cloud::LtmPools)?
+
+        # port.
+        def port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>cloud/ltm/virtual-servers</tt>.
+      class LtmVirtualServersLinks < ::BigIP::Model::ObjectLinks
+        def auth_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pool_reference: () -> ::BigIP::Model::Link[::BigIP::Model::Cloud::LtmPools]
       end
 
       # cloud/services/iapp.

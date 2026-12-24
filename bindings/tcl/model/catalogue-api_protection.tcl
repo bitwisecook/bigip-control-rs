@@ -15,12 +15,22 @@
     ProfileApiprotection {
         kind api-protection/profile/apiprotection access read
         fields {
+            access_profile {access-profile link 1 clear_access_profile {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            base_path {base-path text 1 clear_base_path {} {}}
             black_white_lists {black-white-lists parts 1 clear_black_white_lists ::bigip::model::api_protection::ProfileApiprotectionBlackWhiteList {}}
             create_security_policy {create-security-policy text 1 clear_create_security_policy {} {}}
+            default_response {default-response link 1 clear_default_response {} {}}
+            default_server {default-server link 1 clear_default_server {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
             dns_mode {dns-mode text 1 clear_dns_mode {} {}}
+            dns_resolver {dns-resolver link 1 clear_dns_resolver {} {}}
             last_generated_path_id {last-generated-path-id integer 1 clear_last_generated_path_id {} {}}
             max_concurrent_subsessions {max-concurrent-subsessions integer 1 clear_max_concurrent_subsessions {} {}}
+            openapi_version {openapi-version text 1 clear_openapi_version {} {}}
             paths {paths parts 1 clear_paths ::bigip::model::api_protection::ProfileApiprotectionPath {}}
+            per_request_policy {per-request-policy link 1 clear_per_request_policy {} {}}
             rate_limiting_configs {rate-limiting-configs parts 1 clear_rate_limiting_configs ::bigip::model::api_protection::ProfileApiprotectionRateLimitingConfig {}}
             rate_limiting_keys {rate-limiting-keys parts 1 clear_rate_limiting_keys ::bigip::model::api_protection::ProfileApiprotectionRateLimitingKey {}}
             responses {responses parts 1 clear_responses ::bigip::model::api_protection::ProfileApiprotectionResponse {}}
@@ -35,8 +45,15 @@
         }
     }
     ProfileApiprotectionPath {
-        kind api-protection/profile/apiprotection/paths access refer
+        kind api-protection/profile/apiprotection/paths access read
         fields {
+            active {active text 1 clear_active {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            method {method text 1 clear_method {} {}}
+            path_id {path-id integer 1 clear_path_id {} {}}
+            server {server link 1 clear_server {} {}}
+            uri {uri text 1 clear_uri {} {}}
         }
     }
     ProfileApiprotectionRateLimitingConfig {
@@ -60,8 +77,17 @@
         }
     }
     RateLimitingConfig {
-        kind api-protection/rate-limiting-config access refer
+        kind api-protection/rate-limiting-config access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            enable_quota {enable-quota text 1 clear_enable_quota {} {}}
+            enable_spike_limit {enable-spike-limit text 1 clear_enable_spike_limit {} {}}
+            keys {keys parts 1 clear_keys ::bigip::model::api_protection::RateLimitingConfigKey {}}
+            max_quota_requests {max-quota-requests text 1 clear_max_quota_requests {} {}}
+            max_spike_requests {max-spike-requests text 1 clear_max_spike_requests {} {}}
+            quota_interval {quota-interval integer 1 clear_quota_interval {} {}}
+            spike_interval {spike-interval integer 1 clear_spike_interval {} {}}
         }
     }
     RateLimitingConfigKey {
@@ -70,23 +96,40 @@
         }
     }
     RateLimitingKey {
-        kind api-protection/rate-limiting-key access refer
+        kind api-protection/rate-limiting-key access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            key_name {key-name text 1 clear_key_name {} {}}
+            key_value {key-value text 1 clear_key_value {} {}}
         }
     }
     Response {
-        kind api-protection/response access refer
+        kind api-protection/response access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            body {body text 1 clear_body {} {}}
+            description {description text 1 clear_description {} {}}
+            headers {headers parts 1 clear_headers ::bigip::model::api_protection::ResponseHeader {}}
+            status_code {status-code text 1 clear_status_code {} {}}
+            status_string {status-string text 1 clear_status_string {} {}}
         }
     }
     ResponseHeader {
-        kind api-protection/response/headers access refer
+        kind api-protection/response/headers access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            header_name {header-name text 1 clear_header_name {} {}}
+            header_value {header-value text 1 clear_header_value {} {}}
         }
     }
     Server {
-        kind api-protection/server access refer
+        kind api-protection/server access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            serverssl_profile {serverssl-profile link 1 clear_serverssl_profile {} {}}
+            url {url text 1 clear_url {} {}}
         }
     }
 }

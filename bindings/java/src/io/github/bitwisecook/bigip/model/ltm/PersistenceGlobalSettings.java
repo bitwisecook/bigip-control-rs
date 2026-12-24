@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -56,8 +59,8 @@ public final class PersistenceGlobalSettings extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> destAddrLimitMode() {
-        return readText("dest-addr-limit-mode");
+    public Optional<ValueOrText<DestAddrLimitMode>> destAddrLimitMode() {
+        return readOpenWord("dest-addr-limit-mode", DestAddrLimitMode.values());
     }
 
     /**
@@ -74,11 +77,42 @@ public final class PersistenceGlobalSettings extends TypedObject
     /**
      * proxy-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyGroup() {
-        return readText("proxy-group");
+    public Optional<DataGroupInternal> proxyGroup() {
+        return proxyGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #proxyGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DataGroupInternal>> proxyGroupLink() {
+        return readLink("proxy-group", DataGroupInternal.class);
+    }
+
+    /** The words of <code>dest-addr-limit-mode</code>. */
+    public enum DestAddrLimitMode implements Word {
+        /** <code>timeout</code>. */
+        TIMEOUT("timeout"),
+        /** <code>maxcount</code>. */
+        MAXCOUNT("maxcount"),
+        ;
+
+        private final String text;
+
+        DestAddrLimitMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

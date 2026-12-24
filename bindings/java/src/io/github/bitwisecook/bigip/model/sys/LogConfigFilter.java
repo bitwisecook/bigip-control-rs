@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,12 +42,23 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
@@ -65,8 +79,8 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> level() {
-        return readText("level");
+    public Optional<Level> level() {
+        return readWord("level", Level.values());
     }
 
     /**
@@ -83,12 +97,23 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
     /**
      * publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> publisher() {
-        return readText("publisher");
+    public Optional<LogConfigPublisher> publisher() {
+        return publisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #publisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<LogConfigPublisher>> publisherLink() {
+        return readLink("publisher", LogConfigPublisher.class);
     }
 
     /**
@@ -98,7 +123,500 @@ public final class LogConfigFilter extends TypedObject implements Named<LogConfi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> source() {
-        return readText("source");
+    public Optional<ValueOrText<Source>> source() {
+        return readOpenWord("source", Source.values());
+    }
+
+    /** The words of <code>level</code>. */
+    public enum Level implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warn</code>. */
+        WARN("warn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Level(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>source</code>. */
+    public enum Source implements Word {
+        /** <code>accesscontrol</code>. */
+        ACCESSCONTROL("accesscontrol"),
+        /** <code>accessperrequest</code>. */
+        ACCESSPERREQUEST("accessperrequest"),
+        /** <code>adapt</code>. */
+        ADAPT("adapt"),
+        /** <code>adfs-proxy</code>. */
+        ADFS_PROXY("adfs-proxy"),
+        /** <code>alertd</code>. */
+        ALERTD("alertd"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>api-protection</code>. */
+        API_PROTECTION("api-protection"),
+        /** <code>apmacl</code>. */
+        APMACL("apmacl"),
+        /** <code>arp</code>. */
+        ARP("arp"),
+        /** <code>authz</code>. */
+        AUTHZ("authz"),
+        /** <code>autodiscd</code>. */
+        AUTODISCD("autodiscd"),
+        /** <code>autodosd</code>. */
+        AUTODOSD("autodosd"),
+        /** <code>avr</code>. */
+        AVR("avr"),
+        /** <code>based</code>. */
+        BASED("based"),
+        /** <code>bcm56xxd</code>. */
+        BCM56XXD("bcm56xxd"),
+        /** <code>bdosd</code>. */
+        BDOSD("bdosd"),
+        /** <code>big3d</code>. */
+        BIG3D("big3d"),
+        /** <code>big3dshim</code>. */
+        BIG3DSHIM("big3dshim"),
+        /** <code>bigd</code>. */
+        BIGD("bigd"),
+        /** <code>bigdb</code>. */
+        BIGDB("bigdb"),
+        /** <code>bigdbd</code>. */
+        BIGDBD("bigdbd"),
+        /** <code>bigpipe</code>. */
+        BIGPIPE("bigpipe"),
+        /** <code>bigstart</code>. */
+        BIGSTART("bigstart"),
+        /** <code>bp</code>. */
+        BP("bp"),
+        /** <code>keymgmtd</code>. */
+        KEYMGMTD("keymgmtd"),
+        /** <code>checkcert</code>. */
+        CHECKCERT("checkcert"),
+        /** <code>chmand</code>. */
+        CHMAND("chmand"),
+        /** <code>cifs</code>. */
+        CIFS("cifs"),
+        /** <code>clusterd</code>. */
+        CLUSTERD("clusterd"),
+        /** <code>coapi</code>. */
+        COAPI("coapi"),
+        /** <code>common</code>. */
+        COMMON("common"),
+        /** <code>common-f5logging</code>. */
+        COMMON_F5LOGGING("common-f5logging"),
+        /** <code>common-fpdd</code>. */
+        COMMON_FPDD("common-fpdd"),
+        /** <code>config-db</code>. */
+        CONFIG_DB("config-db"),
+        /** <code>connapi</code>. */
+        CONNAPI("connapi"),
+        /** <code>cs</code>. */
+        CS("cs"),
+        /** <code>cssd</code>. */
+        CSSD("cssd"),
+        /** <code>csyncd</code>. */
+        CSYNCD("csyncd"),
+        /** <code>daemon</code>. */
+        DAEMON("daemon"),
+        /** <code>debugd</code>. */
+        DEBUGD("debugd"),
+        /** <code>deflate</code>. */
+        DEFLATE("deflate"),
+        /** <code>devmgmtd</code>. */
+        DEVMGMTD("devmgmtd"),
+        /** <code>diameter</code>. */
+        DIAMETER("diameter"),
+        /** <code>dmon</code>. */
+        DMON("dmon"),
+        /** <code>dosprotect</code>. */
+        DOSPROTECT("dosprotect"),
+        /** <code>dummy</code>. */
+        DUMMY("dummy"),
+        /** <code>dwbld</code>. */
+        DWBLD("dwbld"),
+        /** <code>dynad</code>. */
+        DYNAD("dynad"),
+        /** <code>eca</code>. */
+        ECA("eca"),
+        /** <code>em-admin</code>. */
+        EM_ADMIN("em-admin"),
+        /** <code>em-alert</code>. */
+        EM_ALERT("em-alert"),
+        /** <code>em-clientlib</code>. */
+        EM_CLIENTLIB("em-clientlib"),
+        /** <code>em-common</code>. */
+        EM_COMMON("em-common"),
+        /** <code>em-device</code>. */
+        EM_DEVICE("em-device"),
+        /** <code>em-discovery</code>. */
+        EM_DISCOVERY("em-discovery"),
+        /** <code>em-file</code>. */
+        EM_FILE("em-file"),
+        /** <code>em-lib</code>. */
+        EM_LIB("em-lib"),
+        /** <code>em-report</code>. */
+        EM_REPORT("em-report"),
+        /** <code>em-stats</code>. */
+        EM_STATS("em-stats"),
+        /** <code>em-swim</code>. */
+        EM_SWIM("em-swim"),
+        /** <code>errdefsd</code>. */
+        ERRDEFSD("errdefsd"),
+        /** <code>eventd</code>. */
+        EVENTD("eventd"),
+        /** <code>evrouted</code>. */
+        EVROUTED("evrouted"),
+        /** <code>fflag</code>. */
+        FFLAG("fflag"),
+        /** <code>fips</code>. */
+        FIPS("fips"),
+        /** <code>firewall-FQDN</code>. */
+        FIREWALL_FQDN("firewall-FQDN"),
+        /** <code>firewall-nat</code>. */
+        FIREWALL_NAT("firewall-nat"),
+        /** <code>fix</code>. */
+        FIX("fix"),
+        /** <code>ftp</code>. */
+        FTP("ftp"),
+        /** <code>get-dossier</code>. */
+        GET_DOSSIER("get-dossier"),
+        /** <code>gtmd</code>. */
+        GTMD("gtmd"),
+        /** <code>gtp</code>. */
+        GTP("gtp"),
+        /** <code>guestagentd</code>. */
+        GUESTAGENTD("guestagentd"),
+        /** <code>ha</code>. */
+        HA("ha"),
+        /** <code>ha-table</code>. */
+        HA_TABLE("ha-table"),
+        /** <code>halmsg</code>. */
+        HALMSG("halmsg"),
+        /** <code>hclientd</code>. */
+        HCLIENTD("hclientd"),
+        /** <code>hornet-lib</code>. */
+        HORNET_LIB("hornet-lib"),
+        /** <code>hornet-nest</code>. */
+        HORNET_NEST("hornet-nest"),
+        /** <code>hornet-nest-flow-manager</code>. */
+        HORNET_NEST_FLOW_MANAGER("hornet-nest-flow-manager"),
+        /** <code>hornet-nest-updater</code>. */
+        HORNET_NEST_UPDATER("hornet-nest-updater"),
+        /** <code>hornet-neuron-updater</code>. */
+        HORNET_NEURON_UPDATER("hornet-neuron-updater"),
+        /** <code>hornet-server</code>. */
+        HORNET_SERVER("hornet-server"),
+        /** <code>hornet-text-client</code>. */
+        HORNET_TEXT_CLIENT("hornet-text-client"),
+        /** <code>hostagentd</code>. */
+        HOSTAGENTD("hostagentd"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>htconnector</code>. */
+        HTCONNECTOR("htconnector"),
+        /** <code>hwctl</code>. */
+        HWCTL("hwctl"),
+        /** <code>hwpd</code>. */
+        HWPD("hwpd"),
+        /** <code>icrd</code>. */
+        ICRD("icrd"),
+        /** <code>imap</code>. */
+        IMAP("imap"),
+        /** <code>ipfix</code>. */
+        IPFIX("ipfix"),
+        /** <code>ipfix-proxy</code>. */
+        IPFIX_PROXY("ipfix-proxy"),
+        /** <code>ipfixirules</code>. */
+        IPFIXIRULES("ipfixirules"),
+        /** <code>iprepd</code>. */
+        IPREPD("iprepd"),
+        /** <code>ipsec</code>. */
+        IPSEC("ipsec"),
+        /** <code>isession</code>. */
+        ISESSION("isession"),
+        /** <code>istatsd</code>. */
+        ISTATSD("istatsd"),
+        /** <code>ivs</code>. */
+        IVS("ivs"),
+        /** <code>lacpd</code>. */
+        LACPD("lacpd"),
+        /** <code>layer4</code>. */
+        LAYER4("layer4"),
+        /** <code>libhal</code>. */
+        LIBHAL("libhal"),
+        /** <code>lind</code>. */
+        LIND("lind"),
+        /** <code>lldpd</code>. */
+        LLDPD("lldpd"),
+        /** <code>localdb</code>. */
+        LOCALDB("localdb"),
+        /** <code>lopd</code>. */
+        LOPD("lopd"),
+        /** <code>lsn</code>. */
+        LSN("lsn"),
+        /** <code>lsnapi</code>. */
+        LSNAPI("lsnapi"),
+        /** <code>mamidbridged</code>. */
+        MAMIDBRIDGED("mamidbridged"),
+        /** <code>map</code>. */
+        MAP("map"),
+        /** <code>mapi</code>. */
+        MAPI("mapi"),
+        /** <code>mcp</code>. */
+        MCP("mcp"),
+        /** <code>mcpd</code>. */
+        MCPD("mcpd"),
+        /** <code>mcpd-apm</code>. */
+        MCPD_APM("mcpd-apm"),
+        /** <code>mcpd-asm</code>. */
+        MCPD_ASM("mcpd-asm"),
+        /** <code>mcpd-centmgmt</code>. */
+        MCPD_CENTMGMT("mcpd-centmgmt"),
+        /** <code>mcpd-clustering</code>. */
+        MCPD_CLUSTERING("mcpd-clustering"),
+        /** <code>mcpd-dev</code>. */
+        MCPD_DEV("mcpd-dev"),
+        /** <code>mcpd-dpi</code>. */
+        MCPD_DPI("mcpd-dpi"),
+        /** <code>mcpd-firewall</code>. */
+        MCPD_FIREWALL("mcpd-firewall"),
+        /** <code>mcpd-framework</code>. */
+        MCPD_FRAMEWORK("mcpd-framework"),
+        /** <code>mcpd-gtm</code>. */
+        MCPD_GTM("mcpd-gtm"),
+        /** <code>mcpd-ips</code>. */
+        MCPD_IPS("mcpd-ips"),
+        /** <code>mcpd-ltm</code>. */
+        MCPD_LTM("mcpd-ltm"),
+        /** <code>mcpd-net</code>. */
+        MCPD_NET("mcpd-net"),
+        /** <code>mcpd-pem</code>. */
+        MCPD_PEM("mcpd-pem"),
+        /** <code>mcpd-sys</code>. */
+        MCPD_SYS("mcpd-sys"),
+        /** <code>mcpd-wam</code>. */
+        MCPD_WAM("mcpd-wam"),
+        /** <code>mcpd-woc</code>. */
+        MCPD_WOC("mcpd-woc"),
+        /** <code>mdm</code>. */
+        MDM("mdm"),
+        /** <code>mgmt-acld</code>. */
+        MGMT_ACLD("mgmt-acld"),
+        /** <code>mr</code>. */
+        MR("mr"),
+        /** <code>mrsip</code>. */
+        MRSIP("mrsip"),
+        /** <code>msgbusd</code>. */
+        MSGBUSD("msgbusd"),
+        /** <code>mysqlhad</code>. */
+        MYSQLHAD("mysqlhad"),
+        /** <code>natstatsd</code>. */
+        NATSTATSD("natstatsd"),
+        /** <code>net</code>. */
+        NET("net"),
+        /** <code>no-source</code>. */
+        NO_SOURCE("no-source"),
+        /** <code>packet-filter</code>. */
+        PACKET_FILTER("packet-filter"),
+        /** <code>pccd</code>. */
+        PCCD("pccd"),
+        /** <code>pcp</code>. */
+        PCP("pcp"),
+        /** <code>pem</code>. */
+        PEM("pem"),
+        /** <code>pfmand</code>. */
+        PFMAND("pfmand"),
+        /** <code>pgadmind</code>. */
+        PGADMIND("pgadmind"),
+        /** <code>pkcs11d</code>. */
+        PKCS11D("pkcs11d"),
+        /** <code>pktclass</code>. */
+        PKTCLASS("pktclass"),
+        /** <code>plugin</code>. */
+        PLUGIN("plugin"),
+        /** <code>policy</code>. */
+        POLICY("policy"),
+        /** <code>pop3</code>. */
+        POP3("pop3"),
+        /** <code>portal-access</code>. */
+        PORTAL_ACCESS("portal-access"),
+        /** <code>pptp</code>. */
+        PPTP("pptp"),
+        /** <code>probe-plusplus</code>. */
+        PROBE_PLUSPLUS("probe-plusplus"),
+        /** <code>promptstatusd</code>. */
+        PROMPTSTATUSD("promptstatusd"),
+        /** <code>provisioning</code>. */
+        PROVISIONING("provisioning"),
+        /** <code>pva</code>. */
+        PVA("pva"),
+        /** <code>pvad</code>. */
+        PVAD("pvad"),
+        /** <code>qkcloud</code>. */
+        QKCLOUD("qkcloud"),
+        /** <code>radius</code>. */
+        RADIUS("radius"),
+        /** <code>ramcache</code>. */
+        RAMCACHE("ramcache"),
+        /** <code>rba</code>. */
+        RBA("rba"),
+        /** <code>rewrite</code>. */
+        REWRITE("rewrite"),
+        /** <code>rtsp</code>. */
+        RTSP("rtsp"),
+        /** <code>rules</code>. */
+        RULES("rules"),
+        /** <code>saas</code>. */
+        SAAS("saas"),
+        /** <code>saspd</code>. */
+        SASPD("saspd"),
+        /** <code>scim</code>. */
+        SCIM("scim"),
+        /** <code>scriptd</code>. */
+        SCRIPTD("scriptd"),
+        /** <code>sctp</code>. */
+        SCTP("sctp"),
+        /** <code>sdmd</code>. */
+        SDMD("sdmd"),
+        /** <code>sflow</code>. */
+        SFLOW("sflow"),
+        /** <code>shell</code>. */
+        SHELL("shell"),
+        /** <code>shmmapd</code>. */
+        SHMMAPD("shmmapd"),
+        /** <code>smtps</code>. */
+        SMTPS("smtps"),
+        /** <code>snmp</code>. */
+        SNMP("snmp"),
+        /** <code>sod</code>. */
+        SOD("sod"),
+        /** <code>spolicy</code>. */
+        SPOLICY("spolicy"),
+        /** <code>ssl</code>. */
+        SSL("ssl"),
+        /** <code>ssl-c3d</code>. */
+        SSL_C3D("ssl-c3d"),
+        /** <code>ssl-certificate</code>. */
+        SSL_CERTIFICATE("ssl-certificate"),
+        /** <code>ssl-client-auth</code>. */
+        SSL_CLIENT_AUTH("ssl-client-auth"),
+        /** <code>ssl-forward-proxy</code>. */
+        SSL_FORWARD_PROXY("ssl-forward-proxy"),
+        /** <code>ssl-handshake</code>. */
+        SSL_HANDSHAKE("ssl-handshake"),
+        /** <code>ssl-orchestrator</code>. */
+        SSL_ORCHESTRATOR("ssl-orchestrator"),
+        /** <code>sso</code>. */
+        SSO("sso"),
+        /** <code>stated</code>. */
+        STATED("stated"),
+        /** <code>statsd</code>. */
+        STATSD("statsd"),
+        /** <code>statusd</code>. */
+        STATUSD("statusd"),
+        /** <code>stmm</code>. */
+        STMM("stmm"),
+        /** <code>stpd</code>. */
+        STPD("stpd"),
+        /** <code>subagents</code>. */
+        SUBAGENTS("subagents"),
+        /** <code>swg</code>. */
+        SWG("swg"),
+        /** <code>syscall</code>. */
+        SYSCALL("syscall"),
+        /** <code>system-check</code>. */
+        SYSTEM_CHECK("system-check"),
+        /** <code>tamd</code>. */
+        TAMD("tamd"),
+        /** <code>tcl-checker</code>. */
+        TCL_CHECKER("tcl-checker"),
+        /** <code>tcpdump</code>. */
+        TCPDUMP("tcpdump"),
+        /** <code>tftp</code>. */
+        TFTP("tftp"),
+        /** <code>tmm</code>. */
+        TMM("tmm"),
+        /** <code>tmm-tcp</code>. */
+        TMM_TCP("tmm-tcp"),
+        /** <code>tmrouted</code>. */
+        TMROUTED("tmrouted"),
+        /** <code>tmsh</code>. */
+        TMSH("tmsh"),
+        /** <code>ts</code>. */
+        TS("ts"),
+        /** <code>tunnel</code>. */
+        TUNNEL("tunnel"),
+        /** <code>urlc</code>. */
+        URLC("urlc"),
+        /** <code>urldb</code>. */
+        URLDB("urldb"),
+        /** <code>urldbmgrd</code>. */
+        URLDBMGRD("urldbmgrd"),
+        /** <code>vcmpd</code>. */
+        VCMPD("vcmpd"),
+        /** <code>vdi</code>. */
+        VDI("vdi"),
+        /** <code>vxland</code>. */
+        VXLAND("vxland"),
+        /** <code>webssh</code>. */
+        WEBSSH("webssh"),
+        /** <code>websso</code>. */
+        WEBSSO("websso"),
+        /** <code>woc-plugin</code>. */
+        WOC_PLUGIN("woc-plugin"),
+        /** <code>wr-urldbd</code>. */
+        WR_URLDBD("wr-urldbd"),
+        /** <code>xconfig</code>. */
+        XCONFIG("xconfig"),
+        /** <code>xdb</code>. */
+        XDB("xdb"),
+        /** <code>zfd</code>. */
+        ZFD("zfd"),
+        /** <code>zxfrd</code>. */
+        ZXFRD("zxfrd"),
+        /** <code>gpa</code>. */
+        GPA("gpa"),
+        /** <code>cryptod</code>. */
+        CRYPTOD("cryptod"),
+        /** <code>icr-eventd</code>. */
+        ICR_EVENTD("icr-eventd"),
+        /** <code>ips</code>. */
+        IPS("ips"),
+        /** <code>dpi</code>. */
+        DPI("dpi"),
+        ;
+
+        private final String text;
+
+        Source(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

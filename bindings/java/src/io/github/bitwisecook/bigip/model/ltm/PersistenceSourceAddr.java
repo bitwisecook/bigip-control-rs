@@ -8,10 +8,15 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/persistence/source-addr.
@@ -40,23 +45,47 @@ public final class PersistenceSourceAddr extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<PersistenceSourceAddr> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PersistenceSourceAddr>> defaultsFromLink() {
+        return readLink("defaults-from", PersistenceSourceAddr.class);
     }
 
     /**
@@ -77,8 +106,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hashAlgorithm() {
-        return readText("hash-algorithm");
+    public Optional<HashAlgorithm> hashAlgorithm() {
+        return readWord("hash-algorithm", HashAlgorithm.values());
     }
 
     /**
@@ -88,8 +117,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mapProxies() {
-        return readText("map-proxies");
+    public Optional<Boolean> mapProxies() {
+        return readFlag("map-proxies");
     }
 
     /**
@@ -99,19 +128,30 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mapProxyAddress() {
-        return readText("map-proxy-address");
+    public Optional<Address> mapProxyAddress() {
+        return readAddress("map-proxy-address");
     }
 
     /**
      * map-proxy-class.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mapProxyClass() {
-        return readText("map-proxy-class");
+    public Optional<BigipObject> mapProxyClass() {
+        return mapProxyClassLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #mapProxyClass}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> mapProxyClassLink() {
+        return readLink("map-proxy-class", BigipObject.class);
     }
 
     /**
@@ -121,8 +161,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mask() {
-        return readText("mask");
+    public Optional<Address> mask() {
+        return readAddress("mask");
     }
 
     /**
@@ -132,8 +172,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matchAcrossPools() {
-        return readText("match-across-pools");
+    public Optional<Boolean> matchAcrossPools() {
+        return readFlag("match-across-pools");
     }
 
     /**
@@ -143,8 +183,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matchAcrossServices() {
-        return readText("match-across-services");
+    public Optional<Boolean> matchAcrossServices() {
+        return readFlag("match-across-services");
     }
 
     /**
@@ -154,8 +194,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matchAcrossVirtuals() {
-        return readText("match-across-virtuals");
+    public Optional<Boolean> matchAcrossVirtuals() {
+        return readFlag("match-across-virtuals");
     }
 
     /**
@@ -165,8 +205,8 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mirror() {
-        return readText("mirror");
+    public Optional<Boolean> mirror() {
+        return readFlag("mirror");
     }
 
     /**
@@ -187,19 +227,30 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> overrideConnectionLimit() {
-        return readText("override-connection-limit");
+    public Optional<Boolean> overrideConnectionLimit() {
+        return readFlag("override-connection-limit");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -209,7 +260,28 @@ public final class PersistenceSourceAddr extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timeout() {
-        return readText("timeout");
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
+
+    /** The words of <code>hash-algorithm</code>. */
+    public enum HashAlgorithm implements Word {
+        /** <code>carp</code>. */
+        CARP("carp"),
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HashAlgorithm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }
