@@ -146,6 +146,12 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
 
         let before = stored(&device, &key);
         let (units, blockers) = plan(codec, set(name, second));
+        // A merge has no fence, so the preview refuses it as the commit does.
+        if codec.name == "tmsh" && name == CODE {
+            assert_eq!(codes(&blockers), ["bigip.content.unfenced-merge"]);
+            device.state().gtm.get_mut(kind).unwrap().clear();
+            continue;
+        }
         assert_eq!(blockers, [], "{what}: change");
         send(codec, &units, "change");
         let after = stored(&device, &key);
