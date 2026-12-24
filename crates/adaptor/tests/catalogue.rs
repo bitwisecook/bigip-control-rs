@@ -234,7 +234,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 219);
+    assert_eq!(routes.len(), 226);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -323,9 +323,24 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
         ("gtm/wideip/a", tmsh, &[]),
         ("gtm/server", object, &[]),
         ("security/firewall/policy", object, &[]),
-        ("ltm/profile/client-ssl", tmsh, &made),
-        ("ltm/profile/client-ssl", part, &[]),
-        ("ltm/profile/server-ssl", tmsh, &made),
+        (
+            "ltm/profile/client-ssl",
+            part,
+            &["add-part", "remove-part", "set-member-field"],
+        ),
+        (
+            "ltm/profile/client-ssl",
+            tmsh,
+            &[
+                "add-part",
+                "create",
+                "delete",
+                "remove-part",
+                "set-field",
+                "set-member-field",
+            ],
+        ),
+        ("ltm/profile/server-ssl", tmsh, &whole),
         ("ltm/node", tmsh, &made),
         ("auth/radius-server", object, &["set-field"]),
         ("auth/radius-server", tmsh, &["set-field"]),

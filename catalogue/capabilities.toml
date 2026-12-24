@@ -1966,3 +1966,68 @@ driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# The certificate entries of a client SSL profile, and a clear of a server SSL field.
+# Each write and its revert had one commit in the audit log.
+[[capability]]
+id = "ltm/profile/client-ssl#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/server-ssl#clear-field@tmsh-transaction"
+operation = "clear-field"
+kind = "ltm/profile/server-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"

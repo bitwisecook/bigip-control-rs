@@ -409,13 +409,12 @@ fn a_delete_promises_only_what_the_public_records_allow() {
     let (back, none) = ("comes back", "no capability record for delete");
     let owned = "belongs to application service /P/app.app/app";
     let quote = "BIG-IP does not keep a double quote";
-    let part = "no capability record for add-part of ltm/profile/client-ssl";
     for (kind, name, rest, tmsh) in [
         ("ltm/pool", "/P/shop", back, Some(back)),
         ("ltm/virtual", "/P/web", back, Some(back)),
         ("ltm/node", "/P/own", back, Some(back)),
         ("ltm/profile/client-ssl", "/P/own", back, Some(back)),
-        ("ltm/profile/client-ssl", "/P/entry", part, Some(part)),
+        ("ltm/profile/client-ssl", "/P/entry", back, Some(back)),
         (ssl, "/P/default", back, Some(back)),
         (ssl, "/P/none", back, Some(back)),
         (ssl, "/P/empty", back, Some(back)),
