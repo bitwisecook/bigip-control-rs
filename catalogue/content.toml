@@ -96,6 +96,222 @@ form = "text"
 [[record]]
 part = "model"
 record = "content"
+id = "asm/policy#data-guard-file-content-formats"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#logout-urls"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#ip-intelligence-categories"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy#deception-status-codes"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/access-profile#key-files"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/csrf-url#parameters-list"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/webhook#body"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/response-page#header"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/response-page#content"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/response-page#ajax-popup-message"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/response-page#ajax-custom-content"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/deception-response-page#headers"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/deception-response-page#body"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/microservice#violation-overrides"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/microservice#evasion-overrides"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/microservice#http-protocol-overrides"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#content-profiles"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#cors-allowed-headers"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#cors-allowed-methods"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#cors-allowed-origins"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#cors-exposed-headers"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#dynamic-flows"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#metachar-overrides"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#method-overrides"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/url#positional-parameters"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/websocket-url#cors-allowed-origins"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/websocket-url#metachar-overrides"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
 id = "ltm/monitor/http#send"
 
 [record.facts]

@@ -18,7 +18,8 @@
 //!   and the attempt, which the service keeps. A task whose reply was lost
 //!   is found by that mark. The task is never sent again.
 
-use std::sync::Arc;
+use std::collections::BTreeMap;
+use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -26,7 +27,7 @@ use bigip_driver_rest::{RestDriver, encode, is_absent, page_items};
 use bigip_object::{
     Activation, Applier, Field, Form, Kind, KindSchema, ObjectRef, Observation, Unapplied, Value,
 };
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Operation, waf};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
@@ -98,6 +99,38 @@ struct PartsField {
     segment: String,
 }
 
+/// The kinds of the parameters that are not on the level of the policy, with the
+/// word that a placeholder has for them. One route has the parameters of each level.
+const LEVELS: [(&str, &str, &str); 2] = [
+    ("asm/policy/url-parameter", "url-parameters", "url"),
+    (FLOW_PARAMETER, "flow-parameters", "flow"),
+];
+const PARAMETERS: &str = "parameters";
+const FLOW: &str = "asm/policy/flow";
+const FLOW_PARAMETER: &str = "asm/policy/flow-parameter";
+
+/// The level of the parameters that a kind has.
+fn level_of(kind: &Kind) -> Option<&'static str> {
+    let path = kind.path();
+    LEVELS
+        .iter()
+        .find(|(known, ..)| *known == path)
+        .map(|(.., level)| *level)
+}
+
+/// Whether an entry of a route is a part of this kind.
+fn is_of(kind: &Kind, item: &Json) -> bool {
+    segment(kind).as_deref() != Some(PARAMETERS)
+        || item["level"].as_str().unwrap_or("global") == level_of(kind).unwrap_or("global")
+}
+
+/// The word of a placeholder for the parts of a kind.
+fn word(kind: &Kind) -> Option<String> {
+    let path = kind.path();
+    let level = LEVELS.iter().find(|(known, ..)| *known == path);
+    level.map_or_else(|| segment(kind), |(_, word, _)| Some((*word).into()))
+}
+
 fn parts_fields(kind: &Kind) -> Vec<PartsField> {
     let Some(known) = crate::schema().get(kind) else {
         return vec![];
@@ -129,19 +162,176 @@ fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
 
 /// The settings that are a list in the service, by REST name. The model has the
 /// text with one item on each line. True for a list of numbers.
-const LISTS: [(&str, bool); 7] = [
+const LISTS: [(&str, bool); 9] = [
     ("accessValidation/responseHttpStatusOmits", false),
     ("data-guard/customPatternsList", false),
     ("data-guard/enforcementUrls", false),
     ("data-guard/exceptionPatternsList", false),
+    ("deception-settings/responseStatusCodes", false),
     ("general/allowedResponseCodes", true),
     ("general/customXffHeaders", false),
     ("login-enforcement/authenticatedUrls", false),
+    ("parametersList", false),
+];
+
+/// The settings that are a list of references to an entity of the device, by
+/// REST name, with the collection of the entity.
+const REFERENCES: [(&str, &str); 1] = [(
+    "data-guard/fileContentDetectionFormatReferences",
+    "asm/file-content-detection-formats",
+)];
+
+/// The headers of a response. The service has CRLF at the end of each line, and
+/// the model has a line feed.
+const HEADERS: [&str; 2] = ["responseHeader", "responseHeaders"];
+
+/// The settings that are a table in the service, by REST name, with the columns
+/// of a line of the model.
+const TABLES: [(&str, &[(&str, Column)]); 15] = [
+    (
+        "dynamicFlows",
+        &[
+            ("prefix", Column::Text),
+            ("regexp", Column::Text),
+            ("suffix", Column::Text),
+        ],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainAllowedHeader",
+        &[("allowedHeaderName", Column::Text)],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainAllowedMethod",
+        &[("methodName", Column::Text)],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainAllowedOrigin",
+        &[
+            ("originProtocol", Column::Text),
+            ("originName", Column::Text),
+            ("originPort", Column::Text),
+            ("includeSubDomains", Column::Flag),
+        ],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainExposedHeader",
+        &[("exposedHeaderName", Column::Text)],
+    ),
+    (
+        "evasionOverrides",
+        &[
+            ("evasionReference", Column::Device(EVASIONS)),
+            ("enabled", Column::Flag),
+            ("learn", Column::Flag),
+            ("", Column::Limit),
+        ],
+    ),
+    (
+        "httpProtocolOverrides",
+        &[
+            ("httpProtocolReference", Column::Device(HTTP_PROTOCOLS)),
+            ("enabled", Column::Flag),
+            ("learn", Column::Flag),
+            ("", Column::Limit),
+        ],
+    ),
+    (
+        CATEGORIES,
+        &[
+            ("category", Column::Text),
+            ("alarm", Column::Flag),
+            ("block", Column::Flag),
+        ],
+    ),
+    (
+        "keyFiles",
+        &[("fileName", Column::Text), ("contents", Column::Text)],
+    ),
+    (
+        "login-enforcement/logoutUrls",
+        &[
+            (URL_KEY, Column::Url),
+            ("requestContains", Column::Text),
+            ("requestOmits", Column::Text),
+        ],
+    ),
+    (
+        "metacharOverrides",
+        &[("metachar", Column::Text), ("isAllowed", Column::Flag)],
+    ),
+    (
+        "methodOverrides",
+        &[("method", Column::Text), ("allowed", Column::Flag)],
+    ),
+    (
+        "positionalParameters",
+        &[
+            ("urlSegmentIndex", Column::Number),
+            ("parameterReference", Column::Part("parameters")),
+        ],
+    ),
+    (
+        CONTENT_PROFILES,
+        &[
+            ("headerName", Column::Text),
+            ("headerValue", Column::Text),
+            ("type", Column::Text),
+            ("contentProfileReference", Column::Profile),
+            ("decodeValueAsBase64", Column::Text),
+        ],
+    ),
+    (
+        "violationOverrides",
+        &[
+            ("violationReference", Column::Device("asm/violations")),
+            ("alarm", Column::Flag),
+            ("block", Column::Flag),
+            ("learn", Column::Flag),
+        ],
+    ),
+];
+const EVASIONS: &str = "asm/sub-violations/evasions";
+const HTTP_PROTOCOLS: &str = "asm/sub-violations/http-protocols";
+/// The table that the service merges with its own lines.
+const CATEGORIES: &str = "ip-intelligence/ipIntelligenceCategories";
+/// The limits that an evasion technique or an HTTP protocol check can have.
+const LIMITS: [&str; 4] = ["maxCookies", "maxDecodingPasses", "maxHeaders", "maxParams"];
+/// The table whose lines have an order, and whose last line is the default.
+const CONTENT_PROFILES: &str = "urlContentProfiles";
+
+/// What a column of a table has.
+#[derive(Clone, Copy, PartialEq)]
+enum Column {
+    Text,
+    Flag,
+    Number,
+    /// The name of a part in this collection of the policy.
+    Part(&'static str),
+    /// The name of a profile, in the collection for the `type` of the line.
+    Profile,
+    /// A URL of the policy, such as `https:/login`.
+    Url,
+    /// The name of an entity in this collection of the device.
+    Device(&'static str),
+    /// One of `LIMITS` with its value, such as `maxParams=500`.
+    Limit,
+}
+
+/// The references to a part of the policy by its name, by REST name, with the
+/// collection of the part.
+const NAMED: [(&str, &str); 3] = [
+    ("accessProfileReference", "access-profiles"),
+    ("jsonProfileReference", "json-profiles"),
+    ("plainTextProfileReference", "plain-text-profiles"),
 ];
 
 /// The server technologies that a build knows, and the field that names one.
 const TECHNOLOGIES: &str = "asm/server-technologies";
 const TECHNOLOGY_NAME: &str = "serverTechnologyName";
+
+/// The references to an entity of the device by its name, by REST name, with the
+/// collection of the entity.
+const DEVICE: [(&str, &str); 1] = [("deception-settings/serverTechnologyReference", TECHNOLOGIES)];
 
 /// The key of a part that belongs to a URL of the policy, such as a login page.
 /// The model has the name of the URL, such as `https:/login`.
@@ -149,6 +339,29 @@ const URL_KEY: &str = "urlReference";
 /// The brute force protection of each login page that has none of its own. The
 /// service makes it, and gives no URL for it.
 const DEFAULT_PROTECTION: &str = "default";
+/// The keys of a flow that are a URL.
+const FLOW_FROM: &str = "fromUrlReference";
+const FLOW_TO: &str = "toUrlReference";
+
+/// The name of the URL that a reference names, such as `https:/login`.
+fn url_name(url: &Json) -> Option<String> {
+    let text = |name: &str| url[name].as_str();
+    Some(format!("{}:{}", text("protocol")?, text("name")?))
+}
+
+/// Puts the REST name in place of the name that a policy document gives a
+/// reference, which has no `Reference`.
+fn long_names(item: &mut Json) {
+    let one = NAMED.iter().chain(&DEVICE).map(|(rest, _)| (*rest, ""));
+    let many = REFERENCES.iter().map(|(rest, _)| (*rest, "s"));
+    for (rest, end) in one.chain(many) {
+        let short = rest.trim_end_matches('s').trim_end_matches("Reference");
+        let short = format!("{short}{end}");
+        if let Some(named) = item.as_object_mut().and_then(|item| item.remove(&short)) {
+            item[rest] = named;
+        }
+    }
+}
 
 /// Puts an entry of the service in the form of the model. A policy document
 /// gives the URL of a login page as `url`. Gives the name of the part, which has
@@ -157,20 +370,28 @@ fn plain_part(kind: &Kind, item: &mut Json) -> Option<String> {
     let values = std::mem::take(item);
     *item = json!({});
     add_values(kind, item, "", &values);
-    plain_links(kind, item);
-    if key_fields(kind).iter().any(|(_, rest)| &**rest == URL_KEY) {
-        let url = item.as_object_mut().and_then(|item| item.remove("url"));
-        let url = url.or_else(|| item.get(URL_KEY).cloned());
-        let text = |url: &Json, name: &str| url[name].as_str().map(str::to_owned);
-        let name = match url {
-            Some(url) => text(&url, "protocol")
-                .zip(text(&url, "name"))
-                .map(|(protocol, name)| format!("{protocol}:{name}")),
-            None if kind.path() == "asm/policy/brute-force" => Some(DEFAULT_PROTECTION.into()),
-            None => None,
-        };
-        item[URL_KEY] = json!(name);
+    // The kind tells the level.
+    if level_of(kind).is_some() {
+        item.as_object_mut().map(|item| item.remove("level"));
     }
+    plain_links(kind, item);
+    for (_, rest) in key_fields(kind) {
+        let url = match &**rest {
+            // A policy document gives the URL without `Reference`.
+            URL_KEY => {
+                let url = item.as_object_mut().and_then(|item| item.remove("url"));
+                url.as_ref().or(item.get(URL_KEY)).and_then(url_name)
+            }
+            FLOW_TO => url_name(&item[FLOW_TO]),
+            // A flow from an entry point has no URL.
+            FLOW_FROM => Some(url_name(&item[FLOW_FROM]).unwrap_or_else(|| "-".into())),
+            _ => continue,
+        };
+        let is_default = kind.path() == "asm/policy/brute-force" && url.is_none();
+        let url = url.or_else(|| is_default.then(|| DEFAULT_PROTECTION.into()));
+        item[&**rest] = json!(url);
+    }
+    long_names(item);
     let name = part_name(kind, item);
     plain_texts(kind, item);
     name
@@ -181,6 +402,161 @@ fn list_of(field: &Field) -> Option<bool> {
     Some(found.1)
 }
 
+fn table_of(field: &Field) -> Option<&'static [(&'static str, Column)]> {
+    let found = TABLES.iter().find(|(rest, _)| *rest == &*field.rest)?;
+    Some(found.1)
+}
+
+/// The lines of a table, or `None` for a table that has something else.
+fn lines(rest: &str, columns: &[(&str, Column)], rows: &[Json]) -> Option<String> {
+    let mut rows: Vec<&Json> = rows.iter().collect();
+    if rest == CONTENT_PROFILES {
+        rows.sort_by_key(|row| {
+            let order = link_or_text(&row["headerOrder"]);
+            order
+                .and_then(|order| order.parse().ok())
+                .unwrap_or(u32::MAX)
+        });
+    }
+    let line = |row: &Json| -> Option<String> {
+        let cells = columns.iter().map(|(name, column)| {
+            let short = name.trim_end_matches("Reference");
+            let value = row.get(*name).or_else(|| row.get(short));
+            match (value, column) {
+                (Some(url), Column::Url) => Some(waf::cell(&url_name(url)?)),
+                (_, Column::Device(EVASIONS | HTTP_PROTOCOLS)) => {
+                    Some(waf::cell(row["description"].as_str()?))
+                }
+                (None, Column::Device(_)) => Some(waf::cell(row["name"].as_str()?)),
+                (_, Column::Limit) => {
+                    let mut limits = LIMITS
+                        .iter()
+                        .filter_map(|name| Some((name, row.get(name)?)));
+                    let limit = limits.next().map(|(name, value)| format!("{name}={value}"));
+                    Some(limit.unwrap_or_else(|| waf::cell("")))
+                }
+                (Some(value), _) => Some(waf::cell(&link_or_text(value)?)),
+                (None, Column::Profile) => Some(waf::cell("")),
+                (None, _) => None,
+            }
+        });
+        Some(cells.collect::<Option<Vec<_>>>()?.join(" "))
+    };
+    let all: Option<Vec<String>> = rows.into_iter().map(line).collect();
+    Some(all?.join("\n"))
+}
+
+/// The collection of the profiles of a type of content.
+fn profiles_of(content: &str) -> Option<&'static str> {
+    match content {
+        "gwt" => Some("gwt-profiles"),
+        "graphql" => Some("graphql-profiles"),
+        "json" => Some("json-profiles"),
+        "xml" => Some("xml-profiles"),
+        _ => None,
+    }
+}
+
+/// The placeholder of the link to a part of the policy by its name.
+fn part_link(segment: &str, name: &str) -> Json {
+    json!({"link": format!("{{part:{segment}:{}}}", encode(name))})
+}
+
+/// The placeholder of the link to an entity of the device by its name.
+fn device_link(route: &str, name: &str) -> Json {
+    json!({"link": format!("{LINK}{route}:{}}}", encode(name))})
+}
+
+/// The JSON of the lines of a table.
+fn rows(
+    field: &Field,
+    columns: &[(&str, Column)],
+    key: &ObjectRef,
+    text: &str,
+) -> Result<Json, Problem> {
+    let refuse = |what: String| {
+        Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!("{}: {what}", field.name),
+        )
+        .target(key.to_string())
+    };
+    let names = columns
+        .iter()
+        .map(|(name, _)| if name.is_empty() { "limit" } else { name });
+    let names: Vec<_> = names.collect();
+    let mut all = Vec::new();
+    for line in text.lines() {
+        let cells: Vec<String> = line
+            .split(' ')
+            .map(|cell| {
+                if cell == "-" {
+                    String::new()
+                } else {
+                    decode(cell)
+                }
+            })
+            .collect();
+        if cells.len() != columns.len() {
+            let names = names.join(" ");
+            return Err(refuse(format!("a line has {names}, not {line:?}")));
+        }
+        let mut row = json!({});
+        for ((name, column), cell) in columns.iter().zip(&cells) {
+            let not = |what: &str| refuse(format!("{name} is {what}, not {cell:?}"));
+            row[*name] = match column {
+                Column::Text => json!(cell),
+                Column::Flag => json!(cell.parse::<bool>().map_err(|_| not("true or false"))?),
+                Column::Number => json!(cell.parse::<u32>().map_err(|_| not("a number"))?),
+                Column::Part(segment) => part_link(segment, cell),
+                Column::Url => part_link("urls", cell),
+                Column::Device(route) => device_link(route, cell),
+                Column::Limit if cell.is_empty() => continue,
+                Column::Limit => {
+                    let limit = cell.split_once('=').and_then(|(name, value)| {
+                        Some((LIMITS.iter().find(|known| **known == name)?, value))
+                    });
+                    let limit = limit.and_then(|(name, value)| Some((name, value.parse().ok()?)));
+                    let Some((name, value)): Option<(_, u32)> = limit else {
+                        let all = LIMITS.join(", ");
+                        let what = format!("a limit is one of {all} with its value, not {cell:?}");
+                        return Err(refuse(what));
+                    };
+                    row[*name] = json!(value);
+                    continue;
+                }
+                Column::Profile => match (profiles_of(&cells[2]), cell.as_str()) {
+                    (None, "") => continue,
+                    (Some(segment), name) if !name.is_empty() => part_link(segment, name),
+                    (Some(_), _) => return Err(not("the name of a profile")),
+                    (None, _) => return Err(not("- for this type")),
+                },
+            };
+        }
+        all.push(row);
+    }
+    if &*field.rest == CONTENT_PROFILES {
+        let is_default = |row: &Json| row["headerName"] == "*" && row["headerValue"] == "*";
+        // The service answers 401 to a list without it.
+        if all.iter().position(is_default) != all.len().checked_sub(1) || all.is_empty() {
+            return Err(refuse(
+                "the last line, and only that one, is the default for the header * with the value *"
+                    .into(),
+            ));
+        }
+        let last = all.len() - 1;
+        for (at, row) in all.iter_mut().enumerate() {
+            row["headerOrder"] = if at == last {
+                json!("default")
+            } else {
+                json!((at + 1).to_string())
+            };
+        }
+    }
+    Ok(Json::Array(all))
+}
+
 /// Puts the text of the model in place of each text and each list. The WAF
 /// service keeps a backslash as it is, so a text has no escapes. A list
 /// with an item that no line can hold stays as it is, and reads as opaque.
@@ -189,7 +565,21 @@ fn plain_texts(kind: &Kind, reply: &mut Json) {
     let fields = known.into_iter().flat_map(|known| &known.fields);
     for field in fields.filter(|field| field.form == Form::Text) {
         let text = match reply.get(&*field.rest) {
+            Some(Json::String(text)) if HEADERS.contains(&&*field.rest) => {
+                Some(text.replace("\r\n", "\n"))
+            }
             Some(Json::String(text)) => Some(text.clone()),
+            Some(Json::Array(items)) if table_of(field).is_some() => {
+                table_of(field).and_then(|columns| lines(&field.rest, columns, items))
+            }
+            Some(value @ Json::Object(_))
+                if NAMED
+                    .iter()
+                    .chain(&DEVICE)
+                    .any(|(rest, _)| *rest == &*field.rest) =>
+            {
+                link_or_text(value)
+            }
             Some(Json::Array(items)) => items
                 .iter()
                 .map(|item| link_or_text(item).filter(|t| !t.is_empty() && !t.contains('\n')))
@@ -206,6 +596,21 @@ fn plain_texts(kind: &Kind, reply: &mut Json) {
 
 /// The JSON of a text or a list.
 fn plain_value(field: &Field, key: &ObjectRef, text: &str) -> Result<Json, Problem> {
+    if let Some(columns) = table_of(field) {
+        return rows(field, columns, key, text);
+    }
+    if let Some((_, segment)) = NAMED.iter().find(|(rest, _)| *rest == &*field.rest) {
+        return Ok(part_link(segment, text));
+    }
+    if let Some((_, route)) = DEVICE.iter().find(|(rest, _)| *rest == &*field.rest) {
+        return Ok(device_link(route, text));
+    }
+    if let Some((_, route)) = REFERENCES.iter().find(|(rest, _)| *rest == &*field.rest) {
+        return Ok(text.lines().map(|name| device_link(route, name)).collect());
+    }
+    if HEADERS.contains(&&*field.rest) {
+        return Ok(json!(text.replace("\r\n", "\n").replace('\n', "\r\n")));
+    }
     let Some(numbers) = list_of(field) else {
         return Ok(json!(text));
     };
@@ -226,35 +631,15 @@ fn plain_value(field: &Field, key: &ObjectRef, text: &str) -> Result<Json, Probl
     items.collect::<Result<_, _>>().map(Json::Array)
 }
 
-/// The settings that another one depends on, each with the value that it must
-/// have, such as `data-guard/enabled` for `data-guard/maskData`. At any other
-/// value, the device gives no value of the setting, and it drops a change of it
-/// without an error.
-fn switches_of<'k>(known: &'k KindSchema, field: &Field) -> Vec<(&'k Field, Value)> {
-    let mut found: Vec<_> = bigip_planner::waf::switches(&known.kind, &field.name)
-        .into_iter()
-        .filter_map(|(name, on)| Some((known.get(name)?, on)))
-        .collect();
-    // A group of a part, such as those of a brute force protection, keeps its
-    // values while it is off (LAB-91).
-    if let Some((resource, name)) = field.rest.split_once('/')
-        && known.kind.path() == "asm/policy"
-        && name != "enabled"
-    {
-        let switch = format!("{resource}/enabled");
-        let switch = known.fields.iter().find(|other| *other.rest == *switch);
-        found.extend(switch.map(|switch| (switch, Value::Flag(true))));
-    }
-    found
-}
-
 /// True when a setting that the reply does not give has no value, because a
 /// setting that it depends on has another value.
 fn is_switched_off(known: &KindSchema, field: &Field, reply: &Json) -> bool {
-    switches_of(known, field).iter().any(|(switch, on)| {
-        let now = reply.get(&*switch.rest).and_then(link_or_text);
-        now.is_some_and(|now| now != on.to_string())
-    })
+    let now = |name: &str| {
+        let switch = known.get(name)?;
+        let text = link_or_text(reply.get(&*switch.rest)?)?;
+        Some(switch.form.read(&text))
+    };
+    waf::off(&known.kind, &field.name, now, false).is_some()
 }
 
 /// Refuses a value for a setting whose resource is off after the change. Gives
@@ -269,40 +654,59 @@ fn under_switches<'o>(
 ) -> Result<Vec<&'o Operation>, Problem> {
     let mut out = Vec::new();
     for op in ops {
-        let known = crate::schema().get(&op.target.kind);
-        let field = |name: &str| known?.get(name);
-        let switches = match (known, op.field.as_deref().and_then(field)) {
-            (Some(known), Some(field)) => switches_of(known, field),
-            _ => vec![],
+        let kind = &op.target.kind;
+        let known = crate::schema().get(kind);
+        let default = |name: &str| {
+            let field = known?.get(name)?;
+            Some(field.form.read(field.omitted.as_deref()?))
         };
-        let is_on = |(switch, on): &(&Field, Value)| {
-            let planned = ops.iter().find(|other| {
-                other.target == op.target && other.field.as_deref() == Some(&*switch.name)
-            });
+        let refuse = |name: &str, switch: &waf::Switch| {
+            let (on, values) = (switch.field, switch.values());
+            Problem::new(
+                Class::Invalid,
+                "bigip.units.field",
+                format!("BIG-IP keeps {name} only while {on} is {values}: set {on} in the same transaction"),
+            )
+            .target(op.target.to_string())
+        };
+        if let (Change::Create(fields), None) = (&op.change, &op.field) {
+            let now = |name: &str| fields.get(name).cloned().or_else(|| default(name));
+            for name in fields.keys() {
+                if let Some(switch) = waf::off(kind, name, now, true) {
+                    return Err(refuse(name, &switch));
+                }
+            }
+        }
+        let Some(field) = op.field.as_deref() else {
+            out.push(*op);
+            continue;
+        };
+        let object = baseline.and_then(|policy| object_of(policy, &op.target));
+        let now = |name: &str| {
+            let planned = ops
+                .iter()
+                .find(|other| other.target == op.target && other.field.as_deref() == Some(name));
             match planned.map(|other| &other.change) {
-                Some(change) => *change == Change::Set(on.clone()),
-                None => baseline.is_some_and(|o| o.field(&switch.name).value() == Some(on)),
+                Some(Change::Set(value)) => Some(value.clone()),
+                Some(_) => default(name),
+                None => object?.field(name).value().cloned(),
             }
         };
-        let off = switches.iter().find(|switch| !is_on(switch));
-        match (off, &op.change) {
+        match (waf::off(kind, field, now, true), &op.change) {
             (None, _) => out.push(*op),
             (Some(_), Change::Clear) => {}
-            (Some((switch, on)), _) => {
-                let name = op.field.as_deref().unwrap_or_default();
-                let switch = &switch.name;
-                return Err(Problem::new(
-                    Class::Invalid,
-                    "bigip.units.field",
-                    format!(
-                        "BIG-IP keeps {name} only while {switch} is {on}: set {switch} to {on} in the same transaction"
-                    ),
-                )
-                .target(op.target.to_string()));
-            }
+            (Some(switch), _) => return Err(refuse(field, &switch)),
         }
     }
     Ok(out)
+}
+
+/// The policy or one of its parts.
+fn object_of<'b>(policy: &'b Observation, key: &ObjectRef) -> Option<&'b Observation> {
+    if policy.key == *key {
+        return Some(policy);
+    }
+    policy.parts.values().find(|part| part.key == *key)
 }
 
 /// Puts each value of a settings resource in the policy, under the name of
@@ -335,49 +739,111 @@ fn put(body: &mut Json, name: &str, value: Json) {
     }
 }
 
+/// What the catalogue knows of the route of a part kind: its last word, such as
+/// `urls`, and the key fields with their REST names.
+#[derive(Default)]
+struct Route {
+    segment: Option<String>,
+    keys: Vec<(Box<str>, Box<str>)>,
+}
+
+/// Every entry of a reply asks for it, so it is made one time.
+fn route_of(kind: &Kind) -> &'static Route {
+    static ROUTES: LazyLock<BTreeMap<String, Route>> = LazyLock::new(|| {
+        let policy = crate::schema().get(&Kind::new("asm/policy"));
+        let fields = policy.into_iter().flat_map(|known| &known.fields);
+        let parts = fields.filter_map(|field| match &field.form {
+            Form::Parts(part) => Some(part),
+            _ => None,
+        });
+        parts
+            .map(|part| (part.path().clone(), read_route(part)))
+            .collect()
+    });
+    static NONE: Route = Route {
+        segment: None,
+        keys: vec![],
+    };
+    ROUTES.get(&kind.path()).unwrap_or(&NONE)
+}
+
+fn read_route(kind: &Kind) -> Route {
+    let Some(entry) = crate::catalogue().kind(&kind.path()) else {
+        return Route::default();
+    };
+    let route = entry.rest.as_deref();
+    let known = crate::schema().get(kind);
+    let rest = |name: &str| {
+        let field = known.and_then(|known| known.get(name));
+        field.map_or_else(|| name.into(), |field| field.rest.clone())
+    };
+    Route {
+        segment: route.and_then(|route| Some(route.rsplit('/').next()?.to_owned())),
+        keys: entry
+            .unique
+            .into_iter()
+            .map(|name| (name.clone(), rest(&name)))
+            .collect(),
+    }
+}
+
 /// The last word of the route of a part kind, such as `urls`.
 fn segment(kind: &Kind) -> Option<String> {
-    let entry = crate::catalogue().kind(&kind.path())?;
-    let route = entry.rest?;
-    route.rsplit('/').next().map(str::to_owned)
+    route_of(kind).segment.clone()
 }
 
 /// The key fields of a part kind, with their REST names.
-fn key_fields(kind: &Kind) -> Vec<(Box<str>, Box<str>)> {
-    let entry = crate::catalogue().kind(&kind.path());
-    let unique = entry.map_or_default(|e| e.unique);
-    let known = crate::schema().get(kind);
-    unique
-        .into_iter()
-        .map(|name| {
-            let rest = known
-                .and_then(|k| k.get(&name))
-                .map_or_else(|| name.clone(), |f| f.rest.clone());
-            (name, rest)
-        })
-        .collect()
+fn key_fields(kind: &Kind) -> &'static [(Box<str>, Box<str>)] {
+    &route_of(kind).keys
+}
+
+/// What is between the key values in the name of a part.
+fn separator(kind: &Kind) -> char {
+    match kind.path().as_str() {
+        "asm/policy/ip-exception" => '/',
+        FLOW | FLOW_PARAMETER | "asm/policy/url-parameter" => ' ',
+        _ => ':',
+    }
 }
 
 /// The name of a part from its key fields: one value, or the values joined
-/// by `:`, such as `http:/login`.
+/// by `:`, such as `http:/login`. Between spaces, each value but the last has the
+/// form of a cell of a table.
 fn part_name(kind: &Kind, item: &Json) -> Option<String> {
     let values: Option<Vec<String>> = key_fields(kind)
         .iter()
         .map(|(_, rest)| link_or_text(&item[&**rest]))
         .collect();
-    let values = values?;
-    (!values.is_empty()).then(|| values.join(":"))
+    let mut values = values?;
+    let separator = separator(kind);
+    if separator == ' '
+        && let Some((_, first)) = values.split_last_mut()
+    {
+        for value in first.iter_mut().filter(|value| *value != "-") {
+            *value = waf::cell(value);
+        }
+    }
+    (!values.is_empty()).then(|| values.join(&separator.to_string()))
 }
 
 /// The key values of a part name, in the order of the key fields.
 fn key_values(kind: &Kind, name: &str) -> Vec<(Box<str>, String)> {
     let fields = key_fields(kind);
     let count = fields.len().max(1);
-    let values: Vec<&str> = name.splitn(count, ':').collect();
+    let separator = separator(kind);
+    let values: Vec<&str> = name.splitn(count, separator).collect();
+    let last = values.len() - 1;
+    let values = values.into_iter().enumerate().map(|(at, value)| {
+        if separator == ' ' && at < last {
+            decode(value)
+        } else {
+            value.to_owned()
+        }
+    });
     fields
-        .into_iter()
+        .iter()
         .zip(values)
-        .map(|((_, rest), value)| (rest, value.to_owned()))
+        .map(|((_, rest), value)| (rest.clone(), value))
         .collect()
 }
 
@@ -509,6 +975,13 @@ impl<X: HttpExchange> AsmCodec<X> {
         plain_links(&key.kind, &mut reply);
         plain_texts(&key.kind, &mut reply);
         let mut missing = Vec::new();
+        let flows = parts.iter().zip(&pages);
+        let flows = flows.filter(|(part, _)| part.kind.path() == FLOW);
+        let flows: Vec<Json> = flows
+            .filter_map(|(_, page)| page.as_ref()?["items"].as_array())
+            .flatten()
+            .cloned()
+            .collect();
         for (part, page) in parts.iter().zip(pages) {
             let Some(mut page) = page else {
                 missing.push(&part.field);
@@ -521,7 +994,8 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .collection(call, &format!("{base}/{}", part.segment))?;
             }
             let mut named = Vec::with_capacity(items.len());
-            for mut item in items {
+            for mut item in items.into_iter().filter(|item| is_of(&part.kind, item)) {
+                add_flow(&part.kind, &mut item, &flows);
                 // The identifier of the service is no field of the model.
                 if let Some(fields) = item.as_object_mut() {
                     fields.remove("id");
@@ -665,9 +1139,10 @@ fn steps(
             });
         put(&mut patches[at].1, name, value);
     };
-    for op in ops {
+    for op in in_order(ops) {
         let target = &op.target;
         check_part(op)?;
+        check_categories(op, baseline)?;
         let path = match target.parent.as_deref() {
             None => POLICY.to_owned(),
             Some(parent) if parent == owner => part_path(owner, target)?,
@@ -687,20 +1162,7 @@ fn steps(
                         waf_change(&target.kind, target, name, &Change::Set(value.clone()))?;
                     put(&mut body, &rest, value);
                 }
-                // The name of the part gives its key, over the fields.
-                for (rest, value) in
-                    key_values(&target.kind, target.name.as_deref().unwrap_or_default())
-                {
-                    body[&*rest] = match link_target(&target.kind, &rest) {
-                        _ if &*rest == URL_KEY => {
-                            json!({"link": format!("{{part:urls:{}}}", encode(&value))})
-                        }
-                        Some(route) => {
-                            json!({"link": format!("{LINK}{route}:{}}}", encode(&value))})
-                        }
-                        None => json!(value),
-                    };
-                }
+                add_keys(target, &mut body);
                 let collection = path
                     .rsplit_once('/')
                     .map_or(path.clone(), |(c, _)| c.to_owned());
@@ -713,22 +1175,10 @@ fn steps(
                 let value = waf_change(&target.kind, target, field, change)?;
                 let rest = rest_name(&target.kind, field);
                 match rest.split_once('/') {
-                    // No lab run shows that the service keeps the other values
-                    // of a group in a part, so the change gives each of them.
-                    Some((group, _)) if target.parent.is_some() => {
-                        for (rest, value) in group_values(baseline, target, group)? {
-                            let new = patches.iter().find(|(p, _)| *p == path);
-                            let pointer = format!("/{rest}");
-                            if new.is_none_or(|(_, body)| body.pointer(&pointer).is_none()) {
-                                add_patch(&mut patches, path.clone(), &rest, value);
-                            }
-                        }
-                        add_patch(&mut patches, path, &rest, value);
-                    }
-                    Some((resource, name)) => {
+                    Some((resource, name)) if target.parent.is_none() => {
                         add_patch(&mut patches, format!("{path}/{resource}"), name, value);
                     }
-                    None => add_patch(&mut patches, path, &rest, value),
+                    _ => add_patch(&mut patches, path, &rest, value),
                 }
             }
             _ => {
@@ -744,7 +1194,122 @@ fn steps(
             .into_iter()
             .map(|(path, body)| rest_step("PATCH", path, body)),
     );
+    check_links(ops, &steps)?;
     Ok(steps)
+}
+
+/// Refuses a link to a part that the same change makes. The service gives a part
+/// its identifier only when the task runs.
+fn check_links(ops: &[&Operation], steps: &[Step]) -> Result<(), Problem> {
+    let bodies = steps.iter().filter_map(|step| match step {
+        Step::Rest { body, .. } => Some(body.to_string()),
+        _ => None,
+    });
+    let bodies: String = bodies.collect();
+    let made = ops
+        .iter()
+        .filter(|op| matches!(op.change, Change::Create(_)));
+    for part in made.map(|op| &op.target) {
+        let word = word(&part.kind).unwrap_or_default();
+        let link = part_link(&word, part.name.as_deref().unwrap_or_default());
+        if bodies.contains(&link.to_string()) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.field",
+                format!(
+                    "make {part} first, in its own transaction: another part of this one names it"
+                ),
+            )
+            .target(part.to_string()));
+        }
+    }
+    Ok(())
+}
+
+/// The operations with each delete of a URL after the other deletes. The service
+/// deletes a login page with its URL, and then does not find it.
+fn in_order<'o>(ops: &[&'o Operation]) -> Vec<&'o Operation> {
+    let is_delete = |op: &&Operation| op.field.is_none() && matches!(op.change, Change::Delete);
+    let mut deletes: Vec<&Operation> = ops.iter().copied().filter(is_delete).collect();
+    // The parameters of a flow go before the flow, and the flow before its URLs.
+    deletes.sort_by_key(|op| match op.target.kind.path().as_str() {
+        "asm/policy/url" => 2,
+        FLOW => 1,
+        _ => 0,
+    });
+    let mut deletes = deletes.into_iter();
+    ops.iter()
+        .map(|op| {
+            if is_delete(op) {
+                deletes.next().unwrap_or(op)
+            } else {
+                op
+            }
+        })
+        .collect()
+}
+
+/// Puts the key of a new part in its body, over the fields.
+fn add_keys(target: &ObjectRef, body: &mut Json) {
+    let name = target.name.as_deref().unwrap_or_default();
+    if let Some(level) = level_of(&target.kind) {
+        body["level"] = json!(level);
+    }
+    if target.kind.path() == FLOW_PARAMETER
+        && let Some((flow, name)) = name
+            .match_indices(' ')
+            .nth(2)
+            .map(|(at, _)| (&name[..at], &name[at + 1..]))
+    {
+        body["flowReference"] = part_link("flows", flow);
+        body["name"] = json!(name);
+        return;
+    }
+    for (rest, value) in key_values(&target.kind, name) {
+        body[&*rest] = match (&*rest, link_target(&target.kind, &rest)) {
+            (FLOW_FROM, _) if value == "-" => {
+                body["isEntryPoint"] = json!(true);
+                continue;
+            }
+            (URL_KEY | FLOW_FROM | FLOW_TO, _) => part_link("urls", &value),
+            (_, Some(route)) => device_link(&route, &value),
+            (_, None) => json!(value),
+        };
+    }
+}
+
+/// Refuses a list of categories without a category that the device has. The
+/// service would keep that one as it is.
+fn check_categories(op: &Operation, baseline: Option<&Observation>) -> Result<(), Problem> {
+    let Some(name) = op.field.as_deref() else {
+        return Ok(());
+    };
+    if rest_name(&op.target.kind, name) != CATEGORIES {
+        return Ok(());
+    }
+    let text = |value: &Value| match value {
+        Value::Text(text) => text.to_string(),
+        _ => String::new(),
+    };
+    let after = match &op.change {
+        Change::Set(value) => text(value),
+        _ => String::new(),
+    };
+    let before = baseline.and_then(|policy| policy.field(name).value().map(text));
+    let first = |line: &str| line.split(' ').next().unwrap_or_default().to_owned();
+    let after: Vec<String> = after.lines().map(first).collect();
+    let before = before.unwrap_or_default();
+    match before.lines().map(first).find(|line| !after.contains(line)) {
+        None => Ok(()),
+        Some(line) => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!(
+                "{name} has no line for {line}, which BIG-IP keeps as it is: give each category"
+            ),
+        )
+        .target(op.target.to_string())),
+    }
 }
 
 /// Refuses a create or a delete of a part that the service would not do.
@@ -761,6 +1326,29 @@ fn check_part(op: &Operation) -> Result<(), Problem> {
                     .into(),
             ))
         }
+        ("asm/policy/response-page" | "asm/policy/section", Change::Create(_) | Change::Delete) => {
+            Err(unsupported(
+                target,
+                "the WAF service makes these parts, so a change can only set their fields".into(),
+            ))
+        }
+        // The service answers 200 for another entry, and changes nothing.
+        ("asm/policy/brute-force", change)
+            if name != DEFAULT_PROTECTION && sets(op, change, "for-all-login-pages") =>
+        {
+            Err(unsupported(
+                target,
+                "only the default protection has for-all-login-pages".into(),
+            ))
+        }
+        ("asm/policy/ip-exception", Change::Create(_)) if !is_network(name) => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!(
+                "{target} needs an address and a mask in their shortest form, such as 192.0.2.0/255.255.255.0"
+            ),
+        )
+        .target(target.to_string())),
         // The service takes any text as the code of a country.
         ("asm/policy/disallowed-geolocation", Change::Create(_)) if !is_country(name) => {
             Err(Problem::new(
@@ -772,6 +1360,28 @@ fn check_part(op: &Operation) -> Result<(), Problem> {
         }
         _ => Ok(()),
     }
+}
+
+/// Whether an operation gives a flag the value true.
+fn sets(op: &Operation, change: &Change, name: &str) -> bool {
+    let value = match change {
+        Change::Create(fields) => fields.get(name),
+        Change::Set(value) if op.field.as_deref() == Some(name) => Some(value),
+        _ => None,
+    };
+    value == Some(&Value::Flag(true))
+}
+
+/// Whether text is an address and a mask of one family, as the service gives them.
+fn is_network(text: &str) -> bool {
+    let read = |text: &str| -> Option<std::net::IpAddr> {
+        let address: std::net::IpAddr = text.parse().ok()?;
+        (address.to_string() == text).then_some(address)
+    };
+    let parts = text.split_once('/');
+    parts
+        .and_then(|(address, mask)| Some((read(address)?, read(mask)?)))
+        .is_some_and(|(address, mask)| address.is_ipv4() == mask.is_ipv4())
 }
 
 /// Whether text has the form of the code of a country: two characters, as in
@@ -786,27 +1396,26 @@ fn is_country(code: &str) -> bool {
     }
 }
 
-/// The values of a group of a part, such as `detectionCriteria`, as the baseline
-/// has them.
-fn group_values(
-    baseline: Option<&Observation>,
-    part: &ObjectRef,
-    group: &str,
-) -> Result<Vec<(String, Json)>, Problem> {
-    let found = baseline.and_then(|policy| policy.parts.values().find(|p| p.key == *part));
-    let known = crate::schema().get(&part.kind);
-    let fields = known.into_iter().flat_map(|known| &known.fields);
-    let in_group = fields.filter(|field| {
-        let first = field.rest.split_once('/').map(|(first, _)| first);
-        first == Some(group)
-    });
-    in_group
-        .filter_map(|field| {
-            let value = found?.field(&field.name).value()?.clone();
-            let value = waf_change(&part.kind, part, &field.name, &Change::Set(value));
-            Some(value.map(|value| (field.rest.to_string(), value)))
-        })
-        .collect()
+/// Puts the flow of a parameter in it. The service gives only the end of a flow
+/// with the parameter, so the flow comes from its own route.
+fn add_flow(kind: &Kind, item: &mut Json, flows: &[Json]) {
+    if kind.path() != FLOW_PARAMETER {
+        return;
+    }
+    let flow = item
+        .as_object_mut()
+        .and_then(|item| item.remove("flowReference"));
+    let flow = flow.unwrap_or_default();
+    let link = flow["link"].as_str().unwrap_or_default();
+    let id = link
+        .split('?')
+        .next()
+        .and_then(|link| link.rsplit('/').next());
+    if let Some(flow) = flows.iter().find(|flow| flow["id"].as_str() == id) {
+        for name in [FLOW_FROM, FLOW_TO, "method"] {
+            item[name] = flow[name].clone();
+        }
+    }
 }
 
 /// The JSON of a change of a field. The service checks the type of each value,
@@ -817,6 +1426,16 @@ fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Resu
         && field.form == Form::Text
     {
         return plain_value(field, key, text);
+    }
+    if let (Some(field), Change::Clear) = (known, change)
+        && field.omitted.is_none()
+    {
+        if NAMED.iter().any(|(rest, _)| *rest == &*field.rest) {
+            return Ok(Json::Null);
+        }
+        if list_of(field).is_some() || table_of(field).is_some() {
+            return Ok(json!([]));
+        }
     }
     let value = crate::codec::rest::rest_change(kind, key, name, change)?;
     Ok(match (known.map(|field| &field.form), value.as_str()) {
@@ -857,8 +1476,9 @@ fn part_path(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
     let segment = segment(&part.kind)
         .ok_or_else(|| unsupported(part, format!("{} has no WAF route", part.kind)))?;
     let _ = owner;
+    let word = word(&part.kind).unwrap_or_else(|| segment.clone());
     Ok(format!(
-        "{POLICY}/{segment}/{{part:{segment}:{}}}",
+        "{POLICY}/{segment}/{{part:{word}:{}}}",
         encode(part.name.as_deref().unwrap_or_default())
     ))
 }
@@ -1046,16 +1666,30 @@ impl<X: HttpExchange> AsmCodec<X> {
                 path = path.replace(&marker, &id);
             }
             let mut body = body.clone();
-            for value in body
-                .as_object_mut()
-                .into_iter()
-                .flat_map(|b| b.values_mut())
-            {
-                self.fill_link(call, unit, &base, value)?;
-            }
+            self.fill_links(call, unit, &base, &mut body)?;
             steps.push(rest_step(method, path, body));
         }
         Ok(steps)
+    }
+
+    /// Fills each reference of a body.
+    fn fill_links(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        base: &str,
+        body: &mut Json,
+    ) -> Result<(), Problem> {
+        self.fill_link(call, unit, base, body)?;
+        match body {
+            Json::Object(fields) => fields
+                .values_mut()
+                .try_for_each(|value| self.fill_links(call, unit, base, value)),
+            Json::Array(items) => items
+                .iter_mut()
+                .try_for_each(|value| self.fill_links(call, unit, base, value)),
+            _ => Ok(()),
+        }
     }
 
     /// Puts the address of an entity in a reference that has a placeholder.
@@ -1072,18 +1706,21 @@ impl<X: HttpExchange> AsmCodec<X> {
         };
         let path = if link == POLICY {
             base.to_owned()
-        } else if link.starts_with("{part:urls:") {
-            format!("{base}/urls/{}", self.part_id(call, unit, base, link)?)
+        } else if let Some((segment, _)) = link
+            .strip_prefix("{part:")
+            .and_then(|rest| rest.split_once(':'))
+        {
+            format!("{base}/{segment}/{}", self.part_id(call, unit, base, link)?)
         } else if let Some((route, name)) = link
             .strip_prefix(LINK)
             .and_then(|rest| rest.strip_suffix('}'))
             .and_then(|rest| rest.split_once(':'))
         {
             let name = decode(name);
-            let field = if route == TECHNOLOGIES {
-                TECHNOLOGY_NAME
-            } else {
-                "name"
+            let field = match route {
+                TECHNOLOGIES => TECHNOLOGY_NAME,
+                EVASIONS | HTTP_PROTOCOLS => "description",
+                _ => "name",
             };
             let route = format!("/mgmt/tm/{route}");
             let filter = encode(&format!("{field} eq '{name}'"));
@@ -1123,17 +1760,30 @@ impl<X: HttpExchange> AsmCodec<X> {
         let inner = &marker["{part:".len()..marker.len() - 1];
         let (seg, key) = inner.split_once(':').unwrap_or((inner, ""));
         let wanted = decode(key);
-        let kind = part_kind(&unit.key.kind, seg).ok_or_else(|| {
-            Problem::new(
-                Class::Invalid,
-                "bigip.units.step",
-                format!("no part kind for {seg}"),
-            )
-        })?;
-        let items = self.driver.collection(call, &format!("{base}/{seg}"))?;
-        let found = items.iter().find(|item| {
+        let kind = part_kind(&unit.key.kind, seg);
+        let route = |name: &str| format!("{base}/{name}");
+        let is_level = kind.as_ref().is_some_and(|kind| level_of(kind).is_some());
+        let items = route(if is_level { PARAMETERS } else { seg });
+        let items = self.driver.collection(call, &items)?;
+        let flows = match &kind {
+            Some(kind) if kind.path() == FLOW_PARAMETER => {
+                self.driver.collection(call, &route("flows"))?
+            }
+            _ => vec![],
+        };
+        let mut all = items.iter();
+        let found = all.find(|item| {
+            if !kind.as_ref().is_none_or(|kind| is_of(kind, item)) {
+                return false;
+            }
             let mut item = (*item).clone();
-            plain_part(&kind, &mut item).as_deref() == Some(&wanted)
+            if let Some(kind) = &kind {
+                add_flow(kind, &mut item, &flows);
+            }
+            match &kind {
+                Some(kind) => plain_part(kind, &mut item).as_deref() == Some(&wanted),
+                None => item["name"] == *wanted,
+            }
         });
         found
             .and_then(|item| item["id"].as_str())
@@ -1541,19 +2191,25 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
         let values = reply.as_object_mut().and_then(|all| all.remove(resource));
         add_settings(&kind, &mut reply, resource, &values.unwrap_or_default());
     }
+    long_names(&mut reply);
     plain_links(&kind, &mut reply);
     plain_texts(&kind, &mut reply);
     for part in parts_fields(&kind) {
+        // The document has no flows, so a parameter does not name its own.
+        if part.kind.path() == FLOW_PARAMETER {
+            continue;
+        }
         let mut named = Vec::new();
-        for item in policy[&part.segment].as_array().into_iter().flatten() {
+        let items = policy[&part.segment].as_array().into_iter().flatten();
+        for item in items.filter(|item| is_of(&part.kind, item)) {
             let mut item = item.clone();
             // A document names a linked key, such as the signature set of a
             // signature-set part, by `name`, and a server technology by its own.
             for (_, rest) in key_fields(&part.kind) {
-                if item.get(&*rest).is_none()
+                if item.get(&**rest).is_none()
                     && let Some(text) = item["name"].as_str().or(item[TECHNOLOGY_NAME].as_str())
                 {
-                    item[&*rest] = json!(text);
+                    item[&**rest] = json!(text);
                 }
             }
             let name = plain_part(&part.kind, &mut item)
@@ -1613,7 +2269,7 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
 fn part_kind(policy: &Kind, segment_word: &str) -> Option<Kind> {
     parts_fields(policy)
         .into_iter()
-        .find(|p| p.segment == segment_word)
+        .find(|p| word(&p.kind).as_deref() == Some(segment_word))
         .map(|p| p.kind)
 }
 

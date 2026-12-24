@@ -511,6 +511,7 @@ pub fn plan_with(
         }
         planner.edit(edit);
     }
+    waf::delete_with_url(baselines, &mut planner.plan);
     waf::clear_details(baselines, &mut planner.plan);
     names::check(baselines, edits, &mut planner.plan);
     parts::check_places(baselines, &mut planner.plan);
