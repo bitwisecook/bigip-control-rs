@@ -5,7 +5,7 @@
 
 /** The digest of the compiled catalogue of the generated types. */
 export const CATALOGUE:
-  "sha256:f7506bdae6115f16bdf1f17d553864a713d6e374585165810ac9cf42480f261e";
+  "sha256:e00836dd01d0a86f1f99ce608a0ddaa04f0a8a8fa5cda314955e528e2fb2a6ae";
 
 /** Each generated module: its name in the catalogue, and the name of its file in this folder. */
 export const MODULES: Readonly<{
