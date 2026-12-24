@@ -3,6 +3,7 @@
 // The values that every layer uses. The package exports them through model/index.mjs.
 
 import { offline } from "../adaptor/call.mjs";
+import { argumentError } from "../adaptor/errors.mjs";
 
 /** Absolute folder path. `segments` does not include the partition. */
 export class Folder {
@@ -25,7 +26,7 @@ export class Folder {
 function pathParts(path, minimum) {
   const parts = path.split("/").slice(1);
   if (!path.startsWith("/") || parts.length < minimum || parts.some(part => !part || part === "." || part === "..")) {
-    throw new TypeError(`expected a qualified BIG-IP path: ${path}`);
+    throw argumentError(`expected a qualified BIG-IP path: ${path}`);
   }
   return parts;
 }
@@ -58,7 +59,7 @@ export class Endpoint {
    * Parses an address with an optional folder, route domain and port. No I/O.
    * @param {string} source Endpoint, such as `/Common/192.0.2.10%1:443`.
    * @returns {Endpoint}
-   * @throws {BindingError} If the endpoint is not valid.
+   * @throws {BigipError} If the endpoint is not valid.
    */
   static parse(source) { return new Endpoint(parsed, source, offline("endpoint_parse", source)); }
 
@@ -66,7 +67,7 @@ export class Endpoint {
    * Parses a list of endpoints. No I/O.
    * @param {string[]} sources Endpoints.
    * @returns {Endpoint[]}
-   * @throws {BindingError} If one endpoint is not valid.
+   * @throws {BigipError} If one endpoint is not valid.
    */
   static parseAll(sources) {
     if (sources.length === 0) return [];
@@ -74,7 +75,7 @@ export class Endpoint {
   }
 
   constructor(token, source, fields) {
-    if (token !== parsed) throw new TypeError("use Endpoint.parse(source)");
+    if (token !== parsed) throw argumentError("use Endpoint.parse(source)");
     this.source = source;
     this.address = fields.address;
     this.family = fields.family;
@@ -110,12 +111,12 @@ export class MonitorPolicy {
    * Parses a tmsh monitor expression, such as `min 1 of { /Common/tcp /Common/https }`. No I/O.
    * @param {string} expression Expression.
    * @returns {MonitorPolicy}
-   * @throws {BindingError} If the expression is not valid.
+   * @throws {BigipError} If the expression is not valid.
    */
   static parse(expression) { return new MonitorPolicy(parsed, offline("monitor_policy", expression)); }
 
   constructor(token, { mode, minimum = null, monitors = [] }) {
-    if (token !== parsed) throw new TypeError("use MonitorPolicy.parse(expression)");
+    if (token !== parsed) throw argumentError("use MonitorPolicy.parse(expression)");
     /**
      * @type {"inherit"|"disabled"|"all_of"|"at_least"}
      * @readonly

@@ -43,7 +43,7 @@ Onboarding changes a device. A workload changes an application on it. Different 
 
 ```ts
 import {
-  Adaptor, Connection, Providers, TmshDriver, type Draft, type Outcome, type Readiness, type ReadyPreview,
+  Adaptor, Connection, TmshDriver, type Draft, type Outcome, type Readiness, type ReadyPreview,
 } from "bigip-control";
 
 function report(readiness: Readiness): string {
@@ -71,9 +71,9 @@ export async function onboard(
   host: string, change: string, password: () => Promise<string>,
   approve: (preview: ReadyPreview) => Promise<boolean>, signal: AbortSignal,
 ): Promise<void> {
-  const providers = Providers.journal("/var/lib/bigip").credentials(password);
+  const settings = { journal: "/var/lib/bigip", credentials: password, signal };
   const ssh = Connection.ssh(host, "admin", "/etc/bigip/known_hosts");     // REST can stop during a module change
-  await using adaptor = await Adaptor.open({ "east-a": new TmshDriver(ssh) }, { providers, signal });
+  await using adaptor = await Adaptor.open({ "east-a": new TmshDriver(ssh) }, settings);
   const { baseline } = adaptor.device("east-a");
 
   const readiness = await baseline.readiness({ signal });
@@ -241,7 +241,7 @@ The sync entry stays, with `{ timeout }` in milliseconds, and gets both boundari
 
 The classes and their names stay. Three things change:
 
-1. **One family.** `BindingError` goes. A raw call of a driver rejects with the same classes as the adaptor. `TmshError` and `SecretError` get the brand and the fields of the taxonomy, and keep `delivery` and `reason`.
+1. **One family.** `BindingError` goes. A raw call of a driver rejects with the same classes as the adaptor. `TmshError` and `SecretError` go too: `delivery` tells how far a change came, and the code has the reason of a secret, such as `bigip.secret.not-found`. An argument that the package itself refuses is an `InvalidError`, and `retryAfterMs` is in milliseconds. A raw change whose error does not say how far it came is `maybe-delivered`.
 2. **`AnyBigipError`** is the union of all classes, and `isBigipError` narrows `unknown` to it. Each class has its own literal for `kind` and `class`.
 3. **`kind` comes first.** An error in doubt keeps the `class` of its last try. In the union, `class === "unavailable"` therefore also matches `InDoubtError`, and the compiler says so. After `kind === "error"`, the class selects one type.
 
@@ -264,6 +264,7 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 - `JSON.stringify` refuses a `bigint`. `JSON.stringify(value, (_, v) => typeof v === "bigint" ? String(v) : v)` writes all the digits as text. The manual gives this line, and the library adds no serialiser. `JSON.rawJSON` can write them as a JSON number, but only TypeScript 7 with the library `ES2026` has its type.
 - The profiler has two forms of the same counters: decimal strings in snake_case from `invoke`, and `bigint` in camelCase from the classes. `invoke` and its types move to `bigip-control/protocol`, so the main entry has only the second form.
 - A time limit that a program gives is in milliseconds, as in all of Node.js. `setHoldLimit(seconds)` becomes `setHoldLimitMs`, and `limitSeconds` of the tmsh writer becomes `limitMs`.
+- A time of the program, the journal or a statistic is a `Date`: `claim.at`, `sample.time` and the `at` of a failed try.
 - `Temporal` is not in this version. Node.js 26 has it, and 24 does not. Durations from a device stay a `bigint` with the unit in the documentation.
 
 ## Package
@@ -332,7 +333,7 @@ Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/b
 The steward decided these on 2026-12-24.
 
 1. **Each supported line of Node.js works, from the oldest LTS to Current.** James decided this on 2026-12-24. On that day the lines are 22, 24 and 26, and 26 is the newest until 27 comes in April 2027. Version 22 ends in April 2027, and it cannot run `await using` without a compiler, so the tests and the examples for it close in a `finally`. The binding refuses 26 before 26.15.1, because `JSON.parse` has CVE-2026-143945 there. On 22 it needs 22.12, the first version where `require()` of an ES module works without a flag.
-2. **Breaking changes have no aliases.** `BindingError`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go.
+2. **Breaking changes have no aliases.** `BindingError`, `TmshError`, `SecretError`, `Providers`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go. The journal, the resolver and the credentials function are options of `Adaptor.open`, because a Node.js program expects an object of options.
 3. **The estate coordinator** is a separate item after this chunk. C, Go and Python can run a stage over more than one device, and Node.js can only preview.
 4. **`requestId` is required** in both boundaries, and stays optional in the other languages.
 5. **`bindings/generator/src/js.rs` and [errors](errors.md)** can change after batch 30 is on `main`.

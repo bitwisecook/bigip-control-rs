@@ -64,7 +64,7 @@ export class DeclaredPlan {
    * Run the plan on a device in memory, with the requests and checks of a real one. No I/O. The device has `current`, or
    * the previous declaration of the plan. It accepts every declaration, so this does not prove that a BIG-IP device does
    * the same. `refuse` makes the device refuse the change. `lose_response` makes the change and loses its response. A
-   * failure includes its outcome in `BindingError.detail`.
+   * failure includes its outcome in `detail` of the error.
    */
   rehearse(options?: {
     current?: Declaration | null | undefined;

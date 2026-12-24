@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
-import type { Providers } from "../adaptor/providers.mjs";
+import type { DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan, Route, TmshOutput, TmshQuery, TmshWriter,
@@ -46,15 +46,16 @@ export interface HttpsOptions {
 }
 
 /**
- * The transport to one authority. It holds no password: at each login the driver asks the credentials function of
- * `Providers`. A driver takes a connection.
+ * The transport to one authority. It holds no password: at each login the driver asks the `credentials` function of
+ * the options. A driver takes a connection.
  *
  * @example
  * ```ts
  * const https = Connection.https("bigip.example:443", "admin");
  * const drivers = [new RestDriver(https), new TmshDriver(Connection.shellOverRest(https))];
- * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
- * await using adaptor = await Adaptor.open({ "east-a": drivers }, { providers });
+ * await using adaptor = await Adaptor.open({ "east-a": drivers }, {
+ *   credentials: (authority, account) => vault.password(authority, account),
+ * });
  * ```
  */
 export class Connection {
@@ -121,7 +122,7 @@ export class ArchiveDriver {
   #private;
   /**
    * @param options `format` is the expected format; without it, the driver infers the format. `passphrase` is the token
-   * of an encrypted UCS: the resolver of the providers gives its value for each read that needs it.
+   * of an encrypted UCS: the resolver in `secrets` gives its value for each read that needs it.
    */
   constructor(connection: Connection, options?: { format?: ArchiveFormat | undefined; passphrase?: SecretToken | undefined });
   readonly connection: Connection;
@@ -131,15 +132,15 @@ export class ArchiveDriver {
  * The iControl REST driver. The `tmui` option is the tmui driver of the same device, for the items that only the
  * Configuration utility writes.
  *
- * A program can also use the driver without an adaptor. Each such method takes the `providers`, whose credentials
- * function gives the password of the account, and `{ signal }`. It rejects with a `BindingError` if a request fails or
+ * A program can also use the driver without an adaptor. Each such method takes `credentials`, a function
+ * that gives the password of the account, `secrets` and `signal`. It rejects with a `BigipError` if a request fails or
  * the device changes during the read.
  *
  * @example
  * ```ts
  * const driver = new RestDriver(Connection.https("bigip.example:443", "admin"));
- * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
- * const response = await driver.route("/mgmt/tm/sys/version").get({}, { providers });
+ * const credentials = (authority: string, account: string) => vault.password(authority, account);
+ * const response = await driver.route("/mgmt/tm/sys/version").get({}, { credentials });
  * ```
  */
 export class RestDriver {
@@ -164,7 +165,7 @@ export class RestDriver {
  * The tmsh driver over a `Connection.ssh` or a `Connection.shellOverRest`.
  *
  * A program can also use the driver without an adaptor: `read` reads any component, and `writer` changes the device.
- * The `providers` are as for a `RestDriver`. Only SSH can write a secret with `writer`.
+ * The options are as for a `RestDriver`. Only SSH can write a secret with `writer`.
  */
 export class TmshDriver {
   #private;
@@ -173,17 +174,17 @@ export class TmshDriver {
   /**
    * Read any component of tmsh: its configuration, its state or its manual page.
    *
-   * @throws `TypeError` if a field of the query is not correct.
-   * @throws `BindingError` if the query is not valid, or tmsh refuses it.
+   * @throws `InvalidError` if a field of the query is not correct.
+   * @throws `BigipError` if the query is not valid, or tmsh refuses it.
    */
   read(query: TmshQuery, options?: DriverOptions): Promise<TmshOutput>;
   /**
    * Make a writer that changes the device through tmsh. No I/O.
    *
-   * @param options `limitSeconds` is the longest time for one change, and is 30 by default. Over iControl REST, a
-   * request also has the limit of its connection. The resolver of the `providers` gives the value of each `SecretToken`.
+   * @param options `limitMs` is the longest time for one change in milliseconds, and is 30,000 by default. Over iControl REST, a
+   * request also has the limit of its connection. The resolver in `secrets` gives the value of each `SecretToken`.
    */
-  writer(options?: { limitSeconds?: number | undefined; providers?: Providers | null | undefined }): TmshWriter;
+  writer(options?: DriverSettings & { limitMs?: number | undefined }): TmshWriter;
 }
 
 /** The tmctl statistics driver over a shell connection. */
@@ -229,8 +230,8 @@ export type RestSender = (request: RestRequest) => Response | RestAnswer | Promi
  * An exchange that you write, with your own HTTP client: it sends one request and gives the answer. The library makes
  * each `RestRequest`, and decodes and checks each answer, in this process.
  *
- * `Connection.exchange(exchange)` takes it. If your function fails, the result is not known. For a raw operation of a
- * driver, its error is `cause` of the `BindingError`, and its text is not in the message.
+ * `Connection.exchange(exchange)` takes it. If your function fails, the result is not known. Its error is
+ * the `cause` of the error of the call, and its text is not in the message.
  *
  * @example
  * ```ts

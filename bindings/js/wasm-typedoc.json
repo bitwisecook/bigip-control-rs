@@ -23,7 +23,6 @@
       "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
       "SecretLookup": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretLookup.html",
       "SecretMapFields": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretMapFields.html",
-      "SecretReason": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/SecretReason.html",
       "AppliedDeclaration": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/AppliedDeclaration.html",
       "DeclaredAction": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/DeclaredAction.html",
       "DeclaredChange": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DeclaredChange.html",
@@ -35,7 +34,17 @@
       "NativeInstruction": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/NativeInstruction.html",
       "RestResponse": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/RestResponse.html",
       "SourceDifference": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SourceDifference.html",
-      "SourceValue": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SourceValue.html"
+      "SourceValue": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SourceValue.html",
+      "AnyBigipError": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/AnyBigipError.html",
+      "AttemptRecord": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/AttemptRecord.html",
+      "Delivery": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/Delivery.html",
+      "DeviceRef": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DeviceRef.html",
+      "ErrorClass": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/ErrorClass.html",
+      "ErrorKind": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/ErrorKind.html",
+      "NativeDetail": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/NativeDetail.html",
+      "OperationRef": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/OperationRef.html",
+      "RetryAdvice": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/RetryAdvice.html",
+      "RunRef": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/RunRef.html"
     }
   }
 }

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import {
   ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver,
-  KeyValueSecretResolver, SecretAgent, SecretError, SecretMap, SecretToken, SecretValue,
+  KeyValueSecretResolver, SecretAgent, BigipError, SecretMap, SecretToken, SecretValue,
   EstateFixture, estateSecrets, resolveSecret,
 } from "../../index.mjs";
 
@@ -35,7 +35,7 @@ version = "3"
 `;
 const probe = new SecretToken("checkout-probe");
 const refusal = reason => error =>
-  error instanceof SecretError && error.reason === reason && !error.message.includes(secret);
+  error instanceof BigipError && error.code === `bigip.secret.${reason.replaceAll("_", "-")}` && !error.message.includes(secret);
 
 test("a secret token is a part of a plan, and its value is hidden", () => {
   const located = new SecretToken("kv/shop/probe", { source: "vault-prod", version: "12" });

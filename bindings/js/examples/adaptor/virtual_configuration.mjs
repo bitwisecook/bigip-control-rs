@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Adaptor, Connection, Endpoint, Providers, RestDriver, TmshDriver } from "../../index.mjs";
+import { Adaptor, Connection, Endpoint, RestDriver, TmshDriver } from "../../index.mjs";
 import { Virtual } from "../../model/ltm.mjs";
 
 const [path, option, ...extra] = process.argv.slice(2);
@@ -13,9 +13,9 @@ const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
   caFile: process.env.BIGIP_CA_FILE,
 });
-const providers = Providers.inMemory().credentials(() => password);
+const settings = { credentials: () => password };
 const driver = option === "--tmsh" ? new TmshDriver(Connection.shellOverRest(connection)) : new RestDriver(connection);
-const adaptor = await Adaptor.open({ site: driver }, { providers });
+const adaptor = await Adaptor.open({ site: driver }, settings);
 const device = adaptor.device("site");
 const key = Virtual.keyOf(device, path);
 const observed = (await device.load({ keys: [key] })).get(key);

@@ -1,6 +1,6 @@
 # WeightedTarget
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../application/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../protocol/index.d.mts)
 
 Target and its part of the traffic in basis points.
 

@@ -9,12 +9,12 @@ import "../adaptor/native.mjs";
 import { dispose } from "../adaptor/call.mjs";
 import { OpenAdaptor } from "../adaptor/open-adaptor.mjs";
 import * as drivers from "../transport/transport.mjs";
+import { argumentError } from "../adaptor/errors.mjs";
 
 export { Claim } from "../adaptor/claim.mjs";
 export { Device } from "../adaptor/device.mjs";
 export { FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
-export { Providers } from "../adaptor/providers.mjs";
 export { Run } from "../adaptor/run.mjs";
 export { Draft, Pending, Prepared, Transaction } from "../adaptor/transaction.mjs";
 export { ObservedObject, View } from "../adaptor/view.mjs";
@@ -25,14 +25,12 @@ export {
   UnsupportedError, WaitTimeoutError,
   isBigipError, isRetryable,
 } from "../adaptor/errors.mjs";
-export { BindingError } from "../errors.mjs";
-export { TmshError } from "../driver/tmsh.mjs";
-export { SecretError, SecretToken } from "../secret/secret.mjs";
+export { SecretToken } from "../secret/secret.mjs";
 export { defineWorkload } from "../workload/index.mjs";
 export { Connection } from "../transport/connection.mjs";
 export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/transport.mjs";
 
-/** The iControl REST driver of the sync entry. Its raw operations wait, and take `{ providers, timeout }`. */
+/** The iControl REST driver of the sync entry. Its raw operations wait, and take `{ credentials, secrets, timeout }`. */
 export class RestDriver extends drivers.RestDriver {
   get _sync() { return true; }
 }
@@ -50,7 +48,7 @@ export class Adaptor {
   #open;
 
   constructor(token) {
-    if (!(token instanceof OpenAdaptor)) throw new TypeError("use Adaptor.open(drivers)");
+    if (!(token instanceof OpenAdaptor)) throw argumentError("use Adaptor.open(drivers)");
     this.#open = token;
     Object.freeze(this);
   }
@@ -60,7 +58,9 @@ export class Adaptor {
    * @param {Record<string, Driver|Driver[]>|Map<string, Driver|Driver[]>} drivers A `RestDriver`, a `TmshDriver` or an
    * `ArchiveDriver` over a `Connection`, or a list of REST and tmsh drivers, for each authority.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The journal, the resolver of secrets and the credentials function.
+   * @param {string} [options.journal] Directory of a durable journal. Without it, the journal ends with the process.
+   * @param {Function} [options.credentials] Gives the password of an account, at each login.
+   * @param {Function|object} [options.secrets] Resolver of secrets.
    * @param {number} [options.timeout] Limit of the wait in milliseconds.
    * @returns {Adaptor}
    * @throws {UnsupportedError} With the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials

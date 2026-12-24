@@ -4,7 +4,7 @@
 // The types of the adaptor in both entries. `tsc` checks this file, and `node` runs it.
 
 import {
-  Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, Providers, RefusedError,
+  Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, RefusedError,
   RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
   type Statistics,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
@@ -41,7 +41,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 function statisticsTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, view: View) {
   const result: Promise<Statistics> = device.statistics(view, "ltm/pool", { signal: AbortSignal.timeout(500) });
   const immediate: sync.Statistics = syncDevice.statistics(view, "ltm/pool", { timeout: 500 });
-  const time: bigint | null = immediate.samples[0].timeUnixNs;
+  const time: Date | null = immediate.samples[0].time;
   return [result, time];
 }
 function declaredTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, document: string) {
@@ -62,7 +62,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
 
 {
   const drivers = { "east-a": new RestDriver(Connection.fixture(lab)) };
-  await using adaptor = await Adaptor.open(drivers, { providers: Providers.inMemory() });
+  await using adaptor = await Adaptor.open(drivers);
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view: View = await device.load({ keys: [pool], signal: AbortSignal.timeout(10_000) });
@@ -89,7 +89,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
     else if (error instanceof RefusedError) console.error(error.step, error.native.messageId);
     else if (error instanceof InvalidError) console.error(error.target, error instanceof RangeError);
     else if (error instanceof BigipError && isRetryable(error)) {
-      const after: number | null = error.retryAfter;
+      const after: number | null = error.retryAfterMs;
       const tries: readonly AttemptRecord[] = error.attempts;
       const device: DeviceRef | null = error.device;
       const operation: OperationRef | null = error.operation;
@@ -115,7 +115,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   const tx = device.transaction();
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
-  tx.setHoldLimit(120);
+  tx.setHoldLimitMs(120_000);
   await using prepared: Prepared = await tx.prepare();
   const preview: Preview = prepared.preview;
   const run: Run = prepared.run;
@@ -134,7 +134,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   const tx = device.transaction();
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
-  tx.setHoldLimit(120n);
+  tx.setHoldLimitMs(120_000);
   using prepared: sync.Prepared = tx.prepare({ timeout: 10_000 });
   const outcome: sync.Outcome = prepared.commit();
   check(outcome.committed && portal.ratio(POOL, WEB1) === 7n, "a commit sends the switch");

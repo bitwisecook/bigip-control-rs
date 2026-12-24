@@ -5,13 +5,14 @@
 
 import { host, native, unwrap } from "./call.mjs";
 import { keyBrand } from "./key.mjs";
+import { argumentError } from "./errors.mjs";
 
 /** A device in memory with one pool, for tests. It never gives a secret back. */
 export class FixtureDevice {
   #handle;
 
   constructor(token, handle) {
-    if (token !== keyBrand) throw new TypeError("use FixtureDevice.withPool(pool, members)");
+    if (token !== keyBrand) throw argumentError("use FixtureDevice.withPool(pool, members)");
     this.#handle = handle;
     Object.freeze(this);
   }

@@ -2,7 +2,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Connection, Providers, RestDriver, Route } from "../../index.mjs";
+import { Connection, RestDriver, Route } from "../../index.mjs";
 import { RestDriver as SyncRestDriver } from "../../sync/index.mjs";
 
 test("a REST route refuses a repeated query name before it opens a connection", () => {
@@ -17,7 +17,7 @@ for (const [form, Driver] of [["async", RestDriver], ["sync", SyncRestDriver]]) 
   test(`the ${form} HTTPS connection preserves route and response fields`,
     { skip: !process.env.BIGIP_REST_FIXTURE_PORT }, async () => {
       const connection = Connection.https(`127.0.0.1:${process.env.BIGIP_REST_FIXTURE_PORT}`, "reader", { verifyTls: false });
-      const options = { providers: Providers.inMemory().credentials(() => "fixture") };
+      const options = { credentials: () => "fixture" };
       const path = "/mgmt/tm/ltm/virtual";
       const key = "/Tenant/Apps/checkout";
       const driver = new Driver(connection);

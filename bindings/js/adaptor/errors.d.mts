@@ -1,7 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The errors of the adaptor: one taxonomy, with one class for each class of error.
+// The errors of the package: one taxonomy, with one class for each class of error.
+
+import type { DeclaredFailure } from "../driver/declared.mjs";
 
 /** The classes of the taxonomy. `unknown` is a class that this version does not know. */
 export type ErrorClass =
@@ -46,8 +48,8 @@ export interface DeviceRef {
 
 /** One failed try of an exchange. */
 export interface AttemptRecord {
-  /** Milliseconds since 1970 when the try failed, or null. */
-  readonly at: number | null;
+  /** When the try failed, or null. */
+  readonly at: Date | null;
   readonly class: ErrorClass;
   readonly delivery: Delivery;
   readonly code: string;
@@ -67,8 +69,8 @@ export class BigipError extends Error {
   readonly kind: ErrorKind;
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: RetryAdvice;
-  /** The delay in seconds of the advice `after-delay`, or null. */
-  readonly retryAfter: number | null;
+  /** The delay in milliseconds of the advice `after-delay`, or null. */
+  readonly retryAfterMs: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
@@ -83,6 +85,8 @@ export class BigipError extends Error {
   readonly native: NativeDetail;
   /** Each failed try of the exchange. */
   readonly attempts: readonly AttemptRecord[];
+  /** The outcome of an operation on a declared application that failed, or null. */
+  readonly detail: DeclaredFailure | null;
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   /** The one retry question: true only when the class and the delivery permit the same call again. */
@@ -101,8 +105,8 @@ export interface BigipErrorFields {
   readonly kind: ErrorKind;
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: RetryAdvice;
-  /** The delay in seconds of the advice `after-delay`, or null. */
-  readonly retryAfter: number | null;
+  /** The delay in milliseconds of the advice `after-delay`, or null. */
+  readonly retryAfterMs: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
@@ -117,6 +121,8 @@ export interface BigipErrorFields {
   readonly native: NativeDetail;
   /** Each failed try of the exchange. */
   readonly attempts: readonly AttemptRecord[];
+  /** The outcome of an operation on a declared application that failed, or null. */
+  readonly detail: DeclaredFailure | null;
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
@@ -138,8 +144,8 @@ export class InvalidError extends TypeError implements BigipErrorFields {
   readonly kind: "error";
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: RetryAdvice;
-  /** The delay in seconds of the advice `after-delay`, or null. */
-  readonly retryAfter: number | null;
+  /** The delay in milliseconds of the advice `after-delay`, or null. */
+  readonly retryAfterMs: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
@@ -154,6 +160,8 @@ export class InvalidError extends TypeError implements BigipErrorFields {
   readonly native: NativeDetail;
   /** Each failed try of the exchange. */
   readonly attempts: readonly AttemptRecord[];
+  /** The outcome of an operation on a declared application that failed, or null. */
+  readonly detail: DeclaredFailure | null;
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
@@ -171,8 +179,8 @@ export class InvalidRangeError extends RangeError implements BigipErrorFields {
   readonly kind: "error";
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: RetryAdvice;
-  /** The delay in seconds of the advice `after-delay`, or null. */
-  readonly retryAfter: number | null;
+  /** The delay in milliseconds of the advice `after-delay`, or null. */
+  readonly retryAfterMs: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
@@ -187,6 +195,8 @@ export class InvalidRangeError extends RangeError implements BigipErrorFields {
   readonly native: NativeDetail;
   /** Each failed try of the exchange. */
   readonly attempts: readonly AttemptRecord[];
+  /** The outcome of an operation on a declared application that failed, or null. */
+  readonly detail: DeclaredFailure | null;
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
@@ -309,8 +319,8 @@ export class PartialError extends AggregateError implements BigipErrorFields {
   readonly kind: "partial";
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: RetryAdvice;
-  /** The delay in seconds of the advice `after-delay`, or null. */
-  readonly retryAfter: number | null;
+  /** The delay in milliseconds of the advice `after-delay`, or null. */
+  readonly retryAfterMs: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
@@ -325,6 +335,8 @@ export class PartialError extends AggregateError implements BigipErrorFields {
   readonly native: NativeDetail;
   /** Each failed try of the exchange. */
   readonly attempts: readonly AttemptRecord[];
+  /** The outcome of an operation on a declared application that failed, or null. */
+  readonly detail: DeclaredFailure | null;
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   /** Each item or participant with null for a success, or its error. */

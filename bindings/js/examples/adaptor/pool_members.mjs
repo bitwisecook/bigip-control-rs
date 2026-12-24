@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { isIP } from "node:net";
-import { Adaptor, Connection, MonitorPolicy, Providers, RestDriver } from "../../index.mjs";
+import { Adaptor, Connection, MonitorPolicy, RestDriver } from "../../index.mjs";
 import { Pool } from "../../model/ltm.mjs";
 
 const [path, option, ...extra] = process.argv.slice(2);
@@ -17,8 +17,8 @@ const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
   caFile: process.env.BIGIP_CA_FILE,
 });
-const providers = Providers.inMemory().credentials(() => password);
-const adaptor = await Adaptor.open({ site: new RestDriver(connection) }, { providers });
+const settings = { credentials: () => password };
+const adaptor = await Adaptor.open({ site: new RestDriver(connection) }, settings);
 const device = adaptor.device("site");
 
 // One load reads the pool with its members.

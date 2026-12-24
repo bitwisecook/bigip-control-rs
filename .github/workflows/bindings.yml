@@ -273,7 +273,7 @@ jobs:
           python bindings/tests/test_rest_fixture.py -- node bindings/js/test/driver/rest.fixture.mts
           transpiled="$RUNNER_TEMP/ts-rest-fixture"
           npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" bindings/js/test/driver/rest.fixture.mts bindings/js/test/driver/rest-catalogue.fixture.mts bindings/js/examples/adaptor/archive.mts bindings/js/examples/driver/tmsh.mts bindings/js/examples/driver/rest_target.mts
-          cp -R bindings/js/{index,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,baseline,workload,application,estate,secret,profile,native} "$transpiled/"
+          cp -R bindings/js/{index,internal}.mjs bindings/js/{transport,driver,model,adaptor,baseline,workload,application,estate,secret,profile,protocol,native} "$transpiled/"
           python bindings/tests/test_rest_fixture.py -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/test/driver/rest.fixture.mjs"
           python bindings/tests/test_archive_fixture.py -- node bindings/js/examples/adaptor/archive.mjs
           python bindings/tests/test_archive_fixture.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/archive.mjs
@@ -312,7 +312,7 @@ jobs:
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
             --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" \
             bindings/js/examples/estate/estate.mts bindings/js/examples/profile/timing.mts bindings/js/examples/profile/sample_timing.mts bindings/js/examples/profile/sample_connections.mts bindings/js/examples/driver/declared.mts bindings/js/examples/secret/secrets.mts bindings/js/examples/secret/write_secret.mts bindings/js/examples/driver/tmsh_change.mts bindings/js/examples/transport/driver.mts bindings/js/test/driver/rest-catalogue-https.fixture.mts bindings/js/examples/adaptor/pool_members.mts bindings/js/examples/adaptor/monitor_timing.mts bindings/js/examples/adaptor/virtual_configuration.mts bindings/js/examples/driver/inspect_rest.mts
-          cp -R bindings/js/{index,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,baseline,workload,application,estate,secret,profile,native} "$transpiled/"
+          cp -R bindings/js/{index,internal}.mjs bindings/js/{transport,driver,model,adaptor,baseline,workload,application,estate,secret,profile,protocol,native} "$transpiled/"
           fixture=fixtures/estate/checkout-rehearsal.json
           for mode in deploy rollback; do
             node bindings/js/examples/estate/estate.mjs "$fixture" "$mode" > "$RUNNER_TEMP/js-estate.log"
@@ -338,26 +338,26 @@ jobs:
           python bindings/tests/test_timing_sample.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/profile/sample_timing.mjs"
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- node bindings/js/examples/profile/sample_connections.mjs
           python bindings/tests/test_declared.py --taxonomy-codes -- node bindings/js/examples/driver/declared.mjs
-          python bindings/tests/test_secrets.py -- node bindings/js/examples/secret/secrets.mjs
+          python bindings/tests/test_secrets.py --taxonomy-codes -- node bindings/js/examples/secret/secrets.mjs
           python bindings/tests/test_write_secret.py -- node bindings/js/examples/secret/write_secret.mjs
           python bindings/tests/test_tmsh_change.py --example -- node bindings/js/examples/driver/tmsh_change.mjs
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/profile/sample_connections.mjs
           python bindings/tests/test_declared.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/driver/declared.mjs
-          python bindings/tests/test_secrets.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/secret/secrets.mjs
+          python bindings/tests/test_secrets.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/secret/secrets.mjs
           python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/secret/write_secret.mjs
           python bindings/tests/test_tmsh_change.py --example -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/driver/tmsh_change.mjs
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- node bindings/js/examples/profile/sample_connections.mts
           python bindings/tests/test_declared.py --taxonomy-codes -- node bindings/js/examples/driver/declared.mts
-          python bindings/tests/test_secrets.py -- node bindings/js/examples/secret/secrets.mts
+          python bindings/tests/test_secrets.py --taxonomy-codes -- node bindings/js/examples/secret/secrets.mts
           python bindings/tests/test_write_secret.py -- node bindings/js/examples/secret/write_secret.mts
           python bindings/tests/test_tmsh_change.py --example -- node bindings/js/examples/driver/tmsh_change.mts
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/profile/sample_connections.mjs"
           python bindings/tests/test_declared.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/driver/declared.mjs"
-          python bindings/tests/test_secrets.py -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/secret/secrets.mjs"
+          python bindings/tests/test_secrets.py --taxonomy-codes -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/secret/secrets.mjs"
           python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/secret/write_secret.mjs"
           python bindings/tests/test_tmsh_change.py --example -- npm exec --yes --package=node@22.24.0 -- node "$transpiled/examples/driver/tmsh_change.mjs"
           node --test bindings/js/test/transport/driver.test.mjs
-          adaptor_tests=(bindings/js/test/adaptor/{baseline,call,cause,claim,connection,device,errors,options,recovery,runtime,show,sync,transaction,view,workload}.test.mjs)
+          adaptor_tests=(bindings/js/test/adaptor/{baseline,call,cause,claim,connection,device,errors,family,options,recovery,runtime,show,sync,transaction,view,workload}.test.mjs)
           BIGIP_NATIVE_REQUIRED=1 node --test "${adaptor_tests[@]}"
           BIGIP_NATIVE_REQUIRED=1 npm exec --yes --package=node@22.24.0 -- node --test "${adaptor_tests[@]}"
           BIGIP_NATIVE_REQUIRED=1 npm exec --yes --package=node@24.24.0 -- node --test "${adaptor_tests[@]}"

@@ -10,7 +10,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  Adaptor, ConflictError, Connection, InDoubtError, Providers, RefusedError, RestDriver, SecretToken,
+  Adaptor, ConflictError, Connection, InDoubtError, RefusedError, RestDriver, SecretToken,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
 import { skip, POOL, WEB1, fixture, setRatio, rejectsWith } from "./lab.mjs";
@@ -26,8 +26,8 @@ async function withJournal(body) {
   const open = (fault = null) => {
     const send = async request => (await fault?.(request, lab)) ?? lab.send(request);
     const rest = () => new RestDriver(Connection.exchange({ verifiesTls: true, send }));
-    const providers = Providers.journal(directory).secrets(() => { counts.resolved += 1; return "dummy"; });
-    return Adaptor.open({ "east-a": rest(), "west-a": rest() }, { providers });
+    const settings = { journal: directory, secrets: () => { counts.resolved += 1; return "dummy"; } };
+    return Adaptor.open({ "east-a": rest(), "west-a": rest() }, settings);
   };
   try {
     await body({ directory, lab, counts, open });
@@ -93,7 +93,7 @@ test("a new process finds the run of a lost reply, and the device has one commit
 
     // The sync entry reads the same journal.
     withAdaptor(sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(sync.FixtureDevice.withPool(POOL, []))) },
-      { providers: sync.Providers.journal(directory) }), adaptor => {
+      { journal: directory }), adaptor => {
       assert.equal(draft(adaptor).findRun({ timeout: 10_000 }).id, id);
       assert.equal(adaptor.runForRequest("change-1").id, id);
       assert.equal(adaptor.runForRequest("change-2"), null);

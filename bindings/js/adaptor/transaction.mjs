@@ -6,14 +6,14 @@
 import { SecretToken } from "../secret/secret.mjs";
 import { optionsOf } from "../internal.mjs";
 import { asyncDispose, dispose, io, native, path, unwrap } from "./call.mjs";
-import { makeError } from "./errors.mjs";
+import { argumentError, makeError, rangeError } from "./errors.mjs";
 import { keyBrand, keyOf, keyTexts } from "./key.mjs";
 import { Preview } from "./preview.mjs";
 import { Outcome, Run, status } from "./run.mjs";
 
 /** A value of the program as the native module reads it. A value from a view is also accepted. */
 function plain(value) {
-  if (value instanceof Pending) throw new TypeError("give a Pending value to converge, or use tx.pending");
+  if (value instanceof Pending) throw argumentError("give a Pending value to converge, or use tx.pending");
   if (Array.isArray(value)) return value.map(plain);
   if (value !== null && typeof value === "object" && typeof value.type === "string") {
     return value.type === "list" ? value.items.map(plain) : value.value;
@@ -25,7 +25,7 @@ function plain(value) {
 export class Pending {
   /** @param {string} source What gives the value, such as `the cloud address`. */
   constructor(source) {
-    if (typeof source !== "string") throw new TypeError("the source of a pending value is text");
+    if (typeof source !== "string") throw argumentError("the source of a pending value is text");
     this.source = source;
     Object.freeze(this);
   }
@@ -42,7 +42,7 @@ export class Prepared {
   #closed = false;
 
   constructor(token, [handle, run, preview], sync) {
-    if (token !== keyBrand) throw new TypeError("a prepared transaction comes from tx.prepare()");
+    if (token !== keyBrand) throw argumentError("a prepared transaction comes from tx.prepare()");
     this.#handle = handle;
     this.#sync = sync;
     /** The run. Its state is `prepared` until a commit or a stop. @readonly */
@@ -85,7 +85,7 @@ export class Draft {
   #closed = false;
 
   constructor(token, [handle, requestId], sync) {
-    if (token !== keyBrand) throw new TypeError("use device.transaction(), device.restore(stored) or device.workloads");
+    if (token !== keyBrand) throw argumentError("use device.transaction(), device.restore(stored) or device.workloads");
     this.#handle = handle;
     this.#sync = sync;
     /** The request ID. A second submit with it finds the same run. @readonly */
@@ -158,8 +158,17 @@ export class Draft {
     return this.#sync ? prepared(result) : result.then(prepared);
   }
 
-  /** Sets how long a prepared transaction waits for the program before it aborts, in seconds. No I/O. */
-  setHoldLimit(seconds) { unwrap(native().txSetHoldLimit(this.#handle, seconds)); }
+  /**
+   * Sets how long a prepared transaction waits for the program before it aborts, in milliseconds. The library counts
+   * whole seconds, and a part of a second counts as one. No I/O.
+   */
+  setHoldLimitMs(milliseconds) {
+    if (typeof milliseconds !== "number") throw argumentError("a hold limit is a number of milliseconds");
+    if (!(milliseconds >= 0 && Number.isSafeInteger(Math.ceil(milliseconds)))) {
+      throw rangeError("a hold limit is a number of milliseconds from 0");
+    }
+    unwrap(native().txSetHoldLimit(this.#handle, Math.ceil(milliseconds / 1000)));
+  }
 
   /** Submits, then waits for the outcome. An abort or a limit ends the wait; the run continues in `tx.run`. */
   commit(options) {
@@ -229,9 +238,9 @@ export class Transaction extends Draft {
     this.#edit("txConverge", key, fields, managed === undefined || managed === null ? null : path(managed));
   }
 
-  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver in `secrets`. */
   secret(key, fieldPath, token) {
-    if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
+    if (!(token instanceof SecretToken)) throw argumentError("expected a SecretToken");
     this.#edit("txSecret", key, path(fieldPath), token.secret, token.source, token.version);
   }
 }

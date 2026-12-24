@@ -122,7 +122,7 @@ export interface IappChange extends RequestIdentity {
   name: string;
   /** The path and the generation of the template. */
   template: { name: string; generation: number | bigint };
-  /** The token of the parameters. The resolver of the providers gives the value. */
+  /** The token of the parameters. The resolver in `secrets` gives the value. */
   parameters: SecretToken;
   owner: string;
 }

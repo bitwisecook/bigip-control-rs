@@ -9,7 +9,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  Adaptor, Connection, Draft, InDoubtError, InvalidError, Key, Providers, RestDriver, SecretToken, Transaction,
+  Adaptor, Connection, Draft, InDoubtError, InvalidError, Key, RestDriver, SecretToken, Transaction,
   defineWorkload,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
@@ -160,7 +160,7 @@ test("a new adaptor on the same journal finds the run of a workload after a lost
       }
       return answer;
     })) };
-    const start = () => Adaptor.open(drivers, { providers: Providers.journal(directory) });
+    const start = () => Adaptor.open(drivers, { journal: directory });
     const draft = (adaptor, document = shop()) =>
       adaptor.device("east-a").workloads.native(document, { placement, requestId: "change-1" });
 
@@ -238,12 +238,10 @@ test("a new adaptor on the same journal finds the run of each kind of workload, 
       try {
         const device = losing(name);
         let secrets = 0;
-        const start = () => Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) }, {
-          providers: Providers.journal(directory).secrets(() => {
+        const start = () => Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) }, { journal: directory, secrets: () => {
             secrets += 1;
             return name.endsWith("Lx") ? '{"token":"new"}' : '{"variables":[{"name":"token","value":"new"}]}';
-          }),
-        });
+          } });
         const first = await start();
         const draft = first.device("east-a").workloads[name](...args);
         assert.equal(await draft.findRun(), null);

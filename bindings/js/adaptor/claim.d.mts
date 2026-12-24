@@ -27,7 +27,7 @@ export class Claim {
   /** Approval of the adoption, such as a change ticket. */
   readonly approval: string;
   /** Seconds since 1970 of the adoption. */
-  readonly at: number;
+  readonly at: Date;
   /** True if the other claim has the same values. */
   equals(other: unknown): boolean;
   toString(): string;

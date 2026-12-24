@@ -3,36 +3,24 @@
 // The parts of the secret layer that do not need Node.js. The package does not export this module.
 
 import { offline, steps } from "../adaptor/call.mjs";
+import { argumentError, isBigipError, makeError } from "../adaptor/errors.mjs";
 import { frozen, optionsOf } from "../internal.mjs";
 
-/**
- * Why a secret is not available.
- * @typedef {"no_resolver"|"not_found"|"resolver_failed"|"invalid_value"|"unknown_secret"|"unknown_source"|
- * "not_allowed"|"invalid_location"|"invalid_token"} SecretReason
- */
+const secretClasses = {
+  no_resolver: "missing-input", not_found: "missing-input", not_allowed: "denied", resolver_failed: "unavailable",
+};
 
 /**
- * A secret is not available. The message never has the value.
- *
- * If a resolver failed, `cause` has its error. That error can repeat a part of the answer from the store, and
- * `console.error` prints it. Thus write only `reason` and `message` to a log.
+ * The error of a secret that is not available, as the core gives it: `not_found` is a `MissingInputError` with the
+ * code `bigip.secret.not-found`. The message never has the value.
  */
-export class SecretError extends Error {
-  /**
-   * @param {SecretReason} reason Reason for the failure.
-   * @param {string} message Message for a person.
-   * @param {object} [options] Options of `Error`, such as `cause`.
-   */
-  constructor(reason, message, options) {
-    super(message, options);
-    this.name = "SecretError";
-    /**
-     * @type {SecretReason}
-     * @readonly
-     */
-    this.reason = reason;
-  }
+export function secretError(reason, message, options) {
+  const code = `bigip.secret.${reason.replaceAll("_", "-")}`;
+  return makeError({ class: secretClasses[reason] ?? "invalid", code, message }, options);
 }
+
+/** True for an error of a secret. */
+const isSecretError = error => isBigipError(error) && error.code.startsWith("bigip.secret.");
 
 /** Says which secret a field uses. Use it in a manifest or a declaration in place of the value. */
 export class SecretToken {
@@ -45,6 +33,10 @@ export class SecretToken {
    */
   constructor(secret, options) {
     const { source = null, version = null } = optionsOf(options, ["source", "version"]);
+    if (typeof secret !== "string") throw argumentError("the name of a secret is a string");
+    if ([source, version].some(text => text !== null && typeof text !== "string")) {
+      throw argumentError("the source and the version of a secret are strings");
+    }
     /**
      * @type {string}
      * @readonly
@@ -100,13 +92,13 @@ export class SecretMap {
    * Reads the secret map of an agent. No I/O.
    * @param {string|object} source TOML text, or an object with the same fields.
    * @returns {SecretMap}
-   * @throws {BindingError} If the map is not correct. The message does not repeat the text, because the text can
+   * @throws {BigipError} If the map is not correct. The message does not repeat the text, because the text can
    * have a secret in the wrong place.
    */
   static parse(source) { return new SecretMap(parsed, offline("secret_map", source)); }
 
   constructor(token, fields) {
-    if (token !== parsed) throw new TypeError("use SecretMap.parse(source)");
+    if (token !== parsed) throw argumentError("use SecretMap.parse(source)");
     this.#fields = fields;
     /**
      * Kind of each source, by the name of the source.
@@ -128,12 +120,12 @@ export class SecretMap {
    * @param {string} application Application that uses the secret.
    * @param {SecretToken} token Secret.
    * @returns {SecretLookup}
-   * @throws {SecretError} If the map does not permit the lookup.
+   * @throws {BigipError} If the map does not permit the lookup.
    */
   lookup(application, token) {
-    if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
+    if (!(token instanceof SecretToken)) throw argumentError("expected a SecretToken");
     const [{ lookup, refusal }] = offline("secret_lookup", { map: this, application, tokens: [token] });
-    if (refusal !== undefined) throw new SecretError(refusal.reason, refusal.message);
+    if (refusal !== undefined) throw secretError(refusal.reason, refusal.message);
     return frozen(lookup);
   }
 
@@ -152,7 +144,7 @@ export class SecretValue {
   constructor(secret) {
     // An encoder replaces a half of a surrogate pair, and the device would then get a different secret.
     if (typeof secret === "string" ? /\p{Surrogate}/u.test(secret) : !(secret instanceof Uint8Array)) {
-      throw new TypeError("a secret must be text or a Uint8Array");
+      throw argumentError("a secret must be text or a Uint8Array");
     }
     this.#data = typeof secret === "string" ? new TextEncoder().encode(secret) : secret;
   }
@@ -175,7 +167,7 @@ export class SecretValue {
   [Symbol.dispose ?? Symbol.for("Symbol.dispose")]() { this.clear(); }
 
   toString() { return "SecretValue(hidden)"; }
-  toJSON() { throw new TypeError("a SecretValue cannot be saved"); }
+  toJSON() { throw argumentError("a SecretValue cannot be saved"); }
 }
 
 /**
@@ -223,14 +215,14 @@ function* askResolver(resolver, lookup, token) {
     const found = (yield callResolver(resolver, lookup)) ?? null;
     value = found === null || found instanceof SecretValue ? found : new SecretValue(found);
   } catch (cause) {
-    // An agent is also a resolver, and its error already has a reason.
-    if (cause instanceof SecretError) throw cause;
-    throw new SecretError("resolver_failed", `the secret resolver failed for ${token}`, { cause });
+    // An agent is also a resolver, and its error already says why.
+    if (isSecretError(cause)) throw cause;
+    throw secretError("resolver_failed", `the secret resolver failed for ${token}`, { cause });
   }
-  if (value === null) throw new SecretError("not_found", `the secret resolver does not have ${token}`);
+  if (value === null) throw secretError("not_found", `the secret resolver does not have ${token}`);
   if (!isPermitted(value)) {
     value.clear();
-    throw new SecretError("invalid_value", `the value for ${token} is empty, is not text or starts with $M$`);
+    throw secretError("invalid_value", `the value for ${token} is empty, is not text or starts with $M$`);
   }
   return value;
 }
@@ -241,14 +233,14 @@ function* askResolver(resolver, lookup, token) {
  * @param {SecretSource|null} resolver Resolver.
  * @param {SecretToken} token Secret.
  * @returns {Promise<SecretValue>}
- * @throws {SecretError} If the resolver does not give a value that is permitted.
+ * @throws {BigipError} If the resolver does not give a value that is permitted.
  */
 export async function resolveSecret(resolver, token) { return steps(false, resolving(resolver, token)); }
 
 /** The steps of `resolveSecret`, for each form. */
 export function* resolving(resolver, token) {
-  if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
-  if (resolver == null) throw new SecretError("no_resolver", `${token} needs providers with a secret resolver`);
+  if (!(token instanceof SecretToken)) throw argumentError("expected a SecretToken");
+  if (resolver == null) throw secretError("no_resolver", `${token} needs a secret resolver: give one as secrets`);
   const { secret: location, source, version } = token;
   return yield* askResolver(resolver,
     frozen({ location, source: source ?? "", version, kind: "", settings: {}, application: "" }), token);
@@ -284,7 +276,7 @@ export class ChainSecretResolver {
  *   vault: ({ settings, location }) => readVault(settings.address, location),
  * });
  * await agent.check("checkout", new SecretToken("checkout-probe")); // before the first write
- * const providers = Providers.inMemory().secrets(agent.forApplication("checkout"));
+ * const adaptor = await Adaptor.open(drivers, { secrets: agent.forApplication("checkout") });
  */
 export class SecretAgent {
   #resolvers;
@@ -303,7 +295,7 @@ export class SecretAgent {
   }
 
   /**
-   * Resolver for the providers of one application. If the source does not have the secret, it gives null,
+   * Resolver of one application, for `secrets`. If the source does not have the secret, it gives null,
    * so that a `ChainSecretResolver` asks the next resolver. Each other failure stops the chain.
    * @param {string} application Application that uses the secrets.
    * @returns {SecretResolverFunction}
@@ -313,7 +305,7 @@ export class SecretAgent {
       try {
         return await this.get(application, new SecretToken(location, { source: source || null, version }));
       } catch (error) {
-        if (error instanceof SecretError && error.reason === "not_found") return null;
+        if (isBigipError(error) && error.code === "bigip.secret.not-found") return null;
         throw error;
       }
     };
@@ -325,7 +317,7 @@ export class SecretAgent {
    * @param {string} application Application that uses the secret.
    * @param {SecretToken} token Secret.
    * @returns {Promise<void>}
-   * @throws {SecretError} If the agent cannot supply the secret.
+   * @throws {BigipError} If the agent cannot supply the secret.
    */
   async check(application, token) { (await this.get(application, token)).clear(); }
 
@@ -335,13 +327,13 @@ export class SecretAgent {
    * @param {string} application Application that uses the secret.
    * @param {SecretToken} token Secret.
    * @returns {Promise<SecretValue>}
-   * @throws {SecretError} If the agent cannot supply the secret.
+   * @throws {BigipError} If the agent cannot supply the secret.
    */
   async get(application, token) {
     const lookup = this.map.lookup(application, token);
     const resolver = this.#resolvers.get(lookup.kind);
     if (resolver === undefined) {
-      throw new SecretError("no_resolver", `${token} needs a secret resolver for the kind ${lookup.kind}`);
+      throw secretError("no_resolver", `${token} needs a secret resolver for the kind ${lookup.kind}`);
     }
     return steps(false, askResolver(resolver, lookup, token));
   }

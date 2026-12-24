@@ -14,7 +14,7 @@
  * @example
  * ```ts
  * using adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.https("bigip.example:443", "admin")) },
- *   { providers: Providers.inMemory().credentials((authority, account) => vault.password(authority, account)) });
+ *   { credentials: (authority, account) => vault.password(authority, account) });
  * const device = adaptor.device("east-a");
  * using tx = device.transaction({ requestId: "change-1" });
  * tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
@@ -65,9 +65,7 @@ export { FieldInput, FieldPath, Pending, RequestIdentity, Scalar, TransactionOpt
 export {
   Field, FieldRecord, ObservedObject, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, View, ViewRecord,
 } from "../adaptor/view.mjs";
-export { TmshError } from "../driver/index.mjs";
-export { BindingError } from "../errors.mjs";
-export { SecretError, SecretToken } from "../secret/index.mjs";
+export { SecretToken } from "../secret/index.mjs";
 export {
   BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
   ProvisionLevel, Readiness, SoftwareImage, SoftwareInventory, SoftwareRelease,
@@ -95,7 +93,7 @@ export type SyncResolver =
 /** A credentials function of the sync entry. It returns the password, or null, and is not `async`. */
 export type SyncCredentialsFunction = (authority: string, account: string) => string | Uint8Array | SecretValue | null;
 
-/** The transport to one authority. It holds no password: at each login the driver asks `Providers.credentials`. */
+/** The transport to one authority. It holds no password: at each login the driver asks `credentials`. */
 export class Connection {
   private constructor();
   /**
@@ -131,9 +129,21 @@ export class TmuiDriver {
   readonly connection: Connection;
 }
 
-/** Options of a raw operation of a driver: its providers, whose credentials function gives the password, and the wait. */
-export interface SyncDriverOptions extends SyncOptions {
-  providers?: Providers | null | undefined;
+/** The sync functions of the program that a driver asks for a password and for a secret. */
+export interface SyncDriverSettings {
+  /** Gives the password of an account. The driver calls it at each login. Null fails the login. */
+  credentials?: SyncCredentialsFunction | null | undefined;
+  /** Gives the value of each `SecretToken`. The driver calls it just before the send. */
+  secrets?: SyncResolver | null | undefined;
+}
+
+/** Options of a raw operation of a driver: the functions that it asks for a password or a secret, and the wait. */
+export interface SyncDriverOptions extends SyncDriverSettings, SyncOptions {}
+
+/** Options of `Adaptor.open`. */
+export interface SyncAdaptorOptions extends SyncDriverOptions {
+  /** Directory of a durable journal. Without it, the journal is in memory and ends with the process. */
+  journal?: string | null | undefined;
 }
 
 /** Read-only catalogue route, on the connection of a driver. `RestDriver.route` makes it. */
@@ -192,7 +202,7 @@ export class TmshDriver {
   /** Read any component of tmsh. */
   read(query: TmshQuery, options?: SyncDriverOptions): TmshOutput;
   /** Make a writer that changes the device through tmsh. No I/O. */
-  writer(options?: { limitSeconds?: number | undefined; providers?: Providers | null | undefined }): SyncTmshWriter;
+  writer(options?: SyncDriverSettings & { limitMs?: number | undefined }): SyncTmshWriter;
 }
 
 /** The tmctl statistics driver over a shell connection. */
@@ -216,19 +226,6 @@ export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDrive
 export type Drivers =
   | Readonly<Record<string, AdaptorDriver | readonly AdaptorDriver[]>>
   | ReadonlyMap<string, AdaptorDriver | readonly AdaptorDriver[]>;
-
-/** The providers of an adaptor: the journal, the resolver of secrets and the credentials function. */
-export class Providers {
-  private constructor();
-  /** A journal in memory, which ends with the process. */
-  static inMemory(): Providers;
-  /** A durable journal in a directory. */
-  static journal(directory: string): Providers;
-  /** The same providers with a sync resolver of secrets. */
-  secrets(resolver: SyncResolver): Providers;
-  /** The same providers with a sync credentials function, which the driver calls at each login. */
-  credentials(function_: SyncCredentialsFunction): Providers;
-}
 
 /** The limit of a sync wait in milliseconds. 0 or no value has no limit. */
 export interface SyncOptions {
@@ -332,7 +329,7 @@ export class Draft implements Disposable {
    */
   prepare(options?: SyncOptions): Prepared;
   /** Sets how long a prepared transaction waits for the program before it aborts, in seconds. No I/O. */
-  setHoldLimit(seconds: number | bigint): void;
+  setHoldLimitMs(milliseconds: number): void;
   /** Discards a draft without a submit. After a submit, the run continues. */
   close(): void;
   [Symbol.dispose](): void;
@@ -356,7 +353,7 @@ export class Transaction extends Draft {
   /** Makes each managed field have its desired value. Without `managed`, the fields given are managed. */
   converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
     options?: { managed?: readonly string[] | null | undefined }): void;
-  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver in `secrets`. */
   secret(key: Key, path: FieldPath, token: SecretToken): void;
 }
 
@@ -424,7 +421,7 @@ export class Adaptor implements Disposable {
    * @throws `UnsupportedError` with the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials
    * function.
    */
-  static open(drivers: Drivers, options?: { providers?: Providers | null | undefined } & SyncOptions): Adaptor;
+  static open(drivers: Drivers, options?: SyncAdaptorOptions): Adaptor;
   /** The device of an authority. No I/O. */
   device(authority: string): Device;
   /** Finds a run by its ID, from this or another process. */

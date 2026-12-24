@@ -1,89 +1,6 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-/** Captured profiler records, and the virtual server, iRule and event to select from them. */
-export interface ReplayInput {
-  virtual_path: string;
-  rule: string;
-  event: string;
-  records: string;
-  /** Records arrive newest first when true. The default is false. */
-  newest_first?: boolean;
-}
-
-/** Unsigned counter as decimal text, because a JSON number can lose digits. Use `BigInt` for arithmetic. */
-export type Counter = `${bigint}`;
-
-/** One frame from the captured profiler records. The last line and time of an incomplete frame are null. */
-export interface Occurrence {
-  frame: "event" | "rule" | "rule_vm" | "command" | "command_vm";
-  subject: string;
-  parent: number | null;
-  first_line: number;
-  last_line: number | null;
-  first_raw_time: Counter;
-  last_raw_time: Counter | null;
-  flow: string;
-  tmm: string;
-}
-
-/** Ordered frames, opcodes, counts for each stack, and faults in the capture. */
-export interface Replay {
-  frames: Occurrence[];
-  instructions: Array<{ opcode: string; parent: number; line: number }>;
-  command_stacks: Array<{ stack: string[]; count: Counter }>;
-  opcode_stacks: Array<{ stack: string[]; count: Counter }>;
-  incomplete_events: number;
-  malformed_lines: number[];
-  unattributed_records: number;
-  capture_notices: number[];
-}
-
-/** Captured Tcl bytecode with the command map that links it to its source. */
-export interface BytecodeRecord {
-  code_hex: string;
-  source_hex: string;
-  command_count: number;
-  literal_hex?: string[] | null;
-  command_map_hex: string;
-  command_map_offsets: [number, number, number, number];
-}
-
-/** Source range of an instruction. */
-export interface SourceRange {
-  start_byte: number;
-  end_byte: number;
-  start_line: number;
-  end_line: number;
-}
-
-/** Decoded instruction. The branch targets, source range and execution count can be null. */
-export interface Instruction {
-  pc: number;
-  opcode: number;
-  mnemonic: string;
-  operand_hex: string;
-  operands: Array<{ kind: "int1" | "int4" | "uint1" | "uint4"; value: number }>;
-  literal_index: number | null;
-  target_pc: number | null;
-  fallthrough_pc: number | null;
-  source: SourceRange | null;
-  executions: Counter | null;
-}
-
-/** Instructions and control-flow graph of a captured event handler. */
-export interface Disassembly {
-  build: string;
-  handler_source: string;
-  handler_source_sha256: string;
-  literal_hex: string[] | null;
-  instructions: Instruction[];
-  control_flow: {
-    blocks: Array<{ start_pc: number; end_pc: number }>;
-    edges: Array<{ from_pc: number; to_pc: number; kind: "taken" | "fallthrough" | "goto"; lane: number }>;
-  };
-}
-
 /** Counters and CPU cycles for one event and priority. A null counter was not in the response. */
 export interface EventTiming {
   event: string;
@@ -202,7 +119,7 @@ export interface NativeInstruction {
   opcode: number;
   mnemonic: string;
   operandHex: string;
-  operands: Array<{ kind: Instruction["operands"][number]["kind"]; value: number }>;
+  operands: Array<{ kind: "int1" | "int4" | "uint1" | "uint4"; value: number }>;
   literalIndex: number | null;
   targetPC: number | null;
   fallthroughPC: number | null;

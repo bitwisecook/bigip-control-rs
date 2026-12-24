@@ -6,12 +6,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Adaptor, Connection, Providers, RestDriver, SecretToken } from "../../index.mjs";
+import { Adaptor, Connection, RestDriver, SecretToken } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
 import { skip, POOL, WEB1, fixture } from "./lab.mjs";
 
-const open = (send, providers) => Adaptor.open(
-  { "east-a": new RestDriver(Connection.exchange({ send, verifiesTls: true })) }, providers && { providers });
+const open = (send, settings) => Adaptor.open(
+  { "east-a": new RestDriver(Connection.exchange({ send, verifiesTls: true })) }, settings);
 const failure = promise => promise.then(() => assert.fail("expected an error"), error => error);
 
 /** The errors of a cause chain. */
@@ -25,22 +25,28 @@ test("each parallel call has the error of its own exchange", { skip }, async () 
   const lab = fixture();
   let number = 0;
   let isDown = false;
-  const adaptor = await open(async request => {
+  const send = async request => {
     if (!isDown) return lab.send(request);
     await sleep(Math.random() * 10);
     throw new Error(`sentinel ${number += 1} ${request.target}`);
-  });
-  const device = adaptor.device("east-a");
+  };
+  // One device for each call: after five failures in sequence, a session pauses and sends nothing.
+  const names = Array.from({ length: 24 }, (_, index) => `pool-${index}`);
+  const adaptor = await Adaptor.open(Object.fromEntries(names.map(name =>
+    [name, new RestDriver(Connection.exchange({ send, verifiesTls: true }))])));
   isDown = true;
-  const names = Array.from({ length: 24 }, (_, index) => `/P/pool-${index}`);
-  const errors = await Promise.all(names.map(name => failure(device.load({ keys: [device.key("ltm/pool", name)] }))));
+  const load = (name, options) => {
+    const device = adaptor.device(name);
+    return failure(device.load({ keys: [device.key("ltm/pool", `/P/${name}`)], ...options }));
+  };
+  const errors = await Promise.all(names.map(name => load(name)));
   for (const [index, error] of errors.entries()) {
     assert.equal(error.code, "bigip.driver.failed");
     assert.ok(!error.message.includes("sentinel"));
     assert.match(error.cause.message, new RegExp(`sentinel .*pool-${index}\\b`));
   }
   isDown = false;
-  const refused = await failure(device.load({ keys: [device.key("ltm/pool", POOL)], follow: ["no-such-field"] }));
+  const refused = await load("pool-0", { follow: ["no-such-field"] });
   assert.equal(refused.cause, undefined);
   await adaptor.close();
 });
@@ -66,7 +72,7 @@ test("a resolver and a credentials function give their error too", { skip }, asy
   const lab = fixture().verified();
   lab.addMonitor("/P/probe", 5);
   const sealed = new Error("the store is sealed");
-  const adaptor = await open(request => lab.send(request), Providers.inMemory().secrets(async () => { throw sealed; }));
+  const adaptor = await open(request => lab.send(request), { secrets: async () => { throw sealed; } });
   const device = adaptor.device("east-a");
   const tx = device.transaction();
   tx.secret(device.key("ltm/monitor/http", "/P/probe"), ["password"], new SecretToken("probe-v1"));
@@ -76,7 +82,7 @@ test("a resolver and a credentials function give their error too", { skip }, asy
 
   const locked = new Error("the vault is locked");
   const remote = await Adaptor.open({ east: new RestDriver(Connection.https("127.0.0.1:9", "admin")) },
-    { providers: Providers.inMemory().credentials(() => { throw locked; }) });
+    { credentials: () => { throw locked; } });
   const edge = remote.device("east");
   const error = await failure(edge.load({ keys: [edge.key("ltm/pool", POOL)] }));
   assert.equal(error.code, "bigip.credentials.failed");

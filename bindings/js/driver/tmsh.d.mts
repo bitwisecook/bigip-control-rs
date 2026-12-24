@@ -93,27 +93,17 @@ export interface TmshOutput {
 }
 
 /**
- * How far a change came. `not-sent`: the device did not get it. `maybe-delivered`: the result is not known, so read the
- * objects before you send another change. `answered`: the device refused it.
- */
-export type TmshDelivery = "not-sent" | "maybe-delivered" | "answered";
-
-/** The device did not confirm a change. The message has no value of a secret. `cause` has the error below this one. */
-export class TmshError extends Error {
-  constructor(delivery: TmshDelivery, message: string, options?: ErrorOptions);
-  readonly delivery: TmshDelivery;
-}
-
-/**
  * Changes a device through tmsh. `TmshDriver.writer` makes it. Each method sends its change one time. It does not read the objects before or after,
  * and it does not save the configuration. To save it, run `{ verb: "save", component: "sys config" }`.
  *
- * Each method rejects with a `TmshError` if the change is not valid or the device did not confirm it, and with a
- * `SecretError` if a secret is not available. Then the device did not get the change.
+ * Each method rejects with a `BigipError` if the change is not valid, a secret is not available, or the device did not
+ * confirm the change. Its `delivery` says how far the change came. `not-sent`: the device did not get it.
+ * `maybe-delivered`: the result is not known, so read the objects before you send another change. `answered`: the
+ * device refused it.
  *
  * @example
  * ```ts
- * const writer = driver.writer({ providers });
+ * const writer = driver.writer({ credentials });
  * const change: TmshCommand = { verb: "modify", component: "ltm pool", name: "/Common/web",
  *   arguments: ["members", "add", ["192.0.2.1:80", ["description", "web server 1"]]] };
  * await writer.transaction([change], "validate"); // the device finds the errors, and changes nothing

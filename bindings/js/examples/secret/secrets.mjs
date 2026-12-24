@@ -4,7 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SecretAgent, SecretError, SecretMap, estateSecrets } from "../../index.mjs";
+import { SecretAgent, BigipError, SecretMap, estateSecrets } from "../../index.mjs";
 
 // Reads a secret that another program, such as Vault Agent, writes to a file.
 async function mountedFile({ settings, location }) {
@@ -29,8 +29,8 @@ for (const [authority, tokens] of estateSecrets(manifest)) {
       console.log(`${authority} ${token} ${value.revealBytes().length} bytes`);
       value.clear();
     } catch (error) {
-      if (!(error instanceof SecretError)) throw error;
-      console.log(`${authority} ${token} ${error.reason}`);
+      if (!(error instanceof BigipError)) throw error;
+      console.log(`${authority} ${token} ${error.code}`);
     }
   }
 }

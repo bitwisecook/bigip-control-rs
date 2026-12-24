@@ -4,7 +4,7 @@
 // A durable run, its status and its outcome.
 
 import { io, native } from "./call.mjs";
-import { makeError } from "./errors.mjs";
+import { argumentError, makeError } from "./errors.mjs";
 import { keyBrand } from "./key.mjs";
 
 /** The status of a run, from the journal. */
@@ -19,7 +19,7 @@ export class Run {
   #sync;
 
   constructor(token, [handle, id], sync) {
-    if (token !== keyBrand) throw new TypeError("a run comes from a transaction or adaptor.run(id)");
+    if (token !== keyBrand) throw argumentError("a run comes from a transaction or adaptor.run(id)");
     this.#handle = handle;
     this.#sync = sync;
     /** Run ID. @readonly */
@@ -54,7 +54,7 @@ export class Outcome {
   #run;
 
   constructor(token, [handle, committed, attempt], sync) {
-    if (token !== keyBrand) throw new TypeError("an outcome comes from a run");
+    if (token !== keyBrand) throw argumentError("an outcome comes from a run");
     this.#handle = handle;
     this.#sync = sync;
     /** `committed`, or `satisfied`: the device has the values, and no evidence shows that this run made them. @readonly */

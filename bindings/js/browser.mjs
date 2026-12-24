@@ -5,15 +5,16 @@ import { bindWebAssembly } from "./adaptor/call.mjs";
 import { keyFrom } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import { View } from "./adaptor/view.mjs";
+import { argumentError } from "./adaptor/errors.mjs";
 
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
-export { BindingError } from "./errors.mjs";
+export { BigipError, isBigipError } from "./adaptor/errors.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
-export { SecretError, SecretMap, SecretToken } from "./secret/secret.mjs";
+export { SecretMap, SecretToken } from "./secret/secret.mjs";
 
 /** Management drivers that the browser package has. */
 export const driverCapabilities = Object.freeze({
@@ -27,7 +28,7 @@ export const driverCapabilities = Object.freeze({
  * @param {function(string): string} invoke The `invoke` export of the module.
  */
 export function useModule(invoke) {
-  if (typeof invoke !== "function") throw new TypeError("expected the invoke export of the WebAssembly module");
+  if (typeof invoke !== "function") throw argumentError("expected the invoke export of the WebAssembly module");
   bindWebAssembly(invoke);
 }
 

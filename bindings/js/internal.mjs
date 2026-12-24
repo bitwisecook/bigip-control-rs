@@ -2,7 +2,7 @@
 
 // Helpers for more than one layer. The package does not export this module.
 
-import { bindingError } from "./adaptor/errors.mjs";
+import { localError } from "./adaptor/errors.mjs";
 
 /**
  * The options of a call, after a check of their names. A misspelt name in settings from a file passes the compiler, and
@@ -10,15 +10,15 @@ import { bindingError } from "./adaptor/errors.mjs";
  */
 export function optionsOf(options, names, needed = []) {
   options ??= {};
-  if (typeof options !== "object") throw bindingError("invalid", "bigip.call.option", "the options are an object");
+  if (typeof options !== "object") throw localError("invalid", "bigip.call.option", "the options are an object");
   const unknown = Object.keys(options).filter(name => !names.includes(name));
   if (unknown.length > 0) {
-    throw bindingError("invalid", "bigip.call.option",
+    throw localError("invalid", "bigip.call.option",
       `unknown option ${unknown.join(", ")}: this call takes ${names.join(", ")}`);
   }
   const missing = needed.filter(name => options[name] === undefined || options[name] === null);
   if (missing.length > 0) {
-    throw bindingError("invalid", "bigip.call.option", `this call needs ${missing.join(", ")}`);
+    throw localError("invalid", "bigip.call.option", `this call needs ${missing.join(", ")}`);
   }
   return options;
 }

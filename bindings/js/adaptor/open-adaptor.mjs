@@ -5,8 +5,8 @@
 
 import { io, native, unwrap } from "./call.mjs";
 import { Device } from "./device.mjs";
-import { nativeDrivers, nativeProviders } from "./drivers.mjs";
-import { bindingError } from "./errors.mjs";
+import { SETTINGS, nativeDrivers, nativeSettings } from "./drivers.mjs";
+import { localError } from "./errors.mjs";
 import { keyBrand } from "./key.mjs";
 import { Run, status } from "./run.mjs";
 
@@ -23,12 +23,11 @@ export class OpenAdaptor {
 
   /** Opens an adaptor. Drivers are keyed by authority, in an object or a Map. */
   static open(drivers, options, sync = false) {
-    const providers = options?.providers ?? null;
     const list = nativeDrivers(drivers, sync);
-    const [resolver, credentials] = nativeProviders(providers, sync);
+    const [resolver, credentials] = nativeSettings(options, sync);
     return io(sync, options, (form, call) =>
-      native().adaptorOpen(form, call, list, providers?._journal ?? null, resolver, credentials),
-    ["providers"]);
+      native().adaptorOpen(form, call, list, options?.journal ?? null, resolver, credentials),
+    ["journal", ...SETTINGS]);
   }
 
   /** The device of an authority. No I/O. */
@@ -82,6 +81,6 @@ export class OpenAdaptor {
   }
 
   #check() {
-    if (this.#closed) throw bindingError("invalid", "bigip.adaptor.closed", "the adaptor is closed");
+    if (this.#closed) throw localError("invalid", "bigip.adaptor.closed", "the adaptor is closed");
   }
 }

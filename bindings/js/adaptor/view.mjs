@@ -5,6 +5,7 @@
 
 import { frozen, inspect, mark, plainOf, shownAs } from "../internal.mjs";
 import { keyFrom, keyOf, lookupName } from "./key.mjs";
+import { argumentError } from "./errors.mjs";
 
 const noDifferences = new Map();
 
@@ -107,12 +108,12 @@ class ReadonlyMap extends Map {
   }
 
   set(key, value) {
-    if (sealed.has(this)) throw new TypeError("a view cannot change");
+    if (sealed.has(this)) throw argumentError("a view cannot change");
     return super.set(key, value);
   }
 
-  delete() { throw new TypeError("a view cannot change"); }
-  clear() { throw new TypeError("a view cannot change"); }
+  delete() { throw argumentError("a view cannot change"); }
+  clear() { throw argumentError("a view cannot change"); }
 }
 
 const showView = shownAs(view => `View ${view.authority}`, view => view.values());

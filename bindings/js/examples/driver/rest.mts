@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Connection, Providers, RestDriver, type RestResponse } from "../../index.mjs";
+import { Connection, RestDriver, type RestResponse } from "../../index.mjs";
 
 declare const process: { env: Record<string, string | undefined>; argv: string[] };
 
@@ -10,7 +10,7 @@ if (!BIGIP_HOST || !BIGIP_USERNAME || !BIGIP_PASSWORD) {
 }
 
 const driver = new RestDriver(Connection.https(BIGIP_HOST, BIGIP_USERNAME, { caFile: BIGIP_CA_FILE }));
-const options = { providers: Providers.inMemory().credentials(() => BIGIP_PASSWORD) };
+const options = { credentials: () => BIGIP_PASSWORD };
 const path = "/mgmt/tm/ltm/virtual";
 const collection = driver.route(path);
 const instance = driver.route(path + "/{resource-id}", process.argv[2] ?? "/Common/checkout");

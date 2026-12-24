@@ -1,6 +1,6 @@
 # PlanStep
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../estate/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../protocol/index.d.mts)
 
 One planned change and the objects that must be ready first.
 

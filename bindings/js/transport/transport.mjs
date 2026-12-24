@@ -13,19 +13,20 @@ import { RuleTiming, connectionTable } from "../profile/profile.mjs";
 import { SecretToken } from "../secret/secret.mjs";
 import { Connection } from "./connection.mjs";
 import { connectDriver, connectionOf } from "./options.mjs";
+import { argumentError, rangeError } from "../adaptor/errors.mjs";
 
 const inspectSymbol = Symbol.for("nodejs.util.inspect.custom");
 
 /** What a driver shows in `console.log` and `JSON.stringify`. */
 class Driver {
   constructor(kind, connection, { tmui = null, asm = null, shell = null, format = null, passphrase = null } = {}) {
-    if (!(connection instanceof Connection)) throw new TypeError(`a ${new.target.name} takes a Connection`);
-    if (tmui !== null && !(tmui instanceof TmuiDriver)) throw new TypeError("the tmui option is a TmuiDriver");
-    if (asm !== null && !(asm instanceof Connection)) throw new TypeError("the asm option is a Connection");
-    if (shell !== null && !(shell instanceof Connection)) throw new TypeError("the shell option is a Connection");
-    if (format !== null && typeof format !== "string") throw new TypeError("the format option is a string");
+    if (!(connection instanceof Connection)) throw argumentError(`a ${new.target.name} takes a Connection`);
+    if (tmui !== null && !(tmui instanceof TmuiDriver)) throw argumentError("the tmui option is a TmuiDriver");
+    if (asm !== null && !(asm instanceof Connection)) throw argumentError("the asm option is a Connection");
+    if (shell !== null && !(shell instanceof Connection)) throw argumentError("the shell option is a Connection");
+    if (format !== null && typeof format !== "string") throw argumentError("the format option is a string");
     if (passphrase !== null && !(passphrase instanceof SecretToken)) {
-      throw new TypeError("the passphrase option is a SecretToken");
+      throw argumentError("the passphrase option is a SecretToken");
     }
     connectDriver(this, { kind, connection, tmui, asm, shell, format, passphrase });
   }
@@ -59,7 +60,7 @@ export class ArchiveDriver extends Driver {
    * @param {Connection} connection Connection to the file or to the bytes.
    * @param {object} [options] Settings.
    * @param {"scf"|"ucs"|"qkview"} [options.format] Expected format. Without it, the driver infers the format.
-   * @param {SecretToken} [options.passphrase] Passphrase of an encrypted UCS. The resolver of the providers gives its
+   * @param {SecretToken} [options.passphrase] Passphrase of an encrypted UCS. The resolver in `secrets` gives its
    * value for each read that needs it.
    */
   constructor(connection, options) {
@@ -70,13 +71,13 @@ export class ArchiveDriver extends Driver {
 /**
  * The iControl REST driver.
  *
- * A program can also use the driver without an adaptor. Each such method takes the `providers`, whose credentials
- * function gives the password of the account, and `{ signal }`. It rejects with a `BindingError` if a request fails or
+ * A program can also use the driver without an adaptor. Each such method takes `credentials`, a function
+ * that gives the password of the account, `secrets` and `signal`. It rejects with a `BigipError` if a request fails or
  * the device changes during the read.
  * @example
  * const driver = new RestDriver(Connection.https("bigip.example:443", "admin"));
- * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
- * const response = await driver.route("/mgmt/tm/sys/version").get({}, { providers });
+ * const credentials = (authority, account) => vault.password(authority, account);
+ * const response = await driver.route("/mgmt/tm/sys/version").get({}, { credentials });
  */
 export class RestDriver extends Driver {
   /**
@@ -99,7 +100,8 @@ export class RestDriver extends Driver {
    * Read the event counters of an iRule. All the counters come from one device.
    * @param {string|ObjectPath} rule Path of the iRule.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of secrets.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<TimingSample>}
    */
@@ -112,13 +114,14 @@ export class RestDriver extends Driver {
    * Read the two legs of each connection to a listener port.
    * @param {number} listenerPort Listener port from 0 to 65535.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of secrets.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<ConnectionSample>} Counters and the device identity, which is the same before and after the read.
    */
   sampleConnections(listenerPort, options) {
     if (!Number.isInteger(listenerPort) || listenerPort < 0 || listenerPort > 65535) {
-      throw new RangeError("listenerPort must be an integer from 0 to 65535");
+      throw rangeError("listenerPort must be an integer from 0 to 65535");
     }
     return then(this.#raw("connection_sample", { listener_port: listenerPort }, options),
       ({ device, table }) => Object.freeze({ device: Object.freeze(device), table: connectionTable(table) }));
@@ -127,7 +130,8 @@ export class RestDriver extends Driver {
   /**
    * Read the path of each application of the Declarative API.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of secrets.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<DeclaredApplications>}
    */
@@ -140,7 +144,8 @@ export class RestDriver extends Driver {
    * Read an application as it is now.
    * @param {string|ObjectPath} application Path of the application, such as `/Common/shop`.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of secrets.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<DeclaredApplicationRead>}
    * @throws {TypeError} If the path is not valid.
@@ -154,7 +159,8 @@ export class RestDriver extends Driver {
    * Find what prevents a plan on this device. This changes nothing.
    * @param {DeclaredPlan} plan Plan from `Declaration.plan`.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of secrets.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<DeclaredCheck>}
    */
@@ -175,7 +181,7 @@ export class RestDriver extends Driver {
  * The tmsh driver over a `Connection.ssh` or a `Connection.shellOverRest`.
  *
  * A program can also use the driver without an adaptor: `read` reads any component, and `writer` changes the device.
- * The `providers` are as for a `RestDriver`. Only SSH can write a secret with `writer`.
+ * The options are as for a `RestDriver`. Only SSH can write a secret with `writer`.
  */
 export class TmshDriver extends Driver {
   /**
@@ -191,20 +197,22 @@ export class TmshDriver extends Driver {
    * Read any component of tmsh: its configuration, its state or its manual page.
    * @param {TmshQuery} query What to read.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of secrets.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<TmshOutput>}
    * @throws {TypeError} If a field of the query is not correct.
-   * @throws {BindingError} If the query is not valid, or tmsh refuses it.
+   * @throws {BigipError} If the query is not valid, or tmsh refuses it.
    */
   read(query, options) { return readTmsh(this, query, options, this._sync); }
 
   /**
    * Make a writer that changes the device through tmsh. No I/O.
    * @param {object} [options] Settings.
-   * @param {number} [options.limitSeconds=30] Longest time for one change. Over iControl REST, a request also has the
+   * @param {number} [options.limitMs=30000] Longest time in milliseconds for one change. Over iControl REST, a request also has the
    * limit of its connection.
-   * @param {Providers} [options.providers] The credentials function, and the resolver of each `SecretToken`.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of the account.
+   * @param {SecretSource} [options.secrets] Resolver of each `SecretToken`.
    * @returns {TmshWriter}
    */
   writer(options) { return new TmshWriter(this, options, this._sync); }

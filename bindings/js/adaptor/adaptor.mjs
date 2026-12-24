@@ -5,6 +5,7 @@
 
 import { asyncDispose } from "./call.mjs";
 import { OpenAdaptor } from "./open-adaptor.mjs";
+import { argumentError } from "./errors.mjs";
 
 /**
  * A driver over a connection accepted by the adaptor.
@@ -17,6 +18,15 @@ import { OpenAdaptor } from "./open-adaptor.mjs";
  */
 
 /**
+ * Gives the password of an account of an authority: text, a `Uint8Array` or a `SecretValue`, or null if it does not
+ * have it.
+ * @callback CredentialsFunction
+ * @param {string} authority Authority of the device.
+ * @param {string} account Account.
+ * @returns {(string|Uint8Array|SecretValue|null|Promise<(string|Uint8Array|SecretValue|null)>)}
+ */
+
+/**
  * The adaptor. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device, which loads views
  * and makes transactions. Each call that does I/O gives a Promise and takes `{ signal }`.
  */
@@ -24,7 +34,7 @@ export class Adaptor {
   #open;
 
   constructor(token) {
-    if (!(token instanceof OpenAdaptor)) throw new TypeError("use Adaptor.open(drivers)");
+    if (!(token instanceof OpenAdaptor)) throw argumentError("use Adaptor.open(drivers)");
     this.#open = token;
     Object.freeze(this);
   }
@@ -35,8 +45,10 @@ export class Adaptor {
    * @param {Drivers} drivers One driver or a live list for each authority. A live list
    * can include tmctl for statistics alongside its REST and tmsh configuration drivers.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The journal, the resolver of secrets and the credentials function. By
-   * default a journal in memory.
+   * @param {string} [options.journal] Directory of a durable journal. Without it, the journal ends with the process.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of an account. The driver calls it at each
+   * login, so a rotation needs no new connection. Null fails the login.
+   * @param {SecretSource} [options.secrets] Resolver of secrets. The driver calls it just before the send.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<Adaptor>}
    */

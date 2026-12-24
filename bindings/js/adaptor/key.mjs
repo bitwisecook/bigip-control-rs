@@ -4,6 +4,7 @@
 // The key of an object, and the token that only the classes of the adaptor give to their constructors.
 
 import { inspect } from "../internal.mjs";
+import { argumentError } from "./errors.mjs";
 
 export const keyBrand = Symbol("key");
 
@@ -18,7 +19,7 @@ export class Key {
 
   /** Use `device.key(kind, path)`. */
   constructor(token, kind, name, parent = null) {
-    if (token !== keyBrand) throw new TypeError("use device.key(kind, path) to make a key");
+    if (token !== keyBrand) throw argumentError("use device.key(kind, path) to make a key");
     this.#kind = kind;
     this.#name = name;
     this.#parent = parent;
@@ -50,7 +51,7 @@ export class Key {
 }
 
 export function keyOf(value) {
-  if (!Key.isKey(value)) throw new TypeError("expected a Key from device.key(kind, path)");
+  if (!Key.isKey(value)) throw argumentError("expected a Key from device.key(kind, path)");
   return value;
 }
 

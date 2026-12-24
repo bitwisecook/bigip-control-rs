@@ -23,7 +23,7 @@
 
 import { nativeAdaptor } from "../adaptor/native.mjs";
 import { inspect, plainOf, shownAs } from "../internal.mjs";
-import { makeError } from "../adaptor/errors.mjs";
+import { argumentError, makeError } from "../adaptor/errors.mjs";
 import { Key } from "../adaptor/key.mjs";
 import { ObservedObject } from "../adaptor/view.mjs";
 
@@ -73,12 +73,12 @@ class Parts extends Map {
   }
 
   set(key, value) {
-    if (sealed.has(this)) throw new TypeError("the parts of a view cannot change");
+    if (sealed.has(this)) throw argumentError("the parts of a view cannot change");
     return super.set(key, value);
   }
 
-  delete() { throw new TypeError("the parts of a view cannot change"); }
-  clear() { throw new TypeError("the parts of a view cannot change"); }
+  delete() { throw argumentError("the parts of a view cannot change"); }
+  clear() { throw argumentError("the parts of a view cannot change"); }
 }
 
 const observations = new WeakMap();
@@ -107,10 +107,10 @@ export class KindObject {
 
   constructor(observation) {
     if (!(observation instanceof ObservedObject)) {
-      throw new TypeError(`${new.target.name} reads an ObservedObject of a view`);
+      throw argumentError(`${new.target.name} reads an ObservedObject of a view`);
     }
     if (observation.key.kind !== new.target.KIND) {
-      throw new TypeError(`${new.target.name} reads ${new.target.KIND}, not ${observation.key.kind}`);
+      throw argumentError(`${new.target.name} reads ${new.target.KIND}, not ${observation.key.kind}`);
     }
     observations.set(this, observation);
     Object.freeze(this);
@@ -171,7 +171,7 @@ const edits = new WeakMap();
 function plain(value, id, to) {
   if (value instanceof KindObject || Key.isKey(value)) {
     const kind = value instanceof KindObject ? value.key.kind : value.kind;
-    if (to.length > 0 && !to.includes(kind)) throw new TypeError(`${id} takes ${to.join(" or ")}, not ${kind}`);
+    if (to.length > 0 && !to.includes(kind)) throw argumentError(`${id} takes ${to.join(" or ")}, not ${kind}`);
     return value.name;
   }
   if (Array.isArray(value)) return value.map(item => plain(item, id, to));
@@ -186,9 +186,9 @@ export class KindEdit {
   static KIND = "";
 
   constructor(tx, key, path = []) {
-    if (!Key.isKey(key)) throw new TypeError("expected a Key from device.key(kind, path)");
+    if (!Key.isKey(key)) throw argumentError("expected a Key from device.key(kind, path)");
     if (path.length === 0 && key.kind !== new.target.KIND) {
-      throw new TypeError(`${new.target.name} edits ${new.target.KIND}, not ${key.kind}`);
+      throw argumentError(`${new.target.name} edits ${new.target.KIND}, not ${key.kind}`);
     }
     edits.set(this, { tx, key, path: Object.freeze([...path]) });
     Object.freeze(this);
@@ -201,7 +201,7 @@ export class KindEdit {
 
 function setField(edit, id, to, value) {
   if (value === null || value === undefined) {
-    throw new TypeError(`null cannot set ${id}: call the clear method of the field`);
+    throw argumentError(`null cannot set ${id}: call the clear method of the field`);
   }
   const { tx, key, path } = edits.get(edit);
   tx.set(key, [...path, id], plain(value, id, to));
@@ -240,7 +240,7 @@ const built = new Map();
 /** The class of a part kind, which can be in another module. */
 function classOf(part, suffix = "") {
   const found = classesOf(part.module)[`${part.class}${suffix}`];
-  if (found === undefined) throw new TypeError(`the catalogue has no class ${part.class}${suffix} for ${part.kind}`);
+  if (found === undefined) throw argumentError(`the catalogue has no class ${part.class}${suffix} for ${part.kind}`);
   return found;
 }
 
@@ -280,7 +280,7 @@ function buildKind(kind) {
     Object.defineProperty(Read.prototype, name, { get() { return readField(this, id, convert); } });
     if (editable) {
       Object.defineProperty(Edit.prototype, name, {
-        get() { throw new TypeError(`${id}: an edit holds only changes; read the field from the view`); },
+        get() { throw argumentError(`${id}: an edit holds only changes; read the field from the view`); },
         set(value) { setField(this, id, to, value); },
       });
       Object.defineProperty(Edit.prototype, clear, { value: named(function () { clearField(this, id); }, clear) });

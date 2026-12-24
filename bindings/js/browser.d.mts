@@ -7,11 +7,11 @@ import type { View } from "./adaptor/view.mjs";
 
 export { planRelease } from "./application/index.mjs";
 export { Declaration, DeclaredPlan, Route } from "./driver/index.mjs";
-export { BindingError } from "./errors.mjs";
+export { BigipError, isBigipError } from "./adaptor/errors.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/index.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/index.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/index.mjs";
-export { SecretError, SecretMap, SecretToken } from "./secret/index.mjs";
+export { SecretMap, SecretToken } from "./secret/index.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/device.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type { Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord } from "./adaptor/view.mjs";

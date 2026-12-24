@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Connection, Providers, RestDriver, type RestResponse } from "../../index.mjs";
+import { Connection, RestDriver, type RestResponse } from "../../index.mjs";
 
 const [verb, template, ...arguments_] = process.argv.slice(2);
 if (!template || (verb !== "GET" && verb !== "HEAD" && verb !== "OPTIONS")) {
@@ -25,11 +25,11 @@ const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
   caFile: process.env.BIGIP_CA_FILE,
 });
-const providers = Providers.inMemory().credentials(() => password);
+const settings = { credentials: () => password };
 const route = new RestDriver(connection).route(template, ...keys);
 const query = Object.fromEntries(pairs);
 const read = { GET: route.get, HEAD: route.head, OPTIONS: route.options }[verb];
-const response: RestResponse = await read.call(route, query, { providers });
+const response: RestResponse = await read.call(route, query, settings);
 
 process.stdout.write(`HTTP ${response.status}\n`);
 for (const [name, value] of response.headerEntries) process.stdout.write(`${name}: ${value}\n`);

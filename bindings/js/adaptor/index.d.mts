@@ -3,8 +3,7 @@
 
 import type { JsonValue } from "../model/index.mjs";
 import type { Device } from "./device.mjs";
-import type { Drivers } from "./drivers.mjs";
-import type { Providers } from "./providers.mjs";
+import type { Drivers, DriverSettings } from "./drivers.mjs";
 import type { Run, RunStatus, WaitOptions } from "./run.mjs";
 
 export * from "./errors.mjs";
@@ -17,7 +16,12 @@ export * from "./transaction.mjs";
 export * from "./device.mjs";
 export * from "./fixture.mjs";
 export * from "./drivers.mjs";
-export * from "./providers.mjs";
+
+/** Options of `Adaptor.open`. */
+export interface AdaptorOptions extends DriverSettings, WaitOptions {
+  /** Directory of a durable journal. Without it, the journal is in memory and ends with the process. */
+  journal?: string | null | undefined;
+}
 
 /**
  * Key of an object: its authority, its kind in catalogue form, such as `"ltm/pool"`, and its name. It is the same
@@ -42,8 +46,9 @@ export type Observation =
  * @example
  * ```ts
  * const https = Connection.https("bigip.example:443", "admin");
- * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
- * await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+ * await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, {
+ *   credentials: (authority, account) => vault.password(authority, account),
+ * });
  * const device = adaptor.device("east-a");
  * const pool = device.key("ltm/pool", "/Common/web");
  * await using tx = device.transaction({ requestId: "change-1" });
@@ -53,11 +58,8 @@ export type Observation =
  */
 export class Adaptor implements AsyncDisposable {
   private constructor();
-  /**
-   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority. `providers`
-   * has the journal, the resolver of secrets and the credentials function; by default the journal is in memory.
-   */
-  static open(drivers: Drivers, options?: { providers?: Providers | null | undefined } & WaitOptions): Promise<Adaptor>;
+  /** Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority. */
+  static open(drivers: Drivers, options?: AdaptorOptions): Promise<Adaptor>;
   /** The device of an authority. No I/O. */
   device(authority: string): Device;
   /** Finds a run by its ID, from this or another process. */

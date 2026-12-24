@@ -146,7 +146,7 @@ test("a link refuses an object of another kind", async () => {
   const { adaptor, device, key, checkout } = await loaded();
   const web = device.key("ltm/virtual", "/P/web");
   const edit = new ltm.VirtualEdit(device.transaction(), web);
-  assert.throws(() => { edit.defaultPool = web; }, { name: "TypeError", message: /default-pool takes ltm\/pool, not ltm\/virtual/ });
+  assert.throws(() => { edit.defaultPool = web; }, { name: "InvalidError", message: /default-pool takes ltm\/pool, not ltm\/virtual/ });
   for (const right of [checkout, key, POOL]) edit.defaultPool = right;
   await adaptor.close();
 });

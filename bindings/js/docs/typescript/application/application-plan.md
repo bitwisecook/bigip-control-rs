@@ -1,6 +1,6 @@
 # ApplicationPlan
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../application/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../protocol/index.d.mts)
 
 Ordered stages of a canary or blue/green release.
 

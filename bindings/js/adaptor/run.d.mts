@@ -4,7 +4,7 @@
 // A durable run, its status and its outcome, and the options of each async call.
 
 import type { AnyBigipError } from "./errors.mjs";
-import type { Providers } from "./providers.mjs";
+import type { DriverSettings } from "./drivers.mjs";
 
 /** The states of a run. The set is closed: the native module and these types are one package. */
 export type RunState =
@@ -28,10 +28,8 @@ export interface WaitOptions {
   signal?: AbortSignal | undefined;
 }
 
-/** Options of a raw operation of a driver: its providers, whose credentials function gives the password, and the wait. */
-export interface DriverOptions extends WaitOptions {
-  providers?: Providers | null | undefined;
-}
+/** Options of a raw operation of a driver: the functions that it asks for a password or a secret, and the wait. */
+export interface DriverOptions extends DriverSettings, WaitOptions {}
 
 /** A durable run. `adaptor.run(id)` finds it from another process. */
 export class Run {

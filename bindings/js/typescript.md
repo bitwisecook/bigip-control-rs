@@ -12,17 +12,14 @@ TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
 TypeScript finds the [API declarations](index.d.mts) next to the module.
 
 ```typescript
-import { invoke } from "./index.mjs";
+import { MonitorPolicy } from "./index.mjs";
 
-const policy = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }");
-if (policy.mode === "at_least") {
-  console.log(policy.minimum, policy.monitors);
-}
+const policy = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }");
+console.log(policy.mode, policy.minimum, policy.monitors.map(String));
 ```
 
-The operation name selects the return type. Profiling counters are decimal
-strings. For arithmetic, convert them to `bigint`. `BindingError.code` shows why
-the library rejected an operation. For the runtime interface, see the [Node.js guide](README.md).
+`BigipError.code` shows why the library refused a call. For the runtime interface, see
+the [Node.js guide](README.md).
 
 Each layer has a module with its declarations, for example
 `bigip-control/adaptor`. The [Node.js guide](README.md#modules-by-layer) gives
@@ -34,11 +31,11 @@ the list. `index.mjs` exports the declarations of all layers.
 tells what each call does.
 
 ```typescript
-import { Adaptor, Connection, InDoubtError, Providers, RestDriver, type View } from "./index.mjs";
+import { Adaptor, Connection, InDoubtError, RestDriver, type View } from "./index.mjs";
 
 const https = Connection.https("bigip.example:443", "admin");
-const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
-await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+const settings = { credentials: (authority: string, account: string) => vault.password(authority, account) };
+await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, settings);
 const device = adaptor.device("east-a");
 const pool = device.key("ltm/pool", "/Common/web");
 const view: View = await device.load({ keys: [pool] });
@@ -161,6 +158,10 @@ edit.clearDescription();
 - [Planning inputs and profiling types](docs/typescript/operation-types.md)
 
 - [`ObjectId`](docs/typescript/adaptor/object-id.md)
+
+For a tool that speaks the binding protocol:
+
+- [`bigip-control/protocol`](docs/typescript/protocol.md)
 - [`MonitorPolicyFields`](docs/typescript/adaptor/monitor-policy.md)
 - [`PlanStep`](docs/typescript/estate/plan-step.md)
 - [`PreviewStep`](docs/typescript/estate/preview-step.md)
@@ -168,8 +169,6 @@ edit.clearDescription();
 - [`ApplicationPlan`](docs/typescript/application/application-plan.md)
 - [`ReplayInput`](docs/typescript/profile/replay-input.md)
 - [`Replay`](docs/typescript/profile/replay.md)
-- [`BindingError`](docs/typescript/binding-error.md)
-- [`invoke`](docs/typescript/invoke.md)
 
 ## Typed estate deployment
 
@@ -304,7 +303,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `RestDriver#sampleRuleTiming` gives the device identity, the software version, the
 event counters and the warning from the device. The counters have the type `bigint | null`. The driver compares the device
 identity before and after the read. If the device changes, the Promise rejects with a
-`BindingError` with the code `bigip.device.identity-changed`.
+`BigipError` with the code `bigip.device.identity-changed`.
 
 <!-- example: source bindings/js/examples/profile/sample_timing.mts -->
 
@@ -336,7 +335,7 @@ Use a durable journal, load the baseline and review the preview before committin
 Inspect the outcome and its run after the commit.
 
 `declaration.compare` compares a declaration with a saved response. `plan.rehearse`
-runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
+runs a plan on a device in memory. The `detail` of its error has the `reason`
 or the `outcome`.
 
 <!-- example: source bindings/js/examples/driver/declared.mts -->
@@ -345,7 +344,7 @@ or the `outcome`.
 
 ## Use secrets
 
-Give the adaptor a durable journal and a secret resolver through `Providers`.
+Give the adaptor a durable `journal` and a resolver in `secrets`.
 The transaction stores a `SecretToken` and resolves the value just before the
 checked write. The example explicitly accepts the irreversible change and
 uses a verified HTTPS exchange to write and confirm a monitor password.
@@ -386,7 +385,7 @@ class VaultSecretResolver implements SecretResolver {
   }
 }
 
-const providers = Providers.inMemory().secrets(new VaultSecretResolver(address, token));
+const settings = { secrets: new VaultSecretResolver(address, token) };
 ```
 
 An agent that serves more than one application also has a map of names and
@@ -401,8 +400,8 @@ Run `node bindings/js/examples/secret/secrets.mts agent.toml manifest.json`.
 
 A `SecretValue` is `Disposable`, so a `using` declaration clears it at the end of the
 block. JavaScript cannot overwrite a string, so this clears only the bytes. A failure
-is a `SecretError` with a `SecretReason`. `console.error` also prints its `cause`,
-which can have a part of the answer from the store. Thus write only `reason` and
+is a `BigipError` with a code such as `bigip.secret.not-found`. `console.error` also prints
+its `cause`, which can have a part of the answer from the store. Thus write only `code` and
 `message` to a log.
 
 [Rules and limits](../protocol/docs/secrets.md)
@@ -425,7 +424,7 @@ node bindings/js/examples/driver/tmsh_change.mts /Common/web "Web service"
   for a secret, and only SSH accepts it.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
-- A `TmshError` has the `delivery`, which tells how far the change came.
+- The `delivery` of an error tells how far the change came.
 - `TmshDriver#read` and each method of a `TmshWriter` give a Promise.
 
 [Rules and limits](../protocol/docs/tmsh.md)

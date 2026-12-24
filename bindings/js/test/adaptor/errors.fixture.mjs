@@ -48,7 +48,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     code: error.code,
     class: error.class,
     retry: error.retry,
-    retry_after: error.retryAfter,
+    retry_after: error.retryAfterMs === null ? null : error.retryAfterMs / 1000,
     delivery: error.delivery,
     retryable: isRetryable(error),
     in_doubt: error instanceof InDoubtError,

@@ -1,6 +1,6 @@
 # Replay
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../profile/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../protocol/index.d.mts)
 
 Ordered frames, opcodes, counts for each stack, and faults in the capture.
 

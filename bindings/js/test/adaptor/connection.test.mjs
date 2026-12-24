@@ -13,7 +13,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import {
-  Adaptor, ArchiveDriver, Connection, Exchange, InvalidError, Providers, RestDriver, SecretToken, TmshDriver, TmuiDriver,
+  Adaptor, ArchiveDriver, Connection, Exchange, InvalidError, RestDriver, SecretToken, TmshDriver, TmuiDriver,
 } from "../../index.mjs";
 import { Adaptor as SyncAdaptor } from "../../sync/index.mjs";
 import { skip, POOL, WEB1, fixture, setRatio, rejectsWith } from "./lab.mjs";
@@ -37,7 +37,7 @@ test("an async exchange of the program carries a secret from a resolver", { skip
     },
   };
   const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(exchange)) },
-    { providers: Providers.inMemory().secrets(resolver) });
+    { secrets: resolver });
   const device = adaptor.device("east-a");
   const probe = device.key("ltm/monitor/http", "/P/probe");
 
@@ -91,7 +91,7 @@ test("an archive resolves its passphrase only for an encrypted read", { skip }, 
     file: new ArchiveDriver(encrypted, { format: "ucs", passphrase }),
     bytes: new ArchiveDriver(bytes, { passphrase }),
     wrong: new ArchiveDriver(encrypted, { format: "qkview", passphrase }),
-  }, { providers: Providers.inMemory().secrets(resolver) });
+  }, { secrets: resolver });
   const load = async authority => {
     const device = adaptor.device(authority);
     const pool = device.key("ltm/pool", "/Common/web_pool");
@@ -227,15 +227,15 @@ test("a driver takes its options over a connection, and an Exchange gives its fu
     "bigip.connection.carrier");
 });
 
-test("the providers take a credentials function", { skip }, async () => {
+test("the settings take a credentials function", { skip }, async () => {
   const asked = [];
-  const providers = Providers.inMemory().credentials((authority, account) => {
+  const settings = { credentials: (authority, account) => {
     asked.push([authority, account]);
     return null;
-  });
-  assert.throws(() => Providers.inMemory().credentials("secret"), TypeError);
+  } };
+  await assert.rejects(Adaptor.open({}, { credentials: "secret" }), TypeError);
   // A connection to the fixture has no login, so the function is not called.
-  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(fixture())) }, { providers });
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(fixture())) }, settings);
   await adaptor.device("east-a").load({ keys: [adaptor.device("east-a").key("ltm/pool", POOL)] });
   assert.deepEqual(asked, []);
   await adaptor.close();
@@ -274,9 +274,7 @@ test("a declared workload commits through the journal in both entries", { skip }
         posts += 1;
         return reply(200, {});
       }, { verifiesTls: true });
-      const adaptor = await Entry.open({ edge: new RestDriver(Connection.exchange(exchange)) }, {
-        providers: Providers.journal(journal),
-      });
+      const adaptor = await Entry.open({ edge: new RestDriver(Connection.exchange(exchange)) }, { journal });
       const tx = adaptor.device("edge").workloads.declared(declaration, { owner: "shop", requestId: "create" });
       try {
         await tx.load();

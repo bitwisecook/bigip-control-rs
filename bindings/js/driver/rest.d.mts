@@ -8,7 +8,7 @@ export type Query = URLSearchParams | Record<string, string | number | boolean>;
 
 /**
  * Read-only catalogue route with its path parameters, on the connection of a driver. `RestDriver.route` makes it. The
- * options of each read have the providers, whose credentials function gives the password of the account.
+ * options of each read have `credentials`, a function that gives the password of the account.
  */
 export class Route {
   #private;

@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 
-"""Runs the secrets example of a language with a map, a manifest and a directory of secrets."""
+"""Runs the secrets example of a language with a map, a manifest and a directory of secrets.
+
+With `--taxonomy-codes`, the example prints the code of the taxonomy in place of the reason.
+"""
 
 from pathlib import Path
 import json
@@ -49,8 +52,16 @@ def run(program, *arguments):
     return result
 
 
+def with_code(answer):
+    """The answer with `bigip.secret.not-found` in place of `not_found`."""
+    token, _, reason = answer.rpartition(" ")
+    return answer if reason == "bytes" else f"{token} bigip.secret.{reason.replace('_', '-')}"
+
+
 def main():
-    program = sys.argv[sys.argv.index("--") + 1:]
+    split = sys.argv.index("--")
+    program = sys.argv[split + 1:]
+    codes = "--taxonomy-codes" in sys.argv[:split]
     document = json.loads((ROOT / "fixtures/estate/checkout-rehearsal.json").read_text())
     manifest = document["manifest"]
     virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "ltm/virtual")
@@ -68,7 +79,7 @@ def main():
 
         result = run(program, secret_map, plan)
         assert result.returncode == 0, result.stderr
-        expected = sorted(f"{authority} {answer}" for _, answer in CASES)
+        expected = sorted(f"{authority} {with_code(answer) if codes else answer}" for _, answer in CASES)
         assert sorted(result.stdout.splitlines()) == expected, result.stdout
 
         # A program must report an error in the map or the plan, and not its text.

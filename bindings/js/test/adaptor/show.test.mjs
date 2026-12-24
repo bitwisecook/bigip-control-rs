@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
-import { Adaptor, Connection, Providers, RestDriver, SecretToken } from "../../index.mjs";
+import { Adaptor, Connection, RestDriver, SecretToken } from "../../index.mjs";
 import { skip, POOL, WEB1, fixture } from "./lab.mjs";
 
 const SECRET = "sentinel-hunter2";
@@ -16,7 +16,7 @@ test("a view, an object and a key show their fields, and a secret field shows no
   const lab = fixture().verified();
   lab.addMonitor("/P/probe", 5);
   const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) },
-    { providers: Providers.inMemory().secrets(() => SECRET) });
+    { secrets: () => SECRET });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const probe = device.key("ltm/monitor/http", "/P/probe");

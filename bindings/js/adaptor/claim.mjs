@@ -4,6 +4,7 @@
 // An ownership claim of one object, in the journal of the adaptor.
 
 import { keyBrand, keyFrom } from "./key.mjs";
+import { argumentError } from "./errors.mjs";
 
 /**
  * An ownership claim of one object, in the journal of the adaptor. `device.adopt`, `device.claims` and
@@ -12,7 +13,7 @@ import { keyBrand, keyFrom } from "./key.mjs";
 export class Claim {
   /** Use `device.adopt`, `device.claims` or `device.relinquish`. */
   constructor(token, raw) {
-    if (token !== keyBrand) throw new TypeError("use device.adopt(keys, options) or device.claims(keys)");
+    if (token !== keyBrand) throw argumentError("use device.adopt(keys, options) or device.claims(keys)");
     /** Authority of the device. @readonly */
     this.authority = raw.authority;
     /** Key of the object. @readonly */
@@ -29,8 +30,8 @@ export class Claim {
     this.actor = raw.actor;
     /** Approval of the adoption, such as a change ticket. @readonly */
     this.approval = raw.approval;
-    /** Seconds since 1970 of the adoption. @readonly */
-    this.at = raw.at;
+    /** Time of the adoption. @readonly */
+    this.at = new Date(Number(raw.at) * 1000);
     Object.freeze(this);
   }
 
@@ -40,7 +41,7 @@ export class Claim {
       && this.owner === other.owner && this.managed.length === other.managed.length
       && this.managed.every((field, i) => field === other.managed[i]) && this.revision === other.revision
       && this.digest === other.digest && this.actor === other.actor && this.approval === other.approval
-      && this.at === other.at;
+      && this.at.getTime() === other.at.getTime();
   }
 
   toString() { return `${this.key} owner=${this.owner}`; }

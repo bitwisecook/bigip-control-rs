@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Adaptor, Connection, Providers, RestDriver } from "../../index.mjs";
+import { Adaptor, Connection, RestDriver } from "../../index.mjs";
 import { MonitorTcp } from "../../model/ltm.mjs";
 
 const [path, ...extra] = process.argv.slice(2);
@@ -13,8 +13,8 @@ const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
   caFile: process.env.BIGIP_CA_FILE,
 });
-const providers = Providers.inMemory().credentials(() => password);
-const adaptor = await Adaptor.open({ site: new RestDriver(connection) }, { providers });
+const settings = { credentials: () => password };
+const adaptor = await Adaptor.open({ site: new RestDriver(connection) }, settings);
 const device = adaptor.device("site");
 const key = MonitorTcp.keyOf(device, path);
 const observed = (await device.load({ keys: [key] })).get(key);

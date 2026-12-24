@@ -9,7 +9,7 @@ import { EstateObjectId, estateStep, manifestInput } from "../estate/estate.mjs"
  * Plans the traffic stages of a blue/green or canary release. No I/O.
  * @param {object} release Release with camelCase fields, or a saved release document.
  * @returns {object} The ordered stages of the rollout.
- * @throws {BindingError} If the release is not valid.
+ * @throws {BigipError} If the release is not valid.
  */
 export function planRelease(release) {
   const result = offline("application_plan", {

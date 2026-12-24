@@ -105,7 +105,7 @@ export class Draft implements AsyncDisposable {
    */
   prepare(options?: WaitOptions): Promise<Prepared>;
   /** Sets how long a prepared transaction waits for the program before it aborts, in seconds. No I/O. */
-  setHoldLimit(seconds: number | bigint): void;
+  setHoldLimitMs(milliseconds: number): void;
   /** Discards a draft without a submit. After a submit, the run continues. */
   close(): Promise<void>;
   [Symbol.asyncDispose](): Promise<void>;
@@ -135,6 +135,6 @@ export class Transaction extends Draft {
    */
   converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
     options?: { managed?: readonly string[] | null | undefined }): void;
-  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver in `secrets`. */
   secret(key: Key, path: FieldPath, token: SecretToken): void;
 }

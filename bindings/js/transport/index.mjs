@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { optionsOf, senders } from "../internal.mjs";
+import { argumentError } from "../adaptor/errors.mjs";
 
 export { Connection } from "./connection.mjs";
 export { ArchiveDriver, RestDriver, TmctlDriver, TmshDriver, TmuiDriver } from "./transport.mjs";
@@ -60,8 +61,8 @@ export class RestRequest {
  * An exchange that you write, with your own HTTP client: it sends one request and gives the answer. The library makes
  * each `RestRequest`, and decodes and checks each answer, in this process.
  *
- * `Connection.exchange(exchange)` takes it. If your function fails, the result is not known. For a raw operation of a
- * driver, its error is `cause` of the `BindingError`, and its text is not in the message.
+ * `Connection.exchange(exchange)` takes it. If your function fails, the result is not known. Its
+ * error is the `cause` of the error of the call, and its text is not in the message.
  *
  * Give `verifiesTls: true` if your function verifies the certificate of the appliance. The library sends a secret only
  * through an exchange that does, because another host could read it.
@@ -81,7 +82,7 @@ export class Exchange {
    */
   constructor(send, options) {
     const { verifiesTls = false } = optionsOf(options, ["verifiesTls"]);
-    if (typeof send !== "function") throw new TypeError("expected a function that sends a request");
+    if (typeof send !== "function") throw argumentError("expected a function that sends a request");
     senders.set(this, send);
     this.#verifiesTls = verifiesTls === true;
   }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { ObjectId } from "../adaptor/index.mjs";
-import type { DesiredManifest, EstateObjectId, EstatePlanStep, Manifest, PlanStep } from "../estate/index.mjs";
+import type { DesiredManifest, EstateObjectId, EstatePlanStep, Manifest } from "../estate/index.mjs";
 
 /** Listener with its blue and green targets. */
 export interface Ingress {
@@ -21,27 +21,6 @@ export interface Release {
   green_revision: string;
   ingress: Record<string, Ingress>;
   rollout: Rollout;
-}
-
-/** Target and its part of the traffic in basis points. */
-export interface WeightedTarget {
-  target: ObjectId;
-  /** 10,000 basis points equals 100 percent. */
-  basis_points: number;
-}
-
-/** Ordered stages of a canary or blue/green release. */
-export interface ApplicationPlan {
-  application: string;
-  blue_revision: string;
-  green_revision: string;
-  stages: Array<{
-    stage: number;
-    promotion: boolean;
-    estate_revision: string;
-    allocations: Record<string, { ingress: ObjectId; before: WeightedTarget[]; after: WeightedTarget[] }>;
-    steps: PlanStep[];
-  }>;
 }
 
 /** Blue/green or canary release of a typed topology. */

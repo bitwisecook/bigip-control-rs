@@ -112,7 +112,7 @@ for (const [form, api] of [["async", asyncApi], ["sync", syncApi]]) {
       assert.deepEqual(sample.object, { kind, name: "/P/service", parent: null });
       assert.equal(sample.source, "tmctl");
       assert.equal(sample.values[`${kind}#clientside.pkts-in`], 9_007_199_254_740_993n);
-      assert.equal(sample.timeUnixNs, null);
+      assert.equal(sample.time, null);
       assert.equal(sample.epoch, null);
       assert.equal(facet.unjoined.length, 1);
       assert.equal(facet.refused[0].text, "bad");

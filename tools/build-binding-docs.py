@@ -44,14 +44,13 @@ SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, G
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
 # The modules of the JavaScript binding: the main entry, then the folder of each layer. The adaptor has one module
 # for each type.
-JS_ADAPTOR_TYPES = ("errors", "key", "view", "claim", "preview", "run", "transaction", "device", "fixture", "profile",
-                    "providers")
-JS_MODULES = ("index", "errors", "internal", "transport/index", "transport/transport", "driver/index",
+JS_ADAPTOR_TYPES = ("errors", "key", "view", "claim", "preview", "run", "transaction", "device", "fixture", "drivers", "profile")
+JS_MODULES = ("index", "protocol/index", "internal", "transport/index", "transport/transport", "driver/index",
               "driver/rest", "driver/tmsh", "driver/declared", "model/index", "adaptor/index", "adaptor/adaptor",
               *(f"adaptor/{name}" for name in (*JS_ADAPTOR_TYPES, "call", "draft", "open-adaptor", "runtime")),
               "baseline/index", "baseline/baseline", "workload/index", "workload/workload", "application/index", "application/application", "estate/index", "estate/estate", "secret/index",
               "secret/secret", "profile/index", "profile/profile")
-JS_DECLARATIONS = ("index", "errors", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
+JS_DECLARATIONS = ("index", "protocol/index", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
                    "driver/declared", "model/index", "adaptor/index", *(f"adaptor/{name}" for name in JS_ADAPTOR_TYPES),
                    "baseline/index", "workload/index", "application/index", "estate/index", "secret/index", "profile/index")
 MANUALS = {

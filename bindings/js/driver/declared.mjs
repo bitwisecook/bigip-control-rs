@@ -5,10 +5,11 @@
 import { offline } from "../adaptor/call.mjs";
 import { frozen, optionsOf } from "../internal.mjs";
 import { ObjectPath } from "../model/_values.mjs";
+import { argumentError } from "../adaptor/errors.mjs";
 
 export function declaredPath(application) {
   const path = new ObjectPath(String(application));
-  if (path.folder.parent !== null) throw new TypeError(`${path} is not an application path such as /Common/shop`);
+  if (path.folder.parent !== null) throw argumentError(`${path} is not an application path such as /Common/shop`);
   return path;
 }
 
@@ -28,7 +29,7 @@ export class Declaration {
    */
   constructor(application, resources, settings = {}) {
     const reserved = ["name", "partition", "resources"].find(name => Object.hasOwn(settings, name));
-    if (reserved) throw new TypeError(`${reserved} is not a setting`);
+    if (reserved) throw argumentError(`${reserved} is not a setting`);
     /**
      * @type {ObjectPath}
      * @readonly
@@ -53,7 +54,7 @@ export class Declaration {
    * @param {Declaration|null} [declarations.previous] Declaration that made the application.
    * @param {Declaration|null} [declarations.desired] Declaration that the plan applies.
    * @returns {DeclaredPlan}
-   * @throws {BindingError} If a declaration is not valid, or the two do not make a plan.
+   * @throws {BigipError} If a declaration is not valid, or the two do not make a plan.
    */
   static plan({ previous = null, desired = null }) {
     return new DeclaredPlan(offline("declared_plan", { previous, desired }), previous, desired);
@@ -63,7 +64,7 @@ export class Declaration {
    * Compares this with a response for its application that you saved. No I/O.
    * @param {object} response JSON body of the response.
    * @returns {ComparedApplication}
-   * @throws {BindingError} If the declaration is not valid, or the response is not for its application.
+   * @throws {BigipError} If the declaration is not valid, or the response is not for its application.
    */
   compare(response) {
     const { application, comparison } = offline("declared_compare", { declaration: this, response });
@@ -134,7 +135,7 @@ export class DeclaredPlan {
    * @param {"refuse"|"lose_response"|null} [options.fault] `refuse` makes the device refuse the change.
    * `lose_response` makes the change and loses its response.
    * @returns {AppliedDeclaration}
-   * @throws {BindingError} With the rehearsal outcome in its detail.
+   * @throws {BigipError} With the rehearsal outcome in its detail.
    */
   rehearse(options) {
     const { current = null, fault = null } = optionsOf(options, ["current", "fault"]);

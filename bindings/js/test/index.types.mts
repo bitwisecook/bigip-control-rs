@@ -2,7 +2,7 @@
 
 import {
   ArchiveDriver, ChainSecretResolver, Connection, DotEnvSecretResolver, Endpoint, EnvSecretResolver, Estate, EstateFixture,
-  Exchange, MonitorPolicy, Providers, RestDriver, SecretAgent, SecretError, SecretMap, SecretToken, TmshDriver,
+  Exchange, MonitorPolicy, RestDriver, SecretAgent, BigipError, SecretMap, SecretToken, TmshDriver,
   estateSecrets, planRelease,
   type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
   type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter, type Transaction,
@@ -21,7 +21,7 @@ export async function write(send: (body: Uint8Array) => Promise<void>): Promise<
     using value = await agent.get("checkout", new SecretToken("kv/shop/probe", { source: "vault", version: "12" }));
     await send(value.revealBytes());
   } catch (error) {
-    if (error instanceof SecretError && error.reason === "not_allowed") return error.message;
+    if (error instanceof BigipError && error.code === "bigip.secret.not-allowed") return error.message;
     throw error;
   }
   return undefined;
@@ -34,8 +34,9 @@ class StoreSecretResolver implements SecretResolver {
 }
 const found: SecretResolverFunction = ({ settings }) => settings.value;
 const secrets = new ChainSecretResolver(new EnvSecretResolver("SHOP_"), new DotEnvSecretResolver(), new StoreSecretResolver(), found);
-const providers = Providers.inMemory().secrets(secrets).credentials(async () => "fixture");
-export const applicationProviders = Providers.inMemory().secrets(agent.forApplication("checkout"));
+const settings = { secrets, credentials: async () => "fixture" };
+const syncSettings = { secrets: () => "fixture", credentials: () => "fixture" };
+export const applicationProviders = { secrets: agent.forApplication("checkout") };
 export function draftPassword(transaction: Transaction, key: Key): void {
   transaction.secret(key, ["password"], new SecretToken("checkout-probe"));
   // @ts-expect-error: a transaction accepts a token, not a cleartext password.
@@ -58,8 +59,8 @@ const members: TmshCommand = {
 const toFile: TmshCommand = { verb: "save-to-file", query: { action: "show", component: "sys connection" }, file: "connections" };
 export async function changeThroughTmsh(signal: AbortSignal): Promise<string | undefined> {
   const query = { component: "ltm pool", pattern: "/Common/w*", withoutDefaults: true };
-  const output: TmshOutput = await tmsh.read(query, { providers, signal });
-  const writer: TmshWriter = tmsh.writer({ limitSeconds: 90, providers });
+  const output: TmshOutput = await tmsh.read(query, { ...settings, signal });
+  const writer: TmshWriter = tmsh.writer({ limitMs: 90_000, ...settings });
   await writer.transaction([members], "validate");
   await writer.run({ verb: "reboot" });
   const changed: boolean = await writer.edit("ltm pool", "/Common/web", "apply", (text) => text);
@@ -70,10 +71,12 @@ export const reboot: TmshCommand = { verb: "reboot", component: "sys" };
 
 // The sync entry gives the result, and takes a limit in place of a signal.
 export function changeWithoutPromises(): string {
-  const { status } = new SyncRestDriver(https).route("/mgmt/tm/sys/version").get({}, { providers, timeout: 500 });
-  const writer = new SyncTmshDriver(Connection.shellOverRest(https)).writer({ providers });
+  const { status } = new SyncRestDriver(https).route("/mgmt/tm/sys/version").get({}, { ...syncSettings, timeout: 500 });
+  const writer = new SyncTmshDriver(Connection.shellOverRest(https)).writer(syncSettings);
   return `${status} ${writer.run({ verb: "reboot" })}`;
 }
+// @ts-expect-error: the sync entry takes no async function.
+void (() => new SyncRestDriver(https).sampleConnections(443, settings));
 // @ts-expect-error: a sync read takes no signal.
 void (() => new SyncRestDriver(https).sampleConnections(443, { signal: AbortSignal.timeout(1) }));
 
@@ -102,7 +105,7 @@ export function deploy(manifest: DesiredManifest): string | undefined {
 }
 
 export async function connected(manifest: DesiredManifest): Promise<boolean> {
-  const estate = new Estate(manifest, { east: rest, west: new ArchiveDriver(Connection.file("west.scf")) }, { providers });
+  const estate = new Estate(manifest, { east: rest, west: new ArchiveDriver(Connection.file("west.scf")) }, settings);
   // @ts-expect-error: a connected estate only reads.
   void (() => estate.deploy());
   const { steps, diagnostics } = await estate.preview();

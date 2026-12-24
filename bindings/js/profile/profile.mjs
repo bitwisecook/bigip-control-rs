@@ -29,7 +29,7 @@ export class RuleTiming {
    * @param {string} rule Qualified rule path.
    * @param {string} document Original JSON text.
    * @returns {RuleTiming} Event rows with bigint counters.
-   * @throws {BindingError} If the document is not the response for the rule.
+   * @throws {BigipError} If the document is not the response for the rule.
    */
   static parse(rule, document) { return new RuleTiming(offline("profile_timing_decode", { rule, document })); }
 
@@ -188,7 +188,7 @@ export class DecodedBytecode {
  * Replays captured profiler records. No I/O. Counters and raw times are bigint, so that no digits are lost.
  * @param {object} capture Records, and the virtual server, the iRule and the event to select from them.
  * @returns {object}
- * @throws {BindingError} If the capture is not valid.
+ * @throws {BigipError} If the capture is not valid.
  */
 export function replay(capture) {
   const report = offline("profile_replay", {
@@ -215,7 +215,7 @@ export function replay(capture) {
  * Decodes bytecode, and links instructions to source ranges and branch targets. No I/O.
  * @param {object} bytecode Captured bytecode and its command map as byte arrays.
  * @returns {DecodedBytecode}
- * @throws {BindingError} If the bytecode is not valid.
+ * @throws {BigipError} If the bytecode is not valid.
  */
 export function disassemble(bytecode) {
   return new DecodedBytecode(offline("profile_disassemble", {

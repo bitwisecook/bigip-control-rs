@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
   const exported = await import("../browser.mjs");
-  const { BindingError, MonitorPolicy, driverCapabilities, useModule } = exported;
+  const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
   assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
   assert.throws(() => useModule({}), TypeError);
@@ -25,8 +25,8 @@ test("the browser package gives each request to the WebAssembly module, and has 
   });
   assert.equal(Object.isFrozen(driverCapabilities), true);
   assert.equal(MonitorPolicy.parse("/Common/tcp").monitors[0].name, "tcp");
-  assert.throws(() => MonitorPolicy.parse("bad"), error => error instanceof BindingError &&
-    error.code === "bigip.protocol.invalid-request" && error.record.class === "invalid");
+  assert.throws(() => MonitorPolicy.parse("bad"), error => error instanceof BigipError &&
+    error.code === "bigip.protocol.invalid-request" && error.class === "invalid");
   assert.deepEqual(calls.map(({ operation }) => operation), ["monitor_policy", "monitor_policy"]);
 });
 

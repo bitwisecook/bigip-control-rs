@@ -5,7 +5,7 @@ import type { Endpoint, JsonValue, ObjectPath } from "../model/index.mjs";
 import type { Driver } from "../transport/index.mjs";
 import type { SecretMap, SecretToken } from "../secret/index.mjs";
 import type { ObjectId, Observation } from "../adaptor/index.mjs";
-import type { Providers } from "../adaptor/providers.mjs";
+import type { DriverSettings } from "../adaptor/drivers.mjs";
 import type { WaitOptions } from "../adaptor/run.mjs";
 
 /** Authority with its kind, its writer and the members that the writer controls. */
@@ -39,25 +39,6 @@ export interface Manifest {
   publication: ObjectId;
   objects: EstateObject[];
 }
-
-/** Manifest and optional observations. A missing observation blocks the change of that object. */
-export interface EstateInput {
-  manifest: Manifest;
-  observed?: Array<{ id: ObjectId; observation: Observation }>;
-}
-
-/** One planned change and the objects that must be ready first. */
-export interface PlanStep {
-  id: ObjectId;
-  requires: ObjectId[];
-  activation: boolean;
-}
-
-/** Plan step after comparison with the observations. `reason` explains a blocked action. */
-export type PreviewStep = PlanStep & {
-  action: "create" | "update" | "already_satisfied" | "blocked";
-  reason: string | null;
-};
 
 /** Desired topology. Its endpoint fields can contain `Endpoint` objects. */
 export interface DesiredManifest {
@@ -98,15 +79,16 @@ export class EstateObjectId implements ObjectId {
 }
 
 /** One planned change and the objects that must be ready first. `activation` is true if the step activates traffic. */
-export interface EstatePlanStep extends PlanStep {
+export interface EstatePlanStep {
   id: EstateObjectId;
   requires: EstateObjectId[];
+  activation: boolean;
 }
 
 /** Plan step after comparison with the observations. `reason` explains a blocked action. */
 export interface EstatePreviewStep extends EstatePlanStep {
-  action: PreviewStep["action"];
-  reason: PreviewStep["reason"];
+  action: "create" | "update" | "already_satisfied" | "blocked";
+  reason: string | null;
 }
 
 /** Failed read of one object in a connected preview. */
@@ -142,10 +124,10 @@ export function estateSecrets(manifest: DesiredManifest | Manifest): Map<string,
 /** Manifest with one connected driver for each authority. It only reads. */
 export class Estate {
   #private;
-  /** The `providers` have the credentials function, and the resolver for the passphrase of an archive. */
+  /** The options have the credentials function, and the resolver, also for the passphrase of an archive. */
   constructor(
     manifest: DesiredManifest | Manifest, drivers: Readonly<Record<string, Driver>> | ReadonlyMap<string, Driver>,
-    options?: { providers?: Providers | null | undefined },
+    options?: DriverSettings,
   );
   /** Compare the manifest with the devices. `diagnostics` contains the reads that failed. */
   preview(options?: WaitOptions): Promise<{ steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] }>;

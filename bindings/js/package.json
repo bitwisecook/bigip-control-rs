@@ -57,6 +57,10 @@
       "types": "./profile/index.d.mts",
       "default": "./profile/index.mjs"
     },
+    "./protocol": {
+      "types": "./protocol/index.d.mts",
+      "default": "./protocol/index.mjs"
+    },
     "./sync": {
       "types": "./sync/index.d.mts",
       "default": "./sync/index.mjs"

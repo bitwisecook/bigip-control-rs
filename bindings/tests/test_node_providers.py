@@ -24,7 +24,7 @@ import * as api from "./index.mjs";
 import * as sync from "./sync/index.mjs";
 const open = binding => {
   const driver = new binding.RestDriver(binding.Connection.fixture(binding.FixtureDevice.withPool("/P/x", [])));
-  return binding.Adaptor.open({ edge: driver }, { providers: binding.Providers.inMemory().NAME(() => "dummy") });
+  return binding.Adaptor.open({ edge: driver }, { NAME: () => "dummy" });
 };
 const expected = { name: "InvalidError", code: "bigip.c.argument", message: /the providers refused the WHAT/ };
 await assert.rejects(async () => open(api), expected);

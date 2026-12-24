@@ -12,6 +12,7 @@ import { statisticsFacet } from "./statistics.mjs";
 import { optionsOf, then } from "../internal.mjs";
 import { Baseline } from "../baseline/baseline.mjs";
 import { Workloads } from "../workload/workload.mjs";
+import { argumentError } from "./errors.mjs";
 
 const claimsOf = raw => Object.freeze(raw.map(claimOf));
 
@@ -21,7 +22,7 @@ export class Device {
   #sync;
 
   constructor(token, handle, authority, sync) {
-    if (token !== keyBrand) throw new TypeError("use adaptor.device(authority)");
+    if (token !== keyBrand) throw argumentError("use adaptor.device(authority)");
     this.#handle = handle;
     this.#sync = sync;
     /** @readonly */
@@ -53,7 +54,7 @@ export class Device {
   /** Reads statistics against a loaded view of this device. Integer values are bigint. */
   statistics(view, kind, options) {
     const handle = view instanceof View ? nativeView(view) : null;
-    if (handle === null) throw new TypeError("statistics takes a View from device.load");
+    if (handle === null) throw argumentError("statistics takes a View from device.load");
     return then(io(this.#sync, options, (sync, call) =>
       native().deviceStatistics(sync, call, this.#handle, handle, kind)), statisticsFacet);
   }
@@ -90,9 +91,9 @@ export class Device {
     const names = [...keys].map(key => keyTexts(keyOf(key)));
     let view = null;
     if (expected !== null && expected !== undefined) {
-      if (!(expected instanceof View)) throw new TypeError("expected is a View from device.load");
+      if (!(expected instanceof View)) throw argumentError("expected is a View from device.load");
       view = nativeView(expected);
-      if (view === null) throw new TypeError("expected is a View from device.load");
+      if (view === null) throw argumentError("expected is a View from device.load");
     }
     return then(io(this.#sync, options, (sync, call) =>
       native().deviceAdopt(sync, call, this.#handle, names, owner, path(managed ?? []), actor, approval, view),

@@ -6,8 +6,7 @@
 // results, for Node scripts). The two forms have the same classes: `#sync` selects the form. These modules have no
 // import of Node, so that the browser can load them.
 
-import { bindingError, makeError } from "./errors.mjs";
-import { openEnvelope } from "../errors.mjs";
+import { argumentError, localError, makeError, rangeError } from "./errors.mjs";
 import { optionsOf } from "../internal.mjs";
 
 /** The host of Node.js, or null. */
@@ -25,26 +24,40 @@ export function bindWebAssembly(invoke) { webAssembly = invoke; }
 /** One request of the binding protocol, as JSON. */
 export function envelope(operation, input) { return JSON.stringify({ version: 1, operation, input }); }
 
-/** Runs one operation that needs no device, in this process, and gives its result. No I/O. */
-export function offline(operation, input) {
-  const request = envelope(operation, input);
-  return openEnvelope(webAssembly === null ? unwrap(native().invoke(request)) : webAssembly(request));
+/**
+ * The result of a reply of the binding protocol, or the error of its class. `failure` is of `programFailed`.
+ * `delivery` is for an error that does not say how far the request came.
+ */
+export function openEnvelope(reply, failure, delivery = "not-sent") {
+  const { version, result, error } = JSON.parse(reply);
+  if (version !== 1 || (result === undefined) === (error === undefined)) {
+    throw makeError({ class: "internal", code: "bigip.protocol.internal", message: "the reply of the library is not valid",
+      delivery: "maybe-delivered" });
+  }
+  if (error) throw makeError({ record: { ...error, delivery: error.delivery ?? delivery } }, failure ? { cause: failure.error } : undefined);
+  return result;
 }
+
+/** The reply to one request that needs no device, both as the JSON text of the binding protocol. No I/O. */
+export const respond = request => (webAssembly === null ? unwrap(native().invoke(request)) : webAssembly(request));
+
+/** Runs one operation that needs no device, in this process, and gives its result. No I/O. */
+export const offline = (operation, input) => openEnvelope(respond(envelope(operation, input)));
 
 /** The functions of the native module. */
 export function native() {
   if (host === null) {
-    throw bindingError("unsupported", "bigip.call.no-native",
+    throw localError("unsupported", "bigip.call.no-native",
       "the front door needs Node.js and the native module: import bigip-control or bigip-control/sync");
   }
   return host.native();
 }
 
 /** Gives the value of [error, value], or throws the error of its class. `failure` is of `programFailed`. */
-export function unwrap(result, failure) {
+export function unwrap(result, failure, finish) {
   const [error, value] = result;
   if (error !== null) throw makeError(error, undefined, failure);
-  return value;
+  return finish ? finish(value, failure) : value;
 }
 
 /** For the number of each call that runs: the last failure of a function of the program that served it, or null. */
@@ -67,14 +80,14 @@ function endOf(id) {
  * `signal.reason` at once. Before the admission the request ends: nothing is sent, and there is no run. After it, only
  * the wait ends, and the run continues. The native module frees the call after the library returns.
  */
-function waited(start, signal) {
+function waited(start, signal, finish) {
   if (signal?.aborted) return Promise.reject(signal.reason);
   let call, id, settled;
   try {
     call = native().callNew(0);
     id = native().callId(call);
     failures.set(id, null);
-    settled = Promise.resolve(start(false, call)).then(result => unwrap(result, endOf(id)));
+    settled = Promise.resolve(start(false, call)).then(result => unwrap(result, endOf(id), finish));
   } catch (error) {
     failures.delete(id);
     return Promise.reject(error);
@@ -93,7 +106,7 @@ function waited(start, signal) {
 function limit(timeout) {
   if (timeout === undefined || timeout === null) return 0;
   if (typeof timeout !== "number" || !(timeout >= 0) || timeout > 0xffffffff) {
-    throw new RangeError("timeout is a number of milliseconds from 0");
+    throw rangeError("timeout is a number of milliseconds from 0");
   }
   return timeout;
 }
@@ -101,12 +114,12 @@ function limit(timeout) {
 /**
  * One call with I/O. `start(sync, call)` gives it to the native module, with a call of the library or null. The async
  * form gives a Promise and takes `{ signal }`. The sync form waits, and takes `{ timeout }` in milliseconds: the limit
- * of its call, which counts from now. `names` are the other options of the call.
+ * of its call, which counts from now. `names` are the other options of the call. `finish(value, failure)` reads the value.
  */
-export function io(sync, options, start, names = []) {
+export function io(sync, options, start, names = [], finish = undefined) {
   if (!sync) {
     try {
-      return waited(start, optionsOf(options, [...names, "signal"]).signal);
+      return waited(start, optionsOf(options, [...names, "signal"]).signal, finish);
     } catch (error) {
       return Promise.reject(error);
     }
@@ -116,7 +129,7 @@ export function io(sync, options, start, names = []) {
   const id = native().callId(call);
   failures.set(id, null);
   try {
-    return unwrap(start(true, call), failures.get(id));
+    return unwrap(start(true, call), failures.get(id), finish);
   } finally {
     failures.delete(id);
   }
@@ -166,7 +179,7 @@ async function stepsAsync(generator) {
 
 export function path(value) {
   const list = typeof value === "string" ? [value] : [...value];
-  if (!list.every(part => typeof part === "string")) throw new TypeError("a path is a string or an array of strings");
+  if (!list.every(part => typeof part === "string")) throw argumentError("a path is a string or an array of strings");
   return list;
 }
 
@@ -176,7 +189,7 @@ export function isAsyncFunction(value) {
 }
 
 export function asyncInSync(what) {
-  return bindingError("unsupported", "bigip.call.async-in-sync",
+  return localError("unsupported", "bigip.call.async-in-sync",
     `the sync entry needs a sync ${what}: an async ${what} needs the event loop, which a sync call holds`);
 }
 

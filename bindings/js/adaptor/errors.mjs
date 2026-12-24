@@ -53,12 +53,18 @@ function deviceOf(authority, detail) {
   });
 }
 
-/** Each failed try: its time in milliseconds since 1970, its class, its delivery and its code. */
+/** Each failed try: its time, its class, its delivery and its code. */
 function attemptsOf(list) {
   return Object.freeze((Array.isArray(list) ? list : []).map(item => Object.freeze({
-    at: typeof item?.at === "number" ? item.at : null,
+    at: typeof item?.at === "number" ? new Date(item.at) : null,
     ...tryOf(item),
   })));
+}
+
+function frozenCopy(value) {
+  if (value === null || typeof value !== "object") return value ?? null;
+  if (Array.isArray(value)) return Object.freeze(value.map(frozenCopy));
+  return Object.freeze(Object.fromEntries(Object.entries(value).map(([name, item]) => [name, frozenCopy(item)])));
 }
 
 /** The record of the library, with the names of JavaScript. */
@@ -77,7 +83,7 @@ function recordOf(fields) {
     class: known ? classOf(fields.class ?? detail.class) : "unknown",
     message: fields.message ?? detail.message ?? "",
     retry: advices.has(advice) ? advice : "never",
-    retryAfter: typeof seconds === "number" && seconds > 0 ? seconds : null,
+    retryAfterMs: typeof seconds === "number" && seconds > 0 ? seconds * 1000 : null,
     delivery: deliveryOf(fields.delivery ?? detail.delivery),
     retryable: (fields.retryable ?? detail.retryable) === true,
     operation: operationOf(fields.operation, detail.operation),
@@ -95,6 +101,7 @@ function recordOf(fields) {
     attempt: fields.attempt ?? detail.attempt ?? null,
     winner: fields.winner ?? detail.winner ?? null,
     lastAttempt: last ? Object.freeze(tryOf(last)) : null,
+    detail: frozenCopy(detail.detail),
     outcomes: Object.freeze((detail.outcomes ?? []).map(([name, error]) =>
       Object.freeze([name, error ? makeError({ record: error }) : null]))),
     cause: fields.cause ?? (detail.cause ? { record: detail.cause } : null),
@@ -124,8 +131,8 @@ function withRecord(Base) {
     get retry() { return this[recordKey].retry; }
     /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
     get delivery() { return this[recordKey].delivery; }
-    /** The delay in seconds of the advice `after-delay`, or null. */
-    get retryAfter() { return this[recordKey].retryAfter; }
+    /** The delay in milliseconds of the advice `after-delay`, or null. */
+    get retryAfterMs() { return this[recordKey].retryAfterMs; }
     /** The name of the operation, such as `adaptor.commit`, and the IDs of the call and the attempt, or null. */
     get operation() { return this[recordKey].operation; }
     /** The object, the key and the field path, or null. */
@@ -138,6 +145,8 @@ function withRecord(Base) {
     get attempts() { return this[recordKey].attempts; }
     /** What the device said. For people and tests only. */
     get native() { return this[recordKey].native; }
+    /** The outcome of an operation on a declared application that failed, or null. */
+    get detail() { return this[recordKey].detail; }
     /** The run, when a wait stopped after admission, or null. `adaptor.run(e.run.id)` finds it. */
     get run() { return this[recordKey].run; }
     /** The one retry question: true only when the class and the delivery permit the same call again. */
@@ -270,7 +279,7 @@ const types = {
 
 // The codes of the class `invalid` for a value out of range: native-types.md gives `RangeError` for a value that
 // does not fit, and errors.md gives it for a value out of range. The class stays `invalid`.
-const rangeCodes = new Set(["bigip.view.not-recognised", "bigip.protocol.too-large", "bigip.file.limit"]);
+const rangeCodes = new Set(["bigip.call.range", "bigip.view.not-recognised", "bigip.protocol.too-large", "bigip.file.limit"]);
 
 /**
  * Makes the error of one record of the library. A kind or a class that this version does not know gives an
@@ -285,6 +294,10 @@ export function makeError(fields, options, failure) {
       options = { ...options, cause: failure.error };
     }
   }
+  return errorOf(record, options);
+}
+
+function errorOf(record, options) {
   if (record.kind === "in-doubt") return new InDoubtError(record, options);
   if (record.kind === "partial") return new PartialError(record, options);
   if (record.kind === "lost-race") return new LostRaceError(record, options);
@@ -294,9 +307,21 @@ export function makeError(fields, options, failure) {
   return new types[record.class](record, options);
 }
 
-/** An error that the binding makes itself, such as a refusal before a call starts. */
-export function bindingError(className, code, message) {
+/** An error that the package makes itself, such as a refusal before a call starts. */
+export function localError(className, code, message) {
   return makeError({ kind: "error", class: className, code, message, retry: "never", delivery: "not-sent" });
+}
+
+/** An argument of the wrong type or form: an `InvalidError`, which is a `TypeError`. */
+export const argumentError = message => localError("invalid", "bigip.call.argument", message);
+
+/** An argument out of range: an `InvalidRangeError`, which is a `RangeError`. */
+export const rangeError = message => localError("invalid", "bigip.call.range", message);
+
+/** The same error as not sent: a change that failed at its read did not reach the device. */
+export function notSent(error) {
+  if (!isBigipError(error) || error.delivery === "not-sent") return error;
+  return errorOf(Object.freeze({ ...error[recordKey], delivery: "not-sent" }), { cause: error.cause });
 }
 
 /** True for every error of the library, also from another copy of the package. */

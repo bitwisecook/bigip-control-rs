@@ -4,10 +4,8 @@
 // Sends the requests of bindings/tests/test_tmsh_change.py, in their order.
 
 import assert from "node:assert/strict";
-import {
-  BindingError, Connection, Providers, SecretError, SecretToken, TmshDriver, TmshError,
-} from "../../index.mjs";
-import { tmshError } from "../../driver/tmsh.mjs";
+import { BigipError, Connection, InternalError, SecretToken, TmshDriver } from "../../index.mjs";
+import { openEnvelope } from "../../adaptor/call.mjs";
 
 async function fails(call, type, text) {
   const error = await call().then(() => assert.fail("expected an error"), reason => reason);
@@ -16,7 +14,7 @@ async function fails(call, type, text) {
   return error;
 }
 async function refused(delivery, text, call) {
-  const error = await fails(call, TmshError, text);
+  const error = await fails(call, BigipError, text);
   assert.equal(error.delivery, delivery);
   return error;
 }
@@ -32,9 +30,9 @@ function checkPool(output) {
 
 const https = Connection.https(`127.0.0.1:${process.env.BIGIP_REST_PORT}`, "reader", { verifyTls: false });
 const driver = new TmshDriver(Connection.shellOverRest(https));
-const providers = Providers.inMemory().credentials(() => "fixture");
-const writer = driver.writer({ limitSeconds: 90, providers });
-const read = query => driver.read(query, { providers });
+const settings = { credentials: () => "fixture" };
+const writer = driver.writer({ limitMs: 90_000, ...settings });
+const read = query => driver.read(query, settings);
 
 const pool = { component: "ltm pool", name: "/Common/web" };
 checkPool(await read(pool));
@@ -43,8 +41,8 @@ await read({ component: "ltm pool", folder: "/Common", withoutDefaults: true });
 const help = await read({ action: "help", component: "ltm pool" });
 assert.equal(help.entries, null);
 assert.equal(help.text, "done");
-await fails(() => read({ component: "sys nothing", name: "a" }), BindingError, "01020036:3");
-await fails(() => read({ component: "ltm pool", name: "all" }), BindingError, "more than one object");
+await fails(() => read({ component: "sys nothing", name: "a" }), BigipError, "01020036:3");
+await fails(() => read({ component: "ltm pool", name: "all" }), BigipError, "more than one object");
 checkPool(await read(pool));
 
 for (const verb of ["cp", "create", "delete", "generate", "install", "load", "modify", "mv", "publish", "reset-stats",
@@ -75,15 +73,15 @@ await fails(() => writer.run({ verb: "delete", component: "ltm pool", name: unde
 await fails(() => writer.run({ verb: "reboot", slot: "1" }), TypeError, "has no field slot");
 const password = { verb: "modify", component: "ltm monitor http", name: "p",
   arguments: ["password", new SecretToken("probe")] };
-assert.equal((await fails(() => writer.run(password), SecretError, "resolver")).reason, "no_resolver");
-const withSecrets = driver.writer({ providers: providers.secrets(() => "sentinel-hunter2") });
+assert.equal((await fails(() => writer.run(password), BigipError, "resolver")).code, "bigip.secret.no-resolver");
+const withSecrets = driver.writer({ ...settings, secrets: () => "sentinel-hunter2" });
 await refused("not-sent", "Use SSH", () => withSecrets.run(password));
-assert.throws(() => driver.writer({ limitSeconds: 0 }), RangeError);
+assert.throws(() => driver.writer({ limitMs: 0 }), RangeError);
 
 const reason = new Error("the program does not wait");
 const asked = new AbortController();
-const waiting = Providers.inMemory().credentials(() => { asked.abort(reason); return new Promise(() => {}); });
-assert.equal(await driver.read(pool, { providers: waiting, signal: asked.signal }).catch(error => error), reason);
+const waiting = { credentials: () => { asked.abort(reason); return new Promise(() => {}); } };
+assert.equal(await driver.read(pool, { ...waiting, signal: asked.signal }).catch(error => error), reason);
 
 // An exchange of the program gets the same request. This one is offline after the first change.
 let isOffline = false;
@@ -105,7 +103,17 @@ const lost = await refused("maybe-delivered", "not known", () => own.writer().ru
 assert.equal(lost.cause.message, "sentinel-hunter2");
 
 // A failure without a known delivery is in doubt.
-const failure = record => tmshError(new BindingError("bigip.c.panic", "fault", null, { record })).delivery;
-assert.deepEqual([null, {}, { delivery: "maybe-delivered" }, { delivery: "not-sent" }, { delivery: "answered" }].map(failure),
-  ["maybe-delivered", "maybe-delivered", "maybe-delivered", "not-sent", "answered"]);
-assert.equal(tmshError(new Error("a reply that is not valid")).delivery, "maybe-delivered");
+const opened = reply => {
+  try {
+    return openEnvelope(JSON.stringify(reply), undefined, "maybe-delivered");
+  } catch (error) {
+    return error;
+  }
+};
+const failure = fields =>
+  opened({ version: 1, error: { class: "internal", code: "bigip.c.panic", message: "fault", ...fields } }).delivery;
+assert.deepEqual([{}, { delivery: "maybe-delivered" }, { delivery: "not-sent" }, { delivery: "answered" }].map(failure),
+  ["maybe-delivered", "maybe-delivered", "not-sent", "answered"]);
+const wrong = opened({ version: 2 });
+assert.ok(wrong instanceof InternalError);
+assert.equal(wrong.delivery, "maybe-delivered");

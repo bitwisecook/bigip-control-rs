@@ -7,6 +7,7 @@ import { io, native } from "../adaptor/call.mjs";
 import { draftOf, needed, tokenOf } from "../adaptor/draft.mjs";
 import { keyBrand, keyFrom } from "../adaptor/key.mjs";
 import { optionsOf, then } from "../internal.mjs";
+import { argumentError } from "../adaptor/errors.mjs";
 
 /**
  * Gives a document its types in TypeScript: the compiler then knows its roles and refuses a link to a component that it
@@ -31,7 +32,7 @@ export class Workloads {
   #sync;
 
   constructor(token, device, sync) {
-    if (token !== keyBrand) throw new TypeError("use device.workloads");
+    if (token !== keyBrand) throw argumentError("use device.workloads");
     this.#device = device;
     this.#sync = sync;
     Object.freeze(this);

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-import { Connection, Providers, RestDriver, type Route, type RestResponse } from "../../index.mjs";
+import { Connection, RestDriver, type Route, type RestResponse } from "../../index.mjs";
 
 declare const process: { env: Record<string, string | undefined> };
 
 const connection = Connection.https(`127.0.0.1:${process.env.BIGIP_REST_FIXTURE_PORT}`, "reader", { verifyTls: false });
-const options = { providers: Providers.inMemory().credentials(() => "fixture") };
+const options = { credentials: () => "fixture" };
 const driver = new RestDriver(connection);
 const path = "/mgmt/tm/ltm/virtual";
 const key = "/Tenant/Apps/checkout";

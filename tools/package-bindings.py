@@ -549,14 +549,13 @@ def npm_package(package, scratch, env, wasm=False):
                         "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},
                     }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
-        for name in ("browser.mjs", "browser.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs", "index.d.mts"):
+        for name in ("browser.mjs", "browser.d.mts", "internal.mjs", "index.d.mts"):
             shutil.copy(BINDING / "js" / name, stage)
         for layer in JS_LAYERS:
             shutil.copytree(BINDING / "js" / layer, stage / layer)
         shutil.copy(BINDING / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs",
-                     "README.md"):
+        for name in ("package.json", "index.mjs", "index.d.mts", "internal.mjs", "README.md"):
             shutil.copy(BINDING / "js" / name, stage)
         for layer in JS_LAYERS:
             shutil.copytree(BINDING / "js" / layer, stage / layer)
@@ -614,9 +613,9 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         (installed / "package").rename(package_dir)
         example = consumer / "example.mjs"
         text = (BINDING / "js/examples/layers.mjs").read_text()
-        example.write_text(text.replace("../index.mjs", "bigip-control"))
+        example.write_text(text.replace("../protocol/index.mjs", "bigip-control/protocol"))
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
-        for declaration in ("index.d.mts", "errors.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
+        for declaration in ("index.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
             if not (package_dir / declaration).is_file():
                 raise RuntimeError(f"The npm package is missing {declaration}")
         native = consumer / "native.mjs"
@@ -651,7 +650,7 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("profile/sample_timing", "test_timing_sample.py", "--taxonomy-codes"),
             ("profile/sample_connections", "test_connection_sample.py", "--taxonomy-codes"),
             ("driver/declared", "test_declared.py", "--taxonomy-codes"),
-            ("secret/secrets", "test_secrets.py"),
+            ("secret/secrets", "test_secrets.py", "--taxonomy-codes"),
             ("secret/write_secret", "test_write_secret.py"),
             ("driver/tmsh_change", "test_tmsh_change.py", "--example"),
             ("transport/driver", "test_driver.py"),

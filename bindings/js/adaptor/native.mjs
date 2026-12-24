@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { RestRequest } from "../transport/index.mjs";
 import { SecretValue } from "../secret/secret.mjs";
 import { asyncInSync, bindHost, programFailed } from "./call.mjs";
-import { makeError } from "./errors.mjs";
+import { argumentError, makeError } from "./errors.mjs";
 import { checkRuntime } from "./runtime.mjs";
 
 // The version of the ABI in bindings/c/bigip/call.h.
@@ -54,7 +54,7 @@ function headerList(headers) {
   const entries = typeof headers[Symbol.iterator] === "function" ? [...headers] : Object.entries(headers);
   const list = entries.flatMap(([name, values]) =>
     [values].flat().filter(value => value !== undefined).flatMap(value => [String(name), String(value)]));
-  if (!list.every(text => /^[\t\x20-\x7e\x80-\xff]*$/.test(text))) throw new TypeError("a header is not correct");
+  if (!list.every(text => /^[\t\x20-\x7e\x80-\xff]*$/.test(text))) throw argumentError("a header is not correct");
   return list;
 }
 
@@ -62,7 +62,7 @@ function bodyOf(body) {
   if (body instanceof Uint8Array) return body;
   if (body instanceof ArrayBuffer) return new Uint8Array(body);
   if (body == null || typeof body === "string") return new TextEncoder().encode(body ?? "");
-  throw new TypeError("the body must be text, a Uint8Array or an ArrayBuffer");
+  throw argumentError("the body must be text, a Uint8Array or an ArrayBuffer");
 }
 
 /** Gives one answer to the library. A `Response` of `fetch` needs the async form. */
@@ -70,16 +70,16 @@ function give(slot, answer, sync) {
   const adaptor = load();
   if (answer === answered) return adaptor.slotAnswer(slot);
   if (answer === null || typeof answer !== "object" || typeof answer.status !== "number") {
-    throw new TypeError("the exchange gave no answer with a status");
+    throw argumentError("the exchange gave no answer with a status");
   }
   const headers = headerList(answer.headers ?? {});
   const deliver = body => {
     if (!adaptor.slotAnswer(slot, answer.status, headers, body)) {
-      throw new TypeError("the answer of the exchange is not a correct HTTP response");
+      throw argumentError("the answer of the exchange is not a correct HTTP response");
     }
   };
   if (typeof answer.arrayBuffer === "function" && !(answer.body instanceof Uint8Array)) {
-    if (sync) throw new TypeError("the sync entry needs a body that is text or bytes");
+    if (sync) throw argumentError("the sync entry needs a body that is text or bytes");
     return answer.arrayBuffer().then(bytes => deliver(new Uint8Array(bytes)));
   }
   return deliver(bodyOf(answer.body));
@@ -87,9 +87,9 @@ function give(slot, answer, sync) {
 
 /**
  * The function that the native module calls for each request to an exchange of the program. The exchange sees the
- * AsyncLocalStorage of the call that made it. `failed` gets the error of the exchange.
+ * AsyncLocalStorage of the call that made it.
  */
-function exchange(send, sync, failed) {
+function exchange(send, sync) {
   return AsyncResource.bind((slot, method, target, headers, body) => {
     const adaptor = load();
     const request = new RestRequest(method, target, Object.freeze(Object.fromEntries(headers)), body);
@@ -97,7 +97,6 @@ function exchange(send, sync, failed) {
     const done = () => body?.fill(0);
     const fail = error => {
       done();
-      failed?.(error);
       programFailed(adaptor.slotFail(slot), "bigip.driver.failed", error);
     };
     try {
@@ -105,7 +104,7 @@ function exchange(send, sync, failed) {
       if (isThenable(answer)) {
         if (sync) {
           Promise.resolve(answer).catch(() => {});
-          return fail(new TypeError("the sync entry needs a sync exchange"));
+          return fail(argumentError("the sync entry needs a sync exchange"));
         }
         Promise.resolve(answer).then(value => give(slot, value, false)).then(done, fail);
         return undefined;
@@ -125,7 +124,7 @@ function secretBytes(found) {
   if (found instanceof SecretValue) return found.revealBytes();
   if (found instanceof Uint8Array) return found;
   if (typeof found === "string") return new TextEncoder().encode(found);
-  throw new TypeError("a resolver gives text, a Uint8Array, a SecretValue, or null");
+  throw argumentError("a resolver gives text, a Uint8Array, a SecretValue, or null");
 }
 
 /** The function that the native module calls for each secret that a driver needs. */
@@ -201,7 +200,7 @@ function credentials(password, sync) {
 
 function fixtureSend(fixture, request) {
   const slot = slots.get(request);
-  if (slot === undefined) throw new TypeError("the fixture answers only a request that the library gave");
+  if (slot === undefined) throw argumentError("the fixture answers only a request that the library gave");
   if (!load().fixtureAnswer(fixture, slot)) throw new Error("the fixture did not answer the request");
   return answered;
 }

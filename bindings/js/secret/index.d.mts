@@ -3,34 +3,6 @@
 
 /// <reference lib="esnext.disposable" />
 
-/**
- * Why a secret is not available.
- *
- * - `no_resolver`: the providers have no resolver, or the agent has none for the kind of the source.
- * - `not_found`: the resolver does not have the secret.
- * - `resolver_failed`: the resolver failed.
- * - `invalid_value`: the value is empty, is not text or starts with `$M$`.
- * - `unknown_secret`, `unknown_source`: the map has no secret or no source with this name.
- * - `not_allowed`: the map does not permit this application to use this location.
- * - `invalid_location`: the location has an empty, `.` or `..` part.
- * - `invalid_token`: the token has text that is not permitted.
- */
-export type SecretReason =
-  | "no_resolver" | "not_found" | "resolver_failed" | "invalid_value"
-  | "unknown_secret" | "unknown_source" | "not_allowed" | "invalid_location" | "invalid_token";
-
-
-/**
- * A secret is not available. The message never has the value.
- *
- * If a resolver failed, `cause` has its error. That error can repeat a part of the answer from the store, and
- * `console.error` prints it. Thus write only `reason` and `message` to a log.
- */
-export class SecretError extends Error {
-  constructor(reason: SecretReason, message: string, options?: ErrorOptions);
-  readonly reason: SecretReason;
-}
-
 /** Says which secret a field uses. Use it in a manifest or a declaration in place of the value. */
 export class SecretToken {
   /**
@@ -94,7 +66,7 @@ export class SecretMap {
   readonly names: readonly string[];
   /**
    * Find the source and the location of a token. This does not connect to the source.
-   * @throws `SecretError` if the map does not permit the lookup.
+   * @throws a `BigipError` with a code `bigip.secret.…` if the map does not permit the lookup.
    */
   lookup(application: string, token: SecretToken): SecretLookup;
   /** The fields of the map. */
@@ -143,7 +115,7 @@ export type SecretSource = SecretResolver | SecretResolverFunction;
 /**
  * Get the value of a token. Use this to test a resolver, or if your program sends a
  * secret itself. Call `clear` after you use the value.
- * @throws `SecretError` if the resolver does not give a value that is permitted.
+ * @throws a `BigipError` with a code `bigip.secret.…` if the resolver does not give a value that is permitted.
  */
 export function resolveSecret(resolver: SecretSource | null, token: SecretToken): Promise<SecretValue>;
 
@@ -165,7 +137,7 @@ export class ChainSecretResolver implements SecretResolver {
  *   vault: ({ settings, location }) => readVault(settings.address, location),
  * });
  * await agent.check("checkout", new SecretToken("checkout-probe")); // before the first write
- * const providers = Providers.inMemory().secrets(agent.forApplication("checkout"));
+ * const adaptor = await Adaptor.open(drivers, { secrets: agent.forApplication("checkout") });
  * ```
  */
 export class SecretAgent {
@@ -173,20 +145,20 @@ export class SecretAgent {
   constructor(map: SecretMap, resolvers: Record<string, SecretSource>);
   readonly map: SecretMap;
   /**
-   * Resolver for the providers of one application. If the source does not have the secret, it gives null,
+   * Resolver of one application, for `secrets`. If the source does not have the secret, it gives null,
    * so that a `ChainSecretResolver` asks the next resolver. Each other failure stops the chain.
    */
   forApplication(application: string): SecretResolverFunction;
   /**
    * Make sure that the agent can supply a secret now. This gets the value and discards it, because only a read
    * shows that the source gives the secret.
-   * @throws `SecretError` if the agent cannot supply the secret.
+   * @throws a `BigipError` with a code `bigip.secret.…` if the agent cannot supply the secret.
    */
   check(application: string, token: SecretToken): Promise<void>;
   /**
    * Get the value of a secret. A driver that has a resolver from `forApplication` calls this itself. Call `clear`
    * after you use the value.
-   * @throws `SecretError` if the agent cannot supply the secret.
+   * @throws a `BigipError` with a code `bigip.secret.…` if the agent cannot supply the secret.
    */
   get(application: string, token: SecretToken): Promise<SecretValue>;
 }

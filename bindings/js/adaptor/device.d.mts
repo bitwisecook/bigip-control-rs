@@ -39,7 +39,7 @@ export interface StatisticSample {
   readonly object: StatisticObject;
   readonly source: string;
   readonly epoch: string | null;
-  readonly timeUnixNs: bigint | null;
+  readonly time: Date | null;
   readonly values: Readonly<Record<string, StatisticValue>>;
 }
 

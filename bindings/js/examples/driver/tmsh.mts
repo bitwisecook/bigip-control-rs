@@ -3,7 +3,7 @@
 // Reads a virtual server and each object that it uses with tmsh, over SSH or the REST utility.
 
 import {
-  Adaptor, Connection, Endpoint, MonitorPolicy, Providers, TmshDriver, type Key, type ObservedObject, type View,
+  Adaptor, Connection, Endpoint, MonitorPolicy, TmshDriver, type Key, type ObservedObject, type View,
 } from "../../index.mjs";
 import { MonitorTcp, Pool, Virtual, type PoolMembers } from "../../model/ltm.mjs";
 
@@ -42,8 +42,8 @@ function memberFields(name: string, member: PoolMembers) {
   };
 }
 
-const providers = Providers.inMemory().credentials(() => password);
-const adaptor = await Adaptor.open({ site: new TmshDriver(shell(host, account)) }, { providers });
+const settings = { credentials: () => password };
+const adaptor = await Adaptor.open({ site: new TmshDriver(shell(host, account)) }, settings);
 const device = adaptor.device("site");
 const key = Virtual.keyOf(device, process.argv[2] ?? "/Common/checkout");
 const virtual = new Virtual(present(await device.load({ keys: [key] }), key));

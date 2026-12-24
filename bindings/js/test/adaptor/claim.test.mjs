@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  Adaptor, Connection, ConflictError, InvalidError, NotFoundError, Providers, RestDriver, StaleError,
+  Adaptor, Connection, ConflictError, InvalidError, NotFoundError, RestDriver, StaleError,
 } from "../../index.mjs";
 import { skip, POOL, WEB1, fixture, open, setRatio } from "./lab.mjs";
 
@@ -18,9 +18,9 @@ test("an adoption is a claim in the journal and writes nothing", { skip }, async
   const { join } = await import("node:path");
   const journal = await mkdtemp(join(tmpdir(), "bigip-js-adopt-"));
   const lab = fixture();
-  const providers = Providers.journal(journal);
+  const settings = { journal };
   const drivers = { "east-a": new RestDriver(Connection.fixture(lab)) };
-  const device = (await Adaptor.open(drivers, { providers })).device("east-a");
+  const device = (await Adaptor.open(drivers, settings)).device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const review = await device.load({ keys: [pool] });
   const [claim] = await device.adopt([pool], { ...adoption, expected: review });
@@ -28,7 +28,7 @@ test("an adoption is a claim in the journal and writes nothing", { skip }, async
   assert.ok(claim.key.equals(pool) && claim.authority === "east-a");
   assert.equal(typeof claim.revision, "bigint");
   assert.ok(Object.isFrozen(claim) && Object.isFrozen(claim.managed));
-  const later = (await Adaptor.open(drivers, { providers })).device("east-a");
+  const later = (await Adaptor.open(drivers, settings)).device("east-a");
   const [found] = await later.claims([pool]);
   assert.ok(found.equals(claim));
   assert.equal(lab.writes, 0);

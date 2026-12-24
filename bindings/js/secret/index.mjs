@@ -4,14 +4,15 @@
 import { readFile } from "node:fs/promises";
 
 import "../adaptor/native.mjs";
+import { argumentError } from "../adaptor/errors.mjs";
 
 export {
-  ChainSecretResolver, SecretAgent, SecretError, SecretMap, SecretToken, SecretValue, resolveSecret,
+  ChainSecretResolver, SecretAgent, SecretMap, SecretToken, SecretValue, resolveSecret,
 } from "./secret.mjs";
 
 function refuseVersion({ version }) {
   // To ignore the version would write a different value without a message.
-  if (version != null) throw new TypeError("this resolver has no versions");
+  if (version != null) throw argumentError("this resolver has no versions");
 }
 
 function variableName(prefix, location) {
@@ -44,7 +45,7 @@ export class EnvSecretResolver {
     refuseVersion(lookup);
     const value = process.env[variableName(this.prefix, lookup.location)];
     // Node.js puts this character in place of bytes that are not text.
-    if (value?.includes("�")) throw new TypeError("the variable is not text");
+    if (value?.includes("�")) throw argumentError("the variable is not text");
     return value;
   }
 }
@@ -174,7 +175,7 @@ export class ArgumentSecretResolver {
       else if (argument.startsWith("--secret=")) pair = argument.slice("--secret=".length);
       else continue;
       const equals = pair.indexOf("=");
-      if (equals < 1) throw new TypeError("an argument after --secret must have the form NAME=VALUE");
+      if (equals < 1) throw argumentError("an argument after --secret must have the form NAME=VALUE");
       this.#secrets.set(pair.slice(0, equals), pair.slice(equals + 1));
     }
   }

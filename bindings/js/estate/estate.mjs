@@ -64,7 +64,7 @@ function deploymentCheck({ ready, blockers }) {
  * for each of them.
  * @param {object} manifest Manifest of the estate.
  * @returns {Map<string, SecretToken[]>} Secrets, by the name of the authority.
- * @throws {BindingError} If the manifest is not valid.
+ * @throws {BigipError} If the manifest is not valid.
  */
 export function estateSecrets(manifest) {
   const found = offline("estate_secrets", { manifest: manifestInput(manifest) });
@@ -79,19 +79,20 @@ export function estateSecrets(manifest) {
 export class Estate {
   #manifest;
   #drivers;
-  #providers;
+  #settings;
 
   /**
    * @param {object} manifest Manifest of the estate.
    * @param {Record<string, Driver>|Map<string, Driver>} drivers Driver of each authority.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The credentials function, and the resolver for the passphrase of an archive.
+   * @param {CredentialsFunction} [options.credentials] Gives the password of an account.
+   * @param {SecretSource} [options.secrets] Resolver, also for the passphrase of an archive.
    */
   constructor(manifest, drivers, options) {
-    const { providers = null } = optionsOf(options, ["providers"]);
+    const { secrets, credentials } = optionsOf(options, ["secrets", "credentials"]);
     this.#manifest = manifest;
     this.#drivers = drivers;
-    this.#providers = providers;
+    this.#settings = { secrets, credentials };
     Object.freeze(this);
   }
 
@@ -103,7 +104,7 @@ export class Estate {
   async preview(options) {
     const { signal } = optionsOf(options, ["signal"]);
     const { steps, diagnostics } = await overDrivers(this.#drivers, "estate_preview_drivers",
-      { manifest: manifestInput(this.#manifest) }, { signal, providers: this.#providers });
+      { manifest: manifestInput(this.#manifest) }, { signal, ...this.#settings });
     return {
       steps: steps.map(estateStep),
       diagnostics: diagnostics.map(({ id, code, message, class: classification, delivery }) => ({

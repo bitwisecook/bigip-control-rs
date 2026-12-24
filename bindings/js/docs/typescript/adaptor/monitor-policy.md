@@ -1,6 +1,6 @@
 # MonitorPolicyFields
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../model/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../protocol/index.d.mts)
 
 Result of the `monitor_policy` operation. For qualified object paths, use the class
 `MonitorPolicy`. Test `mode` first, because only some modes have `minimum` and `monitors`.

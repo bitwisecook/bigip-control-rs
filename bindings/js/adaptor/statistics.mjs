@@ -13,7 +13,7 @@ export function statisticsFacet(json) {
   const { authority, samples, unjoined, refused } = JSON.parse(json);
   return frozen({ authority, unjoined, refused, samples: samples.map(({ time_unix_ns, values, ...sample }) => ({
     ...sample,
-    timeUnixNs: time_unix_ns === null ? null : BigInt(time_unix_ns),
+    time: time_unix_ns === null ? null : new Date(Number(BigInt(time_unix_ns) / 1_000_000n)),
     values: Object.fromEntries(Object.entries(values).map(([name, value]) => [name, statisticValue(value)])),
   })) });
 }
