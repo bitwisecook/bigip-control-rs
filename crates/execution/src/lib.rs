@@ -942,13 +942,21 @@ pub fn intent_digest(
     bigip_adaptor::stored_digest(&intent)
 }
 
-/// The stored edits without the evidence that a load adds to a secret.
+/// The stored edits without the evidence that a load adds to a secret, and
+/// without the comparison of an AS3 tenant with the device.
 fn desired(edits: impl IntoIterator<Item = Json>) -> Vec<Json> {
     edits
         .into_iter()
         .map(|mut edit| {
             if edit["op"] == "secret" {
                 edit["recorded"] = Json::Null;
+            }
+            if edit["op"] == "set"
+                && let Some(one) = json_edit(&edit)
+                && let Some(mut request) = bigip_planner::as3::of_edit(&one)
+            {
+                request.review = None;
+                edit = edit_json(&request.edit(one.key().clone()));
             }
             edit
         })

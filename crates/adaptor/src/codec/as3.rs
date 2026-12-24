@@ -198,12 +198,16 @@ pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
                 expect: vec![],
                 needs: vec![Need {
                     kind: model::KIND.into(),
-                    operation: match action {
-                        Action::Deploy(_) => "deploy",
-                        Action::Restore(_) => "restore",
-                        Action::Remove => "remove",
-                    }
-                    .into(),
+                    // A record is for one version of AS3 and one of BIG-IP.
+                    operation: format!(
+                        "{}@{}",
+                        match action {
+                            Action::Deploy(_) => "deploy",
+                            Action::Restore(_) => "restore",
+                            Action::Remove => "remove",
+                        },
+                        review.version
+                    ),
                     route: ROUTE.into(),
                 }],
                 operations: vec![operation.clone()],
@@ -270,7 +274,7 @@ impl<E: HttpExchange> RestCodec<E> {
             lock_key: declaration.as_ref().map(|one| one.lock_key().to_owned()),
             declaration: declaration
                 .filter(|one| !one.has_secret())
-                .map(|one| one.declaration().clone()),
+                .map(|one| without_id(one.declaration().clone())),
         };
         if stored == Stored::default() {
             batch.absent.push(key.clone());
@@ -326,9 +330,10 @@ impl<E: HttpExchange> RestCodec<E> {
     pub fn as3_review(
         &self,
         call: &Call,
-        tenant: &str,
+        key: &ObjectRef,
         action: &Action,
     ) -> Result<Review, Problem> {
+        let tenant = model::tenant(key).ok_or_else(invalid)?;
         let document = Document::of(tenant, action)?;
         let info = Info::from_reply(&self.as3_get(call, INFO)?).map_err(bad_reply)?;
         // A dry run can write its ID to the stored declaration, so this is first.
@@ -354,6 +359,12 @@ impl<E: HttpExchange> RestCodec<E> {
         })
     }
 
+    /// The digest of what AS3 has for a tenant now.
+    fn as3_digest(&self, call: &Call, key: &ObjectRef) -> Result<Option<String>, Problem> {
+        let view = crate::read_codec(call, "as3", self, &Read::key(key.clone()))?;
+        Ok(view.observation(key).map(baseline_digest))
+    }
+
     pub(super) fn as3_submit(
         &self,
         call: &Call,
@@ -369,10 +380,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Ok(request) => request,
             Err(problem) => return not_sent(problem),
         };
-        let read = Read::key(unit.key.clone());
-        let digest = crate::read_codec(call, "as3", self, &read)
-            .map(|view| view.observation(&unit.key).map(baseline_digest));
-        match digest {
+        match self.as3_digest(call, &unit.key) {
             Err(problem) => return not_sent(problem),
             Ok(digest) if digest.as_ref() != Some(&unit.baseline_digest) => {
                 return Outcome::NotCommitted {
@@ -573,9 +581,15 @@ impl<E: HttpExchange> RestCodec<E> {
                 Err(problem) => return in_doubt(Some(receipt), problem),
             }
         }
+        // The undo needs this to see a later change. Without it, there is no undo.
+        let key = model::key(request.tenant);
+        let digest = key.and_then(|key| self.as3_digest(call, &key).ok().flatten());
         Outcome::Committed {
             attempt: attempt.into(),
-            readback: evidence(vec![]),
+            readback: Evidence {
+                digest,
+                ..evidence(vec![])
+            },
         }
     }
 
@@ -610,6 +624,14 @@ impl<E: HttpExchange> RestCodec<E> {
             readback: evidence(open),
         }
     }
+}
+
+/// Each request writes its ID, also one for another tenant or a comparison.
+fn without_id(mut declaration: Json) -> Json {
+    if let Some(declaration) = declaration.as_object_mut() {
+        declaration.remove("id");
+    }
+    declaration
 }
 
 fn properties(change: &ObjectChange) -> impl Iterator<Item = String> {

@@ -2391,6 +2391,24 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Compares a request for an AS3 tenant with the device. AS3 keeps a record of
+    /// each comparison, so this is not only a read.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach AS3, or the refusal of AS3.
+    fn compare_tenant(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+        _action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.preview.opaque",
+            "no driver of this device reaches AS3",
+        ))
+    }
+
     /// Stages content by digest. Idempotent.
     ///
     /// # Errors
