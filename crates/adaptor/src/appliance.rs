@@ -811,6 +811,7 @@ impl Appliance {
             preview.blockers.extend(unproven);
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
+            preview.warnings.extend(sealed_creates(&preview));
             let lost = self.lost_objects(baseline, &preview);
             preview.irreversible.extend(lost);
             let inherited = inherited(baseline, &facts.parents, &preview);
@@ -1302,6 +1303,28 @@ pub fn preview(
         preview.warnings.extend(warnings);
         preview
     }
+}
+
+/// One warning for each new secret: the revert deletes it with its object, and
+/// that delete is one that cannot be undone.
+fn sealed_creates(preview: &Preview) -> Vec<Problem> {
+    use bigip_planner::Change;
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    let sealed = units
+        .flat_map(|unit| &unit.operations)
+        .filter(|op| matches!(op.change, Change::Secret(_)) && op.inverse == Change::Delete);
+    sealed
+        .map(|op| {
+            let field = op.field.as_deref().unwrap_or_default();
+            let text = format!(
+                "a revert deletes {} with its {field}, which nothing can read back, so the revert needs accept_irreversible()",
+                op.target
+            );
+            Problem::new(Class::Invalid, "bigip.qualify.irreversible", text)
+                .target(op.target.to_string())
+                .operation("adaptor.preview")
+        })
+        .collect()
 }
 
 /// Each deleted object that a revert would give back without some of its fields,
