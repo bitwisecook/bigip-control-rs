@@ -278,10 +278,10 @@ mod tests {
         child.fields.insert(PARENT.into(), set("/Common/http"));
         let mut created = BTreeMap::from([("send".into(), "GET /".into())]);
         keep_none(&child, &mut created);
-        let sent: Vec<_> = created.iter().map(|(n, v)| (&**n, v.to_string())).collect();
+        let fields: Vec<_> = created.iter().map(|(n, v)| (&**n, v.to_string())).collect();
         let none = || "none".to_owned();
         assert_eq!(
-            sent,
+            fields,
             [
                 ("recv", none()),
                 ("recv-disable", none()),
