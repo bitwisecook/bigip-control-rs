@@ -14,6 +14,7 @@ use bigip_object::{
     FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
 };
 
+pub mod as3;
 pub mod baseline;
 pub mod iapps;
 pub mod iapps_lx;
@@ -450,38 +451,8 @@ pub fn plan_with(
     {
         return baseline::first_contact::plan(edits);
     }
-    if edits
-        .iter()
-        .any(|edit| edit.key().kind.path() == baseline::onboarding::KIND)
-    {
-        return baseline::onboarding::plan(baselines, edits);
-    }
-    if edits
-        .iter()
-        .any(|edit| edit.key().kind.path() == baseline::extensions::KIND)
-    {
-        return baseline::extensions::plan(baselines, edits);
-    }
-    if let Some(edit) = edits
-        .iter()
-        .find(|edit| edit.key().kind.path() == baseline::PROVISION)
-    {
-        return baseline::plan_provisioning(baselines, edits, edit);
-    }
-    if let Some(edit) = edits.iter().find(|edit| {
-        !edit.is_requirement()
-            && matches!(
-                edit.key().kind.path().as_str(),
-                iapps::SERVICE | iapps::TEMPLATE
-            )
-    }) {
-        return iapps::plan(baselines, edits, edit);
-    }
-    if let Some(edit) = edits
-        .iter()
-        .find(|edit| !edit.is_requirement() && edit.key().kind.path() == iapps_lx::KIND)
-    {
-        return iapps_lx::plan(baselines, edits, edit.key());
+    if let Some(plan) = plan_engine(baselines, edits) {
+        return plan;
     }
     let mut planner = Planner {
         baselines,
@@ -518,6 +489,50 @@ pub fn plan_with(
     check(baselines, edits, &mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
+}
+
+/// The plan of a kind that a service of the device owns, and not mcpd.
+fn plan_engine(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Option<Plan> {
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::onboarding::KIND)
+    {
+        return Some(baseline::onboarding::plan(baselines, edits));
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::extensions::KIND)
+    {
+        return Some(baseline::extensions::plan(baselines, edits));
+    }
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| edit.key().kind.path() == baseline::PROVISION)
+    {
+        return Some(baseline::plan_provisioning(baselines, edits, edit));
+    }
+    if let Some(edit) = edits.iter().find(|edit| {
+        !edit.is_requirement()
+            && matches!(
+                edit.key().kind.path().as_str(),
+                iapps::SERVICE | iapps::TEMPLATE
+            )
+    }) {
+        return Some(iapps::plan(baselines, edits, edit));
+    }
+    if edits
+        .iter()
+        .any(|edit| !edit.is_requirement() && edit.key().kind.path() == as3::KIND)
+    {
+        return Some(as3::plan(baselines, edits));
+    }
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| !edit.is_requirement() && edit.key().kind.path() == iapps_lx::KIND)
+    {
+        return Some(iapps_lx::plan(baselines, edits, edit.key()));
+    }
+    None
 }
 
 fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
