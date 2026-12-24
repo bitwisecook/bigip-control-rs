@@ -1553,6 +1553,19 @@ impl<'a> Executor<'a> {
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
             return Ok(Some(outcome));
         }
+        // A REST commit that was sent and proven lost ends the run: only a
+        // new run of the program sends another one. The attempt is not marked
+        // as revoked, so a stop before the end is recorded resolves it again.
+        if let (
+            Outcome::NotCommitted {
+                proof: Proof::Revoked,
+                ..
+            },
+            Some(Receipt::Rest { .. } | Receipt::Apply { .. }),
+        ) = (&outcome, &receipt)
+        {
+            return Ok(Some(outcome));
+        }
         transactions.revoke(call, &unit, receipt.as_ref())?;
         let mut record = shared.lock().map_err(store_problem)?;
         if let Some(a) = record.attempts.last_mut() {
