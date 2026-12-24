@@ -283,6 +283,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-088 | Lab → Execution | OPEN, chunks 1 and 2b | After the connection was lost on a REST commit that BIG-IP never received, `recover` stays in doubt, also after 125 seconds, though BIG-IP still has the open transaction. To accept the fix: `recover` reads the transaction by the ID in the journal and deletes it if it is open, which proves that nothing commits later. Without that proof the doubt stays. Nothing is committed a second time.
 - WB-089 | Lab → Drivers | OPEN, 3b, for batch thirty | REST gives `appService: none` for a profile. The revert of a deleted profile puts it in the create, and the SDK refuses it with `bigip.preview.path`, so the profile is lost although the preview promised a way back. On `443981d4` this needs a client SSL profile with an empty `cert-extension-includes`, and on batch twenty-nine one with `options none`. A profile with the default settings gets the warning that its delete cannot be undone. Until the fix, do not delete such a profile over REST if you need it back. To accept the fix: for each kind, `none` is no owner and stays out of the create, an object with an owner has no way back, and the fixture gives `appService: none` as the device does.
 - WB-090 | Packages → Steward | OPEN, 7b, for batch thirty | The packages job of a release candidate stops, because `tools/package-bindings.py` expects a version in the manifest of the bridge, which has that of the workspace. The final candidate is a later commit than `bigip-control-v2`.
+- WB-091 | Acceptance → Estate | OPEN, chunks 1 and 2b, after WB-088, before the final candidate | A device whose switch is refused keeps the units that it committed before, such as an Access profile that changes in place, and the error of the stage says that no device keeps the change. To accept the fix: the error names each device and object that stays changed, and the revert policy also undoes the committed units of the device that refused, or the preview says that it cannot.
 
 ## Published revisions
 
@@ -352,6 +353,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-report | `5ce0786` | The pin of f5q-rs at `bigip-control-v1` |
 | f5q-rs | `f3b615a9` | The pin of bigip-conf-rs at `bigip-shared-object-v4`. F5Q refuses to edit a field of an object with two definitions in one file, because the later one can win. No tag yet |
 | bigip-report | `a42bc76f` | The query console is built again |
+| f5q-rs | `eaa27b19` | The pins at `bigip-control-v2`, and at `bigip-shared-object-v5` of bigip-conf-rs. The tag `bigip-control-v2` of f5q-rs is on it |
 | bigip-conf-tree-rs | `cbbff0a9` | A draft knows which values a program gave. The tag `bigip-shared-object-v5` is on it |
 | bigip-control-rs | `952b2871` | Two definitions of one object in text are merged as BIG-IP does it, a source says "not known" where it cannot show that something is absent, pool members with a domain name, and the own passphrase of a new SSL profile |
 | bigip-conf-rs | `8432ffb9` | The pin of bigip-conf-tree-rs at `bigip-shared-object-v5`. The same tag is on this commit |
