@@ -1959,6 +1959,18 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         self.as3_review(call, key, action)
     }
 
+    #[cfg(feature = "document-types")]
+    fn tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        self.as3_tidy(call, unit, attempt, receipt, outcome)
+    }
+
     fn engines(&self) -> bool {
         true
     }

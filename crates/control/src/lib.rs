@@ -332,6 +332,7 @@ pub mod application {
     #[cfg(feature = "document-types")]
     pub mod as3 {
         pub use bigip_application::as3::*;
+        pub use bigip_planner::as3::files::{FileState, Reason, TemporaryFile};
         pub use bigip_planner::as3::{Effect, ObjectChange, Review};
     }
 

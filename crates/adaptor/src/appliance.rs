@@ -1820,8 +1820,16 @@ fn protected_inputs(
 fn as3_warning(operation: &bigip_planner::Operation) -> Option<Problem> {
     let request = bigip_planner::as3::of_operation(operation)?;
     let mut message = String::from(
-        "AS3 does not save the configuration, and does not send it to a device group: do each as a step of its own. AS3 keeps a record of each comparison and of each request, and a failed deployment can leave temporary files on the device",
+        "AS3 does not save the configuration, and does not send it to a device group: do each as a step of its own. AS3 keeps a record of each comparison and of each request, and a request can make temporary files on the device. The library removes only those that no other request can use",
     );
+    let names = request.file_names(&operation.target);
+    let shared: Vec<_> = names.shared().collect();
+    if !shared.is_empty() {
+        message.push_str(
+            ", and not those of these items, because AS3 names them without the tenant: ",
+        );
+        message.push_str(&shared.join(", "));
+    }
     let secrets: Vec<_> = request
         .review
         .iter()

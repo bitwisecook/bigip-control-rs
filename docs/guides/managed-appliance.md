@@ -188,7 +188,14 @@ A program can deploy an AS3 declaration one tenant at a time. The library needs 
 
 **Undo.** The undo of a first deployment removes the tenant. The undo of a later one deploys the earlier stored declaration again. There is no undo if someone changed the tenant after the run, or if the earlier declaration has a secret. The preview tells this before the change.
 
-**A failed deployment** can leave temporary files on the device.
+**Temporary files.** AS3 writes the content of some items to `/var/config/rest/downloads`. When the run has a result, the library removes the files of its own request, over the iControl REST utility for `bash`. A file stays if one of these is true:
+
+- it was there before the request
+- a different AS3 request ran in the same time, or AS3 does not show the task any more
+- AS3 names it without the tenant, for example the file of a WAF policy
+- the account cannot use the utility
+
+`run.temporary_files()` gives each file, and `removed` or the reason why it stays. While a run is in doubt, the library removes nothing, because AS3 can still use the files. A failure to remove a file does not change the result of the run.
 
 A deployment needs a record of the lab for the exact versions of AS3 and of BIG-IP. Without one, `commit` stops with `bigip.qualify.capability` before it sends the request. There is no such record yet.
 

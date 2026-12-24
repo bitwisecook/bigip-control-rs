@@ -45,6 +45,11 @@ struct State {
     by_hand: bool,
     dry_runs: u32,
     deployments: Vec<Json>,
+    /// The files in the folder that AS3 writes to.
+    files: BTreeSet<String>,
+    has_no_shell: bool,
+    /// Another program sends a request at the same time.
+    other_request: bool,
 }
 
 impl State {
@@ -91,8 +96,32 @@ impl State {
         })
     }
 
+    /// The folder commands of the device shell.
+    fn shell(&mut self, arguments: &str) -> Json {
+        let mut output = String::new();
+        if let Some((_, rest)) = arguments.split_once("rm -f -- '/var/config/rest/downloads/") {
+            let name = rest.split('\'').next().unwrap();
+            assert!(self.files.remove(name), "{name}");
+        } else {
+            assert!(arguments.contains("-type f"), "{arguments}");
+            for name in &self.files {
+                output = format!("{output}{name}\n");
+            }
+        }
+        let result = format!("{output}\n__bigip_shell_status=0\n");
+        json!({"kind": "tm:util:bash:runstate", "commandResult": result})
+    }
+
     /// Runs a request, and gives the result of its task.
     fn run(&mut self, body: &Json) {
+        if body["declaration"][TENANT]["A1"].get("ca").is_some() {
+            let made = ["_Shop_A1_ca", "_Shop_A1_probe", "waf.xml"];
+            self.files.extend(made.map(str::to_owned));
+        }
+        if self.other_request {
+            self.tasks.push(json!({"id": "other", "results": [
+                {"code": 200, "message": "no change", "tenant": "Other", "declarationId": "x"}]}));
+        }
         self.deployments.push(body.clone());
         let declaration = &body["declaration"];
         let is_removal = body["action"] == "remove";
@@ -174,6 +203,12 @@ impl HttpExchange for Device {
                 Some(task) => (200, task.clone()),
                 None => missing("No record found with ID of"),
             },
+            ("POST", "/mgmt/tm/util/bash") if state.has_no_shell => {
+                (403, json!({"code": 403, "message": "not permitted"}))
+            }
+            ("POST", "/mgmt/tm/util/bash") => {
+                (200, state.shell(body["utilCmdArgs"].as_str().unwrap()))
+            }
             ("POST", path) if path == own => {
                 assert_eq!(body["action"], "dry-run");
                 (200, state.dry_run(&body["declaration"]))
@@ -485,6 +520,8 @@ fn a_removal_is_done_when_the_partition_is_gone() {
         task: Some(TASK.into()),
         device: None,
         sent: true,
+        before: None,
+        files: vec![],
     };
     let request = checked(&removal).unwrap();
     device.edit(|state| state.run(&removal_request()));
@@ -510,6 +547,108 @@ fn a_review_names_objects_made_by_hand_and_the_version_of_as3() {
     };
     assert_eq!(paths(&review.drift), ["/Shop/A1/by_hand"]);
     assert_eq!(paths(&review.changes), ["/Shop/A1/by_hand", "/Shop/A1/web"]);
+}
+
+fn action_with_files() -> Action {
+    let Action::Deploy(mut declaration) = action(80, false) else {
+        unreachable!()
+    };
+    let application = &mut declaration[TENANT]["A1"];
+    application["ca"] = json!({"class": "CA_Bundle", "bundle": "invented text"});
+    application["probe"] =
+        json!({"class": "Monitor", "monitorType": "external", "script": "invented text"});
+    application["waf"] = json!({"class": "WAF_Policy", "url": "https://192.0.2.1/waf.xml"});
+    Action::Deploy(declaration)
+}
+
+/// The files after a deployment that the device refused, as `name: state`.
+fn tidied(device: &Device) -> Vec<String> {
+    let unit = unit(device, action_with_files());
+    device.edit(|state| state.fault = Fault::Result(422, "declaration failed", ""));
+    let (outcome, receipts) = submit(device, &unit);
+    assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
+    let receipts = receipts.0.into_inner().unwrap();
+    let last = receipts.last().unwrap();
+    let after = codec(device).tidy(&Call::new(), &unit, "attempt-1", last, &outcome);
+    let after = after.unwrap();
+    assert_eq!(Receipt::from_json(&after.to_json()).as_ref(), Some(&after));
+    // A recovery does not do it again.
+    let again = codec(device).tidy(&Call::new(), &unit, "attempt-1", &after, &outcome);
+    assert_eq!(again, None);
+    let Receipt::As3 { files, .. } = after else {
+        panic!("{after:?}");
+    };
+    let text = |one: &TemporaryFile| {
+        let name = one.path.strip_prefix("/var/config/rest/downloads/");
+        let state = match one.state {
+            FileState::Removed => "removed".into(),
+            FileState::Left(reason) => json!(reason).as_str().unwrap().to_owned(),
+        };
+        format!("{}: {state}", name.unwrap())
+    };
+    files.iter().map(text).collect()
+}
+
+#[test]
+fn only_the_files_of_this_deployment_are_removed() {
+    let device = Device::default();
+    let other = ["_Other_A1_ca", "appsvcs_update.cli", "_Shop_A1_probe"];
+    device.edit(|state| state.files = other.map(str::to_owned).into());
+    assert_eq!(
+        tidied(&device),
+        [
+            "_Shop_A1_ca: removed",
+            "_Shop_A1_probe: was-there-before",
+            "waf.xml: no-tenant-in-name",
+        ]
+    );
+    device.edit(|state| {
+        let left: Vec<_> = state.files.iter().map(String::as_str).collect();
+        let expected = [
+            "_Other_A1_ca",
+            "_Shop_A1_probe",
+            "appsvcs_update.cli",
+            "waf.xml",
+        ];
+        assert_eq!(left, expected);
+    });
+}
+
+#[test]
+fn a_file_stays_if_another_request_can_use_it_or_nothing_shows_the_folder() {
+    let device = Device::default();
+    device.edit(|state| state.other_request = true);
+    let expected = [
+        "_Shop_A1_ca: other-request",
+        "_Shop_A1_probe: other-request",
+        "waf.xml: no-tenant-in-name",
+    ];
+    assert_eq!(tidied(&device), expected);
+
+    let device = Device::default();
+    device.edit(|state| state.has_no_shell = true);
+    let expected = [
+        "_Shop_A1_ca: no-access",
+        "_Shop_A1_probe: no-access",
+        "waf: no-access",
+    ];
+    assert_eq!(tidied(&device), expected);
+}
+
+#[test]
+fn nothing_is_removed_while_the_run_is_in_doubt() {
+    let device = Device::default();
+    let unit = unit(&device, action_with_files());
+    device.edit(|state| state.fault = Fault::LostReply);
+    let (outcome, receipts) = submit(&device, &unit);
+    let last = receipts.0.lock().unwrap().last().unwrap().clone();
+    let tidy = |outcome| codec(&device).tidy(&Call::new(), &unit, "attempt-1", &last, outcome);
+    assert_eq!(tidy(&outcome), None);
+    device.edit(|state| assert_eq!(state.files.len(), 3));
+    let outcome = recover(&device, &unit, &receipts);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    assert!(tidy(&outcome).is_some());
+    device.edit(|state| assert_eq!(state.files.len(), 1));
 }
 
 #[test]

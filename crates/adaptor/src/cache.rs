@@ -941,6 +941,17 @@ impl Transactions for Watched {
         self.during("compare", || self.inner.compare_tenant(call, key, action))
     }
 
+    fn tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        self.inner.tidy(call, unit, attempt, receipt, outcome)
+    }
+
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         self.during("stage", || self.inner.stage(call, unit))
     }

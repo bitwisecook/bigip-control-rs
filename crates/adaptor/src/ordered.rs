@@ -1008,6 +1008,20 @@ impl Transactions for Ordered {
         driver.transactions.compare_tenant(call, key, action)
     }
 
+    fn tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        self.owner(unit)
+            .ok()?
+            .transactions
+            .tidy(call, unit, attempt, receipt, outcome)
+    }
+
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         self.writer(call, unit)?.transactions.stage(call, unit)
     }

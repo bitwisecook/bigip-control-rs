@@ -1798,6 +1798,7 @@ impl<'a> Executor<'a> {
             }));
         }
         let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
+        self.tidy(call, transactions, shared, &unit, &last.id, &outcome);
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
             return Ok(Some(outcome));
         }
@@ -2204,6 +2205,7 @@ impl<'a> Executor<'a> {
             };
             tx.stage(call, &unit)?;
             let outcome = self.submit(call, tx, &shared, run, &unit, &attempt)?;
+            self.tidy(call, tx, &shared, &unit, &attempt, &outcome);
             let outcome = self.audited(call, &shared, &unit, &attempt, outcome)?;
             self.settle_created_claims(&shared, &outcome)?;
             if switch && matches!(outcome, Outcome::Committed { .. }) {
@@ -2279,6 +2281,35 @@ impl<'a> Executor<'a> {
             }
             outcome => outcome,
         })
+    }
+
+    /// Removes the temporary files of an attempt with an outcome, before the
+    /// outcome is recorded: a recovery does it after a stop here. A failure does
+    /// not change the outcome.
+    fn tidy(
+        &self,
+        call: &Call,
+        tx: &dyn Transactions,
+        shared: &Mutex<RunRecord>,
+        unit: &Unit,
+        attempt: &str,
+        outcome: &Outcome,
+    ) {
+        let receipt = shared.lock().ok().and_then(|record| {
+            let mut attempts = record.attempts.iter();
+            let one = attempts.find(|one| one.id == attempt)?;
+            Receipt::from_json(one.receipt.as_ref()?)
+        });
+        let after = receipt.and_then(|one| tx.tidy(call, unit, attempt, &one, outcome));
+        if let Some(after) = after {
+            let recorder = StoreRecorder {
+                store: self.store,
+                run: shared,
+                look: None,
+            };
+            // Without the record, the files are only not in the status.
+            _ = recorder.receipt(attempt, &after);
+        }
     }
 
     /// The outcome of a commit with no failure, audited when the policy of

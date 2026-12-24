@@ -3537,6 +3537,29 @@ impl Run {
         outcome_of(&self.adaptor, &self.authority, &record)
     }
 
+    /// The temporary files that an AS3 deployment made, and which of them stay on
+    /// the device. Empty while the run has no result, because AS3 can still need
+    /// them. It reads only the journal.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn temporary_files(&self) -> Result<Vec<bigip_planner::as3::files::TemporaryFile>, Error> {
+        let record = self
+            .adaptor
+            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?))?;
+        let receipts = record
+            .attempts
+            .iter()
+            .filter_map(|one| one.receipt.as_ref());
+        let files = receipts.filter_map(bigip_adaptor::port::Receipt::from_json);
+        Ok(files
+            .flat_map(|receipt| match receipt {
+                bigip_adaptor::port::Receipt::As3 { files, .. } => files,
+                _ => vec![],
+            })
+            .collect())
+    }
+
     /// Asks the core to stop at the next safe point. Before an effect it
     /// stops; after a possible submission it records only.
     ///

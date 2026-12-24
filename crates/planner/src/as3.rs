@@ -16,6 +16,8 @@ use serde_json::Value as Json;
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
+pub mod files;
+
 /// The internal kind of a tenant.
 pub const KIND: &str = "sys/as3-tenant";
 /// The field with the [`Stored`] state of a tenant.
@@ -161,6 +163,17 @@ impl Request {
             key,
             path: FieldPath::new([REQUEST]),
             value: self.value(),
+        }
+    }
+
+    /// The names of the temporary files that the request makes.
+    #[must_use]
+    pub fn file_names(&self, key: &ObjectRef) -> files::FileNames {
+        match (&self.action, tenant(key)) {
+            (Action::Deploy(one) | Action::Restore(one), Some(name)) => {
+                files::FileNames::of(name, one)
+            }
+            _ => files::FileNames::default(),
         }
     }
 
