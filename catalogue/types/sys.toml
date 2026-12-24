@@ -95,13 +95,13 @@ facts = { to = ["cm/device-group"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/application/service#lists"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/application/service#lists"
 facts = { name = "lists" }
 
@@ -120,6 +120,18 @@ facts = { name = "encrypted" }
 [[record]]
 part = "model"
 record = "member"
+id = "sys/application/service#lists/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#lists/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "sys/application/service#lists/value"
 facts = { form = "list" }
 
@@ -131,15 +143,27 @@ facts = { name = "value" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/application/service#metadata"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/application/service#metadata"
 facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#metadata/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#metadata/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -173,13 +197,13 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/application/service#tables"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/application/service#tables"
 facts = { name = "tables" }
 
@@ -206,6 +230,18 @@ part = "rest"
 record = "member"
 id = "sys/application/service#tables/encrypted-columns"
 facts = { name = "encryptedColumns" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#tables/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#tables/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -239,13 +275,13 @@ facts = { to = ["cm/traffic-group"], keywords = ["default", "non-default"], form
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/application/service#variables"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/application/service#variables"
 facts = { name = "variables" }
 
@@ -260,6 +296,18 @@ part = "rest"
 record = "member"
 id = "sys/application/service#variables/encrypted"
 facts = { name = "encrypted" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/application/service#variables/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/application/service#variables/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -461,13 +509,13 @@ facts = { name = "altAddress" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/cluster#members"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/cluster#members"
 facts = { name = "members" }
 
@@ -494,6 +542,18 @@ part = "rest"
 record = "member"
 id = "sys/cluster#members/alt-address"
 facts = { name = "altAddress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/cluster#members/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/cluster#members/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1752,6 +1812,18 @@ facts = { name = "propertyTemplate" }
 [[record]]
 part = "model"
 record = "member"
+id = "sys/ecm/cloud-provider#property-template/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "sys/ecm/cloud-provider#property-template/name"
 facts = { form = "text" }
 
@@ -2333,13 +2405,13 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/global-settings#remote-host"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/global-settings#remote-host"
 facts = { name = "remoteHost" }
 
@@ -2366,6 +2438,18 @@ part = "rest"
 record = "member"
 id = "sys/global-settings#remote-host/hostname"
 facts = { name = "hostname" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/global-settings#remote-host/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/global-settings#remote-host/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2423,13 +2507,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/ha-group#clusters"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/ha-group#clusters"
 facts = { name = "clusters" }
 
@@ -2460,6 +2544,18 @@ facts = { name = "minimumThreshold" }
 [[record]]
 part = "model"
 record = "member"
+id = "sys/ha-group#clusters/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ha-group#clusters/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "sys/ha-group#clusters/threshold"
 facts = { form = "integer" }
 
@@ -2483,13 +2579,13 @@ facts = { name = "weight" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/ha-group#pools"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/ha-group#pools"
 facts = { name = "pools" }
 
@@ -2555,13 +2651,13 @@ facts = { name = "weight" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/ha-group#trunks"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/ha-group#trunks"
 facts = { name = "trunks" }
 
@@ -2813,30 +2909,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "sys/icall/handler/periodic#arguments/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "sys/icall/handler/periodic#arguments/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "sys/icall/handler/periodic#arguments/value"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "sys/icall/handler/periodic#arguments/value"
-facts = { name = "value" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "sys/icall/handler/periodic#script"
 facts = { to = ["sys/icall/script"], form = "link" }
@@ -2999,15 +3071,39 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/icall/script#events"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/icall/script#events"
 facts = { name = "events" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/script#events/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/script#events/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/icall/script#events/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/icall/script#events/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3299,15 +3395,27 @@ facts = { closed = true, keywords = ["add", "delete", "modify", "replace-all-wit
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/management-dhcp#supersede-options"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/management-dhcp#supersede-options"
 facts = { name = "supersedeOptions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/management-dhcp#supersede-options/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/management-dhcp#supersede-options/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3665,15 +3773,39 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/service#sys-service-id"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/service#sys-service-id"
 facts = { name = "sysServiceId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#sys-service-id/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#sys-service-id/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#sys-service-id/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#sys-service-id/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3917,13 +4049,13 @@ facts = { form = "address" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/snmp#v1-traps"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/snmp#v1-traps"
 facts = { name = "v1Traps" }
 
@@ -3954,6 +4086,18 @@ facts = { name = "host" }
 [[record]]
 part = "model"
 record = "member"
+id = "sys/snmp#v1-traps/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v1-traps/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "sys/snmp#v1-traps/port"
 facts = { form = "integer" }
 
@@ -3965,13 +4109,13 @@ facts = { name = "port" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/snmp#v2-traps"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/snmp#v2-traps"
 facts = { name = "v2Traps" }
 
@@ -3998,6 +4142,18 @@ part = "rest"
 record = "member"
 id = "sys/snmp#v2-traps/host"
 facts = { name = "host" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#v2-traps/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#v2-traps/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4337,13 +4493,13 @@ facts = { keywords = ["alert", "crit", "debug", "emerg", "err", "info", "notice"
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/syslog#remote-servers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/syslog#remote-servers"
 facts = { name = "remoteServers" }
 
@@ -4370,6 +4526,18 @@ part = "rest"
 record = "member"
 id = "sys/syslog#remote-servers/local-ip"
 facts = { name = "localIp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/syslog#remote-servers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/syslog#remote-servers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4463,12 +4631,36 @@ facts = { keywords = ["false"] }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "sys/url-db/url-category#urls"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "sys/url-db/url-category#urls"
 facts = { name = "urls" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/url-db/url-category#urls/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/url-db/url-category#urls/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/url-db/url-category#urls/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/url-db/url-category#urls/name"
+facts = { name = "name" }

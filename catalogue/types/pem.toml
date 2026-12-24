@@ -293,27 +293,75 @@ facts = { name = "mode" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "pem/global-settings/subscriber-activity-log#dynamic-subscriber-ids"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "pem/global-settings/subscriber-activity-log#dynamic-subscriber-ids"
 facts = { name = "dynamicSubscriberIds" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses"
-facts = { form = "list", items = "network", unstated = "unread" }
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#dynamic-subscriber-ids/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#dynamic-subscriber-ids/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#dynamic-subscriber-ids/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#dynamic-subscriber-ids/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
 id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses"
 facts = { name = "subscriberIpAddresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/global-settings/subscriber-activity-log#subscriber-ip-addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -332,6 +380,18 @@ part = "model"
 record = "field"
 id = "pem/interception-endpoint#pool"
 facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/irule#metadata/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/irule#metadata/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -690,13 +750,13 @@ facts = { name = "position" }
 [[record]]
 part = "model"
 record = "member"
-id = "pem/policy/rules#insert-content/tag_name"
+id = "pem/policy/rules#insert-content/tag-name"
 facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "pem/policy/rules#insert-content/tag_name"
+id = "pem/policy/rules#insert-content/tag-name"
 facts = { name = "tagName" }
 
 [[record]]
@@ -1267,13 +1327,25 @@ facts = { name = "userAgentLen" }
 part = "model"
 record = "member"
 id = "pem/policy/rules#reporting/volume"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "pem/policy/rules#reporting/volume"
 facts = { name = "volume" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/policy/rules#reporting/volume/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/policy/rules#reporting/volume/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1328,6 +1400,18 @@ part = "rest"
 record = "member"
 id = "pem/policy/rules#url-categorization-filters"
 facts = { name = "urlCategorizationFilters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/policy/rules#url-categorization-filters/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/policy/rules#url-categorization-filters/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -1620,6 +1704,18 @@ facts = { name = "messages" }
 [[record]]
 part = "model"
 record = "member"
+id = "pem/protocol/profile/gx#messages/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/protocol/profile/gx#messages/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "pem/protocol/profile/gx#messages/avps"
 facts = { form = "blocks", key = "name" }
 
@@ -1830,6 +1926,18 @@ facts = { name = "messages" }
 [[record]]
 part = "model"
 record = "member"
+id = "pem/protocol/profile/radius#messages/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/protocol/profile/radius#messages/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "pem/protocol/profile/radius#messages/avps"
 facts = { form = "blocks", key = "name" }
 
@@ -1928,6 +2036,18 @@ part = "model"
 record = "field"
 id = "pem/protocol/profile/radius#subscriber-id-type"
 facts = { keywords = ["e164", "imsi", "nai", "private"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/protocol/profile/radius#subscriber-id/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/protocol/profile/radius#subscriber-id/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -2035,7 +2155,7 @@ facts = { name = "interval" }
 part = "model"
 record = "member"
 id = "pem/quota-mgmt/rating-group#default-quota/time"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -2046,14 +2166,38 @@ facts = { name = "time" }
 [[record]]
 part = "model"
 record = "member"
+id = "pem/quota-mgmt/rating-group#default-quota/time/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/quota-mgmt/rating-group#default-quota/time/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "pem/quota-mgmt/rating-group#default-quota/volume"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "pem/quota-mgmt/rating-group#default-quota/volume"
 facts = { name = "volume" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/quota-mgmt/rating-group#default-quota/volume/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/quota-mgmt/rating-group#default-quota/volume/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2083,13 +2227,25 @@ facts = { name = "interval" }
 part = "model"
 record = "member"
 id = "pem/quota-mgmt/rating-group#initial-quota-request/volume"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "pem/quota-mgmt/rating-group#initial-quota-request/volume"
 facts = { name = "volume" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "pem/quota-mgmt/rating-group#initial-quota-request/volume/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "pem/quota-mgmt/rating-group#initial-quota-request/volume/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"

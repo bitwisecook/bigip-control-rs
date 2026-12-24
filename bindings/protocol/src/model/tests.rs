@@ -143,6 +143,24 @@ fn a_refused_result_says_what_is_in_the_way() {
 }
 
 #[test]
+fn a_review_does_not_permit_a_delete_that_an_action_of_a_policy_stops() {
+    let view = view();
+    let state = run(
+        &view,
+        &[
+            json!({"edit": "delete", "object": at(&view, "ltm virtual", "/Shop/idle")}),
+            json!({"edit": "reviewed", "object": at(&view, "ltm policy", "/Shop/paths")}),
+        ],
+    )
+    .unwrap();
+    let refusals = state["refusals"].as_array().unwrap();
+    assert_eq!(refusals.len(), 1);
+    assert_eq!(refusals[0]["reason"], "in_use");
+    let user = refusals[0]["users"][0]["object"].to_string();
+    assert!(user.contains("/Shop/paths"), "{user}");
+}
+
+#[test]
 fn an_edit_that_is_not_accepted_changes_nothing() {
     let view = view();
     let server = at(&view, "ltm virtual", "/Shop/checkout");

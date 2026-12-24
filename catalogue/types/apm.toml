@@ -23,15 +23,27 @@ facts = { keywords = ["pso", "group", "kerberos", "none"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/aaa/active-directory#domain-controllers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/aaa/active-directory#domain-controllers"
 facts = { name = "domainControllers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/active-directory#domain-controllers/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/active-directory#domain-controllers/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -44,6 +56,18 @@ part = "rest"
 record = "member"
 id = "apm/aaa/active-directory#domain-controllers/ip"
 facts = { name = "ip" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/active-directory#domain-controllers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/active-directory#domain-controllers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -98,18 +122,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/active-directory-trusted-domains#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/aaa/active-directory-trusted-domains#trusted-domains/active-directory"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/aaa/active-directory-trusted-domains#trusted-domains/active-directory"
-facts = { name = "activeDirectory" }
 
 [[record]]
 part = "model"
@@ -278,6 +290,18 @@ part = "model"
 record = "field"
 id = "apm/aaa/endpoint-management-system#sync-interval"
 facts = { keywords = ["none"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/endpoint-management-system#sync-state/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/endpoint-management-system#sync-state/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -491,13 +515,13 @@ facts = { name = "formParams" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/aaa/http#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/aaa/http#headers"
 facts = { name = "headers" }
 
@@ -536,6 +560,18 @@ part = "rest"
 record = "member"
 id = "apm/aaa/http#headers/hvalue"
 facts = { name = "hvalue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/http#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/http#headers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1200,6 +1236,18 @@ facts = { name = "headers" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/aaa/oauth-request#headers/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#headers/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/aaa/oauth-request#headers/name"
 facts = { form = "text" }
 
@@ -1238,6 +1286,18 @@ part = "rest"
 record = "member"
 id = "apm/aaa/oauth-request#parameters"
 facts = { name = "parameters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -1589,13 +1649,13 @@ facts = { keywords = ["http-artifact", "http-post"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/aaa/saml#attribute-consuming-services"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/aaa/saml#attribute-consuming-services"
 facts = { name = "attributeConsumingServices" }
 
@@ -1610,6 +1670,18 @@ part = "rest"
 record = "member"
 id = "apm/aaa/saml#attribute-consuming-services/attribute-consuming-service-index"
 facts = { name = "attributeConsumingServiceIndex" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/saml#attribute-consuming-services/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/saml#attribute-consuming-services/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1655,13 +1727,13 @@ facts = { keywords = ["true", "false"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/aaa/saml#idp-connectors"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/aaa/saml#idp-connectors"
 facts = { name = "idpConnectors" }
 
@@ -1688,6 +1760,18 @@ part = "rest"
 record = "member"
 id = "apm/aaa/saml#idp-connectors/idp-matching-value"
 facts = { name = "idpMatchingValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/saml#idp-connectors/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/saml#idp-connectors/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1775,13 +1859,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/aaa/saml-idp-automation#connection-properties"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/aaa/saml-idp-automation#connection-properties"
 facts = { name = "connectionProperties" }
 
@@ -1808,6 +1892,18 @@ part = "rest"
 record = "member"
 id = "apm/aaa/saml-idp-automation#connection-properties/dns-resolver-name"
 facts = { name = "dnsResolverName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/saml-idp-automation#connection-properties/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/saml-idp-automation#connection-properties/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1994,150 +2090,6 @@ part = "model"
 record = "field"
 id = "apm/acl#entries"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/action"
-facts = { form = "text", keywords = ["allow", "continue", "discard", "reject", "unspec"], closed = true }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/action"
-facts = { name = "action" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/dst-end-port"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/dst-end-port"
-facts = { name = "dstEndPort" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/dst-start-port"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/dst-start-port"
-facts = { name = "dstStartPort" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/dst-subnet"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/dst-subnet"
-facts = { name = "dstSubnet" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/host"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/host"
-facts = { name = "host" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/log"
-facts = { form = "text", keywords = ["config", "none", "packet", "summary", "verbose"], closed = true }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/log"
-facts = { name = "log" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/paths"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/paths"
-facts = { name = "paths" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/protocol"
-facts = { form = "integer" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/protocol"
-facts = { name = "protocol" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/scheme"
-facts = { form = "text", keywords = ["any", "http", "https"], closed = true }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/scheme"
-facts = { name = "scheme" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/src-end-port"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/src-end-port"
-facts = { name = "srcEndPort" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/src-start-port"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/src-start-port"
-facts = { name = "srcStartPort" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/acl#entries/src-subnet"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/acl#entries/src-subnet"
-facts = { name = "srcSubnet" }
 
 [[record]]
 part = "model"
@@ -3402,6 +3354,18 @@ facts = { name = "access" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/log-setting#access/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/log-setting#access/enabled"
 facts = { form = "text" }
 
@@ -3704,6 +3668,18 @@ part = "rest"
 record = "member"
 id = "apm/log-setting#url-filters"
 facts = { name = "urlFilters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -4151,13 +4127,13 @@ facts = { name = "autoGenerated" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/oauth/jwt-config#blacklist-access-tokens"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/oauth/jwt-config#blacklist-access-tokens"
 facts = { name = "blacklistAccessTokens" }
 
@@ -4172,6 +4148,18 @@ part = "rest"
 record = "member"
 id = "apm/oauth/jwt-config#blacklist-access-tokens/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/oauth/jwt-config#blacklist-access-tokens/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/oauth/jwt-config#blacklist-access-tokens/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4649,6 +4637,30 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "apm/policy/access-policy#subroutine-properties/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/access-policy#subroutine-properties/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/access-policy#subroutine-properties/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/access-policy#subroutine-properties/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "apm/policy/agent/aaa-active-directory#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
@@ -4871,15 +4883,39 @@ facts = { keywords = ["none", "direct", "all"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/aaa-ldap#ldapmod-attributes"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/agent/aaa-ldap#ldapmod-attributes"
 facts = { name = "ldapmodAttributes" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/aaa-ldap#ldapmod-attributes/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/aaa-ldap#ldapmod-attributes/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/aaa-ldap#ldapmod-attributes/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/aaa-ldap#ldapmod-attributes/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5039,15 +5075,39 @@ facts = { name = "response" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/aaa-oauth#scope-data-request"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/agent/aaa-oauth#scope-data-request"
 facts = { name = "scopeDataRequest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/aaa-oauth#scope-data-request/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/aaa-oauth#scope-data-request/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/aaa-oauth#scope-data-request/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/aaa-oauth#scope-data-request/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5471,15 +5531,39 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/dynamic-acl#entries"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/agent/dynamic-acl#entries"
 facts = { name = "entries" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/dynamic-acl#entries/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/dynamic-acl#entries/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/dynamic-acl#entries/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/dynamic-acl#entries/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5897,13 +5981,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/http-header-modify#cookie-entries"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/agent/http-header-modify#cookie-entries"
 facts = { name = "cookieEntries" }
 
@@ -5957,13 +6041,25 @@ facts = { name = "cookieValue" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/policy/agent/http-header-modify#header-entries"
-facts = { form = "list" }
+record = "member"
+id = "apm/policy/agent/http-header-modify#cookie-entries/name"
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
+id = "apm/policy/agent/http-header-modify#cookie-entries/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/http-header-modify#header-entries"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
 id = "apm/policy/agent/http-header-modify#header-entries"
 facts = { name = "headerEntries" }
 
@@ -6026,6 +6122,18 @@ part = "rest"
 record = "member"
 id = "apm/policy/agent/http-header-modify#header-entries/header-value"
 facts = { name = "headerValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/http-header-modify#header-entries/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/http-header-modify#header-entries/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6173,15 +6281,39 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/localdb#entries"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/agent/localdb#entries"
 facts = { name = "entries" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/localdb#entries/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/localdb#entries/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/localdb#entries/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/localdb#entries/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6455,13 +6587,13 @@ facts = { to = ["apm/policy/customization-group"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/oauth-authz#entries"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/agent/oauth-authz#entries"
 facts = { name = "entries" }
 
@@ -6584,6 +6716,18 @@ part = "rest"
 record = "member"
 id = "apm/policy/agent/oauth-authz#entries/jwt-access-token-claim-entries/claim-value"
 facts = { name = "claimValue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/oauth-authz#entries/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/oauth-authz#entries/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -7049,45 +7193,33 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "apm/policy/agent/variable-assign#variables/expression"
-facts = { form = "list" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/policy/agent/variable-assign#variables/expression"
-facts = { name = "expression" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/policy/agent/variable-assign#variables/varname"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/policy/agent/variable-assign#variables/varname"
-facts = { name = "varname" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "apm/policy/customization-group#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/customization-group#images"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/policy/customization-group#images"
 facts = { name = "images" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/customization-group#images/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/customization-group#images/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -7466,6 +7598,18 @@ part = "model"
 record = "field"
 id = "apm/profile/access#restrict-to-single-client-ip"
 facts = { keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/access#sandboxes/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/access#sandboxes/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9317,15 +9461,39 @@ facts = { keywords = ["true", "false"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/resource/ipv6-leasepool#members"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/resource/ipv6-leasepool#members"
 facts = { name = "members" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/resource/ipv6-leasepool#members/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/resource/ipv6-leasepool#members/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/resource/ipv6-leasepool#members/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/resource/ipv6-leasepool#members/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9341,15 +9509,39 @@ facts = { keywords = ["true", "false"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/resource/leasepool#members"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/resource/leasepool#members"
 facts = { name = "members" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/resource/leasepool#members/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/resource/leasepool#members/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/resource/leasepool#members/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/resource/leasepool#members/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9803,30 +9995,6 @@ facts = { to = ["apm/policy/customization-group"], form = "link" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/citrix#customization-group/caption"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/citrix#customization-group/caption"
-facts = { name = "caption" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/citrix#customization-group/detailed-description"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/citrix#customization-group/detailed-description"
-facts = { name = "detailedDescription" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "apm/resource/remote-desktop/citrix#domain-source"
 facts = { keywords = ["session.logon.last.domain", "none"] }
@@ -10133,42 +10301,6 @@ facts = { to = ["apm/policy/customization-group"], form = "link" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/rdp#customization-group/app-service"
-facts = { form = "link", to = ["sys/application/service"] }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/rdp#customization-group/app-service"
-facts = { name = "appService" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/rdp#customization-group/caption"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/rdp#customization-group/caption"
-facts = { name = "caption" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/rdp#customization-group/detailed-description"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/rdp#customization-group/detailed-description"
-facts = { name = "detailedDescription" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "apm/resource/remote-desktop/rdp#domain-source"
 facts = { keywords = ["session.logon.last.domain", "none"] }
@@ -10226,30 +10358,6 @@ part = "model"
 record = "field"
 id = "apm/resource/remote-desktop/vmware-view#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/vmware-view#customization-group/caption"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/vmware-view#customization-group/caption"
-facts = { name = "caption" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "apm/resource/remote-desktop/vmware-view#customization-group/detailed-description"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "apm/resource/remote-desktop/vmware-view#customization-group/detailed-description"
-facts = { name = "detailedDescription" }
 
 [[record]]
 part = "model"
@@ -10547,15 +10655,39 @@ facts = { to = ["apm/policy/customization-group"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/resource/webtop-section#resources"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/resource/webtop-section#resources"
 facts = { name = "resources" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/resource/webtop-section#resources/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/resource/webtop-section#resources/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/resource/webtop-section#resources/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/resource/webtop-section#resources/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -10722,6 +10854,18 @@ facts = { name = "classes" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/saml/auth-context-class-list#classes/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/saml/auth-context-class-list#classes/name"
 facts = { form = "text" }
 
@@ -10781,13 +10925,13 @@ facts = { name = "ephemeralAuthAuthConfig" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/basic#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/basic#headers"
 facts = { name = "headers" }
 
@@ -10838,6 +10982,18 @@ part = "rest"
 record = "member"
 id = "apm/sso/basic#headers/location-specific"
 facts = { name = "locationSpecific" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/basic#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/basic#headers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -10907,13 +11063,13 @@ facts = { keywords = ["get", "post"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/form-based#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/form-based#headers"
 facts = { name = "headers" }
 
@@ -10955,6 +11111,18 @@ facts = { name = "hvalue" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "apm/sso/form-based#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/form-based#headers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "apm/sso/form-based#oam-server"
 facts = { to = ["apm/aaa/oam"], form = "link" }
@@ -10991,13 +11159,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/form-basedv2#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/form-basedv2#headers"
 facts = { name = "headers" }
 
@@ -11105,13 +11273,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/kerberos#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/kerberos#headers"
 facts = { name = "headers" }
 
@@ -11150,6 +11318,18 @@ part = "rest"
 record = "member"
 id = "apm/sso/kerberos#headers/hvalue"
 facts = { name = "hvalue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/kerberos#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/kerberos#headers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -11201,13 +11381,13 @@ facts = { keywords = ["session.logon.last.domain", "none"] }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/ntlmv1#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/ntlmv1#headers"
 facts = { name = "headers" }
 
@@ -11246,6 +11426,18 @@ part = "rest"
 record = "member"
 id = "apm/sso/ntlmv1#headers/hvalue"
 facts = { name = "hvalue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/ntlmv1#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/ntlmv1#headers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -11297,13 +11489,13 @@ facts = { keywords = ["session.logon.last.domain", "none"] }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/ntlmv2#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/ntlmv2#headers"
 facts = { name = "headers" }
 
@@ -11342,6 +11534,18 @@ part = "rest"
 record = "member"
 id = "apm/sso/ntlmv2#headers/hvalue"
 facts = { name = "hvalue" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/ntlmv2#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/ntlmv2#headers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -11417,13 +11621,13 @@ facts = { name = "enableTokenCache" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/sso/oauth-bearer#headers"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "apm/sso/oauth-bearer#headers"
 facts = { name = "headers" }
 
@@ -11474,6 +11678,18 @@ part = "rest"
 record = "member"
 id = "apm/sso/oauth-bearer#headers/location-specific"
 facts = { name = "locationSpecific" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/oauth-bearer#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/oauth-bearer#headers/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"

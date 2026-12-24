@@ -97,7 +97,7 @@ facts = { keywords = ["nano", "vi"], closed = true }
 part = "model"
 record = "field"
 id = "cli/preference#history-date-time"
-facts = { keywords = ["disabled", "enabled"], closed = true }
+facts = { keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"

@@ -101,15 +101,27 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "net/bwc/policy#categories"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "net/bwc/policy#categories"
 facts = { name = "categories" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/bwc/policy#categories/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/bwc/policy#categories/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -158,6 +170,18 @@ part = "rest"
 record = "member"
 id = "net/bwc/policy#categories/max-cat-rate-percentage"
 facts = { name = "maxCatRatePercentage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/bwc/policy#categories/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/bwc/policy#categories/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -887,13 +911,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "net/fdb/vlan#records"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "net/fdb/vlan#records"
 facts = { name = "records" }
 
@@ -932,6 +956,18 @@ part = "rest"
 record = "member"
 id = "net/fdb/vlan#records/interface"
 facts = { name = "interface" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/fdb/vlan#records/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/fdb/vlan#records/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1655,12 +1691,6 @@ facts = { keywords = ["true", "false"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
-id = "net/ipsec/ike-peer#version"
-facts = { keywords = ["v1", "v2"], closed = true }
-
-[[record]]
-part = "model"
 record = "member"
 id = "net/ipsec/ike-sa#api-raw-values"
 facts = { form = "block" }
@@ -2207,9 +2237,345 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "net/route-domain/fw-active#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#icmp/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-active#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-active#source/vlans"
+facts = { name = "vlans" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "net/route-domain/fw-enforced-policy-rules#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#icmp/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-enforced-policy-rules#source/vlans"
+facts = { name = "vlans" }
 
 [[record]]
 part = "model"
@@ -2219,9 +2585,285 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#icmp/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/fw-staged-policy-rules#source/vlans"
+facts = { name = "vlans" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "net/route-domain/security-nat-rules#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/route-domain/security-nat-rules#source/vlans"
+facts = { name = "vlans" }
 
 [[record]]
 part = "model"
@@ -2579,13 +3221,13 @@ facts = { name = "multiplier" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "net/routing/bgp#address-family"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "net/routing/bgp#address-family"
 facts = { name = "addressFamily" }
 
@@ -2684,6 +3326,18 @@ part = "rest"
 record = "member"
 id = "net/routing/bgp#address-family/distance/local"
 facts = { name = "local" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/bgp#address-family/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/bgp#address-family/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5789,15 +6443,519 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "net/self/fw-active#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#icmp/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-active#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-active#source/vlans"
+facts = { name = "vlans" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "net/self/fw-enforced-policy-rules#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#icmp/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-enforced-policy-rules#source/vlans"
+facts = { name = "vlans" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "net/self/fw-staged-policy-rules#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#icmp/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/address-lists"
+facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/address-lists"
+facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/port-lists"
+facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/port-lists"
+facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/vlans"
+facts = { form = "links", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/self/fw-staged-policy-rules#source/vlans"
+facts = { name = "vlans" }
 
 [[record]]
 part = "model"
@@ -6245,13 +7403,13 @@ facts = { name = "priority" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "net/stp#trunks"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "net/stp#trunks"
 facts = { name = "trunks" }
 
@@ -6329,13 +7487,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "net/timer-policy#rules"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "net/timer-policy#rules"
 facts = { name = "rules" }
 
@@ -6374,6 +7532,18 @@ part = "rest"
 record = "member"
 id = "net/timer-policy#rules/ip-protocol"
 facts = { name = "ipProtocol" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/timer-policy#rules/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/timer-policy#rules/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6553,13 +7723,13 @@ facts = { keywords = ["none", "multipoint"], closed = true }
 part = "model"
 record = "field"
 id = "net/tunnels/gre#rx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/gre#tx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
@@ -6817,19 +7987,19 @@ facts = { to = ["net/tunnels/wccp"], form = "link" }
 part = "model"
 record = "field"
 id = "net/tunnels/wccp#rx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/wccp#tx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/wccp#wccp-version"
-facts = { keywords = ["1", "2"], closed = true }
+facts = { keywords = ["1", "2"], closed = true, default = "2" }
 
 [[record]]
 part = "model"

@@ -41,18 +41,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/afm-sweeper/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/afm-sweeper/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -401,18 +389,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/application-security-anomalies/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -450,18 +426,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -486,18 +450,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -518,18 +470,6 @@ part = "rest"
 record = "member"
 id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -617,18 +557,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/application-security-network/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-network/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/application-security-network/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -666,18 +594,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/application-security-network/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-network/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/application-security-network/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -702,18 +618,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/application-security-network/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-network/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/application-security-network/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -734,18 +638,6 @@ part = "rest"
 record = "member"
 id = "analytics/application-security-network/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/application-security-network/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security-network/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -809,18 +701,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/application-security/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/application-security/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -858,18 +738,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/application-security/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/application-security/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -894,18 +762,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/application-security/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/application-security/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -926,18 +782,6 @@ part = "rest"
 record = "member"
 id = "analytics/application-security/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/application-security/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/application-security/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1001,18 +845,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/asm-bypass/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-bypass/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/asm-bypass/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -1050,18 +882,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -1086,18 +906,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -1118,18 +926,6 @@ part = "rest"
 record = "member"
 id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1193,18 +989,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/asm-cpu/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-cpu/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/asm-cpu/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -1242,18 +1026,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -1278,18 +1050,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -1310,18 +1070,6 @@ part = "rest"
 record = "member"
 id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1433,18 +1181,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/asm-memory/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-memory/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/asm-memory/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -1482,18 +1218,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-memory/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-memory/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-memory/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -1518,18 +1242,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-memory/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-memory/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-memory/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -1550,18 +1262,6 @@ part = "rest"
 record = "member"
 id = "analytics/asm-memory/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/asm-memory/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-memory/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1793,13 +1493,13 @@ facts = { name = "deviceGroup" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "analytics/asm-violation/scheduled-report#email-addresses"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "analytics/asm-violation/scheduled-report#email-addresses"
 facts = { name = "emailAddresses" }
 
@@ -1814,6 +1514,18 @@ part = "rest"
 record = "member"
 id = "analytics/asm-violation/scheduled-report#email-addresses/email-address"
 facts = { name = "emailAddress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "analytics/asm-violation/scheduled-report#email-addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "analytics/asm-violation/scheduled-report#email-addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1878,18 +1590,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-violation/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-violation/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-violation/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -1914,18 +1614,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/asm-violation/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-violation/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/asm-violation/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -1946,18 +1634,6 @@ part = "rest"
 record = "member"
 id = "analytics/asm-violation/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/asm-violation/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/asm-violation/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2201,18 +1877,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/cpu/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/cpu/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/cpu/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -2250,18 +1914,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/cpu/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/cpu/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/cpu/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -2286,18 +1938,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/cpu/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/cpu/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/cpu/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -2318,18 +1958,6 @@ part = "rest"
 record = "member"
 id = "analytics/cpu/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/cpu/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/cpu/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2597,18 +2225,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/disk-info/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/disk-info/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/disk-info/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -2646,18 +2262,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/disk-info/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/disk-info/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/disk-info/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -2682,18 +2286,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/disk-info/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/disk-info/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/disk-info/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -2714,18 +2306,6 @@ part = "rest"
 record = "member"
 id = "analytics/disk-info/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/disk-info/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/disk-info/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2999,18 +2579,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/dns/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dns/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/dns/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -3170,18 +2738,6 @@ part = "model"
 record = "field"
 id = "analytics/dos-l3/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/dos-l3/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -3791,18 +3347,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/http/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/http/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/http/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -3840,18 +3384,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/http/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/http/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/http/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -3876,18 +3408,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/http/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/http/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/http/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -3908,18 +3428,6 @@ part = "rest"
 record = "member"
 id = "analytics/http/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/http/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/http/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -3962,18 +3470,6 @@ part = "model"
 record = "field"
 id = "analytics/ip-intelligence/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-intelligence/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -4139,18 +3635,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ip-layer/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/ip-layer/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -4310,18 +3794,6 @@ part = "model"
 record = "field"
 id = "analytics/lsn-pool/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/lsn-pool/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -4505,18 +3977,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/memory/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/memory/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/memory/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -4554,18 +4014,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/memory/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/memory/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/memory/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -4590,18 +4038,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/memory/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/memory/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/memory/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -4622,18 +4058,6 @@ part = "rest"
 record = "member"
 id = "analytics/memory/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/memory/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/memory/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -4676,18 +4100,6 @@ part = "model"
 record = "field"
 id = "analytics/network/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/network/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/network/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -4853,18 +4265,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/pem/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pem/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/pem/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -5024,18 +4424,6 @@ part = "model"
 record = "field"
 id = "analytics/pool-traffic/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/pool-traffic/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -5291,18 +4679,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/proc-cpu/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/proc-cpu/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -5462,18 +4838,6 @@ part = "model"
 record = "field"
 id = "analytics/protocol-security-http/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security-http/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -5657,18 +5021,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/protocol-security/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/protocol-security/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -5706,18 +5058,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/protocol-security/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/protocol-security/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -5742,18 +5082,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/protocol-security/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/protocol-security/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -5774,18 +5102,6 @@ part = "rest"
 record = "member"
 id = "analytics/protocol-security/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/protocol-security/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/protocol-security/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -5852,18 +5168,6 @@ part = "model"
 record = "field"
 id = "analytics/sip-dos/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip-dos/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -6026,18 +5330,6 @@ part = "model"
 record = "field"
 id = "analytics/sip/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/sip/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/sip/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -6407,18 +5699,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/ssl-orchestrator/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/ssl-orchestrator/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -6599,18 +5879,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/swg-blocked/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg-blocked/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/swg-blocked/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -6648,18 +5916,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -6684,18 +5940,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -6716,18 +5960,6 @@ part = "rest"
 record = "member"
 id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6791,18 +6023,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/swg/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/swg/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -6840,18 +6060,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/swg/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/swg/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -6876,18 +6084,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/swg/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/swg/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -6908,18 +6104,6 @@ part = "rest"
 record = "member"
 id = "analytics/swg/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/swg/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/swg/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6986,18 +6170,6 @@ part = "model"
 record = "field"
 id = "analytics/tcp-analytics/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp-analytics/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -7181,18 +6353,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/tcp/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/tcp/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -7230,18 +6390,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/tcp/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/tcp/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -7266,18 +6414,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/tcp/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/tcp/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -7298,18 +6434,6 @@ part = "rest"
 record = "member"
 id = "analytics/tcp/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/tcp/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/tcp/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -7379,18 +6503,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/traffic-classification/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/traffic-classification/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/traffic-classification/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -7428,18 +6540,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -7464,18 +6564,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -7496,18 +6584,6 @@ part = "rest"
 record = "member"
 id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -7550,18 +6626,6 @@ part = "model"
 record = "field"
 id = "analytics/udp/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/udp/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/udp/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -7721,18 +6785,6 @@ facts = { name = "fileExtensions" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/uri-type#file-extensions/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/uri-type#file-extensions/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/vcmp/report#email-addresses"
 facts = { form = "list" }
@@ -7760,18 +6812,6 @@ part = "model"
 record = "field"
 id = "analytics/vcmp/scheduled-report#email-addresses"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/vcmp/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/vcmp/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
 
 [[record]]
 part = "model"
@@ -7955,18 +6995,6 @@ facts = { form = "list" }
 
 [[record]]
 part = "model"
-record = "member"
-id = "analytics/virtual/scheduled-report#email-addresses/email-address"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/virtual/scheduled-report#email-addresses/email-address"
-facts = { name = "emailAddress" }
-
-[[record]]
-part = "model"
 record = "field"
 id = "analytics/virtual/scheduled-report#frequency"
 facts = { keywords = ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"], closed = true }
@@ -8004,18 +7032,6 @@ facts = { name = "chartPath" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/virtual/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/virtual/scheduled-report#multi-leveled-report/chart-path/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/virtual/scheduled-report#multi-leveled-report/limit"
 facts = { form = "integer" }
 
@@ -8040,18 +7056,6 @@ facts = { name = "measures" }
 [[record]]
 part = "model"
 record = "member"
-id = "analytics/virtual/scheduled-report#multi-leveled-report/measures/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/virtual/scheduled-report#multi-leveled-report/measures/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
 id = "analytics/virtual/scheduled-report#multi-leveled-report/time-diff"
 facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
 
@@ -8072,18 +7076,6 @@ part = "rest"
 record = "member"
 id = "analytics/virtual/scheduled-report#multi-leveled-report/view-by"
 facts = { name = "viewBy" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "analytics/virtual/scheduled-report#multi-leveled-report/view-by/name"
-facts = { form = "text" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "analytics/virtual/scheduled-report#multi-leveled-report/view-by/name"
-facts = { name = "name" }
 
 [[record]]
 part = "model"

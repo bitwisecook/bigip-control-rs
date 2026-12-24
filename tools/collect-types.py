@@ -195,10 +195,6 @@ TEXT_ENTRIES = re.compile(
     r"|ltm/profile/client-ssl[/#]cert-key-chain|gtm/server[/#](devices|virtual-servers)"
     r"|gtm/pool/\w+[/#]members|gtm/wideip/\w+[/#]pools"
 )
-# A link here makes a policy a user of its pool, and a plan then refuses to delete
-# the pool. The shared changes of the bindings review such a policy by hand, so
-# the links wait for a new fixture of all bindings.
-HELD_LINKS = "ltm/policy/rules/actions#"
 # These options name the same kind on each page that has them.
 SAME_EVERYWHERE = {
     "app-service",
@@ -334,8 +330,8 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
             if targets:
                 found[place]["keywords"] = targets.split()
             continue
-        if form == "unit":
-            found[place]["unit"] = targets
+        if form in ("unit", "default"):
+            found[place][form] = targets
             continue
         found[place]["form"] = form
         if items:
@@ -534,6 +530,18 @@ def add_examples(lab: dict, examples: dict) -> dict[tuple[str, str], object]:
     return defaults
 
 
+def as_block(facts: dict) -> tuple[dict, dict]:
+    """The block of a property that has members, and the facts of the name that
+    each entry has. REST gives an entry of such a list as an object."""
+    form = facts["form"]
+    if form not in ("list", "links"):
+        return {"form": "block"}, {}
+    entry = {"form": "link" if form == "links" else facts.get("items", "text")}
+    if form == "links":
+        entry["to"] = facts["to"]
+    return {"form": "blocks", "key": "name"}, entry
+
+
 def with_default(facts: dict, default: object) -> dict:
     """A new field with the default of the example object."""
     if default in ("", []):
@@ -618,7 +626,24 @@ def main() -> None:
 
     names = Names()
     names.apply(models)
+    members = names.apply(catalogue["model", "member"])
     seen, rests, places, told = map(names.apply, (seen, rests, places, told))
+    for place, facts in members.items():
+        form = {"text": "link", "structure": "links"}.get(facts.get("form", ""))
+        if place in seen or place in told or not form:
+            continue
+        kind, path = place.split("#")
+        if targets := links.of(kind, path, Option(values=["name"])):
+            told[place] = {"form": form, "to": targets}
+    # The properties below a block that the lab or the REST tables show, and those
+    # that only the text of a page has.
+    shown, below = defaultdict(set), defaultdict(set)
+    for place in seen.keys() | told.keys() | members.keys():
+        owner, _, name = place.rpartition("/")
+        if "#" in owner:
+            below[owner].add(name)
+            if place in seen or place in members:
+                shown[owner].add(name)
     parents = {
         place
         for place in seen.keys() | told.keys() | models.keys()
@@ -626,8 +651,13 @@ def main() -> None:
     }
     packs: dict[str, dict[str, dict]] = defaultdict(dict)
     left: list[str] = []
+    dropped: set[str] = set()
+    entries: dict[str, dict] = {}
     for place in sorted(seen.keys() | told.keys()):
         kind, path = place.split("#")
+        if place.rpartition("/")[0] in dropped:
+            dropped.add(place)
+            continue
         words, shapes, matches = evidence(places.get(place), lab, looks)
         first = seen.get(place, {})
         # A parent has the kind of the object, also if another kind has the name.
@@ -648,12 +678,20 @@ def main() -> None:
         if name in SAME_EVERYWHERE and page.get("form", "text") == "text":
             page = {"form": "link", "to": links.of(kind, path, Option(values=["name"]))}
         facts = joined(first, page, words, shapes)
-        if place.startswith(HELD_LINKS) and facts.get("form") in LINKED:
-            continue
         if place in WIDER and facts.get("form") == "link":
             facts["to"] = WIDER[place]
         if not facts.get("form"):
             continue
+        if below[place] and facts["form"] not in STRUCTURE:
+            several = facts["form"] == "list" and below[place] != {"name"}
+            if place not in models and (shown[place] or several):
+                facts, entry = as_block(facts)
+                if entry:
+                    entries[f"{place}/name"] = entry
+            elif not shown[place]:
+                dropped.add(place)
+        if place in entries and facts["form"] == "text":
+            facts = entries[place]
         if unit := stated.get(place, {}).get("unit"):
             facts["unit"] = unit
         known = models.get(place, {})
@@ -677,6 +715,11 @@ def main() -> None:
                     facts["unstated"] = "unread"
                 else:
                     facts = with_default(facts, default)
+            if (
+                default := stated.get(place, {}).get("default")
+            ) and "default" not in known:
+                facts["default"] = default
+                facts.pop("unstated", None)
         else:
             block = facts
         if not known and SECRET.search(rest) and (block or facts).get("form") == "text":
@@ -686,6 +729,10 @@ def main() -> None:
             packs[module][place, "field"] = facts | ({} if known else {"rest": rest})
         if block:
             packs[module][place, "member"] = block | {"rest": rest}
+    for place, facts in entries.items():
+        packs[place.split("/")[0]].setdefault(
+            (place, "member"), facts | {"rest": "name"}
+        )
     OUTPUT.mkdir(exist_ok=True)
     forms: Counter[tuple[str, str]] = Counter()
     for module, records in sorted(packs.items()):

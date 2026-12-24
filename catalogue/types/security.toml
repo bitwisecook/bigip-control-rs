@@ -1494,6 +1494,18 @@ facts = { name = "detectedMalware" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#malware/detected-malware/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#malware/detected-malware/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#malware/detected-malware/baits"
 facts = { form = "blocks", key = "name" }
 
@@ -2094,6 +2106,18 @@ facts = { name = "hashes" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/app-integrity/ios/hashes/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/app-integrity/ios/hashes/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/app-integrity/ios/hashes/version"
 facts = { form = "text" }
 
@@ -2166,6 +2190,18 @@ facts = { name = "customMalware" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/android/custom-malware/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/android/custom-malware/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/android/custom-malware/package"
 facts = { form = "text" }
 
@@ -2202,6 +2238,18 @@ facts = { name = "customWhitelist" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/android/custom-whitelist/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/android/custom-whitelist/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/android/custom-whitelist/package"
 facts = { form = "text" }
 
@@ -2215,13 +2263,25 @@ facts = { name = "package" }
 part = "model"
 record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis"
 facts = { name = "behaviourAnalysis" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/behaviour-analysis/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -2286,6 +2346,18 @@ facts = { name = "customMalware" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/ios/custom-malware/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/ios/custom-malware/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/ios/custom-malware/path"
 facts = { form = "text" }
 
@@ -2322,6 +2394,18 @@ facts = { name = "customWhitelist" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/ios/custom-whitelist/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/malware/ios/custom-whitelist/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/anti-fraud/profile#mobilesafe/malware/ios/custom-whitelist/path"
 facts = { form = "text" }
 
@@ -2333,9 +2417,93 @@ facts = { name = "path" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/mitm/domains/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/android/versions/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#mobilesafe/os-security/ios/versions/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/anti-fraud/profile#risk-engine-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/pool"
+facts = { form = "link", to = ["ltm/pool"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/pool"
+facts = { name = "pool" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#rules/publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#rules/publisher"
+facts = { name = "publisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -2576,6 +2744,18 @@ part = "rest"
 record = "field"
 id = "security/bot-defense/asm-profile#persistent-data-validity-period"
 facts = { name = "persistentDataValidityPeriod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/asm-profile#white-ip/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/asm-profile#white-ip/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -5591,6 +5771,18 @@ facts = { name = "validDomains" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/scrubber-category"
+facts = { form = "link", to = ["security/ip-intelligence/blacklist-category"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/scrubber-category"
+facts = { name = "scrubberCategory" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/dos/device-config#ip-uncommon-protolist"
 facts = { form = "link", to = ["security/dos/ip-uncommon-protolist"], unstated = "unread" }
@@ -6468,6 +6660,18 @@ facts = { name = "action" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/dos/profile/application#bot-signatures/categories/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#bot-signatures/categories/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/dos/profile/application#bot-signatures/check"
 facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
 
@@ -6481,13 +6685,37 @@ facts = { name = "check" }
 part = "model"
 record = "member"
 id = "security/dos/profile/application#bot-signatures/disabled-signatures"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/dos/profile/application#bot-signatures/disabled-signatures"
 facts = { name = "disabledSignatures" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#bot-signatures/disabled-signatures/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#bot-signatures/disabled-signatures/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#bot-signatures/disabled-signatures/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#bot-signatures/disabled-signatures/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6587,15 +6815,39 @@ facts = { name = "fastl4AccelerationProfile" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/dos/profile/application#geolocations"
-facts = { form = "list", keywords = ["black-listed", "white-listed"], closed = true, unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/dos/profile/application#geolocations"
 facts = { name = "geolocations" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#geolocations/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#geolocations/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#geolocations/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#geolocations/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6649,13 +6901,37 @@ facts = { name = "include" }
 part = "model"
 record = "member"
 id = "security/dos/profile/application#heavy-urls/include-list"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/dos/profile/application#heavy-urls/include-list"
 facts = { name = "includeList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#heavy-urls/include-list/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#heavy-urls/include-list/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#heavy-urls/include-list/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#heavy-urls/include-list/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -6683,15 +6959,39 @@ facts = { name = "protection" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/dos/profile/application#ip-whitelist"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/dos/profile/application#ip-whitelist"
 facts = { name = "ipWhitelist" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#ip-whitelist/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#ip-whitelist/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/application#ip-whitelist/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/application#ip-whitelist/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -8220,6 +8520,18 @@ facts = { name = "allowUpstreamScrubbing" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/dos/profile/dos-network#network-attack-vector/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/dos-network#network-attack-vector/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/dos/profile/dos-network#network-attack-vector/attack-type"
 facts = { form = "text", keywords = ["ext-hdr-too-large", "hop-cnt-low", "host-unreachable", "icmpv4-flood", "icmpv6-flood", "icmp-frag", "ip-frag-flood", "ip-opt-frames", "ipv6-ext-hdr-frames", "ipv6-frag-flood", "non-tcp-connection", "opt-present-with-illegal-len", "sweep", "tcp-half-open", "tcp-opt-overruns-tcp-hdr", "tcp-psh-flood", "tcp-rst-flood", "tcp-syn-flood", "tcp-synack-flood", "tcp-syn-oversize", "tcp-bad-urg", "tcp-window-size", "tidcmp", "too-many-ext-hdrs", "udp-flood", "unk-tcp-opt-type"], closed = true }
 
@@ -8540,6 +8852,18 @@ part = "rest"
 record = "member"
 id = "security/dos/profile/protocol-dns#dns-query-vector/allow-upstream-scrubbing"
 facts = { name = "allowUpstreamScrubbing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/protocol-dns#dns-query-vector/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/protocol-dns#dns-query-vector/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -8876,6 +9200,18 @@ part = "rest"
 record = "member"
 id = "security/dos/profile/protocol-sip#sip-attack-vector/allow-upstream-scrubbing"
 facts = { name = "allowUpstreamScrubbing" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/dos/profile/protocol-sip#sip-attack-vector/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/profile/protocol-sip#sip-attack-vector/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -9221,27 +9557,63 @@ facts = { keywords = ["exclude-listed-ports", "include-listed-ports"], closed = 
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/firewall/address-list#address-lists"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/firewall/address-list#address-lists"
 facts = { name = "addressLists" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/firewall/address-list#addresses"
-facts = { form = "list", items = "address" }
+record = "member"
+id = "security/firewall/address-list#address-lists/name"
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
+id = "security/firewall/address-list#address-lists/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
 id = "security/firewall/address-list#addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/address-list#addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#addresses/name"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/address-list#addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9251,27 +9623,75 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/firewall/address-list#fqdns"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/firewall/address-list#fqdns"
 facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/firewall/address-list#geo"
-facts = { form = "list" }
+record = "member"
+id = "security/firewall/address-list#fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
+id = "security/firewall/address-list#fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/address-list#fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
 id = "security/firewall/address-list#geo"
 facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/address-list#geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/address-list#geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/address-list#geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9349,13 +9769,37 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#destination/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#destination/addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9373,13 +9817,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#destination/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#destination/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#destination/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9392,6 +9860,18 @@ part = "rest"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#icmp"
 facts = { name = "icmp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#icmp/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -9451,13 +9931,37 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#source/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#source/addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9475,13 +9979,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#source/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/management-ip-rules/rules#source/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/management-ip-rules/rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9535,7 +10063,7 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/policy/rules#destination/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -9546,8 +10074,32 @@ facts = { name = "addresses" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#destination/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#destination/fqdns"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -9558,14 +10110,62 @@ facts = { name = "fqdns" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#destination/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#destination/geo"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#destination/geo"
 facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#destination/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9595,13 +10195,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/policy/rules#destination/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#destination/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#destination/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9614,6 +10238,18 @@ part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#destination/zones"
 facts = { name = "zones" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#icmp/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -9673,7 +10309,7 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/policy/rules#source/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -9684,8 +10320,32 @@ facts = { name = "addresses" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#source/fqdns"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -9696,14 +10356,62 @@ facts = { name = "fqdns" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#source/geo"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#source/geo"
 facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9721,13 +10429,25 @@ facts = { name = "identity" }
 part = "model"
 record = "member"
 id = "security/firewall/policy/rules#source/identity/user-groups"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#source/identity/user-groups"
 facts = { name = "userGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/user-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/user-groups/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9745,13 +10465,25 @@ facts = { name = "userLists" }
 part = "model"
 record = "member"
 id = "security/firewall/policy/rules#source/identity/users"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#source/identity/users"
 facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9781,13 +10513,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/policy/rules#source/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/policy/rules#source/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9833,15 +10589,27 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/firewall/port-list#port-lists"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/firewall/port-list#port-lists"
 facts = { name = "portLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/port-list#port-lists/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/port-list#port-lists/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9854,6 +10622,18 @@ part = "rest"
 record = "member"
 id = "security/firewall/port-list#ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/port-list#ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/port-list#ports/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -9896,6 +10676,18 @@ part = "rest"
 record = "member"
 id = "security/firewall/port-misuse-policy#rules"
 facts = { name = "rules" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/port-misuse-policy#rules/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/port-misuse-policy#rules/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -10021,7 +10813,7 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/rule-list/rules#destination/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -10032,8 +10824,32 @@ facts = { name = "addresses" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/rule-list/rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/rule-list/rules#destination/fqdns"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -10044,14 +10860,62 @@ facts = { name = "fqdns" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/rule-list/rules#destination/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/rule-list/rules#destination/geo"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#destination/geo"
 facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -10081,13 +10945,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/rule-list/rules#destination/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#destination/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#destination/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -10100,6 +10988,18 @@ part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#icmp"
 facts = { name = "icmp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#icmp/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#icmp/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -10189,7 +11089,7 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/rule-list/rules#source/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -10200,8 +11100,32 @@ facts = { name = "addresses" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/rule-list/rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/rule-list/rules#source/fqdns"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -10212,14 +11136,74 @@ facts = { name = "fqdns" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/rule-list/rules#source/fqdns/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/fqdns/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/rule-list/rules#source/geo"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#source/geo"
 facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/geo/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/geo/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/geo/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-lists"
+facts = { form = "links", to = ["security/firewall/user-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-lists"
+facts = { name = "userLists" }
 
 [[record]]
 part = "model"
@@ -10249,13 +11233,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/rule-list/rules#source/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#source/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -10331,27 +11339,51 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/firewall/user-list#user-groups"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/firewall/user-list#user-groups"
 facts = { name = "userGroups" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/firewall/user-list#users"
-facts = { form = "list", unstated = "unread" }
+record = "member"
+id = "security/firewall/user-list#user-groups/name"
+facts = { form = "text" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
+id = "security/firewall/user-list#user-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/user-list#users"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
 id = "security/firewall/user-list#users"
 facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/user-list#users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/user-list#users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -11274,6 +12306,18 @@ facts = { name = "feeds" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/ip-intelligence/feed-list#feeds/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ip-intelligence/feed-list#feeds/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/ip-intelligence/feed-list#feeds/default-blacklist-category"
 facts = { form = "link", to = ["security/ip-intelligence/blacklist-category"] }
 
@@ -11381,13 +12425,13 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/ip-intelligence/policy#blacklist-categories"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/ip-intelligence/policy#blacklist-categories"
 facts = { name = "blacklistCategories" }
 
@@ -11402,6 +12446,18 @@ part = "rest"
 record = "member"
 id = "security/ip-intelligence/policy#blacklist-categories/action"
 facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ip-intelligence/policy#blacklist-categories/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ip-intelligence/policy#blacklist-categories/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -11438,6 +12494,18 @@ part = "rest"
 record = "member"
 id = "security/ip-intelligence/policy#blacklist-categories/match-direction-override"
 facts = { name = "matchDirectionOverride" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ip-intelligence/policy#blacklist-categories/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ip-intelligence/policy#blacklist-categories/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -11510,6 +12578,18 @@ part = "rest"
 record = "member"
 id = "security/log/profile#bot-defense"
 facts = { name = "botDefense" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -11900,6 +12980,18 @@ part = "rest"
 record = "member"
 id = "security/log/profile#dos-application"
 facts = { name = "dosApplication" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#dos-application/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#dos-application/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -12857,15 +13949,39 @@ facts = { to = ["sys/log-config/publisher"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/log/profile#protocol-transfer"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/log/profile#protocol-transfer"
 facts = { name = "protocolTransfer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#protocol-transfer/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#protocol-transfer/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#protocol-transfer/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#protocol-transfer/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -12881,15 +13997,51 @@ facts = { name = "publisher" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/log/profile#ssh-proxy"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/log/profile#ssh-proxy"
 facts = { name = "sshProxy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/log-publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/log-publisher"
+facts = { name = "logPublisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ssh-proxy/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ssh-proxy/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -13176,6 +14328,18 @@ facts = { name = "filterGuiConfigLevel" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/log/profile/application#filter/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#filter/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/log/profile/application#filter/name"
 facts = { form = "text" }
 
@@ -13370,6 +14534,18 @@ part = "rest"
 record = "member"
 id = "security/log/profile/application#servers"
 facts = { name = "servers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#servers/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#servers/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -13955,15 +15131,39 @@ facts = { to = ["sys/log-config/publisher"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/nat/destination-translation#addresses"
-facts = { form = "list", items = "network", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/nat/destination-translation#addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/destination-translation#addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/destination-translation#addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/destination-translation#addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/destination-translation#addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -13973,15 +15173,39 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/nat/destination-translation#ports"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/nat/destination-translation#ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/destination-translation#ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/destination-translation#ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/destination-translation#ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/destination-translation#ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14029,13 +15253,37 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#destination/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/nat/policy/rules#destination/addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#destination/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#destination/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#destination/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#destination/addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14053,13 +15301,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#destination/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/nat/policy/rules#destination/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#destination/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#destination/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#destination/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14179,13 +15451,37 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#source/addresses"
-facts = { form = "list", items = "network" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/nat/policy/rules#source/addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#source/addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#source/addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#source/addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#source/addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14203,13 +15499,37 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#source/ports"
-facts = { form = "list" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/nat/policy/rules#source/ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#source/ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#source/ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/policy/rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/policy/rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14267,15 +15587,39 @@ facts = { name = "source" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/nat/source-translation#addresses"
-facts = { form = "list", items = "network", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/nat/source-translation#addresses"
 facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14285,15 +15629,39 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/nat/source-translation#backup-addresses"
-facts = { form = "list", items = "network", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/nat/source-translation#backup-addresses"
 facts = { name = "backupAddresses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#backup-addresses/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#backup-addresses/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#backup-addresses/name"
+facts = { form = "network" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#backup-addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -14513,15 +15881,39 @@ facts = { name = "zombieTimeout" }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "security/nat/source-translation#ports"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "security/nat/source-translation#ports"
 facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#ports/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#ports/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/nat/source-translation#ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/nat/source-translation#ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -16674,6 +18066,18 @@ facts = { name = "log" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/ssh/profile#actions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/profile#actions/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/ssh/profile#actions/local-forward-action"
 facts = { form = "block" }
 
@@ -17198,6 +18602,18 @@ part = "rest"
 record = "member"
 id = "security/ssh/profile/rules#actions/agent-action/log"
 facts = { name = "log" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/profile/rules#actions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/profile/rules#actions/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"

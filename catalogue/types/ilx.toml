@@ -29,6 +29,30 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "ilx/plugin#directories/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/plugin#directories/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ilx/plugin#files/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/plugin#files/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "ilx/plugin#log-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
@@ -107,6 +131,18 @@ facts = { name = "extension" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "ilx/workspace#extensions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/workspace#extensions/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "ilx/workspace#file"
 facts = { form = "text", unstated = "unread" }
@@ -116,6 +152,18 @@ part = "rest"
 record = "field"
 id = "ilx/workspace#file"
 facts = { name = "file" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ilx/workspace#files/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/workspace#files/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
@@ -188,3 +236,15 @@ part = "rest"
 record = "field"
 id = "ilx/workspace#rule"
 facts = { name = "rule" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ilx/workspace#rules/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ilx/workspace#rules/app-service"
+facts = { name = "appService" }

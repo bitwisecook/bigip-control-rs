@@ -1,5 +1,5 @@
 # Facts from the text of a page of the tmsh reference, or from the lab, that its syntax does not give.
-# They win over the syntax. `closed` gives all the words. `open` says that the words are not all the words.
+# They win over the syntax. `closed` gives all the words. `open` says that the words are not all the words. `default` is the value that the page states.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
 analytics/afm-sweeper/scheduled-report#app-service	link	sys/application/service
@@ -683,6 +683,7 @@ cli/preference#alias-path	links	sys/folder
 cli/preference#confirm-edit	closed	disabled enabled
 cli/preference#editor	closed	nano vi
 cli/preference#history-date-time	closed	disabled enabled
+cli/preference#history-date-time	default	disabled
 cli/preference#keymap	closed	default emacs vi
 cli/preference#list-all-properties	closed	disabled enabled
 cli/preference#pager	closed	disabled enabled
@@ -1779,7 +1780,9 @@ net/tunnels/gre#app-service	link	sys/application/service
 net/tunnels/gre#encapsulation	open	standard nvgre
 net/tunnels/gre#flooding-type	closed	none multipoint
 net/tunnels/gre#rx-csum	closed	enabled disabled
+net/tunnels/gre#rx-csum	default	disabled
 net/tunnels/gre#tx-csum	closed	enabled disabled
+net/tunnels/gre#tx-csum	default	disabled
 net/tunnels/ipip#app-service	link	sys/application/service
 net/tunnels/ipip#ds-lite	open	disabled enabled
 net/tunnels/ipip#proto	closed	IPv4 IPv6
@@ -1819,8 +1822,11 @@ net/tunnels/vxlan#flooding-type	closed	none multicast multipoint replicator
 net/tunnels/wccp#app-service	link	sys/application/service
 net/tunnels/wccp#defaults-from	link	net/tunnels/wccp
 net/tunnels/wccp#rx-csum	closed	enabled disabled
+net/tunnels/wccp#rx-csum	default	disabled
 net/tunnels/wccp#tx-csum	closed	enabled disabled
+net/tunnels/wccp#tx-csum	default	disabled
 net/tunnels/wccp#wccp-version	closed	1 2
+net/tunnels/wccp#wccp-version	default	2
 net/vlan#app-service	link	sys/application/service
 net/vlan#auto-lasthop	closed	default enabled disabled
 net/vlan#cmp-hash	closed	default dst-ip src-ip ipport

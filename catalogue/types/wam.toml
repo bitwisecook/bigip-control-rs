@@ -30,6 +30,18 @@ facts = { name = "ads" }
 [[record]]
 part = "model"
 record = "member"
+id = "wam/ad-policy#ads/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/ad-policy#ads/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "wam/ad-policy#ads/preroll"
 facts = { form = "text", keywords = ["yes", "no"], closed = true }
 
@@ -227,27 +239,75 @@ facts = { keywords = ["disabled", "policy-controlled"], closed = true }
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "wam/object-type#extensions"
-facts = { form = "list", unstated = "unread" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
 id = "wam/object-type#extensions"
 facts = { name = "extensions" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "wam/object-type#mime-types"
-facts = { form = "list", unstated = "unread" }
+record = "member"
+id = "wam/object-type#extensions/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
 
 [[record]]
 part = "rest"
-record = "field"
+record = "member"
+id = "wam/object-type#extensions/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#extensions/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#extensions/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#mime-types"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
 id = "wam/object-type#mime-types"
 facts = { name = "mimeTypes" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#mime-types/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#mime-types/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/object-type#mime-types/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/object-type#mime-types/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -1517,6 +1577,18 @@ facts = { name = "invertMatch" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "wam/policy/nodes/invalidations/request#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/invalidations/request#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "wam/policy/nodes/matching#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
@@ -1592,6 +1664,30 @@ part = "rest"
 record = "member"
 id = "wam/policy/nodes/matching#values/invert-match"
 facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/proxy#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/proxy#values/app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "wam/policy/nodes/proxy-override#values/app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "wam/policy/nodes/proxy-override#values/app-service"
+facts = { name = "appService" }
 
 [[record]]
 part = "model"
