@@ -6,7 +6,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 18 or later. Build the native module as the
+Use Node.js 22, 24, or 26 from 26.15.1. Build the native module as the
 [Node.js guide](README.md) describes. Import `index.mjs` from an ESM
 TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
 TypeScript finds the [API declarations](index.d.mts) next to the module.
@@ -287,7 +287,7 @@ node bindings/js/examples/driver/rest_target.mts
 
 Run
 `node bindings/js/examples/profile/timing.mts /Common/checkout fixtures/profiler/rule-timing.json`.
-Use a Node.js version that strips TypeScript types. For Node.js 18, compile the script
+Use a Node.js version that strips TypeScript types. For a version before 22.18, compile the script
 first with TypeScript and the Node type declarations.
 
 `RuleTiming` has one row for each event. The optional counters have the type

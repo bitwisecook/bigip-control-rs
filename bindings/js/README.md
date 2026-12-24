@@ -6,7 +6,11 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 18 or later and import `index.mjs`.
+Use a supported version of Node.js, and import `index.mjs`: 22, 24, or 26 from
+26.15.1. Earlier releases of 26 have
+[CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
+a fault in `JSON.parse` that can run code from a malformed document. The binding
+refuses to load its native module on them.
 For TypeScript, see the [TypeScript guide](typescript.md).
 
 ```js

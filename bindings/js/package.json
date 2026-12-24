@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || >=26.15.1"
+  },
   "exports": {
     ".": {
       "types": "./index.d.mts",

@@ -261,7 +261,7 @@ test("a new adaptor on the same journal finds the run of each kind of workload, 
   }
 });
 
-/** `await using`, which Node.js 18 and 22 do not have. */
+/** `await using`, which Node.js 22 does not have. */
 async function using_(draft, body) {
   try {
     await body(draft);
