@@ -80,6 +80,22 @@ form = "text"
 [[record]]
 part = "model"
 record = "content"
+id = "asm/policy#login-enforcement-authenticated-urls"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "asm/policy/login-page#response-http-status-omits"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
 id = "ltm/monitor/http#send"
 
 [record.facts]

@@ -77,7 +77,8 @@ impl Policies {
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
-const SETTINGS: [&str; 10] = [
+const SETTINGS: [&str; 11] = [
+    "login-enforcement",
     "csrf-protection",
     "data-guard",
     "antivirus",
@@ -98,10 +99,16 @@ fn link_id(reference: &Value) -> String {
     path.rsplit('/').next().unwrap_or_default().to_owned()
 }
 
+/// The collections whose parts belong to a URL of the policy.
+const OF_A_URL: [&str; 2] = ["brute-force-attack-preventions", "login-pages"];
+
 /// The fields that make a part unique in its collection.
 fn key_of(segment: &str, item: &Value) -> Vec<String> {
     if segment == "signature-sets" {
         return vec![link_id(&item["signatureSetReference"])];
+    }
+    if OF_A_URL.contains(&segment) {
+        return vec![link_id(&item["urlReference"])];
     }
     let fields: &[&str] = match segment {
         "urls" => &["protocol", "name"],
@@ -272,6 +279,15 @@ impl Policies {
                         .ok_or("Could not find the signature set")?;
                     item["signatureSetReference"]["name"] = json!(set);
                 }
+                if OF_A_URL.contains(&segment) {
+                    let mut urls = policy.parts.get("urls").into_iter().flatten();
+                    let url = urls.find(|url| url["id"] == *key[0]);
+                    let url = url.ok_or("Could not find the URL")?;
+                    for name in ["name", "protocol"] {
+                        item["urlReference"][name] = url[name].clone();
+                    }
+                }
+                let items = policy.parts.entry(segment.into()).or_default();
                 if segment == "urls" {
                     if item.get("protocol").is_none() {
                         item["protocol"] = json!("http");
@@ -290,6 +306,13 @@ impl Policies {
                 if method == "DELETE" {
                     items.remove(at);
                 } else if let Some(fields) = items[at].as_object_mut() {
+                    // No lab run shows that the service keeps the other values
+                    // of a group in a part, so this one drops them.
+                    for (name, value) in body.as_object().into_iter().flatten() {
+                        if value.is_object() {
+                            fields.insert(name.clone(), json!({}));
+                        }
+                    }
                     merge(fields, body)?;
                 }
             }
@@ -338,6 +361,10 @@ impl Policies {
                         // A document names a signature set.
                         if let Some(set) = fields.remove("signatureSetReference") {
                             fields.insert("name".into(), set["name"].clone());
+                        }
+                        if let Some(url) = fields.remove("urlReference") {
+                            let url = json!({"name": url["name"], "protocol": url["protocol"]});
+                            fields.insert("url".into(), url);
                         }
                     }
                     item
@@ -526,8 +553,9 @@ fn auto_apply(apply: &mut Map<String, Value>) {
 /// name. As the service does, it refuses a value of another type.
 fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
-        // The expiration of a CSRF token is a number or the word `disabled`.
-        let word = |value: &Value| name == "expirationTimeInSeconds" && value == "disabled";
+        // The expiration of a CSRF token or a login is a number or the word `disabled`.
+        let expires = ["expirationTimeInSeconds", "expirationTimePeriod"].contains(&&**name);
+        let word = |value: &Value| expires && value == "disabled";
         let same = |old: &Value| {
             word(old) || word(value) || std::mem::discriminant(old) == std::mem::discriminant(value)
         };

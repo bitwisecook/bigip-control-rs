@@ -434,6 +434,22 @@ form = "flag"
 rest = "csrf-protection/sslOnly"
 display = "CSRF protection for HTTPS only"
 
+# LAB-91 did not read this resource. The names come from the public schema of the
+# declarative policy.
+[[kind.field]]
+name = "login-enforcement-authenticated-urls"
+form = "text"
+rest = "login-enforcement/authenticatedUrls"
+display = "Login enforcement: URLs that need a login"
+summary = "One URL on each line."
+
+[[kind.field]]
+name = "login-enforcement-expiration-time"
+form = "integer"
+rest = "login-enforcement/expirationTimePeriod"
+keywords = ["disabled"]
+display = "Login enforcement: expiration time, in seconds"
+
 [[kind.field]]
 name = "urls"
 form = "parts"
@@ -497,6 +513,22 @@ form = "parts"
 rest = "hostName"
 to = ["asm/policy/host-name"]
 display = "Host names"
+
+[[kind.field]]
+name = "login-pages"
+form = "parts"
+# The reply names the collection `loginPageReference`.
+rest = "loginPage"
+to = ["asm/policy/login-page"]
+display = "Login pages"
+
+[[kind.field]]
+name = "brute-force-protections"
+form = "parts"
+# The reply names the collection `bruteForceAttackPreventionReference`.
+rest = "bruteForceAttackPrevention"
+to = ["asm/policy/brute-force"]
+display = "Brute force protection"
 
 [[kind]]
 id = "asm/policy/url"
@@ -990,3 +1022,314 @@ form = "flag"
 default = "false"
 rest = "includeSubdomains"
 display = "Include subdomains"
+
+# The key is a URL that the policy has already, as `protocol:name`.
+[[kind]]
+id = "asm/policy/login-page"
+display = "Login page"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/login-pages"
+tm = "tm:asm:policies:login-pages:login-pagestate"
+unique = ["url"]
+aliases = "asm/policies/login-pages"
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlReference"
+replace-only = true
+display = "Login URL"
+summary = "The name of a URL of the policy, such as https:/login."
+
+[[kind.field]]
+name = "authentication-type"
+form = "text"
+rest = "authenticationType"
+keywords = ["none", "form", "http-basic", "http-digest", "ntlm", "ajax-or-json-request", "request-body"]
+display = "Authentication type"
+
+[[kind.field]]
+name = "username-parameter-name"
+form = "text"
+rest = "usernameParameterName"
+display = "Username parameter name"
+
+[[kind.field]]
+name = "password-parameter-name"
+form = "text"
+rest = "passwordParameterName"
+display = "Password parameter name"
+
+[[kind.field]]
+name = "username-regex"
+form = "text"
+rest = "usernameRegex"
+display = "Regular expression of the username"
+summary = "With one group. BIG-IP uses it only with the authentication type request-body."
+
+[[kind.field]]
+name = "password-regex"
+form = "text"
+rest = "passwordRegex"
+display = "Regular expression of the password"
+summary = "With one group. BIG-IP uses it only with the authentication type request-body."
+
+[[kind.field]]
+name = "response-contains"
+form = "text"
+rest = "accessValidation/responseContains"
+display = "Access validation: text that the response must have"
+
+[[kind.field]]
+name = "response-omits"
+form = "text"
+rest = "accessValidation/responseOmits"
+display = "Access validation: text that the response must not have"
+
+[[kind.field]]
+name = "response-http-status"
+form = "text"
+rest = "accessValidation/responseHttpStatus"
+display = "Access validation: status code that the response must have"
+
+[[kind.field]]
+name = "response-http-status-omits"
+form = "text"
+rest = "accessValidation/responseHttpStatusOmits"
+display = "Access validation: status codes that the response must not have"
+summary = "One code on each line."
+
+[[kind.field]]
+name = "header-contains"
+form = "text"
+rest = "accessValidation/headerContains"
+display = "Access validation: header that the response must have"
+
+[[kind.field]]
+name = "header-contains-match-condition"
+form = "text"
+rest = "accessValidation/headerContainsMatchCondition"
+keywords = ["exact", "regex"]
+display = "Access validation: match of the header that the response must have"
+
+[[kind.field]]
+name = "header-omits"
+form = "text"
+rest = "accessValidation/headerOmits"
+display = "Access validation: header that the response must not have"
+
+[[kind.field]]
+name = "header-omits-match-condition"
+form = "text"
+rest = "accessValidation/headerOmitsMatchCondition"
+keywords = ["exact", "regex"]
+display = "Access validation: match of the header that the response must not have"
+
+[[kind.field]]
+name = "cookie-contains"
+form = "text"
+rest = "accessValidation/cookieContains"
+display = "Access validation: domain cookie that the response must have"
+
+[[kind.field]]
+name = "parameter-contains"
+form = "text"
+rest = "accessValidation/parameterContains"
+display = "Access validation: parameter that the page must have"
+
+[[kind.field]]
+name = "is-referenced"
+form = "flag"
+rest = "isReferenced"
+device = true
+display = "In use"
+
+# The key is a URL of a login page, as `protocol:name`. The protection of all other
+# login pages has the name `default`. The service makes that one.
+[[kind]]
+id = "asm/policy/brute-force"
+display = "Brute force protection of a login page"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/brute-force-attack-preventions"
+tm = "tm:asm:policies:brute-force-attack-preventions:brute-force-attack-preventionstate"
+unique = ["url"]
+aliases = "asm/policies/brute-force-attack-preventions"
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlReference"
+replace-only = true
+display = "Login page"
+summary = "The name of a URL of the policy, such as https:/login, or default."
+
+[[kind.field]]
+name = "for-all-login-pages"
+form = "flag"
+rest = "bruteForceProtectionForAllLoginPages"
+display = "Protect all login pages"
+summary = "Only the entry default has it."
+
+[[kind.field]]
+name = "same-user-enabled"
+form = "flag"
+rest = "loginAttemptsFromTheSameUser/enabled"
+display = "Username: on"
+
+[[kind.field]]
+name = "same-user-action"
+form = "text"
+rest = "loginAttemptsFromTheSameUser/action"
+keywords = ["alarm", "alarm-and-captcha", "alarm-and-client-side-integrity"]
+display = "Username: action"
+
+[[kind.field]]
+name = "same-user-threshold"
+form = "integer"
+rest = "loginAttemptsFromTheSameUser/threshold"
+display = "Username: threshold"
+
+[[kind.field]]
+name = "same-device-id-enabled"
+form = "flag"
+rest = "loginAttemptsFromTheSameDeviceId/enabled"
+display = "Device ID: on"
+
+[[kind.field]]
+name = "same-device-id-action"
+form = "text"
+rest = "loginAttemptsFromTheSameDeviceId/action"
+keywords = ["alarm", "alarm-and-blocking-page", "alarm-and-captcha", "alarm-and-client-side-integrity", "alarm-and-drop", "alarm-and-honeypot-page"]
+display = "Device ID: action"
+
+[[kind.field]]
+name = "same-device-id-threshold"
+form = "integer"
+rest = "loginAttemptsFromTheSameDeviceId/threshold"
+display = "Device ID: threshold"
+
+[[kind.field]]
+name = "same-ip-enabled"
+form = "flag"
+rest = "loginAttemptsFromTheSameIp/enabled"
+display = "IP address: on"
+
+[[kind.field]]
+name = "same-ip-action"
+form = "text"
+rest = "loginAttemptsFromTheSameIp/action"
+keywords = ["alarm", "alarm-and-blocking-page", "alarm-and-captcha", "alarm-and-client-side-integrity", "alarm-and-drop", "alarm-and-honeypot-page"]
+display = "IP address: action"
+
+[[kind.field]]
+name = "same-ip-threshold"
+form = "integer"
+rest = "loginAttemptsFromTheSameIp/threshold"
+display = "IP address: threshold"
+
+[[kind.field]]
+name = "client-side-integrity-bypass-enabled"
+form = "flag"
+rest = "clientSideIntegrityBypassCriteria/enabled"
+display = "Client-side integrity bypass: on"
+
+[[kind.field]]
+name = "client-side-integrity-bypass-action"
+form = "text"
+rest = "clientSideIntegrityBypassCriteria/action"
+keywords = ["alarm-and-captcha"]
+display = "Client-side integrity bypass: action"
+
+[[kind.field]]
+name = "client-side-integrity-bypass-threshold"
+form = "integer"
+rest = "clientSideIntegrityBypassCriteria/threshold"
+display = "Client-side integrity bypass: threshold"
+
+[[kind.field]]
+name = "captcha-bypass-enabled"
+form = "flag"
+rest = "captchaBypassCriteria/enabled"
+display = "CAPTCHA bypass: on"
+
+[[kind.field]]
+name = "captcha-bypass-action"
+form = "text"
+rest = "captchaBypassCriteria/action"
+keywords = ["alarm-and-blocking-page", "alarm-and-drop", "alarm-and-honeypot-page"]
+display = "CAPTCHA bypass: action"
+
+[[kind.field]]
+name = "captcha-bypass-threshold"
+form = "integer"
+rest = "captchaBypassCriteria/threshold"
+display = "CAPTCHA bypass: threshold"
+
+[[kind.field]]
+name = "leaked-credentials-enabled"
+form = "flag"
+rest = "leakedCredentialsCriteria/enabled"
+display = "Leaked credentials: on"
+
+[[kind.field]]
+name = "leaked-credentials-action"
+form = "text"
+rest = "leakedCredentialsCriteria/action"
+keywords = ["alarm", "alarm-and-blocking-page", "alarm-and-honeypot-page", "alarm-and-leaked-credentials-response-page"]
+display = "Leaked credentials: action"
+
+[[kind.field]]
+name = "distributed-attack-action"
+form = "text"
+rest = "detectionCriteria/action"
+keywords = ["alarm", "alarm-and-captcha", "alarm-and-client-side-integrity", "alarm-and-client-side-integrity-captcha"]
+display = "Distributed attack: action"
+
+[[kind.field]]
+name = "detect-distributed-attack"
+form = "flag"
+rest = "detectionCriteria/detectDistributedBruteForceAttack"
+display = "Distributed attack: detect a distributed attack"
+
+[[kind.field]]
+name = "failed-login-attempts-rate"
+form = "integer"
+rest = "detectionCriteria/failedLoginAttemptsRateReached"
+display = "Distributed attack: failed logins that show an attack"
+
+[[kind.field]]
+name = "detect-credential-stuffing"
+form = "flag"
+rest = "detectionCriteria/detectCredentialsStuffingAttack"
+display = "Distributed attack: detect credential stuffing"
+
+[[kind.field]]
+name = "credential-stuffing-matches"
+form = "integer"
+rest = "detectionCriteria/credentialsStuffingMatchesReached"
+display = "Distributed attack: matches that show credential stuffing"
+
+[[kind.field]]
+name = "measurement-period"
+form = "integer"
+rest = "measurementPeriod"
+display = "Measurement period, in seconds"
+
+[[kind.field]]
+name = "source-based-detection-period"
+form = "integer"
+rest = "sourceBasedProtectionDetectionPeriod"
+display = "Detection period of a source, in seconds"
+
+[[kind.field]]
+name = "re-enable-login-after"
+form = "integer"
+rest = "reEnableLoginAfter"
+display = "Time until a login is possible again, in seconds"
+
+[[kind.field]]
+name = "prevention-duration"
+form = "text"
+rest = "preventionDuration"
+display = "Duration of the prevention, in seconds"
+summary = "The service gives this number as text."

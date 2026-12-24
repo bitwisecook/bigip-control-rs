@@ -32,41 +32,6 @@ controls = [
 
 [[gap]]
 verdict = "setting"
-part = "brute-force"
-page = "bf-login-page-modal"
-controls = [
-  "loginPage.bruteForceProtectionForAllLoginPages",
-  "loginPage.captchaBypassCriteria.action",
-  "loginPage.captchaBypassCriteria.enabled",
-  "loginPage.captchaBypassCriteria.threshold",
-  "loginPage.clientSideIntegrityBypassCriteria.action",
-  "loginPage.clientSideIntegrityBypassCriteria.enabled",
-  "loginPage.clientSideIntegrityBypassCriteria.threshold",
-  "loginPage.detectionCriteria.action",
-  "loginPage.detectionCriteria.credentialsStuffingMatchesReached",
-  "loginPage.detectionCriteria.detectCredentialsStuffingAttack",
-  "loginPage.detectionCriteria.detectDistributedBruteForceAttack",
-  "loginPage.detectionCriteria.failedLoginAttemptsRateReached",
-  "loginPage.leakedCredentialsCriteria.action",
-  "loginPage.leakedCredentialsCriteria.enabled",
-  "loginPage.loginAttemptsFromTheSameDeviceId.action",
-  "loginPage.loginAttemptsFromTheSameDeviceId.enabled",
-  "loginPage.loginAttemptsFromTheSameDeviceId.threshold",
-  "loginPage.loginAttemptsFromTheSameIp.action",
-  "loginPage.loginAttemptsFromTheSameIp.enabled",
-  "loginPage.loginAttemptsFromTheSameIp.threshold",
-  "loginPage.loginAttemptsFromTheSameUser.action",
-  "loginPage.loginAttemptsFromTheSameUser.enabled",
-  "loginPage.loginAttemptsFromTheSameUser.threshold",
-  "loginPage.measurementPeriod",
-  "loginPage.preventionDuration",
-  "loginPage.reEnableLoginAfter",
-  "loginPage.sourceBasedProtectionDetectionPeriod",
-  "loginPage.urlReference",
-]
-
-[[gap]]
-verdict = "setting"
 part = "csrf-url"
 page = "csrf-url-modal"
 controls = [
@@ -129,34 +94,10 @@ controls = [
 
 [[gap]]
 verdict = "setting"
-part = "login-enforcement"
-page = "sessionsAndLogins"
-controls = [
-  "addAuthenticatedUrlInput",
-  "sal.loginEnforcement.expirationTimePeriod",
-]
-
-[[gap]]
-verdict = "setting"
 part = "login-page"
 page = "login-page-modal"
 controls = [
-  "displayConfig.responseHttpStatusOmits",
-  "loginPage.accessValidation.cookieContains",
-  "loginPage.accessValidation.headerContains",
-  "loginPage.accessValidation.headerContainsMatchCondition",
-  "loginPage.accessValidation.headerOmits",
-  "loginPage.accessValidation.headerOmitsMatchCondition",
-  "loginPage.accessValidation.parameterContains",
-  "loginPage.accessValidation.responseContains",
-  "loginPage.accessValidation.responseHttpStatus",
-  "loginPage.accessValidation.responseOmits",
-  "loginPage.authenticationType",
-  "loginPage.passwordParameterName",
-  "loginPage.passwordRegex",
   "loginPage.urlReference.jsonProfile",
-  "loginPage.usernameParameterName",
-  "loginPage.usernameRegex",
 ]
 
 [[gap]]

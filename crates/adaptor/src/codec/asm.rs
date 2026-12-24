@@ -129,17 +129,60 @@ fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
 
 /// The settings that are a list in the service, by REST name. The model has the
 /// text with one item on each line. True for a list of numbers.
-const LISTS: [(&str, bool); 5] = [
+const LISTS: [(&str, bool); 7] = [
+    ("accessValidation/responseHttpStatusOmits", false),
     ("data-guard/customPatternsList", false),
     ("data-guard/enforcementUrls", false),
     ("data-guard/exceptionPatternsList", false),
     ("general/allowedResponseCodes", true),
     ("general/customXffHeaders", false),
+    ("login-enforcement/authenticatedUrls", false),
 ];
 
 /// The settings with a regular expression, by REST name. A backslash belongs to
 /// the value.
-const PATTERNS: [&str; 1] = ["general/dynamicSessionIdInUrl"];
+const PATTERNS: [&str; 10] = [
+    "accessValidation/cookieContains",
+    "accessValidation/headerContains",
+    "accessValidation/headerOmits",
+    "accessValidation/parameterContains",
+    "accessValidation/responseContains",
+    "accessValidation/responseHttpStatus",
+    "accessValidation/responseOmits",
+    "general/dynamicSessionIdInUrl",
+    "passwordRegex",
+    "usernameRegex",
+];
+
+/// The key of a part that belongs to a URL of the policy, such as a login page.
+/// The model has the name of the URL, such as `https:/login`.
+const URL_KEY: &str = "urlReference";
+/// The brute force protection of each login page that has none of its own. The
+/// service makes it, and gives no URL for it.
+const DEFAULT_PROTECTION: &str = "default";
+
+/// Puts an entry of the service in the form of the model. A policy document
+/// gives the URL of a login page as `url`.
+fn plain_part(kind: &Kind, item: &mut Json) {
+    let values = std::mem::take(item);
+    *item = json!({});
+    add_values(kind, item, "", &values);
+    plain_links(kind, item);
+    if key_fields(kind).iter().any(|(_, rest)| &**rest == URL_KEY) {
+        let url = item.as_object_mut().and_then(|item| item.remove("url"));
+        let url = url.or_else(|| item.get(URL_KEY).cloned());
+        let text = |url: &Json, name: &str| url[name].as_str().map(str::to_owned);
+        let name = match url {
+            Some(url) => text(&url, "protocol")
+                .zip(text(&url, "name"))
+                .map(|(protocol, name)| format!("{protocol}:{name}")),
+            None if kind.path() == "asm/policy/brute-force" => Some(DEFAULT_PROTECTION.into()),
+            None => None,
+        };
+        item[URL_KEY] = json!(name);
+    }
+    plain_texts(kind, item);
+}
 
 fn list_of(field: &Field) -> Option<bool> {
     let found = LISTS.iter().find(|(rest, _)| *rest == &*field.rest)?;
@@ -203,7 +246,10 @@ fn switches_of<'k>(known: &'k KindSchema, field: &Field) -> Vec<(&'k Field, Valu
         .into_iter()
         .filter_map(|(name, on)| Some((known.get(name)?, on)))
         .collect();
+    // A group of a part, such as those of a brute force protection, keeps its
+    // values while it is off (LAB-91).
     if let Some((resource, name)) = field.rest.split_once('/')
+        && known.kind.path() == "asm/policy"
         && name != "enabled"
     {
         let switch = format!("{resource}/enabled");
@@ -274,15 +320,19 @@ fn under_switches<'o>(
 /// the resource and its own. A group of values that the catalogue knows, such as
 /// `autoApply`, gives each of its values.
 fn add_settings(kind: &Kind, policy: &mut Json, resource: &str, values: &Json) {
+    add_values(kind, policy, &format!("{resource}/"), values);
+}
+
+fn add_values(kind: &Kind, all: &mut Json, prefix: &str, values: &Json) {
     let known = crate::schema().get(kind);
     for (name, value) in values.as_object().into_iter().flatten() {
-        let path = format!("{resource}/{name}");
+        let path = format!("{prefix}{name}");
         let group = format!("{path}/");
         let mut fields = known.into_iter().flat_map(|known| &known.fields);
         if value.is_object() && fields.any(|field| field.rest.starts_with(&group)) {
-            add_settings(kind, policy, &path, value);
-        } else if !matches!(name.as_str(), "kind" | "selfLink") {
-            policy[path] = value.clone();
+            add_values(kind, all, &group, value);
+        } else if !(prefix.ends_with('/') && matches!(name.as_str(), "kind" | "selfLink")) {
+            all[path] = value.clone();
         }
     }
 }
@@ -486,7 +536,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                 if let Some(fields) = item.as_object_mut() {
                     fields.remove("id");
                 }
-                plain_links(&part.kind, &mut item);
+                plain_part(&part.kind, &mut item);
                 let name = part_name(&part.kind, &item).ok_or_else(|| {
                     unreadable(format!("a part of {} in {key} has no key", part.field))
                 })?;
@@ -609,7 +659,11 @@ impl<X: HttpExchange> AsmCodec<X> {
 ///
 /// # Errors
 /// `unsupported` for a change that the WAF routes do not carry.
-fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
+fn steps(
+    owner: &ObjectRef,
+    baseline: Option<&Observation>,
+    ops: &[&Operation],
+) -> Result<Vec<Step>, Problem> {
     let mut steps: Vec<Step> = Vec::new();
     let mut patches: Vec<(String, Json)> = Vec::new();
     let add_patch = |patches: &mut Vec<(String, Json)>, path: String, name: &str, value: Json| {
@@ -635,18 +689,31 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
             }
         };
         match (&op.change, op.field.as_deref()) {
+            (Change::Create(_) | Change::Delete, None)
+                if target.kind.path() == "asm/policy/brute-force"
+                    && target.name.as_deref() == Some(DEFAULT_PROTECTION) =>
+            {
+                return Err(unsupported(
+                    target,
+                    "the WAF service makes the default protection, so a change can only set its fields".into(),
+                ));
+            }
             (Change::Create(fields), None) if target.parent.is_some() => {
                 let mut body = json!({});
                 for (name, value) in fields {
                     let rest = rest_name(&target.kind, name);
-                    body[rest] =
+                    let value =
                         waf_change(&target.kind, target, name, &Change::Set(value.clone()))?;
+                    put(&mut body, &rest, value);
                 }
                 // The name of the part gives its key, over the fields.
                 for (rest, value) in
                     key_values(&target.kind, target.name.as_deref().unwrap_or_default())
                 {
                     body[&*rest] = match link_target(&target.kind, &rest) {
+                        _ if &*rest == URL_KEY => {
+                            json!({"link": format!("{{part:urls:{}}}", encode(&value))})
+                        }
                         Some(route) => {
                             json!({"link": format!("{LINK}{route}:{}}}", encode(&value))})
                         }
@@ -665,6 +732,18 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 let value = waf_change(&target.kind, target, field, change)?;
                 let rest = rest_name(&target.kind, field);
                 match rest.split_once('/') {
+                    // No lab run shows that the service keeps the other values
+                    // of a group in a part, so the change gives each of them.
+                    Some((group, _)) if target.parent.is_some() => {
+                        for (rest, value) in group_values(baseline, target, group)? {
+                            let new = patches.iter().find(|(p, _)| *p == path);
+                            let pointer = format!("/{rest}");
+                            if new.is_none_or(|(_, body)| body.pointer(&pointer).is_none()) {
+                                add_patch(&mut patches, path.clone(), &rest, value);
+                            }
+                        }
+                        add_patch(&mut patches, path, &rest, value);
+                    }
                     Some((resource, name)) => {
                         add_patch(&mut patches, format!("{path}/{resource}"), name, value);
                     }
@@ -685,6 +764,29 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
             .map(|(path, body)| rest_step("PATCH", path, body)),
     );
     Ok(steps)
+}
+
+/// The values of a group of a part, such as `detectionCriteria`, as the baseline
+/// has them.
+fn group_values(
+    baseline: Option<&Observation>,
+    part: &ObjectRef,
+    group: &str,
+) -> Result<Vec<(String, Json)>, Problem> {
+    let found = baseline.and_then(|policy| policy.parts.values().find(|p| p.key == *part));
+    let known = crate::schema().get(&part.kind);
+    let fields = known.into_iter().flat_map(|known| &known.fields);
+    let in_group = fields.filter(|field| {
+        let first = field.rest.split_once('/').map(|(first, _)| first);
+        first == Some(group)
+    });
+    in_group
+        .filter_map(|field| {
+            let value = found?.field(&field.name).value()?.clone();
+            let value = waf_change(&part.kind, part, &field.name, &Change::Set(value));
+            Some(value.map(|value| (field.rest.to_string(), value)))
+        })
+        .collect()
 }
 
 /// The JSON of a change of a field. The service checks the type of each value,
@@ -775,7 +877,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             .iter()
             .filter(|op| op.owner() == owner)
             .collect();
-        let steps = steps(owner, &under_switches(baseline, &ops)?)?;
+        let steps = steps(owner, baseline, &under_switches(baseline, &ops)?)?;
         let digest = digest_of(baseline, &steps);
         let footprint = ops
             .iter()
@@ -950,6 +1052,8 @@ impl<X: HttpExchange> AsmCodec<X> {
         };
         let path = if link == POLICY {
             base.to_owned()
+        } else if link.starts_with("{part:urls:") {
+            format!("{base}/urls/{}", self.part_id(call, unit, base, link)?)
         } else if let Some((route, name)) = link
             .strip_prefix(LINK)
             .and_then(|rest| rest.strip_suffix('}'))
@@ -1004,7 +1108,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         let items = self.driver.collection(call, &format!("{base}/{seg}"))?;
         let found = items.iter().find(|item| {
             let mut item = (*item).clone();
-            plain_links(&kind, &mut item);
+            plain_part(&kind, &mut item);
             part_name(&kind, &item).as_deref() == Some(&wanted)
         });
         found
@@ -1428,7 +1532,7 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
                     item[&*rest] = json!(text);
                 }
             }
-            plain_links(&part.kind, &mut item);
+            plain_part(&part.kind, &mut item);
             let name = part_name(&part.kind, &item)
                 .ok_or_else(|| unreadable(format!("a part of {} has no key", part.field)))?;
             item["fullPath"] = json!(name);

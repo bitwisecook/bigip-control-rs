@@ -72,11 +72,21 @@ fn device() -> Device {
         "header-settings": {"maximumHttpHeaderLength": "8192"},
         "database-protection": {"databaseProtectionEnabled": false, "userSource": "apm"},
         "antivirus": {"inspectHttpUploads": false},
+        "login-enforcement": {"authenticatedUrls": [], "expirationTimePeriod": "disabled"},
         "policy-builder": {"fullyAutomatic": false, "learningMode": "manual",
             "autoApply": {"frequency": "real-time"}},
         "signature-settings": {"minimumAccuracyForAutoAddedSignatures": "low",
             "signatureStaging": true}});
     device.add_waf_policy_at(ID, POLICY, &fields);
+    let login = json!({"id": "u0", "protocol": "https", "name": "/login"});
+    let default = json!({"id": "b0", "measurementPeriod": 900,
+        "bruteForceProtectionForAllLoginPages": false,
+        "detectionCriteria": {"action": "alarm", "failedLoginAttemptsRateReached": 100}});
+    let mut state = device.state();
+    let parts = &mut state.waf.by_id.get_mut(ID).unwrap().parts;
+    parts.insert("urls".into(), vec![login]);
+    parts.insert("brute-force-attack-preventions".into(), vec![default]);
+    drop(state);
     let sets = [("s1", "Generic"), ("s2", "Other set: 100%")];
     device.state().waf.signature_sets = sets.map(|(id, n)| (id.into(), n.into())).into();
     device
@@ -123,6 +133,7 @@ fn parts() -> Vec<(Kind, &'static str)> {
                 "asm/policy/url" => "https:/a:b/{policy}",
                 "asm/policy/signature-set" => "Other set: 100%",
                 "asm/policy/host-name" => "shop.example",
+                "asm/policy/login-page" | "asm/policy/brute-force" => "https:/login",
                 _ => "new-one",
             };
             (kind, name)
@@ -291,7 +302,7 @@ fn exercise(device: &Device, adaptor: &blocking::Adaptor, kind: &Kind, name: &st
 #[test]
 fn every_part_and_field_works_on_each_carrier_and_in_the_document() {
     let parts = parts();
-    assert_eq!(parts.len(), 8);
+    assert_eq!(parts.len(), 10);
     let runs = carriers().map(|(carrier, device, adaptor)| {
         let seen: Vec<Vec<Facts>> = parts
             .iter()
@@ -310,7 +321,8 @@ fn every_field_of_a_policy_works_on_each_carrier_and_in_the_document() {
         let first = facts(&device, &adaptor);
         let changed = change(&adaptor, |tx| set_all(tx, &policy(), 1)).unwrap();
         let second = facts(&device, &adaptor);
-        assert_eq!(second.len(), writable(&policy().kind).count());
+        let fields = |facts: &Facts| facts.keys().filter(|name| !name.contains('/')).count();
+        assert_eq!(fields(&second), writable(&policy().kind).count());
         assert_ne!(first, second);
         revert(&changed);
         assert_eq!(facts(&device, &adaptor), first);
@@ -575,6 +587,48 @@ fn a_revert_gives_the_patterns_of_data_guard_back() {
         assert_eq!(held().get("customPatternsList"), None);
         revert(&outcome);
         assert_eq!(held(), before, "{carrier}");
+    }
+}
+
+#[test]
+fn the_default_protection_changes_and_keeps_its_other_values() {
+    for (carrier, device, adaptor) in carriers() {
+        let held = || {
+            let state = device.state();
+            state.waf.by_id[ID].parts["brute-force-attack-preventions"][0].clone()
+        };
+        let before = held();
+        let default = policy().part("asm/policy/brute-force", "default");
+        let outcome = change(&adaptor, |tx| {
+            tx.set(&default, &["failed-login-attempts-rate"], 50.into());
+        })
+        .unwrap();
+        let criteria = json!({"action": "alarm", "failedLoginAttemptsRateReached": 50});
+        assert_eq!(held()["detectionCriteria"], criteria, "{carrier}");
+        assert_eq!(held()["measurementPeriod"], 900);
+        revert(&outcome);
+        assert_eq!(held(), before, "{carrier}");
+
+        let refused = change(&adaptor, |tx| tx.delete(&default)).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.units.field");
+        assert_eq!(held(), before);
+    }
+}
+
+#[test]
+fn a_login_page_needs_a_url_of_the_policy() {
+    for (carrier, device, adaptor) in carriers() {
+        let page = policy().part("asm/policy/login-page", "https:/missing");
+        let kind: (String, Value) = ("authentication-type".into(), "form".into());
+        let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+        tx.add(&page, [kind]);
+        let refused = tx.commit(&Call::new()).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.waf.part", "{carrier}");
+        assert!(
+            !device.state().waf.by_id[ID]
+                .parts
+                .contains_key("login-pages")
+        );
     }
 }
 

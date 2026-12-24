@@ -1256,3 +1256,453 @@ build = "21.1.0.4-0.0.3"
 page = "dataGuardForm"
 control = "$ctrl.dataGuard.lastCustomCharactersToExpose"
 field = "asm/policy#data-guard-last-custom-characters-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameUser-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameUser.enabled"
+field = "asm/policy/brute-force#same-user-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameUser-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameUser.action"
+field = "asm/policy/brute-force#same-user-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameUser-threshold"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameUser.threshold"
+field = "asm/policy/brute-force#same-user-threshold"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameDeviceId-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameDeviceId.enabled"
+field = "asm/policy/brute-force#same-device-id-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameDeviceId-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameDeviceId.action"
+field = "asm/policy/brute-force#same-device-id-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameDeviceId-threshold"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameDeviceId.threshold"
+field = "asm/policy/brute-force#same-device-id-threshold"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameIp-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameIp.enabled"
+field = "asm/policy/brute-force#same-ip-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameIp-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameIp.action"
+field = "asm/policy/brute-force#same-ip-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-loginAttemptsFromTheSameIp-threshold"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.loginAttemptsFromTheSameIp.threshold"
+field = "asm/policy/brute-force#same-ip-threshold"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-clientSideIntegrityBypassCriteria-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.clientSideIntegrityBypassCriteria.enabled"
+field = "asm/policy/brute-force#client-side-integrity-bypass-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-clientSideIntegrityBypassCriteria-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.clientSideIntegrityBypassCriteria.action"
+field = "asm/policy/brute-force#client-side-integrity-bypass-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-clientSideIntegrityBypassCriteria-threshold"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.clientSideIntegrityBypassCriteria.threshold"
+field = "asm/policy/brute-force#client-side-integrity-bypass-threshold"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-captchaBypassCriteria-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.captchaBypassCriteria.enabled"
+field = "asm/policy/brute-force#captcha-bypass-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-captchaBypassCriteria-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.captchaBypassCriteria.action"
+field = "asm/policy/brute-force#captcha-bypass-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-captchaBypassCriteria-threshold"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.captchaBypassCriteria.threshold"
+field = "asm/policy/brute-force#captcha-bypass-threshold"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-leakedCredentialsCriteria-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.leakedCredentialsCriteria.enabled"
+field = "asm/policy/brute-force#leaked-credentials-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-leakedCredentialsCriteria-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.leakedCredentialsCriteria.action"
+field = "asm/policy/brute-force#leaked-credentials-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-detectionCriteria-action"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.detectionCriteria.action"
+field = "asm/policy/brute-force#distributed-attack-action"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-detectionCriteria-detectDistributedBruteForceAttack"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.detectionCriteria.detectDistributedBruteForceAttack"
+field = "asm/policy/brute-force#detect-distributed-attack"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-detectionCriteria-failedLoginAttemptsRateReached"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.detectionCriteria.failedLoginAttemptsRateReached"
+field = "asm/policy/brute-force#failed-login-attempts-rate"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-detectionCriteria-detectCredentialsStuffingAttack"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.detectionCriteria.detectCredentialsStuffingAttack"
+field = "asm/policy/brute-force#detect-credential-stuffing"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-detectionCriteria-credentialsStuffingMatchesReached"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.detectionCriteria.credentialsStuffingMatchesReached"
+field = "asm/policy/brute-force#credential-stuffing-matches"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-measurementPeriod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.measurementPeriod"
+field = "asm/policy/brute-force#measurement-period"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-sourceBasedProtectionDetectionPeriod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.sourceBasedProtectionDetectionPeriod"
+field = "asm/policy/brute-force#source-based-detection-period"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-reEnableLoginAfter"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.reEnableLoginAfter"
+field = "asm/policy/brute-force#re-enable-login-after"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-preventionDuration"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.preventionDuration"
+field = "asm/policy/brute-force#prevention-duration"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-bruteForceProtectionForAllLoginPages"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.bruteForceProtectionForAllLoginPages"
+field = "asm/policy/brute-force#for-all-login-pages"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/bf-login-page-modal/loginPage-urlReference"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "bf-login-page-modal"
+control = "$ctrl.loginPage.urlReference"
+field = "asm/policy/brute-force#url"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/displayConfig-responseHttpStatusOmits"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.displayConfig.responseHttpStatusOmits"
+field = "asm/policy/login-page#response-http-status-omits"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-cookieContains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.cookieContains"
+field = "asm/policy/login-page#cookie-contains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-headerContains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.headerContains"
+field = "asm/policy/login-page#header-contains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-headerContainsMatchCondition"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.headerContainsMatchCondition"
+field = "asm/policy/login-page#header-contains-match-condition"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-headerOmits"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.headerOmits"
+field = "asm/policy/login-page#header-omits"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-headerOmitsMatchCondition"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.headerOmitsMatchCondition"
+field = "asm/policy/login-page#header-omits-match-condition"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-parameterContains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.parameterContains"
+field = "asm/policy/login-page#parameter-contains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-responseContains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.responseContains"
+field = "asm/policy/login-page#response-contains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-responseHttpStatus"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.responseHttpStatus"
+field = "asm/policy/login-page#response-http-status"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-accessValidation-responseOmits"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.accessValidation.responseOmits"
+field = "asm/policy/login-page#response-omits"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-authenticationType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.authenticationType"
+field = "asm/policy/login-page#authentication-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-passwordParameterName"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.passwordParameterName"
+field = "asm/policy/login-page#password-parameter-name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-passwordRegex"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.passwordRegex"
+field = "asm/policy/login-page#password-regex"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-usernameParameterName"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.usernameParameterName"
+field = "asm/policy/login-page#username-parameter-name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/login-page-modal/loginPage-usernameRegex"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "login-page-modal"
+control = "$ctrl.loginPage.usernameRegex"
+field = "asm/policy/login-page#username-regex"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/sessionsAndLogins/addAuthenticatedUrlInput"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "sessionsAndLogins"
+control = "$ctrl.addAuthenticatedUrlInput"
+field = "asm/policy#login-enforcement-authenticated-urls"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/sessionsAndLogins/sal-loginEnforcement-expirationTimePeriod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "sessionsAndLogins"
+control = "$ctrl.sal.loginEnforcement.expirationTimePeriod"
+field = "asm/policy#login-enforcement-expiration-time"
