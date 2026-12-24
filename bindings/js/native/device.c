@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * A device: a key, a load, and a new or a restored transaction.
+ * A device: a key, a load, a transaction, and the drafts and the status of a workload.
  */
 
 /* A key of the device from its texts: the kind and the name of the object, then those of a part of
@@ -148,24 +148,108 @@ static napi_value device_transaction(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
 }
 
-/* deviceDeclaredWorkload(device, document, owner, requestId|null) gives [handle, requestId]. */
-static napi_value device_declared_workload(napi_env env, napi_callback_info info) {
-    ARGS(4)
+/* The drafts of a workload. `texts` has the arguments in the order of control.h, and the request ID last. */
+typedef enum { NATIVE, DECLARED, DECLARED_RETIREMENT, IAPP, IAPP_CHANGE, IAPP_RETIREMENT, LX, LX_INPUTS, LX_ACTION } draft;
+
+static const struct {
+    const char *name;
+    size_t texts;
+    bool generation, token;
+} drafts[] = {
+    [NATIVE] = {"native", 3, false, false},
+    [DECLARED] = {"declared", 3, false, false},
+    [DECLARED_RETIREMENT] = {"retireDeclared", 3, false, false},
+    [IAPP] = {"createIapp", 4, true, true},
+    [IAPP_CHANGE] = {"reconfigureIapp", 4, true, true},
+    [IAPP_RETIREMENT] = {"retireIapp", 3, false, false},
+    [LX] = {"createIappLx", 4, true, true},
+    [LX_INPUTS] = {"updateIappLx", 3, false, true},
+    [LX_ACTION] = {"setIappLx", 4, false, false},
+};
+
+/* deviceDraft(device, name, texts, generation|null, [secret, source, version]|null) gives [handle, requestId]. */
+static napi_value device_draft(napi_env env, napi_callback_info info) {
+    ARGS(5)
     arena texts = {0};
-    bool ok = false;
+    const char **text = NULL;
+    size_t length = 0, kind = 0;
+    uint64_t generation = 0;
+    bigip_secret_token token = {0};
     handle *device = handle_of(env, args[0], H_DEVICE);
-    char *document = device != NULL ? text_arg(env, args[1], &texts) : NULL;
-    char *owner = document != NULL ? text_arg(env, args[2], &texts) : NULL;
-    char *id = owner != NULL ? optional_text(env, args[3], &texts, &ok) : NULL;
-    if (!ok) {
-        arena_free(&texts);
-        return NULL;
+    char *name = device != NULL ? text_arg(env, args[1], &texts) : NULL;
+    if (name == NULL || !texts_arg(env, args[2], &texts, &text, &length)) goto refused;
+    while (kind < sizeof drafts / sizeof drafts[0] && strcmp(drafts[kind].name, name) != 0) ++kind;
+    if (kind == sizeof drafts / sizeof drafts[0] || length != drafts[kind].texts) {
+        napi_throw_type_error(env, NULL, "unknown draft");
+        goto refused;
     }
+    if (drafts[kind].generation &&
+        !count_arg(env, args[3], &generation, "the generation of a template is a whole number from 0")) {
+        goto refused;
+    }
+    if (drafts[kind].token) {
+        bool source_ok = false, version_ok = false;
+        napi_value part[3];
+        for (uint32_t i = 0; i < 3; ++i) {
+            if (napi_get_element(env, args[4], i, &part[i]) != napi_ok) goto refused;
+        }
+        if ((token.secret = text_arg(env, part[0], &texts)) == NULL) goto refused;
+        token.source = optional_text(env, part[1], &texts, &source_ok);
+        if (source_ok) token.version = optional_text(env, part[2], &texts, &version_ok);
+        if (!version_ok) goto refused;
+    }
+
     bigip_transaction *tx = NULL;
     bigip_error *error = NULL;
-    const bigip_result result = bigip_device_declared_workload(device->ptr, document, owner, id, &tx, &error);
+    bigip_result result = BIGIP_FAILED;
+    void *on = device->ptr;
+    switch ((draft)kind) {
+    case NATIVE: result = bigip_device_workload(on, text[0], text[1], text[2], &tx, &error); break;
+    case DECLARED: result = bigip_device_declared_workload(on, text[0], text[1], text[2], &tx, &error); break;
+    case DECLARED_RETIREMENT:
+        result = bigip_device_declared_retirement(on, text[0], text[1], text[2], &tx, &error);
+        break;
+    case IAPP:
+        result = bigip_device_iapp_creation(on, text[0], text[1], generation, &token, text[2], text[3], &tx, &error);
+        break;
+    case IAPP_CHANGE:
+        result =
+            bigip_device_iapp_reconfiguration(on, text[0], text[1], generation, &token, text[2], text[3], &tx, &error);
+        break;
+    case IAPP_RETIREMENT: result = bigip_device_iapp_retirement(on, text[0], text[1], text[2], &tx, &error); break;
+    case LX:
+        result = bigip_device_iapps_lx_creation(on, text[0], text[1], generation, &token, text[2], text[3], &tx, &error);
+        break;
+    case LX_INPUTS:
+        result = bigip_device_iapps_lx_input_update(on, text[0], &token, text[1], text[2], &tx, &error);
+        break;
+    case LX_ACTION:
+        result = bigip_device_iapps_lx_lifecycle(on, text[0], text[1], text[2], text[3], &tx, &error);
+        break;
+    }
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
+
+refused:
+    arena_free(&texts);
+    return NULL;
+}
+
+/* deviceWorkloadStatus(sync, call, device, document, placement) gives the report as JSON. */
+static napi_value device_workload_status(napi_env env, napi_callback_info info) {
+    ARGS(5)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_WORKLOAD_STATUS, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    if ((self->document = text_arg(env, args[3], &self->texts)) == NULL ||
+        (self->placement = text_arg(env, args[4], &self->texts)) == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
 }
 
 /* deviceRestore(device, stored) gives [handle, requestId]. */

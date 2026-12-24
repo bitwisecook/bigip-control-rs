@@ -7,7 +7,8 @@ import type { AdoptOptions, Claim, RelinquishOptions } from "./claim.mjs";
 import type { Key } from "./key.mjs";
 import type { StoredPreview } from "./preview.mjs";
 import type { WaitOptions } from "./run.mjs";
-import type { FieldPath, Transaction, TransactionOptions } from "./transaction.mjs";
+import type { Workloads } from "../workload/index.mjs";
+import type { Draft, FieldPath, Transaction, TransactionOptions } from "./transaction.mjs";
 import type { View } from "./view.mjs";
 
 /** What each load can have. */
@@ -63,16 +64,16 @@ export class Device {
   readonly authority: string;
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
   key(kind: string, path: string): Key;
+  /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
+  readonly workloads: Workloads;
   /** Loads objects into an immutable view. */
   load(options: LoadOptions & WaitOptions): Promise<View>;
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   statistics(view: View, kind: string, options?: WaitOptions): Promise<Statistics>;
   /** A transaction on the device. No I/O. */
   transaction(options?: TransactionOptions): Transaction;
-  /** A transaction from the stored form of a preview. Qualify reads again. */
-  restore(stored: StoredPreview | string): Transaction;
-  /** Drafts a Declarative API workload from JSON. No I/O. */
-  declaredWorkload(document: string, options: { owner: string; requestId?: string | null | undefined }): Transaction;
+  /** A draft from the stored form of a preview. Qualify reads again. */
+  restore(stored: StoredPreview | string): Draft;
   /**
    * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
    * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`

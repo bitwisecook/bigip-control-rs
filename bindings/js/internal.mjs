@@ -6,15 +6,19 @@ import { bindingError } from "./adaptor/errors.mjs";
 
 /**
  * The options of a call, after a check of their names. A misspelt name in settings from a file passes the compiler, and
- * without this check it would have no effect.
+ * without this check it would have no effect. Each name of `needed` must have a value.
  */
-export function optionsOf(options, names) {
-  if (options === undefined || options === null) return {};
+export function optionsOf(options, names, needed = []) {
+  options ??= {};
   if (typeof options !== "object") throw bindingError("invalid", "bigip.call.option", "the options are an object");
   const unknown = Object.keys(options).filter(name => !names.includes(name));
   if (unknown.length > 0) {
     throw bindingError("invalid", "bigip.call.option",
       `unknown option ${unknown.join(", ")}: this call takes ${names.join(", ")}`);
+  }
+  const missing = needed.filter(name => options[name] === undefined || options[name] === null);
+  if (missing.length > 0) {
+    throw bindingError("invalid", "bigip.call.option", `this call needs ${missing.join(", ")}`);
   }
   return options;
 }

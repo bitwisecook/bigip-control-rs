@@ -25,7 +25,8 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST
+    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
+    OP_WORKLOAD_STATUS
 };
 
 /*
@@ -59,6 +60,9 @@ typedef struct {
     size_t key_count;
     /* OP_RUN has a run ID, and OP_RUN_FOR_REQUEST has a request ID. */
     const char *id;
+    /* OP_WORKLOAD_STATUS */
+    const char *document;
+    const char *placement;
     /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
     const char *statistics_kind;
@@ -121,6 +125,10 @@ static void execute(job *self) {
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
                                                      (char **)&self->out, error);
+        break;
+    case OP_WORKLOAD_STATUS:
+        self->result = bigip_device_workload_status(subject, self->document, self->placement, call,
+                                                    (char **)&self->out, error);
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
@@ -198,7 +206,10 @@ static void job_free(napi_env env, job *self) {
     if (self->credentials != NULL) library_release(self->credentials);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
-    if (self->op == OP_STATISTICS || self->op == OP_INVOKE || self->op == OP_INVOKE_DRIVERS) bigip_text_free(self->out);
+    if (self->op == OP_STATISTICS || self->op == OP_WORKLOAD_STATUS || self->op == OP_INVOKE ||
+        self->op == OP_INVOKE_DRIVERS) {
+        bigip_text_free(self->out);
+    }
     arena_free(&self->texts);
     free(self);
 }
@@ -230,6 +241,7 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_INVOKE:
     case OP_INVOKE_DRIVERS:
     case OP_STATISTICS:
+    case OP_WORKLOAD_STATUS:
         value = string_or_null(env, out);
         bigip_text_free(out);
         break;

@@ -158,7 +158,7 @@ for language in "$@"; do
         js)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             BIGIP_NATIVE_REQUIRED=1 node --test \
-                bindings/js/test/adaptor/{call,claim,connection,device,errors,options,recovery,sync,transaction,view}.test.mjs >&2
+                bindings/js/test/adaptor/{call,claim,connection,device,errors,options,recovery,sync,transaction,view,workload}.test.mjs >&2
             node --test bindings/js/test/model/kinds.test.mjs >&2
             python3 bindings/tests/test_abi_version.py bindings/js adaptor/native.mjs -- node --input-type=module --eval \
                 'import { FixtureDevice } from "./adaptor/index.mjs";

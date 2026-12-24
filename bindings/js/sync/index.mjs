@@ -16,7 +16,7 @@ export { FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
 export { Providers } from "../adaptor/providers.mjs";
 export { Run } from "../adaptor/run.mjs";
-export { Pending, Prepared, Transaction } from "../adaptor/transaction.mjs";
+export { Draft, Pending, Prepared, Transaction } from "../adaptor/transaction.mjs";
 export { ObservedObject, View } from "../adaptor/view.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,
@@ -28,6 +28,7 @@ export {
 export { BindingError } from "../errors.mjs";
 export { TmshError } from "../driver/tmsh.mjs";
 export { SecretError, SecretToken } from "../secret/secret.mjs";
+export { defineWorkload } from "../workload/index.mjs";
 export { Connection } from "../transport/connection.mjs";
 export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/transport.mjs";
 

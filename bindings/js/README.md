@@ -35,8 +35,8 @@ the [Wasm guide](../wasm/README.md).
 `index.mjs` exports all of the binding. Each layer also has a module in a
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
-`driver`, `model`, `adaptor`, `application`, `estate`, `secret`, `profile`
-and `sync`. Each module of the catalogue has a subpath of the model, such as
+`driver`, `model`, `adaptor`, `workload`, `application`, `estate`, `secret`,
+`profile` and `sync`. Each module of the catalogue has a subpath of the model, such as
 `bigip-control/model/ltm`: see [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are in folders with the same names.
 The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
@@ -183,6 +183,47 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
   `(await run.status()).cause` gives the same error without a throw.
 - `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
   run or null, and compares nothing.
+
+### Deploy a workload
+
+`device.workloads` has the applications of a device. Each method that changes
+the device gives a `Draft`: the steps of a transaction, without the edits. It
+does no I/O until `load`, and its `requestId` is necessary.
+
+```js
+import { defineWorkload } from "./index.mjs";
+
+const shop = defineWorkload({
+  version: 1, application: "shop", owner: "payments",
+  components: {
+    service: { kind: "ltm/pool", role: "edge", name: "/Common/shop", spec: { "load-balancing-mode": "ratio-member" } },
+  },
+});
+const placement = { edge: "east-a" };          // the authority of each role
+const draft = device.workloads.native(shop, { placement, requestId: "change-2" });
+const earlier = await draft.findRun();
+const outcome = earlier ? await earlier.outcome() : await draft.commit();
+for (const status of await device.workloads.status(shop, { placement })) {
+  console.log(status.key.name, status.state, status.noStatus);
+}
+```
+
+| Method | Draft |
+|---|---|
+| `native(document, { placement, requestId })` | The objects of a document: an object, or YAML or JSON text |
+| `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API |
+| `createIapp`, `reconfigureIapp` and `retireIapp` | An iApp service |
+| `createIappLx`, `updateIappLx` and `setIappLx` | An iApps LX block |
+
+- The names in a document are those of the
+  [application schema](../../docs/design/application-schema.md), such as
+  `for_each`. `defineWorkload` returns its argument, and gives TypeScript the
+  roles and the names of the components.
+- `status` changes nothing. A `state` is `available`, `offline`, `absent` or
+  `unknown`, and `noStatus` tells why a state is unknown.
+- The parameters of an iApp and the inputs of an iApps LX block are a
+  `SecretToken`. The resolver of the providers gives the value.
+- `device.restore(stored)` also gives a `Draft`.
 
 ### The sync entry
 
@@ -435,7 +476,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 
 `Declaration.plan` opens no connection. For the plan that goes back,
 exchange the two declarations.
-Draft changes with `device.declaredWorkload(document, { owner, requestId })`.
+Draft changes with `device.workloads.declared(document, { owner, requestId })`.
 Use a durable journal, load the baseline and review the preview before committing.
 Inspect the outcome and its run after the commit.
 

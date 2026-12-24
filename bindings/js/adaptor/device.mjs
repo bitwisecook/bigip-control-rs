@@ -6,10 +6,11 @@
 import { io, native, path, unwrap } from "./call.mjs";
 import { claimOf } from "./claim.mjs";
 import { keyBrand, keyFrom, keyOf, keyTexts } from "./key.mjs";
-import { Transaction } from "./transaction.mjs";
+import { Draft, Transaction } from "./transaction.mjs";
 import { View, nativeView } from "./view.mjs";
 import { statisticsFacet } from "./statistics.mjs";
 import { optionsOf, then } from "../internal.mjs";
+import { Workloads } from "../workload/workload.mjs";
 
 /** A device of an adaptor. */
 export class Device {
@@ -29,6 +30,9 @@ export class Device {
   key(kind, objectPath) {
     return keyFrom(unwrap(native().deviceKey(this.#handle, [String(kind), String(objectPath)])));
   }
+
+  /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
+  get workloads() { return new Workloads(keyBrand, this.#handle, this.#sync); }
 
   /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
   load(options) {
@@ -108,16 +112,9 @@ export class Device {
     return Object.freeze(unwrap(native().deviceRelinquish(this.#handle, names, owner, actor, approval)).map(claimOf));
   }
 
-  /** Drafts a Declarative API workload from JSON. No I/O. */
-  declaredWorkload(document, options) {
-    const { owner, requestId } = optionsOf(options, ["owner", "requestId"]);
-    const raw = unwrap(native().deviceDeclaredWorkload(this.#handle, document, owner, requestId ?? null));
-    return new Transaction(keyBrand, raw, this.#handle, this.#sync);
-  }
-
-  /** A transaction from the stored form of a preview. Qualify reads again. */
+  /** A draft from the stored form of a preview. Qualify reads again. */
   restore(stored) {
     const text = typeof stored === "string" ? stored : JSON.stringify(stored);
-    return new Transaction(keyBrand, unwrap(native().deviceRestore(this.#handle, text)), this.#handle, this.#sync);
+    return new Draft(keyBrand, unwrap(native().deviceRestore(this.#handle, text)), this.#sync);
   }
 }
