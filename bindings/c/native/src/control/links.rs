@@ -6,7 +6,7 @@
 
 use std::ffi::{CString, c_char};
 
-use bigip_control::{Class, ObjectRef, Observation, Problem, field, model::dynamic, tls};
+use bigip_control::{Class, Kind, ObjectRef, Observation, Problem, field, model::dynamic, tls};
 
 use crate::ffi::Out;
 
@@ -224,6 +224,30 @@ pub unsafe extern "C" fn bigip_view_check_kind(
         // SAFETY: the caller promises a readable string.
         let kind = unsafe { text_in(kind, "kind")? };
         dynamic::check_kind(view_of(view)?, kind)
+    })
+}
+
+/// Whether the view can tell if an object exists. No I/O.
+///
+/// # Safety
+/// The kind is a readable C string, and so is the name if it is not NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_check_object(
+    view: Option<&ViewHandle>,
+    kind: *const c_char,
+    name: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        // SAFETY: the caller promises readable strings.
+        let (kind, name) = unsafe { (text_in(kind, "kind")?, optional(name, "name")?) };
+        let key = ObjectRef {
+            parent: None,
+            kind: Kind::new(kind),
+            name: name.map(Into::into),
+        };
+        dynamic::find(view_of(view)?, &key)?;
+        Ok(())
     })
 }
 

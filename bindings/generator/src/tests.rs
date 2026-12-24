@@ -30,7 +30,7 @@ fn a_reviewed_kind_is_managed_and_its_fields_have_the_names_of_each_language() {
     let pool = interface.kind("ltm/pool").unwrap();
     assert_eq!(pool.access, Access::Manage);
     assert_eq!(pool.class(Language::Python), "Pool");
-    assert_eq!(pool.class(Language::Go), "LtmPool");
+    assert_eq!(pool.class(Language::Go), "LTMPool");
     assert_eq!(pool.class(Language::C), "bigip_ltm_pool");
     let mode = pool
         .fields
@@ -78,6 +78,11 @@ fn names_of_members_reserved_words_and_runtime_types_change() {
     assert_eq!(names::field(Language::Go, "type"), "Type");
     assert_eq!(names::class(Language::Python, "cm/device"), "DeviceObject");
     assert_eq!(names::class(Language::Go, "cm/device"), "CmDevice");
+    assert_eq!(
+        names::class(Language::Go, "ltm/profile/client-ssl"),
+        "LTMProfileClientSSL"
+    );
+    assert_eq!(names::field(Language::Go, "vlans"), "VLANs");
     assert_eq!(
         names::class(Language::Python, "ltm/monitor/http"),
         "MonitorHttp"

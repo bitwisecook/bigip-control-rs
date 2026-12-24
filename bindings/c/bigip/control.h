@@ -367,7 +367,12 @@ void bigip_run_statuses_free(bigip_run_statuses *statuses);
 
 void bigip_device_free(bigip_device *device);
 const char *bigip_device_authority(const bigip_device *device);
-/** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+/**
+ * The key of an object of a catalogue kind, such as `ltm/pool`. The name of the only object of its
+ * kind is empty. No I/O.
+ */
+bigip_result bigip_key_new(const char *kind, const char *name, bigip_key **key, bigip_error **error);
+/** The same as bigip_key_new(), for a program that has a device. No I/O. */
 bigip_result bigip_device_key(const bigip_device *device, const char *kind, const char *path,
                               bigip_key **key, bigip_error **error);
 /**
@@ -520,6 +525,13 @@ bigip_result bigip_view_check_field(const bigip_view *view, const bigip_key *key
  * for a kind with no object. Call it before you list the objects of a kind. No I/O.
  */
 bigip_result bigip_view_check_kind(const bigip_view *view, const char *kind, bigip_error **error);
+/**
+ * Why the view cannot tell if an object exists: the device refused its kind, or the load did not read
+ * the object. It succeeds for an object of the view, and for one that the device does not have. Use it
+ * when bigip_view_get() gives NULL. Pass NULL as the name of the only object of its kind. No I/O.
+ */
+bigip_result bigip_view_check_object(const bigip_view *view, const char *kind, const char *name,
+                                     bigip_error **error);
 /**
  * Whether a certificate and a key have the same public key. It fails if a source does not give one
  * of the two public keys, such as for a key with a passphrase. No I/O.

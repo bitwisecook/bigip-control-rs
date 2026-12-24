@@ -140,6 +140,38 @@ fn pascal(name: &str) -> String {
     cased(Case::Pascal, name)
 }
 
+/// The abbreviations that a Go name has in one case, as the Go linters ask:
+/// `ltm/profile/client-ssl` gives `LTMProfileClientSSL`.
+const INITIALISMS: &[&str] = &[
+    "acl", "api", "apm", "asm", "cli", "cpu", "css", "db", "dns", "eof", "gtm", "html", "http",
+    "https", "id", "ip", "json", "ltm", "mac", "ocsp", "pem", "qps", "ram", "rpc", "rtp", "sip",
+    "sla", "smtp", "snmp", "sql", "ssh", "ssl", "tcp", "tls", "ttl", "udp", "ui", "uid", "uri",
+    "url", "uuid", "vlan", "vm", "xml", "xss",
+];
+
+/// A Go name of a class, a field or a word.
+pub(crate) fn go(name: &str) -> String {
+    let mut out = String::new();
+    for word in words(name) {
+        let one = word
+            .strip_suffix('s')
+            .filter(|one| INITIALISMS.contains(one));
+        if INITIALISMS.contains(&&*word) {
+            out.push_str(&word.to_uppercase());
+        } else if let Some(one) = one {
+            out.push_str(&one.to_uppercase());
+            out.push('s');
+        } else {
+            out.push_str(&capital(&word));
+        }
+    }
+    // An identifier cannot start with a digit.
+    if out.starts_with(|c: char| c.is_ascii_digit()) {
+        out.insert(0, 'N');
+    }
+    out
+}
+
 /// The kind without its module: `ltm/pool` gives `pool`, and `cli` gives
 /// `cli`.
 fn local(kind: &str) -> &str {
@@ -215,7 +247,7 @@ const fn reference(language: Language) -> &'static str {
     match language {
         // `ref` is a reserved word.
         Language::Rust => "object_ref",
-        Language::JavaScript | Language::Python => "ref",
+        Language::JavaScript | Language::Python | Language::Go => "ref",
         _ => "key",
     }
 }
@@ -250,6 +282,8 @@ fn language_members(language: Language) -> &'static [&'static str] {
         Language::Swift => &["description", "hash", "self"],
         // The class methods of the runtime base in `bigip_control.model._kinds`.
         Language::Python => &["mro"],
+        // The methods of `object` in the Go package `objects`.
+        Language::Go => &["String", "NativeKey"],
         _ => &[],
     }
 }
@@ -508,7 +542,7 @@ pub(crate) fn constant(word: &str) -> String {
 /// The name of a class.
 pub(crate) fn class(language: Language, kind: &str) -> String {
     let name = match language {
-        Language::Go => pascal(kind),
+        Language::Go => go(kind),
         Language::C => format!("bigip_{}", cased(Case::Snake, kind)),
         _ => pascal(local(kind)),
     };
@@ -532,7 +566,10 @@ pub(crate) fn module(language: Language, module: &str) -> String {
 
 /// The name of a field.
 pub(crate) fn field(language: Language, id: &str) -> String {
-    let name = cased(language.case(), id);
+    let name = match language {
+        Language::Go => go(id),
+        _ => cased(language.case(), id),
+    };
     // A field takes the suffix when it is the same as a member without case
     // and `_`, as the conflict check compares them: `proto` and `__proto__`.
     let folded = crate::fold(&name);

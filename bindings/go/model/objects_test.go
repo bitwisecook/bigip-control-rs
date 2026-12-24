@@ -39,7 +39,7 @@ func loadCheckout(t *testing.T, whole bool) *model.View {
 	device := must[*native.Device](t)(adaptor.Device("east"))
 	defer device.Close()
 	loaded := must[*native.View](t)(device.Load(ctx, native.LoadOptions{
-		Kind: "ltm/virtual", Follow: []string{"default-pool.members"}, Whole: whole,
+		Kinds: []string{"ltm/virtual"}, Follow: []string{"default-pool.members"}, Whole: whole,
 	}))
 	defer loaded.Close()
 	return must[*model.View](t)(loaded.Model(bigip.Client{Executable: bridge}))
