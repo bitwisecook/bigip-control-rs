@@ -155,6 +155,18 @@ pub enum Problem {
     NoObject,
 }
 
+impl Problem {
+    /// The code of the error in each binding.
+    #[must_use]
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Type => "bigip.document.type",
+            Self::Missing => "bigip.document.missing",
+            Self::NoObject => "bigip.document.no-object",
+        }
+    }
+}
+
 impl From<Form> for Value {
     fn from(form: Form) -> Self {
         Self::Formed(form)
@@ -301,7 +313,7 @@ fn device(name: &str, kinds: &[String]) -> Value {
 pub fn beside(link: &str, name: &str) -> String {
     let mut letters = name.chars();
     let first = letters.next().map(|one| one.to_ascii_uppercase());
-    let first = first.map(String::from).unwrap_or_default();
+    let first = first.map_or_else(String::new, String::from);
     format!("{link}{first}{}", letters.as_str())
 }
 

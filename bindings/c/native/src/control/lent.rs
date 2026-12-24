@@ -35,7 +35,7 @@ pub struct CNetwork {
 impl CNetwork {
     /// BIG-IP does not see `192.0.2.5` and `192.0.2.5/32` as the same entry of a
     /// list, so the text stays as it was read.
-    fn parse(source: &str) -> Option<Self> {
+    pub(super) fn parse(source: &str) -> Option<Self> {
         let network: Network = source.parse().ok()?;
         let texts = [source, &network.address.ip.to_string()].map(text);
         let (family, ip_bytes) = ip_octets(network.address.ip);

@@ -1066,6 +1066,7 @@ private:
     friend class Observation;
     friend struct detail::Handles;
     explicit View(bigip_view *view) : view_(view, bigip_view_free) {}
+    explicit View(std::shared_ptr<const bigip_view> view) : view_(std::move(view)) {}
     static std::vector<SourceDifference> differences_of(const bigip_view *view) {
         // The C library gives one entry for each other driver, next to each other.
         std::vector<SourceDifference> differences;
@@ -1094,6 +1095,8 @@ struct Handles {
     static const bigip_view *of(const View &view) noexcept { return view.view_.get(); }
     static const bigip_key *of(KeyView key) noexcept { return key.key_; }
     static KeyView key(const bigip_key *key) noexcept { return KeyView(key); }
+    /** A view that something else owns. */
+    static View view(std::shared_ptr<const bigip_view> view) { return View(std::move(view)); }
     /** The observation of an object or a part. */
     static Observation at(const View &view, const bigip_key *key) {
         const auto *found = find(view.view_.get(), key);

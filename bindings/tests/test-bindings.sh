@@ -105,6 +105,10 @@ for language in "$@"; do
             "$scratch/links-test" fixtures/tls-path/backup.ucs >&2
             "${compiler[@]}" "bindings/$language/tests/model/lists_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/lists-test"
             "$scratch/lists-test" fixtures/lists.scf >&2
+            "${compiler[@]}" "bindings/$language/tests/model/documents_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/documents-test"
+            "$scratch/documents-test" >&2
+            "${compiler[@]}" "bindings/$language/examples/document/as3_service.$extension" "$library" -lpthread -ldl -lm -o "$scratch/as3-service"
+            "$scratch/as3-service" fixtures/documents/as3.json | grep -Fxq '  certificate /shop/web/certificate, with its key'
             "${compiler[@]}" "bindings/$language/examples/adaptor/certificate_path.$extension" "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
             "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"

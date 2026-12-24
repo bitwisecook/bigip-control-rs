@@ -26,6 +26,7 @@ use std::{
 use bigip_control_generator::{Interface, Language};
 
 mod c;
+mod c_documents;
 mod cpp;
 mod go;
 mod java;
@@ -63,6 +64,16 @@ fn files(language: Language, interface: &Interface) -> Files {
     }
 }
 
+/// The classes of the documents of the engines.
+fn documents(language: Language, interface: &Interface) -> Result<Files, String> {
+    Ok(match language {
+        Language::JavaScript => js_documents::files(interface),
+        Language::Python => python_documents::files(interface),
+        Language::C => c_documents::files(),
+        _ => return Err(format!("no documents for {}", language.as_str())),
+    })
+}
+
 fn run(args: &[String]) -> Result<String, String> {
     let (language, folder, flag) = match args {
         [language, folder] => (language, folder, None),
@@ -81,10 +92,9 @@ fn run(args: &[String]) -> Result<String, String> {
         ("ansible", ansible::files(&interface)?)
     } else if language == "terraform" {
         ("terraform", terraform::files(&interface)?)
-    } else if language == "js-documents" {
-        ("js-documents", js_documents::files(&interface))
-    } else if language == "python-documents" {
-        ("python-documents", python_documents::files(&interface))
+    } else if let Some(name) = language.strip_suffix("-documents") {
+        let of = Language::of(name).ok_or_else(|| format!("no language {name}"))?;
+        (language.as_str(), documents(of, &interface)?)
     } else {
         let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
         (language.as_str(), files(language, &interface))

@@ -142,6 +142,10 @@ pub(crate) fn pascal(name: &str) -> String {
     cased(Case::Pascal, name)
 }
 
+pub(crate) fn snake(name: &str) -> String {
+    cased(Case::Snake, name)
+}
+
 /// The abbreviations that a Go name has in one case, as the Go linters ask:
 /// `ltm/profile/client-ssl` gives `LTMProfileClientSSL`.
 const INITIALISMS: &[&str] = &[

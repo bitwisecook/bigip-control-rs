@@ -151,6 +151,41 @@ impl Sort {
         }
     }
 
+    /// The classes of the blocks that the value can be or lead to. It is empty for
+    /// a value that is no block, and for a block of any class.
+    #[must_use]
+    pub fn classes(&self) -> Vec<&str> {
+        match self {
+            Self::Object(ids) | Self::Link(Target { classes: ids, .. }) => {
+                ids.iter().map(String::as_str).collect()
+            }
+            Self::Any(own) => own.iter().flat_map(Self::classes).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// What a value can be, as one sentence for a type that does not show it: a
+    /// value of some types, or a block or link with more than one class.
+    #[must_use]
+    pub fn described(&self) -> Option<String> {
+        let classes = self.classes();
+        let shown = match self {
+            Self::List(each) | Self::Map(each) => return each.described(),
+            Self::Any(_) => true,
+            Self::Object(_) => classes.len() > 1,
+            Self::Link(link) => classes.len() > 1 || link.device || !link.words.is_empty(),
+            _ => false,
+        };
+        let mut parts = BTreeSet::new();
+        parts_of(self, "", &mut parts);
+        let parts: Vec<_> = parts.into_iter().collect();
+        let (last, others) = parts.split_last()?;
+        shown.then(|| match others {
+            [] => format!("It is {last}."),
+            others => format!("It is {} or {last}.", others.join(", ")),
+        })
+    }
+
     /// One type for both.
     fn with(self, other: Self) -> Self {
         fn add<T: PartialEq>(own: &mut Vec<T>, more: Vec<T>) {
@@ -624,6 +659,72 @@ fn is_secret(shape: &Shape) -> bool {
 }
 
 /// The name of an ID. An entry with a free name is an `Entry`.
+/// The most classes or kinds that a sentence names.
+const MOST: usize = 6;
+
+/// Each form of a value, in the words of a sentence.
+fn parts_of(sort: &Sort, list: &str, parts: &mut BTreeSet<String>) {
+    let mut add = |one: &str, many: &str| {
+        parts.insert(if list.is_empty() {
+            one.to_owned()
+        } else {
+            format!("{list} {many}")
+        });
+    };
+    let named = |ids: &[String]| match ids {
+        [] => None,
+        ids if ids.len() > MOST => Some("a block".to_owned()),
+        ids => Some(format!("a `{}`", ids.join("` or `"))),
+    };
+    match sort {
+        Sort::Text | Sort::Words(_) => add("a text", "texts"),
+        Sort::Integer => add("an integer", "integers"),
+        Sort::Number => add("a number", "numbers"),
+        Sort::Flag => add("a flag", "flags"),
+        Sort::Address => add("an address", "addresses"),
+        Sort::Time => add("a time", "times"),
+        Sort::Json => add("a JSON value", "JSON values"),
+        Sort::Object(ids) => {
+            let one = named(ids).unwrap_or_else(|| "a block".into());
+            add(&one, &format!("blocks, each {one}"));
+        }
+        Sort::Link(link) => {
+            if let Some(one) = named(&link.classes) {
+                let one = format!("a link to {one}");
+                add(&one, &format!("links, each {one}"));
+            }
+            if link.free {
+                add("a link to any value", "links to any value");
+            }
+            if link.device {
+                let kinds = &link.kinds;
+                let kinds = if kinds.is_empty() || kinds.len() > MOST {
+                    String::new()
+                } else {
+                    format!(" (`{}`)", kinds.join("`, `"))
+                };
+                add(
+                    &format!("an object of the device{kinds}"),
+                    &format!("objects of the device{kinds}"),
+                );
+            }
+            if !link.words.is_empty() {
+                let words = format!("`{}`", link.words.join("` or `"));
+                add(&format!("the word {words}"), &format!("the words {words}"));
+            }
+        }
+        Sort::List(each) => parts_of(each, "a list of", parts),
+        Sort::Map(each) => parts_of(each, "names with", parts),
+        Sort::Any(own) => own.iter().for_each(|one| parts_of(one, list, parts)),
+    }
+}
+
+/// The name of a class in `snake_case`, for a language that writes it so.
+#[must_use]
+pub fn snake(name: &str) -> String {
+    names::snake(&names::hyphenated(&name.replace("IRule", "Irule")))
+}
+
 fn name(id: &str) -> String {
     // AS3 has `F5_String` too. Only this one can also be a path of the device.
     let id = id.replace("F5string", "F5_String_Or_Path");
