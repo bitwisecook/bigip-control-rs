@@ -5,7 +5,7 @@
 
 """The catalogue that the generated modules come from."""
 
-CATALOGUE = "sha256:ce8ffe23d90b8c06e594a232aacd3bd12c81349efb0ac1043e4a3ed78706b2a9"
+CATALOGUE = "sha256:f7506bdae6115f16bdf1f17d553864a713d6e374585165810ac9cf42480f261e"
 """The digest of the compiled catalogue of the stubs."""
 
 MODULES = (

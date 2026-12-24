@@ -20,6 +20,8 @@ use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 const READ_VLAN: &str = "cd / ; list /net vlan /Common/client all-properties";
 const READ_SELF: &str = "cd / ; list /net self /Common/client-self all-properties";
 const READ_ROUTE: &str = "cd / ; list /net route /Common/default all-properties";
+const NO_VLAN: &str = "01020036:3: The requested VLAN (/Common/client) was not found.";
+const NO_SELF: &str = "01020036:3: The requested self IP (/Common/client-self) was not found.";
 const CREATE_VLAN: &str =
     "create /net vlan /Common/client interfaces add { 1.1 { tagged } 1.2 { untagged } } tag 100";
 const LOCAL: &str = "02:00:00:00:00:01";
@@ -55,7 +57,10 @@ struct Fixture {
 impl Fixture {
     fn new(read: &'static str, before: Option<&str>, after: &str, reply: Reply) -> Arc<Self> {
         Arc::new(Self {
-            missing: "01020036:3: The requested object (/Common/x) was not found.",
+            missing: match read {
+                READ_SELF => NO_SELF,
+                _ => NO_VLAN,
+            },
             folder: None,
             read,
             reply,
@@ -642,16 +647,8 @@ fn absent(
 fn each_reply_for_an_absent_object_shows_its_absence() {
     let self_ip = self_ip(AllowService::None);
     for (read, object, text) in [
-        (
-            READ_VLAN,
-            &vlan(),
-            "01020036:3: The requested VLAN (/Common/client) was not found.",
-        ),
-        (
-            READ_SELF,
-            &self_ip,
-            "01020036:3: The requested self IP (/Common/client-self) was not found.",
-        ),
+        (READ_VLAN, &vlan(), NO_VLAN),
+        (READ_SELF, &self_ip, NO_SELF),
         (
             READ_ROUTE,
             &route("192.0.2.1"),

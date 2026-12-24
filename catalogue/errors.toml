@@ -1515,6 +1515,12 @@ facts = { class = "refused", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.tmsh.no-kind"
+facts = { class = "unsupported", advice = "never", template = "tmsh does not have this kind of object, because of the version, the modules or the role of the account" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.tmstat.changing"
 facts = { class = "stale", advice = "refresh", template = "a writer was changing the segment when it was saved" }
 

@@ -401,7 +401,7 @@ fn dns() -> Device {
         entry("/P/b", json!({"destination": "192.0.2.2:80"})),
     ]}});
     let members = json!({"membersReference": {"items": [
-        entry("/P/edge:/P/a", json!({"memberOrder": 0, "ratio": 1})),
+        entry("/P/edge:/P/a", json!({"memberOrder": 0, "ratio": 1, "monitor": "default"})),
         entry("/P/edge:/P/b", json!({"memberOrder": 1, "ratio": 3})),
     ]}});
     let mut state = device.state();
@@ -485,6 +485,59 @@ fn a_dns_entry_and_its_pool_member_keep_the_order_of_the_others() {
     let planned = preview(&device, &both);
     assert_eq!(planned.blockers[0].code, "bigip.preview.exists");
     assert!(planned.blockers[0].message.contains("member-order 1"));
+}
+
+/// BIG-IP takes `none` for the monitor of a DNS pool and keeps `default`. A
+/// member keeps `none`, which REST writes as `/Common/none`.
+#[test]
+fn only_the_members_of_a_dns_pool_can_have_no_monitor() {
+    let device = dns();
+    let store = MemoryStore::default();
+    let pool = ObjectRef::new("gtm/pool/a", "/P/answers");
+    let set = |key: &ObjectRef, value: &str| Edit::Set {
+        key: key.clone(),
+        path: FieldPath::new(["monitor"]),
+        value: value.into(),
+    };
+    let new = ObjectRef::new("gtm/pool/a", "/P/new");
+    for edit in [set(&pool, "none"), add(new, &[("monitor", "none".into())])] {
+        let blocked = preview(&device, &[edit]).blockers;
+        assert_eq!(blocked[0].code, "bigip.preview.path");
+        assert!(
+            blocked[0]
+                .message
+                .ends_with("monitor none needs the form default")
+        );
+    }
+
+    let commit = |name: &str, edits: &[Edit]| {
+        let record = run(&device, &store, name, edits);
+        assert_eq!(record.state, RunState::Committed, "{record:#?}");
+        record
+    };
+    commit("pool", &[set(&pool, "/Common/tcp")]);
+    commit("default", &[set(&pool, "default")]);
+
+    let shown = |name: &str| {
+        let state = device.state();
+        let pool = &state.gtm["gtm/pool/a"]["/P/answers"];
+        let items = pool["membersReference"]["items"].as_array().unwrap();
+        let item = items.iter().find(|item| item["name"] == name);
+        item.map(|item| item["monitor"].clone())
+    };
+    let name = "/P/edge:/P/a";
+    let member = dns_member(name);
+    let first = shown(name);
+    let changed = commit("none", &[set(&member, "none")]);
+    assert_eq!(shown(name), Some(json!("/Common/none")));
+    let again = preview(&device, &[set(&member, "none")]);
+    assert_eq!(again.units_for_execution().len(), 0);
+    let removed = commit("remove", &[Edit::Delete { key: member }]);
+    assert_eq!(shown(name), None);
+    commit("restore", &inverse(&removed));
+    assert_eq!(shown(name), Some(json!("/Common/none")));
+    commit("undo", &inverse(&changed));
+    assert_eq!(shown(name), first);
 }
 
 /// LAB-81: the reply of a new pool has `membersReference`, and the reply of a

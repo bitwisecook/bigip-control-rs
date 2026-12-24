@@ -455,6 +455,30 @@ impl Unit {
         std::iter::once(self).chain(self.joined.iter())
     }
 
+    /// The action and the object of the unit and of each joined unit, such as
+    /// `apply apm profile access /P/portal`. It has no value.
+    pub fn actions(&self) -> impl Iterator<Item = String> {
+        self.each().map(|unit| {
+            let whole = |change: &Change| match change {
+                Change::Create(_) => Some("create"),
+                Change::Delete => Some("delete"),
+                _ => None,
+            };
+            let mut operations = unit.operations.iter();
+            let action = if unit.route == crate::codec::rest::ACCESS_APPLY_ROUTE {
+                "apply"
+            } else if unit.operations.is_empty() {
+                unit.needs.first().map_or("change", |need| &need.operation)
+            } else {
+                operations
+                    .find(|op| op.target == unit.key && op.field.is_none())
+                    .and_then(|op| whole(&op.change))
+                    .unwrap_or("change")
+            };
+            format!("{action} {}", unit.key)
+        })
+    }
+
     /// The instance that a workload engine made or removed in this unit, once
     /// the commit is attributed. The engine gives a new iApps LX block its
     /// UUID, so the readback names it.
@@ -869,7 +893,7 @@ fn feed(hash: &mut Sha256, object: &Observation) {
 
 /// Whether a field has the result of a monitor. It changes with no write, so it
 /// is no part of the baseline (LAB-86). Only `user-down` is a setting.
-fn is_monitor_result(kind: &Kind, name: &str, state: &FieldState) -> bool {
+pub(crate) fn is_monitor_result(kind: &Kind, name: &str, state: &FieldState) -> bool {
     name == "state"
         && matches!(kind.path().as_str(), "ltm/pool/members" | "ltm/node")
         && !matches!(state, FieldState::Opaque(text) if **text == *"user-down")

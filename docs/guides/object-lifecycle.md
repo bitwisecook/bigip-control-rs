@@ -88,6 +88,17 @@ continues the run. If the run was a change with the activation `copy` and it
 stopped before the switch, traffic is still on the original. The same change in
 a new run uses the unfinished copy.
 
+After a change of a WAF policy with the activation `copy`, the rules of the LTM
+policies name the copy. If the same transaction also sets the `actions` of such a
+rule, and names the original, do not apply it a second time as it is. The second
+plan sets the rule to the original again, and traffic goes back to the old WAF
+policy. The preview shows this change of `actions`, but no blocker stops it. First
+write the name of the copy, which a new read of the rule gives, in the `actions`.
+
+`adaptor.recover()` also removes the fences of each ended run, 300 seconds after
+its last unit committed. This includes a run that was refused or stopped after
+some of its units committed. Until then, a fence of the run stays on the device.
+
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 

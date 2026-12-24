@@ -67,14 +67,24 @@ impl<C: TmshCarrier> TmshDriver<C> {
     /// `name` is tmsh text: put the quotes of tmsh around it first, with the
     /// one implementation in the text reader.
     ///
+    /// Some components take `all-properties` as the name of an object. For these,
+    /// the driver sends the command again without that word.
+    ///
     /// # Errors
     /// The problem of the carrier, or the native error output.
     pub fn list(&self, call: &Call, component: &str, name: &str) -> Result<String, Problem> {
         let space = if name.is_empty() { "" } else { " " };
-        self.list_text(
-            call,
-            format!("cd / ; list {component}{space}{name}{}", options(component)),
-        )
+        let command = format!("cd / ; list {component}{space}{name}");
+        let options = options(component);
+        match self.list_text(call, format!("{command}{options}")) {
+            Err(problem)
+                if !options.is_empty()
+                    && refusal(&problem).is_some_and(query::refuses_all_properties) =>
+            {
+                self.list_text(call, command)
+            }
+            listed => listed,
+        }
     }
 
     /// Runs `list` of every object of a component, in all folders.
@@ -387,6 +397,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
                     let command = request.command.as_deref();
                     if absent_route(command, &problem) || absent_policy(command, &problem) {
                         problem.class = Class::NotFound;
+                    } else if problem.class == Class::NotFound && names_another(command, &problem) {
+                        problem.class = Class::Refused;
                     }
                     (self.classify)(&mut problem);
                     return Err(problem);
@@ -622,9 +634,80 @@ fn absent_route(command: Option<&str>, problem: &Problem) -> bool {
         && found.is_some_and(|found| plain(found) == plain(name))
 }
 
+/// Whether the `not found` of a `list` names an object that the command does not
+/// name, so it says nothing about the requested one. A folder that would hold the
+/// requested object counts as its name. A pattern can match any name.
+fn names_another(command: Option<&str>, problem: &Problem) -> bool {
+    let Some(command) = command.and_then(|text| text.rsplit(';').next()) else {
+        return false;
+    };
+    let text = problem.native.text.as_deref().unwrap_or_default();
+    let Some((before, _)) = text.split_once(") was not found") else {
+        return false;
+    };
+    let Some((_, found)) = before.rsplit_once('(') else {
+        return false;
+    };
+    let plain = |name: &str| {
+        let name = name.trim_start_matches('/');
+        name.strip_prefix("Common/").unwrap_or(name).to_owned()
+    };
+    // A GTM pool has its record type before its name.
+    let found = [found, found.rsplit(' ').next().unwrap_or(found)].map(plain);
+    let words = bigip_conf_tree::tmsh::words(command);
+    // Each component has a module and at least one more word.
+    let [list, _, _, asked @ ..] = words.as_slice() else {
+        return false;
+    };
+    let is_named = |word: &str| {
+        if word.contains('*') {
+            return true;
+        }
+        let word = plain(bigip_conf_tree::tmsh::unquote(word));
+        found.iter().any(|found| {
+            let folder = word.strip_prefix(&**found);
+            word == *found
+                || found.ends_with(&format!("/{word}"))
+                || folder.is_some_and(|rest| rest.starts_with('/'))
+        })
+    };
+    let options = ["all-properties", "recursive", "one-line"];
+    list == "list"
+        && !asked
+            .iter()
+            .filter(|word| !options.contains(&&***word))
+            .any(|word| is_named(word))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_not_found_is_only_about_the_object_that_it_names() {
+        let another = |command: &str, name: &str| {
+            let text = format!("01020036:3: The requested object {name}was not found.");
+            let problem = Problem::new(Class::NotFound, "bigip.tmsh.error", "refused");
+            let problem = problem.native(Native {
+                text: Some(text),
+                ..Native::default()
+            });
+            names_another(Some(command), &problem)
+        };
+        let pool = "cd / ; list ltm pool /P/web all-properties";
+        for name in ["(/P/web) ", "(P/web) ", "(/P) ", ""] {
+            assert!(!another(pool, name), "{name}");
+        }
+        for name in ["(/Common/all-properties) ", "(/P/web2) ", "(/P/we) "] {
+            assert!(another(pool, name), "{name}");
+        }
+        assert!(!another("cd / ; list gtm pool a /P/web", "(A /P/web) "));
+        assert!(!another("cd / ; list auth user ann", "(/Common/ann) "));
+        assert!(!another("cd / ; list /ltm pool web", "(/P/web) "));
+        assert!(!another("cd / ; list ltm pool \"/P/a b\"", "(/P/a b) "));
+        assert!(!another("cd / ; list ltm pool /P/a_*", "(/P/b) "));
+        assert!(!another("delete ltm pool /P/web", "(/P/other) "));
+    }
 
     #[test]
     fn a_policy_is_absent_only_after_a_list_without_an_option() {

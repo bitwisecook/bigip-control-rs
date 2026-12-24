@@ -443,7 +443,7 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes what committed runs left once no late commit can use it.
+    /// removes the fences of ended runs once no late commit can use them.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -2471,7 +2471,8 @@ impl Transaction {
             } = edit
             {
                 *recorded = None;
-                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                let owner = bigip_planner::root(key);
+                let Some(owner) = baseline.and_then(|view| view.observation(owner)) else {
                     continue;
                 };
                 let (target, field) = match path.0.as_slice() {
@@ -3108,6 +3109,9 @@ impl CommitOutcome {
     /// A new transaction that restores the values before the run, with its own
     /// request ID. A `Satisfied` run owns nothing, so it has no revert.
     ///
+    /// A revert that ended and changed nothing, such as for a change of another
+    /// writer, can run again when its reason is gone.
+    ///
     /// # Errors
     /// `invalid` for a run that did not commit, or the error of the new
     /// commit.
@@ -3136,7 +3140,18 @@ impl CommitOutcome {
             )
             .into());
         }
-        self.inverse_draft()?.commit(call)
+        let store = self.run.adaptor.0.store.as_ref();
+        let (request, earlier) = bigip_execution::next_revert(store, &self.run.id.0)?;
+        let mut tx = self.inverse_draft()?;
+        tx.request_id = request;
+        tx.commit(call).map_err(|error| match earlier {
+            Some(run) if error.problem().code == "bigip.request.reused" => {
+                let mut problem = error.problem().clone();
+                problem.message = reverted_before(&run);
+                problem.into()
+            }
+            _ => error,
+        })
     }
 
     /// The owner of the units that a run committed before it ended without its
@@ -3244,6 +3259,28 @@ impl CommitOutcome {
             tx.bind_intent();
         }
         Ok(tx)
+    }
+}
+
+/// Why a run has no other revert, and what the program can do.
+fn reverted_before(run: &bigip_execution::RunRecord) -> String {
+    let id = &run.id;
+    match run.state {
+        RunState::Committed | RunState::Satisfied => {
+            format!("the run was reverted before, by {id}")
+        }
+        state if !state.is_final() => {
+            format!("an earlier revert, {id}, has no result yet: recover it first")
+        }
+        _ if run.done > 0 => {
+            let cause = run.cause.as_ref().map_or("", |(_, message)| message);
+            format!(
+                "an earlier revert, {id}, ended before it was complete ({cause}): finish what is not completed, then change back the rest with a new transaction"
+            )
+        }
+        _ => format!(
+            "an earlier revert, {id}, was refused by the device, and a part of it can have an effect: change back the rest with a new transaction"
+        ),
     }
 }
 
@@ -3624,6 +3661,27 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use super::*;
+
+    #[test]
+    fn a_revert_that_ended_partway_says_what_is_left() {
+        let mut run: bigip_execution::RunRecord = serde_json::from_value(serde_json::json!({
+            "id": "r1", "request_id": "revert-r0", "authority": "a", "digest": "",
+            "edits": [], "units": [], "attempts": [], "state": "refused",
+            "cause": null, "winner": null, "committed_at": null, "released": false,
+        }))
+        .unwrap();
+        assert!(reverted_before(&run).contains("r1, was refused by the device"));
+
+        let cause =
+            "after 1 of 2 units committed: lost; not completed: apply apm profile access /P/a";
+        run.done = 1;
+        run.cause = Some(("bigip.commit.lost".into(), cause.into()));
+        for state in [RunState::Refused, RunState::NotCommitted] {
+            run.state = state;
+            let text = reverted_before(&run);
+            assert!(text.contains(cause) && !text.contains("refused"), "{text}");
+        }
+    }
 
     #[test]
     fn a_stop_before_the_wait_ends_it_at_once() {

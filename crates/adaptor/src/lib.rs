@@ -86,6 +86,7 @@ pub mod preview;
 #[doc(hidden)]
 pub mod projection;
 mod repeats;
+pub mod reviewed;
 pub mod stats;
 pub mod status;
 mod task;
@@ -222,6 +223,21 @@ pub trait Source: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn baseline_readiness(&self, _call: &Call) -> Result<Option<baseline::Readiness>, Problem> {
+        Ok(None)
+    }
+
+    /// The fields of an object with a parent that have an own value, also one
+    /// that is the same as that of the parent. `None` if the source does not show
+    /// that. The names are those of the catalogue, and the native one for a field
+    /// that it does not have.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn own_fields(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
         Ok(None)
     }
 

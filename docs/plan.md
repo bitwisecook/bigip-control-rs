@@ -70,7 +70,9 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In the lab, attach and detach the LTM policies of a virtual server (LAB-121), change the rules of an LTM policy under traffic (LAB-122), and use the managed bridge of a WAF policy with real requests (LAB-123). Each revert gives the objects back as before, over REST and tmsh.
   - [x] In fixtures and in the lab, a recovery removes the draft of an LTM policy that a lost connection left, unless another writer changed it.
   - [x] Add the public records for the rules of an LTM policy.
-  - [ ] Correct the address records of a data group (WB-097), and add the public records for data groups (LAB-124) and the managed DNS bridge (LAB-125, which passes). LAB-75 and LAB-76 show only the raw forms.
+  - [x] Refuse an entry whose name BIG-IP writes in another form: a record of an address data group, or a pool member with a service name as its port. Add the public records for data groups and the managed DNS bridge (LAB-125).
+  - [x] In the lab, a preview refuses these names over REST and tmsh and gives the form to use (WB-097, WB-098). A record without data gets data and goes back.
+  - [ ] Add the public record for the write that removes the data of a record.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -186,6 +188,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
 - [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal.
 - [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population.
+  - [ ] Verify that a failover serves the changed WAF and Access policies. This needs an HA pair in which both guests have LTM, ASM and APM.
 - [ ] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
 - [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
@@ -195,6 +198,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main at `de6b4199`. REST has no source for a whole configuration. Confirm published sibling pins, including a control tag at the acceptance gate, before implementation. Verify archive, REST and tmsh projection parity, absent and unknown fields, source metadata, and existing local text mutation behavior.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
+  - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
   - [ ] Verify the installed package in clean TypeScript consumer projects. Check package-name imports, strict compilation, invalid options, narrowing for readiness, previews, outcomes and errors, and counters beyond `2^53`. For onboarding and workloads, verify caller request ID recovery after cancellation or a lost acknowledgement, with device-effect counts and no secret re-resolution where applicable.
 
 ### Final cleanup and documentation review

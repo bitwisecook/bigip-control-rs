@@ -12,6 +12,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::time::Duration;
 
 use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::codec::tmsh::TmshCodec;
@@ -19,11 +20,11 @@ use bigip_adaptor::ordered::{Driver, Ordered};
 use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
 use bigip_adaptor::{Appliance, Batch, Bound, DeviceIdentity, ReadPlan, Source, Writes};
 use bigip_call::secret::SecretToken;
-use bigip_call::{Call, Class, Problem};
-use bigip_execution::{Executor, MemoryStore, RunState};
+use bigip_call::{Call, Class, Problem, RunRef};
+use bigip_execution::{DraftLeft, Executor, LATE_COMMIT, MemoryStore, RunRecord, RunState, Store};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Edit, FieldPath};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 
 const POOL: &str = "/P/checkout";
 const WEB1: &str = "/P/web1:8443";
@@ -294,6 +295,8 @@ fn a_refused_switch_preserves_the_prior_group_and_does_not_replay_either_write()
     let (code, message) = record.cause.as_ref().unwrap();
     assert_eq!(code, "bigip.rest.400");
     assert!(message.starts_with("after 1 of 2 units committed:"));
+    let left = format!("; not completed: change ltm monitor http {PROBE}");
+    assert!(message.contains(&left), "{message}");
     assert!(!message.contains("dummy-one"));
     assert_eq!(record.locks.len(), keys.len());
     assert!(
@@ -343,6 +346,188 @@ fn a_refused_switch_preserves_the_prior_group_and_does_not_replay_either_write()
     let reopened = Executor::new(&store, &appliance);
     assert_eq!(reopened.drive(&call, &run).unwrap(), record);
     assert_eq!(device.state().log, log);
+}
+
+struct NoStore;
+
+impl Recorder for NoStore {
+    fn receipt(&self, _: &str, _: &Receipt) -> Result<(), Problem> {
+        Ok(())
+    }
+}
+
+/// A run that committed its first unit and waits before its switch.
+struct Prepared {
+    device: Device,
+    appliance: Appliance,
+    store: MemoryStore,
+    run: RunRef,
+}
+
+impl Prepared {
+    fn new() -> Self {
+        let device = device();
+        let appliance = appliance(&device);
+        let call = Call::new();
+        let keys = [pool(POOL), ObjectRef::new("ltm/monitor/http", PROBE)];
+        let view = appliance.load(&call, &keys).unwrap();
+        let edits = edits();
+        let preview = appliance
+            .qualify(&call, &appliance.preview(&view, &edits), &edits)
+            .unwrap();
+        let store = MemoryStore::default();
+        let executor = Executor::new(&store, &appliance);
+        let hold = Duration::from_secs(300);
+        let run = executor.prepare("req-1", &preview, &edits, hold).unwrap();
+        let record = executor.drive(&call, &run).unwrap();
+        assert_eq!((record.state, record.done), (RunState::Prepared, 1));
+        Self {
+            device,
+            appliance,
+            store,
+            run,
+        }
+    }
+
+    fn executor(&self) -> Executor<'_> {
+        Executor::new(&self.store, &self.appliance)
+    }
+
+    fn record(&self) -> RunRecord {
+        self.executor().status(&self.run).unwrap()
+    }
+
+    fn change(&self, change: impl FnOnce(&mut RunRecord)) {
+        let mut record = self.record();
+        change(&mut record);
+        self.store.put(&record).unwrap();
+    }
+
+    /// The owner of each fence on the device, sorted.
+    fn fences(&self) -> Vec<String> {
+        let state = self.device.state();
+        let fences = state.data_groups.iter();
+        let mut owners: Vec<_> = fences
+            .filter(|(name, _)| name.contains("bigip_fence_"))
+            .flat_map(|(_, group)| group.0.keys().cloned())
+            .collect();
+        owners.sort();
+        owners
+    }
+
+    fn recover(&self, late_commit: Duration) {
+        self.executor().recover(&Call::new(), late_commit).unwrap();
+    }
+
+    /// The fences of the run stay for the time of a late commit, then go. Those
+    /// of `others` stay.
+    fn gives_up_its_fences(&self, state: RunState, own: usize, others: &[&str]) {
+        assert_eq!(self.record().state, state, "{:#?}", self.record());
+        assert_eq!(self.fences().len(), own + others.len());
+        self.recover(LATE_COMMIT);
+        assert_eq!(self.fences().len(), own + others.len());
+        assert!(!self.record().released);
+        self.recover(Duration::ZERO);
+        assert_eq!(self.fences(), others);
+        assert!(self.record().released);
+    }
+}
+
+#[test]
+fn a_committed_run_gives_up_its_fences() {
+    let one = Prepared::new();
+    one.executor().proceed(&Call::new(), &one.run).unwrap();
+    one.gives_up_its_fences(RunState::Committed, 2, &[]);
+}
+
+#[test]
+fn a_run_with_a_refused_switch_gives_up_the_fences_of_its_prepare() {
+    let one = Prepared::new();
+    one.device.state().refuse_passwords = true;
+    one.executor().proceed(&Call::new(), &one.run).unwrap();
+    one.gives_up_its_fences(RunState::Refused, 1, &[]);
+}
+
+#[test]
+fn a_stopped_run_gives_up_the_fences_of_its_prepare() {
+    let one = Prepared::new();
+    one.executor().stop(&one.run).unwrap();
+    one.gives_up_its_fences(RunState::Stopped, 1, &[]);
+}
+
+#[test]
+fn a_run_that_ends_at_its_hold_limit_gives_up_the_fences_of_its_prepare() {
+    let one = Prepared::new();
+    one.change(|record| record.held_until = Some(1));
+    one.executor().keep(&Call::new(), &one.run).unwrap();
+    one.gives_up_its_fences(RunState::NotCommitted, 1, &[]);
+}
+
+#[test]
+fn a_run_that_lost_the_race_leaves_the_fence_of_the_winner() {
+    let one = Prepared::new();
+    let switch = Unit::from_json(&one.record().units[1]).unwrap();
+    // The commit of the switch comes to the device after that of the rival.
+    let commit = "/mgmt/tm/transaction";
+    one.device.fault_at("PATCH", commit, Point::AfterSend);
+    let record = one.executor().proceed(&Call::new(), &one.run).unwrap();
+    assert_eq!(record.state, RunState::InDoubt, "{record:#?}");
+    let rival = RestCodec::with_secrets(one.device.clone(), resolver());
+    let won = rival.submit(&Call::new(), &switch, "rival", "rival.1", &NoStore);
+    assert!(matches!(won, Outcome::Committed { .. }), "{won:?}");
+    one.recover(LATE_COMMIT);
+    one.gives_up_its_fences(RunState::LostRace, 1, &["rival.1"]);
+}
+
+#[test]
+fn a_satisfied_run_gives_up_the_fences_of_its_prepare() {
+    let one = Prepared::new();
+    one.executor().stop(&one.run).unwrap();
+    one.change(|record| record.state = RunState::Satisfied);
+    one.gives_up_its_fences(RunState::Satisfied, 1, &[]);
+}
+
+#[test]
+fn a_run_without_a_final_state_keeps_its_fences() {
+    let one = Prepared::new();
+    one.recover(Duration::ZERO);
+    assert_eq!(one.record().state, RunState::Prepared);
+    assert_eq!(one.fences().len(), 1);
+    // The reply of the commit is lost, and the device does not say what became
+    // of it.
+    let commit = "/mgmt/tm/transaction";
+    one.device.fault_at("PATCH", commit, Point::AfterSend);
+    let record = one.executor().proceed(&Call::new(), &one.run).unwrap();
+    assert_eq!(record.state, RunState::InDoubt, "{record:#?}");
+    for _ in 0..8 {
+        one.device.fault("GET", commit, false);
+    }
+    one.recover(Duration::ZERO);
+    assert_eq!(one.record().state, RunState::InDoubt);
+    assert_eq!(one.fences().len(), 1);
+    assert!(!one.record().released);
+}
+
+#[test]
+fn a_run_whose_draft_is_still_to_be_removed_keeps_its_fences() {
+    let one = Prepared::new();
+    one.executor().stop(&one.run).unwrap();
+    one.change(|record| record.draft_left = Some(DraftLeft::NotRemoved));
+    one.recover(Duration::ZERO);
+    assert_eq!(one.record().draft_left, None);
+    assert_eq!(one.fences().len(), 1);
+    one.gives_up_its_fences(RunState::Stopped, 1, &[]);
+}
+
+#[test]
+fn a_run_without_the_time_of_its_commit_waits_from_the_first_recovery() {
+    let one = Prepared::new();
+    one.executor().stop(&one.run).unwrap();
+    one.change(|record| record.committed_at = None);
+    one.recover(Duration::ZERO);
+    assert_eq!(one.fences().len(), 1);
+    assert!(one.record().committed_at.is_some());
+    one.gives_up_its_fences(RunState::Stopped, 1, &[]);
 }
 
 #[test]

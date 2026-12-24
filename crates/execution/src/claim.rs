@@ -103,7 +103,9 @@ impl Claim {
     fn is_reverted_by(&self, run: Option<&str>) -> bool {
         self.creation.as_ref().is_some_and(|creation| {
             !creation.pending
-                && run == Some(crate::run_id(&format!("revert-{}", creation.run)).as_str())
+                && run.is_some_and(|run| {
+                    crate::revert_requests(&creation.run).any(|one| crate::run_id(&one) == run)
+                })
         })
     }
 

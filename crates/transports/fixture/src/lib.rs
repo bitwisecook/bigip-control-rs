@@ -317,6 +317,9 @@ pub struct State {
     pub virtual_fields: BTreeMap<String, serde_json::Map<String, Value>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
+    /// The names in REST of the own fields of a profile, by full path. A read
+    /// without the other fields shows only these.
+    pub own: BTreeMap<String, Vec<String>>,
     /// The firewall policies and their compiler.
     pub firewall: firewall::Firewall,
     /// The reply to a GET of each of these paths, without its query, in
@@ -2204,7 +2207,12 @@ impl State {
                 )
             }
             ("GET", r) if gtm::route(r).is_some() => match gtm::get(&self.gtm, r) {
-                Some(Ok(value)) => reply(200, &value),
+                Some(Ok(mut value)) => {
+                    if request.path.ends_with("?options=non-default-properties") {
+                        plain::leave_followed(&self.own, &mut value);
+                    }
+                    reply(200, &value)
+                }
                 Some(Err((status, text))) => error(status, &text),
                 None => error(404, "not found"),
             },
@@ -2763,6 +2771,28 @@ impl Device {
         reply
     }
 
+    /// One change of a data group outside a transaction.
+    fn tmsh_group_change(&self, command: &str, words: &[String]) -> Option<TmshReply> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let [
+            verb @ ("delete" | "modify"),
+            "ltm",
+            "data-group",
+            "internal",
+            name,
+            rest @ ..,
+        ] = words.as_slice()
+        else {
+            return None;
+        };
+        let done = tmsh_group_line(&mut self.state(), "/Common", command, verb, name, rest);
+        Some(TmshReply {
+            stdout: String::new(),
+            exit: Some(i32::from(done.is_err())),
+            stderr: done.err().unwrap_or_default(),
+        })
+    }
+
     fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
@@ -2820,6 +2850,9 @@ impl Device {
             };
         }
         let words = tmsh::words(&command);
+        if let Some(reply) = self.tmsh_group_change(&command, &words) {
+            return reply;
+        }
         let name = words
             .iter()
             .skip_while(|w| *w != "pool")
@@ -2839,7 +2872,7 @@ impl Device {
         if let Some(listed) = gtm::tmsh::list(&self.state().gtm, &command) {
             return tmsh_listing(listed);
         }
-        if let Some(listed) = plain::list(&self.state().gtm, &command) {
+        if let Some(listed) = plain::list(&self.state(), &command) {
             return tmsh_listing(listed);
         }
         if let Some((_, rest)) = command.split_once("list ltm virtual ") {

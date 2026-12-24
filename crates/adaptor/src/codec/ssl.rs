@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Observation, Presence, Value};
-use bigip_planner::{Change, Edit, Plan};
+use bigip_planner::{Change, Edit, Operation, Plan};
 
 const PROFILE: &str = "ltm/profile/client-ssl";
 const SERVER: &str = "ltm/profile/server-ssl";
@@ -168,6 +168,45 @@ pub(crate) fn check(edits: &[Edit], baselines: &BTreeMap<ObjectRef, Observation>
             && let Change::Create(fields) = &mut op.inverse
         {
             fields.retain(|name, _| !SAME.contains(&&**name));
+        }
+    }
+}
+
+/// Sends the recorded token of an entry again when REST writes the list of the
+/// entries: BIG-IP erases a passphrase that the list does not have.
+pub(crate) fn repeat_tokens(edits: &[Edit], plan: &mut Plan) {
+    for edit in edits {
+        let Edit::Secret {
+            key,
+            path,
+            token,
+            recorded: Some(recorded),
+        } = edit
+        else {
+            continue;
+        };
+        let (entry, field) = match &path.0[..] {
+            [field] if is_entry(&key.kind) => (key.clone(), field),
+            [parts, name, field] if **parts == *ENTRIES => {
+                (key.clone().part(Kind::new(ENTRY), name), field)
+            }
+            _ => continue,
+        };
+        let is_other =
+            |op: &Operation| op.target.parent == entry.parent && is_entry(&op.target.kind);
+        let is_done = |op: &Operation| {
+            op.target == entry && (op.change == Change::Delete || op.field.as_ref() == Some(field))
+        };
+        if token == recorded
+            && plan.operations.iter().any(is_other)
+            && !plan.operations.iter().any(is_done)
+        {
+            plan.operations.push(Operation {
+                target: entry,
+                field: Some(field.clone()),
+                change: Change::Secret(token.clone()),
+                inverse: Change::Secret(token.clone()),
+            });
         }
     }
 }
