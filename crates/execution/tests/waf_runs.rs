@@ -7,13 +7,15 @@
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::{Appliance, Bound, Writes};
-use bigip_call::Call;
+use bigip_call::{Call, Class, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_fixture::Device;
 use serde_json::json;
 
@@ -43,7 +45,11 @@ fn device() -> Device {
 }
 
 fn appliance(device: &Device) -> Appliance {
-    let codec = RestCodec::new(device.clone());
+    over(device.clone())
+}
+
+fn over(exchange: impl HttpExchange + Clone + 'static) -> Appliance {
+    let codec = RestCodec::new(exchange);
     let writes = Writes {
         transactions: Arc::new(codec.clone()),
         source: Arc::new(codec.clone()),
@@ -170,4 +176,60 @@ fn a_lost_reply_resolves_by_the_mark_and_sends_nothing_again() {
     assert_eq!(second.state, RunState::Committed, "{second:?}");
     assert_eq!(bulk_posts(&device), 1, "the task went one time");
     assert_eq!(device.state().waf.applies, 1);
+}
+
+/// Another writer makes the signature `mine` just before the bulk task. Then no
+/// read of a signature gets a reply while `busy` is true.
+#[derive(Clone)]
+struct Busy {
+    device: Device,
+    busy: Arc<AtomicBool>,
+}
+
+impl HttpExchange for Busy {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        const SIGNATURES: &str = "/mgmt/tm/asm/signatures";
+        if request.method == "POST" && request.path == "/mgmt/tm/asm/tasks/bulk" {
+            let other = json!({"name": "mine", "rule": "content:\"other\";"});
+            let mut state = self.device.state();
+            state.waf.command("POST", SIGNATURES, &other).unwrap();
+        }
+        let read = request.method == "GET" && request.path.starts_with(SIGNATURES);
+        if read && self.busy.load(Ordering::Relaxed) && bulk_posts(&self.device) > 0 {
+            return Err(Problem::new(Class::Unavailable, "test.busy", "busy"));
+        }
+        self.device.exchange(call, request)
+    }
+}
+
+#[test]
+fn a_failed_task_without_a_readback_is_not_a_task_that_runs() {
+    let device = device();
+    let busy = Arc::new(AtomicBool::new(true));
+    let appliance = over(Busy {
+        device: device.clone(),
+        busy: Arc::clone(&busy),
+    });
+    let call = Call::new();
+    let signature = ObjectRef::new("asm/signatures", "mine");
+    let edits = vec![Edit::Add {
+        key: signature.clone(),
+        fields: BTreeMap::from([("rule".into(), Value::Text("content:\"mine\";".into()))]),
+    }];
+    let view = appliance.load(&call, &[signature]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance);
+    let run = executor.admit("req-busy", &preview, &edits).unwrap();
+    let first = executor.drive(&call, &run).unwrap();
+    assert_eq!(first.state, RunState::InDoubt, "{first:?}");
+    let code = |cause: &Option<(String, String)>| cause.clone().unwrap_or_default().0;
+    assert_eq!(code(&first.cause), "test.busy");
+    busy.store(false, Ordering::Relaxed);
+    let second = executor.drive(&call, &run).unwrap();
+    assert_eq!(second.state, RunState::Refused, "{second:?}");
+    assert_eq!(code(&second.cause), "bigip.waf.bulk-failed");
+    assert_eq!(bulk_posts(&device), 1, "the task went one time");
 }

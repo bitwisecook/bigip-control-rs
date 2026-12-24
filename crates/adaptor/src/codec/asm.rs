@@ -32,8 +32,8 @@ use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
 use crate::port::{
-    ChangeSet, Evidence, Guarantee, Outcome, Proof, Receipt, Recorder, Step, Unit, fence_name,
-    next_check,
+    ChangeSet, Evidence, Expect, Expected, Guarantee, Outcome, Proof, Receipt, Recorder, Step,
+    Unit, fence_name, next_check,
 };
 use crate::{Batch, Native};
 
@@ -1762,6 +1762,23 @@ pub fn apply_step() -> Step {
     )
 }
 
+/// The unit with each value of a create in its after-image. The object can be
+/// there because another writer made it.
+fn with_values(unit: &Unit) -> Unit {
+    let mut unit = unit.clone();
+    for op in &unit.operations {
+        if let Change::Create(fields) = &op.change {
+            unit.expect
+                .extend(fields.iter().map(|(name, value)| Expect {
+                    target: op.target.clone(),
+                    field: Some(name.clone()),
+                    expected: Expected::Value(value.clone()),
+                }));
+        }
+    }
+    unit
+}
+
 fn is_exact(outcome: &Outcome) -> bool {
     matches!(outcome, Outcome::Committed { readback, .. }
         if readback.drift.is_empty() && readback.clear.is_empty())
@@ -2101,10 +2118,11 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .collect();
                 let undone = entities::is_undone(&unit.key.kind);
                 if !undone {
-                    match crate::port::verify(self, call, unit, attempt) {
+                    match crate::port::verify(self, call, &with_values(unit), attempt) {
                         // The service kept the whole change.
                         done @ Outcome::Committed { .. } if is_exact(&done) => return Some(done),
-                        Outcome::InDoubt { .. } => return None,
+                        // The cause says why nothing shows what the service kept.
+                        doubt @ Outcome::InDoubt { .. } => return Some(doubt),
                         _ => {}
                     }
                 }

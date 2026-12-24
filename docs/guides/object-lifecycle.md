@@ -94,6 +94,16 @@ continues the run. If the run was a change with the activation `copy` and it
 stopped before the switch, traffic is still on the original. The same change in
 a new run uses the unfinished copy.
 
+BIG-IP makes a change of a WAF policy in a task. A run ends `InDoubt` with
+`bigip.waf.bulk-running` when the task did not end in 120 seconds, for example
+because another program also uses the WAF service. The change or the revert has
+not failed. Call `adaptor.recover()` later: it reads the same task again, and does
+not send the change again. A task that failed gives the state `refused` with
+`bigip.waf.bulk-failed`.
+
+A revert gives a WAF signature its settings back. BIG-IP also counts the changes of
+a signature in its `revision`, and a revert is one more change.
+
 After a change of a WAF policy with the activation `copy`, the rules of the LTM
 policies name the copy. A transaction can still name the original in the
 `actions` of such a rule. The rule then keeps the copy, and the preview has the
