@@ -88,6 +88,24 @@ impl PyFixture {
         );
     }
 
+    /// Adds a firewall policy that is in effect. Each rule accepts the
+    /// addresses of one list, as (rule, list). With `on_demand`, the compile
+    /// and the deploy each wait for a run.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a Python list arrives by value"
+    )]
+    fn add_firewall_policy(&self, name: &str, rules: Vec<(String, String)>, on_demand: bool) {
+        let rules: Vec<_> = rules.iter().map(|(r, l)| (r.as_str(), l.as_str())).collect();
+        self.0.add_firewall_policy(name, &rules);
+        self.0.state().firewall.on_demand = [on_demand; 2];
+    }
+
+    /// The address lists in effect for a rule of a firewall policy.
+    fn enforced_lists(&self, policy: &str, rule: &str) -> Vec<String> {
+        self.0.enforced_lists(policy, rule)
+    }
+
     /// Adds a virtual server that uses `profile`, so traffic uses it.
     fn serve(&self, virtual_server: &str, profile: &str) {
         self.0
