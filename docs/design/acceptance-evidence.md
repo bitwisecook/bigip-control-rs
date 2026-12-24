@@ -226,7 +226,10 @@ patch makes the run invalid for this item.
 
 It needs lab1 and lab2 with LTM, ASM and APM, a test client and a test server.
 On 2026-12-23 lab2 had LTM only, so save the state of both guests, then provision
-the modules. If the pair cannot have both modules, stop and report it.
+the modules. Both licences have the Best Bundle and APM, as on lab3, which runs ASM.
+Provision lab2 first: it has 16 GB, and it already swaps 1.3 GB with LTM only. Go
+on when all daemons run and the swap stays level. If the pair cannot have both
+modules, stop and report it.
 
 Open lab1 and lab2 as two separate authorities, without a group reservation. This
 build has no public record for a deferred switch of a ConfigSync group, and a
