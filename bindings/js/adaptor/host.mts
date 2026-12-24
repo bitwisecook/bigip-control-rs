@@ -241,6 +241,8 @@ export interface Native {
   viewVariableRange(view: ViewHandle, at: ObjectIndex): Result<RawVariableRange>;
   viewIsPair(certificateView: ViewHandle, certificate: ObjectIndex, keyView: ViewHandle, key: ObjectIndex): Result<boolean>;
   declaredView(document: string): Result<RawView>;
+  documentView(engine: string, document: string): Result<RawView>;
+  viewDocumentObject(view: ViewHandle, pointer: string, index: number): Result<RawKey | null>;
   viewDeclared(view: ViewHandle, index: number): Result<RawKey>;
   interfaceModule(module: string): Result<string>;
 }

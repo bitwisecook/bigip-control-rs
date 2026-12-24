@@ -21,7 +21,7 @@ import type { View } from "../adaptor/view.mjs";
 import { BaselineDrafts, baselineReads, reports } from "../baseline/baseline.mjs";
 import type {
   FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, OnboardingDocument, OnboardingExtension,
-  OnboardingPreview, OnboardingTask, Readiness, SoftwareInventory,
+  OnboardingChanges, OnboardingPreview, OnboardingTask, Readiness, SoftwareInventory,
 } from "../baseline/baseline.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
@@ -75,6 +75,15 @@ export class Baseline extends BaselineDrafts<Draft> {
    */
   onboardingPreview(document: OnboardingDocument, options?: SyncOptions): OnboardingPreview {
     return block(options, this.#reads.onboardingPreview(document), reports.onboardingPreview);
+  }
+
+  /**
+   * Reads the objects that this document names, and gives the values of now and after for each native field that the
+   * document sets. It changes nothing. The engine also changes objects that the document does not name, so read
+   * `onboardingPreview` too.
+   */
+  onboardingChanges(document: OnboardingDocument, options?: SyncOptions): OnboardingChanges {
+    return block(options, this.#reads.onboardingChanges(document), reports.onboardingChanges);
   }
 
   /** Reads the result of one Declarative Onboarding task, from the ID that the extension gave. */

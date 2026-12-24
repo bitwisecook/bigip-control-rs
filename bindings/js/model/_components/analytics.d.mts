@@ -448,8 +448,7 @@ export type ApplicationSecurityReportSpec<S extends $.Scope = $.Scope> = {
     | "url"
     | "virus"
     | "username"
-    | "policy"
-    | "response-code"
+    | "policy response-code"
   >;
 };
 
