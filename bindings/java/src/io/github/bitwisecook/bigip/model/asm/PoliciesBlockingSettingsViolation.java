@@ -8,16 +8,16 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * asm/policies/blocking-settings/violations.
  *
  * <p>Kind <code>asm/policies/blocking-settings/violations</code>. Access: refer.
  */
-public final class PoliciesBlockingSettingsViolation extends TypedObject {
+public final class PoliciesBlockingSettingsViolation extends TypedObject
+        implements Named<PoliciesBlockingSettingsViolation> {
     /** The kind. */
     public static final String KIND = "asm/policies/blocking-settings/violations";
 
@@ -25,22 +25,13 @@ public final class PoliciesBlockingSettingsViolation extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PoliciesBlockingSettingsViolation(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PoliciesBlockingSettingsViolation> allIn(View view) {
-        return all(view, KIND, PoliciesBlockingSettingsViolation::new);
+    public PoliciesBlockingSettingsViolation(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

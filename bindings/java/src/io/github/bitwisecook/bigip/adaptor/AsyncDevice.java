@@ -5,11 +5,18 @@ package io.github.bitwisecook.bigip.adaptor;
 
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
+import io.github.bitwisecook.bigip.Json;
 import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.TypedObject;
 
 /**
  * The async form of {@link Device}. {@link #key} and {@link #transaction} do no I/O, so they are
@@ -53,21 +60,30 @@ public final class AsyncDevice {
      */
     public BigipFuture<View> load(LoadOptions options) {
         Objects.requireNonNull(options, "options");
-        var kind = options.kind().map(text -> NativeText.encode(text, "kind")).orElse(null);
+        var kinds = ToNative.texts(options.kinds(), "kind");
         var texts = ToNative.keys(options.keys());
         var follow = ToNative.texts(options.follow(), "link path");
-        boolean whole = options.whole();
+        boolean whole = options.whole(), partial = options.partial();
         return NativeCall.start(executor, call -> FromNative.ownedView(
-            handle.use(pointer -> Native.deviceLoad(pointer, kind, texts, follow, whole, call))));
+            handle.use(pointer -> Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, call))));
     }
 
     /**
-     * Loads every object of a kind.
+     * Loads every object of some classes.
      *
-     * @param kind catalogue kind
+     * @param types classes, such as {@code Virtual.class}
      * @return the view
      */
-    public BigipFuture<View> load(String kind) { return load(LoadOptions.kind(kind)); }
+    @SafeVarargs
+    public final BigipFuture<View> load(Class<? extends TypedObject>... types) { return load(LoadOptions.of(types)); }
+
+    /**
+     * Loads every object of some kinds.
+     *
+     * @param kinds catalogue kinds
+     * @return the view
+     */
+    public BigipFuture<View> load(String... kinds) { return load(LoadOptions.kinds(kinds)); }
 
     /**
      * Loads objects by key.
@@ -76,6 +92,58 @@ public final class AsyncDevice {
      * @return the view
      */
     public BigipFuture<View> load(Key... keys) { return load(LoadOptions.keys(List.of(keys))); }
+
+    /**
+     * Loads objects by their class and name.
+     *
+     * @param targets the objects, or their names, such as {@code Ref.to(Pool.class, "/Shop/web")}
+     * @return the view
+     */
+    public BigipFuture<View> load(Target... targets) {
+        return load(LoadOptions.keys(Arrays.stream(targets).map(Target::ref).toList()));
+    }
+
+    @FunctionalInterface
+    private interface Report {
+        byte[] read(long device, long call);
+    }
+
+    /** Reads a JSON object, or {@code null}, of the device. */
+    private <T> BigipFuture<T> report(Report report, Function<Map<?, ?>, T> make) {
+        return NativeCall.start(executor, call -> {
+            try {
+                var json = NativeText.decode(handle.use(pointer -> report.read(pointer, call)));
+                return make.apply((Map<?, ?>) Json.read(json));
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
+    /**
+     * Reads the version and the build. It is one small read, so it also shows if the device answers.
+     *
+     * @return the version and the build. An archive gives an
+     *     {@link io.github.bitwisecook.bigip.errors.UnsupportedException}
+     */
+    public BigipFuture<DeviceIdentity> identity() {
+        return report(Native::deviceIdentity, fields ->
+            new DeviceIdentity((String) fields.get("version"), (String) fields.get("build")));
+    }
+
+    /**
+     * Reads what the account of the first connection can see.
+     *
+     * @return the access, or empty for a device without an account, such as an archive
+     */
+    public BigipFuture<Optional<AccountAccess>> access() {
+        return report(Native::deviceAccess, fields -> Optional.ofNullable(fields).map(access -> {
+            var roles = new LinkedHashMap<String, String>();
+            ((Map<?, ?>) access.get("roles")).forEach((partition, role) -> roles.put((String) partition, (String) role));
+            return new AccountAccess((String) access.get("account"), (String) access.get("shell"), roles,
+                (Boolean) access.get("sees_all_partitions"));
+        }));
+    }
 
     /**
      * Reads statistics joined to a loaded view of this device.

@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.zonerunner;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>zonerunner/options</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class OptionsEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public OptionsEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public OptionsEdit(Draft tx, Named<Options> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -44,55 +42,83 @@ public final class OptionsEdit extends Edit {
      * Sets: Recursion.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRecursion(boolean value) {
-        change("recursion", Value.of(value));
+    public OptionsEdit setRecursion(boolean value) {
+        change("recursion", value);
+        return this;
     }
 
-    /** Clears <code>recursion</code>: the field takes its default. */
-    public void clearRecursion() {
+    /**
+     * Clears <code>recursion</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public OptionsEdit clearRecursion() {
         clearField("recursion");
+        return this;
     }
 
     /**
      * Sets: Version answer.
      *
-     * @param value the value. Null is refused: call <code>clearVersion</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setVersion(String value) {
-        change("version", value, "clearVersion");
+    public OptionsEdit setVersion(String value) {
+        change("version", value);
+        return this;
     }
 
-    /** Clears <code>version</code>: the field takes its default. */
-    public void clearVersion() {
+    /**
+     * Clears <code>version</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public OptionsEdit clearVersion() {
         clearField("version");
+        return this;
     }
 
     /**
      * Sets: Maximum journal size.
      *
-     * @param value the value. Null is refused: call <code>clearMaxJournalSize</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMaxJournalSize(String value) {
-        change("max-journal-size", value, "clearMaxJournalSize");
+    public OptionsEdit setMaxJournalSize(String value) {
+        change("max-journal-size", value);
+        return this;
     }
 
-    /** Clears <code>max-journal-size</code>: the field takes its default. */
-    public void clearMaxJournalSize() {
+    /**
+     * Clears <code>max-journal-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public OptionsEdit clearMaxJournalSize() {
         clearField("max-journal-size");
+        return this;
     }
 
     /**
      * Sets: Check integrity.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckIntegrity(boolean value) {
-        change("check-integrity", Value.of(value));
+    public OptionsEdit setCheckIntegrity(boolean value) {
+        change("check-integrity", value);
+        return this;
     }
 
-    /** Clears <code>check-integrity</code>: the field takes its default. */
-    public void clearCheckIntegrity() {
+    /**
+     * Clears <code>check-integrity</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public OptionsEdit clearCheckIntegrity() {
         clearField("check-integrity");
+        return this;
     }
 }

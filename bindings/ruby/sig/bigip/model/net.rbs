@@ -204,9 +204,11 @@ module BigIP
 
         # feature-disabled. Default: <tt>false</tt>.
         def feature_disabled: () -> bool?
+        def feature_disabled?: () -> bool
 
         # feature-enabled. Default: <tt>false</tt>.
         def feature_enabled: () -> bool?
+        def feature_enabled?: () -> bool
 
         # precedence. Default: <tt>8021p-only</tt>.
         def precedence: () -> String?
@@ -275,6 +277,9 @@ module BigIP
 
         # round-robin-mode. Default: <tt>global</tt>.
         def round_robin_mode: () -> String?
+
+        # icmp-monitor-priority.
+        def icmp_monitor_priority: () -> String?
       end
 
       # net/dns-resolver.
@@ -283,6 +288,9 @@ module BigIP
       class DnsResolver < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DnsResolverLinks
 
         # answer-default-zones. Default: <tt>no</tt>.
         def answer_default_zones: () -> String?
@@ -306,7 +314,7 @@ module BigIP
         def randomize_query_name_case: () -> String?
 
         # route-domain.
-        def route_domain: () -> String?
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
 
         # type. Default: <tt>cache-resolver</tt>.
         def `type`: () -> String?
@@ -322,6 +330,26 @@ module BigIP
 
         # use-udp. Default: <tt>yes</tt>.
         def use_udp: () -> String?
+
+        # nameserver-min-rtt.
+        def nameserver_min_rtt: () -> Integer?
+
+        # nameserver-ttl.
+        def nameserver_ttl: () -> Integer?
+
+        # outbound-msg-retry.
+        def outbound_msg_retry: () -> Integer?
+
+        # prefetch.
+        def prefetch: () -> String?
+
+        # qname-minimisation.
+        def qname_minimisation: () -> String?
+      end
+
+      # The state of each link of a <tt>net/dns-resolver</tt>.
+      class DnsResolverLinks < ::BigIP::Model::ObjectLinks
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
       # net/dns-validating-resolver.
@@ -419,9 +447,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # flow-control. Default: <tt>tx-rx</tt>.
         def flow_control: () -> String?
@@ -494,6 +524,7 @@ module BigIP
 
         # stp-reset. Default: <tt>false</tt>.
         def stp_reset: () -> bool?
+        def stp_reset?: () -> bool
 
         # vendor.
         def vendor: () -> String?
@@ -506,6 +537,12 @@ module BigIP
 
         # vendor-revision.
         def vendor_revision: () -> String?
+
+        # lacp-port-priority.
+        def lacp_port_priority: () -> Integer?
+
+        # link-traps-enabled.
+        def link_traps_enabled: () -> String?
       end
 
       # net/interface-cos.
@@ -547,6 +584,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpsecIkeDaemonLinks
+
         # description.
         def description: () -> String?
 
@@ -560,10 +600,15 @@ module BigIP
         def log_level: () -> String?
 
         # log-publisher.
-        def log_publisher: () -> String?
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # natt-keep-alive. Default: <tt>0</tt>.
         def natt_keep_alive: () -> Integer?
+      end
+
+      # The state of each link of a <tt>net/ipsec/ike-daemon</tt>.
+      class IpsecIkeDaemonLinks < ::BigIP::Model::ObjectLinks
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # net/ipsec/ike-peer.
@@ -572,6 +617,9 @@ module BigIP
       class IpsecIkePeer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> IpsecIkePeerLinks
 
         # app-service.
         def app_service: () -> String?
@@ -598,10 +646,10 @@ module BigIP
         def mode: () -> String?
 
         # my-cert-file.
-        def my_cert_file: () -> String?
+        def my_cert_file: () -> (::BigIP::Model::Sys::FileSslCert)?
 
         # my-cert-key-file.
-        def my_cert_key_file: () -> String?
+        def my_cert_key_file: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # my-cert-key-passphrase.
         def my_cert_key_passphrase: () -> String?
@@ -670,7 +718,61 @@ module BigIP
         def verify_cert: () -> String?
 
         # version. Default: <tt>v1</tt>.
-        def version: () -> String?
+        def version: () -> Array[:v1 | :v2 | String]?
+
+        # ip4-dhcp.
+        def ip4_dhcp: () -> String?
+
+        # ip4-dns.
+        def ip4_dns: () -> String?
+
+        # ip6-dhcp.
+        def ip6_dhcp: () -> String?
+
+        # ip6-dns.
+        def ip6_dns: () -> String?
+
+        # is-access-ipsec.
+        def is_access_ipsec: () -> String?
+
+        # local-port.
+        def local_port: () -> Integer?
+
+        # ocsp-ha-reauth.
+        def ocsp_ha_reauth: () -> Integer?
+
+        # ocsp-jitter-percent.
+        def ocsp_jitter_percent: () -> Integer?
+
+        # ocsp-lifetime.
+        def ocsp_lifetime: () -> Integer?
+
+        # ocsp-reauth-fail-open.
+        def ocsp_reauth_fail_open: () -> String?
+
+        # peer-dynamic-ip.
+        def peer_dynamic_ip: () -> String?
+
+        # phase1-encrypt-algorithms.
+        def phase1_encrypt_algorithms: () -> Array[String]?
+
+        # phase1-hash-algorithms.
+        def phase1_hash_algorithms: () -> Array[String]?
+
+        # phase1-perfect-forward-secrecies.
+        def phase1_perfect_forward_secrecies: () -> Array[String]?
+
+        # prfs.
+        def prfs: () -> Array[String]?
+
+        # remote-port.
+        def remote_port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>net/ipsec/ike-peer</tt>.
+      class IpsecIkePeerLinks < ::BigIP::Model::ObjectLinks
+        def my_cert_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def my_cert_key_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
       end
 
       # net/ipsec/ike-sa.
@@ -738,6 +840,18 @@ module BigIP
 
         # tunnel-remote-address.
         def tunnel_remote_address: () -> String?
+
+        # ike-phase2-auth-algorithms.
+        def ike_phase2_auth_algorithms: () -> Array[String]?
+
+        # ike-phase2-encrypt-algorithms.
+        def ike_phase2_encrypt_algorithms: () -> Array[String]?
+
+        # ike-phase2-perfect-forward-secrecies.
+        def ike_phase2_perfect_forward_secrecies: () -> Array[String]?
+
+        # is-access-ipsec.
+        def is_access_ipsec: () -> String?
       end
 
       # net/ipsec/ipsec-sa.
@@ -817,6 +931,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpsecTrafficSelectorLinks
+
         # action. Default: <tt>protect</tt>.
         def action: () -> String?
 
@@ -839,7 +956,7 @@ module BigIP
         def ip_protocol: () -> Integer?
 
         # ipsec-policy.
-        def ipsec_policy: () -> String?
+        def ipsec_policy: () -> (::BigIP::Model::Net::IpsecIpsecPolicy)?
 
         # order.
         def order: () -> Integer?
@@ -852,6 +969,14 @@ module BigIP
 
         # source-port.
         def source_port: () -> Integer?
+
+        # is-access-ipsec.
+        def is_access_ipsec: () -> String?
+      end
+
+      # The state of each link of a <tt>net/ipsec/traffic-selector</tt>.
+      class IpsecTrafficSelectorLinks < ::BigIP::Model::ObjectLinks
+        def ipsec_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::IpsecIpsecPolicy]
       end
 
       # net/ipv6-subscriber-prefix.
@@ -887,9 +1012,11 @@ module BigIP
 
         # disabled. Default: <tt>false</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>false</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # max-neighbors-per-port. Default: <tt>10</tt>.
         def max_neighbors_per_port: () -> Integer?
@@ -1036,6 +1163,7 @@ module BigIP
 
         # ack. Default: <tt>false</tt>.
         def ack: () -> bool?
+        def ack?: () -> bool
 
         # check-staged. Default: <tt>disable</tt>.
         def check_staged: () -> String?
@@ -1048,15 +1176,18 @@ module BigIP
 
         # fin. Default: <tt>false</tt>.
         def fin: () -> bool?
+        def fin?: () -> bool
 
         # protocol. Default: <tt>ip</tt>.
         def protocol: () -> String?
 
         # push. Default: <tt>false</tt>.
         def push: () -> bool?
+        def push?: () -> bool
 
         # rst. Default: <tt>false</tt>.
         def rst: () -> bool?
+        def rst?: () -> bool
 
         # src-addr.
         def src_addr: () -> String?
@@ -1069,6 +1200,7 @@ module BigIP
 
         # syn. Default: <tt>false</tt>.
         def syn: () -> bool?
+        def syn?: () -> bool
 
         # trigger-log. Default: <tt>disable</tt>.
         def trigger_log: () -> String?
@@ -1078,6 +1210,7 @@ module BigIP
 
         # urg. Default: <tt>false</tt>.
         def urg: () -> bool?
+        def urg?: () -> bool
       end
 
       # net/port-list.
@@ -1095,11 +1228,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PortMirrorLinks
+
         # app-service.
         def app_service: () -> String?
 
         # interfaces.
-        def interfaces: () -> Array[String]?
+        def interfaces: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Interface]
+      end
+
+      # The state of each link of a <tt>net/port-mirror</tt>.
+      class PortMirrorLinks < ::BigIP::Model::ObjectLinks
+        def interfaces: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Interface]]
       end
 
       # net/rate-shaping/class.
@@ -1289,6 +1430,7 @@ module BigIP
 
         # blackhole.
         def blackhole: () -> bool?
+        def blackhole?: () -> bool
 
         # description.
         def description: () -> String?
@@ -1318,6 +1460,9 @@ module BigIP
       class RouteDomain < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainLinks
 
         # app-service.
         def app_service: () -> String?
@@ -1380,7 +1525,12 @@ module BigIP
         def undefined: () -> String?
 
         # vlans.
-        def vlans: () -> Array[String]?
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
+      end
+
+      # The state of each link of a <tt>net/route-domain</tt>.
+      class RouteDomainLinks < ::BigIP::Model::ObjectLinks
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
       end
 
       # net/route-domain/fw-active.
@@ -1580,12 +1730,15 @@ module BigIP
 
         # disabled. Default: <tt>false</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>false</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # managed. Default: <tt>false</tt>.
         def managed: () -> bool?
+        def managed?: () -> bool
 
         # max-interval. Default: <tt>600</tt>.
         def max_interval: () -> Integer?
@@ -1598,9 +1751,11 @@ module BigIP
 
         # no-other-config. Default: <tt>false</tt>.
         def no_other_config: () -> bool?
+        def no_other_config?: () -> bool
 
         # other-config. Default: <tt>false</tt>.
         def other_config: () -> bool?
+        def other_config?: () -> bool
 
         # tm-partition.
         def tm_partition: () -> String?
@@ -1616,6 +1771,7 @@ module BigIP
 
         # unmanaged. Default: <tt>false</tt>.
         def unmanaged: () -> bool?
+        def unmanaged?: () -> bool
 
         # vlan.
         def vlan: () -> String?
@@ -1636,18 +1792,22 @@ module BigIP
 
         # autonomous. Default: <tt>true</tt>.
         def autonomous: () -> bool?
+        def autonomous?: () -> bool
 
         # description.
         def description: () -> String?
 
         # not-autonomous. Default: <tt>true</tt>.
         def not_autonomous: () -> bool?
+        def not_autonomous?: () -> bool
 
         # not-on-link. Default: <tt>true</tt>.
         def not_on_link: () -> bool?
+        def not_on_link?: () -> bool
 
         # on-link. Default: <tt>true</tt>.
         def on_link: () -> bool?
+        def on_link?: () -> bool
 
         # preferred-lifetime. Default: <tt>604800</tt>.
         def preferred_lifetime: () -> Integer?
@@ -1816,10 +1976,28 @@ module BigIP
 
       # net/routing/profile/bgp.
       #
-      # Kind <tt>net/routing/profile/bgp</tt>. Access: refer.
+      # Kind <tt>net/routing/profile/bgp</tt>. Access: read.
       class RoutingProfileBgp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # adj-out.
+        def adj_out: () -> String?
+
+        # aggregate-nexthop-check.
+        def aggregate_nexthop_check: () -> String?
+
+        # as-local-count.
+        def as_local_count: () -> Integer?
+
+        # bgp-multiple-instance.
+        def bgp_multiple_instance: () -> String?
+
+        # extended-asn-cap.
+        def extended_asn_cap: () -> String?
+
+        # router-id.
+        def router_id: () -> String?
       end
 
       # net/routing/route-map.
@@ -1853,6 +2031,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SelfLinks
+
         # address.
         def address: () -> String?
 
@@ -1884,13 +2065,13 @@ module BigIP
         def service_policy: () -> String?
 
         # traffic-group.
-        def traffic_group: () -> String?
+        def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
 
         # unit.
         def unit: () -> Integer?
 
         # vlan.
-        def vlan: () -> String?
+        def vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
 
         # fw-active. The device sets it.
         def fw_active: () -> String?
@@ -1905,6 +2086,12 @@ module BigIP
         def undefined: () -> String?
       end
 
+      # The state of each link of a <tt>net/self</tt>.
+      class SelfLinks < ::BigIP::Model::ObjectLinks
+        def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
+        def vlan: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+      end
+
       # net/self-allow.
       #
       # Kind <tt>net/self-allow</tt>. Access: read.
@@ -1913,7 +2100,7 @@ module BigIP
         ACCESS: String
 
         # defaults.
-        def defaults: () -> String?
+        def defaults: () -> Array[String]?
       end
 
       # net/self/fw-active.
@@ -2136,6 +2323,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> StpLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -2149,7 +2339,12 @@ module BigIP
         def priority: () -> Integer?
 
         # vlans.
-        def vlans: () -> Array[String]?
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Vlan]
+      end
+
+      # The state of each link of a <tt>net/stp</tt>.
+      class StpLinks < ::BigIP::Model::ObjectLinks
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
       end
 
       # net/stp-globals.
@@ -2211,6 +2406,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TrunkLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -2255,6 +2453,7 @@ module BigIP
 
         # stp-reset. Default: <tt>false</tt>.
         def stp_reset: () -> bool?
+        def stp_reset?: () -> bool
 
         # type. Default: <tt>normal</tt>.
         def `type`: () -> String?
@@ -2263,7 +2462,12 @@ module BigIP
         def working_mbr_count: () -> Integer?
 
         # interfaces.
-        def interfaces: () -> Array[String]?
+        def interfaces: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Interface]
+      end
+
+      # The state of each link of a <tt>net/trunk</tt>.
+      class TrunkLinks < ::BigIP::Model::ObjectLinks
+        def interfaces: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Interface]]
       end
 
       # net/tunnels/endpoint.
@@ -2388,11 +2592,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TunnelsGreLinks
+
         # app-service.
         def app_service: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Net::TunnelsGre)?
 
         # description.
         def description: () -> String?
@@ -2413,6 +2620,11 @@ module BigIP
         def tx_csum: () -> String?
       end
 
+      # The state of each link of a <tt>net/tunnels/gre</tt>.
+      class TunnelsGreLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsGre]
+      end
+
       # net/tunnels/ipip.
       #
       # Kind <tt>net/tunnels/ipip</tt>. Access: read.
@@ -2420,11 +2632,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TunnelsIpipLinks
+
         # app-service.
         def app_service: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Net::TunnelsIpip)?
 
         # description.
         def description: () -> String?
@@ -2439,12 +2654,20 @@ module BigIP
         def proto: () -> String?
       end
 
+      # The state of each link of a <tt>net/tunnels/ipip</tt>.
+      class TunnelsIpipLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsIpip]
+      end
+
       # net/tunnels/ipsec.
       #
       # Kind <tt>net/tunnels/ipsec</tt>. Access: read.
       class TunnelsIpsec < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> TunnelsIpsecLinks
 
         # app-service.
         def app_service: () -> String?
@@ -2459,7 +2682,12 @@ module BigIP
         def tm_partition: () -> String?
 
         # traffic-selector.
-        def traffic_selector: () -> String?
+        def traffic_selector: () -> (::BigIP::Model::Net::IpsecTrafficSelector)?
+      end
+
+      # The state of each link of a <tt>net/tunnels/ipsec</tt>.
+      class TunnelsIpsecLinks < ::BigIP::Model::ObjectLinks
+        def traffic_selector: () -> ::BigIP::Model::Link[::BigIP::Model::Net::IpsecTrafficSelector]
       end
 
       # net/tunnels/lw4o6.
@@ -2585,6 +2813,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TunnelsTunnelLinks
+
+        def _edit: (::BigIP::Transaction tx) -> TunnelsTunnelEdit
+
         # app-service.
         def app_service: () -> String?
 
@@ -2601,7 +2834,7 @@ module BigIP
         def if_index: () -> Integer?
 
         # key. Default: <tt>0</tt>.
-        def key_value: () -> Integer?
+        def key: () -> Integer?
 
         # local-address.
         def local_address: () -> String?
@@ -2616,7 +2849,7 @@ module BigIP
         def tm_partition: () -> String?
 
         # profile.
-        def profile: () -> String?
+        def profile: () -> (::BigIP::Model::KindObject)?
 
         # remote-address.
         def remote_address: () -> String?
@@ -2637,94 +2870,99 @@ module BigIP
         def use_pmtu: () -> String?
       end
 
+      # The state of each link of a <tt>net/tunnels/tunnel</tt>.
+      class TunnelsTunnelLinks < ::BigIP::Model::ObjectLinks
+        def profile: () -> ::BigIP::Model::Link[::BigIP::Model::KindObject]
+      end
+
       # The changes to one <tt>net/tunnels/tunnel</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class TunnelsTunnelEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # auto-lasthop. Default: <tt>default</tt>.
-        def auto_lasthop=: (String value) -> String
-        # Clears <tt>auto-lasthop</tt>.
+        def auto_lasthop=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>auto-lasthop</tt> its default.
         def clear_auto_lasthop: () -> self
 
         # description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
+        def description=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>description</tt> its default.
         def clear_description: () -> self
 
         # idle-timeout. Default: <tt>300</tt>.
-        def idle_timeout=: (Integer value) -> Integer
-        # Clears <tt>idle-timeout</tt>.
+        def idle_timeout=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>idle-timeout</tt> its default.
         def clear_idle_timeout: () -> self
 
         # if-index. Default: <tt>0</tt>.
-        def if_index=: (Integer value) -> Integer
-        # Clears <tt>if-index</tt>.
+        def if_index=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>if-index</tt> its default.
         def clear_if_index: () -> self
 
         # key. Default: <tt>0</tt>.
-        def key_value=: (Integer value) -> Integer
-        # Clears <tt>key</tt>.
+        def key=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>key</tt> its default.
         def clear_key: () -> self
 
         # local-address.
-        def local_address=: (String value) -> String
-        # Clears <tt>local-address</tt>.
+        def local_address=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>local-address</tt> its default.
         def clear_local_address: () -> self
 
         # mode. Default: <tt>bidirectional</tt>.
-        def mode=: (String value) -> String
-        # Clears <tt>mode</tt>.
+        def mode=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>mode</tt> its default.
         def clear_mode: () -> self
 
         # mtu. Default: <tt>0</tt>.
-        def mtu=: (Integer value) -> Integer
-        # Clears <tt>mtu</tt>.
+        def mtu=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>mtu</tt> its default.
         def clear_mtu: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # profile.
-        def profile=: (String value) -> String
-        # Clears <tt>profile</tt>.
+        def profile=: ((::BigIP::Model::KindObject | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>profile</tt> its default.
         def clear_profile: () -> self
 
         # remote-address.
-        def remote_address=: (String value) -> String
-        # Clears <tt>remote-address</tt>.
+        def remote_address=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>remote-address</tt> its default.
         def clear_remote_address: () -> self
 
         # secondary-address.
-        def secondary_address=: (String value) -> String
-        # Clears <tt>secondary-address</tt>.
+        def secondary_address=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>secondary-address</tt> its default.
         def clear_secondary_address: () -> self
 
         # tos. Default: <tt>65535</tt>.
-        def tos=: (String value) -> String
-        # Clears <tt>tos</tt>.
+        def tos=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tos</tt> its default.
         def clear_tos: () -> self
 
         # traffic-group.
-        def traffic_group=: (String value) -> String
-        # Clears <tt>traffic-group</tt>.
+        def traffic_group=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>traffic-group</tt> its default.
         def clear_traffic_group: () -> self
 
         # transparent. Default: <tt>disabled</tt>.
-        def transparent=: (String value) -> String
-        # Clears <tt>transparent</tt>.
+        def transparent=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>transparent</tt> its default.
         def clear_transparent: () -> self
 
         # use-pmtu. Default: <tt>enabled</tt>.
-        def use_pmtu=: (String value) -> String
-        # Clears <tt>use-pmtu</tt>.
+        def use_pmtu=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>use-pmtu</tt> its default.
         def clear_use_pmtu: () -> self
       end
 
@@ -2767,11 +3005,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TunnelsVxlanLinks
+
         # app-service.
         def app_service: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Net::TunnelsVxlan)?
 
         # description.
         def description: () -> String?
@@ -2787,6 +3028,11 @@ module BigIP
 
         # port. Default: <tt>4789</tt>.
         def port: () -> Integer?
+      end
+
+      # The state of each link of a <tt>net/tunnels/vxlan</tt>.
+      class TunnelsVxlanLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsVxlan]
       end
 
       # net/tunnels/wccp.
@@ -2884,6 +3130,18 @@ module BigIP
 
         # interfaces.
         def interfaces: () -> String?
+
+        # dag-adjustment.
+        def dag_adjustment: () -> String?
+
+        # fwd-mode.
+        def fwd_mode: () -> String?
+
+        # ipv6-prefix-len.
+        def ipv6_prefix_len: () -> Integer?
+
+        # nti.
+        def nti: () -> Integer?
       end
 
       # net/vlan-allowed.
@@ -2900,6 +3158,9 @@ module BigIP
       class VlanGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VlanGroupLinks
 
         # app-service.
         def app_service: () -> String?
@@ -2932,7 +3193,12 @@ module BigIP
         def tm_partition: () -> String?
 
         # members.
-        def members: () -> Array[String]?
+        def members: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
+      end
+
+      # The state of each link of a <tt>net/vlan-group</tt>.
+      class VlanGroupLinks < ::BigIP::Model::ObjectLinks
+        def members: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
       end
 
       # net/vlan/interfaces.
@@ -2950,9 +3216,11 @@ module BigIP
 
         # tagged. Default: <tt>false</tt>.
         def tagged: () -> bool?
+        def tagged?: () -> bool
 
         # untagged. Default: <tt>false</tt>.
         def untagged: () -> bool?
+        def untagged?: () -> bool
       end
 
       # net/wccp.

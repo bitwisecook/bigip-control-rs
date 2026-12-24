@@ -30,7 +30,7 @@ typedef struct bigip_saas {
 /**
  * saas/ap-ai/profile.
  *
- * Kind `saas/ap-ai/profile`. Access: refer.
+ * Kind `saas/ap-ai/profile`. Access: read.
  */
 typedef struct bigip_saas_ap_ai_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -48,7 +48,7 @@ typedef struct bigip_saas_ap_ai_profile_protected_endpoint {
 /**
  * saas/ati/profile.
  *
- * Kind `saas/ati/profile`. Access: refer.
+ * Kind `saas/ati/profile`. Access: read.
  */
 typedef struct bigip_saas_ati_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -57,7 +57,7 @@ typedef struct bigip_saas_ati_profile {
 /**
  * saas/bd/profile.
  *
- * Kind `saas/bd/profile`. Access: refer.
+ * Kind `saas/bd/profile`. Access: read.
  */
 typedef struct bigip_saas_bd_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -102,7 +102,7 @@ typedef struct bigip_saas_bd_profile_redirect_response {
 /**
  * saas/csd/profile.
  *
- * Kind `saas/csd/profile`. Access: refer.
+ * Kind `saas/csd/profile`. Access: read.
  */
 typedef struct bigip_saas_csd_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -123,12 +123,151 @@ static inline bool bigip_saas_of(const bigip_observation *observation, bigip_saa
 
 /** The kind `saas/ap-ai/profile`. */
 #define BIGIP_SAAS_AP_AI_PROFILE_KIND "saas/ap-ai/profile"
-/** The access to `saas/ap-ai/profile`: `refer`. */
-#define BIGIP_SAAS_AP_AI_PROFILE_ACCESS "refer"
+/** The access to `saas/ap-ai/profile`: `read`. */
+#define BIGIP_SAAS_AP_AI_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `saas/ap-ai/profile`. */
 static inline bool bigip_saas_ap_ai_profile_of(const bigip_observation *observation,
                                                bigip_saas_ap_ai_profile *object) {
     return bigip_model_of(observation, "saas/ap-ai/profile", &object->observation);
+}
+/** account-protection. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_account_protection(bigip_saas_ap_ai_profile object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "account-protection", value);
+}
+/** add-connecting-ip. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_add_connecting_ip(bigip_saas_ap_ai_profile object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "add-connecting-ip", value);
+}
+/** ai-header-name. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_ai_header_name(bigip_saas_ap_ai_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "ai-header-name", value);
+}
+/** ap-header-name. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_ap_header_name(bigip_saas_ap_ai_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "ap-header-name", value);
+}
+/** authentication-intelligence. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_authentication_intelligence(bigip_saas_ap_ai_profile object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "authentication-intelligence", value);
+}
+/** block-response-body. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_block_response_body(bigip_saas_ap_ai_profile object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "block-response-body", value);
+}
+/** block-response-code. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_block_response_code(bigip_saas_ap_ai_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "block-response-code", value);
+}
+/** block-response-content-type. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_block_response_content_type(bigip_saas_ap_ai_profile object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "block-response-content-type", value);
+}
+/** connecting-ip-header. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_connecting_ip_header(bigip_saas_ap_ai_profile object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "connecting-ip-header", value);
+}
+/** decrypt-cookie. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_decrypt_cookie(bigip_saas_ap_ai_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "decrypt-cookie", value);
+}
+/** gui-advanced. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_gui_advanced(bigip_saas_ap_ai_profile object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "gui-advanced", value);
+}
+/** hostname. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_hostname(bigip_saas_ap_ai_profile object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "hostname", value);
+}
+/** js-inject-exclude-paths-enable. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_js_inject_exclude_paths_enable(bigip_saas_ap_ai_profile object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "js-inject-exclude-paths-enable", value);
+}
+/** js-inject-include-paths-enable. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_js_inject_include_paths_enable(bigip_saas_ap_ai_profile object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "js-inject-include-paths-enable", value);
+}
+/** js-inject-location. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_js_inject_location(bigip_saas_ap_ai_profile object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "js-inject-location", value);
+}
+/** js-inject-script-attribute. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_js_inject_script_attribute(bigip_saas_ap_ai_profile object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "js-inject-script-attribute", value);
+}
+/** protected-endpoints. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got bigip_saas_ap_ai_profile_get_protected_endpoints(
+    bigip_saas_ap_ai_profile object, const char *name,
+    bigip_saas_ap_ai_profile_protected_endpoint *part) {
+    return bigip_model_part(object.observation, "saas/ap-ai/profile/protected-endpoints", name,
+                            &part->observation);
+}
+/** The next part of `protected-endpoints` from a cursor that starts at 0, or false after the last.
+ */
+static inline bool bigip_saas_ap_ai_profile_next_protected_endpoints(
+    bigip_saas_ap_ai_profile object, size_t *cursor, const char **name,
+    bigip_saas_ap_ai_profile_protected_endpoint *part) {
+    return bigip_model_next_part(object.observation, "saas/ap-ai/profile/protected-endpoints",
+                                 cursor, name, &part->observation);
+}
+/** proxy-destination. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_proxy_destination(bigip_saas_ap_ai_profile object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "proxy-destination", value);
+}
+/** recommendation-cookie-name. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_recommendation_cookie_name(bigip_saas_ap_ai_profile object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "recommendation-cookie-name", value);
+}
+/** redirect-response-code. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_redirect_response_code(bigip_saas_ap_ai_profile object,
+                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "redirect-response-code", value);
+}
+/** telemetry-path. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_telemetry_path(bigip_saas_ap_ai_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "telemetry-path", value);
+}
+/** use-proxy-server. */
+static inline bigip_got
+bigip_saas_ap_ai_profile_get_use_proxy_server(bigip_saas_ap_ai_profile object, const char **value) {
+    return bigip_model_text(object.observation, "use-proxy-server", value);
+}
+/** use-sni. */
+static inline bigip_got bigip_saas_ap_ai_profile_get_use_sni(bigip_saas_ap_ai_profile object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "use-sni", value);
 }
 
 // saas/ap-ai/profile/protected-endpoints
@@ -149,24 +288,378 @@ static inline bool bigip_saas_ap_ai_profile_protected_endpoint_of(
 
 /** The kind `saas/ati/profile`. */
 #define BIGIP_SAAS_ATI_PROFILE_KIND "saas/ati/profile"
-/** The access to `saas/ati/profile`: `refer`. */
-#define BIGIP_SAAS_ATI_PROFILE_ACCESS "refer"
+/** The access to `saas/ati/profile`: `read`. */
+#define BIGIP_SAAS_ATI_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `saas/ati/profile`. */
 static inline bool bigip_saas_ati_profile_of(const bigip_observation *observation,
                                              bigip_saas_ati_profile *object) {
     return bigip_model_of(observation, "saas/ati/profile", &object->observation);
+}
+/** api-svc-add-connecting-ip. */
+static inline bigip_got
+bigip_saas_ati_profile_get_api_svc_add_connecting_ip(bigip_saas_ati_profile object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "api-svc-add-connecting-ip", value);
+}
+/** api-svc-connecting-ip-header. */
+static inline bigip_got
+bigip_saas_ati_profile_get_api_svc_connecting_ip_header(bigip_saas_ati_profile object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "api-svc-connecting-ip-header", value);
+}
+/** api-svc-hostname. */
+static inline bigip_got bigip_saas_ati_profile_get_api_svc_hostname(bigip_saas_ati_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "api-svc-hostname", value);
+}
+/** api-svc-telemetry-path. */
+static inline bigip_got
+bigip_saas_ati_profile_get_api_svc_telemetry_path(bigip_saas_ati_profile object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "api-svc-telemetry-path", value);
+}
+/** api-svc-use-sni. */
+static inline bigip_got bigip_saas_ati_profile_get_api_svc_use_sni(bigip_saas_ati_profile object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "api-svc-use-sni", value);
+}
+/** bas-enable. */
+static inline bigip_got bigip_saas_ati_profile_get_bas_enable(bigip_saas_ati_profile object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "bas-enable", value);
+}
+/** bas-hostname. */
+static inline bigip_got bigip_saas_ati_profile_get_bas_hostname(bigip_saas_ati_profile object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "bas-hostname", value);
+}
+/** bas-proxy-destination. */
+static inline bigip_got
+bigip_saas_ati_profile_get_bas_proxy_destination(bigip_saas_ati_profile object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "bas-proxy-destination", value);
+}
+/** bas-telemetry-path. */
+static inline bigip_got bigip_saas_ati_profile_get_bas_telemetry_path(bigip_saas_ati_profile object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "bas-telemetry-path", value);
+}
+/** gui-advanced. */
+static inline bigip_got bigip_saas_ati_profile_get_gui_advanced(bigip_saas_ati_profile object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "gui-advanced", value);
+}
+/** js-inject-exclude-paths-enable. */
+static inline bigip_got
+bigip_saas_ati_profile_get_js_inject_exclude_paths_enable(bigip_saas_ati_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "js-inject-exclude-paths-enable", value);
+}
+/** js-inject-include-paths-enable. */
+static inline bigip_got
+bigip_saas_ati_profile_get_js_inject_include_paths_enable(bigip_saas_ati_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "js-inject-include-paths-enable", value);
+}
+/** js-inject-location. */
+static inline bigip_got bigip_saas_ati_profile_get_js_inject_location(bigip_saas_ati_profile object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "js-inject-location", value);
+}
+/** js-inject-script-attribute. */
+static inline bigip_got
+bigip_saas_ati_profile_get_js_inject_script_attribute(bigip_saas_ati_profile object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "js-inject-script-attribute", value);
+}
+/** proxy-destination. */
+static inline bigip_got bigip_saas_ati_profile_get_proxy_destination(bigip_saas_ati_profile object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "proxy-destination", value);
+}
+/** use-proxy-server. */
+static inline bigip_got bigip_saas_ati_profile_get_use_proxy_server(bigip_saas_ati_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "use-proxy-server", value);
 }
 
 // saas/bd/profile
 
 /** The kind `saas/bd/profile`. */
 #define BIGIP_SAAS_BD_PROFILE_KIND "saas/bd/profile"
-/** The access to `saas/bd/profile`: `refer`. */
-#define BIGIP_SAAS_BD_PROFILE_ACCESS "refer"
+/** The access to `saas/bd/profile`: `read`. */
+#define BIGIP_SAAS_BD_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `saas/bd/profile`. */
 static inline bool bigip_saas_bd_profile_of(const bigip_observation *observation,
                                             bigip_saas_bd_profile *object) {
     return bigip_model_of(observation, "saas/bd/profile", &object->observation);
+}
+/** api-hostname. */
+static inline bigip_got bigip_saas_bd_profile_get_api_hostname(bigip_saas_bd_profile object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "api-hostname", value);
+}
+/** bigip-handles-js-injections. */
+static inline bigip_got
+bigip_saas_bd_profile_get_bigip_handles_js_injections(bigip_saas_bd_profile object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "bigip-handles-js-injections", value);
+}
+/** block-response-body. */
+static inline bigip_got bigip_saas_bd_profile_get_block_response_body(bigip_saas_bd_profile object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "block-response-body", value);
+}
+/** block-response-code. */
+static inline bigip_got bigip_saas_bd_profile_get_block_response_code(bigip_saas_bd_profile object,
+                                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "block-response-code", value);
+}
+/** block-response-content-type. */
+static inline bigip_got
+bigip_saas_bd_profile_get_block_response_content_type(bigip_saas_bd_profile object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "block-response-content-type", value);
+}
+/** block-responses. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_saas_bd_profile_get_block_responses(bigip_saas_bd_profile object, const char *name,
+                                          bigip_saas_bd_profile_block_response *part) {
+    return bigip_model_part(object.observation, "saas/bd/profile/block-responses", name,
+                            &part->observation);
+}
+/** The next part of `block-responses` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_saas_bd_profile_next_block_responses(bigip_saas_bd_profile object, size_t *cursor,
+                                           const char **name,
+                                           bigip_saas_bd_profile_block_response *part) {
+    return bigip_model_next_part(object.observation, "saas/bd/profile/block-responses", cursor,
+                                 name, &part->observation);
+}
+/** cors-support. */
+static inline bigip_got bigip_saas_bd_profile_get_cors_support(bigip_saas_bd_profile object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "cors-support", value);
+}
+/** deployment-environment. */
+static inline bigip_got
+bigip_saas_bd_profile_get_deployment_environment(bigip_saas_bd_profile object, const char **value) {
+    return bigip_model_text(object.observation, "deployment-environment", value);
+}
+/** exclude-js-injection-from-specific-url. */
+static inline bigip_got
+bigip_saas_bd_profile_get_exclude_js_injection_from_specific_url(bigip_saas_bd_profile object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "exclude-js-injection-from-specific-url", value);
+}
+/** include-post-body. */
+static inline bigip_got bigip_saas_bd_profile_get_include_post_body(bigip_saas_bd_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "include-post-body", value);
+}
+/** inject-js-in-specific-url. */
+static inline bigip_got
+bigip_saas_bd_profile_get_inject_js_in_specific_url(bigip_saas_bd_profile object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "inject-js-in-specific-url", value);
+}
+/** inject-telemetry-js-in-body-tag. */
+static inline bigip_got
+bigip_saas_bd_profile_get_inject_telemetry_js_in_body_tag(bigip_saas_bd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "inject-telemetry-js-in-body-tag", value);
+}
+/** js-mode. */
+static inline bigip_got bigip_saas_bd_profile_get_js_mode(bigip_saas_bd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "js-mode", value);
+}
+/** location-for-shape-js-injection. */
+static inline bigip_got
+bigip_saas_bd_profile_get_location_for_shape_js_injection(bigip_saas_bd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "location-for-shape-js-injection", value);
+}
+/** log-level. */
+static inline bigip_got bigip_saas_bd_profile_get_log_level(bigip_saas_bd_profile object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "log-level", value);
+}
+/** log-publisher. */
+static inline bigip_got bigip_saas_bd_profile_get_log_publisher(bigip_saas_bd_profile object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "log-publisher", value);
+}
+/** mitigation-handler. */
+static inline bigip_got bigip_saas_bd_profile_get_mitigation_handler(bigip_saas_bd_profile object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "mitigation-handler", value);
+}
+/** mobile-api-hostname. */
+static inline bigip_got bigip_saas_bd_profile_get_mobile_api_hostname(bigip_saas_bd_profile object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "mobile-api-hostname", value);
+}
+/** mobile-applications-in-scope. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_applications_in_scope(bigip_saas_bd_profile object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "mobile-applications-in-scope", value);
+}
+/** mobile-block-response-body. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_block_response_body(bigip_saas_bd_profile object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "mobile-block-response-body", value);
+}
+/** mobile-block-response-code. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_block_response_code(bigip_saas_bd_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "mobile-block-response-code", value);
+}
+/** mobile-block-response-content-type. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_block_response_content_type(bigip_saas_bd_profile object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "mobile-block-response-content-type", value);
+}
+/** mobile-include-post-body. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_include_post_body(bigip_saas_bd_profile object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "mobile-include-post-body", value);
+}
+/** mobile-mitigation-handler. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_mitigation_handler(bigip_saas_bd_profile object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "mobile-mitigation-handler", value);
+}
+/** mobile-protected-endpoints. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got bigip_saas_bd_profile_get_mobile_protected_endpoints(
+    bigip_saas_bd_profile object, const char *name,
+    bigip_saas_bd_profile_mobile_protected_endpoint *part) {
+    return bigip_model_part(object.observation, "saas/bd/profile/mobile-protected-endpoints", name,
+                            &part->observation);
+}
+/** The next part of `mobile-protected-endpoints` from a cursor that starts at 0, or false after the
+ * last. */
+static inline bool bigip_saas_bd_profile_next_mobile_protected_endpoints(
+    bigip_saas_bd_profile object, size_t *cursor, const char **name,
+    bigip_saas_bd_profile_mobile_protected_endpoint *part) {
+    return bigip_model_next_part(object.observation, "saas/bd/profile/mobile-protected-endpoints",
+                                 cursor, name, &part->observation);
+}
+/** mobile-sdk-config-fetch-url-android. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_sdk_config_fetch_url_android(bigip_saas_bd_profile object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "mobile-sdk-config-fetch-url-android", value);
+}
+/** mobile-sdk-config-fetch-url-ios. */
+static inline bigip_got
+bigip_saas_bd_profile_get_mobile_sdk_config_fetch_url_ios(bigip_saas_bd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "mobile-sdk-config-fetch-url-ios", value);
+}
+/** protected-endpoints. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got
+bigip_saas_bd_profile_get_protected_endpoints(bigip_saas_bd_profile object, const char *name,
+                                              bigip_saas_bd_profile_protected_endpoint *part) {
+    return bigip_model_part(object.observation, "saas/bd/profile/protected-endpoints", name,
+                            &part->observation);
+}
+/** The next part of `protected-endpoints` from a cursor that starts at 0, or false after the last.
+ */
+static inline bool
+bigip_saas_bd_profile_next_protected_endpoints(bigip_saas_bd_profile object, size_t *cursor,
+                                               const char **name,
+                                               bigip_saas_bd_profile_protected_endpoint *part) {
+    return bigip_model_next_part(object.observation, "saas/bd/profile/protected-endpoints", cursor,
+                                 name, &part->observation);
+}
+/** redirect-response-code. */
+static inline bigip_got
+bigip_saas_bd_profile_get_redirect_response_code(bigip_saas_bd_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "redirect-response-code", value);
+}
+/** redirect-responses. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_saas_bd_profile_get_redirect_responses(bigip_saas_bd_profile object, const char *name,
+                                             bigip_saas_bd_profile_redirect_response *part) {
+    return bigip_model_part(object.observation, "saas/bd/profile/redirect-responses", name,
+                            &part->observation);
+}
+/** The next part of `redirect-responses` from a cursor that starts at 0, or false after the last.
+ */
+static inline bool
+bigip_saas_bd_profile_next_redirect_responses(bigip_saas_bd_profile object, size_t *cursor,
+                                              const char **name,
+                                              bigip_saas_bd_profile_redirect_response *part) {
+    return bigip_model_next_part(object.observation, "saas/bd/profile/redirect-responses", cursor,
+                                 name, &part->observation);
+}
+/** report-transaction-result. */
+static inline bigip_got
+bigip_saas_bd_profile_get_report_transaction_result(bigip_saas_bd_profile object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "report-transaction-result", value);
+}
+/** service-level. */
+static inline bigip_got bigip_saas_bd_profile_get_service_level(bigip_saas_bd_profile object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "service-level", value);
+}
+/** shape-api-response-timeout. */
+static inline bigip_got
+bigip_saas_bd_profile_get_shape_api_response_timeout(bigip_saas_bd_profile object, int64_t *value) {
+    return bigip_model_integer(object.observation, "shape-api-response-timeout", value);
+}
+/** shape-js-url-or-path. */
+static inline bigip_got bigip_saas_bd_profile_get_shape_js_url_or_path(bigip_saas_bd_profile object,
+                                                                       const char **value) {
+    return bigip_model_text(object.observation, "shape-js-url-or-path", value);
+}
+/** source-of-client-ip-address. */
+static inline bigip_got
+bigip_saas_bd_profile_get_source_of_client_ip_address(bigip_saas_bd_profile object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "source-of-client-ip-address", value);
+}
+/** telemetry-header-prefix. */
+static inline bigip_got
+bigip_saas_bd_profile_get_telemetry_header_prefix(bigip_saas_bd_profile object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "telemetry-header-prefix", value);
+}
+/** telemetry-request-body-size. */
+static inline bigip_got
+bigip_saas_bd_profile_get_telemetry_request_body_size(bigip_saas_bd_profile object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "telemetry-request-body-size", value);
+}
+/** tls-fingerprint. */
+static inline bigip_got bigip_saas_bd_profile_get_tls_fingerprint(bigip_saas_bd_profile object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "tls-fingerprint", value);
+}
+/** use-proxy. */
+static inline bigip_got bigip_saas_bd_profile_get_use_proxy(bigip_saas_bd_profile object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "use-proxy", value);
+}
+/** use-sni. */
+static inline bigip_got bigip_saas_bd_profile_get_use_sni(bigip_saas_bd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "use-sni", value);
+}
+/** web-applications-in-scope. */
+static inline bigip_got
+bigip_saas_bd_profile_get_web_applications_in_scope(bigip_saas_bd_profile object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "web-applications-in-scope", value);
 }
 
 // saas/bd/profile/block-responses
@@ -227,12 +720,87 @@ bigip_saas_bd_profile_redirect_response_of(const bigip_observation *observation,
 
 /** The kind `saas/csd/profile`. */
 #define BIGIP_SAAS_CSD_PROFILE_KIND "saas/csd/profile"
-/** The access to `saas/csd/profile`: `refer`. */
-#define BIGIP_SAAS_CSD_PROFILE_ACCESS "refer"
+/** The access to `saas/csd/profile`: `read`. */
+#define BIGIP_SAAS_CSD_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `saas/csd/profile`. */
 static inline bool bigip_saas_csd_profile_of(const bigip_observation *observation,
                                              bigip_saas_csd_profile *object) {
     return bigip_model_of(observation, "saas/csd/profile", &object->observation);
+}
+/** add-connecting-ip. */
+static inline bigip_got bigip_saas_csd_profile_get_add_connecting_ip(bigip_saas_csd_profile object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "add-connecting-ip", value);
+}
+/** api-hostname. */
+static inline bigip_got bigip_saas_csd_profile_get_api_hostname(bigip_saas_csd_profile object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "api-hostname", value);
+}
+/** api-proxy-destination. */
+static inline bigip_got
+bigip_saas_csd_profile_get_api_proxy_destination(bigip_saas_csd_profile object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "api-proxy-destination", value);
+}
+/** connecting-ip-header. */
+static inline bigip_got
+bigip_saas_csd_profile_get_connecting_ip_header(bigip_saas_csd_profile object, const char **value) {
+    return bigip_model_text(object.observation, "connecting-ip-header", value);
+}
+/** gui-advanced. */
+static inline bigip_got bigip_saas_csd_profile_get_gui_advanced(bigip_saas_csd_profile object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "gui-advanced", value);
+}
+/** js-inject-exclude-paths-enable. */
+static inline bigip_got
+bigip_saas_csd_profile_get_js_inject_exclude_paths_enable(bigip_saas_csd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "js-inject-exclude-paths-enable", value);
+}
+/** js-inject-include-paths-enable. */
+static inline bigip_got
+bigip_saas_csd_profile_get_js_inject_include_paths_enable(bigip_saas_csd_profile object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "js-inject-include-paths-enable", value);
+}
+/** js-inject-location. */
+static inline bigip_got bigip_saas_csd_profile_get_js_inject_location(bigip_saas_csd_profile object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "js-inject-location", value);
+}
+/** js-inject-script-attribute. */
+static inline bigip_got
+bigip_saas_csd_profile_get_js_inject_script_attribute(bigip_saas_csd_profile object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "js-inject-script-attribute", value);
+}
+/** telemetry-hostname. */
+static inline bigip_got bigip_saas_csd_profile_get_telemetry_hostname(bigip_saas_csd_profile object,
+                                                                      const char **value) {
+    return bigip_model_text(object.observation, "telemetry-hostname", value);
+}
+/** telemetry-path. */
+static inline bigip_got bigip_saas_csd_profile_get_telemetry_path(bigip_saas_csd_profile object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "telemetry-path", value);
+}
+/** telemetry-proxy-destination. */
+static inline bigip_got
+bigip_saas_csd_profile_get_telemetry_proxy_destination(bigip_saas_csd_profile object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "telemetry-proxy-destination", value);
+}
+/** use-proxy-server. */
+static inline bigip_got bigip_saas_csd_profile_get_use_proxy_server(bigip_saas_csd_profile object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "use-proxy-server", value);
+}
+/** use-sni. */
+static inline bigip_got bigip_saas_csd_profile_get_use_sni(bigip_saas_csd_profile object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "use-sni", value);
 }
 
 #ifdef __cplusplus

@@ -13,8 +13,20 @@
         }
     }
     ProfileApiprotection {
-        kind api-protection/profile/apiprotection access refer
+        kind api-protection/profile/apiprotection access read
         fields {
+            black_white_lists {black-white-lists parts 1 clear_black_white_lists ::bigip::model::api_protection::ProfileApiprotectionBlackWhiteList {}}
+            create_security_policy {create-security-policy text 1 clear_create_security_policy {} {}}
+            dns_mode {dns-mode text 1 clear_dns_mode {} {}}
+            last_generated_path_id {last-generated-path-id integer 1 clear_last_generated_path_id {} {}}
+            max_concurrent_subsessions {max-concurrent-subsessions integer 1 clear_max_concurrent_subsessions {} {}}
+            paths {paths parts 1 clear_paths ::bigip::model::api_protection::ProfileApiprotectionPath {}}
+            rate_limiting_configs {rate-limiting-configs parts 1 clear_rate_limiting_configs ::bigip::model::api_protection::ProfileApiprotectionRateLimitingConfig {}}
+            rate_limiting_keys {rate-limiting-keys parts 1 clear_rate_limiting_keys ::bigip::model::api_protection::ProfileApiprotectionRateLimitingKey {}}
+            responses {responses parts 1 clear_responses ::bigip::model::api_protection::ProfileApiprotectionResponse {}}
+            security_policy_created {security-policy-created text 1 clear_security_policy_created {} {}}
+            servers {servers parts 1 clear_servers ::bigip::model::api_protection::ProfileApiprotectionServer {}}
+            use_pool {use-pool text 1 clear_use_pool {} {}}
         }
     }
     ProfileApiprotectionBlackWhiteList {

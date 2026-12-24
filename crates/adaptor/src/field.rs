@@ -12,7 +12,8 @@ use bigip_object::{FieldState, Observation, UnreadReason, Value};
 
 /// The code of a field that the load did not read.
 pub const NOT_LOADED: &str = "bigip.view.not-loaded";
-/// The code of a field that this source never gives.
+/// The code of a field that this source never gives, or that it leaves out at a
+/// default that no public document gives.
 pub const NOT_PROVIDED: &str = "bigip.view.not-provided";
 /// The code of a field that the source has and could not read, such as the
 /// public key of a key that has a passphrase.
@@ -49,6 +50,11 @@ pub fn value<'v>(object: &'v Observation, field: &str) -> Result<Option<&'v Valu
             NOT_VISIBLE,
             "the account cannot see it".to_owned(),
         ),
+        None if crate::codec::is_unstated(&object.key.kind, field) => (
+            Class::Unsupported,
+            NOT_PROVIDED,
+            format!("the {source} source leaves it out at its default, which is not known here"),
+        ),
         Some(FieldState::Unread(UnreadReason::NotRequested | UnreadReason::Truncated)) | None => (
             Class::Invalid,
             NOT_LOADED,
@@ -58,4 +64,54 @@ pub fn value<'v>(object: &'v Observation, field: &str) -> Result<Option<&'v Valu
     let mut problem = Problem::new(class, code, format!("{} {field}: {why}", object.key));
     problem.native.source = Some((&**source).into());
     Err(problem.target(object.key.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::ObjectRef;
+    use bigip_planner::{Edit, FieldPath, plan_with};
+
+    use super::*;
+    use crate::codec::tmsh::read_text;
+
+    /// `net vlan` has `fwd-mode`, and no public document gives its default.
+    #[test]
+    fn a_field_that_a_text_leaves_out_is_never_lost_without_a_word() {
+        let key = ObjectRef::new("net/vlan", "/Common/v");
+        let read = |body: &str| {
+            let text = format!("net vlan /Common/v {{\n{body}    tag 5\n}}\n");
+            let plan = crate::ReadPlan {
+                names: vec![key.clone()],
+                ..crate::ReadPlan::default()
+            };
+            let batch = read_text(&text, "/", &plan, "tmsh");
+            let view = crate::assemble("east", batch, &crate::Read::key(key.clone())).unwrap();
+            view.observation(&key).unwrap().clone()
+        };
+        let set = [Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["fwd-mode"]),
+            value: "l2".into(),
+        }];
+        let preview = |object: Observation| {
+            let seen = [(key.clone(), object)].into();
+            plan_with(&seen, &set, Some(crate::schema()))
+        };
+
+        let left_out = read("");
+        let problem = value(&left_out, "fwd-mode").unwrap_err();
+        assert_eq!(&*problem.code, NOT_PROVIDED);
+        assert!(problem.message.contains("leaves it out at its default"));
+        let plan = preview(left_out);
+        assert!(plan.operations.is_empty(), "{plan:?}");
+        assert_eq!(plan.blockers.len(), 1, "{plan:?}");
+
+        // A device gives each setting, because the driver lists `all-properties`.
+        let plan = preview(read("    fwd-mode l3\n"));
+        assert!(plan.blockers.is_empty(), "{plan:?}");
+        assert_eq!(
+            plan.operations[0].inverse,
+            bigip_planner::Change::Set("l3".into())
+        );
+    }
 }

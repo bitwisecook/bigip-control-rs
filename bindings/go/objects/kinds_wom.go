@@ -305,8 +305,8 @@ func (o WomProfileIsession) AppService() (string, error) { return text(o.node, "
 func (o WomProfileIsession) Compression() (string, error) { return text(o.node, "compression") }
 
 // CompressionCodecs returns compression-codecs. compression-codecs.
-func (o WomProfileIsession) CompressionCodecs() (string, error) {
-	return text(o.node, "compression-codecs")
+func (o WomProfileIsession) CompressionCodecs() ([]string, error) {
+	return list(o.node, "compression-codecs", asWord[string])
 }
 
 // DataEncryption returns data-encryption. data-encryption. Default: disabled.
@@ -315,8 +315,15 @@ func (o WomProfileIsession) DataEncryption() (string, error) { return text(o.nod
 // Deduplication returns deduplication. deduplication. Default: enabled.
 func (o WomProfileIsession) Deduplication() (string, error) { return text(o.node, "deduplication") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o WomProfileIsession) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [WomProfileIsession.DefaultsFrom] with its state.
+func (o WomProfileIsession) DefaultsFromLink() Link[WomProfileIsession] {
+	return linkOf[WomProfileIsession](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o WomProfileIsession) DefaultsFrom() (WomProfileIsession, error) {
+	return o.DefaultsFromLink().Get()
+}
 
 // DeflateCompressionLevel returns deflate-compression-level. deflate-compression-level. Default: 1.
 func (o WomProfileIsession) DeflateCompressionLevel() (int64, error) {

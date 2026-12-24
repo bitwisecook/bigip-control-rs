@@ -34,6 +34,7 @@ use bigip_control::{
 use bigip_transport::HttpExchange;
 
 pub mod adaptor;
+mod document;
 pub mod driver;
 pub mod model;
 pub mod onboarding;
@@ -440,6 +441,7 @@ pub fn invoke_value_over(
 pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
+        "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)
         }

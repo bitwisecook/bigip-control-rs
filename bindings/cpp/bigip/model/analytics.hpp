@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `analytics`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `analytics`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `analytics`. */
@@ -126,14 +126,15 @@ class VirtualScheduledReport;
  *
  * Kind `analytics`. Access: refer.
  */
-class Analytics : public ::bigip::model::Object {
+class Analytics : public ::bigip::model::Typed<Analytics> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Analytics(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Analytics") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Analytics(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Analytics>(::std::move(view), observation) {}
 };
 
 /**
@@ -141,42 +142,42 @@ class Analytics : public ::bigip::model::Object {
  *
  * Kind `analytics/afm-sweeper/report`. Access: read.
  */
-class AfmSweeperReport : public ::bigip::model::Object {
+class AfmSweeperReport : public ::bigip::model::Typed<AfmSweeperReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/afm-sweeper/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AfmSweeperReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AfmSweeperReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AfmSweeperReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AfmSweeperReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -185,42 +186,42 @@ class AfmSweeperReport : public ::bigip::model::Object {
  *
  * Kind `analytics/afm-sweeper/scheduled-report`. Access: read.
  */
-class AfmSweeperScheduledReport : public ::bigip::model::Object {
+class AfmSweeperScheduledReport : public ::bigip::model::Typed<AfmSweeperScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/afm-sweeper/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AfmSweeperScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AfmSweeperScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AfmSweeperScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AfmSweeperScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -229,15 +230,15 @@ class AfmSweeperScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
  */
-class ApmApiProtectionScheduledReport : public ::bigip::model::Object {
+class ApmApiProtectionScheduledReport : public ::bigip::model::Typed<ApmApiProtectionScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/apm-api-protection/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmApiProtectionScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmApiProtectionScheduledReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmApiProtectionScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmApiProtectionScheduledReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -245,42 +246,42 @@ class ApmApiProtectionScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/application-security-anomalies/report`. Access: read.
  */
-class ApplicationSecurityAnomaliesReport : public ::bigip::model::Object {
+class ApplicationSecurityAnomaliesReport : public ::bigip::model::Typed<ApplicationSecurityAnomaliesReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security-anomalies/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityAnomaliesReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityAnomaliesReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityAnomaliesReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityAnomaliesReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -289,42 +290,43 @@ class ApplicationSecurityAnomaliesReport : public ::bigip::model::Object {
  *
  * Kind `analytics/application-security-anomalies/scheduled-report`. Access: read.
  */
-class ApplicationSecurityAnomaliesScheduledReport : public ::bigip::model::Object {
+class ApplicationSecurityAnomaliesScheduledReport
+    : public ::bigip::model::Typed<ApplicationSecurityAnomaliesScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security-anomalies/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityAnomaliesScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityAnomaliesScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityAnomaliesScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityAnomaliesScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -333,42 +335,42 @@ class ApplicationSecurityAnomaliesScheduledReport : public ::bigip::model::Objec
  *
  * Kind `analytics/application-security-incidents/report`. Access: read.
  */
-class ApplicationSecurityIncidentsReport : public ::bigip::model::Object {
+class ApplicationSecurityIncidentsReport : public ::bigip::model::Typed<ApplicationSecurityIncidentsReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security-incidents/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityIncidentsReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityIncidentsReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityIncidentsReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityIncidentsReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -377,42 +379,42 @@ class ApplicationSecurityIncidentsReport : public ::bigip::model::Object {
  *
  * Kind `analytics/application-security-network/report`. Access: read.
  */
-class ApplicationSecurityNetworkReport : public ::bigip::model::Object {
+class ApplicationSecurityNetworkReport : public ::bigip::model::Typed<ApplicationSecurityNetworkReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security-network/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityNetworkReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityNetworkReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityNetworkReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityNetworkReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -421,42 +423,43 @@ class ApplicationSecurityNetworkReport : public ::bigip::model::Object {
  *
  * Kind `analytics/application-security-network/scheduled-report`. Access: read.
  */
-class ApplicationSecurityNetworkScheduledReport : public ::bigip::model::Object {
+class ApplicationSecurityNetworkScheduledReport
+    : public ::bigip::model::Typed<ApplicationSecurityNetworkScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security-network/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityNetworkScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityNetworkScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityNetworkScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityNetworkScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -465,42 +468,42 @@ class ApplicationSecurityNetworkScheduledReport : public ::bigip::model::Object 
  *
  * Kind `analytics/application-security/report`. Access: read.
  */
-class ApplicationSecurityReport : public ::bigip::model::Object {
+class ApplicationSecurityReport : public ::bigip::model::Typed<ApplicationSecurityReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -509,42 +512,42 @@ class ApplicationSecurityReport : public ::bigip::model::Object {
  *
  * Kind `analytics/application-security/scheduled-report`. Access: read.
  */
-class ApplicationSecurityScheduledReport : public ::bigip::model::Object {
+class ApplicationSecurityScheduledReport : public ::bigip::model::Typed<ApplicationSecurityScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/application-security/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationSecurityScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationSecurityScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -553,42 +556,42 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-bypass/report`. Access: read.
  */
-class AsmBypassReport : public ::bigip::model::Object {
+class AsmBypassReport : public ::bigip::model::Typed<AsmBypassReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-bypass/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmBypassReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmBypassReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmBypassReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmBypassReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -597,42 +600,42 @@ class AsmBypassReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-bypass/scheduled-report`. Access: read.
  */
-class AsmBypassScheduledReport : public ::bigip::model::Object {
+class AsmBypassScheduledReport : public ::bigip::model::Typed<AsmBypassScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-bypass/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmBypassScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmBypassScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmBypassScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmBypassScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -641,42 +644,42 @@ class AsmBypassScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-cpu/report`. Access: read.
  */
-class AsmCpuReport : public ::bigip::model::Object {
+class AsmCpuReport : public ::bigip::model::Typed<AsmCpuReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-cpu/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmCpuReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmCpuReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmCpuReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmCpuReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -685,42 +688,42 @@ class AsmCpuReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-cpu/scheduled-report`. Access: read.
  */
-class AsmCpuScheduledReport : public ::bigip::model::Object {
+class AsmCpuScheduledReport : public ::bigip::model::Typed<AsmCpuScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-cpu/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmCpuScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmCpuScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmCpuScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmCpuScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -729,42 +732,42 @@ class AsmCpuScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-enforced-entities/report`. Access: read.
  */
-class AsmEnforcedEntitiesReport : public ::bigip::model::Object {
+class AsmEnforcedEntitiesReport : public ::bigip::model::Typed<AsmEnforcedEntitiesReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-enforced-entities/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmEnforcedEntitiesReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmEnforcedEntitiesReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmEnforcedEntitiesReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmEnforcedEntitiesReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -773,42 +776,42 @@ class AsmEnforcedEntitiesReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-learning-suggestions/report`. Access: read.
  */
-class AsmLearningSuggestionsReport : public ::bigip::model::Object {
+class AsmLearningSuggestionsReport : public ::bigip::model::Typed<AsmLearningSuggestionsReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-learning-suggestions/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmLearningSuggestionsReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmLearningSuggestionsReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmLearningSuggestionsReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmLearningSuggestionsReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -817,42 +820,42 @@ class AsmLearningSuggestionsReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-memory/report`. Access: read.
  */
-class AsmMemoryReport : public ::bigip::model::Object {
+class AsmMemoryReport : public ::bigip::model::Typed<AsmMemoryReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-memory/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmMemoryReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmMemoryReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmMemoryReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmMemoryReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -861,42 +864,42 @@ class AsmMemoryReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-memory/scheduled-report`. Access: read.
  */
-class AsmMemoryScheduledReport : public ::bigip::model::Object {
+class AsmMemoryScheduledReport : public ::bigip::model::Typed<AsmMemoryScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-memory/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmMemoryScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmMemoryScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmMemoryScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmMemoryScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -905,42 +908,42 @@ class AsmMemoryScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-policy-changes/report`. Access: read.
  */
-class AsmPolicyChangesReport : public ::bigip::model::Object {
+class AsmPolicyChangesReport : public ::bigip::model::Typed<AsmPolicyChangesReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-policy-changes/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmPolicyChangesReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmPolicyChangesReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmPolicyChangesReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmPolicyChangesReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -949,15 +952,15 @@ class AsmPolicyChangesReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-violation/report`. Access: refer.
  */
-class AsmViolationReport : public ::bigip::model::Object {
+class AsmViolationReport : public ::bigip::model::Typed<AsmViolationReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-violation/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmViolationReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmViolationReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmViolationReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmViolationReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -965,15 +968,15 @@ class AsmViolationReport : public ::bigip::model::Object {
  *
  * Kind `analytics/asm-violation/scheduled-report`. Access: refer.
  */
-class AsmViolationScheduledReport : public ::bigip::model::Object {
+class AsmViolationScheduledReport : public ::bigip::model::Typed<AsmViolationScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/asm-violation/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmViolationScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AsmViolationScheduledReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmViolationScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmViolationScheduledReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -981,15 +984,15 @@ class AsmViolationScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/bot-defense-event/report`. Access: refer.
  */
-class BotDefenseEventReport : public ::bigip::model::Object {
+class BotDefenseEventReport : public ::bigip::model::Typed<BotDefenseEventReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/bot-defense-event/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseEventReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BotDefenseEventReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BotDefenseEventReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BotDefenseEventReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -997,15 +1000,15 @@ class BotDefenseEventReport : public ::bigip::model::Object {
  *
  * Kind `analytics/cpu-per-vip/report`. Access: refer.
  */
-class CpuPerVipReport : public ::bigip::model::Object {
+class CpuPerVipReport : public ::bigip::model::Typed<CpuPerVipReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/cpu-per-vip/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CpuPerVipReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "CpuPerVipReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CpuPerVipReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CpuPerVipReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1013,41 +1016,42 @@ class CpuPerVipReport : public ::bigip::model::Object {
  *
  * Kind `analytics/cpu/report`. Access: read.
  */
-class CpuReport : public ::bigip::model::Object {
+class CpuReport : public ::bigip::model::Typed<CpuReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/cpu/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CpuReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CpuReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CpuReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CpuReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1056,42 +1060,42 @@ class CpuReport : public ::bigip::model::Object {
  *
  * Kind `analytics/cpu/scheduled-report`. Access: read.
  */
-class CpuScheduledReport : public ::bigip::model::Object {
+class CpuScheduledReport : public ::bigip::model::Typed<CpuScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/cpu/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CpuScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "CpuScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CpuScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CpuScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -1100,15 +1104,15 @@ class CpuScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/device-traffic/report`. Access: refer.
  */
-class DeviceTrafficReport : public ::bigip::model::Object {
+class DeviceTrafficReport : public ::bigip::model::Typed<DeviceTrafficReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/device-traffic/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceTrafficReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DeviceTrafficReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceTrafficReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceTrafficReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1116,15 +1120,15 @@ class DeviceTrafficReport : public ::bigip::model::Object {
  *
  * Kind `analytics/device-traffic/scheduled-report`. Access: refer.
  */
-class DeviceTrafficScheduledReport : public ::bigip::model::Object {
+class DeviceTrafficScheduledReport : public ::bigip::model::Typed<DeviceTrafficScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/device-traffic/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceTrafficScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DeviceTrafficScheduledReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceTrafficScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceTrafficScheduledReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1132,42 +1136,42 @@ class DeviceTrafficScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/disk-info/report`. Access: read.
  */
-class DiskInfoReport : public ::bigip::model::Object {
+class DiskInfoReport : public ::bigip::model::Typed<DiskInfoReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/disk-info/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DiskInfoReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DiskInfoReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DiskInfoReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DiskInfoReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1176,42 +1180,42 @@ class DiskInfoReport : public ::bigip::model::Object {
  *
  * Kind `analytics/disk-info/scheduled-report`. Access: read.
  */
-class DiskInfoScheduledReport : public ::bigip::model::Object {
+class DiskInfoScheduledReport : public ::bigip::model::Typed<DiskInfoScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/disk-info/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DiskInfoScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DiskInfoScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DiskInfoScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DiskInfoScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -1220,42 +1224,42 @@ class DiskInfoScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns-cache-resolver/report`. Access: read.
  */
-class DnsCacheResolverReport : public ::bigip::model::Object {
+class DnsCacheResolverReport : public ::bigip::model::Typed<DnsCacheResolverReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-cache-resolver/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsCacheResolverReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsCacheResolverReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsCacheResolverReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsCacheResolverReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1264,42 +1268,42 @@ class DnsCacheResolverReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns-dos/report`. Access: read.
  */
-class DnsDosReport : public ::bigip::model::Object {
+class DnsDosReport : public ::bigip::model::Typed<DnsDosReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-dos/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsDosReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsDosReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsDosReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsDosReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1308,42 +1312,42 @@ class DnsDosReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns-profile/report`. Access: read.
  */
-class DnsProfileReport : public ::bigip::model::Object {
+class DnsProfileReport : public ::bigip::model::Typed<DnsProfileReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-profile/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsProfileReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsProfileReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsProfileReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsProfileReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1352,42 +1356,42 @@ class DnsProfileReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns-protocol/report`. Access: read.
  */
-class DnsProtocolReport : public ::bigip::model::Object {
+class DnsProtocolReport : public ::bigip::model::Typed<DnsProtocolReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-protocol/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsProtocolReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsProtocolReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsProtocolReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsProtocolReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1396,15 +1400,15 @@ class DnsProtocolReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
  */
-class DnsProtocolScheduledReport : public ::bigip::model::Object {
+class DnsProtocolScheduledReport : public ::bigip::model::Typed<DnsProtocolScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-protocol/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsProtocolScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsProtocolScheduledReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsProtocolScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsProtocolScheduledReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1412,15 +1416,15 @@ class DnsProtocolScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns-rpz/report`. Access: refer.
  */
-class DnsRpzReport : public ::bigip::model::Object {
+class DnsRpzReport : public ::bigip::model::Typed<DnsRpzReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns-rpz/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsRpzReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsRpzReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsRpzReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsRpzReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1428,41 +1432,42 @@ class DnsRpzReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns/report`. Access: read.
  */
-class DnsReport : public ::bigip::model::Object {
+class DnsReport : public ::bigip::model::Typed<DnsReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DnsReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1471,42 +1476,42 @@ class DnsReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dns/scheduled-report`. Access: read.
  */
-class DnsScheduledReport : public ::bigip::model::Object {
+class DnsScheduledReport : public ::bigip::model::Typed<DnsScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dns/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DnsScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DnsScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -1515,41 +1520,42 @@ class DnsScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dos-l3/report`. Access: read.
  */
-class DosL3Report : public ::bigip::model::Object {
+class DosL3Report : public ::bigip::model::Typed<DosL3Report> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dos-l3/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosL3Report(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosL3Report") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosL3Report(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosL3Report>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1558,42 +1564,42 @@ class DosL3Report : public ::bigip::model::Object {
  *
  * Kind `analytics/dos-l3/scheduled-report`. Access: read.
  */
-class DosL3ScheduledReport : public ::bigip::model::Object {
+class DosL3ScheduledReport : public ::bigip::model::Typed<DosL3ScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dos-l3/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosL3ScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DosL3ScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosL3ScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosL3ScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -1602,41 +1608,42 @@ class DosL3ScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dos-l7/report`. Access: read.
  */
-class DosL7Report : public ::bigip::model::Object {
+class DosL7Report : public ::bigip::model::Typed<DosL7Report> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dos-l7/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosL7Report(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosL7Report") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosL7Report(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosL7Report>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1645,42 +1652,42 @@ class DosL7Report : public ::bigip::model::Object {
  *
  * Kind `analytics/dos-vis-attacks/report`. Access: read.
  */
-class DosVisAttacksReport : public ::bigip::model::Object {
+class DosVisAttacksReport : public ::bigip::model::Typed<DosVisAttacksReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dos-vis-attacks/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosVisAttacksReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DosVisAttacksReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosVisAttacksReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosVisAttacksReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1689,42 +1696,42 @@ class DosVisAttacksReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dos-vis-common/report`. Access: read.
  */
-class DosVisCommonReport : public ::bigip::model::Object {
+class DosVisCommonReport : public ::bigip::model::Typed<DosVisCommonReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dos-vis-common/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosVisCommonReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DosVisCommonReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosVisCommonReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosVisCommonReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1733,42 +1740,42 @@ class DosVisCommonReport : public ::bigip::model::Object {
  *
  * Kind `analytics/dos-vis-vips/report`. Access: read.
  */
-class DosVisVipsReport : public ::bigip::model::Object {
+class DosVisVipsReport : public ::bigip::model::Typed<DosVisVipsReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/dos-vis-vips/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosVisVipsReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DosVisVipsReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosVisVipsReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosVisVipsReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1777,14 +1784,15 @@ class DosVisVipsReport : public ::bigip::model::Object {
  *
  * Kind `analytics/fw-nat/report`. Access: refer.
  */
-class FwNatReport : public ::bigip::model::Object {
+class FwNatReport : public ::bigip::model::Typed<FwNatReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/fw-nat/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FwNatReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FwNatReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FwNatReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FwNatReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1792,15 +1800,15 @@ class FwNatReport : public ::bigip::model::Object {
  *
  * Kind `analytics/fw-nat/scheduled-report`. Access: refer.
  */
-class FwNatScheduledReport : public ::bigip::model::Object {
+class FwNatScheduledReport : public ::bigip::model::Typed<FwNatScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/fw-nat/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FwNatScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FwNatScheduledReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FwNatScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FwNatScheduledReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -1808,40 +1816,51 @@ class FwNatScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/global-settings`. Access: read.
  */
-class GlobalSettings : public ::bigip::model::Object {
+class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/global-settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettings(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
-    /** avrd-debug-mode. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettings(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettings>(::std::move(view), observation) {}
+    /** avrd-debug-mode. Default: `disabled`. */
     ::std::optional<::std::string> avrd_debug_mode() const { return text_("avrd-debug-mode"); }
-    /** avrd-interval. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** avrd-interval. Default: `300`. */
     ::std::optional<::std::int64_t> avrd_interval() const { return integer_("avrd-interval"); }
-    /** disable-all-internal-logging. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** disable-all-internal-logging. Default: `disabled`. */
     ::std::optional<::std::string> disable_all_internal_logging() const {
         return text_("disable-all-internal-logging");
     }
-    /** ecm-address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ecm-address. */
     ::std::optional<::std::string> ecm_address() const { return text_("ecm-address"); }
-    /** ecm-port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ecm-port. */
     ::std::optional<::std::int64_t> ecm_port() const { return integer_("ecm-port"); }
-    /** external-logging-publisher. @throws bigip::not_loaded_error If the load did not read it. */
+    /** external-logging-publisher. */
     ::std::optional<::std::string> external_logging_publisher() const { return text_("external-logging-publisher"); }
-    /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** use-ecm. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-ecm. Default: `disabled`. */
     ::std::optional<::std::string> use_ecm() const { return text_("use-ecm"); }
-    /** use-hsl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-hsl. Default: `disabled`. */
     ::std::optional<::std::string> use_hsl() const { return text_("use-hsl"); }
-    /** use-offbox. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-offbox. Default: `disabled`. */
     ::std::optional<::std::string> use_offbox() const { return text_("use-offbox"); }
+    /** enable-bigiq-configuration. */
+    ::std::optional<::std::string> enable_bigiq_configuration() const { return text_("enable-bigiq-configuration"); }
+    /** offbox-protocol. */
+    ::std::optional<::std::string> offbox_protocol() const { return text_("offbox-protocol"); }
+    /** offbox-tcp-port. */
+    ::std::optional<::std::int64_t> offbox_tcp_port() const { return integer_("offbox-tcp-port"); }
+    /** tenant-id. */
+    ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
+    /** trigger-configuration-update. */
+    ::std::optional<::std::string> trigger_configuration_update() const {
+        return text_("trigger-configuration-update");
+    }
 };
 
 /**
@@ -1849,42 +1868,42 @@ class GlobalSettings : public ::bigip::model::Object {
  *
  * Kind `analytics/gtm-wideip/report`. Access: read.
  */
-class GtmWideipReport : public ::bigip::model::Object {
+class GtmWideipReport : public ::bigip::model::Typed<GtmWideipReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/gtm-wideip/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GtmWideipReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GtmWideipReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GtmWideipReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GtmWideipReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1893,43 +1912,44 @@ class GtmWideipReport : public ::bigip::model::Object {
  *
  * Kind `analytics/gui-widget`. Access: read.
  */
-class GuiWidget : public ::bigip::model::Object {
+class GuiWidget : public ::bigip::model::Typed<GuiWidget> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/gui-widget";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GuiWidget(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GuiWidget") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GuiWidget(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GuiWidget>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cent-report-destination-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cent-report-destination-id. */
     ::std::optional<::std::string> cent_report_destination_id() const { return text_("cent-report-destination-id"); }
-    /** cent-report-destination-type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cent-report-destination-type. Default: `none`. */
     ::std::optional<::std::string> cent_report_destination_type() const {
         return text_("cent-report-destination-type");
     }
-    /** drilldown-entities. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown-entities. */
     ::std::optional<::std::string> drilldown_entities() const { return text_("drilldown-entities"); }
-    /** drilldown-values. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown-values. */
     ::std::optional<::std::string> drilldown_values() const { return text_("drilldown-values"); }
-    /** entity-show-count. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entity-show-count. Default: `10`. */
     ::std::optional<::std::int64_t> entity_show_count() const { return integer_("entity-show-count"); }
-    /** gui-pagecode. @throws bigip::not_loaded_error If the load did not read it. */
+    /** gui-pagecode. */
     ::std::optional<::std::string> gui_pagecode() const { return text_("gui-pagecode"); }
-    /** metrics. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metrics. */
     ::std::optional<::std::string> metrics() const { return text_("metrics"); }
-    /** module. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module. */
     ::std::optional<::std::string> module() const { return text_("module"); }
-    /** order-on-page. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-on-page. */
     ::std::optional<::std::int64_t> order_on_page() const { return integer_("order-on-page"); }
-    /** period. @throws bigip::not_loaded_error If the load did not read it. */
+    /** period. */
     ::std::optional<::std::int64_t> period() const { return integer_("period"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
-    /** widget-type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** widget-type. */
     ::std::optional<::std::int64_t> widget_type() const { return integer_("widget-type"); }
 };
 
@@ -1938,41 +1958,42 @@ class GuiWidget : public ::bigip::model::Object {
  *
  * Kind `analytics/http/report`. Access: read.
  */
-class HttpReport : public ::bigip::model::Object {
+class HttpReport : public ::bigip::model::Typed<HttpReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/http/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HttpReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HttpReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HttpReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -1981,42 +2002,42 @@ class HttpReport : public ::bigip::model::Object {
  *
  * Kind `analytics/http/scheduled-report`. Access: read.
  */
-class HttpScheduledReport : public ::bigip::model::Object {
+class HttpScheduledReport : public ::bigip::model::Typed<HttpScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/http/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "HttpScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HttpScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HttpScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2025,42 +2046,42 @@ class HttpScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ip-intelligence/report`. Access: read.
  */
-class IpIntelligenceReport : public ::bigip::model::Object {
+class IpIntelligenceReport : public ::bigip::model::Typed<IpIntelligenceReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ip-intelligence/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IpIntelligenceReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpIntelligenceReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpIntelligenceReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2069,42 +2090,42 @@ class IpIntelligenceReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ip-intelligence/scheduled-report`. Access: read.
  */
-class IpIntelligenceScheduledReport : public ::bigip::model::Object {
+class IpIntelligenceScheduledReport : public ::bigip::model::Typed<IpIntelligenceScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ip-intelligence/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IpIntelligenceScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpIntelligenceScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpIntelligenceScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2113,42 +2134,42 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ip-layer/report`. Access: read.
  */
-class IpLayerReport : public ::bigip::model::Object {
+class IpLayerReport : public ::bigip::model::Typed<IpLayerReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ip-layer/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpLayerReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IpLayerReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpLayerReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpLayerReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2157,42 +2178,42 @@ class IpLayerReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ip-layer/scheduled-report`. Access: read.
  */
-class IpLayerScheduledReport : public ::bigip::model::Object {
+class IpLayerScheduledReport : public ::bigip::model::Typed<IpLayerScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ip-layer/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpLayerScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "IpLayerScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpLayerScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpLayerScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2201,42 +2222,42 @@ class IpLayerScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/lsn-pool/report`. Access: read.
  */
-class LsnPoolReport : public ::bigip::model::Object {
+class LsnPoolReport : public ::bigip::model::Typed<LsnPoolReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/lsn-pool/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LsnPoolReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LsnPoolReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnPoolReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnPoolReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2245,42 +2266,42 @@ class LsnPoolReport : public ::bigip::model::Object {
  *
  * Kind `analytics/lsn-pool/scheduled-report`. Access: read.
  */
-class LsnPoolScheduledReport : public ::bigip::model::Object {
+class LsnPoolScheduledReport : public ::bigip::model::Typed<LsnPoolScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/lsn-pool/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LsnPoolScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LsnPoolScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnPoolScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnPoolScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2289,15 +2310,15 @@ class LsnPoolScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/memory-per-process/report`. Access: refer.
  */
-class MemoryPerProcessReport : public ::bigip::model::Object {
+class MemoryPerProcessReport : public ::bigip::model::Typed<MemoryPerProcessReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/memory-per-process/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MemoryPerProcessReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MemoryPerProcessReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MemoryPerProcessReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MemoryPerProcessReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -2305,42 +2326,42 @@ class MemoryPerProcessReport : public ::bigip::model::Object {
  *
  * Kind `analytics/memory/report`. Access: read.
  */
-class MemoryReport : public ::bigip::model::Object {
+class MemoryReport : public ::bigip::model::Typed<MemoryReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/memory/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MemoryReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MemoryReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MemoryReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MemoryReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2349,42 +2370,42 @@ class MemoryReport : public ::bigip::model::Object {
  *
  * Kind `analytics/memory/scheduled-report`. Access: read.
  */
-class MemoryScheduledReport : public ::bigip::model::Object {
+class MemoryScheduledReport : public ::bigip::model::Typed<MemoryScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/memory/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MemoryScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MemoryScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MemoryScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MemoryScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2393,42 +2414,42 @@ class MemoryScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/network/report`. Access: read.
  */
-class NetworkReport : public ::bigip::model::Object {
+class NetworkReport : public ::bigip::model::Typed<NetworkReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/network/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NetworkReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "NetworkReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NetworkReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NetworkReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2437,42 +2458,42 @@ class NetworkReport : public ::bigip::model::Object {
  *
  * Kind `analytics/network/scheduled-report`. Access: read.
  */
-class NetworkScheduledReport : public ::bigip::model::Object {
+class NetworkScheduledReport : public ::bigip::model::Typed<NetworkScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/network/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NetworkScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "NetworkScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NetworkScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NetworkScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2481,24 +2502,24 @@ class NetworkScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/network/stale-rules`. Access: read.
  */
-class NetworkStaleRules : public ::bigip::model::Object {
+class NetworkStaleRules : public ::bigip::model::Typed<NetworkStaleRules> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/network/stale-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NetworkStaleRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "NetworkStaleRules") {}
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NetworkStaleRules(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NetworkStaleRules>(::std::move(view), observation) {}
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** first-rule-number. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-rule-number. */
     ::std::optional<::std::int64_t> first_rule_number() const { return integer_("first-rule-number"); }
-    /** number-of-rules. @throws bigip::not_loaded_error If the load did not read it. */
+    /** number-of-rules. */
     ::std::optional<::std::int64_t> number_of_rules() const { return integer_("number-of-rules"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** type. Default: `enforced`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `enforced`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
@@ -2507,41 +2528,42 @@ class NetworkStaleRules : public ::bigip::model::Object {
  *
  * Kind `analytics/pem/report`. Access: read.
  */
-class PemReport : public ::bigip::model::Object {
+class PemReport : public ::bigip::model::Typed<PemReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/pem/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PemReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PemReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PemReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PemReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2550,42 +2572,42 @@ class PemReport : public ::bigip::model::Object {
  *
  * Kind `analytics/pem/scheduled-report`. Access: read.
  */
-class PemScheduledReport : public ::bigip::model::Object {
+class PemScheduledReport : public ::bigip::model::Typed<PemScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/pem/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PemScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PemScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PemScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PemScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2594,42 +2616,42 @@ class PemScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/pool-traffic/report`. Access: read.
  */
-class PoolTrafficReport : public ::bigip::model::Object {
+class PoolTrafficReport : public ::bigip::model::Typed<PoolTrafficReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/pool-traffic/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolTrafficReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolTrafficReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolTrafficReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolTrafficReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2638,42 +2660,42 @@ class PoolTrafficReport : public ::bigip::model::Object {
  *
  * Kind `analytics/pool-traffic/scheduled-report`. Access: read.
  */
-class PoolTrafficScheduledReport : public ::bigip::model::Object {
+class PoolTrafficScheduledReport : public ::bigip::model::Typed<PoolTrafficScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/pool-traffic/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolTrafficScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolTrafficScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolTrafficScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolTrafficScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2682,51 +2704,50 @@ class PoolTrafficScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/predefined-report`. Access: read.
  */
-class PredefinedReport : public ::bigip::model::Object {
+class PredefinedReport : public ::bigip::model::Typed<PredefinedReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/predefined-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PredefinedReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PredefinedReport") {}
-    /** absolute-time-range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PredefinedReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PredefinedReport>(::std::move(view), observation) {}
+    /** absolute-time-range. */
     ::std::optional<::std::string> absolute_time_range() const { return text_("absolute-time-range"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** filters. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filters. */
     ::std::optional<::std::string> filters() const { return text_("filters"); }
-    /** has-irrelevant-proxy-log-fields. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** has-irrelevant-proxy-log-fields. Default: `disabled`. */
     ::std::optional<::std::string> has_irrelevant_proxy_log_fields() const {
         return text_("has-irrelevant-proxy-log-fields");
     }
-    /** irrelevant-fields-msg. @throws bigip::not_loaded_error If the load did not read it. */
+    /** irrelevant-fields-msg. */
     ::std::optional<::std::string> irrelevant_fields_msg() const { return text_("irrelevant-fields-msg"); }
-    /** is-proxy-log-filter. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-proxy-log-filter. Default: `disabled`. */
     ::std::optional<::std::string> is_proxy_log_filter() const { return text_("is-proxy-log-filter"); }
-    /** limit. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. Default: `10`. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** module. Default: `asm`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** module. Default: `asm`. */
     ::std::optional<::std::string> module() const { return text_("module"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** relative-time-range. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** relative-time-range. Default: `0`. */
     ::std::optional<::std::int64_t> relative_time_range() const { return integer_("relative-time-range"); }
-    /** request-type. Default: `regular`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** request-type. Default: `regular`. */
     ::std::optional<::std::string> request_type() const { return text_("request-type"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2735,42 +2756,42 @@ class PredefinedReport : public ::bigip::model::Object {
  *
  * Kind `analytics/proc-cpu/report`. Access: read.
  */
-class ProcCpuReport : public ::bigip::model::Object {
+class ProcCpuReport : public ::bigip::model::Typed<ProcCpuReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/proc-cpu/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProcCpuReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProcCpuReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProcCpuReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProcCpuReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2779,42 +2800,42 @@ class ProcCpuReport : public ::bigip::model::Object {
  *
  * Kind `analytics/proc-cpu/scheduled-report`. Access: read.
  */
-class ProcCpuScheduledReport : public ::bigip::model::Object {
+class ProcCpuScheduledReport : public ::bigip::model::Typed<ProcCpuScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/proc-cpu/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProcCpuScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProcCpuScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProcCpuScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProcCpuScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2823,15 +2844,15 @@ class ProcCpuScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/protocol-inspection/report`. Access: refer.
  */
-class ProtocolInspectionReport : public ::bigip::model::Object {
+class ProtocolInspectionReport : public ::bigip::model::Typed<ProtocolInspectionReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/protocol-inspection/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProtocolInspectionReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolInspectionReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolInspectionReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -2839,42 +2860,42 @@ class ProtocolInspectionReport : public ::bigip::model::Object {
  *
  * Kind `analytics/protocol-security-http/report`. Access: read.
  */
-class ProtocolSecurityHttpReport : public ::bigip::model::Object {
+class ProtocolSecurityHttpReport : public ::bigip::model::Typed<ProtocolSecurityHttpReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/protocol-security-http/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolSecurityHttpReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProtocolSecurityHttpReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolSecurityHttpReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolSecurityHttpReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2883,42 +2904,42 @@ class ProtocolSecurityHttpReport : public ::bigip::model::Object {
  *
  * Kind `analytics/protocol-security-http/scheduled-report`. Access: read.
  */
-class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Object {
+class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Typed<ProtocolSecurityHttpScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/protocol-security-http/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolSecurityHttpScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProtocolSecurityHttpScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolSecurityHttpScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolSecurityHttpScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -2927,42 +2948,42 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/protocol-security/report`. Access: read.
  */
-class ProtocolSecurityReport : public ::bigip::model::Object {
+class ProtocolSecurityReport : public ::bigip::model::Typed<ProtocolSecurityReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/protocol-security/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolSecurityReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProtocolSecurityReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolSecurityReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolSecurityReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -2971,42 +2992,42 @@ class ProtocolSecurityReport : public ::bigip::model::Object {
  *
  * Kind `analytics/protocol-security/scheduled-report`. Access: read.
  */
-class ProtocolSecurityScheduledReport : public ::bigip::model::Object {
+class ProtocolSecurityScheduledReport : public ::bigip::model::Typed<ProtocolSecurityScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/protocol-security/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolSecurityScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProtocolSecurityScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolSecurityScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolSecurityScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3015,41 +3036,42 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/report`. Access: read.
  */
-class Report : public ::bigip::model::Object {
+class Report : public ::bigip::model::Typed<Report> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Report(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Report") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Report(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Report>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3058,42 +3080,42 @@ class Report : public ::bigip::model::Object {
  *
  * Kind `analytics/sip-dos/report`. Access: read.
  */
-class SipDosReport : public ::bigip::model::Object {
+class SipDosReport : public ::bigip::model::Typed<SipDosReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/sip-dos/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SipDosReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SipDosReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SipDosReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SipDosReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3102,42 +3124,42 @@ class SipDosReport : public ::bigip::model::Object {
  *
  * Kind `analytics/sip-dos/scheduled-report`. Access: read.
  */
-class SipDosScheduledReport : public ::bigip::model::Object {
+class SipDosScheduledReport : public ::bigip::model::Typed<SipDosScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/sip-dos/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SipDosScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SipDosScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SipDosScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SipDosScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3146,41 +3168,42 @@ class SipDosScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/sip/report`. Access: read.
  */
-class SipReport : public ::bigip::model::Object {
+class SipReport : public ::bigip::model::Typed<SipReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/sip/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SipReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SipReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SipReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SipReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3189,42 +3212,42 @@ class SipReport : public ::bigip::model::Object {
  *
  * Kind `analytics/sip/scheduled-report`. Access: read.
  */
-class SipScheduledReport : public ::bigip::model::Object {
+class SipScheduledReport : public ::bigip::model::Typed<SipScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/sip/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SipScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SipScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SipScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SipScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3233,15 +3256,15 @@ class SipScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
  */
-class SslOrchestratorServiceVirtualReport : public ::bigip::model::Object {
+class SslOrchestratorServiceVirtualReport : public ::bigip::model::Typed<SslOrchestratorServiceVirtualReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ssl-orchestrator-service-virtual/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SslOrchestratorServiceVirtualReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SslOrchestratorServiceVirtualReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorServiceVirtualReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorServiceVirtualReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -3249,15 +3272,16 @@ class SslOrchestratorServiceVirtualReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
  */
-class SslOrchestratorServiceVirtualScheduledReport : public ::bigip::model::Object {
+class SslOrchestratorServiceVirtualScheduledReport
+    : public ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ssl-orchestrator-service-virtual/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SslOrchestratorServiceVirtualScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SslOrchestratorServiceVirtualScheduledReport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorServiceVirtualScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReport>(::std::move(view), observation) {}
 };
 
 /**
@@ -3265,42 +3289,42 @@ class SslOrchestratorServiceVirtualScheduledReport : public ::bigip::model::Obje
  *
  * Kind `analytics/ssl-orchestrator/report`. Access: read.
  */
-class SslOrchestratorReport : public ::bigip::model::Object {
+class SslOrchestratorReport : public ::bigip::model::Typed<SslOrchestratorReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ssl-orchestrator/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SslOrchestratorReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SslOrchestratorReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3309,42 +3333,42 @@ class SslOrchestratorReport : public ::bigip::model::Object {
  *
  * Kind `analytics/ssl-orchestrator/scheduled-report`. Access: read.
  */
-class SslOrchestratorScheduledReport : public ::bigip::model::Object {
+class SslOrchestratorScheduledReport : public ::bigip::model::Typed<SslOrchestratorScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/ssl-orchestrator/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SslOrchestratorScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SslOrchestratorScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3353,42 +3377,42 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/swg-blocked/report`. Access: read.
  */
-class SwgBlockedReport : public ::bigip::model::Object {
+class SwgBlockedReport : public ::bigip::model::Typed<SwgBlockedReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/swg-blocked/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SwgBlockedReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SwgBlockedReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgBlockedReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgBlockedReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3397,42 +3421,42 @@ class SwgBlockedReport : public ::bigip::model::Object {
  *
  * Kind `analytics/swg-blocked/scheduled-report`. Access: read.
  */
-class SwgBlockedScheduledReport : public ::bigip::model::Object {
+class SwgBlockedScheduledReport : public ::bigip::model::Typed<SwgBlockedScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/swg-blocked/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SwgBlockedScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SwgBlockedScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgBlockedScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgBlockedScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3441,41 +3465,42 @@ class SwgBlockedScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/swg/report`. Access: read.
  */
-class SwgReport : public ::bigip::model::Object {
+class SwgReport : public ::bigip::model::Typed<SwgReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/swg/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SwgReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SwgReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3484,42 +3509,42 @@ class SwgReport : public ::bigip::model::Object {
  *
  * Kind `analytics/swg/scheduled-report`. Access: read.
  */
-class SwgScheduledReport : public ::bigip::model::Object {
+class SwgScheduledReport : public ::bigip::model::Typed<SwgScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/swg/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SwgScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SwgScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3528,42 +3553,42 @@ class SwgScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/system-monitor/report`. Access: read.
  */
-class SystemMonitorReport : public ::bigip::model::Object {
+class SystemMonitorReport : public ::bigip::model::Typed<SystemMonitorReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/system-monitor/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SystemMonitorReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SystemMonitorReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SystemMonitorReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SystemMonitorReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3572,42 +3597,42 @@ class SystemMonitorReport : public ::bigip::model::Object {
  *
  * Kind `analytics/tcp-analytics/report`. Access: read.
  */
-class TcpAnalyticsReport : public ::bigip::model::Object {
+class TcpAnalyticsReport : public ::bigip::model::Typed<TcpAnalyticsReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/tcp-analytics/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TcpAnalyticsReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TcpAnalyticsReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TcpAnalyticsReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TcpAnalyticsReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3616,42 +3641,42 @@ class TcpAnalyticsReport : public ::bigip::model::Object {
  *
  * Kind `analytics/tcp-analytics/scheduled-report`. Access: read.
  */
-class TcpAnalyticsScheduledReport : public ::bigip::model::Object {
+class TcpAnalyticsScheduledReport : public ::bigip::model::Typed<TcpAnalyticsScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/tcp-analytics/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TcpAnalyticsScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TcpAnalyticsScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TcpAnalyticsScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TcpAnalyticsScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3660,41 +3685,42 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/tcp/report`. Access: read.
  */
-class TcpReport : public ::bigip::model::Object {
+class TcpReport : public ::bigip::model::Typed<TcpReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/tcp/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TcpReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TcpReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TcpReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TcpReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3703,42 +3729,42 @@ class TcpReport : public ::bigip::model::Object {
  *
  * Kind `analytics/tcp/scheduled-report`. Access: read.
  */
-class TcpScheduledReport : public ::bigip::model::Object {
+class TcpScheduledReport : public ::bigip::model::Typed<TcpScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/tcp/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TcpScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TcpScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TcpScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TcpScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3747,42 +3773,42 @@ class TcpScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/tmm-dns-zone/report`. Access: read.
  */
-class TmmDnsZoneReport : public ::bigip::model::Object {
+class TmmDnsZoneReport : public ::bigip::model::Typed<TmmDnsZoneReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/tmm-dns-zone/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TmmDnsZoneReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TmmDnsZoneReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TmmDnsZoneReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TmmDnsZoneReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3791,42 +3817,42 @@ class TmmDnsZoneReport : public ::bigip::model::Object {
  *
  * Kind `analytics/traffic-classification/report`. Access: read.
  */
-class TrafficClassificationReport : public ::bigip::model::Object {
+class TrafficClassificationReport : public ::bigip::model::Typed<TrafficClassificationReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/traffic-classification/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TrafficClassificationReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TrafficClassificationReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrafficClassificationReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrafficClassificationReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3835,42 +3861,42 @@ class TrafficClassificationReport : public ::bigip::model::Object {
  *
  * Kind `analytics/traffic-classification/scheduled-report`. Access: read.
  */
-class TrafficClassificationScheduledReport : public ::bigip::model::Object {
+class TrafficClassificationScheduledReport : public ::bigip::model::Typed<TrafficClassificationScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/traffic-classification/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TrafficClassificationScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TrafficClassificationScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrafficClassificationScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrafficClassificationScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3879,41 +3905,42 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/udp/report`. Access: read.
  */
-class UdpReport : public ::bigip::model::Object {
+class UdpReport : public ::bigip::model::Typed<UdpReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/udp/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit UdpReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "UdpReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UdpReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UdpReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -3922,42 +3949,42 @@ class UdpReport : public ::bigip::model::Object {
  *
  * Kind `analytics/udp/scheduled-report`. Access: read.
  */
-class UdpScheduledReport : public ::bigip::model::Object {
+class UdpScheduledReport : public ::bigip::model::Typed<UdpScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/udp/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit UdpScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "UdpScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UdpScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UdpScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -3966,14 +3993,15 @@ class UdpScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/uri-type`. Access: refer.
  */
-class UriType : public ::bigip::model::Object {
+class UriType : public ::bigip::model::Typed<UriType> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/uri-type";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit UriType(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "UriType") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UriType(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UriType>(::std::move(view), observation) {}
 };
 
 /**
@@ -3981,41 +4009,42 @@ class UriType : public ::bigip::model::Object {
  *
  * Kind `analytics/vcmp/report`. Access: read.
  */
-class VcmpReport : public ::bigip::model::Object {
+class VcmpReport : public ::bigip::model::Typed<VcmpReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/vcmp/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VcmpReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "VcmpReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VcmpReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VcmpReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -4024,42 +4053,42 @@ class VcmpReport : public ::bigip::model::Object {
  *
  * Kind `analytics/vcmp/scheduled-report`. Access: read.
  */
-class VcmpScheduledReport : public ::bigip::model::Object {
+class VcmpScheduledReport : public ::bigip::model::Typed<VcmpScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/vcmp/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VcmpScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VcmpScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VcmpScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VcmpScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 
@@ -4068,42 +4097,42 @@ class VcmpScheduledReport : public ::bigip::model::Object {
  *
  * Kind `analytics/virtual/report`. Access: read.
  */
-class VirtualReport : public ::bigip::model::Object {
+class VirtualReport : public ::bigip::model::Typed<VirtualReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/virtual/report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualReport") {}
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualReport>(::std::move(view), observation) {}
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** device-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-list. */
     ::std::optional<::std::string> device_list() const { return text_("device-list"); }
-    /** displayed-measure. @throws bigip::not_loaded_error If the load did not read it. */
+    /** displayed-measure. */
     ::std::optional<::std::string> displayed_measure() const { return text_("displayed-measure"); }
-    /** drilldown. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drilldown. */
     ::std::optional<::std::string> drilldown() const { return text_("drilldown"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** format. Default: `csv-aggregated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** format. Default: `csv-aggregated`. */
     ::std::optional<::std::string> format() const { return text_("format"); }
-    /** limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit. */
     ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
-    /** measures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** measures. */
     ::std::optional<::std::string> measures() const { return text_("measures"); }
-    /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order-by. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** range. @throws bigip::not_loaded_error If the load did not read it. */
+    /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
-    /** smtp-config-override. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-override. */
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
-    /** view-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
@@ -4112,42 +4141,42 @@ class VirtualReport : public ::bigip::model::Object {
  *
  * Kind `analytics/virtual/scheduled-report`. Access: read.
  */
-class VirtualScheduledReport : public ::bigip::model::Object {
+class VirtualScheduledReport : public ::bigip::model::Typed<VirtualScheduledReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "analytics/virtual/scheduled-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualScheduledReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VirtualScheduledReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualScheduledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualScheduledReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-addresses. */
     ::std::optional<::std::string> email_addresses() const { return text_("email-addresses"); }
-    /** first-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
-    /** frequency. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. */
     ::std::optional<::std::string> frequency() const { return text_("frequency"); }
-    /** include-total. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** include-total. Default: `disabled`. */
     ::std::optional<::std::string> include_total() const { return text_("include-total"); }
-    /** last-failure-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-failure-time. Default: `0`. */
     ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
-    /** last-run-error-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
-    /** last-run-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-sent-time. Default: `0`. */
     ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
-    /** module-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** next-time. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** predefined-report-name. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
-    /** smtp-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
 };
 

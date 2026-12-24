@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +21,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>asm/policy/access-profile</code>. Access: manage.
  */
-public final class PolicyAccessProfile extends TypedObject {
+public final class PolicyAccessProfile extends TypedObject implements Named<PolicyAccessProfile> {
     /** The kind. */
     public static final String KIND = "asm/policy/access-profile";
 
@@ -27,30 +29,22 @@ public final class PolicyAccessProfile extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAccessProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyAccessProfile> allIn(View view) {
-        return all(view, KIND, PolicyAccessProfile::new);
+    public PolicyAccessProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Profile name. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> nameValue() {
         return readText("name");
@@ -59,8 +53,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Type. Default: <code>jwt</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -69,8 +64,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -79,19 +75,21 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Location of the access token.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> locationIn() {
-        return readText("location-in");
+    public Optional<ValueOrText<LocationIn>> locationIn() {
+        return readOpenWord("location-in", LocationIn.values());
     }
 
     /**
      * Name of the header or the parameter with the access token. BIG-IP takes only authorization
      * for a header.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> locationName() {
         return readText("location-name");
@@ -100,8 +98,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Enforce the maximum length. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enforceMaximumLength() {
         return readFlag("enforce-maximum-length");
@@ -110,8 +109,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Maximum length.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maximumLength() {
         return readInteger("maximum-length");
@@ -120,8 +120,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Enforce the validity period. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enforceValidityPeriod() {
         return readFlag("enforce-validity-period");
@@ -130,8 +131,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Verify the digital signature. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> verifyDigitalSignature() {
         return readFlag("verify-digital-signature");
@@ -142,8 +144,9 @@ public final class PolicyAccessProfile extends TypedObject {
      * quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and
      * has its certificate chain, x5c.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> keyFiles() {
         return readText("key-files");
@@ -152,8 +155,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Extract the user name. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> usernameExtraction() {
         return readFlag("username-extraction");
@@ -162,8 +166,9 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * Claim with the user name. Default: <code>sub</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usernameExtractionClaim() {
         return readText("username-extraction-claim");
@@ -172,10 +177,31 @@ public final class PolicyAccessProfile extends TypedObject {
     /**
      * User name is mandatory. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> usernameExtractionMandatory() {
         return readFlag("username-extraction-mandatory");
+    }
+
+    /** The words of <code>location-in</code>. */
+    public enum LocationIn implements Word {
+        /** <code>header</code>. */
+        HEADER("header"),
+        /** <code>query</code>. */
+        QUERY("query"),
+        ;
+
+        private final String text;
+
+        LocationIn(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ilx;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ilx/plugin/extensions</code>. Access: read.
  */
-public final class PluginExtension extends TypedObject {
+public final class PluginExtension extends TypedObject implements Named<PluginExtension> {
     /** The kind. */
     public static final String KIND = "ilx/plugin/extensions";
 
@@ -27,30 +27,22 @@ public final class PluginExtension extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PluginExtension(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PluginExtension> allIn(View view) {
-        return all(view, KIND, PluginExtension::new);
+    public PluginExtension(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * allowed-route-domains.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowedRouteDomains() {
         return readText("allowed-route-domains");
@@ -59,8 +51,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -69,8 +62,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * command-arguments.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> commandArguments() {
         return readText("command-arguments");
@@ -79,8 +73,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * command-options.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> commandOptions() {
         return readText("command-options");
@@ -89,8 +84,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * concurrency-mode. Default: <code>dedicated</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> concurrencyMode() {
         return readText("concurrency-mode");
@@ -99,8 +95,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * data-groups.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dataGroups() {
         return readText("data-groups");
@@ -109,8 +106,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * debug-port-range-high. Default: <code>65535</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong debugPortRangeHigh() {
         return readInteger("debug-port-range-high");
@@ -119,8 +117,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * debug-port-range-low. Default: <code>20000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong debugPortRangeLow() {
         return readInteger("debug-port-range-low");
@@ -129,8 +128,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * default-route-domain. Default: <code>/Common/0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultRouteDomain() {
         return readText("default-route-domain");
@@ -139,8 +139,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * default-route-domain-id. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong defaultRouteDomainId() {
         return readInteger("default-route-domain-id");
@@ -149,8 +150,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -159,8 +161,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * ext-cache-path.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> extCachePath() {
         return readText("ext-cache-path");
@@ -169,8 +172,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * heartbeat-interval. Default: <code>15</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong heartbeatInterval() {
         return readInteger("heartbeat-interval");
@@ -179,8 +183,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * ilx-logging. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ilxLogging() {
         return readText("ilx-logging");
@@ -189,8 +194,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * max-restarts. Default: <code>5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxRestarts() {
         return readInteger("max-restarts");
@@ -199,8 +205,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * restart-interval. Default: <code>60</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong restartInterval() {
         return readInteger("restart-interval");
@@ -209,8 +216,9 @@ public final class PluginExtension extends TypedObject {
     /**
      * trace-level. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong traceLevel() {
         return readInteger("trace-level");

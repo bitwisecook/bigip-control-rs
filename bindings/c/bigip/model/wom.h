@@ -496,8 +496,8 @@ bigip_wom_profile_isession_get_compression(bigip_wom_profile_isession object, co
 /** compression-codecs. */
 static inline bigip_got
 bigip_wom_profile_isession_get_compression_codecs(bigip_wom_profile_isession object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "compression-codecs", value);
+                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "compression-codecs", value);
 }
 /** data-encryption. Default: `disabled`. */
 static inline bigip_got

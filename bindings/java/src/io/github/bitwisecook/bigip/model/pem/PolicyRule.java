@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>pem/policy/rules</code>. Access: read.
  */
-public final class PolicyRule extends TypedObject {
+public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
     /** The kind. */
     public static final String KIND = "pem/policy/rules";
 
@@ -27,30 +27,22 @@ public final class PolicyRule extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyRule(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyRule> allIn(View view) {
-        return all(view, KIND, PolicyRule::new);
+    public PolicyRule(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -59,8 +51,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * dscp-marking-downlink. Default: <code>64</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dscpMarkingDownlink() {
         return readText("dscp-marking-downlink");
@@ -69,8 +62,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * dscp-marking-uplink. Default: <code>64</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dscpMarkingUplink() {
         return readText("dscp-marking-uplink");
@@ -79,8 +73,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * gate-status. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> gateStatus() {
         return readText("gate-status");
@@ -89,8 +84,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * intercept.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> intercept() {
         return readText("intercept");
@@ -99,8 +95,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * irule.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> irule() {
         return readText("irule");
@@ -109,8 +106,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * l2-marking-downlink. Default: <code>8</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> l2MarkingDownlink() {
         return readText("l2-marking-downlink");
@@ -119,8 +117,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * l2-marking-uplink. Default: <code>8</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> l2MarkingUplink() {
         return readText("l2-marking-uplink");
@@ -129,8 +128,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * precedence.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong precedence() {
         return readInteger("precedence");
@@ -139,8 +139,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * qos-rate-pir-downlink.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> qosRatePirDownlink() {
         return readText("qos-rate-pir-downlink");
@@ -149,8 +150,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * qos-rate-pir-uplink.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> qosRatePirUplink() {
         return readText("qos-rate-pir-uplink");
@@ -159,8 +161,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * service-chain.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serviceChain() {
         return readText("service-chain");
@@ -169,8 +172,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * tcl-filter.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tclFilter() {
         return readText("tcl-filter");
@@ -179,8 +183,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * tcp-analytics-enable. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tcpAnalyticsEnable() {
         return readText("tcp-analytics-enable");
@@ -189,8 +194,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * tcp-optimization-downlink.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tcpOptimizationDownlink() {
         return readText("tcp-optimization-downlink");
@@ -199,8 +205,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * tcp-optimization-uplink.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tcpOptimizationUplink() {
         return readText("tcp-optimization-uplink");
@@ -209,8 +216,9 @@ public final class PolicyRule extends TypedObject {
     /**
      * flow-info-filters.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> flowInfoFilters() {
         return readText("flow-info-filters");

@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/resource/remote-desktop/rdp</code>. Access: read.
  */
-public final class ResourceRemoteDesktopRdp extends TypedObject {
+public final class ResourceRemoteDesktopRdp extends TypedObject
+        implements Named<ResourceRemoteDesktopRdp> {
     /** The kind. */
     public static final String KIND = "apm/resource/remote-desktop/rdp";
 
@@ -27,30 +28,22 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceRemoteDesktopRdp(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ResourceRemoteDesktopRdp> allIn(View view) {
-        return all(view, KIND, ResourceRemoteDesktopRdp::new);
+    public ResourceRemoteDesktopRdp(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * acl-order. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong aclOrder() {
         return readInteger("acl-order");
@@ -59,8 +52,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -69,8 +63,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * application.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> application() {
         return readText("application");
@@ -79,8 +74,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * auto-logon. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoLogon() {
         return readText("auto-logon");
@@ -89,8 +85,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * color-depth. Default: <code>32-bit</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> colorDepth() {
         return readText("color-depth");
@@ -99,8 +96,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * custom-parameters.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> customParameters() {
         return readText("custom-parameters");
@@ -109,8 +107,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> customizationGroup() {
         return readText("customization-group");
@@ -119,8 +118,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -129,8 +129,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * domain-source. Default: <code>session.logon.last.domain</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> domainSource() {
         return readText("domain-source");
@@ -139,8 +140,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * enable-serverside-ssl. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> enableServersideSsl() {
         return readText("enable-serverside-ssl");
@@ -149,8 +151,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> host() {
         return readText("host");
@@ -159,8 +162,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ip() {
         return readText("ip");
@@ -169,8 +173,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * java-client. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> javaClient() {
         return readText("java-client");
@@ -179,8 +184,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * location-specific. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> locationSpecific() {
         return readText("location-specific");
@@ -189,8 +195,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * log. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> log() {
         return readText("log");
@@ -199,8 +206,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * native-client. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> nativeClient() {
         return readText("native-client");
@@ -209,8 +217,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -219,8 +228,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * password-source. Default: <code>session.logon.last.password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> passwordSource() {
         return readText("password-source");
@@ -229,8 +239,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pool() {
         return readText("pool");
@@ -239,8 +250,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -249,8 +261,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * rdp-cache-bitmaps. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rdpCacheBitmaps() {
         return readText("rdp-cache-bitmaps");
@@ -259,8 +272,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * rdp-plugins.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rdpPlugins() {
         return readText("rdp-plugins");
@@ -269,8 +283,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * rdp-show-contents-while-dragging. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rdpShowContentsWhileDragging() {
         return readText("rdp-show-contents-while-dragging");
@@ -279,8 +294,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * rdp-show-desktop-wallpaper. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rdpShowDesktopWallpaper() {
         return readText("rdp-show-desktop-wallpaper");
@@ -289,8 +305,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * rdp-show-themes. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rdpShowThemes() {
         return readText("rdp-show-themes");
@@ -299,8 +316,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * rdp-window-animations. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rdpWindowAnimations() {
         return readText("rdp-window-animations");
@@ -309,8 +327,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * redirect-com-ports. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> redirectComPorts() {
         return readText("redirect-com-ports");
@@ -319,8 +338,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * redirect-drives. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> redirectDrives() {
         return readText("redirect-drives");
@@ -329,8 +349,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * redirect-keyboard-commands. Default: <code>in-full-screen</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> redirectKeyboardCommands() {
         return readText("redirect-keyboard-commands");
@@ -339,8 +360,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * redirect-printers. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> redirectPrinters() {
         return readText("redirect-printers");
@@ -349,8 +371,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * redirect-sound. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> redirectSound() {
         return readText("redirect-sound");
@@ -359,8 +382,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * server-type. Default: <code>rdsh</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serverType() {
         return readText("server-type");
@@ -369,8 +393,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * sso-config-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ssoConfigName() {
         return readText("sso-config-name");
@@ -379,8 +404,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * terminal-type. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> terminalType() {
         return readText("terminal-type");
@@ -389,8 +415,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * user-defined-dst. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> userDefinedDst() {
         return readText("user-defined-dst");
@@ -399,8 +426,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * username-source. Default: <code>session.logon.last.username</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usernameSource() {
         return readText("username-source");
@@ -409,8 +437,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * window-height. Default: <code>600</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong windowHeight() {
         return readInteger("window-height");
@@ -419,8 +448,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * window-percent-of-desktop. Default: <code>90</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong windowPercentOfDesktop() {
         return readInteger("window-percent-of-desktop");
@@ -429,8 +459,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * window-size. Default: <code>custom</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> windowSize() {
         return readText("window-size");
@@ -439,8 +470,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * window-width. Default: <code>800</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong windowWidth() {
         return readInteger("window-width");
@@ -449,8 +481,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
     /**
      * workdir.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> workdir() {
         return readText("workdir");

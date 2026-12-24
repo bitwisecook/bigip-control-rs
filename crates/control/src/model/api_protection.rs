@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -28,8 +28,96 @@ read_kind! {
 read_kind! {
     /// api-protection/profile/apiprotection.
     ///
-    /// Kind `api-protection/profile/apiprotection`. Access: refer.
-    ProfileApiprotection, "api-protection/profile/apiprotection", Refer
+    /// Kind `api-protection/profile/apiprotection`. Access: read.
+    ProfileApiprotection, "api-protection/profile/apiprotection", Read
+}
+
+impl<'v> ProfileApiprotection<'v> {
+    /// black-white-lists.
+    #[must_use]
+    pub fn black_white_lists(&self) -> BTreeMap<&'v str, ProfileApiprotectionBlackWhiteList<'v>> {
+        self.0.parts()
+    }
+
+    /// create-security-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn create_security_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("create-security-policy")
+    }
+
+    /// dns-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dns_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dns-mode")
+    }
+
+    /// last-generated-path-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_generated_path_id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-generated-path-id")
+    }
+
+    /// max-concurrent-subsessions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_concurrent_subsessions(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-concurrent-subsessions")
+    }
+
+    /// paths.
+    #[must_use]
+    pub fn paths(&self) -> BTreeMap<&'v str, ProfileApiprotectionPath<'v>> {
+        self.0.parts()
+    }
+
+    /// rate-limiting-configs.
+    #[must_use]
+    pub fn rate_limiting_configs(
+        &self,
+    ) -> BTreeMap<&'v str, ProfileApiprotectionRateLimitingConfig<'v>> {
+        self.0.parts()
+    }
+
+    /// rate-limiting-keys.
+    #[must_use]
+    pub fn rate_limiting_keys(&self) -> BTreeMap<&'v str, ProfileApiprotectionRateLimitingKey<'v>> {
+        self.0.parts()
+    }
+
+    /// responses.
+    #[must_use]
+    pub fn responses(&self) -> BTreeMap<&'v str, ProfileApiprotectionResponse<'v>> {
+        self.0.parts()
+    }
+
+    /// security-policy-created.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn security_policy_created(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("security-policy-created")
+    }
+
+    /// servers.
+    #[must_use]
+    pub fn servers(&self) -> BTreeMap<&'v str, ProfileApiprotectionServer<'v>> {
+        self.0.parts()
+    }
+
+    /// use-pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-pool")
+    }
 }
 
 read_kind! {

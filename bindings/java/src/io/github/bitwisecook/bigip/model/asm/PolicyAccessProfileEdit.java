@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/access-profile</code> in a transaction. A setter sets a
@@ -22,11 +22,10 @@ public final class PolicyAccessProfileEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyAccessProfileEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyAccessProfileEdit(Draft tx, Named<PolicyAccessProfile> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,128 +42,214 @@ public final class PolicyAccessProfileEdit extends Edit {
     /**
      * Sets: Profile name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyAccessProfileEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>jwt</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyAccessProfileEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PolicyAccessProfileEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Location of the access token.
      *
-     * @param value the value. Null is refused: call <code>clearLocationIn</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLocationIn(String value) {
-        change("location-in", value, "clearLocationIn");
+    public PolicyAccessProfileEdit setLocationIn(PolicyAccessProfile.LocationIn value) {
+        change("location-in", value);
+        return this;
     }
 
-    /** Clears <code>location-in</code>: the field takes its default. */
-    public void clearLocationIn() {
+    /**
+     * Clears <code>location-in</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearLocationIn() {
         clearField("location-in");
+        return this;
+    }
+
+    /**
+     * Sets: Location of the access token.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit setLocationIn(
+            ValueOrText<PolicyAccessProfile.LocationIn> value) {
+        change("location-in", value);
+        return this;
+    }
+
+    /**
+     * Sets: Location of the access token.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit setLocationIn(String value) {
+        change("location-in", value);
+        return this;
     }
 
     /**
      * Sets: Name of the header or the parameter with the access token. BIG-IP takes only
      * authorization for a header.
      *
-     * @param value the value. Null is refused: call <code>clearLocationName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLocationName(String value) {
-        change("location-name", value, "clearLocationName");
+    public PolicyAccessProfileEdit setLocationName(String value) {
+        change("location-name", value);
+        return this;
     }
 
-    /** Clears <code>location-name</code>: the field takes its default. */
-    public void clearLocationName() {
+    /**
+     * Clears <code>location-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearLocationName() {
         clearField("location-name");
+        return this;
     }
 
     /**
      * Sets: Enforce the maximum length. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setEnforceMaximumLength(boolean value) {
-        change("enforce-maximum-length", Value.of(value));
+    public PolicyAccessProfileEdit setEnforceMaximumLength(boolean value) {
+        change("enforce-maximum-length", value);
+        return this;
     }
 
-    /** Clears <code>enforce-maximum-length</code>: the field takes its default. */
-    public void clearEnforceMaximumLength() {
+    /**
+     * Clears <code>enforce-maximum-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearEnforceMaximumLength() {
         clearField("enforce-maximum-length");
+        return this;
     }
 
     /**
      * Sets: Maximum length.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaximumLength(long value) {
-        change("maximum-length", Value.of(value));
+    public PolicyAccessProfileEdit setMaximumLength(long value) {
+        change("maximum-length", value);
+        return this;
     }
 
-    /** Clears <code>maximum-length</code>: the field takes its default. */
-    public void clearMaximumLength() {
+    /**
+     * Clears <code>maximum-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearMaximumLength() {
         clearField("maximum-length");
+        return this;
     }
 
     /**
      * Sets: Enforce the validity period. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setEnforceValidityPeriod(boolean value) {
-        change("enforce-validity-period", Value.of(value));
+    public PolicyAccessProfileEdit setEnforceValidityPeriod(boolean value) {
+        change("enforce-validity-period", value);
+        return this;
     }
 
-    /** Clears <code>enforce-validity-period</code>: the field takes its default. */
-    public void clearEnforceValidityPeriod() {
+    /**
+     * Clears <code>enforce-validity-period</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearEnforceValidityPeriod() {
         clearField("enforce-validity-period");
+        return this;
     }
 
     /**
      * Sets: Verify the digital signature. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setVerifyDigitalSignature(boolean value) {
-        change("verify-digital-signature", Value.of(value));
+    public PolicyAccessProfileEdit setVerifyDigitalSignature(boolean value) {
+        change("verify-digital-signature", value);
+        return this;
     }
 
-    /** Clears <code>verify-digital-signature</code>: the field takes its default. */
-    public void clearVerifyDigitalSignature() {
+    /**
+     * Clears <code>verify-digital-signature</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearVerifyDigitalSignature() {
         clearField("verify-digital-signature");
+        return this;
     }
 
     /**
@@ -172,56 +257,84 @@ public final class PolicyAccessProfileEdit extends Edit {
      * for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is
      * RSA and has its certificate chain, x5c.
      *
-     * @param value the value. Null is refused: call <code>clearKeyFiles</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setKeyFiles(String value) {
-        change("key-files", value, "clearKeyFiles");
+    public PolicyAccessProfileEdit setKeyFiles(String value) {
+        change("key-files", value);
+        return this;
     }
 
-    /** Clears <code>key-files</code>: the field takes its default. */
-    public void clearKeyFiles() {
+    /**
+     * Clears <code>key-files</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearKeyFiles() {
         clearField("key-files");
+        return this;
     }
 
     /**
      * Sets: Extract the user name. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setUsernameExtraction(boolean value) {
-        change("username-extraction", Value.of(value));
+    public PolicyAccessProfileEdit setUsernameExtraction(boolean value) {
+        change("username-extraction", value);
+        return this;
     }
 
-    /** Clears <code>username-extraction</code>: the field takes its default. */
-    public void clearUsernameExtraction() {
+    /**
+     * Clears <code>username-extraction</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearUsernameExtraction() {
         clearField("username-extraction");
+        return this;
     }
 
     /**
      * Sets: Claim with the user name. Default: <code>sub</code>.
      *
-     * @param value the value. Null is refused: call <code>clearUsernameExtractionClaim</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUsernameExtractionClaim(String value) {
-        change("username-extraction-claim", value, "clearUsernameExtractionClaim");
+    public PolicyAccessProfileEdit setUsernameExtractionClaim(String value) {
+        change("username-extraction-claim", value);
+        return this;
     }
 
-    /** Clears <code>username-extraction-claim</code>: the field takes its default. */
-    public void clearUsernameExtractionClaim() {
+    /**
+     * Clears <code>username-extraction-claim</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearUsernameExtractionClaim() {
         clearField("username-extraction-claim");
+        return this;
     }
 
     /**
      * Sets: User name is mandatory. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setUsernameExtractionMandatory(boolean value) {
-        change("username-extraction-mandatory", Value.of(value));
+    public PolicyAccessProfileEdit setUsernameExtractionMandatory(boolean value) {
+        change("username-extraction-mandatory", value);
+        return this;
     }
 
-    /** Clears <code>username-extraction-mandatory</code>: the field takes its default. */
-    public void clearUsernameExtractionMandatory() {
+    /**
+     * Clears <code>username-extraction-mandatory</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyAccessProfileEdit clearUsernameExtractionMandatory() {
         clearField("username-extraction-mandatory");
+        return this;
     }
 }

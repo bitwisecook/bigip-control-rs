@@ -1,0 +1,3046 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-security"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/analytics/settings#dns-collect-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/analytics/settings#dns-collect-stats"
+facts = { name = "dnsCollectStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/analytics/settings#dosl3-collect-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/analytics/settings#dosl3-collect-stats"
+facts = { name = "dosl3CollectStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/analytics/settings#fw-acl-collect-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/analytics/settings#fw-acl-collect-stats"
+facts = { name = "fwAclCollectStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/analytics/settings#fw-drops-collect-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/analytics/settings#fw-drops-collect-stats"
+facts = { name = "fwDropsCollectStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/analytics/settings#ip-reputation-collect-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/analytics/settings#ip-reputation-collect-stats"
+facts = { name = "ipReputationCollectStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/analytics/settings#sip-collect-stats"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/analytics/settings#sip-collect-stats"
+facts = { name = "sipCollectStats" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/anomaly#category"
+
+[record.facts]
+form = "link"
+to = ["security/bot-defense/anomaly-category"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/anomaly#category"
+facts = { name = "category" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/anomaly#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/anomaly#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/anomaly#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/anomaly#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/anomaly-category#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/anomaly-category#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/anomaly-category#tm-class"
+
+[record.facts]
+form = "link"
+to = ["security/bot-defense/class"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/anomaly-category#tm-class"
+facts = { name = "tmClass" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/asm-profile#clientside-in-use"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/asm-profile#clientside-in-use"
+facts = { name = "clientsideInUse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/asm-profile#persistent-data-validity-period"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/asm-profile#persistent-data-validity-period"
+facts = { name = "persistentDataValidityPeriod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/class#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/class#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/class#templates"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/class/templates"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/class#templates"
+facts = { name = "templates" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/class#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/class#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#action"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#anomaly"
+
+[record.facts]
+form = "link"
+to = ["security/bot-defense/anomaly"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#anomaly"
+facts = { name = "anomaly" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#classes"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/micro-service/classes"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#classes"
+facts = { name = "classes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#detection-threshold"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#detection-threshold"
+facts = { name = "detectionThreshold" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#detection-time"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#detection-time"
+facts = { name = "detectionTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#intent"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#intent"
+facts = { name = "intent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#mitigation-time"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#mitigation-time"
+facts = { name = "mitigationTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/micro-service#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/micro-service#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#allow-browser-access"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#allow-browser-access"
+facts = { name = "allowBrowserAccess" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#anomaly-category-overrides"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/anomaly-category-overrides"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#anomaly-category-overrides"
+facts = { name = "anomalyCategoryOverrides" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#anomaly-overrides"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/anomaly-overrides"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#anomaly-overrides"
+facts = { name = "anomalyOverrides" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#api-access-strict-mitigation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#api-access-strict-mitigation"
+facts = { name = "apiAccessStrictMitigation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#browser-mitigation-action"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#browser-mitigation-action"
+facts = { name = "browserMitigationAction" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#class-overrides"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/class-overrides"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#class-overrides"
+facts = { name = "classOverrides" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#cross-domain-requests"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#cross-domain-requests"
+facts = { name = "crossDomainRequests" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#deviceid-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#deviceid-mode"
+facts = { name = "deviceidMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#dos-attack-strict-mitigation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#dos-attack-strict-mitigation"
+facts = { name = "dosAttackStrictMitigation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#enforcement-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#enforcement-mode"
+facts = { name = "enforcementMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#enforcement-readiness-period"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#enforcement-readiness-period"
+facts = { name = "enforcementReadinessPeriod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#external-domains"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/external-domains"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#external-domains"
+facts = { name = "externalDomains" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#grace-period"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#grace-period"
+facts = { name = "gracePeriod" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#micro-services"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/micro-services"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#micro-services"
+facts = { name = "microServices" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#perform-challenge-in-transparent"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#perform-challenge-in-transparent"
+facts = { name = "performChallengeInTransparent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#signature-category-overrides"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/signature-category-overrides"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#signature-category-overrides"
+facts = { name = "signatureCategoryOverrides" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#signature-overrides"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/signature-overrides"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#signature-overrides"
+facts = { name = "signatureOverrides" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#signature-staging-upon-update"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#signature-staging-upon-update"
+facts = { name = "signatureStagingUponUpdate" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#single-page-application"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#single-page-application"
+facts = { name = "singlePageApplication" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#site-domains"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/site-domains"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#site-domains"
+facts = { name = "siteDomains" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#staged-signatures"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/staged-signatures"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#staged-signatures"
+facts = { name = "stagedSignatures" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#template"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#template"
+facts = { name = "template" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile#whitelist"
+
+[record.facts]
+form = "parts"
+to = ["security/bot-defense/profile/whitelist"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile#whitelist"
+facts = { name = "whitelist" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/anomaly-overrides#action"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/anomaly-overrides#action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/whitelist#disable-mitigation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/whitelist#disable-mitigation"
+facts = { name = "disableMitigation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/whitelist#disable-verification"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/whitelist#disable-verification"
+facts = { name = "disableVerification" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/whitelist#match-order"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/whitelist#match-order"
+facts = { name = "matchOrder" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/whitelist#source-address"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/whitelist#source-address"
+facts = { name = "sourceAddress" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/profile/whitelist#url"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/profile/whitelist#url"
+facts = { name = "url" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/signature#category"
+
+[record.facts]
+form = "link"
+to = ["security/bot-defense/signature-category"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/signature#category"
+facts = { name = "category" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/signature#risk"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/signature#risk"
+facts = { name = "risk" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/signature#user-defined"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/signature#user-defined"
+facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/signature-category#tm-class"
+
+[record.facts]
+form = "link"
+to = ["security/bot-defense/class"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/signature-category#tm-class"
+facts = { name = "tmClass" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/signature-category#user-defined"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/signature-category#user-defined"
+facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/template#api-access-strict-mitigation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/template#api-access-strict-mitigation"
+facts = { name = "apiAccessStrictMitigation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/template#deviceid-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/template#deviceid-mode"
+facts = { name = "deviceidMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/bot-defense/template#dos-attack-strict-mitigation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/bot-defense/template#dos-attack-strict-mitigation"
+facts = { name = "dosAttackStrictMitigation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/cloud-services/application#parameters"
+
+[record.facts]
+form = "parts"
+to = ["security/cloud-services/application/parameters"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/cloud-services/application#parameters"
+facts = { name = "parameters" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/cloud-services/application#service-class"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/cloud-services/application#service-class"
+facts = { name = "serviceClass" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/cloud-services/application/parameters#status"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/cloud-services/application/parameters#status"
+facts = { name = "status" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/cloud-services/application/parameters#value"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/cloud-services/application/parameters#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/background-tasks#daily-start-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/datasync/background-tasks#daily-start-time"
+facts = { name = "dailyStartTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/background-tasks#daily-start-time-must-be-after"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/datasync/background-tasks#daily-start-time-must-be-after"
+facts = { name = "dailyStartTimeMustBeAfter" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/background-tasks#daily-start-time-must-be-before"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/datasync/background-tasks#daily-start-time-must-be-before"
+facts = { name = "dailyStartTimeMustBeBefore" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/local-profile#max-iowait-percent"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/datasync/local-profile#max-iowait-percent"
+facts = { name = "maxIowaitPercent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/device-id/attribute#collect"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/device-id/attribute#collect"
+facts = { name = "collect" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/device-id/attribute#id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/device-id/attribute#id"
+facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/ip-uncommon-protolist#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/ip-uncommon-protolist#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#creation-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#creation-time"
+facts = { name = "creationTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#creation-user"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#creation-user"
+facts = { name = "creationUser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#last-modified-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#last-modified-time"
+facts = { name = "lastModifiedTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#modify-user"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#modify-user"
+facts = { name = "modifyUser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile#hidden"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile#hidden"
+facts = { name = "hidden" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile/application#filter-gui-config-level"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile/application#filter-gui-config-level"
+facts = { name = "filterGuiConfigLevel" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile/application#gui-config-level"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile/application#gui-config-level"
+facts = { name = "guiConfigLevel" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile/application#logger-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile/application#logger-type"
+facts = { name = "loggerType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile/application#report-challenge-failure-messages"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile/application#report-challenge-failure-messages"
+facts = { name = "reportChallengeFailureMessages" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds"
+facts = { name = "thresholds" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/detection-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/detection-threshold"
+facts = { name = "detectionThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/detection-time"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/detection-time"
+facts = { name = "detectionTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/disabled"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/disabled"
+facts = { name = "disabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/enabled"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/mitigation-time"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/anomaly#thresholds/mitigation-time"
+facts = { name = "mitigationTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/class/templates#mitigation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/class/templates#mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/class/templates#mitigation/action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/class/templates#mitigation/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/class/templates#mitigation/rate-limit-tps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/class/templates#mitigation/rate-limit-tps"
+facts = { name = "rateLimitTps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/class/templates#verification"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/class/templates#verification"
+facts = { name = "verification" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/class/templates#verification/action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/class/templates#verification/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/micro-service/classes#mitigation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/micro-service/classes#mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/micro-service/classes#mitigation/action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/micro-service/classes#mitigation/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/micro-service/classes#mitigation/rate-limit-tps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/micro-service/classes#mitigation/rate-limit-tps"
+facts = { name = "rateLimitTps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/micro-service/classes#verification"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/micro-service/classes#verification"
+facts = { name = "verification" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/micro-service/classes#verification/action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/micro-service/classes#verification/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#blocking-page"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#blocking-page"
+facts = { name = "blockingPage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/body"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/body"
+facts = { name = "body" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/headers"
+facts = { name = "headers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/status-code"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/status-code"
+facts = { name = "statusCode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#blocking-page/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response"
+facts = { name = "captchaResponse" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/failure"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/failure"
+facts = { name = "failure" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/failure/body"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/failure/body"
+facts = { name = "body" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/failure/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/failure/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/first"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/first"
+facts = { name = "first" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/first/body"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/first/body"
+facts = { name = "body" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/first/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#captcha-response/first/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page"
+facts = { name = "honeypotPage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/body"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/body"
+facts = { name = "body" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/headers"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/headers"
+facts = { name = "headers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/status-code"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/status-code"
+facts = { name = "statusCode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#honeypot-page/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection"
+facts = { name = "mobileDetection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-android-rooted-device"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-android-rooted-device"
+facts = { name = "allowAndroidRootedDevice" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-any-android-package"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-any-android-package"
+facts = { name = "allowAnyAndroidPackage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-any-ios-package"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-any-ios-package"
+facts = { name = "allowAnyIosPackage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-emulators"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-emulators"
+facts = { name = "allowEmulators" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-jailbroken-devices"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/allow-jailbroken-devices"
+facts = { name = "allowJailbrokenDevices" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/block-debugger-enabled-device"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/block-debugger-enabled-device"
+facts = { name = "blockDebuggerEnabledDevice" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/client-side-challenge-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile#mobile-detection/client-side-challenge-mode"
+facts = { name = "clientSideChallengeMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds"
+facts = { name = "thresholds" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds/detection-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds/detection-threshold"
+facts = { name = "detectionThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds/detection-time"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds/detection-time"
+facts = { name = "detectionTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds/mitigation-time"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/anomaly-overrides#thresholds/mitigation-time"
+facts = { name = "mitigationTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#mitigation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#mitigation"
+facts = { name = "mitigation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#mitigation/action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#mitigation/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#mitigation/rate-limit-tps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#mitigation/rate-limit-tps"
+facts = { name = "rateLimitTps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#verification"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#verification"
+facts = { name = "verification" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#verification/action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/profile/class-overrides#verification/action"
+facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/signature#url"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/signature#url"
+facts = { name = "url" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/signature#url/match-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/signature#url/match-type"
+facts = { name = "matchType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/signature#user-agent"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/signature#user-agent"
+facts = { name = "userAgent" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/bot-defense/signature#user-agent/match-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/bot-defense/signature#user-agent/match-type"
+facts = { name = "matchType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/port-list#ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/port-list#ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/port-list#ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/port-list#ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense"
+facts = { name = "botDefense" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter"
+facts = { name = "filter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-alarm"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-alarm"
+facts = { name = "logAlarm" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-block"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-block"
+facts = { name = "logBlock" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-bot-signature-matched-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-bot-signature-matched-requests"
+facts = { name = "logBotSignatureMatchedRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-browser"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-browser"
+facts = { name = "logBrowser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-browser-verification-action"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-browser-verification-action"
+facts = { name = "logBrowserVerificationAction" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-captcha"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-captcha"
+facts = { name = "logCaptcha" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-captcha-challenged-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-captcha-challenged-requests"
+facts = { name = "logCaptchaChallengedRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-challenge-failure-request"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-challenge-failure-request"
+facts = { name = "logChallengeFailureRequest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-challenged-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-challenged-requests"
+facts = { name = "logChallengedRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-device-id-collection-request"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-device-id-collection-request"
+facts = { name = "logDeviceIdCollectionRequest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-honey-pot-page"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-honey-pot-page"
+facts = { name = "logHoneyPotPage" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-illegal-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-illegal-requests"
+facts = { name = "logIllegalRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-legal-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-legal-requests"
+facts = { name = "logLegalRequests" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-malicious-bot"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-malicious-bot"
+facts = { name = "logMaliciousBot" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-mobile-application"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-mobile-application"
+facts = { name = "logMobileApplication" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-none"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-none"
+facts = { name = "logNone" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-rate-limit"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-rate-limit"
+facts = { name = "logRateLimit" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-redirect-to-pool"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-redirect-to-pool"
+facts = { name = "logRedirectToPool" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-suspicious-browser"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-suspicious-browser"
+facts = { name = "logSuspiciousBrowser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-tcp-reset"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-tcp-reset"
+facts = { name = "logTcpReset" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-trusted-bot"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-trusted-bot"
+facts = { name = "logTrustedBot" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-unknown"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-unknown"
+facts = { name = "logUnknown" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-untrusted-bot"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/filter/log-untrusted-bot"
+facts = { name = "logUntrustedBot" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/local-publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/local-publisher"
+facts = { name = "localPublisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#bot-defense/send-remote-challenge-failure-messages"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#bot-defense/send-remote-challenge-failure-messages"
+facts = { name = "sendRemoteChallengeFailureMessages" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#dos-application"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#dos-application"
+facts = { name = "dosApplication" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#dos-application/local-publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#dos-application/local-publisher"
+facts = { name = "localPublisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#dos-application/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#dos-application/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ip-intelligence"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ip-intelligence"
+facts = { name = "ipIntelligence" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ip-intelligence/aggregate-rate"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ip-intelligence/aggregate-rate"
+facts = { name = "aggregateRate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ip-intelligence/log-geo"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ip-intelligence/log-geo"
+facts = { name = "logGeo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ip-intelligence/log-shun"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ip-intelligence/log-shun"
+facts = { name = "logShun" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile#ip-intelligence/log-translation-fields"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile#ip-intelligence/log-translation-fields"
+facts = { name = "logTranslationFields" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#filter"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#filter"
+facts = { name = "filter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#filter/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#filter/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#filter/values"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#filter/values"
+facts = { name = "values" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#format"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#format"
+facts = { name = "format" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#format/field-delimiter"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#format/field-delimiter"
+facts = { name = "fieldDelimiter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#format/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#format/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#format/user-string"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#format/user-string"
+facts = { name = "userString" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#servers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#servers"
+facts = { name = "servers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/log/profile/application#servers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/log/profile/application#servers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#custom-signature"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#custom-signature"
+facts = { name = "customSignature" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#custom-signature/dns"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#custom-signature/dns"
+facts = { name = "dns" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#custom-signature/network"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#custom-signature/network"
+facts = { name = "network" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile"
+facts = { name = "profile" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security"
+facts = { name = "applicationSecurity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security-acceleration"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security-acceleration"
+facts = { name = "applicationSecurityAcceleration" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security-behavioral"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security-behavioral"
+facts = { name = "applicationSecurityBehavioral" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security-volumetric"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/application-security-volumetric"
+facts = { name = "applicationSecurityVolumetric" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/threshold-sensitivity"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/threshold-sensitivity"
+facts = { name = "thresholdSensitivity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/tm-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#profile/tm-name"
+facts = { name = "tmName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#user"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#user"
+facts = { name = "user" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/creation-time"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/creation-time"
+facts = { name = "creationTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/creation-user"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/creation-user"
+facts = { name = "creationUser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/modify-time"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/modify-time"
+facts = { name = "modifyTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/modify-user"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/profile-list#user/modify-user"
+facts = { name = "modifyUser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#bot-profile"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#bot-profile"
+facts = { name = "botProfile" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#bot-profile/tm-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#bot-profile/tm-name"
+facts = { name = "tmName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server"
+facts = { name = "server" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/attack-status"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/attack-status"
+facts = { name = "attackStatus" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/auto-discovery"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/auto-discovery"
+facts = { name = "autoDiscovery" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/bandwidth-bps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/bandwidth-bps"
+facts = { name = "bandwidthBps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/bandwidth-cps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/bandwidth-cps"
+facts = { name = "bandwidthCps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/bandwidth-pps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/bandwidth-pps"
+facts = { name = "bandwidthPps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/dst-addr"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/dst-addr"
+facts = { name = "dstAddr" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/dst-port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/dst-port"
+facts = { name = "dstPort" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/evicting-active"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/evicting-active"
+facts = { name = "evictingActive" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/http-auto-threshold"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/http-auto-threshold"
+facts = { name = "httpAutoThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/http-behavioral-signature-dos"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/http-behavioral-signature-dos"
+facts = { name = "httpBehavioralSignatureDos" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/l4-protocol"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/l4-protocol"
+facts = { name = "l4Protocol" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/l7-protocol"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/l7-protocol"
+facts = { name = "l7Protocol" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/mask"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/mask"
+facts = { name = "mask" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/max-bandwidth-bps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/max-bandwidth-bps"
+facts = { name = "maxBandwidthBps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/max-bandwidth-cps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/max-bandwidth-cps"
+facts = { name = "maxBandwidthCps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/max-bandwidth-pps"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/max-bandwidth-pps"
+facts = { name = "maxBandwidthPps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/network-auto-threshold"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/network-auto-threshold"
+facts = { name = "networkAutoThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/network-behavioral-signature-dos"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/network-behavioral-signature-dos"
+facts = { name = "networkBehavioralSignatureDos" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/route-doman"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/route-doman"
+facts = { name = "routeDoman" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrub-monitored"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrub-monitored"
+facts = { name = "scrubMonitored" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrubbable-advertisement-method"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrubbable-advertisement-method"
+facts = { name = "scrubbableAdvertisementMethod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrubbable-bandwith-threshold"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrubbable-bandwith-threshold"
+facts = { name = "scrubbableBandwithThreshold" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrubbing-active"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/scrubbing-active"
+facts = { name = "scrubbingActive" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/src-addr"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/src-addr"
+facts = { name = "srcAddr" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/src-port"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/src-port"
+facts = { name = "srcPort" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/tm-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/tm-name"
+facts = { name = "tmName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/total-discovered-services"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/total-discovered-services"
+facts = { name = "totalDiscoveredServices" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/traffic-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/presentation/tmui/virtual-list#server/traffic-type"
+facts = { name = "trafficType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/shared-objects/port-list#ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/shared-objects/port-list#ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/shared-objects/port-list#ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/shared-objects/port-list#ports/name"
+facts = { name = "name" }

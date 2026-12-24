@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/microservice</code>. Access: manage.
  */
-public final class PolicyMicroservice extends TypedObject {
+public final class PolicyMicroservice extends TypedObject implements Named<PolicyMicroservice> {
     /** The kind. */
     public static final String KIND = "asm/policy/microservice";
 
@@ -26,30 +28,22 @@ public final class PolicyMicroservice extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyMicroservice(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyMicroservice> allIn(View view) {
-        return all(view, KIND, PolicyMicroservice::new);
+    public PolicyMicroservice(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Host name. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hostName() {
         return readText("host-name");
@@ -59,18 +53,20 @@ public final class PolicyMicroservice extends TypedObject {
      * Type of the host name. Default: <code>wildcard</code>. Only a replacement of the object
      * changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> hostNameType() {
-        return readText("host-name-type");
+    public Optional<ValueOrText<HostNameType>> hostNameType() {
+        return readOpenWord("host-name-type", HostNameType.values());
     }
 
     /**
      * URL. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> url() {
         return readText("url");
@@ -79,18 +75,20 @@ public final class PolicyMicroservice extends TypedObject {
     /**
      * Type of the URL. Default: <code>wildcard</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> urlType() {
-        return readText("url-type");
+    public Optional<ValueOrText<UrlType>> urlType() {
+        return readOpenWord("url-type", UrlType.values());
     }
 
     /**
      * Wildcard matches a slash. Only a wildcard URL has it. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> wildcardIncludesSlash() {
         return readFlag("wildcard-includes-slash");
@@ -99,8 +97,9 @@ public final class PolicyMicroservice extends TypedObject {
     /**
      * Description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,19 +108,21 @@ public final class PolicyMicroservice extends TypedObject {
     /**
      * Enforcement mode. Default: <code>policy-default</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> enforcementMode() {
-        return readText("enforcement-mode");
+    public Optional<ValueOrText<EnforcementMode>> enforcementMode() {
+        return readOpenWord("enforcement-mode", EnforcementMode.values());
     }
 
     /**
      * Overridden violations. One violation on each line: its name, then alarm, block and learn as
      * true or false. The order has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> violationOverrides() {
         return readText("violation-overrides");
@@ -133,8 +134,9 @@ public final class PolicyMicroservice extends TypedObject {
      * limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no
      * meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> evasionOverrides() {
         return readText("evasion-overrides");
@@ -146,10 +148,73 @@ public final class PolicyMicroservice extends TypedObject {
      * need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is
      * %20. The order has no meaning.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> httpProtocolOverrides() {
         return readText("http-protocol-overrides");
+    }
+
+    /** The words of <code>host-name-type</code>. */
+    public enum HostNameType implements Word {
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>wildcard</code>. */
+        WILDCARD("wildcard"),
+        ;
+
+        private final String text;
+
+        HostNameType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>url-type</code>. */
+    public enum UrlType implements Word {
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>wildcard</code>. */
+        WILDCARD("wildcard"),
+        ;
+
+        private final String text;
+
+        UrlType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>enforcement-mode</code>. */
+    public enum EnforcementMode implements Word {
+        /** <code>policy-default</code>. */
+        POLICY_DEFAULT("policy-default"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        /** <code>blocking</code>. */
+        BLOCKING("blocking"),
+        ;
+
+        private final String text;
+
+        EnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

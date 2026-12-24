@@ -727,6 +727,11 @@
             use_ecm {use-ecm text 1 clear_use_ecm {} {}}
             use_hsl {use-hsl text 1 clear_use_hsl {} {}}
             use_offbox {use-offbox text 1 clear_use_offbox {} {}}
+            enable_bigiq_configuration {enable-bigiq-configuration text 1 clear_enable_bigiq_configuration {} {}}
+            offbox_protocol {offbox-protocol text 1 clear_offbox_protocol {} {}}
+            offbox_tcp_port {offbox-tcp-port integer 1 clear_offbox_tcp_port {} {}}
+            tenant_id {tenant-id text 1 clear_tenant_id {} {}}
+            trigger_configuration_update {trigger-configuration-update text 1 clear_trigger_configuration_update {} {}}
         }
     }
     GtmWideipReport {
@@ -1098,7 +1103,7 @@
             irrelevant_fields_msg {irrelevant-fields-msg text 1 clear_irrelevant_fields_msg {} {}}
             is_proxy_log_filter {is-proxy-log-filter text 1 clear_is_proxy_log_filter {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
+            measures {measures list 1 clear_measures {} {}}
             module {module text 1 clear_module {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             order_by {order-by text 1 clear_order_by {} {}}

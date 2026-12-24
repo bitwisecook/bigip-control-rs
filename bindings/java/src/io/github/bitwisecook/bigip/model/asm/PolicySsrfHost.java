@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/ssrf-host</code>. Access: manage.
  */
-public final class PolicySsrfHost extends TypedObject {
+public final class PolicySsrfHost extends TypedObject implements Named<PolicySsrfHost> {
     /** The kind. */
     public static final String KIND = "asm/policy/ssrf-host";
 
@@ -26,30 +28,22 @@ public final class PolicySsrfHost extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicySsrfHost(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicySsrfHost> allIn(View view) {
-        return all(view, KIND, PolicySsrfHost::new);
+    public PolicySsrfHost(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Host. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> host() {
         return readText("host");
@@ -58,10 +52,33 @@ public final class PolicySsrfHost extends TypedObject {
     /**
      * Action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>disallow</code>. */
+        DISALLOW("disallow"),
+        /** <code>resolve</code>. */
+        RESOLVE("resolve"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

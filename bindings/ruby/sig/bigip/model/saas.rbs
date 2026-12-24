@@ -17,10 +17,79 @@ module BigIP
 
       # saas/ap-ai/profile.
       #
-      # Kind <tt>saas/ap-ai/profile</tt>. Access: refer.
+      # Kind <tt>saas/ap-ai/profile</tt>. Access: read.
       class ApAiProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # account-protection.
+        def account_protection: () -> String?
+
+        # add-connecting-ip.
+        def add_connecting_ip: () -> String?
+
+        # ai-header-name.
+        def ai_header_name: () -> String?
+
+        # ap-header-name.
+        def ap_header_name: () -> String?
+
+        # authentication-intelligence.
+        def authentication_intelligence: () -> String?
+
+        # block-response-body.
+        def block_response_body: () -> String?
+
+        # block-response-code.
+        def block_response_code: () -> Integer?
+
+        # block-response-content-type.
+        def block_response_content_type: () -> String?
+
+        # connecting-ip-header.
+        def connecting_ip_header: () -> String?
+
+        # decrypt-cookie.
+        def decrypt_cookie: () -> String?
+
+        # gui-advanced.
+        def gui_advanced: () -> String?
+
+        # hostname.
+        def hostname: () -> String?
+
+        # js-inject-exclude-paths-enable.
+        def js_inject_exclude_paths_enable: () -> String?
+
+        # js-inject-include-paths-enable.
+        def js_inject_include_paths_enable: () -> String?
+
+        # js-inject-location.
+        def js_inject_location: () -> String?
+
+        # js-inject-script-attribute.
+        def js_inject_script_attribute: () -> String?
+
+        # protected-endpoints.
+        def protected_endpoints: () -> Hash[String, ::BigIP::Model::Saas::ApAiProfileProtectedEndpoint]
+
+        # proxy-destination.
+        def proxy_destination: () -> String?
+
+        # recommendation-cookie-name.
+        def recommendation_cookie_name: () -> String?
+
+        # redirect-response-code.
+        def redirect_response_code: () -> Integer?
+
+        # telemetry-path.
+        def telemetry_path: () -> String?
+
+        # use-proxy-server.
+        def use_proxy_server: () -> String?
+
+        # use-sni.
+        def use_sni: () -> String?
       end
 
       # saas/ap-ai/profile/protected-endpoints.
@@ -33,18 +102,197 @@ module BigIP
 
       # saas/ati/profile.
       #
-      # Kind <tt>saas/ati/profile</tt>. Access: refer.
+      # Kind <tt>saas/ati/profile</tt>. Access: read.
       class AtiProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # api-svc-add-connecting-ip.
+        def api_svc_add_connecting_ip: () -> String?
+
+        # api-svc-connecting-ip-header.
+        def api_svc_connecting_ip_header: () -> String?
+
+        # api-svc-hostname.
+        def api_svc_hostname: () -> String?
+
+        # api-svc-telemetry-path.
+        def api_svc_telemetry_path: () -> String?
+
+        # api-svc-use-sni.
+        def api_svc_use_sni: () -> String?
+
+        # bas-enable.
+        def bas_enable: () -> String?
+
+        # bas-hostname.
+        def bas_hostname: () -> String?
+
+        # bas-proxy-destination.
+        def bas_proxy_destination: () -> String?
+
+        # bas-telemetry-path.
+        def bas_telemetry_path: () -> String?
+
+        # gui-advanced.
+        def gui_advanced: () -> String?
+
+        # js-inject-exclude-paths-enable.
+        def js_inject_exclude_paths_enable: () -> String?
+
+        # js-inject-include-paths-enable.
+        def js_inject_include_paths_enable: () -> String?
+
+        # js-inject-location.
+        def js_inject_location: () -> String?
+
+        # js-inject-script-attribute.
+        def js_inject_script_attribute: () -> String?
+
+        # proxy-destination.
+        def proxy_destination: () -> String?
+
+        # use-proxy-server.
+        def use_proxy_server: () -> String?
       end
 
       # saas/bd/profile.
       #
-      # Kind <tt>saas/bd/profile</tt>. Access: refer.
+      # Kind <tt>saas/bd/profile</tt>. Access: read.
       class BdProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BdProfileLinks
+
+        # api-hostname.
+        def api_hostname: () -> String?
+
+        # bigip-handles-js-injections.
+        def bigip_handles_js_injections: () -> String?
+
+        # block-response-body.
+        def block_response_body: () -> String?
+
+        # block-response-code.
+        def block_response_code: () -> Integer?
+
+        # block-response-content-type.
+        def block_response_content_type: () -> String?
+
+        # block-responses.
+        def block_responses: () -> Hash[String, ::BigIP::Model::Saas::BdProfileBlockResponse]
+
+        # cors-support.
+        def cors_support: () -> String?
+
+        # deployment-environment.
+        def deployment_environment: () -> String?
+
+        # exclude-js-injection-from-specific-url.
+        def exclude_js_injection_from_specific_url: () -> String?
+
+        # include-post-body.
+        def include_post_body: () -> String?
+
+        # inject-js-in-specific-url.
+        def inject_js_in_specific_url: () -> String?
+
+        # inject-telemetry-js-in-body-tag.
+        def inject_telemetry_js_in_body_tag: () -> String?
+
+        # js-mode.
+        def js_mode: () -> String?
+
+        # location-for-shape-js-injection.
+        def location_for_shape_js_injection: () -> String?
+
+        # log-level.
+        def log_level: () -> String?
+
+        # log-publisher.
+        def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+
+        # mitigation-handler.
+        def mitigation_handler: () -> String?
+
+        # mobile-api-hostname.
+        def mobile_api_hostname: () -> String?
+
+        # mobile-applications-in-scope.
+        def mobile_applications_in_scope: () -> String?
+
+        # mobile-block-response-body.
+        def mobile_block_response_body: () -> String?
+
+        # mobile-block-response-code.
+        def mobile_block_response_code: () -> Integer?
+
+        # mobile-block-response-content-type.
+        def mobile_block_response_content_type: () -> String?
+
+        # mobile-include-post-body.
+        def mobile_include_post_body: () -> String?
+
+        # mobile-mitigation-handler.
+        def mobile_mitigation_handler: () -> String?
+
+        # mobile-protected-endpoints.
+        def mobile_protected_endpoints: () -> Hash[String, ::BigIP::Model::Saas::BdProfileMobileProtectedEndpoint]
+
+        # mobile-sdk-config-fetch-url-android.
+        def mobile_sdk_config_fetch_url_android: () -> String?
+
+        # mobile-sdk-config-fetch-url-ios.
+        def mobile_sdk_config_fetch_url_ios: () -> String?
+
+        # protected-endpoints.
+        def protected_endpoints: () -> Hash[String, ::BigIP::Model::Saas::BdProfileProtectedEndpoint]
+
+        # redirect-response-code.
+        def redirect_response_code: () -> Integer?
+
+        # redirect-responses.
+        def redirect_responses: () -> Hash[String, ::BigIP::Model::Saas::BdProfileRedirectResponse]
+
+        # report-transaction-result.
+        def report_transaction_result: () -> String?
+
+        # service-level.
+        def service_level: () -> String?
+
+        # shape-api-response-timeout.
+        def shape_api_response_timeout: () -> Integer?
+
+        # shape-js-url-or-path.
+        def shape_js_url_or_path: () -> String?
+
+        # source-of-client-ip-address.
+        def source_of_client_ip_address: () -> String?
+
+        # telemetry-header-prefix.
+        def telemetry_header_prefix: () -> String?
+
+        # telemetry-request-body-size.
+        def telemetry_request_body_size: () -> Integer?
+
+        # tls-fingerprint.
+        def tls_fingerprint: () -> String?
+
+        # use-proxy.
+        def use_proxy: () -> String?
+
+        # use-sni.
+        def use_sni: () -> String?
+
+        # web-applications-in-scope.
+        def web_applications_in_scope: () -> String?
+      end
+
+      # The state of each link of a <tt>saas/bd/profile</tt>.
+      class BdProfileLinks < ::BigIP::Model::ObjectLinks
+        def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # saas/bd/profile/block-responses.
@@ -81,10 +329,52 @@ module BigIP
 
       # saas/csd/profile.
       #
-      # Kind <tt>saas/csd/profile</tt>. Access: refer.
+      # Kind <tt>saas/csd/profile</tt>. Access: read.
       class CsdProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # add-connecting-ip.
+        def add_connecting_ip: () -> String?
+
+        # api-hostname.
+        def api_hostname: () -> String?
+
+        # api-proxy-destination.
+        def api_proxy_destination: () -> String?
+
+        # connecting-ip-header.
+        def connecting_ip_header: () -> String?
+
+        # gui-advanced.
+        def gui_advanced: () -> String?
+
+        # js-inject-exclude-paths-enable.
+        def js_inject_exclude_paths_enable: () -> String?
+
+        # js-inject-include-paths-enable.
+        def js_inject_include_paths_enable: () -> String?
+
+        # js-inject-location.
+        def js_inject_location: () -> String?
+
+        # js-inject-script-attribute.
+        def js_inject_script_attribute: () -> String?
+
+        # telemetry-hostname.
+        def telemetry_hostname: () -> String?
+
+        # telemetry-path.
+        def telemetry_path: () -> String?
+
+        # telemetry-proxy-destination.
+        def telemetry_proxy_destination: () -> String?
+
+        # use-proxy-server.
+        def use_proxy_server: () -> String?
+
+        # use-sni.
+        def use_sni: () -> String?
       end
     end
   end

@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/response-page</code>. Access: manage.
  */
-public final class PolicyResponsePage extends TypedObject {
+public final class PolicyResponsePage extends TypedObject implements Named<PolicyResponsePage> {
     /** The kind. */
     public static final String KIND = "asm/policy/response-page";
 
@@ -26,30 +28,22 @@ public final class PolicyResponsePage extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyResponsePage(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyResponsePage> allIn(View view) {
-        return all(view, KIND, PolicyResponsePage::new);
+    public PolicyResponsePage(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Type. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -58,18 +52,20 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * Response type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /**
      * Response headers.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> header() {
         return readText("header");
@@ -78,8 +74,9 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * Response body.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> content() {
         return readText("content");
@@ -88,8 +85,9 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * Redirect URL.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> redirectUrl() {
         return readText("redirect-url");
@@ -98,8 +96,9 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * AJAX blocking behaviour.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ajaxEnabled() {
         return readFlag("ajax-enabled");
@@ -108,18 +107,20 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * AJAX response.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ajaxAction() {
-        return readText("ajax-action");
+    public Optional<ValueOrText<AjaxAction>> ajaxAction() {
+        return readOpenWord("ajax-action", AjaxAction.values());
     }
 
     /**
      * AJAX popup message.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ajaxPopupMessage() {
         return readText("ajax-popup-message");
@@ -128,8 +129,9 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * AJAX custom response.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ajaxCustomContent() {
         return readText("ajax-custom-content");
@@ -138,10 +140,61 @@ public final class PolicyResponsePage extends TypedObject {
     /**
      * AJAX redirect URL.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ajaxRedirectUrl() {
         return readText("ajax-redirect-url");
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>redirect</code>. */
+        REDIRECT("redirect"),
+        /** <code>soap-fault</code>. */
+        SOAP_FAULT("soap-fault"),
+        /** <code>erase-cookies</code>. */
+        ERASE_COOKIES("erase-cookies"),
+        /** <code>mcp</code>. */
+        MCP("mcp"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ajax-action</code>. */
+    public enum AjaxAction implements Word {
+        /** <code>alert-popup</code>. */
+        ALERT_POPUP("alert-popup"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>redirect</code>. */
+        REDIRECT("redirect"),
+        ;
+
+        private final String text;
+
+        AjaxAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

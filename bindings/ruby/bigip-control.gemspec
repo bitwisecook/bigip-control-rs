@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
   unless native.empty?
     spec.platform = Gem::Platform.new([`uname -m`.strip, RUBY_PLATFORM[/darwin|linux/]])
   end
-  spec.files = Dir["lib/**/*.rb", "examples/profile/sample_connections.rb", "examples/driver/declared.rb",
+  spec.files = Dir["lib/**/*.rb", "examples/adaptor/certificate_path.rb", "examples/profile/sample_connections.rb", "examples/driver/declared.rb",
                    "examples/secret/secrets.rb", "examples/secret/write_secret.rb", "examples/transport/driver.rb", "examples/transport/net_http_driver.rb",
                    "examples/driver/tmsh_change.rb", "sig/**/*.rbs"] + native + ["README.rdoc", "LICENSE"]
   spec.metadata = { "source_code_uri" => spec.homepage }

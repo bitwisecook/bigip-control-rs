@@ -410,6 +410,35 @@ typedef struct {
  */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
+/** The software of a device. */
+typedef struct {
+    const char *version; /**< Version, such as `21.1.0`. */
+    const char *build; /**< Build. */
+} bigip_software;
+/** Reads the software of a device. It is one small read, so it also shows if the device answers. An
+ *  archive fails. Free it with bigip_software_free(). */
+bigip_result bigip_software_read(const bigip_device *device, const bigip_call *call,
+                                 const bigip_software **software, bigip_error **error);
+void bigip_software_free(const bigip_software *software);
+
+/** The role of an account in a partition. */
+typedef struct {
+    const char *partition; /**< Partition, or `all-partitions`. */
+    const char *role; /**< Role, such as `operator`. */
+} bigip_partition_role;
+/** What an account can see. */
+typedef struct {
+    const char *account; /**< Name, or NULL for a device without an account, such as an archive. */
+    const char *shell; /**< Shell, such as `tmsh`, or NULL. */
+    const bigip_partition_role *roles; /**< Roles, by partition. */
+    size_t role_count; /**< Number of roles. */
+    bool sees_all_partitions; /**< The account sees every partition. */
+} bigip_access;
+/** Reads what the account of the first connection can see. Free it with bigip_access_free(). */
+bigip_result bigip_access_read(const bigip_device *device, const bigip_call *call,
+                               const bigip_access **access, bigip_error **error);
+void bigip_access_free(const bigip_access *access);
+
 /** Reads the version and the build as JSON. It is one small read, so it also shows if the device
  *  answers. An archive fails. Free the result with bigip_text_free(). */
 bigip_result bigip_device_identity(const bigip_device *device, const bigip_call *call, char **json,
@@ -541,8 +570,8 @@ bigip_result bigip_view_check_parts(const bigip_view *view, const bigip_key *key
                                     const char *kind, bigip_error **error);
 /**
  * Why a list of the objects of a kind in the view would mislead: the device refused the kind, or the
- * view has no such object and the load did not read the kind. It succeeds if the list is right, also
- * for a kind with no object. Call it before you list the objects of a kind. No I/O.
+ * view has no such object and the load did not read the kind. A kind of parts is an error too: read the
+ * parts from their object. It succeeds if the list is right, also for a kind with no object. Call it before you list the objects of a kind. No I/O.
  */
 bigip_result bigip_view_check_kind(const bigip_view *view, const char *kind, bigip_error **error);
 /**

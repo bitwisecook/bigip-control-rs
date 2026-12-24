@@ -18,7 +18,7 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
-| [access](../crates/adaptor/src/access.rs) | The shell, the roles and the partitions of an account | Python, Go and C. |
+| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust, Python, Go, Java, Kotlin, Swift, Ruby and C. |
 | [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
@@ -27,7 +27,7 @@ that you use.
 | [clock](../crates/call/src/clock.rs) | Timestamps, deadlines and clock evidence | Checked plans and run records report clock evidence when available. |
 | [credential](../crates/call/src/credential.rs) | Account credential callbacks and connection slots | Native SDKs expose credentials providers for checked connections. |
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
-| [field](../crates/adaptor/src/field.rs) | The errors of a field or link that a view does not have | All bindings with a type for each kind raise them. |
+| [field](../crates/adaptor/src/field.rs) | The value of a field, or the reason that the source gives none | Rust. The native bindings give the same errors. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
 | [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. |
@@ -146,6 +146,7 @@ have an address that is not resolved.
 | `declared_check` | `RestDriver check_declared` | `native.RestDriver.CheckDeclared` | `declared.check` |
 | `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
+| `document_read` | Not available | Not available | Not available |
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |

@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/login-page</code>. Access: manage.
  */
-public final class PolicyLoginPage extends TypedObject {
+public final class PolicyLoginPage extends TypedObject implements Named<PolicyLoginPage> {
     /** The kind. */
     public static final String KIND = "asm/policy/login-page";
 
@@ -26,31 +28,23 @@ public final class PolicyLoginPage extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyLoginPage(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyLoginPage> allIn(View view) {
-        return all(view, KIND, PolicyLoginPage::new);
+    public PolicyLoginPage(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the
      * object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> url() {
         return readText("url");
@@ -59,18 +53,20 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Authentication type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> authenticationType() {
-        return readText("authentication-type");
+    public Optional<ValueOrText<AuthenticationType>> authenticationType() {
+        return readOpenWord("authentication-type", AuthenticationType.values());
     }
 
     /**
      * Username parameter name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usernameParameterName() {
         return readText("username-parameter-name");
@@ -79,8 +75,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Password parameter name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> passwordParameterName() {
         return readText("password-parameter-name");
@@ -90,8 +87,9 @@ public final class PolicyLoginPage extends TypedObject {
      * Regular expression of the username. With one group. BIG-IP uses it only with the
      * authentication type request-body.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usernameRegex() {
         return readText("username-regex");
@@ -101,8 +99,9 @@ public final class PolicyLoginPage extends TypedObject {
      * Regular expression of the password. With one group. BIG-IP uses it only with the
      * authentication type request-body.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> passwordRegex() {
         return readText("password-regex");
@@ -111,8 +110,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: text that the response must have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> responseContains() {
         return readText("response-contains");
@@ -121,8 +121,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: text that the response must not have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> responseOmits() {
         return readText("response-omits");
@@ -131,8 +132,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: status code that the response must have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> responseHttpStatus() {
         return readText("response-http-status");
@@ -141,8 +143,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: status codes that the response must not have. One code on each line.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> responseHttpStatusOmits() {
         return readText("response-http-status-omits");
@@ -151,8 +154,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: header that the response must have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> headerContains() {
         return readText("header-contains");
@@ -161,18 +165,21 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: match of the header that the response must have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> headerContainsMatchCondition() {
-        return readText("header-contains-match-condition");
+    public Optional<ValueOrText<HeaderContainsMatchCondition>> headerContainsMatchCondition() {
+        return readOpenWord(
+                "header-contains-match-condition", HeaderContainsMatchCondition.values());
     }
 
     /**
      * Access validation: header that the response must not have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> headerOmits() {
         return readText("header-omits");
@@ -181,18 +188,20 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: match of the header that the response must not have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> headerOmitsMatchCondition() {
-        return readText("header-omits-match-condition");
+    public Optional<ValueOrText<HeaderOmitsMatchCondition>> headerOmitsMatchCondition() {
+        return readOpenWord("header-omits-match-condition", HeaderOmitsMatchCondition.values());
     }
 
     /**
      * Access validation: domain cookie that the response must have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cookieContains() {
         return readText("cookie-contains");
@@ -201,8 +210,9 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * Access validation: parameter that the page must have.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> parameterContains() {
         return readText("parameter-contains");
@@ -211,10 +221,81 @@ public final class PolicyLoginPage extends TypedObject {
     /**
      * In use. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> isReferenced() {
         return readFlag("is-referenced");
+    }
+
+    /** The words of <code>authentication-type</code>. */
+    public enum AuthenticationType implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>form</code>. */
+        FORM("form"),
+        /** <code>http-basic</code>. */
+        HTTP_BASIC("http-basic"),
+        /** <code>http-digest</code>. */
+        HTTP_DIGEST("http-digest"),
+        /** <code>ntlm</code>. */
+        NTLM("ntlm"),
+        /** <code>ajax-or-json-request</code>. */
+        AJAX_OR_JSON_REQUEST("ajax-or-json-request"),
+        /** <code>request-body</code>. */
+        REQUEST_BODY("request-body"),
+        ;
+
+        private final String text;
+
+        AuthenticationType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>header-contains-match-condition</code>. */
+    public enum HeaderContainsMatchCondition implements Word {
+        /** <code>exact</code>. */
+        EXACT("exact"),
+        /** <code>regex</code>. */
+        REGEX("regex"),
+        ;
+
+        private final String text;
+
+        HeaderContainsMatchCondition(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>header-omits-match-condition</code>. */
+    public enum HeaderOmitsMatchCondition implements Word {
+        /** <code>exact</code>. */
+        EXACT("exact"),
+        /** <code>regex</code>. */
+        REGEX("regex"),
+        ;
+
+        private final String text;
+
+        HeaderOmitsMatchCondition(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

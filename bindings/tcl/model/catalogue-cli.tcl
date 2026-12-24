@@ -64,7 +64,7 @@
             list_all_properties {list-all-properties text 1 clear_list_all_properties {} {}}
             pager {pager text 1 clear_pager {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            prompt {prompt text 1 clear_prompt {} {}}
+            prompt {prompt list 1 clear_prompt {} {}}
             show_aliases {show-aliases text 1 clear_show_aliases {} {}}
             show_imported_versions {show-imported-versions text 1 clear_show_imported_versions {} {}}
             stat_units {stat-units text 1 clear_stat_units {} {}}
@@ -91,7 +91,7 @@
             script_checksum {script-checksum text 1 clear_script_checksum {} {}}
             script_signature {script-signature text 1 clear_script_signature {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
-            signing_key {signing-key text 1 clear_signing_key {} {}}
+            signing_key {signing-key link 1 clear_signing_key {} {}}
         }
     }
     TransactionObject {

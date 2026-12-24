@@ -164,6 +164,25 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
 }
 
 #[test]
+fn a_wrong_type_stops_before_a_request() {
+    let (device, _) = fixture(vec![]);
+    let mut wrong = declaration(json!({
+        "admin": { "class": "User", "userType": "regular", "password": ["fixture-word"] }
+    }));
+    wrong["async"] = true.into();
+    let preview = device.onboarding_preview(&Call::new(), &wrong).unwrap_err();
+    let deployment = device
+        .onboarding_deployment(&wrong, document_token(), None)
+        .err()
+        .unwrap();
+    for error in [preview, deployment] {
+        let problem = error.problem();
+        assert_eq!(problem.class, Class::Invalid, "{problem:?}");
+        assert!(!format!("{problem:?}").contains("fixture-word"));
+    }
+}
+
+#[test]
 fn separates_an_explicit_empty_history_from_ambiguous_history() {
     let desired = json!({ "class": "Device", "schemaVersion": "1.9.0" });
     for (status, reply, history) in [

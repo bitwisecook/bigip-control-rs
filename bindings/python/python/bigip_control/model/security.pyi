@@ -55,6 +55,24 @@ class AnalyticsSettings(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
+    @property
+    def dns_collect_stats(self) -> str | None:
+        """dns-collect-stats."""
+    @property
+    def dosl3_collect_stats(self) -> str | None:
+        """dosl3-collect-stats."""
+    @property
+    def fw_acl_collect_stats(self) -> str | None:
+        """fw-acl-collect-stats."""
+    @property
+    def fw_drops_collect_stats(self) -> str | None:
+        """fw-drops-collect-stats."""
+    @property
+    def ip_reputation_collect_stats(self) -> str | None:
+        """ip-reputation-collect-stats."""
+    @property
+    def sip_collect_stats(self) -> str | None:
+        """sip-collect-stats."""
 
 class AntiFraudEngineUpdate(Object):
     """security/anti-fraud/engine-update.
@@ -341,17 +359,54 @@ class BlacklistPublisherProfile(Object):
     def traffic_group(self) -> str | None:
         """traffic-group. Default: ``none``."""
 
+class BotDefenseAnomalyLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/anomaly``."""
+
+    @property
+    def category(self) -> Link[BotDefenseAnomalyCategory]:
+        """category."""
+
 class BotDefenseAnomaly(Object):
     """security/bot-defense/anomaly.
 
-    Kind ``security/bot-defense/anomaly``. Access: refer.
+    Kind ``security/bot-defense/anomaly``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseAnomalyLinks:
+        """Each link of the object with its state."""
+    @property
+    def category(self) -> BotDefenseAnomalyCategory | None:
+        """category."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def type(self) -> str | None:
+        """type."""
+
+class BotDefenseAnomalyCategoryLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/anomaly-category``."""
+
+    @property
+    def tm_class(self) -> Link[BotDefenseClass]:
+        """tm-class."""
 
 class BotDefenseAnomalyCategory(Object):
     """security/bot-defense/anomaly-category.
 
-    Kind ``security/bot-defense/anomaly-category``. Access: refer.
+    Kind ``security/bot-defense/anomaly-category``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseAnomalyCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def tm_class(self) -> BotDefenseClass | None:
+        """tm-class."""
 
 class BotDefenseAsmProfile(Object):
     """security/bot-defense/asm-profile.
@@ -383,12 +438,28 @@ class BotDefenseAsmProfile(Object):
     @property
     def send_javascript_fingerprint(self) -> str | None:
         """send-javascript-fingerprint. Default: ``disabled``."""
+    @property
+    def clientside_in_use(self) -> str | None:
+        """clientside-in-use."""
+    @property
+    def persistent_data_validity_period(self) -> int | None:
+        """persistent-data-validity-period."""
 
 class BotDefenseClass(Object):
     """security/bot-defense/class.
 
-    Kind ``security/bot-defense/class``. Access: refer.
+    Kind ``security/bot-defense/class``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def templates(self) -> Mapping[str, BotDefenseClassTemplate]:
+        """templates."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class BotDefenseClassTemplate(Object):
     """security/bot-defense/class/templates.
@@ -396,11 +467,49 @@ class BotDefenseClassTemplate(Object):
     Kind ``security/bot-defense/class/templates``. Access: refer.
     """
 
+class BotDefenseMicroServiceLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/micro-service``."""
+
+    @property
+    def anomaly(self) -> Link[BotDefenseAnomaly]:
+        """anomaly."""
+
 class BotDefenseMicroService(Object):
     """security/bot-defense/micro-service.
 
-    Kind ``security/bot-defense/micro-service``. Access: refer.
+    Kind ``security/bot-defense/micro-service``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseMicroServiceLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def anomaly(self) -> BotDefenseAnomaly | None:
+        """anomaly."""
+    @property
+    def classes(self) -> Mapping[str, BotDefenseMicroServiceClass]:
+        """classes."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def detection_threshold(self) -> int | None:
+        """detection-threshold."""
+    @property
+    def detection_time(self) -> int | None:
+        """detection-time."""
+    @property
+    def intent(self) -> str | None:
+        """intent."""
+    @property
+    def mitigation_time(self) -> int | None:
+        """mitigation-time."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class BotDefenseMicroServiceClass(Object):
     """security/bot-defense/micro-service/classes.
@@ -411,8 +520,82 @@ class BotDefenseMicroServiceClass(Object):
 class BotDefenseProfile(Object):
     """security/bot-defense/profile.
 
-    Kind ``security/bot-defense/profile``. Access: refer.
+    Kind ``security/bot-defense/profile``. Access: read.
     """
+
+    @property
+    def allow_browser_access(self) -> str | None:
+        """allow-browser-access."""
+    @property
+    def anomaly_category_overrides(
+        self,
+    ) -> Mapping[str, BotDefenseProfileAnomalyCategoryOverride]:
+        """anomaly-category-overrides."""
+    @property
+    def anomaly_overrides(self) -> Mapping[str, BotDefenseProfileAnomalyOverride]:
+        """anomaly-overrides."""
+    @property
+    def api_access_strict_mitigation(self) -> str | None:
+        """api-access-strict-mitigation."""
+    @property
+    def browser_mitigation_action(self) -> str | None:
+        """browser-mitigation-action."""
+    @property
+    def class_overrides(self) -> Mapping[str, BotDefenseProfileClassOverride]:
+        """class-overrides."""
+    @property
+    def cross_domain_requests(self) -> str | None:
+        """cross-domain-requests."""
+    @property
+    def deviceid_mode(self) -> str | None:
+        """deviceid-mode."""
+    @property
+    def dos_attack_strict_mitigation(self) -> str | None:
+        """dos-attack-strict-mitigation."""
+    @property
+    def enforcement_mode(self) -> str | None:
+        """enforcement-mode."""
+    @property
+    def enforcement_readiness_period(self) -> int | None:
+        """enforcement-readiness-period."""
+    @property
+    def external_domains(self) -> Mapping[str, BotDefenseProfileExternalDomain]:
+        """external-domains."""
+    @property
+    def grace_period(self) -> int | None:
+        """grace-period."""
+    @property
+    def micro_services(self) -> Mapping[str, BotDefenseProfileMicroService]:
+        """micro-services."""
+    @property
+    def perform_challenge_in_transparent(self) -> str | None:
+        """perform-challenge-in-transparent."""
+    @property
+    def signature_category_overrides(
+        self,
+    ) -> Mapping[str, BotDefenseProfileSignatureCategoryOverride]:
+        """signature-category-overrides."""
+    @property
+    def signature_overrides(self) -> Mapping[str, BotDefenseProfileSignatureOverride]:
+        """signature-overrides."""
+    @property
+    def signature_staging_upon_update(self) -> str | None:
+        """signature-staging-upon-update."""
+    @property
+    def single_page_application(self) -> str | None:
+        """single-page-application."""
+    @property
+    def site_domains(self) -> Mapping[str, BotDefenseProfileSiteDomain]:
+        """site-domains."""
+    @property
+    def staged_signatures(self) -> Mapping[str, BotDefenseProfileStagedSignature]:
+        """staged-signatures."""
+    @property
+    def template(self) -> str | None:
+        """template."""
+    @property
+    def whitelist(self) -> Mapping[str, BotDefenseProfileWhitelist]:
+        """whitelist."""
 
 class BotDefenseProfileAnomalyCategoryOverride(Object):
     """security/bot-defense/profile/anomaly-category-overrides.
@@ -423,8 +606,12 @@ class BotDefenseProfileAnomalyCategoryOverride(Object):
 class BotDefenseProfileAnomalyOverride(Object):
     """security/bot-defense/profile/anomaly-overrides.
 
-    Kind ``security/bot-defense/profile/anomaly-overrides``. Access: refer.
+    Kind ``security/bot-defense/profile/anomaly-overrides``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
 
 class BotDefenseProfileClassOverride(Object):
     """security/bot-defense/profile/class-overrides.
@@ -483,32 +670,102 @@ class BotDefenseProfileStagedSignature(Object):
 class BotDefenseProfileWhitelist(Object):
     """security/bot-defense/profile/whitelist.
 
-    Kind ``security/bot-defense/profile/whitelist``. Access: refer.
+    Kind ``security/bot-defense/profile/whitelist``. Access: read.
     """
+
+    @property
+    def disable_mitigation(self) -> str | None:
+        """disable-mitigation."""
+    @property
+    def disable_verification(self) -> str | None:
+        """disable-verification."""
+    @property
+    def match_order(self) -> int | None:
+        """match-order."""
+    @property
+    def source_address(self) -> str | None:
+        """source-address."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+
+class BotDefenseSignatureLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/signature``."""
+
+    @property
+    def category(self) -> Link[BotDefenseSignatureCategory]:
+        """category."""
 
 class BotDefenseSignature(Object):
     """security/bot-defense/signature.
 
-    Kind ``security/bot-defense/signature``. Access: refer.
+    Kind ``security/bot-defense/signature``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseSignatureLinks:
+        """Each link of the object with its state."""
+    @property
+    def category(self) -> BotDefenseSignatureCategory | None:
+        """category."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class BotDefenseSignatureCategoryLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/signature-category``."""
+
+    @property
+    def tm_class(self) -> Link[BotDefenseClass]:
+        """tm-class."""
 
 class BotDefenseSignatureCategory(Object):
     """security/bot-defense/signature-category.
 
-    Kind ``security/bot-defense/signature-category``. Access: refer.
+    Kind ``security/bot-defense/signature-category``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseSignatureCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_class(self) -> BotDefenseClass | None:
+        """tm-class."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
 
 class BotDefenseTemplate(Object):
     """security/bot-defense/template.
 
-    Kind ``security/bot-defense/template``. Access: refer.
+    Kind ``security/bot-defense/template``. Access: read.
     """
+
+    @property
+    def api_access_strict_mitigation(self) -> str | None:
+        """api-access-strict-mitigation."""
+    @property
+    def deviceid_mode(self) -> str | None:
+        """deviceid-mode."""
+    @property
+    def dos_attack_strict_mitigation(self) -> str | None:
+        """dos-attack-strict-mitigation."""
 
 class CloudServicesApplication(Object):
     """security/cloud-services/application.
 
-    Kind ``security/cloud-services/application``. Access: refer.
+    Kind ``security/cloud-services/application``. Access: read.
     """
+
+    @property
+    def parameters(self) -> Mapping[str, CloudServicesApplicationParameter]:
+        """parameters."""
+    @property
+    def service_class(self) -> str | None:
+        """service-class."""
 
 class CloudServicesApplicationStats(Object):
     """security/cloud-services/application-stats.
@@ -519,8 +776,15 @@ class CloudServicesApplicationStats(Object):
 class CloudServicesApplicationParameter(Object):
     """security/cloud-services/application/parameters.
 
-    Kind ``security/cloud-services/application/parameters``. Access: refer.
+    Kind ``security/cloud-services/application/parameters``. Access: read.
     """
+
+    @property
+    def status(self) -> str | None:
+        """status."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class CloudServicesAsmCloudServices(Object):
     """security/cloud-services/asm-cloud-services.
@@ -561,8 +825,18 @@ class CloudServicesEndpointApi(Object):
 class DatasyncBackgroundTasks(Object):
     """security/datasync/background-tasks.
 
-    Kind ``security/datasync/background-tasks``. Access: refer.
+    Kind ``security/datasync/background-tasks``. Access: read.
     """
+
+    @property
+    def daily_start_time(self) -> str | None:
+        """daily-start-time."""
+    @property
+    def daily_start_time_must_be_after(self) -> str | None:
+        """daily-start-time-must-be-after."""
+    @property
+    def daily_start_time_must_be_before(self) -> str | None:
+        """daily-start-time-must-be-before."""
 
 class DatasyncDeviceStats(Object):
     """security/datasync/device-stats.
@@ -698,6 +972,9 @@ class DatasyncLocalProfile(Object):
     @property
     def rows_bulk(self) -> int | None:
         """rows-bulk."""
+    @property
+    def max_iowait_percent(self) -> int | None:
+        """max-iowait-percent."""
 
 class DatasyncUpdateFile(Object):
     """security/datasync/update-file.
@@ -769,8 +1046,15 @@ class DebugRegister(Object):
 class DeviceIdAttribute(Object):
     """security/device-id/attribute.
 
-    Kind ``security/device-id/attribute``. Access: refer.
+    Kind ``security/device-id/attribute``. Access: read.
     """
+
+    @property
+    def collect(self) -> str | None:
+        """collect."""
+    @property
+    def id(self) -> int | None:
+        """id."""
 
 class DeviceDeviceContext(Object):
     """security/device/device-context.
@@ -967,14 +1251,25 @@ class DosDynamicSignatures(Object):
 class DosIpUncommonProtolist(Object):
     """security/dos/ip-uncommon-protolist.
 
-    Kind ``security/dos/ip-uncommon-protolist``. Access: refer.
+    Kind ``security/dos/ip-uncommon-protolist``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def entries(self) -> tuple[str, ...] | None:
+        """entries."""
 
 class DosIpv6ExtHdr(Object):
     """security/dos/ipv6-ext-hdr.
 
-    Kind ``security/dos/ipv6-ext-hdr``. Access: refer.
+    Kind ``security/dos/ipv6-ext-hdr``. Access: read.
     """
+
+    @property
+    def frame_types(self) -> tuple[str, ...] | None:
+        """frame-types."""
 
 class DosL4bdosFileObject(Object):
     """security/dos/l4bdos-file-object.
@@ -1031,6 +1326,18 @@ class DosProfile(Object):
     @property
     def protocol_sip(self) -> str | None:
         """protocol-sip."""
+    @property
+    def creation_time(self) -> str | None:
+        """creation-time."""
+    @property
+    def creation_user(self) -> str | None:
+        """creation-user."""
+    @property
+    def last_modified_time(self) -> str | None:
+        """last-modified-time."""
+    @property
+    def modify_user(self) -> str | None:
+        """modify-user."""
 
 class DosProfileApplication(Object):
     """security/dos/profile/application.
@@ -2109,6 +2416,9 @@ class LogProfile(Object):
     @property
     def protocol_sip(self) -> str | None:
         """protocol-sip."""
+    @property
+    def hidden(self) -> str | None:
+        """hidden."""
 
 class LogProfileAntifraud(Object):
     """security/log/profile/antifraud.
@@ -2170,6 +2480,18 @@ class LogProfileApplication(Object):
     @property
     def response_logging(self) -> str | None:
         """response-logging. Default: ``none``."""
+    @property
+    def filter_gui_config_level(self) -> str | None:
+        """filter-gui-config-level."""
+    @property
+    def gui_config_level(self) -> str | None:
+        """gui-config-level."""
+    @property
+    def logger_type(self) -> str | None:
+        """logger-type."""
+    @property
+    def report_challenge_failure_messages(self) -> str | None:
+        """report-challenge-failure-messages."""
 
 class LogProfileNetwork(Object):
     """security/log/profile/network.
@@ -2817,11 +3139,14 @@ __all__ = [
     "BlacklistPublisherProfile",
     "BotDefenseAnomaly",
     "BotDefenseAnomalyCategory",
+    "BotDefenseAnomalyCategoryLinks",
+    "BotDefenseAnomalyLinks",
     "BotDefenseAsmProfile",
     "BotDefenseClass",
     "BotDefenseClassTemplate",
     "BotDefenseMicroService",
     "BotDefenseMicroServiceClass",
+    "BotDefenseMicroServiceLinks",
     "BotDefenseProfile",
     "BotDefenseProfileAnomalyCategoryOverride",
     "BotDefenseProfileAnomalyOverride",
@@ -2837,6 +3162,8 @@ __all__ = [
     "BotDefenseProfileWhitelist",
     "BotDefenseSignature",
     "BotDefenseSignatureCategory",
+    "BotDefenseSignatureCategoryLinks",
+    "BotDefenseSignatureLinks",
     "BotDefenseTemplate",
     "CloudServicesApplication",
     "CloudServicesApplicationParameter",

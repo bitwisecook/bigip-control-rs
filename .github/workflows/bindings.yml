@@ -268,9 +268,9 @@ jobs:
       - name: Check JavaScript and TypeScript management
         run: |
           python tools/node_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
-          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,model,profile,secret}/*.test.mjs
-          npm exec --yes --package=node@22.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,model,profile,secret}/*.test.mjs
-          npm exec --yes --package=node@24.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,model,profile,secret}/*.test.mjs
+          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
+          npm exec --yes --package=node@22.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
+          npm exec --yes --package=node@24.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
           npm run --prefix bindings/js check
           npm exec --yes --package=typescript@5.9.3 -- tsc --project bindings/js/tsconfig.check.json
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"

@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -750,6 +750,14 @@ impl<'v> PasswordPolicy<'v> {
     pub fn required_uppercase(&self) -> Result<Option<i64>, Error> {
         self.0.integer("required-uppercase")
     }
+
+    /// lockout-duration.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lockout_duration(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("lockout-duration")
+    }
 }
 
 read_kind! {
@@ -1221,5 +1229,13 @@ impl<'v> User<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn shell(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("shell")
+    }
+
+    /// session-limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn session_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("session-limit")
     }
 }

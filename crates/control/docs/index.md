@@ -511,9 +511,9 @@ to its certificate and key, and shows if the two are a pair:
 - A field gives `Ok(None)` when it is not set or is null. A value that is not
   there for another reason is an error with the object, the field and the source:
   `bigip.view.not-loaded` when the load did not read it, `bigip.view.not-provided`
-  when the source never gives it, and `bigip.view.not-readable` when the source has
-  it and cannot read it. A value that does not fit the field gives
-  `bigip.view.not-recognised`.
+  when the source never gives it or leaves it out at a default that is not known,
+  and `bigip.view.not-readable` when the source has it and cannot read it. A value
+  that does not fit the field gives `bigip.view.not-recognised`.
 - A link to one kind gives the type of that kind, such as `ltm::Pool`. A link that
   can have more kinds gives `model::Any`, and `get::<ltm::ProfileTcp>()` gives it as
   a type. The method with the suffix `_name` gives only the path, and the load does

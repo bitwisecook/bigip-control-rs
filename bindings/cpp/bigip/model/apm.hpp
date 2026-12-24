@@ -10,9 +10,13 @@
 
 /**
  * @file
- * The kinds of the module `apm`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `apm`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::ltm {
+class Rule;
+}
 
 /** The kinds of the module `apm`. */
 namespace bigip::model::apm {
@@ -272,14 +276,15 @@ class UrlFilter;
  *
  * Kind `apm`. Access: refer.
  */
-class Apm : public ::bigip::model::Object {
+class Apm : public ::bigip::model::Typed<Apm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Apm(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Apm") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Apm(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Apm>(::std::move(view), observation) {}
 };
 
 /**
@@ -287,46 +292,46 @@ class Apm : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/active-directory`. Access: read.
  */
-class AaaActiveDirectory : public ::bigip::model::Object {
+class AaaActiveDirectory : public ::bigip::model::Typed<AaaActiveDirectory> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/active-directory";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaActiveDirectory(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaActiveDirectory") {}
-    /** admin-encrypted-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaActiveDirectory(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaActiveDirectory>(::std::move(view), observation) {}
+    /** admin-encrypted-password. */
     ::std::optional<::std::string> admin_encrypted_password() const { return text_("admin-encrypted-password"); }
-    /** admin-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** admin-name. */
     ::std::optional<::std::string> admin_name() const { return text_("admin-name"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cleanup-cache. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cleanup-cache. Default: `none`. */
     ::std::optional<::std::string> cleanup_cache() const { return text_("cleanup-cache"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** domain. @throws bigip::not_loaded_error If the load did not read it. */
+    /** domain. */
     ::std::optional<::std::string> domain() const { return text_("domain"); }
-    /** domain-controller. @throws bigip::not_loaded_error If the load did not read it. */
+    /** domain-controller. */
     ::std::optional<::std::string> domain_controller() const { return text_("domain-controller"); }
-    /** group-cache-ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** group-cache-ttl. Default: `30`. */
     ::std::optional<::std::int64_t> group_cache_ttl() const { return integer_("group-cache-ttl"); }
-    /** kdc-lockout-duration. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** kdc-lockout-duration. Default: `0`. */
     ::std::optional<::std::int64_t> kdc_lockout_duration() const { return integer_("kdc-lockout-duration"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** padata. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** padata. Default: `none`. */
     ::std::optional<::std::string> padata() const { return text_("padata"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** pso-cache-ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pso-cache-ttl. Default: `30`. */
     ::std::optional<::std::int64_t> pso_cache_ttl() const { return integer_("pso-cache-ttl"); }
-    /** timeout. Default: `15`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. Default: `15`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** use-pool. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
 
@@ -335,25 +340,27 @@ class AaaActiveDirectory : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/active-directory-trusted-domains`. Access: read.
  */
-class AaaActiveDirectoryTrustedDomains : public ::bigip::model::Object {
+class AaaActiveDirectoryTrustedDomains : public ::bigip::model::Typed<AaaActiveDirectoryTrustedDomains> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/active-directory-trusted-domains";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaActiveDirectoryTrustedDomains(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaActiveDirectoryTrustedDomains") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaActiveDirectoryTrustedDomains(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaActiveDirectoryTrustedDomains>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** root-domain. @throws bigip::not_loaded_error If the load did not read it. */
+    /** root-domain. */
     ::std::optional<::std::string> root_domain() const { return text_("root-domain"); }
-    /** trusted-domains. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> trusted_domains() const { return links_("trusted-domains"); }
+    /** trusted-domains. */
+    ::bigip::model::Links<::bigip::model::apm::AaaActiveDirectory> trusted_domains() const {
+        return links_<::bigip::model::apm::AaaActiveDirectory>("trusted-domains");
+    }
 };
 
 /**
@@ -361,45 +368,46 @@ class AaaActiveDirectoryTrustedDomains : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/crldp`. Access: read.
  */
-class AaaCrldp : public ::bigip::model::Object {
+class AaaCrldp : public ::bigip::model::Typed<AaaCrldp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/crldp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaCrldp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaCrldp") {}
-    /** address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaCrldp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaCrldp>(::std::move(view), observation) {}
+    /** address. */
     ::std::optional<::std::string> address() const { return text_("address"); }
-    /** allow-nullcrl. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** allow-nullcrl. Default: `false`. */
     ::std::optional<::std::string> allow_nullcrl() const { return text_("allow-nullcrl"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** base-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** base-dn. */
     ::std::optional<::std::string> base_dn() const { return text_("base-dn"); }
-    /** cache-expire. Default: `86400`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-expire. Default: `86400`. */
     ::std::optional<::std::int64_t> cache_expire() const { return integer_("cache-expire"); }
-    /** connection-timeout. Default: `15`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** connection-timeout. Default: `15`. */
     ::std::optional<::std::int64_t> connection_timeout() const { return integer_("connection-timeout"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. Default: `389`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. Default: `389`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** reverse-dn. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reverse-dn. Default: `false`. */
     ::std::optional<::std::string> reverse_dn() const { return text_("reverse-dn"); }
-    /** update-interval. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** update-interval. Default: `0`. */
     ::std::optional<::std::int64_t> update_interval() const { return integer_("update-interval"); }
-    /** use-issuer. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-issuer. Default: `false`. */
     ::std::optional<::std::string> use_issuer() const { return text_("use-issuer"); }
-    /** use-pool. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
-    /** verify-sig. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** verify-sig. Default: `true`. */
     ::std::optional<::std::string> verify_sig() const { return text_("verify-sig"); }
 };
 
@@ -408,52 +416,52 @@ class AaaCrldp : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/endpoint-management-system`. Access: read.
  */
-class AaaEndpointManagementSystem : public ::bigip::model::Object {
+class AaaEndpointManagementSystem : public ::bigip::model::Typed<AaaEndpointManagementSystem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/endpoint-management-system";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaEndpointManagementSystem(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaEndpointManagementSystem") {}
-    /** access-key. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaEndpointManagementSystem(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaEndpointManagementSystem>(::std::move(view), observation) {}
+    /** access-key. */
     ::std::optional<::std::string> access_key() const { return text_("access-key"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** app-version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-version. */
     ::std::optional<::std::string> app_version() const { return text_("app-version"); }
-    /** application-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application-id. */
     ::std::optional<::std::string> application_id() const { return text_("application-id"); }
-    /** billing-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** billing-id. */
     ::std::optional<::std::string> billing_id() const { return text_("billing-id"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** fqdn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fqdn. */
     ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
-    /** localdb. @throws bigip::not_loaded_error If the load did not read it. */
+    /** localdb. */
     ::std::optional<::std::string> localdb() const { return text_("localdb"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** mdm-token. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mdm-token. */
     ::std::optional<::std::string> mdm_token() const { return text_("mdm-token"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** platform. @throws bigip::not_loaded_error If the load did not read it. */
+    /** platform. */
     ::std::optional<::std::string> platform() const { return text_("platform"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. Default: `443`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. Default: `443`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** serverssl-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serverssl-profile. */
     ::std::optional<::std::string> serverssl_profile() const { return text_("serverssl-profile"); }
-    /** sync-interval. Default: `240`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-interval. Default: `240`. */
     ::std::optional<::std::int64_t> sync_interval() const { return integer_("sync-interval"); }
-    /** type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `none`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -462,15 +470,15 @@ class AaaEndpointManagementSystem : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/f5-mfa-configuration`. Access: refer.
  */
-class AaaF5MfaConfiguration : public ::bigip::model::Object {
+class AaaF5MfaConfiguration : public ::bigip::model::Typed<AaaF5MfaConfiguration> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/f5-mfa-configuration";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaF5MfaConfiguration(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaF5MfaConfiguration") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaF5MfaConfiguration(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaF5MfaConfiguration>(::std::move(view), observation) {}
 };
 
 /**
@@ -478,15 +486,15 @@ class AaaF5MfaConfiguration : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/f5-service-connector`. Access: refer.
  */
-class AaaF5ServiceConnector : public ::bigip::model::Object {
+class AaaF5ServiceConnector : public ::bigip::model::Typed<AaaF5ServiceConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/f5-service-connector";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaF5ServiceConnector(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaF5ServiceConnector") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaF5ServiceConnector(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaF5ServiceConnector>(::std::move(view), observation) {}
 };
 
 /**
@@ -494,45 +502,46 @@ class AaaF5ServiceConnector : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/http`. Access: read.
  */
-class AaaHttp : public ::bigip::model::Object {
+class AaaHttp : public ::bigip::model::Typed<AaaHttp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/http";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaHttp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaHttp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaHttp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaHttp>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-type. Default: `last`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-type. Default: `last`. */
     ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
-    /** content-type. Default: `last`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** content-type. Default: `last`. */
     ::std::optional<::std::string> content_type() const { return text_("content-type"); }
-    /** custom-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** custom-body. */
     ::std::optional<::std::string> custom_body() const { return text_("custom-body"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** follow-redirect. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** follow-redirect. Default: `0`. */
     ::std::optional<::std::int64_t> follow_redirect() const { return integer_("follow-redirect"); }
-    /** form-action. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-action. */
     ::std::optional<::std::string> form_action() const { return text_("form-action"); }
-    /** form-fields. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-fields. */
     ::std::optional<::std::string> form_fields() const { return text_("form-fields"); }
-    /** form-method. Default: `post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-method. Default: `post`. */
     ::std::optional<::std::string> form_method() const { return text_("form-method"); }
-    /** form-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-password. */
     ::std::optional<::std::string> form_password() const { return text_("form-password"); }
-    /** form-username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-username. */
     ::std::optional<::std::string> form_username() const { return text_("form-username"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** start-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** start-uri. */
     ::std::optional<::std::string> start_uri() const { return text_("start-uri"); }
-    /** success-match-type. Default: `url`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** success-match-type. Default: `url`. */
     ::std::optional<::std::string> success_match_type() const { return text_("success-match-type"); }
-    /** success-match-value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** success-match-value. */
     ::std::optional<::std::string> success_match_value() const { return text_("success-match-value"); }
 };
 
@@ -541,15 +550,15 @@ class AaaHttp : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/http-connector-request`. Access: refer.
  */
-class AaaHttpConnectorRequest : public ::bigip::model::Object {
+class AaaHttpConnectorRequest : public ::bigip::model::Typed<AaaHttpConnectorRequest> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/http-connector-request";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaHttpConnectorRequest(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaHttpConnectorRequest") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaHttpConnectorRequest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaHttpConnectorRequest>(::std::move(view), observation) {}
 };
 
 /**
@@ -557,15 +566,15 @@ class AaaHttpConnectorRequest : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/http-connector-transport`. Access: refer.
  */
-class AaaHttpConnectorTransport : public ::bigip::model::Object {
+class AaaHttpConnectorTransport : public ::bigip::model::Typed<AaaHttpConnectorTransport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/http-connector-transport";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaHttpConnectorTransport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaHttpConnectorTransport") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaHttpConnectorTransport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaHttpConnectorTransport>(::std::move(view), observation) {}
 };
 
 /**
@@ -573,25 +582,26 @@ class AaaHttpConnectorTransport : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/kerberos`. Access: read.
  */
-class AaaKerberos : public ::bigip::model::Object {
+class AaaKerberos : public ::bigip::model::Typed<AaaKerberos> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/kerberos";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaKerberos(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaKerberos") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaKerberos(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaKerberos>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-realm. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-realm. */
     ::std::optional<::std::string> auth_realm() const { return text_("auth-realm"); }
-    /** keytab-file-obj. @throws bigip::not_loaded_error If the load did not read it. */
+    /** keytab-file-obj. */
     ::std::optional<::std::string> keytab_file_obj() const { return text_("keytab-file-obj"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** service-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** service-name. */
     ::std::optional<::std::string> service_name() const { return text_("service-name"); }
 };
 
@@ -600,42 +610,42 @@ class AaaKerberos : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/kerberos-keytab-file`. Access: read.
  */
-class AaaKerberosKeytabFile : public ::bigip::model::Object {
+class AaaKerberosKeytabFile : public ::bigip::model::Typed<AaaKerberosKeytabFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/kerberos-keytab-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaKerberosKeytabFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaKerberosKeytabFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaKerberosKeytabFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaKerberosKeytabFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** local-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** system-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
 };
 
@@ -644,45 +654,46 @@ class AaaKerberosKeytabFile : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/ldap`. Access: read.
  */
-class AaaLdap : public ::bigip::model::Object {
+class AaaLdap : public ::bigip::model::Typed<AaaLdap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/ldap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaLdap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaLdap") {}
-    /** address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaLdap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaLdap>(::std::move(view), observation) {}
+    /** address. */
     ::std::optional<::std::string> address() const { return text_("address"); }
-    /** admin-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** admin-dn. */
     ::std::optional<::std::string> admin_dn() const { return text_("admin-dn"); }
-    /** admin-encrypted-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** admin-encrypted-password. */
     ::std::optional<::std::string> admin_encrypted_password() const { return text_("admin-encrypted-password"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** base-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** base-dn. */
     ::std::optional<::std::string> base_dn() const { return text_("base-dn"); }
-    /** cleanup-cache. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cleanup-cache. Default: `none`. */
     ::std::optional<::std::string> cleanup_cache() const { return text_("cleanup-cache"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** group-cache-ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** group-cache-ttl. Default: `30`. */
     ::std::optional<::std::int64_t> group_cache_ttl() const { return integer_("group-cache-ttl"); }
-    /** is-ldaps. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-ldaps. Default: `false`. */
     ::std::optional<::std::string> is_ldaps() const { return text_("is-ldaps"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. Default: `389`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. Default: `389`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** serverssl-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serverssl-profile. */
     ::std::optional<::std::string> serverssl_profile() const { return text_("serverssl-profile"); }
-    /** timeout. Default: `15`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. Default: `15`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** use-pool. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
 
@@ -691,25 +702,26 @@ class AaaLdap : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/localdb`. Access: read.
  */
-class AaaLocaldb : public ::bigip::model::Object {
+class AaaLocaldb : public ::bigip::model::Typed<AaaLocaldb> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/localdb";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaLocaldb(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaLocaldb") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaLocaldb(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaLocaldb>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-dynamic-remove-interval. Default: `1800`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-dynamic-remove-interval. Default: `1800`. */
     ::std::optional<::std::int64_t> auto_dynamic_remove_interval() const {
         return integer_("auto-dynamic-remove-interval");
     }
-    /** auto-unlock-interval. Default: `600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-unlock-interval. Default: `600`. */
     ::std::optional<::std::int64_t> auto_unlock_interval() const { return integer_("auto-unlock-interval"); }
-    /** lockout-threshold. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** lockout-threshold. Default: `3`. */
     ::std::optional<::std::int64_t> lockout_threshold() const { return integer_("lockout-threshold"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -718,51 +730,52 @@ class AaaLocaldb : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/oam`. Access: read.
  */
-class AaaOam : public ::bigip::model::Object {
+class AaaOam : public ::bigip::model::Typed<AaaOam> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/oam";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOam(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaOam") {}
-    /** access-server-hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOam(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOam>(::std::move(view), observation) {}
+    /** access-server-hostname. */
     ::std::optional<::std::string> access_server_hostname() const { return text_("access-server-hostname"); }
-    /** access-server-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** access-server-name. */
     ::std::optional<::std::string> access_server_name() const { return text_("access-server-name"); }
-    /** access-server-port. Default: `6021`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** access-server-port. Default: `6021`. */
     ::std::optional<::std::string> access_server_port() const { return text_("access-server-port"); }
-    /** access-server-retries. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** access-server-retries. Default: `0`. */
     ::std::optional<::std::int64_t> access_server_retries() const { return integer_("access-server-retries"); }
-    /** accessgate-encrypted-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** accessgate-encrypted-password. */
     ::std::optional<::std::string> accessgate_encrypted_password() const {
         return text_("accessgate-encrypted-password");
     }
-    /** accessgate-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** accessgate-name. */
     ::std::optional<::std::string> accessgate_name() const { return text_("accessgate-name"); }
-    /** action. Default: `noop`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** action. Default: `noop`. */
     ::std::optional<::std::string> action() const { return text_("action"); }
-    /** admin-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** admin-id. */
     ::std::optional<::std::string> admin_id() const { return text_("admin-id"); }
-    /** admin-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** admin-password. */
     ::std::optional<::std::string> admin_password() const { return text_("admin-password"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** enable. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enable. Default: `true`. */
     ::std::optional<::std::string> enable() const { return text_("enable"); }
-    /** global-access-protocol-passphrase. @throws bigip::not_loaded_error If the load did not read it. */
+    /** global-access-protocol-passphrase. */
     ::std::optional<::std::string> global_access_protocol_passphrase() const {
         return text_("global-access-protocol-passphrase");
     }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** transport-security-mode. Default: `open`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** transport-security-mode. Default: `open`. */
     ::std::optional<::std::string> transport_security_mode() const { return text_("transport-security-mode"); }
-    /** accessgates. @throws bigip::not_loaded_error If the load did not read it. */
+    /** accessgates. */
     ::std::optional<::std::string> accessgates() const { return text_("accessgates"); }
 };
 
@@ -771,15 +784,15 @@ class AaaOam : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/oam/accessgates`. Access: refer.
  */
-class AaaOamAccessgate : public ::bigip::model::Object {
+class AaaOamAccessgate : public ::bigip::model::Typed<AaaOamAccessgate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/oam/accessgates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOamAccessgate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaOamAccessgate") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOamAccessgate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOamAccessgate>(::std::move(view), observation) {}
 };
 
 /**
@@ -787,29 +800,51 @@ class AaaOamAccessgate : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/oauth-provider`. Access: read.
  */
-class AaaOauthProvider : public ::bigip::model::Object {
+class AaaOauthProvider : public ::bigip::model::Typed<AaaOauthProvider> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/oauth-provider";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOauthProvider(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaOauthProvider") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOauthProvider(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOauthProvider>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** authentication-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** authentication-uri. */
     ::std::optional<::std::string> authentication_uri() const { return text_("authentication-uri"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** token-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** token-uri. */
     ::std::optional<::std::string> token_uri() const { return text_("token-uri"); }
-    /** token-validation-scope-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** token-validation-scope-uri. */
     ::std::optional<::std::string> token_validation_scope_uri() const { return text_("token-validation-scope-uri"); }
-    /** type. Default: `f5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `f5`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+    /** allow-self-signed-jwk-cert. */
+    ::std::optional<::std::string> allow_self_signed_jwk_cert() const { return text_("allow-self-signed-jwk-cert"); }
+    /** discovery-interval. */
+    ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
+    /** ignore-expired-cert. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** introspect. */
+    ::std::optional<::std::string> introspect() const { return text_("introspect"); }
+    /** last-discovery-time. */
+    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** max-json-nesting-layers. */
+    ::std::optional<::std::int64_t> max_json_nesting_layers() const { return integer_("max-json-nesting-layers"); }
+    /** max-response-size. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** openid-cfg-uri. */
+    ::std::optional<::std::string> openid_cfg_uri() const { return text_("openid-cfg-uri"); }
+    /** save-json-payload. */
+    ::std::optional<::std::string> save_json_payload() const { return text_("save-json-payload"); }
+    /** use-auto-jwt-config. */
+    ::std::optional<::std::string> use_auto_jwt_config() const { return text_("use-auto-jwt-config"); }
+    /** userinfo-request-uri. */
+    ::std::optional<::std::string> userinfo_request_uri() const { return text_("userinfo-request-uri"); }
 };
 
 /**
@@ -817,26 +852,26 @@ class AaaOauthProvider : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/oauth-request`. Access: read.
  */
-class AaaOauthRequest : public ::bigip::model::Object {
+class AaaOauthRequest : public ::bigip::model::Typed<AaaOauthRequest> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/oauth-request";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOauthRequest(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaOauthRequest") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOauthRequest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOauthRequest>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** method. Default: `post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `post`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** type. Default: `scope-data-request`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `scope-data-request`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** uri. */
     ::std::optional<::std::string> uri() const { return text_("uri"); }
 };
 
@@ -845,45 +880,47 @@ class AaaOauthRequest : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/oauth-server`. Access: read.
  */
-class AaaOauthServer : public ::bigip::model::Object {
+class AaaOauthServer : public ::bigip::model::Typed<AaaOauthServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/oauth-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOauthServer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaOauthServer") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOauthServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOauthServer>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** client-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-id. */
     ::std::optional<::std::string> client_id() const { return text_("client-id"); }
-    /** client-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-secret. */
     ::std::optional<::std::string> client_secret() const { return text_("client-secret"); }
-    /** client-serverssl-profile-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-serverssl-profile-name. */
     ::std::optional<::std::string> client_serverssl_profile_name() const {
         return text_("client-serverssl-profile-name");
     }
-    /** dns-resolver-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-resolver-name. */
     ::std::optional<::std::string> dns_resolver_name() const { return text_("dns-resolver-name"); }
-    /** mode. Default: `client`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `client`. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** provider-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** provider-name. */
     ::std::optional<::std::string> provider_name() const { return text_("provider-name"); }
-    /** resource-server-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-server-id. */
     ::std::optional<::std::string> resource_server_id() const { return text_("resource-server-id"); }
-    /** resource-server-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-server-secret. */
     ::std::optional<::std::string> resource_server_secret() const { return text_("resource-server-secret"); }
-    /** resource-serverssl-profile-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-serverssl-profile-name. */
     ::std::optional<::std::string> resource_serverssl_profile_name() const {
         return text_("resource-serverssl-profile-name");
     }
-    /** token-validation-interval. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** token-validation-interval. Default: `60`. */
     ::std::optional<::std::int64_t> token_validation_interval() const { return integer_("token-validation-interval"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> rules() const {
+        return links_<::bigip::model::ltm::Rule>("rules");
+    }
 };
 
 /**
@@ -891,69 +928,70 @@ class AaaOauthServer : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/ocsp`. Access: read.
  */
-class AaaOcsp : public ::bigip::model::Object {
+class AaaOcsp : public ::bigip::model::Typed<AaaOcsp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/ocsp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOcsp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaOcsp") {}
-    /** allow-certs. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOcsp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOcsp>(::std::move(view), observation) {}
+    /** allow-certs. Default: `true`. */
     ::std::optional<::std::string> allow_certs() const { return text_("allow-certs"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** ca-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ca-file. */
     ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
-    /** ca-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ca-path. */
     ::std::optional<::std::string> ca_path() const { return text_("ca-path"); }
-    /** cert-id-digest. Default: `sha1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cert-id-digest. Default: `sha1`. */
     ::std::optional<::std::string> cert_id_digest() const { return text_("cert-id-digest"); }
-    /** chain. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** chain. Default: `true`. */
     ::std::optional<::std::string> chain() const { return text_("chain"); }
-    /** check-certs. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** check-certs. Default: `true`. */
     ::std::optional<::std::string> check_certs() const { return text_("check-certs"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** explicit-ocsp. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** explicit-ocsp. Default: `true`. */
     ::std::optional<::std::string> explicit_ocsp() const { return text_("explicit-ocsp"); }
-    /** ignore-aia. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-aia. Default: `false`. */
     ::std::optional<::std::string> ignore_aia() const { return text_("ignore-aia"); }
-    /** intern. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** intern. Default: `true`. */
     ::std::optional<::std::string> intern() const { return text_("intern"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** nonce. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** nonce. Default: `true`. */
     ::std::optional<::std::string> nonce() const { return text_("nonce"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sign-digest. Default: `sha1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sign-digest. Default: `sha1`. */
     ::std::optional<::std::string> sign_digest() const { return text_("sign-digest"); }
-    /** sign-key. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sign-key. */
     ::std::optional<::std::string> sign_key() const { return text_("sign-key"); }
-    /** sign-key-passphrase. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sign-key-passphrase. */
     ::std::optional<::std::string> sign_key_passphrase() const { return text_("sign-key-passphrase"); }
-    /** sign-other. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sign-other. */
     ::std::optional<::std::string> sign_other() const { return text_("sign-other"); }
-    /** signer. @throws bigip::not_loaded_error If the load did not read it. */
+    /** signer. */
     ::std::optional<::std::string> signer() const { return text_("signer"); }
-    /** status-age. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status-age. Default: `0`. */
     ::std::optional<::std::int64_t> status_age() const { return integer_("status-age"); }
-    /** trust-other. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** trust-other. Default: `false`. */
     ::std::optional<::std::string> trust_other() const { return text_("trust-other"); }
-    /** url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
-    /** va-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** va-file. */
     ::std::optional<::std::string> va_file() const { return text_("va-file"); }
-    /** validity-period. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** validity-period. Default: `300`. */
     ::std::optional<::std::int64_t> validity_period() const { return integer_("validity-period"); }
-    /** verify. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** verify. Default: `true`. */
     ::std::optional<::std::string> verify() const { return text_("verify"); }
-    /** verify-cert. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** verify-cert. Default: `true`. */
     ::std::optional<::std::string> verify_cert() const { return text_("verify-cert"); }
-    /** verify-other. @throws bigip::not_loaded_error If the load did not read it. */
+    /** verify-other. */
     ::std::optional<::std::string> verify_other() const { return text_("verify-other"); }
-    /** verify-sig. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** verify-sig. Default: `true`. */
     ::std::optional<::std::string> verify_sig() const { return text_("verify-sig"); }
 };
 
@@ -962,15 +1000,15 @@ class AaaOcsp : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/okta-connector`. Access: refer.
  */
-class AaaOktaConnector : public ::bigip::model::Object {
+class AaaOktaConnector : public ::bigip::model::Typed<AaaOktaConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/okta-connector";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaOktaConnector(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaOktaConnector") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOktaConnector(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOktaConnector>(::std::move(view), observation) {}
 };
 
 /**
@@ -978,42 +1016,42 @@ class AaaOktaConnector : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/ping-access-properties-file`. Access: read.
  */
-class AaaPingAccessPropertiesFile : public ::bigip::model::Object {
+class AaaPingAccessPropertiesFile : public ::bigip::model::Typed<AaaPingAccessPropertiesFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/ping-access-properties-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaPingAccessPropertiesFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaPingAccessPropertiesFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaPingAccessPropertiesFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaPingAccessPropertiesFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** local-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** system-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
 };
 
@@ -1022,49 +1060,50 @@ class AaaPingAccessPropertiesFile : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/radius`. Access: read.
  */
-class AaaRadius : public ::bigip::model::Object {
+class AaaRadius : public ::bigip::model::Typed<AaaRadius> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/radius";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaRadius(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaRadius") {}
-    /** acct-port. Default: `1813`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaRadius(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaRadius>(::std::move(view), observation) {}
+    /** acct-port. Default: `1813`. */
     ::std::optional<::std::int64_t> acct_port() const { return integer_("acct-port"); }
-    /** address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** address. */
     ::std::optional<::std::string> address() const { return text_("address"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-port. Default: `1812`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-port. Default: `1812`. */
     ::std::optional<::std::int64_t> auth_port() const { return integer_("auth-port"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** mode. Default: `auth`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `auth`. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** nas-identifier. @throws bigip::not_loaded_error If the load did not read it. */
+    /** nas-identifier. */
     ::std::optional<::std::string> nas_identifier() const { return text_("nas-identifier"); }
-    /** nas-ip-address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** nas-ip-address. */
     ::std::optional<::std::string> nas_ip_address() const { return text_("nas-ip-address"); }
-    /** nas-ipv6-address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** nas-ipv6-address. */
     ::std::optional<::std::string> nas_ipv6_address() const { return text_("nas-ipv6-address"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** radius-charset. Default: `cp1252`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** radius-charset. Default: `cp1252`. */
     ::std::optional<::std::string> radius_charset() const { return text_("radius-charset"); }
-    /** retries. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** retries. Default: `3`. */
     ::std::optional<::std::int64_t> retries() const { return integer_("retries"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** service-type. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** service-type. Default: `default`. */
     ::std::optional<::std::string> service_type() const { return text_("service-type"); }
-    /** timeout. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. Default: `5`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** use-pool. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
 
@@ -1073,27 +1112,28 @@ class AaaRadius : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/rsa-aa`. Access: read.
  */
-class AaaRsaAa : public ::bigip::model::Object {
+class AaaRsaAa : public ::bigip::model::Typed<AaaRsaAa> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/rsa-aa";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaRsaAa(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaRsaAa") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaRsaAa(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaRsaAa>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** caller-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** caller-id. */
     ::std::optional<::std::string> caller_id() const { return text_("caller-id"); }
-    /** caller-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** caller-password. */
     ::std::optional<::std::string> caller_password() const { return text_("caller-password"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** organization. @throws bigip::not_loaded_error If the load did not read it. */
+    /** organization. */
     ::std::optional<::std::string> organization() const { return text_("organization"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** soap-endpoint-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** soap-endpoint-url. */
     ::std::optional<::std::string> soap_endpoint_url() const { return text_("soap-endpoint-url"); }
 };
 
@@ -1102,77 +1142,76 @@ class AaaRsaAa : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/saml`. Access: read.
  */
-class AaaSaml : public ::bigip::model::Object {
+class AaaSaml : public ::bigip::model::Typed<AaaSaml> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/saml";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaSaml(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaSaml") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSaml(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSaml>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** artifact-resolution-service-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-name. */
     ::std::optional<::std::string> artifact_resolution_service_name() const {
         return text_("artifact-resolution-service-name");
     }
-    /** assertion-consumer-binding. Default: `http-post`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** assertion-consumer-binding. Default: `http-post`. */
     ::std::optional<::std::string> assertion_consumer_binding() const { return text_("assertion-consumer-binding"); }
-    /** auth-context-class-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-context-class-list. */
     ::std::optional<::std::string> auth_context_class_list() const { return text_("auth-context-class-list"); }
-    /** auth-context-comparison-method. Default: `exact`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** auth-context-comparison-method. Default: `exact`. */
     ::std::optional<::std::string> auth_context_comparison_method() const {
         return text_("auth-context-comparison-method");
     }
-    /** auth-context-methods. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-context-methods. */
     ::std::optional<::std::string> auth_context_methods() const { return text_("auth-context-methods"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** entity-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
-    /** export-metadata. @throws bigip::not_loaded_error If the load did not read it. */
+    /** export-metadata. */
     ::std::optional<::std::string> export_metadata() const { return text_("export-metadata"); }
-    /** force-authn. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** force-authn. Default: `false`. */
     ::std::optional<::std::string> force_authn() const { return text_("force-authn"); }
-    /** is-authn-request-signed. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-authn-request-signed. Default: `false`. */
     ::std::optional<::std::string> is_authn_request_signed() const { return text_("is-authn-request-signed"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** metadata-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-cert. */
     ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
-    /** metadata-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-file. */
     ::std::optional<::std::string> metadata_file() const { return text_("metadata-file"); }
-    /** metadata-signkey. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-signkey. */
     ::std::optional<::std::string> metadata_signkey() const { return text_("metadata-signkey"); }
-    /** name-id-policy-allow-create. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** name-id-policy-allow-create. Default: `true`. */
     ::std::optional<::std::string> name_id_policy_allow_create() const { return text_("name-id-policy-allow-create"); }
-    /** name-id-policy-format. @throws bigip::not_loaded_error If the load did not read it. */
+    /** name-id-policy-format. */
     ::std::optional<::std::string> name_id_policy_format() const { return text_("name-id-policy-format"); }
-    /** name-id-policy-sp-name-qualifier. @throws bigip::not_loaded_error If the load did not read it. */
+    /** name-id-policy-sp-name-qualifier. */
     ::std::optional<::std::string> name_id_policy_sp_name_qualifier() const {
         return text_("name-id-policy-sp-name-qualifier");
     }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** relay-state. @throws bigip::not_loaded_error If the load did not read it. */
+    /** relay-state. */
     ::std::optional<::std::string> relay_state() const { return text_("relay-state"); }
-    /** sp-certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-certificate. */
     ::std::optional<::std::string> sp_certificate() const { return text_("sp-certificate"); }
-    /** sp-decryption-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-decryption-cert. */
     ::std::optional<::std::string> sp_decryption_cert() const { return text_("sp-decryption-cert"); }
-    /** sp-decryption-key. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-decryption-key. */
     ::std::optional<::std::string> sp_decryption_key() const { return text_("sp-decryption-key"); }
-    /** sp-host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-host. */
     ::std::optional<::std::string> sp_host() const { return text_("sp-host"); }
-    /** sp-scheme. Default: `https`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-scheme. Default: `https`. */
     ::std::optional<::std::string> sp_scheme() const { return text_("sp-scheme"); }
-    /** sp-signkey. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-signkey. */
     ::std::optional<::std::string> sp_signkey() const { return text_("sp-signkey"); }
-    /** want-assertion-encrypted. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-assertion-encrypted. Default: `false`. */
     ::std::optional<::std::string> want_assertion_encrypted() const { return text_("want-assertion-encrypted"); }
-    /** want-assertion-signed. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-assertion-signed. Default: `true`. */
     ::std::optional<::std::string> want_assertion_signed() const { return text_("want-assertion-signed"); }
 };
 
@@ -1181,32 +1220,32 @@ class AaaSaml : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/saml-idp-automation`. Access: read.
  */
-class AaaSamlIdpAutomation : public ::bigip::model::Object {
+class AaaSamlIdpAutomation : public ::bigip::model::Typed<AaaSamlIdpAutomation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/saml-idp-automation";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaSamlIdpAutomation(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaSamlIdpAutomation") {}
-    /** aaa-saml-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSamlIdpAutomation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSamlIdpAutomation>(::std::move(view), observation) {}
+    /** aaa-saml-server. */
     ::std::optional<::std::string> aaa_saml_server() const { return text_("aaa-saml-server"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** frequency. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** frequency. Default: `60`. */
     ::std::optional<::std::int64_t> frequency() const { return integer_("frequency"); }
-    /** idp-matching-source. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-matching-source. */
     ::std::optional<::std::string> idp_matching_source() const { return text_("idp-matching-source"); }
-    /** idp-obj-name-tag. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-obj-name-tag. */
     ::std::optional<::std::string> idp_obj_name_tag() const { return text_("idp-obj-name-tag"); }
-    /** metadata-matching-tag. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-matching-tag. */
     ::std::optional<::std::string> metadata_matching_tag() const { return text_("metadata-matching-tag"); }
-    /** metadata-urls. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-urls. */
     ::std::optional<::std::string> metadata_urls() const { return text_("metadata-urls"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1215,79 +1254,78 @@ class AaaSamlIdpAutomation : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/saml-idp-connector`. Access: read.
  */
-class AaaSamlIdpConnector : public ::bigip::model::Object {
+class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/saml-idp-connector";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaSamlIdpConnector(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaSamlIdpConnector") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSamlIdpConnector(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSamlIdpConnector>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** artifact-resolution-service-addr. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-addr. */
     ::std::optional<::std::string> artifact_resolution_service_addr() const {
         return text_("artifact-resolution-service-addr");
     }
-    /** artifact-resolution-service-port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-port. */
     ::std::optional<::std::int64_t> artifact_resolution_service_port() const {
         return integer_("artifact-resolution-service-port");
     }
-    /** artifact-resolution-service-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-url. */
     ::std::optional<::std::string> artifact_resolution_service_url() const {
         return text_("artifact-resolution-service-url");
     }
-    /** automation-object. @throws bigip::not_loaded_error If the load did not read it. */
+    /** automation-object. */
     ::std::optional<::std::string> automation_object() const { return text_("automation-object"); }
-    /** basic-auth-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-password. */
     ::std::optional<::std::string> basic_auth_password() const { return text_("basic-auth-password"); }
-    /** basic-auth-username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-username. */
     ::std::optional<::std::string> basic_auth_username() const { return text_("basic-auth-username"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** encrypt-artifact-resolution-rq. Default: `false`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** encrypt-artifact-resolution-rq. Default: `false`. */
     ::std::optional<::std::string> encrypt_artifact_resolution_rq() const {
         return text_("encrypt-artifact-resolution-rq");
     }
-    /** entity-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
-    /** identity-location. Default: `subject`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** identity-location. Default: `subject`. */
     ::std::optional<::std::string> identity_location() const { return text_("identity-location"); }
-    /** identity-location-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** identity-location-attribute. */
     ::std::optional<::std::string> identity_location_attribute() const { return text_("identity-location-attribute"); }
-    /** idp-certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-certificate. */
     ::std::optional<::std::string> idp_certificate() const { return text_("idp-certificate"); }
-    /** import-metadata. @throws bigip::not_loaded_error If the load did not read it. */
+    /** import-metadata. */
     ::std::optional<::std::string> import_metadata() const { return text_("import-metadata"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** metadata-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-cert. */
     ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** secondary-idp-certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secondary-idp-certificate. */
     ::std::optional<::std::string> secondary_idp_certificate() const { return text_("secondary-idp-certificate"); }
-    /** serverssl-profile-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serverssl-profile-name. */
     ::std::optional<::std::string> serverssl_profile_name() const { return text_("serverssl-profile-name"); }
-    /** sign-artifact-resolution-rq. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sign-artifact-resolution-rq. Default: `false`. */
     ::std::optional<::std::string> sign_artifact_resolution_rq() const { return text_("sign-artifact-resolution-rq"); }
-    /** signature-type. Default: `rsa-sha1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** signature-type. Default: `rsa-sha1`. */
     ::std::optional<::std::string> signature_type() const { return text_("signature-type"); }
-    /** single-logout-binding. Default: `http-post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** single-logout-binding. Default: `http-post`. */
     ::std::optional<::std::string> single_logout_binding() const { return text_("single-logout-binding"); }
-    /** single-logout-response-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** single-logout-response-uri. */
     ::std::optional<::std::string> single_logout_response_uri() const { return text_("single-logout-response-uri"); }
-    /** single-logout-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** single-logout-uri. */
     ::std::optional<::std::string> single_logout_uri() const { return text_("single-logout-uri"); }
-    /** sso-binding. Default: `http-post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-binding. Default: `http-post`. */
     ::std::optional<::std::string> sso_binding() const { return text_("sso-binding"); }
-    /** sso-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-uri. */
     ::std::optional<::std::string> sso_uri() const { return text_("sso-uri"); }
-    /** want-authn-request-signed. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-authn-request-signed. Default: `false`. */
     ::std::optional<::std::string> want_authn_request_signed() const { return text_("want-authn-request-signed"); }
-    /** want-detached-signature. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-detached-signature. Default: `false`. */
     ::std::optional<::std::string> want_detached_signature() const { return text_("want-detached-signature"); }
 };
 
@@ -1296,25 +1334,26 @@ class AaaSamlIdpConnector : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/securid`. Access: read.
  */
-class AaaSecurid : public ::bigip::model::Object {
+class AaaSecurid : public ::bigip::model::Typed<AaaSecurid> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/securid";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaSecurid(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AaaSecurid") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSecurid(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSecurid>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** source-ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-ip. */
     ::std::optional<::std::string> source_ip() const { return text_("source-ip"); }
-    /** config-files. @throws bigip::not_loaded_error If the load did not read it. */
+    /** config-files. */
     ::std::optional<::std::string> config_files() const { return text_("config-files"); }
 };
 
@@ -1323,15 +1362,15 @@ class AaaSecurid : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/securid/config-files`. Access: refer.
  */
-class AaaSecuridConfigFile : public ::bigip::model::Object {
+class AaaSecuridConfigFile : public ::bigip::model::Typed<AaaSecuridConfigFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/securid/config-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaSecuridConfigFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaSecuridConfigFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSecuridConfigFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSecuridConfigFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -1339,44 +1378,44 @@ class AaaSecuridConfigFile : public ::bigip::model::Object {
  *
  * Kind `apm/aaa/tacacsplus`. Access: read.
  */
-class AaaTacacsplus : public ::bigip::model::Object {
+class AaaTacacsplus : public ::bigip::model::Typed<AaaTacacsplus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/aaa/tacacsplus";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AaaTacacsplus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AaaTacacsplus") {}
-    /** address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaTacacsplus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaTacacsplus>(::std::move(view), observation) {}
+    /** address. */
     ::std::optional<::std::string> address() const { return text_("address"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-service. Default: `ppp`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-service. Default: `ppp`. */
     ::std::optional<::std::string> auth_service() const { return text_("auth-service"); }
-    /** auth-type. Default: `pap`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-type. Default: `pap`. */
     ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** encrypt. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** encrypt. Default: `enabled`. */
     ::std::optional<::std::string> encrypt() const { return text_("encrypt"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. Default: `49`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. Default: `49`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** priv-lvl. Default: `min`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** priv-lvl. Default: `min`. */
     ::std::optional<::std::string> priv_lvl() const { return text_("priv-lvl"); }
-    /** protocol. Default: `unknown`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** protocol. Default: `unknown`. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** service. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** service. Default: `none`. */
     ::std::optional<::std::string> service() const { return text_("service"); }
-    /** use-pool. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-pool. Default: `enabled`. */
     ::std::optional<::std::string> use_pool() const { return text_("use-pool"); }
 };
 
@@ -1385,17 +1424,18 @@ class AaaTacacsplus : public ::bigip::model::Object {
  *
  * Kind `apm/access-info`. Access: read.
  */
-class AccessInfo : public ::bigip::model::Object {
+class AccessInfo : public ::bigip::model::Typed<AccessInfo> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/access-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AccessInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AccessInfo") {}
-    /** client-ip. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AccessInfo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AccessInfo>(::std::move(view), observation) {}
+    /** client-ip. The device sets it. */
     ::std::optional<::std::string> client_ip() const { return text_("client-ip"); }
-    /** logon-user. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** logon-user. The device sets it. */
     ::std::optional<::std::string> logon_user() const { return text_("logon-user"); }
 };
 
@@ -1404,29 +1444,30 @@ class AccessInfo : public ::bigip::model::Object {
  *
  * Kind `apm/acl`. Access: read.
  */
-class Acl : public ::bigip::model::Object {
+class Acl : public ::bigip::model::Typed<Acl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/acl";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Acl(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Acl") {}
-    /** acl-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Acl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Acl>(::std::move(view), observation) {}
+    /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** entries. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entries. */
     ::std::optional<::std::string> entries() const { return text_("entries"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** path-match-case. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** path-match-case. Default: `true`. */
     ::std::optional<::std::string> path_match_case() const { return text_("path-match-case"); }
-    /** type. Default: `static`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `static`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
@@ -1435,22 +1476,22 @@ class Acl : public ::bigip::model::Object {
  *
  * Kind `apm/apm-avr-config`. Access: read.
  */
-class ApmAvrConfig : public ::bigip::model::Object {
+class ApmAvrConfig : public ::bigip::model::Typed<ApmAvrConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/apm-avr-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmAvrConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmAvrConfig") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmAvrConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmAvrConfig>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** avr-collect-data. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** avr-collect-data. Default: `true`. */
     ::std::optional<::std::string> avr_collect_data() const { return text_("avr-collect-data"); }
-    /** avr-sampling. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** avr-sampling. Default: `true`. */
     ::std::optional<::std::string> avr_sampling() const { return text_("avr-sampling"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1459,27 +1500,30 @@ class ApmAvrConfig : public ::bigip::model::Object {
  *
  * Kind `apm/application`. Access: read.
  */
-class Application : public ::bigip::model::Object {
+class Application : public ::bigip::model::Typed<Application> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/application";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Application(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Application") {}
-    /** app-family. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_family() const { return text_("app-family"); }
-    /** app-family-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Application(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Application>(::std::move(view), observation) {}
+    /** app-family. */
+    ::bigip::model::Link<::bigip::model::apm::ApplicationFamily> app_family() const {
+        return link_<::bigip::model::apm::ApplicationFamily>("app-family");
+    }
+    /** app-family-id. */
     ::std::optional<::std::int64_t> app_family_id() const { return integer_("app-family-id"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** default-action. Default: `block`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** default-action. Default: `block`. */
     ::std::optional<::std::string> default_action() const { return text_("default-action"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1488,22 +1532,22 @@ class Application : public ::bigip::model::Object {
  *
  * Kind `apm/application-family`. Access: read.
  */
-class ApplicationFamily : public ::bigip::model::Object {
+class ApplicationFamily : public ::bigip::model::Typed<ApplicationFamily> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/application-family";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationFamily(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationFamily") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationFamily(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationFamily>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1512,28 +1556,28 @@ class ApplicationFamily : public ::bigip::model::Object {
  *
  * Kind `apm/application-filter`. Access: read.
  */
-class ApplicationFilter : public ::bigip::model::Object {
+class ApplicationFilter : public ::bigip::model::Typed<ApplicationFilter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/application-filter";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApplicationFilter(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApplicationFilter") {}
-    /** allowed-applications. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationFilter>(::std::move(view), observation) {}
+    /** allowed-applications. */
     ::std::optional<::std::string> allowed_applications() const { return text_("allowed-applications"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** blocked-applications. @throws bigip::not_loaded_error If the load did not read it. */
+    /** blocked-applications. */
     ::std::optional<::std::string> blocked_applications() const { return text_("blocked-applications"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** int-allowed-applications. @throws bigip::not_loaded_error If the load did not read it. */
+    /** int-allowed-applications. */
     ::std::optional<::std::int64_t> int_allowed_applications() const { return integer_("int-allowed-applications"); }
-    /** int-blocked-applications. @throws bigip::not_loaded_error If the load did not read it. */
+    /** int-blocked-applications. */
     ::std::optional<::std::int64_t> int_blocked_applications() const { return integer_("int-blocked-applications"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1542,34 +1586,43 @@ class ApplicationFilter : public ::bigip::model::Object {
  *
  * Kind `apm/client-packaging`. Access: read.
  */
-class ClientPackaging : public ::bigip::model::Object {
+class ClientPackaging : public ::bigip::model::Typed<ClientPackaging> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/client-packaging";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ClientPackaging(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ClientPackaging") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientPackaging(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientPackaging>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
 /**
  * apm/client/image.
  *
- * Kind `apm/client/image`. Access: refer.
+ * Kind `apm/client/image`. Access: read.
  */
-class ClientImage : public ::bigip::model::Object {
+class ClientImage : public ::bigip::model::Typed<ClientImage> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/client/image";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ClientImage(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ClientImage") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientImage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientImage>(::std::move(view), observation) {}
+    /** checksum. */
+    ::std::optional<::std::string> checksum() const { return text_("checksum"); }
+    /** config-source. */
+    ::std::optional<::std::string> config_source() const { return text_("config-source"); }
+    /** file-size. */
+    ::std::optional<::std::string> file_size() const { return text_("file-size"); }
+    /** last-modified. */
+    ::std::optional<::std::string> last_modified() const { return text_("last-modified"); }
 };
 
 /**
@@ -1577,55 +1630,52 @@ class ClientImage : public ::bigip::model::Object {
  *
  * Kind `apm/configuration/captcha`. Access: read.
  */
-class ConfigurationCaptcha : public ::bigip::model::Object {
+class ConfigurationCaptcha : public ::bigip::model::Typed<ConfigurationCaptcha> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/configuration/captcha";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ConfigurationCaptcha(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ConfigurationCaptcha") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ConfigurationCaptcha(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ConfigurationCaptcha>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** captcha-data-size. Default: `data-size-normal`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** captcha-data-size. Default: `data-size-normal`. */
     ::std::optional<::std::string> captcha_data_size() const { return text_("captcha-data-size"); }
-    /** captcha-data-theme. Default: `data-theme-light`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** captcha-data-theme. Default: `data-theme-light`. */
     ::std::optional<::std::string> captcha_data_theme() const { return text_("captcha-data-theme"); }
-    /** captcha-data-type. Default: `data-type-image`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** captcha-data-type. Default: `data-type-image`. */
     ::std::optional<::std::string> captcha_data_type() const { return text_("captcha-data-type"); }
-    /** captcha-theme. Default: `theme-red`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** captcha-theme. Default: `theme-red`. */
     ::std::optional<::std::string> captcha_theme() const { return text_("captcha-theme"); }
-    /** challenge-url. Default: `www.google.com/recaptcha/api.js`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** challenge-url. Default: `www.google.com/recaptcha/api.js`. */
     ::std::optional<::std::string> challenge_url() const { return text_("challenge-url"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** exposition-threshold. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** exposition-threshold. Default: `0`. */
     ::std::optional<::std::int64_t> exposition_threshold() const { return integer_("exposition-threshold"); }
-    /** noscript-url. Default: `www.google.com/recaptcha/api/fallback`. @throws bigip::not_loaded_error If the load did
-     * not read it. */
+    /** noscript-url. Default: `www.google.com/recaptcha/api/fallback`. */
     ::std::optional<::std::string> noscript_url() const { return text_("noscript-url"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** private-key. @throws bigip::not_loaded_error If the load did not read it. */
+    /** private-key. */
     ::std::optional<::std::string> private_key() const { return text_("private-key"); }
-    /** proceed-on-verification-error. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** proceed-on-verification-error. Default: `true`. */
     ::std::optional<::std::string> proceed_on_verification_error() const {
         return text_("proceed-on-verification-error");
     }
-    /** public-key. @throws bigip::not_loaded_error If the load did not read it. */
+    /** public-key. */
     ::std::optional<::std::string> public_key() const { return text_("public-key"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** site-key. @throws bigip::not_loaded_error If the load did not read it. */
+    /** site-key. */
     ::std::optional<::std::string> site_key() const { return text_("site-key"); }
-    /** track-by-ip. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** track-by-ip. Default: `true`. */
     ::std::optional<::std::string> track_by_ip() const { return text_("track-by-ip"); }
-    /** track-by-username. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** track-by-username. Default: `true`. */
     ::std::optional<::std::string> track_by_username() const { return text_("track-by-username"); }
-    /** verification-url. Default: `www.google.com/recaptcha/api/siteverify`. @throws bigip::not_loaded_error If the
-     * load did not read it. */
+    /** verification-url. Default: `www.google.com/recaptcha/api/siteverify`. */
     ::std::optional<::std::string> verification_url() const { return text_("verification-url"); }
 };
 
@@ -1634,15 +1684,15 @@ class ConfigurationCaptcha : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/access-config`. Access: refer.
  */
-class EphemeralAuthAccessConfig : public ::bigip::model::Object {
+class EphemeralAuthAccessConfig : public ::bigip::model::Typed<EphemeralAuthAccessConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/access-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthAccessConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthAccessConfig") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthAccessConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthAccessConfig>(::std::move(view), observation) {}
 };
 
 /**
@@ -1650,15 +1700,15 @@ class EphemeralAuthAccessConfig : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/auth-config`. Access: refer.
  */
-class EphemeralAuthAuthConfig : public ::bigip::model::Object {
+class EphemeralAuthAuthConfig : public ::bigip::model::Typed<EphemeralAuthAuthConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/auth-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthAuthConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthAuthConfig") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthAuthConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthAuthConfig>(::std::move(view), observation) {}
 };
 
 /**
@@ -1666,15 +1716,15 @@ class EphemeralAuthAuthConfig : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: refer.
  */
-class EphemeralAuthLdapAuthProfile : public ::bigip::model::Object {
+class EphemeralAuthLdapAuthProfile : public ::bigip::model::Typed<EphemeralAuthLdapAuthProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/ldap-auth/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthLdapAuthProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthLdapAuthProfile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthLdapAuthProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthLdapAuthProfile>(::std::move(view), observation) {}
 };
 
 /**
@@ -1682,15 +1732,15 @@ class EphemeralAuthLdapAuthProfile : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/radius-auth/client`. Access: refer.
  */
-class EphemeralAuthRadiusAuthClient : public ::bigip::model::Object {
+class EphemeralAuthRadiusAuthClient : public ::bigip::model::Typed<EphemeralAuthRadiusAuthClient> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/client";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthRadiusAuthClient(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthClient") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthRadiusAuthClient(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthRadiusAuthClient>(::std::move(view), observation) {}
 };
 
 /**
@@ -1698,31 +1748,40 @@ class EphemeralAuthRadiusAuthClient : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
  */
-class EphemeralAuthRadiusAuthClientHostGroup : public ::bigip::model::Object {
+class EphemeralAuthRadiusAuthClientHostGroup : public ::bigip::model::Typed<EphemeralAuthRadiusAuthClientHostGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/client/host-groups";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthRadiusAuthClientHostGroup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthClientHostGroup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthRadiusAuthClientHostGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthRadiusAuthClientHostGroup>(::std::move(view), observation) {}
 };
 
 /**
  * apm/ephemeral-auth/radius-auth/profile.
  *
- * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: read.
  */
-class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Object {
+class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Typed<EphemeralAuthRadiusAuthProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/profile";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthRadiusAuthProfile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthProfile") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthRadiusAuthProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthRadiusAuthProfile>(::std::move(view), observation) {}
+    /** clients. */
+    ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient> clients() const {
+        return parts_<::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient>(
+            "clients", "apm/ephemeral-auth/radius-auth/profile/clients");
+    }
+    /** enable-radius-attributes. */
+    ::std::optional<::std::string> enable_radius_attributes() const { return text_("enable-radius-attributes"); }
+    /** radius-user-groups-sess-var. */
+    ::std::optional<::std::string> radius_user_groups_sess_var() const { return text_("radius-user-groups-sess-var"); }
 };
 
 /**
@@ -1730,15 +1789,15 @@ class EphemeralAuthRadiusAuthProfile : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
  */
-class EphemeralAuthRadiusAuthProfileClient : public ::bigip::model::Object {
+class EphemeralAuthRadiusAuthProfileClient : public ::bigip::model::Typed<EphemeralAuthRadiusAuthProfileClient> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/radius-auth/profile/clients";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthRadiusAuthProfileClient(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthRadiusAuthProfileClient") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthRadiusAuthProfileClient(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthRadiusAuthProfileClient>(::std::move(view), observation) {}
 };
 
 /**
@@ -1746,15 +1805,15 @@ class EphemeralAuthRadiusAuthProfileClient : public ::bigip::model::Object {
  *
  * Kind `apm/ephemeral-auth/ssh-security-config`. Access: refer.
  */
-class EphemeralAuthSshSecurityConfig : public ::bigip::model::Object {
+class EphemeralAuthSshSecurityConfig : public ::bigip::model::Typed<EphemeralAuthSshSecurityConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ephemeral-auth/ssh-security-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EphemeralAuthSshSecurityConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EphemeralAuthSshSecurityConfig") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthSshSecurityConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthSshSecurityConfig>(::std::move(view), observation) {}
 };
 
 /**
@@ -1762,46 +1821,46 @@ class EphemeralAuthSshSecurityConfig : public ::bigip::model::Object {
  *
  * Kind `apm/epsec/epsec-package`. Access: read.
  */
-class EpsecEpsecPackage : public ::bigip::model::Object {
+class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/epsec/epsec-package";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EpsecEpsecPackage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EpsecEpsecPackage") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EpsecEpsecPackage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EpsecEpsecPackage>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** local-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** oesis-version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oesis-version. */
     ::std::optional<::std::string> oesis_version() const { return text_("oesis-version"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** system-package. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** system-package. Default: `false`. */
     ::std::optional<::std::string> system_package() const { return text_("system-package"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
-    /** version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
 };
 
@@ -1810,16 +1869,16 @@ class EpsecEpsecPackage : public ::bigip::model::Object {
  *
  * Kind `apm/epsec/software-status`. Access: read.
  */
-class EpsecSoftwareStatus : public ::bigip::model::Object {
+class EpsecSoftwareStatus : public ::bigip::model::Typed<EpsecSoftwareStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/epsec/software-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EpsecSoftwareStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "EpsecSoftwareStatus") {}
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EpsecSoftwareStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EpsecSoftwareStatus>(::std::move(view), observation) {}
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1828,15 +1887,15 @@ class EpsecSoftwareStatus : public ::bigip::model::Object {
  *
  * Kind `apm/kerberos/kerberos-auth`. Access: refer.
  */
-class KerberosKerberosAuth : public ::bigip::model::Object {
+class KerberosKerberosAuth : public ::bigip::model::Typed<KerberosKerberosAuth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/kerberos/kerberos-auth";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit KerberosKerberosAuth(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "KerberosKerberosAuth") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    KerberosKerberosAuth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<KerberosKerberosAuth>(::std::move(view), observation) {}
 };
 
 /**
@@ -1844,14 +1903,15 @@ class KerberosKerberosAuth : public ::bigip::model::Object {
  *
  * Kind `apm/license`. Access: refer.
  */
-class License : public ::bigip::model::Object {
+class License : public ::bigip::model::Typed<License> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/license";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit License(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "License") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    License(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<License>(::std::move(view), observation) {}
 };
 
 /**
@@ -1859,19 +1919,20 @@ class License : public ::bigip::model::Object {
  *
  * Kind `apm/log-setting`. Access: read.
  */
-class LogSetting : public ::bigip::model::Object {
+class LogSetting : public ::bigip::model::Typed<LogSetting> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/log-setting";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogSetting(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogSetting") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LogSetting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LogSetting>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1880,36 +1941,36 @@ class LogSetting : public ::bigip::model::Object {
  *
  * Kind `apm/ntlm/machine-account`. Access: read.
  */
-class NtlmMachineAccount : public ::bigip::model::Object {
+class NtlmMachineAccount : public ::bigip::model::Typed<NtlmMachineAccount> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ntlm/machine-account";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NtlmMachineAccount(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "NtlmMachineAccount") {}
-    /** action. Default: `noop`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NtlmMachineAccount(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NtlmMachineAccount>(::std::move(view), observation) {}
+    /** action. Default: `noop`. */
     ::std::optional<::std::string> action() const { return text_("action"); }
-    /** administrator-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** administrator-name. */
     ::std::optional<::std::string> administrator_name() const { return text_("administrator-name"); }
-    /** administrator-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** administrator-password. */
     ::std::optional<::std::string> administrator_password() const { return text_("administrator-password"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** domain-controller-fqdn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** domain-controller-fqdn. */
     ::std::optional<::std::string> domain_controller_fqdn() const { return text_("domain-controller-fqdn"); }
-    /** domain-fqdn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** domain-fqdn. */
     ::std::optional<::std::string> domain_fqdn() const { return text_("domain-fqdn"); }
-    /** last-password-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-password-update-time. */
     ::std::optional<::std::string> last_password_update_time() const { return text_("last-password-update-time"); }
-    /** machine-account-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** machine-account-name. */
     ::std::optional<::std::string> machine_account_name() const { return text_("machine-account-name"); }
-    /** machine-account-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** machine-account-password. */
     ::std::optional<::std::string> machine_account_password() const { return text_("machine-account-password"); }
-    /** netbios-domain-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** netbios-domain-name. */
     ::std::optional<::std::string> netbios_domain_name() const { return text_("netbios-domain-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1918,24 +1979,24 @@ class NtlmMachineAccount : public ::bigip::model::Object {
  *
  * Kind `apm/ntlm/ntlm-auth`. Access: read.
  */
-class NtlmNtlmAuth : public ::bigip::model::Object {
+class NtlmNtlmAuth : public ::bigip::model::Typed<NtlmNtlmAuth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/ntlm/ntlm-auth";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NtlmNtlmAuth(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "NtlmNtlmAuth") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NtlmNtlmAuth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NtlmNtlmAuth>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** dc-fqdn-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dc-fqdn-list. */
     ::std::optional<::std::string> dc_fqdn_list() const { return text_("dc-fqdn-list"); }
-    /** machine-account-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** machine-account-name. */
     ::std::optional<::std::string> machine_account_name() const { return text_("machine-account-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** service-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** service-id. */
     ::std::optional<::std::int64_t> service_id() const { return integer_("service-id"); }
 };
 
@@ -1944,26 +2005,26 @@ class NtlmNtlmAuth : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/db-instance`. Access: read.
  */
-class OauthDbInstance : public ::bigip::model::Object {
+class OauthDbInstance : public ::bigip::model::Typed<OauthDbInstance> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/db-instance";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthDbInstance(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthDbInstance") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthDbInstance(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthDbInstance>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** purge-frequency. Default: `daily`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** purge-frequency. Default: `daily`. */
     ::std::optional<::std::string> purge_frequency() const { return text_("purge-frequency"); }
-    /** purge-now. @throws bigip::not_loaded_error If the load did not read it. */
+    /** purge-now. */
     ::std::optional<bool> purge_now() const { return flag_("purge-now"); }
-    /** purge-time. Default: `02:00`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** purge-time. Default: `02:00`. */
     ::std::optional<::std::string> purge_time() const { return text_("purge-time"); }
 };
 
@@ -1972,15 +2033,15 @@ class OauthDbInstance : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwk-config`. Access: refer.
  */
-class OauthJwkConfig : public ::bigip::model::Object {
+class OauthJwkConfig : public ::bigip::model::Typed<OauthJwkConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwk-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwkConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwkConfig") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwkConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwkConfig>(::std::move(view), observation) {}
 };
 
 /**
@@ -1988,15 +2049,15 @@ class OauthJwkConfig : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-config`. Access: refer.
  */
-class OauthJwtConfig : public ::bigip::model::Object {
+class OauthJwtConfig : public ::bigip::model::Typed<OauthJwtConfig> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtConfig(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtConfig") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtConfig>(::std::move(view), observation) {}
 };
 
 /**
@@ -2004,15 +2065,15 @@ class OauthJwtConfig : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
  */
-class OauthJwtConfigAllowedKey : public ::bigip::model::Object {
+class OauthJwtConfigAllowedKey : public ::bigip::model::Typed<OauthJwtConfigAllowedKey> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-config/allowed-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtConfigAllowedKey(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtConfigAllowedKey") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtConfigAllowedKey(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtConfigAllowedKey>(::std::move(view), observation) {}
 };
 
 /**
@@ -2020,15 +2081,15 @@ class OauthJwtConfigAllowedKey : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
  */
-class OauthJwtConfigBlockedKey : public ::bigip::model::Object {
+class OauthJwtConfigBlockedKey : public ::bigip::model::Typed<OauthJwtConfigBlockedKey> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-config/blocked-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtConfigBlockedKey(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtConfigBlockedKey") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtConfigBlockedKey(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtConfigBlockedKey>(::std::move(view), observation) {}
 };
 
 /**
@@ -2036,15 +2097,15 @@ class OauthJwtConfigBlockedKey : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-provider-list`. Access: refer.
  */
-class OauthJwtProviderList : public ::bigip::model::Object {
+class OauthJwtProviderList : public ::bigip::model::Typed<OauthJwtProviderList> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-provider-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtProviderList(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtProviderList") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtProviderList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtProviderList>(::std::move(view), observation) {}
 };
 
 /**
@@ -2052,15 +2113,15 @@ class OauthJwtProviderList : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
  */
-class OauthJwtProviderListProvider : public ::bigip::model::Object {
+class OauthJwtProviderListProvider : public ::bigip::model::Typed<OauthJwtProviderListProvider> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/jwt-provider-list/providers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthJwtProviderListProvider(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthJwtProviderListProvider") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtProviderListProvider(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtProviderListProvider>(::std::move(view), observation) {}
 };
 
 /**
@@ -2068,15 +2129,15 @@ class OauthJwtProviderListProvider : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-claim`. Access: refer.
  */
-class OauthOauthClaim : public ::bigip::model::Object {
+class OauthOauthClaim : public ::bigip::model::Typed<OauthOauthClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-claim";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -2084,74 +2145,75 @@ class OauthOauthClaim : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app`. Access: read.
  */
-class OauthOauthClientApp : public ::bigip::model::Object {
+class OauthOauthClientApp : public ::bigip::model::Typed<OauthOauthClientApp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientApp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientApp") {}
-    /** access-token-lifetime. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthClientApp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthClientApp>(::std::move(view), observation) {}
+    /** access-token-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> access_token_lifetime() const { return integer_("access-token-lifetime"); }
-    /** app-description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-description. */
     ::std::optional<::std::string> app_description() const { return text_("app-description"); }
-    /** app-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-name. */
     ::std::optional<::std::string> app_name() const { return text_("app-name"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-code-lifetime. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-code-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> auth_code_lifetime() const { return integer_("auth-code-lifetime"); }
-    /** auth-type. Default: `secret`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-type. Default: `secret`. */
     ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
-    /** client-cert-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-cert-dn. */
     ::std::optional<::std::string> client_cert_dn() const { return text_("client-cert-dn"); }
-    /** client-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-id. */
     ::std::optional<::std::string> client_id() const { return text_("client-id"); }
-    /** client-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-secret. */
     ::std::optional<::std::string> client_secret() const { return text_("client-secret"); }
-    /** contact. @throws bigip::not_loaded_error If the load did not read it. */
+    /** contact. */
     ::std::optional<::std::string> contact() const { return text_("contact"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** generate-refresh-token. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** generate-refresh-token. Default: `true`. */
     ::std::optional<::std::string> generate_refresh_token() const { return text_("generate-refresh-token"); }
-    /** grant-code. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** grant-code. Default: `disabled`. */
     ::std::optional<::std::string> grant_code() const { return text_("grant-code"); }
-    /** grant-password. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** grant-password. Default: `disabled`. */
     ::std::optional<::std::string> grant_password() const { return text_("grant-password"); }
-    /** grant-token. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** grant-token. Default: `disabled`. */
     ::std::optional<::std::string> grant_token() const { return text_("grant-token"); }
-    /** logo-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** logo-url. */
     ::std::optional<::std::string> logo_url() const { return text_("logo-url"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** redirect-uris. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-uris. */
     ::std::optional<::std::string> redirect_uris() const { return text_("redirect-uris"); }
-    /** refresh-token-lifetime. Default: `480`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-lifetime. Default: `480`. */
     ::std::optional<::std::int64_t> refresh_token_lifetime() const { return integer_("refresh-token-lifetime"); }
-    /** refresh-token-usage-limit. Default: `64`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-usage-limit. Default: `64`. */
     ::std::optional<::std::int64_t> refresh_token_usage_limit() const { return integer_("refresh-token-usage-limit"); }
-    /** regenerate-client-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** regenerate-client-secret. */
     ::std::optional<bool> regenerate_client_secret() const { return flag_("regenerate-client-secret"); }
-    /** reuse-access-token. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reuse-access-token. Default: `false`. */
     ::std::optional<::std::string> reuse_access_token() const { return text_("reuse-access-token"); }
-    /** reuse-refresh-token. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reuse-refresh-token. Default: `false`. */
     ::std::optional<::std::string> reuse_refresh_token() const { return text_("reuse-refresh-token"); }
-    /** shadow-client-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** shadow-client-id. */
     ::std::optional<::std::string> shadow_client_id() const { return text_("shadow-client-id"); }
-    /** shadow-client-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** shadow-client-secret. */
     ::std::optional<::std::string> shadow_client_secret() const { return text_("shadow-client-secret"); }
-    /** use-profile-token-mgmt-settings. Default: `true`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** use-profile-token-mgmt-settings. Default: `true`. */
     ::std::optional<::std::string> use_profile_token_mgmt_settings() const {
         return text_("use-profile-token-mgmt-settings");
     }
-    /** website-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** website-url. */
     ::std::optional<::std::string> website_url() const { return text_("website-url"); }
-    /** scopes. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> scopes() const { return links_("scopes"); }
+    /** scopes. */
+    ::bigip::model::Links<::bigip::model::apm::OauthOauthScope> scopes() const {
+        return links_<::bigip::model::apm::OauthOauthScope>("scopes");
+    }
 };
 
 /**
@@ -2159,15 +2221,15 @@ class OauthOauthClientApp : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
  */
-class OauthOauthClientAppIdTokenClaim : public ::bigip::model::Object {
+class OauthOauthClientAppIdTokenClaim : public ::bigip::model::Typed<OauthOauthClientAppIdTokenClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/id-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppIdTokenClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppIdTokenClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthClientAppIdTokenClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthClientAppIdTokenClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -2175,15 +2237,15 @@ class OauthOauthClientAppIdTokenClaim : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
  */
-class OauthOauthClientAppJwtAccessTokenClaim : public ::bigip::model::Object {
+class OauthOauthClientAppJwtAccessTokenClaim : public ::bigip::model::Typed<OauthOauthClientAppJwtAccessTokenClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/jwt-access-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppJwtAccessTokenClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppJwtAccessTokenClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthClientAppJwtAccessTokenClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthClientAppJwtAccessTokenClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -2191,15 +2253,15 @@ class OauthOauthClientAppJwtAccessTokenClaim : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
  */
-class OauthOauthClientAppScope : public ::bigip::model::Object {
+class OauthOauthClientAppScope : public ::bigip::model::Typed<OauthOauthClientAppScope> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/scopes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppScope(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppScope") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthClientAppScope(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthClientAppScope>(::std::move(view), observation) {}
 };
 
 /**
@@ -2207,15 +2269,15 @@ class OauthOauthClientAppScope : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
  */
-class OauthOauthClientAppUserinfoClaim : public ::bigip::model::Object {
+class OauthOauthClientAppUserinfoClaim : public ::bigip::model::Typed<OauthOauthClientAppUserinfoClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-client-app/userinfo-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthClientAppUserinfoClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthClientAppUserinfoClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthClientAppUserinfoClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthClientAppUserinfoClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -2223,36 +2285,36 @@ class OauthOauthClientAppUserinfoClaim : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-resource-server`. Access: read.
  */
-class OauthOauthResourceServer : public ::bigip::model::Object {
+class OauthOauthResourceServer : public ::bigip::model::Typed<OauthOauthResourceServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-resource-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthResourceServer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthResourceServer") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthResourceServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthResourceServer>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-type. Default: `certificate`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-type. Default: `certificate`. */
     ::std::optional<::std::string> auth_type() const { return text_("auth-type"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** regenerate-resource-server-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** regenerate-resource-server-secret. */
     ::std::optional<bool> regenerate_resource_server_secret() const {
         return flag_("regenerate-resource-server-secret");
     }
-    /** resource-server-cert-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-server-cert-dn. */
     ::std::optional<::std::string> resource_server_cert_dn() const { return text_("resource-server-cert-dn"); }
-    /** resource-server-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-server-id. */
     ::std::optional<::std::string> resource_server_id() const { return text_("resource-server-id"); }
-    /** resource-server-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-server-secret. */
     ::std::optional<::std::string> resource_server_secret() const { return text_("resource-server-secret"); }
-    /** shadow-resource-server-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** shadow-resource-server-id. */
     ::std::optional<::std::string> shadow_resource_server_id() const { return text_("shadow-resource-server-id"); }
-    /** shadow-resource-server-secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** shadow-resource-server-secret. */
     ::std::optional<::std::string> shadow_resource_server_secret() const {
         return text_("shadow-resource-server-secret");
     }
@@ -2263,26 +2325,26 @@ class OauthOauthResourceServer : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/oauth-scope`. Access: read.
  */
-class OauthOauthScope : public ::bigip::model::Object {
+class OauthOauthScope : public ::bigip::model::Typed<OauthOauthScope> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/oauth-scope";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthOauthScope(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthOauthScope") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthOauthScope(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthOauthScope>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** scope-description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope-description. */
     ::std::optional<::std::string> scope_description() const { return text_("scope-description"); }
-    /** scope-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope-name. */
     ::std::optional<::std::string> scope_name() const { return text_("scope-name"); }
-    /** scope-value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope-value. */
     ::std::optional<::std::string> scope_value() const { return text_("scope-value"); }
 };
 
@@ -2291,16 +2353,16 @@ class OauthOauthScope : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/purged-entries`. Access: read.
  */
-class OauthPurgedEntries : public ::bigip::model::Object {
+class OauthPurgedEntries : public ::bigip::model::Typed<OauthPurgedEntries> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/purged-entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthPurgedEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthPurgedEntries") {}
-    /** db-instance. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthPurgedEntries(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthPurgedEntries>(::std::move(view), observation) {}
+    /** db-instance. The device sets it. */
     ::std::optional<::std::string> db_instance() const { return text_("db-instance"); }
 };
 
@@ -2309,40 +2371,40 @@ class OauthPurgedEntries : public ::bigip::model::Object {
  *
  * Kind `apm/oauth/token-details`. Access: read.
  */
-class OauthTokenDetails : public ::bigip::model::Object {
+class OauthTokenDetails : public ::bigip::model::Typed<OauthTokenDetails> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/oauth/token-details";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OauthTokenDetails(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "OauthTokenDetails") {}
-    /** access-token-expires-at. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthTokenDetails(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthTokenDetails>(::std::move(view), observation) {}
+    /** access-token-expires-at. */
     ::std::optional<::std::string> access_token_expires_at() const { return text_("access-token-expires-at"); }
-    /** access-token-issued-at. @throws bigip::not_loaded_error If the load did not read it. */
+    /** access-token-issued-at. */
     ::std::optional<::std::string> access_token_issued_at() const { return text_("access-token-issued-at"); }
-    /** access-token-status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** access-token-status. */
     ::std::optional<::std::string> access_token_status() const { return text_("access-token-status"); }
-    /** app-name. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-name. The device sets it. */
     ::std::optional<::std::string> app_name() const { return text_("app-name"); }
-    /** client-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-id. */
     ::std::optional<::std::string> client_id() const { return text_("client-id"); }
-    /** db-instance. @throws bigip::not_loaded_error If the load did not read it. */
+    /** db-instance. */
     ::std::optional<::std::string> db_instance() const { return text_("db-instance"); }
-    /** grant-type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** grant-type. */
     ::std::optional<::std::string> grant_type() const { return text_("grant-type"); }
-    /** offset. Default: `0`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** offset. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> offset() const { return integer_("offset"); }
-    /** refresh-token-expires-at. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-expires-at. */
     ::std::optional<::std::string> refresh_token_expires_at() const { return text_("refresh-token-expires-at"); }
-    /** refresh-token-issued-at. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-issued-at. */
     ::std::optional<::std::string> refresh_token_issued_at() const { return text_("refresh-token-issued-at"); }
-    /** refresh-token-status. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-status. */
     ::std::optional<::std::string> refresh_token_status() const { return text_("refresh-token-status"); }
-    /** user-agent. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-agent. */
     ::std::optional<::std::string> user_agent() const { return text_("user-agent"); }
-    /** user-id. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-id. The device sets it. */
     ::std::optional<::std::string> user_id() const { return text_("user-id"); }
 };
 
@@ -2351,38 +2413,46 @@ class OauthTokenDetails : public ::bigip::model::Object {
  *
  * Kind `apm/policy/access-policy`. Access: manage.
  */
-class PolicyAccessPolicy : public ::bigip::model::Object {
+class PolicyAccessPolicy : public ::bigip::model::Typed<PolicyAccessPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/access-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAccessPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAccessPolicy") {}
-    /** Items. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> items() const { return links_("items"); }
-    /** Start item. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> start_item() const { return text_("start-item"); }
-    /** Default ending. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_ending() const { return text_("default-ending"); }
-    /** Caption. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyAccessPolicyEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAccessPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAccessPolicy>(::std::move(view), observation) {}
+    /** Items. */
+    ::bigip::model::Links<::bigip::model::apm::PolicyPolicyItem> items() const {
+        return links_<::bigip::model::apm::PolicyPolicyItem>("items");
+    }
+    /** Start item. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyPolicyItem> start_item() const {
+        return link_<::bigip::model::apm::PolicyPolicyItem>("start-item");
+    }
+    /** Default ending. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyPolicyItem> default_ending() const {
+        return link_<::bigip::model::apm::PolicyPolicyItem>("default-ending");
+    }
+    /** Caption. */
     ::std::optional<::std::string> caption() const { return text_("caption"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** macros. @throws bigip::not_loaded_error If the load did not read it. */
+    /** macros. */
     ::std::optional<::std::string> macros() const { return text_("macros"); }
-    /** max-macro-loop-count. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-macro-loop-count. Default: `1`. */
     ::std::optional<::std::int64_t> max_macro_loop_count() const { return integer_("max-macro-loop-count"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** type. Default: `access-policy`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `access-policy`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
- * The changes to one `apm/policy/access-policy` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `apm/policy/access-policy` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
   public:
@@ -2392,47 +2462,99 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyAccessPolicyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                           ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyAccessPolicyEdit", ::std::move(path)) {}
-    /** Sets `items`. */
-    void items(const ::std::vector<::std::string_view> &names) {
-        assign_("items", ::bigip::model::detail::names_value(names));
+    PolicyAccessPolicyEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Items. */
+    PolicyAccessPolicyEdit &
+    items(const ::std::vector<::bigip::model::Named<::bigip::model::apm::PolicyPolicyItem>> &targets) {
+        links_<::bigip::model::apm::PolicyPolicyItem>("items", targets);
+        return *this;
     }
     /** Gives `items` back its default. */
-    void clear_items() { unset_("items"); }
-    /** Sets `start-item`. */
-    void start_item(::std::string_view value) { assign_("start-item", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_items() {
+        unset_("items");
+        return *this;
+    }
+    /** Start item. */
+    PolicyAccessPolicyEdit &start_item(const ::bigip::model::Named<::bigip::model::apm::PolicyPolicyItem> &target) {
+        assign_("start-item", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `start-item` back its default. */
-    void clear_start_item() { unset_("start-item"); }
-    /** Sets `default-ending`. */
-    void default_ending(::std::string_view value) { assign_("default-ending", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_start_item() {
+        unset_("start-item");
+        return *this;
+    }
+    /** Default ending. */
+    PolicyAccessPolicyEdit &default_ending(const ::bigip::model::Named<::bigip::model::apm::PolicyPolicyItem> &target) {
+        assign_("default-ending", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `default-ending` back its default. */
-    void clear_default_ending() { unset_("default-ending"); }
-    /** Sets `caption`. */
-    void caption(::std::string_view value) { assign_("caption", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_default_ending() {
+        unset_("default-ending");
+        return *this;
+    }
+    /** Caption. */
+    PolicyAccessPolicyEdit &caption(::std::string_view value) {
+        assign_("caption", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `caption` back its default. */
-    void clear_caption() { unset_("caption"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_caption() {
+        unset_("caption");
+        return *this;
+    }
+    /** app-service. */
+    PolicyAccessPolicyEdit &app_service(::std::string_view value) {
+        assign_("app-service", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `macros`. */
-    void macros(::std::string_view value) { assign_("macros", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_app_service() {
+        unset_("app-service");
+        return *this;
+    }
+    /** macros. */
+    PolicyAccessPolicyEdit &macros(::std::string_view value) {
+        assign_("macros", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `macros` back its default. */
-    void clear_macros() { unset_("macros"); }
-    /** Sets `max-macro-loop-count`. */
-    void max_macro_loop_count(::std::int64_t value) { assign_("max-macro-loop-count", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_macros() {
+        unset_("macros");
+        return *this;
+    }
+    /** max-macro-loop-count. Default: `1`. */
+    PolicyAccessPolicyEdit &max_macro_loop_count(::std::int64_t value) {
+        assign_("max-macro-loop-count", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-macro-loop-count` back its default. */
-    void clear_max_macro_loop_count() { unset_("max-macro-loop-count"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_max_macro_loop_count() {
+        unset_("max-macro-loop-count");
+        return *this;
+    }
+    /** tm-partition. */
+    PolicyAccessPolicyEdit &tm_partition(::std::string_view value) {
+        assign_("tm-partition", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    PolicyAccessPolicyEdit &clear_tm_partition() {
+        unset_("tm-partition");
+        return *this;
+    }
+    /** type. Default: `access-policy`. */
+    PolicyAccessPolicyEdit &type(::std::string_view value) {
+        assign_("type", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
+    PolicyAccessPolicyEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
 };
 
 /**
@@ -2440,46 +2562,46 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
  *
  * Kind `apm/policy/agent/aaa-active-directory`. Access: read.
  */
-class PolicyAgentAaaActiveDirectory : public ::bigip::model::Object {
+class PolicyAgentAaaActiveDirectory : public ::bigip::model::Typed<PolicyAgentAaaActiveDirectory> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-active-directory";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaActiveDirectory(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaActiveDirectory") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaActiveDirectory(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaActiveDirectory>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> auth_max_logon_attempt() const { return integer_("auth-max-logon-attempt"); }
-    /** fetch-nested-groups. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fetch-nested-groups. Default: `false`. */
     ::std::optional<::std::string> fetch_nested_groups() const { return text_("fetch-nested-groups"); }
-    /** fetch-primary-group. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fetch-primary-group. Default: `false`. */
     ::std::optional<::std::string> fetch_primary_group() const { return text_("fetch-primary-group"); }
-    /** hints. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hints. Default: `false`. */
     ::std::optional<::std::string> hints() const { return text_("hints"); }
-    /** max-pwd-reset-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-pwd-reset-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_pwd_reset_attempt() const { return integer_("max-pwd-reset-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pwd-complexity-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pwd-complexity-check. Default: `false`. */
     ::std::optional<::std::string> pwd_complexity_check() const { return text_("pwd-complexity-check"); }
-    /** pwd-expiry-warn-days. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pwd-expiry-warn-days. Default: `0`. */
     ::std::optional<::std::int64_t> pwd_expiry_warn_days() const { return integer_("pwd-expiry-warn-days"); }
-    /** query-attrname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** query-attrname. */
     ::std::optional<::std::string> query_attrname() const { return text_("query-attrname"); }
-    /** query-filter. @throws bigip::not_loaded_error If the load did not read it. */
+    /** query-filter. */
     ::std::optional<::std::string> query_filter() const { return text_("query-filter"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** show-extended-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-extended-error. Default: `false`. */
     ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
-    /** trusted-domains. @throws bigip::not_loaded_error If the load did not read it. */
+    /** trusted-domains. */
     ::std::optional<::std::string> trusted_domains() const { return text_("trusted-domains"); }
-    /** type. Default: `last`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `last`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** upn. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** upn. Default: `false`. */
     ::std::optional<::std::string> upn() const { return text_("upn"); }
 };
 
@@ -2488,20 +2610,20 @@ class PolicyAgentAaaActiveDirectory : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-client-cert`. Access: read.
  */
-class PolicyAgentAaaClientCert : public ::bigip::model::Object {
+class PolicyAgentAaaClientCert : public ::bigip::model::Typed<PolicyAgentAaaClientCert> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-client-cert";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaClientCert(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaClientCert") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaClientCert(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaClientCert>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** mode. Default: `request`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `request`. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -2510,20 +2632,20 @@ class PolicyAgentAaaClientCert : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-crldp`. Access: read.
  */
-class PolicyAgentAaaCrldp : public ::bigip::model::Object {
+class PolicyAgentAaaCrldp : public ::bigip::model::Typed<PolicyAgentAaaCrldp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-crldp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaCrldp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaCrldp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaCrldp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaCrldp>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -2532,15 +2654,15 @@ class PolicyAgentAaaCrldp : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: refer.
  */
-class PolicyAgentAaaF5MfaDeviceRegistration : public ::bigip::model::Object {
+class PolicyAgentAaaF5MfaDeviceRegistration : public ::bigip::model::Typed<PolicyAgentAaaF5MfaDeviceRegistration> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-f5-mfa-device-registration";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaF5MfaDeviceRegistration(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaF5MfaDeviceRegistration") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaF5MfaDeviceRegistration(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaF5MfaDeviceRegistration>(::std::move(view), observation) {}
 };
 
 /**
@@ -2548,15 +2670,15 @@ class PolicyAgentAaaF5MfaDeviceRegistration : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: refer.
  */
-class PolicyAgentAaaF5MfaUserVerification : public ::bigip::model::Object {
+class PolicyAgentAaaF5MfaUserVerification : public ::bigip::model::Typed<PolicyAgentAaaF5MfaUserVerification> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-f5-mfa-user-verification";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaF5MfaUserVerification(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaF5MfaUserVerification") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaF5MfaUserVerification(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaF5MfaUserVerification>(::std::move(view), observation) {}
 };
 
 /**
@@ -2564,22 +2686,22 @@ class PolicyAgentAaaF5MfaUserVerification : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-http`. Access: read.
  */
-class PolicyAgentAaaHttp : public ::bigip::model::Object {
+class PolicyAgentAaaHttp : public ::bigip::model::Typed<PolicyAgentAaaHttp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-http";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaHttp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaHttp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaHttp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaHttp>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -2588,18 +2710,18 @@ class PolicyAgentAaaHttp : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-identity`. Access: read.
  */
-class PolicyAgentAaaIdentity : public ::bigip::model::Object {
+class PolicyAgentAaaIdentity : public ::bigip::model::Typed<PolicyAgentAaaIdentity> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-identity";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaIdentity(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaIdentity") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaIdentity>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -2608,44 +2730,44 @@ class PolicyAgentAaaIdentity : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-ldap`. Access: read.
  */
-class PolicyAgentAaaLdap : public ::bigip::model::Object {
+class PolicyAgentAaaLdap : public ::bigip::model::Typed<PolicyAgentAaaLdap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-ldap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaLdap(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaLdap") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaLdap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaLdap>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** attr-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** attr-name. */
     ::std::optional<::std::string> attr_name() const { return text_("attr-name"); }
-    /** filter. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
-    /** group-member-scope. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** group-member-scope. Default: `none`. */
     ::std::optional<::std::string> group_member_scope() const { return text_("group-member-scope"); }
-    /** group-membership-scope. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** group-membership-scope. Default: `none`. */
     ::std::optional<::std::string> group_membership_scope() const { return text_("group-membership-scope"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** max-pwd-reset-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-pwd-reset-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_pwd_reset_attempt() const { return integer_("max-pwd-reset-attempt"); }
-    /** modify-type. Default: `add`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** modify-type. Default: `add`. */
     ::std::optional<::std::string> modify_type() const { return text_("modify-type"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pwd-complexity-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pwd-complexity-check. Default: `false`. */
     ::std::optional<::std::string> pwd_complexity_check() const { return text_("pwd-complexity-check"); }
-    /** search-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** search-dn. */
     ::std::optional<::std::string> search_dn() const { return text_("search-dn"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** show-extended-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-extended-error. Default: `false`. */
     ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
-    /** type. Default: `last`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `last`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** user-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-dn. */
     ::std::optional<::std::string> user_dn() const { return text_("user-dn"); }
 };
 
@@ -2654,22 +2776,22 @@ class PolicyAgentAaaLdap : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-localdb`. Access: read.
  */
-class PolicyAgentAaaLocaldb : public ::bigip::model::Object {
+class PolicyAgentAaaLocaldb : public ::bigip::model::Typed<PolicyAgentAaaLocaldb> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-localdb";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaLocaldb(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaLocaldb") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaLocaldb(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaLocaldb>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** localdb-instance. @throws bigip::not_loaded_error If the load did not read it. */
+    /** localdb-instance. */
     ::std::optional<::std::string> localdb_instance() const { return text_("localdb-instance"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -2678,20 +2800,20 @@ class PolicyAgentAaaLocaldb : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-madm`. Access: read.
  */
-class PolicyAgentAaaMadm : public ::bigip::model::Object {
+class PolicyAgentAaaMadm : public ::bigip::model::Typed<PolicyAgentAaaMadm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-madm";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaMadm(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaMadm") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaMadm(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaMadm>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -2700,24 +2822,25 @@ class PolicyAgentAaaMadm : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-managed-endpoint-notification`. Access: read.
  */
-class PolicyAgentAaaManagedEndpointNotification : public ::bigip::model::Object {
+class PolicyAgentAaaManagedEndpointNotification
+    : public ::bigip::model::Typed<PolicyAgentAaaManagedEndpointNotification> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-managed-endpoint-notification";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaManagedEndpointNotification(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaManagedEndpointNotification") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaManagedEndpointNotification(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaManagedEndpointNotification>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
-    /** message-title. Default: `Message`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** message-title. Default: `Message`. */
     ::std::optional<::std::string> message_title() const { return text_("message-title"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -2726,30 +2849,30 @@ class PolicyAgentAaaManagedEndpointNotification : public ::bigip::model::Object 
  *
  * Kind `apm/policy/agent/aaa-managed-endpoint-query`. Access: read.
  */
-class PolicyAgentAaaManagedEndpointQuery : public ::bigip::model::Object {
+class PolicyAgentAaaManagedEndpointQuery : public ::bigip::model::Typed<PolicyAgentAaaManagedEndpointQuery> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-managed-endpoint-query";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaManagedEndpointQuery(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaManagedEndpointQuery") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaManagedEndpointQuery(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaManagedEndpointQuery>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** apps-info. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** apps-info. Default: `false`. */
     ::std::optional<::std::string> apps_info() const { return text_("apps-info"); }
-    /** location-info. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-info. Default: `false`. */
     ::std::optional<::std::string> location_info() const { return text_("location-info"); }
-    /** network-info. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** network-info. Default: `false`. */
     ::std::optional<::std::string> network_info() const { return text_("network-info"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** security-info. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-info. Default: `false`. */
     ::std::optional<::std::string> security_info() const { return text_("security-info"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** user-info. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-info. Default: `false`. */
     ::std::optional<::std::string> user_info() const { return text_("user-info"); }
 };
 
@@ -2758,20 +2881,20 @@ class PolicyAgentAaaManagedEndpointQuery : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-managed-endpoint-status`. Access: read.
  */
-class PolicyAgentAaaManagedEndpointStatus : public ::bigip::model::Object {
+class PolicyAgentAaaManagedEndpointStatus : public ::bigip::model::Typed<PolicyAgentAaaManagedEndpointStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-managed-endpoint-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaManagedEndpointStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaManagedEndpointStatus") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaManagedEndpointStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaManagedEndpointStatus>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -2780,37 +2903,36 @@ class PolicyAgentAaaManagedEndpointStatus : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-oauth`. Access: read.
  */
-class PolicyAgentAaaOauth : public ::bigip::model::Object {
+class PolicyAgentAaaOauth : public ::bigip::model::Typed<PolicyAgentAaaOauth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-oauth";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaOauth(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaOauth") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaOauth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaOauth>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-redirect-request. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-redirect-request. */
     ::std::optional<::std::string> auth_redirect_request() const { return text_("auth-redirect-request"); }
-    /** grant-type. Default: `authorization-code`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** grant-type. Default: `authorization-code`. */
     ::std::optional<::std::string> grant_type() const { return text_("grant-type"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** redirection-uri. Default: `https://%{session.server.network.name}/oauth/client/redirect`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
+    /** redirection-uri. Default: `https://%{session.server.network.name}/oauth/client/redirect`. */
     ::std::optional<::std::string> redirection_uri() const { return text_("redirection-uri"); }
-    /** scope. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope. */
     ::std::optional<::std::string> scope() const { return text_("scope"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** token-refresh-request. @throws bigip::not_loaded_error If the load did not read it. */
+    /** token-refresh-request. */
     ::std::optional<::std::string> token_refresh_request() const { return text_("token-refresh-request"); }
-    /** token-request. @throws bigip::not_loaded_error If the load did not read it. */
+    /** token-request. */
     ::std::optional<::std::string> token_request() const { return text_("token-request"); }
-    /** type. Default: `client`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `client`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** validation-scopes-request. @throws bigip::not_loaded_error If the load did not read it. */
+    /** validation-scopes-request. */
     ::std::optional<::std::string> validation_scopes_request() const { return text_("validation-scopes-request"); }
 };
 
@@ -2819,22 +2941,22 @@ class PolicyAgentAaaOauth : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-ocsp`. Access: read.
  */
-class PolicyAgentAaaOcsp : public ::bigip::model::Object {
+class PolicyAgentAaaOcsp : public ::bigip::model::Typed<PolicyAgentAaaOcsp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-ocsp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaOcsp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaOcsp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaOcsp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaOcsp>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** certificate-type. Default: `user`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** certificate-type. Default: `user`. */
     ::std::optional<::std::string> certificate_type() const { return text_("certificate-type"); }
-    /** ocsp-responder. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ocsp-responder. */
     ::std::optional<::std::string> ocsp_responder() const { return text_("ocsp-responder"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -2843,24 +2965,24 @@ class PolicyAgentAaaOcsp : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-radius`. Access: read.
  */
-class PolicyAgentAaaRadius : public ::bigip::model::Object {
+class PolicyAgentAaaRadius : public ::bigip::model::Typed<PolicyAgentAaaRadius> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-radius";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaRadius(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaRadius") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaRadius(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaRadius>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** show-extended-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-extended-error. Default: `false`. */
     ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
 };
 
@@ -2869,91 +2991,88 @@ class PolicyAgentAaaRadius : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-rsa-aa`. Access: read.
  */
-class PolicyAgentAaaRsaAa : public ::bigip::model::Object {
+class PolicyAgentAaaRsaAa : public ::bigip::model::Typed<PolicyAgentAaaRsaAa> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-rsa-aa";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaRsaAa(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaRsaAa") {}
-    /** answer-complexity-check. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaRsaAa(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaRsaAa>(::std::move(view), observation) {}
+    /** answer-complexity-check. Default: `true`. */
     ::std::optional<::std::string> answer_complexity_check() const { return text_("answer-complexity-check"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** device-auth-option. Default: `nobind`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-auth-option. Default: `nobind`. */
     ::std::optional<::std::string> device_auth_option() const { return text_("device-auth-option"); }
-    /** device-auth-option-remember-me. Default: `false`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** device-auth-option-remember-me. Default: `false`. */
     ::std::optional<::std::string> device_auth_option_remember_me() const {
         return text_("device-auth-option-remember-me");
     }
-    /** enroll-action. Default: `collect`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enroll-action. Default: `collect`. */
     ::std::optional<::std::string> enroll_action() const { return text_("enroll-action"); }
-    /** enrollment-max-risk-score. Default: `1000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enrollment-max-risk-score. Default: `1000`. */
     ::std::optional<::std::int64_t> enrollment_max_risk_score() const { return integer_("enrollment-max-risk-score"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** noresponse-challenge-action. Default: `deny`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** noresponse-challenge-action. Default: `deny`. */
     ::std::optional<::std::string> noresponse_challenge_action() const { return text_("noresponse-challenge-action"); }
-    /** noresponse-enroll-action. Default: `allow`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** noresponse-enroll-action. Default: `allow`. */
     ::std::optional<::std::string> noresponse_enroll_action() const { return text_("noresponse-enroll-action"); }
-    /** noresponse-logon-action. Default: `deny`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** noresponse-logon-action. Default: `deny`. */
     ::std::optional<::std::string> noresponse_logon_action() const { return text_("noresponse-logon-action"); }
-    /** out-of-band-phone. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** out-of-band-phone. Default: `false`. */
     ::std::optional<::std::string> out_of_band_phone() const { return text_("out-of-band-phone"); }
-    /** out-of-band-phone-delay. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** out-of-band-phone-delay. Default: `5`. */
     ::std::optional<::std::int64_t> out_of_band_phone_delay() const { return integer_("out-of-band-phone-delay"); }
-    /** out-of-band-phone-max-phone-num. Default: `2`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** out-of-band-phone-max-phone-num. Default: `2`. */
     ::std::optional<::std::int64_t> out_of_band_phone_max_phone_num() const {
         return integer_("out-of-band-phone-max-phone-num");
     }
-    /** out-of-band-phone-max-retries. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** out-of-band-phone-max-retries. Default: `60`. */
     ::std::optional<::std::int64_t> out_of_band_phone_max_retries() const {
         return integer_("out-of-band-phone-max-retries");
     }
-    /** out-of-band-phone-min-phone-num. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** out-of-band-phone-min-phone-num. Default: `1`. */
     ::std::optional<::std::int64_t> out_of_band_phone_min_phone_num() const {
         return integer_("out-of-band-phone-min-phone-num");
     }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** security-question. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-question. Default: `true`. */
     ::std::optional<::std::string> security_question() const { return text_("security-question"); }
-    /** security-question-challenge-num. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-question-challenge-num. Default: `1`. */
     ::std::optional<::std::int64_t> security_question_challenge_num() const {
         return integer_("security-question-challenge-num");
     }
-    /** security-question-collect-num. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-question-collect-num. Default: `3`. */
     ::std::optional<::std::int64_t> security_question_collect_num() const {
         return integer_("security-question-collect-num");
     }
-    /** security-question-dropdown-display-num. Default: `10`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** security-question-dropdown-display-num. Default: `10`. */
     ::std::optional<::std::int64_t> security_question_dropdown_display_num() const {
         return integer_("security-question-dropdown-display-num");
     }
-    /** security-question-max-answer-len. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-question-max-answer-len. Default: `30`. */
     ::std::optional<::std::int64_t> security_question_max_answer_len() const {
         return integer_("security-question-max-answer-len");
     }
-    /** security-question-min-answer-len. Default: `2`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-question-min-answer-len. Default: `2`. */
     ::std::optional<::std::int64_t> security_question_min_answer_len() const {
         return integer_("security-question-min-answer-len");
     }
-    /** security-question-rotate-on-error. Default: `true`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** security-question-rotate-on-error. Default: `true`. */
     ::std::optional<::std::string> security_question_rotate_on_error() const {
         return text_("security-question-rotate-on-error");
     }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** show-extended-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-extended-error. Default: `false`. */
     ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
-    /** user-enrollment. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-enrollment. Default: `false`. */
     ::std::optional<::std::string> user_enrollment() const { return text_("user-enrollment"); }
-    /** username-case-senstive. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username-case-senstive. Default: `false`. */
     ::std::optional<::std::string> username_case_senstive() const { return text_("username-case-senstive"); }
 };
 
@@ -2962,20 +3081,20 @@ class PolicyAgentAaaRsaAa : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-saml`. Access: read.
  */
-class PolicyAgentAaaSaml : public ::bigip::model::Object {
+class PolicyAgentAaaSaml : public ::bigip::model::Typed<PolicyAgentAaaSaml> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-saml";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaSaml(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaSaml") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaSaml(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaSaml>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -2984,24 +3103,24 @@ class PolicyAgentAaaSaml : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/aaa-securid`. Access: read.
  */
-class PolicyAgentAaaSecurid : public ::bigip::model::Object {
+class PolicyAgentAaaSecurid : public ::bigip::model::Typed<PolicyAgentAaaSecurid> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/aaa-securid";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAaaSecurid(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAaaSecurid") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaSecurid(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaSecurid>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** show-extended-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-extended-error. Default: `false`. */
     ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
 };
 
@@ -3010,20 +3129,20 @@ class PolicyAgentAaaSecurid : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/acct-radius`. Access: read.
  */
-class PolicyAgentAcctRadius : public ::bigip::model::Object {
+class PolicyAgentAcctRadius : public ::bigip::model::Typed<PolicyAgentAcctRadius> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/acct-radius";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAcctRadius(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAcctRadius") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAcctRadius(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAcctRadius>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -3032,20 +3151,20 @@ class PolicyAgentAcctRadius : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/acct-tacacsplus`. Access: read.
  */
-class PolicyAgentAcctTacacsplus : public ::bigip::model::Object {
+class PolicyAgentAcctTacacsplus : public ::bigip::model::Typed<PolicyAgentAcctTacacsplus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/acct-tacacsplus";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentAcctTacacsplus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentAcctTacacsplus") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAcctTacacsplus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAcctTacacsplus>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -3054,15 +3173,15 @@ class PolicyAgentAcctTacacsplus : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/api-authentication`. Access: refer.
  */
-class PolicyAgentApiAuthentication : public ::bigip::model::Object {
+class PolicyAgentApiAuthentication : public ::bigip::model::Typed<PolicyAgentApiAuthentication> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/api-authentication";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentApiAuthentication(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentApiAuthentication") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentApiAuthentication(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentApiAuthentication>(::std::move(view), observation) {}
 };
 
 /**
@@ -3070,15 +3189,15 @@ class PolicyAgentApiAuthentication : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/api-rate-limiting`. Access: refer.
  */
-class PolicyAgentApiRateLimiting : public ::bigip::model::Object {
+class PolicyAgentApiRateLimiting : public ::bigip::model::Typed<PolicyAgentApiRateLimiting> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/api-rate-limiting";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentApiRateLimiting(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentApiRateLimiting") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentApiRateLimiting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentApiRateLimiting>(::std::move(view), observation) {}
 };
 
 /**
@@ -3086,15 +3205,15 @@ class PolicyAgentApiRateLimiting : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/api-server-selection`. Access: refer.
  */
-class PolicyAgentApiServerSelection : public ::bigip::model::Object {
+class PolicyAgentApiServerSelection : public ::bigip::model::Typed<PolicyAgentApiServerSelection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/api-server-selection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentApiServerSelection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentApiServerSelection") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentApiServerSelection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentApiServerSelection>(::std::move(view), observation) {}
 };
 
 /**
@@ -3102,20 +3221,20 @@ class PolicyAgentApiServerSelection : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/application-filter-lookup`. Access: read.
  */
-class PolicyAgentApplicationFilterLookup : public ::bigip::model::Object {
+class PolicyAgentApplicationFilterLookup : public ::bigip::model::Typed<PolicyAgentApplicationFilterLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/application-filter-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentApplicationFilterLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentApplicationFilterLookup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentApplicationFilterLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentApplicationFilterLookup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** filter-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter-name. */
     ::std::optional<::std::string> filter_name() const { return text_("filter-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3124,18 +3243,18 @@ class PolicyAgentApplicationFilterLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/application-lookup`. Access: read.
  */
-class PolicyAgentApplicationLookup : public ::bigip::model::Object {
+class PolicyAgentApplicationLookup : public ::bigip::model::Typed<PolicyAgentApplicationLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/application-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentApplicationLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentApplicationLookup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentApplicationLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentApplicationLookup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3144,26 +3263,26 @@ class PolicyAgentApplicationLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/category-lookup`. Access: read.
  */
-class PolicyAgentCategoryLookup : public ::bigip::model::Object {
+class PolicyAgentCategoryLookup : public ::bigip::model::Typed<PolicyAgentCategoryLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/category-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentCategoryLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentCategoryLookup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentCategoryLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentCategoryLookup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** input. Default: `sni`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** input. Default: `sni`. */
     ::std::optional<::std::string> input() const { return text_("input"); }
-    /** lookup-type. Default: `custom-first`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** lookup-type. Default: `custom-first`. */
     ::std::optional<::std::string> lookup_type() const { return text_("lookup-type"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** reset-on-failure. Default: `enable`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reset-on-failure. Default: `enable`. */
     ::std::optional<::std::string> reset_on_failure() const { return text_("reset-on-failure"); }
-    /** safe-search. Default: `enable`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** safe-search. Default: `enable`. */
     ::std::optional<::std::string> safe_search() const { return text_("safe-search"); }
 };
 
@@ -3172,15 +3291,15 @@ class PolicyAgentCategoryLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/client-information`. Access: refer.
  */
-class PolicyAgentClientInformation : public ::bigip::model::Object {
+class PolicyAgentClientInformation : public ::bigip::model::Typed<PolicyAgentClientInformation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/client-information";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentClientInformation(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentClientInformation") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentClientInformation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentClientInformation>(::std::move(view), observation) {}
 };
 
 /**
@@ -3188,22 +3307,22 @@ class PolicyAgentClientInformation : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/decision-box`. Access: read.
  */
-class PolicyAgentDecisionBox : public ::bigip::model::Object {
+class PolicyAgentDecisionBox : public ::bigip::model::Typed<PolicyAgentDecisionBox> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/decision-box";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentDecisionBox(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentDecisionBox") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentDecisionBox(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentDecisionBox>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** type. Default: `decision-box`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `decision-box`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
@@ -3212,18 +3331,18 @@ class PolicyAgentDecisionBox : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/dynamic-acl`. Access: read.
  */
-class PolicyAgentDynamicAcl : public ::bigip::model::Object {
+class PolicyAgentDynamicAcl : public ::bigip::model::Typed<PolicyAgentDynamicAcl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/dynamic-acl";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentDynamicAcl(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentDynamicAcl") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentDynamicAcl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentDynamicAcl>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3232,30 +3351,30 @@ class PolicyAgentDynamicAcl : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/email`. Access: read.
  */
-class PolicyAgentEmail : public ::bigip::model::Object {
+class PolicyAgentEmail : public ::bigip::model::Typed<PolicyAgentEmail> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/email";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEmail(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEmail") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEmail(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEmail>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** email-body. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-body. */
     ::std::optional<::std::string> email_body() const { return text_("email-body"); }
-    /** email-cc. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-cc. */
     ::std::optional<::std::string> email_cc() const { return text_("email-cc"); }
-    /** email-from. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-from. */
     ::std::optional<::std::string> email_from() const { return text_("email-from"); }
-    /** email-rcpt. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-rcpt. */
     ::std::optional<::std::string> email_rcpt() const { return text_("email-rcpt"); }
-    /** email-subject. @throws bigip::not_loaded_error If the load did not read it. */
+    /** email-subject. */
     ::std::optional<::std::string> email_subject() const { return text_("email-subject"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** smtp-config-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** smtp-config-name. */
     ::std::optional<::std::string> smtp_config_name() const { return text_("smtp-config-name"); }
 };
 
@@ -3264,15 +3383,15 @@ class PolicyAgentEmail : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ending-abort`. Access: refer.
  */
-class PolicyAgentEndingAbort : public ::bigip::model::Object {
+class PolicyAgentEndingAbort : public ::bigip::model::Typed<PolicyAgentEndingAbort> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ending-abort";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndingAbort(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndingAbort") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndingAbort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndingAbort>(::std::move(view), observation) {}
 };
 
 /**
@@ -3280,18 +3399,18 @@ class PolicyAgentEndingAbort : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ending-allow`. Access: read.
  */
-class PolicyAgentEndingAllow : public ::bigip::model::Object {
+class PolicyAgentEndingAllow : public ::bigip::model::Typed<PolicyAgentEndingAllow> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ending-allow";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndingAllow(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndingAllow") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndingAllow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndingAllow>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3300,20 +3419,22 @@ class PolicyAgentEndingAllow : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ending-deny`. Access: read.
  */
-class PolicyAgentEndingDeny : public ::bigip::model::Object {
+class PolicyAgentEndingDeny : public ::bigip::model::Typed<PolicyAgentEndingDeny> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ending-deny";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndingDeny(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndingDeny") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndingDeny(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndingDeny>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3322,22 +3443,22 @@ class PolicyAgentEndingDeny : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ending-redirect`. Access: read.
  */
-class PolicyAgentEndingRedirect : public ::bigip::model::Object {
+class PolicyAgentEndingRedirect : public ::bigip::model::Typed<PolicyAgentEndingRedirect> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ending-redirect";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndingRedirect(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndingRedirect") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndingRedirect(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndingRedirect>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** close-session. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** close-session. Default: `true`. */
     ::std::optional<::std::string> close_session() const { return text_("close-session"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
 };
 
@@ -3346,18 +3467,18 @@ class PolicyAgentEndingRedirect : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ending-reject`. Access: read.
  */
-class PolicyAgentEndingReject : public ::bigip::model::Object {
+class PolicyAgentEndingReject : public ::bigip::model::Typed<PolicyAgentEndingReject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ending-reject";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndingReject(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndingReject") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndingReject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndingReject>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3366,38 +3487,38 @@ class PolicyAgentEndingReject : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-check-machine-cert`. Access: read.
  */
-class PolicyAgentEndpointCheckMachineCert : public ::bigip::model::Object {
+class PolicyAgentEndpointCheckMachineCert : public ::bigip::model::Typed<PolicyAgentEndpointCheckMachineCert> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-check-machine-cert";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointCheckMachineCert(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointCheckMachineCert") {}
-    /** allow-elevation. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointCheckMachineCert(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointCheckMachineCert>(::std::move(view), observation) {}
+    /** allow-elevation. Default: `true`. */
     ::std::optional<::std::string> allow_elevation() const { return text_("allow-elevation"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** ca-profile-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ca-profile-name. */
     ::std::optional<::std::string> ca_profile_name() const { return text_("ca-profile-name"); }
-    /** issuer. @throws bigip::not_loaded_error If the load did not read it. */
+    /** issuer. */
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
-    /** ocsp-responder-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ocsp-responder-name. */
     ::std::optional<::std::string> ocsp_responder_name() const { return text_("ocsp-responder-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** save-cert. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** save-cert. Default: `false`. */
     ::std::optional<::std::string> save_cert() const { return text_("save-cert"); }
-    /** serial-number. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serial-number. */
     ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
-    /** store-location. Default: `machine`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** store-location. Default: `machine`. */
     ::std::optional<::std::string> store_location() const { return text_("store-location"); }
-    /** store-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** store-name. */
     ::std::optional<::std::string> store_name() const { return text_("store-name"); }
-    /** subject-alt-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** subject-alt-name. */
     ::std::optional<::std::string> subject_alt_name() const { return text_("subject-alt-name"); }
-    /** subject-match-fqdn. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** subject-match-fqdn. Default: `false`. */
     ::std::optional<::std::string> subject_match_fqdn() const { return text_("subject-match-fqdn"); }
 };
 
@@ -3406,28 +3527,28 @@ class PolicyAgentEndpointCheckMachineCert : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-check-software`. Access: read.
  */
-class PolicyAgentEndpointCheckSoftware : public ::bigip::model::Object {
+class PolicyAgentEndpointCheckSoftware : public ::bigip::model::Typed<PolicyAgentEndpointCheckSoftware> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-check-software";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointCheckSoftware(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointCheckSoftware") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointCheckSoftware(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointCheckSoftware>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** check-list-type. Default: `required`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** check-list-type. Default: `required`. */
     ::std::optional<::std::string> check_list_type() const { return text_("check-list-type"); }
-    /** collect. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** collect. Default: `true`. */
     ::std::optional<::std::string> collect() const { return text_("collect"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** type. Default: `antivirus`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `antivirus`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** items. @throws bigip::not_loaded_error If the load did not read it. */
+    /** items. */
     ::std::optional<::std::string> items() const { return text_("items"); }
 };
 
@@ -3436,15 +3557,15 @@ class PolicyAgentEndpointCheckSoftware : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
  */
-class PolicyAgentEndpointCheckSoftwareItem : public ::bigip::model::Object {
+class PolicyAgentEndpointCheckSoftwareItem : public ::bigip::model::Typed<PolicyAgentEndpointCheckSoftwareItem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-check-software/items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointCheckSoftwareItem(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointCheckSoftwareItem") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointCheckSoftwareItem(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointCheckSoftwareItem>(::std::move(view), observation) {}
 };
 
 /**
@@ -3452,22 +3573,22 @@ class PolicyAgentEndpointCheckSoftwareItem : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-linux-check-file`. Access: read.
  */
-class PolicyAgentEndpointLinuxCheckFile : public ::bigip::model::Object {
+class PolicyAgentEndpointLinuxCheckFile : public ::bigip::model::Typed<PolicyAgentEndpointLinuxCheckFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-linux-check-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointLinuxCheckFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointLinuxCheckFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointLinuxCheckFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointLinuxCheckFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** files. @throws bigip::not_loaded_error If the load did not read it. */
+    /** files. */
     ::std::optional<::std::string> files() const { return text_("files"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3476,22 +3597,22 @@ class PolicyAgentEndpointLinuxCheckFile : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-linux-check-process`. Access: read.
  */
-class PolicyAgentEndpointLinuxCheckProcess : public ::bigip::model::Object {
+class PolicyAgentEndpointLinuxCheckProcess : public ::bigip::model::Typed<PolicyAgentEndpointLinuxCheckProcess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-linux-check-process";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointLinuxCheckProcess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointLinuxCheckProcess") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointLinuxCheckProcess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointLinuxCheckProcess>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** expression. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3500,22 +3621,22 @@ class PolicyAgentEndpointLinuxCheckProcess : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-mac-check-file`. Access: read.
  */
-class PolicyAgentEndpointMacCheckFile : public ::bigip::model::Object {
+class PolicyAgentEndpointMacCheckFile : public ::bigip::model::Typed<PolicyAgentEndpointMacCheckFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-mac-check-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointMacCheckFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointMacCheckFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointMacCheckFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointMacCheckFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** files. @throws bigip::not_loaded_error If the load did not read it. */
+    /** files. */
     ::std::optional<::std::string> files() const { return text_("files"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3524,22 +3645,22 @@ class PolicyAgentEndpointMacCheckFile : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-mac-check-process`. Access: read.
  */
-class PolicyAgentEndpointMacCheckProcess : public ::bigip::model::Object {
+class PolicyAgentEndpointMacCheckProcess : public ::bigip::model::Typed<PolicyAgentEndpointMacCheckProcess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-mac-check-process";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointMacCheckProcess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointMacCheckProcess") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointMacCheckProcess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointMacCheckProcess>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** expression. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3548,18 +3669,18 @@ class PolicyAgentEndpointMacCheckProcess : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-machine-info`. Access: read.
  */
-class PolicyAgentEndpointMachineInfo : public ::bigip::model::Object {
+class PolicyAgentEndpointMachineInfo : public ::bigip::model::Typed<PolicyAgentEndpointMachineInfo> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-machine-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointMachineInfo(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointMachineInfo") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointMachineInfo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointMachineInfo>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3568,34 +3689,35 @@ class PolicyAgentEndpointMachineInfo : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-windows-browser-cache-cleaner`. Access: read.
  */
-class PolicyAgentEndpointWindowsBrowserCacheCleaner : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsBrowserCacheCleaner
+    : public ::bigip::model::Typed<PolicyAgentEndpointWindowsBrowserCacheCleaner> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-browser-cache-cleaner";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsBrowserCacheCleaner(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsBrowserCacheCleaner") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsBrowserCacheCleaner(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsBrowserCacheCleaner>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-clean-type. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-clean-type. Default: `all`. */
     ::std::optional<::std::string> cache_clean_type() const { return text_("cache-clean-type"); }
-    /** clean-passwords. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-passwords. Default: `false`. */
     ::std::optional<::std::string> clean_passwords() const { return text_("clean-passwords"); }
-    /** empty-recycle-bin. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** empty-recycle-bin. Default: `false`. */
     ::std::optional<::std::string> empty_recycle_bin() const { return text_("empty-recycle-bin"); }
-    /** empty-temp-folder. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** empty-temp-folder. Default: `false`. */
     ::std::optional<::std::string> empty_temp_folder() const { return text_("empty-temp-folder"); }
-    /** idle-timeout. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout. Default: `0`. */
     ::std::optional<::std::int64_t> idle_timeout() const { return integer_("idle-timeout"); }
-    /** idle-timeout-screen-lock. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout-screen-lock. Default: `0`. */
     ::std::optional<::std::int64_t> idle_timeout_screen_lock() const { return integer_("idle-timeout-screen-lock"); }
-    /** monitor-webtop. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** monitor-webtop. Default: `false`. */
     ::std::optional<::std::string> monitor_webtop() const { return text_("monitor-webtop"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** remove-connection-entry. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** remove-connection-entry. Default: `false`. */
     ::std::optional<::std::string> remove_connection_entry() const { return text_("remove-connection-entry"); }
 };
 
@@ -3604,22 +3726,22 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner : public ::bigip::model::Obj
  *
  * Kind `apm/policy/agent/endpoint-windows-check-file`. Access: read.
  */
-class PolicyAgentEndpointWindowsCheckFile : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsCheckFile : public ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-check-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsCheckFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsCheckFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsCheckFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** files. @throws bigip::not_loaded_error If the load did not read it. */
+    /** files. */
     ::std::optional<::std::string> files() const { return text_("files"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3628,22 +3750,22 @@ class PolicyAgentEndpointWindowsCheckFile : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-windows-check-process`. Access: read.
  */
-class PolicyAgentEndpointWindowsCheckProcess : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsCheckProcess : public ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckProcess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-check-process";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsCheckProcess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsCheckProcess") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsCheckProcess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckProcess>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** expression. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3652,22 +3774,22 @@ class PolicyAgentEndpointWindowsCheckProcess : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-windows-check-registry`. Access: read.
  */
-class PolicyAgentEndpointWindowsCheckRegistry : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsCheckRegistry : public ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckRegistry> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-check-registry";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsCheckRegistry(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsCheckRegistry") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsCheckRegistry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsCheckRegistry>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** continuous-check. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** continuous-check. Default: `false`. */
     ::std::optional<::std::string> continuous_check() const { return text_("continuous-check"); }
-    /** expression. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3676,15 +3798,15 @@ class PolicyAgentEndpointWindowsCheckRegistry : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: refer.
  */
-class PolicyAgentEndpointWindowsGroupPolicy : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsGroupPolicy : public ::bigip::model::Typed<PolicyAgentEndpointWindowsGroupPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-group-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsGroupPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsGroupPolicy") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsGroupPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsGroupPolicy>(::std::move(view), observation) {}
 };
 
 /**
@@ -3692,18 +3814,18 @@ class PolicyAgentEndpointWindowsGroupPolicy : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-windows-info-os`. Access: read.
  */
-class PolicyAgentEndpointWindowsInfoOs : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsInfoOs : public ::bigip::model::Typed<PolicyAgentEndpointWindowsInfoOs> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-info-os";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsInfoOs(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsInfoOs") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsInfoOs(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsInfoOs>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3712,40 +3834,41 @@ class PolicyAgentEndpointWindowsInfoOs : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/endpoint-windows-protected-workspace`. Access: read.
  */
-class PolicyAgentEndpointWindowsProtectedWorkspace : public ::bigip::model::Object {
+class PolicyAgentEndpointWindowsProtectedWorkspace
+    : public ::bigip::model::Typed<PolicyAgentEndpointWindowsProtectedWorkspace> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/endpoint-windows-protected-workspace";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEndpointWindowsProtectedWorkspace(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEndpointWindowsProtectedWorkspace") {}
-    /** allow-burn-cid. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEndpointWindowsProtectedWorkspace(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEndpointWindowsProtectedWorkspace>(::std::move(view), observation) {}
+    /** allow-burn-cid. Default: `false`. */
     ::std::optional<::std::string> allow_burn_cid() const { return text_("allow-burn-cid"); }
-    /** allow-printer-use. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** allow-printer-use. Default: `true`. */
     ::std::optional<::std::string> allow_printer_use() const { return text_("allow-printer-use"); }
-    /** allow-user-switch. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** allow-user-switch. Default: `true`. */
     ::std::optional<::std::string> allow_user_switch() const { return text_("allow-user-switch"); }
-    /** allowed-network-shares. @throws bigip::not_loaded_error If the load did not read it. */
+    /** allowed-network-shares. */
     ::std::optional<::std::string> allowed_network_shares() const { return text_("allowed-network-shares"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** clean-memory-on-exit. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-memory-on-exit. Default: `false`. */
     ::std::optional<::std::string> clean_memory_on_exit() const { return text_("clean-memory-on-exit"); }
-    /** close-google-desktop-search. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** close-google-desktop-search. Default: `true`. */
     ::std::optional<::std::string> close_google_desktop_search() const { return text_("close-google-desktop-search"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server-group-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server-group-name. */
     ::std::optional<::std::string> server_group_name() const { return text_("server-group-name"); }
-    /** storage-location-selection. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** storage-location-selection. Default: `false`. */
     ::std::optional<::std::string> storage_location_selection() const { return text_("storage-location-selection"); }
-    /** storage-password-protection. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** storage-password-protection. Default: `true`. */
     ::std::optional<::std::string> storage_password_protection() const { return text_("storage-password-protection"); }
-    /** storage-persistence. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** storage-persistence. Default: `false`. */
     ::std::optional<::std::string> storage_persistence() const { return text_("storage-persistence"); }
-    /** usb-flash-access. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** usb-flash-access. Default: `none`. */
     ::std::optional<::std::string> usb_flash_access() const { return text_("usb-flash-access"); }
 };
 
@@ -3754,15 +3877,15 @@ class PolicyAgentEndpointWindowsProtectedWorkspace : public ::bigip::model::Obje
  *
  * Kind `apm/policy/agent/event-wait`. Access: refer.
  */
-class PolicyAgentEventWait : public ::bigip::model::Object {
+class PolicyAgentEventWait : public ::bigip::model::Typed<PolicyAgentEventWait> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/event-wait";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentEventWait(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentEventWait") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentEventWait(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentEventWait>(::std::move(view), observation) {}
 };
 
 /**
@@ -3770,22 +3893,22 @@ class PolicyAgentEventWait : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/external-logon-page`. Access: read.
  */
-class PolicyAgentExternalLogonPage : public ::bigip::model::Object {
+class PolicyAgentExternalLogonPage : public ::bigip::model::Typed<PolicyAgentExternalLogonPage> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/external-logon-page";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentExternalLogonPage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentExternalLogonPage") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentExternalLogonPage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentExternalLogonPage>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** split-username. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** split-username. Default: `false`. */
     ::std::optional<::std::string> split_username() const { return text_("split-username"); }
-    /** uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** uri. */
     ::std::optional<::std::string> uri() const { return text_("uri"); }
 };
 
@@ -3794,15 +3917,15 @@ class PolicyAgentExternalLogonPage : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/http-connector`. Access: refer.
  */
-class PolicyAgentHttpConnector : public ::bigip::model::Object {
+class PolicyAgentHttpConnector : public ::bigip::model::Typed<PolicyAgentHttpConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/http-connector";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentHttpConnector(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentHttpConnector") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentHttpConnector(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentHttpConnector>(::std::move(view), observation) {}
 };
 
 /**
@@ -3810,18 +3933,18 @@ class PolicyAgentHttpConnector : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/http-header-modify`. Access: read.
  */
-class PolicyAgentHttpHeaderModify : public ::bigip::model::Object {
+class PolicyAgentHttpHeaderModify : public ::bigip::model::Typed<PolicyAgentHttpHeaderModify> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/http-header-modify";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentHttpHeaderModify(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentHttpHeaderModify") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentHttpHeaderModify(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentHttpHeaderModify>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3830,15 +3953,15 @@ class PolicyAgentHttpHeaderModify : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: refer.
  */
-class PolicyAgentIpGeolocationLookup : public ::bigip::model::Object {
+class PolicyAgentIpGeolocationLookup : public ::bigip::model::Typed<PolicyAgentIpGeolocationLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ip-geolocation-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentIpGeolocationLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentIpGeolocationLookup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentIpGeolocationLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentIpGeolocationLookup>(::std::move(view), observation) {}
 };
 
 /**
@@ -3846,15 +3969,15 @@ class PolicyAgentIpGeolocationLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ip-reputation-lookup`. Access: refer.
  */
-class PolicyAgentIpReputationLookup : public ::bigip::model::Object {
+class PolicyAgentIpReputationLookup : public ::bigip::model::Typed<PolicyAgentIpReputationLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ip-reputation-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentIpReputationLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentIpReputationLookup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentIpReputationLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentIpReputationLookup>(::std::move(view), observation) {}
 };
 
 /**
@@ -3862,20 +3985,20 @@ class PolicyAgentIpReputationLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/irule-event`. Access: read.
  */
-class PolicyAgentIruleEvent : public ::bigip::model::Object {
+class PolicyAgentIruleEvent : public ::bigip::model::Typed<PolicyAgentIruleEvent> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/irule-event";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentIruleEvent(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentIruleEvent") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentIruleEvent(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentIruleEvent>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3884,25 +4007,29 @@ class PolicyAgentIruleEvent : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/kerberos`. Access: read.
  */
-class PolicyAgentKerberos : public ::bigip::model::Object {
+class PolicyAgentKerberos : public ::bigip::model::Typed<PolicyAgentKerberos> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/kerberos";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentKerberos(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentKerberos") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentKerberos(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentKerberos>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** request-based-auth. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** request-based-auth. Default: `true`. */
     ::std::optional<::std::string> request_based_auth() const { return text_("request-based-auth"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
+    /** extract-group-sids. */
+    ::std::optional<::std::string> extract_group_sids() const { return text_("extract-group-sids"); }
+    /** group-sids-sess-var. */
+    ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
 };
 
 /**
@@ -3910,15 +4037,15 @@ class PolicyAgentKerberos : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/l7-protocol-lookup`. Access: refer.
  */
-class PolicyAgentL7ProtocolLookup : public ::bigip::model::Object {
+class PolicyAgentL7ProtocolLookup : public ::bigip::model::Typed<PolicyAgentL7ProtocolLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/l7-protocol-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentL7ProtocolLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentL7ProtocolLookup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentL7ProtocolLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentL7ProtocolLookup>(::std::move(view), observation) {}
 };
 
 /**
@@ -3926,25 +4053,24 @@ class PolicyAgentL7ProtocolLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/localdb`. Access: read.
  */
-class PolicyAgentLocaldb : public ::bigip::model::Object {
+class PolicyAgentLocaldb : public ::bigip::model::Typed<PolicyAgentLocaldb> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/localdb";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentLocaldb(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentLocaldb") {}
-    /** allow-create-user. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentLocaldb(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentLocaldb>(::std::move(view), observation) {}
+    /** allow-create-user. Default: `false`. */
     ::std::optional<::std::string> allow_create_user() const { return text_("allow-create-user"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** localdb-instance. @throws bigip::not_loaded_error If the load did not read it. */
+    /** localdb-instance. */
     ::std::optional<::std::string> localdb_instance() const { return text_("localdb-instance"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** user-name. Default: `session.logon.last.username`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** user-name. Default: `session.logon.last.username`. */
     ::std::optional<::std::string> user_name() const { return text_("user-name"); }
 };
 
@@ -3953,22 +4079,22 @@ class PolicyAgentLocaldb : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/logging`. Access: read.
  */
-class PolicyAgentLogging : public ::bigip::model::Object {
+class PolicyAgentLogging : public ::bigip::model::Typed<PolicyAgentLogging> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/logging";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentLogging(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentLogging") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentLogging(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentLogging>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** log-message. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log-message. */
     ::std::optional<::std::string> log_message() const { return text_("log-message"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** variables. @throws bigip::not_loaded_error If the load did not read it. */
+    /** variables. */
     ::std::optional<::std::string> variables() const { return text_("variables"); }
 };
 
@@ -3977,99 +4103,98 @@ class PolicyAgentLogging : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/logon-page`. Access: read.
  */
-class PolicyAgentLogonPage : public ::bigip::model::Object {
+class PolicyAgentLogonPage : public ::bigip::model::Typed<PolicyAgentLogonPage> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/logon-page";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentLogonPage(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentLogonPage") {}
-    /** aaa-captcha-configuration. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentLogonPage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentLogonPage>(::std::move(view), observation) {}
+    /** aaa-captcha-configuration. */
     ::std::optional<::std::string> aaa_captcha_configuration() const { return text_("aaa-captcha-configuration"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** basic-auth-realm. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-realm. */
     ::std::optional<::std::string> basic_auth_realm() const { return text_("basic-auth-realm"); }
-    /** citrix-client-auth-type. Default: `domain-only`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** citrix-client-auth-type. Default: `domain-only`. */
     ::std::optional<::std::string> citrix_client_auth_type() const { return text_("citrix-client-auth-type"); }
-    /** clean-sess-var1. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-sess-var1. Default: `false`. */
     ::std::optional<::std::string> clean_sess_var1() const { return text_("clean-sess-var1"); }
-    /** clean-sess-var2. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-sess-var2. Default: `false`. */
     ::std::optional<::std::string> clean_sess_var2() const { return text_("clean-sess-var2"); }
-    /** clean-sess-var3. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-sess-var3. Default: `false`. */
     ::std::optional<::std::string> clean_sess_var3() const { return text_("clean-sess-var3"); }
-    /** clean-sess-var4. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-sess-var4. Default: `false`. */
     ::std::optional<::std::string> clean_sess_var4() const { return text_("clean-sess-var4"); }
-    /** clean-sess-var5. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** clean-sess-var5. Default: `false`. */
     ::std::optional<::std::string> clean_sess_var5() const { return text_("clean-sess-var5"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** field-modifiable1. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-modifiable1. Default: `true`. */
     ::std::optional<::std::string> field_modifiable1() const { return text_("field-modifiable1"); }
-    /** field-modifiable2. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-modifiable2. Default: `true`. */
     ::std::optional<::std::string> field_modifiable2() const { return text_("field-modifiable2"); }
-    /** field-modifiable3. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-modifiable3. Default: `true`. */
     ::std::optional<::std::string> field_modifiable3() const { return text_("field-modifiable3"); }
-    /** field-modifiable4. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-modifiable4. Default: `true`. */
     ::std::optional<::std::string> field_modifiable4() const { return text_("field-modifiable4"); }
-    /** field-modifiable5. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-modifiable5. Default: `true`. */
     ::std::optional<::std::string> field_modifiable5() const { return text_("field-modifiable5"); }
-    /** field-type2. Default: `password`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-type2. Default: `password`. */
     ::std::optional<::std::string> field_type2() const { return text_("field-type2"); }
-    /** field-type3. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-type3. Default: `none`. */
     ::std::optional<::std::string> field_type3() const { return text_("field-type3"); }
-    /** field-type4. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-type4. Default: `none`. */
     ::std::optional<::std::string> field_type4() const { return text_("field-type4"); }
-    /** field-type5. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-type5. Default: `none`. */
     ::std::optional<::std::string> field_type5() const { return text_("field-type5"); }
-    /** fieldtype1. Default: `text`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fieldtype1. Default: `text`. */
     ::std::optional<::std::string> fieldtype1() const { return text_("fieldtype1"); }
-    /** http-401-auth-level. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** http-401-auth-level. Default: `none`. */
     ::std::optional<::std::string> http_401_auth_level() const { return text_("http-401-auth-level"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** post-var-name1. Default: `username`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** post-var-name1. Default: `username`. */
     ::std::optional<::std::string> post_var_name1() const { return text_("post-var-name1"); }
-    /** post-var-name2. Default: `password`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** post-var-name2. Default: `password`. */
     ::std::optional<::std::string> post_var_name2() const { return text_("post-var-name2"); }
-    /** post-var-name3. Default: `field3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** post-var-name3. Default: `field3`. */
     ::std::optional<::std::string> post_var_name3() const { return text_("post-var-name3"); }
-    /** post-var-name4. Default: `field4`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** post-var-name4. Default: `field4`. */
     ::std::optional<::std::string> post_var_name4() const { return text_("post-var-name4"); }
-    /** post-var-name5. Default: `field5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** post-var-name5. Default: `field5`. */
     ::std::optional<::std::string> post_var_name5() const { return text_("post-var-name5"); }
-    /** selectvalues1. @throws bigip::not_loaded_error If the load did not read it. */
+    /** selectvalues1. */
     ::std::optional<::std::string> selectvalues1() const { return text_("selectvalues1"); }
-    /** selectvalues2. @throws bigip::not_loaded_error If the load did not read it. */
+    /** selectvalues2. */
     ::std::optional<::std::string> selectvalues2() const { return text_("selectvalues2"); }
-    /** selectvalues3. @throws bigip::not_loaded_error If the load did not read it. */
+    /** selectvalues3. */
     ::std::optional<::std::string> selectvalues3() const { return text_("selectvalues3"); }
-    /** selectvalues4. @throws bigip::not_loaded_error If the load did not read it. */
+    /** selectvalues4. */
     ::std::optional<::std::string> selectvalues4() const { return text_("selectvalues4"); }
-    /** selectvalues5. @throws bigip::not_loaded_error If the load did not read it. */
+    /** selectvalues5. */
     ::std::optional<::std::string> selectvalues5() const { return text_("selectvalues5"); }
-    /** sess-var-name1. Default: `username`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sess-var-name1. Default: `username`. */
     ::std::optional<::std::string> sess_var_name1() const { return text_("sess-var-name1"); }
-    /** sess-var-name2. Default: `password`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sess-var-name2. Default: `password`. */
     ::std::optional<::std::string> sess_var_name2() const { return text_("sess-var-name2"); }
-    /** sess-var-name3. Default: `field3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sess-var-name3. Default: `field3`. */
     ::std::optional<::std::string> sess_var_name3() const { return text_("sess-var-name3"); }
-    /** sess-var-name4. Default: `field4`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sess-var-name4. Default: `field4`. */
     ::std::optional<::std::string> sess_var_name4() const { return text_("sess-var-name4"); }
-    /** sess-var-name5. Default: `field5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sess-var-name5. Default: `field5`. */
     ::std::optional<::std::string> sess_var_name5() const { return text_("sess-var-name5"); }
-    /** split-username. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** split-username. Default: `false`. */
     ::std::optional<::std::string> split_username() const { return text_("split-username"); }
-    /** type. Default: `form-based`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `form-based`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** vmware-view-auth-label. @throws bigip::not_loaded_error If the load did not read it. */
+    /** vmware-view-auth-label. */
     ::std::optional<::std::string> vmware_view_auth_label() const { return text_("vmware-view-auth-label"); }
-    /** vmware-view-domains. @throws bigip::not_loaded_error If the load did not read it. */
+    /** vmware-view-domains. */
     ::std::optional<::std::string> vmware_view_domains() const { return text_("vmware-view-domains"); }
-    /** vmware-view-logon-screen. Default: `windows-password`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** vmware-view-logon-screen. Default: `windows-password`. */
     ::std::optional<::std::string> vmware_view_logon_screen() const { return text_("vmware-view-logon-screen"); }
 };
 
@@ -4078,20 +4203,20 @@ class PolicyAgentLogonPage : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/message-box`. Access: read.
  */
-class PolicyAgentMessageBox : public ::bigip::model::Object {
+class PolicyAgentMessageBox : public ::bigip::model::Typed<PolicyAgentMessageBox> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/message-box";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentMessageBox(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentMessageBox") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentMessageBox(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentMessageBox>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4100,28 +4225,28 @@ class PolicyAgentMessageBox : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/oam`. Access: read.
  */
-class PolicyAgentOam : public ::bigip::model::Object {
+class PolicyAgentOam : public ::bigip::model::Typed<PolicyAgentOam> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/oam";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentOam(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentOam") {}
-    /** action. Default: `auth`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOam(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOam>(::std::move(view), observation) {}
+    /** action. Default: `auth`. */
     ::std::optional<::std::string> action() const { return text_("action"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** show-extended-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-extended-error. Default: `false`. */
     ::std::optional<::std::string> show_extended_error() const { return text_("show-extended-error"); }
-    /** url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
 };
 
@@ -4130,22 +4255,22 @@ class PolicyAgentOam : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/oauth-authz`. Access: read.
  */
-class PolicyAgentOauthAuthz : public ::bigip::model::Object {
+class PolicyAgentOauthAuthz : public ::bigip::model::Typed<PolicyAgentOauthAuthz> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/oauth-authz";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentOauthAuthz(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentOauthAuthz") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOauthAuthz(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOauthAuthz>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** prompt-for-authorization. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** prompt-for-authorization. Default: `true`. */
     ::std::optional<::std::string> prompt_for_authorization() const { return text_("prompt-for-authorization"); }
 };
 
@@ -4154,15 +4279,15 @@ class PolicyAgentOauthAuthz : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/okta-mfa`. Access: refer.
  */
-class PolicyAgentOktaMfa : public ::bigip::model::Object {
+class PolicyAgentOktaMfa : public ::bigip::model::Typed<PolicyAgentOktaMfa> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/okta-mfa";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentOktaMfa(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentOktaMfa") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOktaMfa(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOktaMfa>(::std::move(view), observation) {}
 };
 
 /**
@@ -4170,22 +4295,22 @@ class PolicyAgentOktaMfa : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/otp-generate`. Access: read.
  */
-class PolicyAgentOtpGenerate : public ::bigip::model::Object {
+class PolicyAgentOtpGenerate : public ::bigip::model::Typed<PolicyAgentOtpGenerate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/otp-generate";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentOtpGenerate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentOtpGenerate") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOtpGenerate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOtpGenerate>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** otp-length. Default: `6`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** otp-length. Default: `6`. */
     ::std::optional<::std::int64_t> otp_length() const { return integer_("otp-length"); }
-    /** otp-timeout. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** otp-timeout. Default: `300`. */
     ::std::optional<::std::int64_t> otp_timeout() const { return integer_("otp-timeout"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4194,20 +4319,20 @@ class PolicyAgentOtpGenerate : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/otp-verify`. Access: read.
  */
-class PolicyAgentOtpVerify : public ::bigip::model::Object {
+class PolicyAgentOtpVerify : public ::bigip::model::Typed<PolicyAgentOtpVerify> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/otp-verify";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentOtpVerify(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentOtpVerify") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOtpVerify(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOtpVerify>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4216,18 +4341,18 @@ class PolicyAgentOtpVerify : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/protocol-lookup`. Access: read.
  */
-class PolicyAgentProtocolLookup : public ::bigip::model::Object {
+class PolicyAgentProtocolLookup : public ::bigip::model::Typed<PolicyAgentProtocolLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/protocol-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentProtocolLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentProtocolLookup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentProtocolLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentProtocolLookup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4236,26 +4361,26 @@ class PolicyAgentProtocolLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/proxy-select`. Access: read.
  */
-class PolicyAgentProxySelect : public ::bigip::model::Object {
+class PolicyAgentProxySelect : public ::bigip::model::Typed<PolicyAgentProxySelect> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/proxy-select";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentProxySelect(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentProxySelect") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentProxySelect(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentProxySelect>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** upstream-proxy-mode. Default: `explicit`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** upstream-proxy-mode. Default: `explicit`. */
     ::std::optional<::std::string> upstream_proxy_mode() const { return text_("upstream-proxy-mode"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -4264,15 +4389,15 @@ class PolicyAgentProxySelect : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/request-classification`. Access: refer.
  */
-class PolicyAgentRequestClassification : public ::bigip::model::Object {
+class PolicyAgentRequestClassification : public ::bigip::model::Typed<PolicyAgentRequestClassification> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/request-classification";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentRequestClassification(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentRequestClassification") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentRequestClassification(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentRequestClassification>(::std::move(view), observation) {}
 };
 
 /**
@@ -4280,22 +4405,22 @@ class PolicyAgentRequestClassification : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/resource-assign`. Access: read.
  */
-class PolicyAgentResourceAssign : public ::bigip::model::Object {
+class PolicyAgentResourceAssign : public ::bigip::model::Typed<PolicyAgentResourceAssign> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/resource-assign";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentResourceAssign(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentResourceAssign") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentResourceAssign(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentResourceAssign>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rules. */
     ::std::optional<::std::string> rules() const { return text_("rules"); }
-    /** type. Default: `general`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `general`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
@@ -4304,28 +4429,28 @@ class PolicyAgentResourceAssign : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/response-analytics`. Access: read.
  */
-class PolicyAgentResponseAnalytics : public ::bigip::model::Object {
+class PolicyAgentResponseAnalytics : public ::bigip::model::Typed<PolicyAgentResponseAnalytics> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/response-analytics";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentResponseAnalytics(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentResponseAnalytics") {}
-    /** analytics-max-buffer-size. Default: `1048576`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentResponseAnalytics(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentResponseAnalytics>(::std::move(view), observation) {}
+    /** analytics-max-buffer-size. Default: `1048576`. */
     ::std::optional<::std::int64_t> analytics_max_buffer_size() const { return integer_("analytics-max-buffer-size"); }
-    /** analytics-max-buffer-time. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** analytics-max-buffer-time. Default: `60`. */
     ::std::optional<::std::int64_t> analytics_max_buffer_time() const { return integer_("analytics-max-buffer-time"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** excluded-content-types. @throws bigip::not_loaded_error If the load did not read it. */
+    /** excluded-content-types. */
     ::std::optional<::std::string> excluded_content_types() const { return text_("excluded-content-types"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** reset-on-failure. Default: `enable`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reset-on-failure. Default: `enable`. */
     ::std::optional<::std::string> reset_on_failure() const { return text_("reset-on-failure"); }
-    /** type. Default: `response-analytics`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `response-analytics`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
@@ -4334,15 +4459,15 @@ class PolicyAgentResponseAnalytics : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/response-selection`. Access: refer.
  */
-class PolicyAgentResponseSelection : public ::bigip::model::Object {
+class PolicyAgentResponseSelection : public ::bigip::model::Typed<PolicyAgentResponseSelection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/response-selection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentResponseSelection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentResponseSelection") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentResponseSelection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentResponseSelection>(::std::move(view), observation) {}
 };
 
 /**
@@ -4350,26 +4475,26 @@ class PolicyAgentResponseSelection : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/route-domain-selection`. Access: read.
  */
-class PolicyAgentRouteDomainSelection : public ::bigip::model::Object {
+class PolicyAgentRouteDomainSelection : public ::bigip::model::Typed<PolicyAgentRouteDomainSelection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/route-domain-selection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentRouteDomainSelection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentRouteDomainSelection") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentRouteDomainSelection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentRouteDomainSelection>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** route-domain. @throws bigip::not_loaded_error If the load did not read it. */
+    /** route-domain. */
     ::std::optional<::std::string> route_domain() const { return text_("route-domain"); }
-    /** snat. Default: `automap`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** snat. Default: `automap`. */
     ::std::optional<::std::string> snat() const { return text_("snat"); }
-    /** snatpool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** snatpool. */
     ::std::optional<::std::string> snatpool() const { return text_("snatpool"); }
 };
 
@@ -4378,15 +4503,15 @@ class PolicyAgentRouteDomainSelection : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/server-cert-response-control`. Access: refer.
  */
-class PolicyAgentServerCertResponseControl : public ::bigip::model::Object {
+class PolicyAgentServerCertResponseControl : public ::bigip::model::Typed<PolicyAgentServerCertResponseControl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/server-cert-response-control";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentServerCertResponseControl(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentServerCertResponseControl") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentServerCertResponseControl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentServerCertResponseControl>(::std::move(view), observation) {}
 };
 
 /**
@@ -4394,15 +4519,15 @@ class PolicyAgentServerCertResponseControl : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/server-cert-status`. Access: refer.
  */
-class PolicyAgentServerCertStatus : public ::bigip::model::Object {
+class PolicyAgentServerCertStatus : public ::bigip::model::Typed<PolicyAgentServerCertStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/server-cert-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentServerCertStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentServerCertStatus") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentServerCertStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentServerCertStatus>(::std::move(view), observation) {}
 };
 
 /**
@@ -4410,15 +4535,15 @@ class PolicyAgentServerCertStatus : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/service-connect`. Access: refer.
  */
-class PolicyAgentServiceConnect : public ::bigip::model::Object {
+class PolicyAgentServiceConnect : public ::bigip::model::Typed<PolicyAgentServiceConnect> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/service-connect";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentServiceConnect(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentServiceConnect") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentServiceConnect(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentServiceConnect>(::std::move(view), observation) {}
 };
 
 /**
@@ -4426,15 +4551,15 @@ class PolicyAgentServiceConnect : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/session-check`. Access: refer.
  */
-class PolicyAgentSessionCheck : public ::bigip::model::Object {
+class PolicyAgentSessionCheck : public ::bigip::model::Typed<PolicyAgentSessionCheck> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/session-check";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentSessionCheck(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentSessionCheck") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentSessionCheck(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentSessionCheck>(::std::move(view), observation) {}
 };
 
 /**
@@ -4442,18 +4567,18 @@ class PolicyAgentSessionCheck : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ssl-bypass-lookup`. Access: read.
  */
-class PolicyAgentSslBypassLookup : public ::bigip::model::Object {
+class PolicyAgentSslBypassLookup : public ::bigip::model::Typed<PolicyAgentSslBypassLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ssl-bypass-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentSslBypassLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentSslBypassLookup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentSslBypassLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentSslBypassLookup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4462,20 +4587,20 @@ class PolicyAgentSslBypassLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ssl-bypass-set`. Access: read.
  */
-class PolicyAgentSslBypassSet : public ::bigip::model::Object {
+class PolicyAgentSslBypassSet : public ::bigip::model::Typed<PolicyAgentSslBypassSet> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ssl-bypass-set";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentSslBypassSet(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentSslBypassSet") {}
-    /** action. Default: `bypass`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentSslBypassSet(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentSslBypassSet>(::std::move(view), observation) {}
+    /** action. Default: `bypass`. */
     ::std::optional<::std::string> action() const { return text_("action"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4484,15 +4609,15 @@ class PolicyAgentSslBypassSet : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/ssl-check`. Access: refer.
  */
-class PolicyAgentSslCheck : public ::bigip::model::Object {
+class PolicyAgentSslCheck : public ::bigip::model::Typed<PolicyAgentSslCheck> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/ssl-check";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentSslCheck(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentSslCheck") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentSslCheck(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentSslCheck>(::std::move(view), observation) {}
 };
 
 /**
@@ -4500,20 +4625,20 @@ class PolicyAgentSslCheck : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/sso-configuration-select`. Access: read.
  */
-class PolicyAgentSsoConfigurationSelect : public ::bigip::model::Object {
+class PolicyAgentSsoConfigurationSelect : public ::bigip::model::Typed<PolicyAgentSsoConfigurationSelect> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/sso-configuration-select";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentSsoConfigurationSelect(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentSsoConfigurationSelect") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentSsoConfigurationSelect(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentSsoConfigurationSelect>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sso-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-name. */
     ::std::optional<::std::string> sso_name() const { return text_("sso-name"); }
 };
 
@@ -4522,22 +4647,22 @@ class PolicyAgentSsoConfigurationSelect : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/tacacsplus`. Access: read.
  */
-class PolicyAgentTacacsplus : public ::bigip::model::Object {
+class PolicyAgentTacacsplus : public ::bigip::model::Typed<PolicyAgentTacacsplus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/tacacsplus";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentTacacsplus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentTacacsplus") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentTacacsplus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentTacacsplus>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** max-logon-attempt. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-logon-attempt. Default: `3`. */
     ::std::optional<::std::int64_t> max_logon_attempt() const { return integer_("max-logon-attempt"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
 };
 
@@ -4546,20 +4671,20 @@ class PolicyAgentTacacsplus : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/url-filter-lookup`. Access: read.
  */
-class PolicyAgentUrlFilterLookup : public ::bigip::model::Object {
+class PolicyAgentUrlFilterLookup : public ::bigip::model::Typed<PolicyAgentUrlFilterLookup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/url-filter-lookup";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentUrlFilterLookup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentUrlFilterLookup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentUrlFilterLookup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentUrlFilterLookup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** filter-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter-name. */
     ::std::optional<::std::string> filter_name() const { return text_("filter-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4568,22 +4693,22 @@ class PolicyAgentUrlFilterLookup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/agent/variable-assign`. Access: read.
  */
-class PolicyAgentVariableAssign : public ::bigip::model::Object {
+class PolicyAgentVariableAssign : public ::bigip::model::Typed<PolicyAgentVariableAssign> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/agent/variable-assign";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyAgentVariableAssign(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyAgentVariableAssign") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentVariableAssign(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentVariableAssign>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** type. Default: `general`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `general`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** variables. @throws bigip::not_loaded_error If the load did not read it. */
+    /** variables. */
     ::std::optional<::std::string> variables() const { return text_("variables"); }
 };
 
@@ -4592,43 +4717,47 @@ class PolicyAgentVariableAssign : public ::bigip::model::Object {
  *
  * Kind `apm/policy/customization-group`. Access: read.
  */
-class PolicyCustomizationGroup : public ::bigip::model::Object {
+class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizationGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCustomizationGroup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCustomizationGroup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCustomizationGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCustomizationGroup>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** local-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** type. Default: `logon`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `logon`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
-    /** templates. @throws bigip::not_loaded_error If the load did not read it. */
+    /** templates. */
     ::std::optional<::std::string> templates() const { return text_("templates"); }
+    /** source. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationSource> source() const {
+        return link_<::bigip::model::apm::PolicyCustomizationSource>("source");
+    }
 };
 
 /**
@@ -4636,15 +4765,15 @@ class PolicyCustomizationGroup : public ::bigip::model::Object {
  *
  * Kind `apm/policy/customization-group-set`. Access: refer.
  */
-class PolicyCustomizationGroupSet : public ::bigip::model::Object {
+class PolicyCustomizationGroupSet : public ::bigip::model::Typed<PolicyCustomizationGroupSet> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-group-set";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCustomizationGroupSet(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCustomizationGroupSet") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCustomizationGroupSet(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCustomizationGroupSet>(::std::move(view), observation) {}
 };
 
 /**
@@ -4652,15 +4781,15 @@ class PolicyCustomizationGroupSet : public ::bigip::model::Object {
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
  */
-class PolicyCustomizationGroupTemplate : public ::bigip::model::Object {
+class PolicyCustomizationGroupTemplate : public ::bigip::model::Typed<PolicyCustomizationGroupTemplate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-group/templates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCustomizationGroupTemplate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCustomizationGroupTemplate") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCustomizationGroupTemplate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCustomizationGroupTemplate>(::std::move(view), observation) {}
 };
 
 /**
@@ -4668,18 +4797,18 @@ class PolicyCustomizationGroupTemplate : public ::bigip::model::Object {
  *
  * Kind `apm/policy/customization-languages`. Access: read.
  */
-class PolicyCustomizationLanguages : public ::bigip::model::Object {
+class PolicyCustomizationLanguages : public ::bigip::model::Typed<PolicyCustomizationLanguages> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-languages";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCustomizationLanguages(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCustomizationLanguages") {}
-    /** available. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCustomizationLanguages(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCustomizationLanguages>(::std::move(view), observation) {}
+    /** available. */
     ::std::optional<::std::string> available() const { return text_("available"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -4688,15 +4817,15 @@ class PolicyCustomizationLanguages : public ::bigip::model::Object {
  *
  * Kind `apm/policy/customization-source`. Access: refer.
  */
-class PolicyCustomizationSource : public ::bigip::model::Object {
+class PolicyCustomizationSource : public ::bigip::model::Typed<PolicyCustomizationSource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/customization-source";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyCustomizationSource(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyCustomizationSource") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCustomizationSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCustomizationSource>(::std::move(view), observation) {}
 };
 
 /**
@@ -4704,44 +4833,44 @@ class PolicyCustomizationSource : public ::bigip::model::Object {
  *
  * Kind `apm/policy/image-file`. Access: read.
  */
-class PolicyImageFile : public ::bigip::model::Object {
+class PolicyImageFile : public ::bigip::model::Typed<PolicyImageFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/image-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyImageFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyImageFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyImageFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyImageFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** extension. @throws bigip::not_loaded_error If the load did not read it. */
+    /** extension. */
     ::std::optional<::std::string> extension() const { return text_("extension"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** local-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** system-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
 };
 
@@ -4750,38 +4879,40 @@ class PolicyImageFile : public ::bigip::model::Object {
  *
  * Kind `apm/policy/policy-item`. Access: manage.
  */
-class PolicyPolicyItem : public ::bigip::model::Object {
+class PolicyPolicyItem : public ::bigip::model::Typed<PolicyPolicyItem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/policy-item";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyPolicyItem(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyPolicyItem") {}
-    /** Caption. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = PolicyPolicyItemEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPolicyItem(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPolicyItem>(::std::move(view), observation) {}
+    /** Caption. */
     ::std::optional<::std::string> caption() const { return text_("caption"); }
-    /** Colour. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Colour. Default: `1`. */
     ::std::optional<::std::int64_t> color() const { return integer_("color"); }
-    /** Item type. Default: `action`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Item type. Default: `action`. */
     ::std::optional<::std::string> item_type() const { return text_("item-type"); }
-    /** Agents. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> agents() const { return links_("agents"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Agents. */
+    ::bigip::model::Links<::bigip::model::Object> agents() const { return links_<::bigip::model::Object>("agents"); }
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** loop. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** loop. Default: `false`. */
     ::std::optional<::std::string> loop() const { return text_("loop"); }
-    /** macro. @throws bigip::not_loaded_error If the load did not read it. */
+    /** macro. */
     ::std::optional<::std::string> macro() const { return text_("macro"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rules. */
     ::std::optional<::std::string> rules() const { return text_("rules"); }
 };
 
 /**
- * The changes to one `apm/policy/policy-item` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `apm/policy/policy-item` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class PolicyPolicyItemEdit : public ::bigip::model::Edit {
   public:
@@ -4791,47 +4922,184 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    PolicyPolicyItemEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
-                         ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "PolicyPolicyItemEdit", ::std::move(path)) {}
-    /** Sets `caption`. */
-    void caption(::std::string_view value) { assign_("caption", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Caption. */
+    PolicyPolicyItemEdit &caption(::std::string_view value) {
+        assign_("caption", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `caption` back its default. */
-    void clear_caption() { unset_("caption"); }
-    /** Sets `color`. */
-    void color(::std::int64_t value) { assign_("color", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_caption() {
+        unset_("caption");
+        return *this;
+    }
+    /** Colour. Default: `1`. */
+    PolicyPolicyItemEdit &color(::std::int64_t value) {
+        assign_("color", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `color` back its default. */
-    void clear_color() { unset_("color"); }
-    /** Sets `item-type`. */
-    void item_type(::std::string_view value) { assign_("item-type", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_color() {
+        unset_("color");
+        return *this;
+    }
+    /** Item type. Default: `action`. */
+    PolicyPolicyItemEdit &item_type(::std::string_view value) {
+        assign_("item-type", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `item-type` back its default. */
-    void clear_item_type() { unset_("item-type"); }
-    /** Sets `agents`. */
-    void agents(const ::std::vector<::std::string_view> &names) {
-        assign_("agents", ::bigip::model::detail::names_value(names));
+    PolicyPolicyItemEdit &clear_item_type() {
+        unset_("item-type");
+        return *this;
+    }
+    /** Agents. */
+    PolicyPolicyItemEdit &agents(const ::std::vector<::bigip::Key> &targets) {
+        targets_("agents", targets,
+                 {"apm/policy/agent/aaa-active-directory",
+                  "apm/policy/agent/aaa-client-cert",
+                  "apm/policy/agent/aaa-crldp",
+                  "apm/policy/agent/aaa-f5-mfa-device-registration",
+                  "apm/policy/agent/aaa-f5-mfa-user-verification",
+                  "apm/policy/agent/aaa-http",
+                  "apm/policy/agent/aaa-identity",
+                  "apm/policy/agent/aaa-ldap",
+                  "apm/policy/agent/aaa-localdb",
+                  "apm/policy/agent/aaa-madm",
+                  "apm/policy/agent/aaa-managed-endpoint-notification",
+                  "apm/policy/agent/aaa-managed-endpoint-query",
+                  "apm/policy/agent/aaa-managed-endpoint-status",
+                  "apm/policy/agent/aaa-oauth",
+                  "apm/policy/agent/aaa-ocsp",
+                  "apm/policy/agent/aaa-radius",
+                  "apm/policy/agent/aaa-rsa-aa",
+                  "apm/policy/agent/aaa-saml",
+                  "apm/policy/agent/aaa-securid",
+                  "apm/policy/agent/acct-radius",
+                  "apm/policy/agent/acct-tacacsplus",
+                  "apm/policy/agent/api-authentication",
+                  "apm/policy/agent/api-rate-limiting",
+                  "apm/policy/agent/api-server-selection",
+                  "apm/policy/agent/application-filter-lookup",
+                  "apm/policy/agent/application-lookup",
+                  "apm/policy/agent/category-lookup",
+                  "apm/policy/agent/client-information",
+                  "apm/policy/agent/decision-box",
+                  "apm/policy/agent/dynamic-acl",
+                  "apm/policy/agent/email",
+                  "apm/policy/agent/ending-abort",
+                  "apm/policy/agent/ending-allow",
+                  "apm/policy/agent/ending-deny",
+                  "apm/policy/agent/ending-redirect",
+                  "apm/policy/agent/ending-reject",
+                  "apm/policy/agent/endpoint-check-machine-cert",
+                  "apm/policy/agent/endpoint-check-software",
+                  "apm/policy/agent/endpoint-linux-check-file",
+                  "apm/policy/agent/endpoint-linux-check-process",
+                  "apm/policy/agent/endpoint-mac-check-file",
+                  "apm/policy/agent/endpoint-mac-check-process",
+                  "apm/policy/agent/endpoint-machine-info",
+                  "apm/policy/agent/endpoint-windows-browser-cache-cleaner",
+                  "apm/policy/agent/endpoint-windows-check-file",
+                  "apm/policy/agent/endpoint-windows-check-process",
+                  "apm/policy/agent/endpoint-windows-check-registry",
+                  "apm/policy/agent/endpoint-windows-group-policy",
+                  "apm/policy/agent/endpoint-windows-info-os",
+                  "apm/policy/agent/endpoint-windows-protected-workspace",
+                  "apm/policy/agent/event-wait",
+                  "apm/policy/agent/external-logon-page",
+                  "apm/policy/agent/http-connector",
+                  "apm/policy/agent/http-header-modify",
+                  "apm/policy/agent/ip-geolocation-lookup",
+                  "apm/policy/agent/ip-reputation-lookup",
+                  "apm/policy/agent/irule-event",
+                  "apm/policy/agent/kerberos",
+                  "apm/policy/agent/l7-protocol-lookup",
+                  "apm/policy/agent/localdb",
+                  "apm/policy/agent/logging",
+                  "apm/policy/agent/logon-page",
+                  "apm/policy/agent/message-box",
+                  "apm/policy/agent/oam",
+                  "apm/policy/agent/oauth-authz",
+                  "apm/policy/agent/okta-mfa",
+                  "apm/policy/agent/otp-generate",
+                  "apm/policy/agent/otp-verify",
+                  "apm/policy/agent/protocol-lookup",
+                  "apm/policy/agent/proxy-select",
+                  "apm/policy/agent/request-classification",
+                  "apm/policy/agent/resource-assign",
+                  "apm/policy/agent/response-analytics",
+                  "apm/policy/agent/response-selection",
+                  "apm/policy/agent/route-domain-selection",
+                  "apm/policy/agent/server-cert-response-control",
+                  "apm/policy/agent/server-cert-status",
+                  "apm/policy/agent/service-connect",
+                  "apm/policy/agent/session-check",
+                  "apm/policy/agent/ssl-bypass-lookup",
+                  "apm/policy/agent/ssl-bypass-set",
+                  "apm/policy/agent/ssl-check",
+                  "apm/policy/agent/sso-configuration-select",
+                  "apm/policy/agent/tacacsplus",
+                  "apm/policy/agent/url-filter-lookup",
+                  "apm/policy/agent/variable-assign"});
+        return *this;
     }
     /** Gives `agents` back its default. */
-    void clear_agents() { unset_("agents"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_agents() {
+        unset_("agents");
+        return *this;
+    }
+    /** app-service. */
+    PolicyPolicyItemEdit &app_service(::std::string_view value) {
+        assign_("app-service", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `loop`. */
-    void loop(::std::string_view value) { assign_("loop", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_app_service() {
+        unset_("app-service");
+        return *this;
+    }
+    /** loop. Default: `false`. */
+    PolicyPolicyItemEdit &loop(::std::string_view value) {
+        assign_("loop", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `loop` back its default. */
-    void clear_loop() { unset_("loop"); }
-    /** Sets `macro`. */
-    void macro(::std::string_view value) { assign_("macro", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_loop() {
+        unset_("loop");
+        return *this;
+    }
+    /** macro. */
+    PolicyPolicyItemEdit &macro(::std::string_view value) {
+        assign_("macro", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `macro` back its default. */
-    void clear_macro() { unset_("macro"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_macro() {
+        unset_("macro");
+        return *this;
+    }
+    /** tm-partition. */
+    PolicyPolicyItemEdit &tm_partition(::std::string_view value) {
+        assign_("tm-partition", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
-    /** Sets `rules`. */
-    void rules(::std::string_view value) { assign_("rules", ::bigip::Value(value)); }
+    PolicyPolicyItemEdit &clear_tm_partition() {
+        unset_("tm-partition");
+        return *this;
+    }
+    /** rules. */
+    PolicyPolicyItemEdit &rules(::std::string_view value) {
+        assign_("rules", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `rules` back its default. */
-    void clear_rules() { unset_("rules"); }
+    PolicyPolicyItemEdit &clear_rules() {
+        unset_("rules");
+        return *this;
+    }
 };
 
 /**
@@ -4839,34 +5107,34 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
  *
  * Kind `apm/policy/psync-data`. Access: read.
  */
-class PolicyPsyncData : public ::bigip::model::Object {
+class PolicyPsyncData : public ::bigip::model::Typed<PolicyPsyncData> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/psync-data";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyPsyncData(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyPsyncData") {}
-    /** access-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPsyncData(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPsyncData>(::std::move(view), observation) {}
+    /** access-profile. */
     ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
-    /** created-by-psync-mgr. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by-psync-mgr. */
     ::std::optional<::std::string> created_by_psync_mgr() const { return text_("created-by-psync-mgr"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** has-location-specific. @throws bigip::not_loaded_error If the load did not read it. */
+    /** has-location-specific. */
     ::std::optional<::std::string> has_location_specific() const { return text_("has-location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** psync-data-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** psync-data-file. */
     ::std::optional<::std::string> psync_data_file() const { return text_("psync-data-file"); }
-    /** psync-objdef-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** psync-objdef-file. */
     ::std::optional<::std::string> psync_objdef_file() const { return text_("psync-objdef-file"); }
-    /** psync-objlist-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** psync-objlist-file. */
     ::std::optional<::std::string> psync_objlist_file() const { return text_("psync-objlist-file"); }
-    /** source-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-device. */
     ::std::optional<::std::string> source_device() const { return text_("source-device"); }
-    /** sync-start-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-start-time. */
     ::std::optional<::std::string> sync_start_time() const { return text_("sync-start-time"); }
 };
 
@@ -4875,38 +5143,38 @@ class PolicyPsyncData : public ::bigip::model::Object {
  *
  * Kind `apm/policy/psync-data-file`. Access: read.
  */
-class PolicyPsyncDataFile : public ::bigip::model::Object {
+class PolicyPsyncDataFile : public ::bigip::model::Typed<PolicyPsyncDataFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/psync-data-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyPsyncDataFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyPsyncDataFile") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPsyncDataFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPsyncDataFile>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** local-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** local-path. */
     ::std::optional<::std::string> local_path() const { return text_("local-path"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
 };
 
@@ -4915,22 +5183,22 @@ class PolicyPsyncDataFile : public ::bigip::model::Object {
  *
  * Kind `apm/policy/psync-dynamic-resource`. Access: read.
  */
-class PolicyPsyncDynamicResource : public ::bigip::model::Object {
+class PolicyPsyncDynamicResource : public ::bigip::model::Typed<PolicyPsyncDynamicResource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/psync-dynamic-resource";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyPsyncDynamicResource(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyPsyncDynamicResource") {}
-    /** access-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPsyncDynamicResource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPsyncDynamicResource>(::std::move(view), observation) {}
+    /** access-profile. */
     ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** resource-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-name. */
     ::std::optional<::std::string> resource_name() const { return text_("resource-name"); }
-    /** resource-type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** resource-type. */
     ::std::optional<::std::string> resource_type() const { return text_("resource-type"); }
 };
 
@@ -4939,40 +5207,40 @@ class PolicyPsyncDynamicResource : public ::bigip::model::Object {
  *
  * Kind `apm/policy/psync-history`. Access: read.
  */
-class PolicyPsyncHistory : public ::bigip::model::Object {
+class PolicyPsyncHistory : public ::bigip::model::Typed<PolicyPsyncHistory> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/psync-history";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyPsyncHistory(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyPsyncHistory") {}
-    /** access-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPsyncHistory(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPsyncHistory>(::std::move(view), observation) {}
+    /** access-profile. */
     ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** device-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-group. */
     ::std::optional<::std::string> device_group() const { return text_("device-group"); }
-    /** lso-def-false-obj-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** lso-def-false-obj-list. */
     ::std::optional<::std::string> lso_def_false_obj_list() const { return text_("lso-def-false-obj-list"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** psync-data-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** psync-data-file. */
     ::std::optional<::std::string> psync_data_file() const { return text_("psync-data-file"); }
-    /** psync-objdef-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** psync-objdef-file. */
     ::std::optional<::std::string> psync_objdef_file() const { return text_("psync-objdef-file"); }
-    /** psync-objlist-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** psync-objlist-file. */
     ::std::optional<::std::string> psync_objlist_file() const { return text_("psync-objlist-file"); }
-    /** source-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-device. */
     ::std::optional<::std::string> source_device() const { return text_("source-device"); }
-    /** sync-description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-description. */
     ::std::optional<::std::string> sync_description() const { return text_("sync-description"); }
-    /** sync-number. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-number. */
     ::std::optional<::std::int64_t> sync_number() const { return integer_("sync-number"); }
-    /** sync-status. Default: `not-initiated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-status. Default: `not-initiated`. */
     ::std::optional<::std::string> sync_status() const { return text_("sync-status"); }
-    /** update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** update-time. */
     ::std::optional<::std::string> update_time() const { return text_("update-time"); }
 };
 
@@ -4981,30 +5249,30 @@ class PolicyPsyncHistory : public ::bigip::model::Object {
  *
  * Kind `apm/policy/psync-status`. Access: read.
  */
-class PolicyPsyncStatus : public ::bigip::model::Object {
+class PolicyPsyncStatus : public ::bigip::model::Typed<PolicyPsyncStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/psync-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyPsyncStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyPsyncStatus") {}
-    /** access-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPsyncStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPsyncStatus>(::std::move(view), observation) {}
+    /** access-profile. */
     ::std::optional<::std::string> access_profile() const { return text_("access-profile"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** source-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-device. */
     ::std::optional<::std::string> source_device() const { return text_("source-device"); }
-    /** sync-description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-description. */
     ::std::optional<::std::string> sync_description() const { return text_("sync-description"); }
-    /** sync-status. Default: `not-initiated`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-status. Default: `not-initiated`. */
     ::std::optional<::std::string> sync_status() const { return text_("sync-status"); }
-    /** target-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** target-device. */
     ::std::optional<::std::string> target_device() const { return text_("target-device"); }
-    /** update-time. @throws bigip::not_loaded_error If the load did not read it. */
+    /** update-time. */
     ::std::optional<::std::string> update_time() const { return text_("update-time"); }
 };
 
@@ -5013,15 +5281,15 @@ class PolicyPsyncStatus : public ::bigip::model::Object {
  *
  * Kind `apm/policy/windows-group-policy-file`. Access: refer.
  */
-class PolicyWindowsGroupPolicyFile : public ::bigip::model::Object {
+class PolicyWindowsGroupPolicyFile : public ::bigip::model::Typed<PolicyWindowsGroupPolicyFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/windows-group-policy-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyWindowsGroupPolicyFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PolicyWindowsGroupPolicyFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyWindowsGroupPolicyFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyWindowsGroupPolicyFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -5029,110 +5297,124 @@ class PolicyWindowsGroupPolicyFile : public ::bigip::model::Object {
  *
  * Kind `apm/profile/access`. Access: manage.
  */
-class ProfileAccess : public ::bigip::model::Object {
+class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/access";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileAccess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileAccess") {}
-    /** Access policy. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> access_policy() const { return text_("access-policy"); }
-    /** Active generation. Default: `0`. The device sets it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::int64_t> tm_generation() const { return integer_("tm-generation"); }
-    /** Inactivity timeout. Default: `900`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> inactivity_timeout() const { return integer_("inactivity-timeout"); }
-    /** Access policy timeout. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> access_policy_timeout() const { return integer_("access-policy-timeout"); }
-    /** Maximum session timeout. Default: `604800`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> max_session_timeout() const { return integer_("max-session-timeout"); }
-    /** accept-languages. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> accept_languages() const { return text_("accept-languages"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** default-language. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_language() const { return text_("default-language"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** domain-cookie. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> domain_cookie() const { return text_("domain-cookie"); }
-    /** domain-mode. Default: `single-domain`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> domain_mode() const { return text_("domain-mode"); }
-    /** eps-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> eps_group() const { return text_("eps-group"); }
-    /** errormap-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> errormap_group() const { return text_("errormap-group"); }
-    /** exchange-profile. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> exchange_profile() const { return text_("exchange-profile"); }
-    /** framework-installation-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> framework_installation_group() const {
-        return text_("framework-installation-group");
+    /** The class that changes an object of the kind. */
+    using Edit = ProfileAccessEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAccess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAccess>(::std::move(view), observation) {}
+    /** Access policy. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyAccessPolicy> access_policy() const {
+        return link_<::bigip::model::apm::PolicyAccessPolicy>("access-policy");
     }
-    /** general-ui-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> general_ui_group() const { return text_("general-ui-group"); }
-    /** generation-action. Default: `noop`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Active generation. Default: `0`. The device sets it. */
+    ::std::optional<::std::int64_t> tm_generation() const { return integer_("tm-generation"); }
+    /** Inactivity timeout. Default: `900`. */
+    ::std::optional<::std::int64_t> inactivity_timeout() const { return integer_("inactivity-timeout"); }
+    /** Access policy timeout. Default: `300`. */
+    ::std::optional<::std::int64_t> access_policy_timeout() const { return integer_("access-policy-timeout"); }
+    /** Maximum session timeout. Default: `604800`. */
+    ::std::optional<::std::int64_t> max_session_timeout() const { return integer_("max-session-timeout"); }
+    /** accept-languages. */
+    ::std::optional<::std::string> accept_languages() const { return text_("accept-languages"); }
+    /** app-service. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** customization-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> customization_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("customization-group");
+    }
+    /** default-language. */
+    ::std::optional<::std::string> default_language() const { return text_("default-language"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::apm::ProfileAccess> defaults_from() const {
+        return link_<::bigip::model::apm::ProfileAccess>("defaults-from");
+    }
+    /** domain-cookie. */
+    ::std::optional<::std::string> domain_cookie() const { return text_("domain-cookie"); }
+    /** domain-mode. Default: `single-domain`. */
+    ::std::optional<::std::string> domain_mode() const { return text_("domain-mode"); }
+    /** eps-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> eps_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("eps-group");
+    }
+    /** errormap-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> errormap_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("errormap-group");
+    }
+    /** exchange-profile. */
+    ::std::optional<::std::string> exchange_profile() const { return text_("exchange-profile"); }
+    /** framework-installation-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> framework_installation_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("framework-installation-group");
+    }
+    /** general-ui-group. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationGroup> general_ui_group() const {
+        return link_<::bigip::model::apm::PolicyCustomizationGroup>("general-ui-group");
+    }
+    /** generation-action. Default: `noop`. */
     ::std::optional<::std::string> generation_action() const { return text_("generation-action"); }
-    /** httponly-cookie. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** httponly-cookie. Default: `false`. */
     ::std::optional<::std::string> httponly_cookie() const { return text_("httponly-cookie"); }
-    /** logout-uri-include. @throws bigip::not_loaded_error If the load did not read it. */
+    /** logout-uri-include. */
     ::std::optional<::std::string> logout_uri_include() const { return text_("logout-uri-include"); }
-    /** logout-uri-timeout. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** logout-uri-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> logout_uri_timeout() const { return integer_("logout-uri-timeout"); }
-    /** max-concurrent-sessions. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-concurrent-sessions. Default: `0`. */
     ::std::optional<::std::int64_t> max_concurrent_sessions() const { return integer_("max-concurrent-sessions"); }
-    /** max-concurrent-users. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-concurrent-users. Default: `0`. */
     ::std::optional<::std::int64_t> max_concurrent_users() const { return integer_("max-concurrent-users"); }
-    /** max-failure-delay. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-failure-delay. Default: `5`. */
     ::std::optional<::std::int64_t> max_failure_delay() const { return integer_("max-failure-delay"); }
-    /** max-in-progress-sessions. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-in-progress-sessions. Default: `128`. */
     ::std::optional<::std::int64_t> max_in_progress_sessions() const { return integer_("max-in-progress-sessions"); }
-    /** min-failure-delay. Default: `2`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** min-failure-delay. Default: `2`. */
     ::std::optional<::std::int64_t> min_failure_delay() const { return integer_("min-failure-delay"); }
-    /** modified-since-last-policy-sync. Default: `true`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** modified-since-last-policy-sync. Default: `true`. */
     ::std::optional<::std::string> modified_since_last_policy_sync() const {
         return text_("modified-since-last-policy-sync");
     }
-    /** ntlm-auth-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ntlm-auth-name. */
     ::std::optional<::std::string> ntlm_auth_name() const { return text_("ntlm-auth-name"); }
-    /** oauth-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oauth-profile. */
     ::std::optional<::std::string> oauth_profile() const { return text_("oauth-profile"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persistent-cookie. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistent-cookie. Default: `false`. */
     ::std::optional<::std::string> persistent_cookie() const { return text_("persistent-cookie"); }
-    /** primary-auth-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** primary-auth-service. */
     ::std::optional<::std::string> primary_auth_service() const { return text_("primary-auth-service"); }
-    /** restrict-to-single-client-ip. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** restrict-to-single-client-ip. Default: `false`. */
     ::std::optional<::std::string> restrict_to_single_client_ip() const {
         return text_("restrict-to-single-client-ip");
     }
-    /** scope. Default: `profile`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope. Default: `profile`. */
     ::std::optional<::std::string> scope() const { return text_("scope"); }
-    /** secure-cookie. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secure-cookie. Default: `true`. */
     ::std::optional<::std::string> secure_cookie() const { return text_("secure-cookie"); }
-    /** sso-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-name. */
     ::std::optional<::std::string> sso_name() const { return text_("sso-name"); }
-    /** type. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `all`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** use-http-503-on-error. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-http-503-on-error. Default: `false`. */
     ::std::optional<::std::string> use_http_503_on_error() const { return text_("use-http-503-on-error"); }
-    /** user-identity-method. Default: `http`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-identity-method. Default: `http`. */
     ::std::optional<::std::string> user_identity_method() const { return text_("user-identity-method"); }
-    /** domain-groups. @throws bigip::not_loaded_error If the load did not read it. */
+    /** domain-groups. */
     ::std::optional<::std::string> domain_groups() const { return text_("domain-groups"); }
-    /** log-settings. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> log_settings() const { return links_("log-settings"); }
+    /** log-settings. */
+    ::bigip::model::Links<::bigip::model::apm::LogSetting> log_settings() const {
+        return links_<::bigip::model::apm::LogSetting>("log-settings");
+    }
 };
 
 /**
- * The changes to one `apm/profile/access` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `apm/profile/access` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class ProfileAccessEdit : public ::bigip::model::Edit {
   public:
@@ -5142,176 +5424,413 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    ProfileAccessEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "ProfileAccessEdit", ::std::move(path)) {}
-    /** Sets `access-policy`. */
-    void access_policy(::std::string_view value) { assign_("access-policy", ::bigip::Value(value)); }
+    ProfileAccessEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Access policy. */
+    ProfileAccessEdit &access_policy(const ::bigip::model::Named<::bigip::model::apm::PolicyAccessPolicy> &target) {
+        assign_("access-policy", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `access-policy` back its default. */
-    void clear_access_policy() { unset_("access-policy"); }
-    /** Sets `inactivity-timeout`. */
-    void inactivity_timeout(::std::int64_t value) { assign_("inactivity-timeout", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_access_policy() {
+        unset_("access-policy");
+        return *this;
+    }
+    /** Inactivity timeout. Default: `900`. */
+    ProfileAccessEdit &inactivity_timeout(::std::int64_t value) {
+        assign_("inactivity-timeout", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `inactivity-timeout` back its default. */
-    void clear_inactivity_timeout() { unset_("inactivity-timeout"); }
-    /** Sets `access-policy-timeout`. */
-    void access_policy_timeout(::std::int64_t value) { assign_("access-policy-timeout", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_inactivity_timeout() {
+        unset_("inactivity-timeout");
+        return *this;
+    }
+    /** Access policy timeout. Default: `300`. */
+    ProfileAccessEdit &access_policy_timeout(::std::int64_t value) {
+        assign_("access-policy-timeout", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `access-policy-timeout` back its default. */
-    void clear_access_policy_timeout() { unset_("access-policy-timeout"); }
-    /** Sets `max-session-timeout`. */
-    void max_session_timeout(::std::int64_t value) { assign_("max-session-timeout", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_access_policy_timeout() {
+        unset_("access-policy-timeout");
+        return *this;
+    }
+    /** Maximum session timeout. Default: `604800`. */
+    ProfileAccessEdit &max_session_timeout(::std::int64_t value) {
+        assign_("max-session-timeout", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-session-timeout` back its default. */
-    void clear_max_session_timeout() { unset_("max-session-timeout"); }
-    /** Sets `accept-languages`. */
-    void accept_languages(::std::string_view value) { assign_("accept-languages", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_max_session_timeout() {
+        unset_("max-session-timeout");
+        return *this;
+    }
+    /** accept-languages. */
+    ProfileAccessEdit &accept_languages(::std::string_view value) {
+        assign_("accept-languages", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `accept-languages` back its default. */
-    void clear_accept_languages() { unset_("accept-languages"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_accept_languages() {
+        unset_("accept-languages");
+        return *this;
+    }
+    /** app-service. */
+    ProfileAccessEdit &app_service(::std::string_view value) {
+        assign_("app-service", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `customization-group`. */
-    void customization_group(::std::string_view value) { assign_("customization-group", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_app_service() {
+        unset_("app-service");
+        return *this;
+    }
+    /** customization-group. */
+    ProfileAccessEdit &
+    customization_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("customization-group", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `customization-group` back its default. */
-    void clear_customization_group() { unset_("customization-group"); }
-    /** Sets `default-language`. */
-    void default_language(::std::string_view value) { assign_("default-language", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_customization_group() {
+        unset_("customization-group");
+        return *this;
+    }
+    /** default-language. */
+    ProfileAccessEdit &default_language(::std::string_view value) {
+        assign_("default-language", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `default-language` back its default. */
-    void clear_default_language() { unset_("default-language"); }
-    /** Sets `defaults-from`. */
-    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_default_language() {
+        unset_("default-language");
+        return *this;
+    }
+    /** defaults-from. */
+    ProfileAccessEdit &defaults_from(const ::bigip::model::Named<::bigip::model::apm::ProfileAccess> &target) {
+        assign_("defaults-from", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `defaults-from` back its default. */
-    void clear_defaults_from() { unset_("defaults-from"); }
-    /** Sets `domain-cookie`. */
-    void domain_cookie(::std::string_view value) { assign_("domain-cookie", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_defaults_from() {
+        unset_("defaults-from");
+        return *this;
+    }
+    /** domain-cookie. */
+    ProfileAccessEdit &domain_cookie(::std::string_view value) {
+        assign_("domain-cookie", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `domain-cookie` back its default. */
-    void clear_domain_cookie() { unset_("domain-cookie"); }
-    /** Sets `domain-mode`. */
-    void domain_mode(::std::string_view value) { assign_("domain-mode", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_domain_cookie() {
+        unset_("domain-cookie");
+        return *this;
+    }
+    /** domain-mode. Default: `single-domain`. */
+    ProfileAccessEdit &domain_mode(::std::string_view value) {
+        assign_("domain-mode", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `domain-mode` back its default. */
-    void clear_domain_mode() { unset_("domain-mode"); }
-    /** Sets `eps-group`. */
-    void eps_group(::std::string_view value) { assign_("eps-group", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_domain_mode() {
+        unset_("domain-mode");
+        return *this;
+    }
+    /** eps-group. */
+    ProfileAccessEdit &eps_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("eps-group", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `eps-group` back its default. */
-    void clear_eps_group() { unset_("eps-group"); }
-    /** Sets `errormap-group`. */
-    void errormap_group(::std::string_view value) { assign_("errormap-group", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_eps_group() {
+        unset_("eps-group");
+        return *this;
+    }
+    /** errormap-group. */
+    ProfileAccessEdit &
+    errormap_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("errormap-group", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `errormap-group` back its default. */
-    void clear_errormap_group() { unset_("errormap-group"); }
-    /** Sets `exchange-profile`. */
-    void exchange_profile(::std::string_view value) { assign_("exchange-profile", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_errormap_group() {
+        unset_("errormap-group");
+        return *this;
+    }
+    /** exchange-profile. */
+    ProfileAccessEdit &exchange_profile(::std::string_view value) {
+        assign_("exchange-profile", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `exchange-profile` back its default. */
-    void clear_exchange_profile() { unset_("exchange-profile"); }
-    /** Sets `framework-installation-group`. */
-    void framework_installation_group(::std::string_view value) {
-        assign_("framework-installation-group", ::bigip::Value(value));
+    ProfileAccessEdit &clear_exchange_profile() {
+        unset_("exchange-profile");
+        return *this;
+    }
+    /** framework-installation-group. */
+    ProfileAccessEdit &
+    framework_installation_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("framework-installation-group", ::bigip::Value(target.name()));
+        return *this;
     }
     /** Gives `framework-installation-group` back its default. */
-    void clear_framework_installation_group() { unset_("framework-installation-group"); }
-    /** Sets `general-ui-group`. */
-    void general_ui_group(::std::string_view value) { assign_("general-ui-group", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_framework_installation_group() {
+        unset_("framework-installation-group");
+        return *this;
+    }
+    /** general-ui-group. */
+    ProfileAccessEdit &
+    general_ui_group(const ::bigip::model::Named<::bigip::model::apm::PolicyCustomizationGroup> &target) {
+        assign_("general-ui-group", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `general-ui-group` back its default. */
-    void clear_general_ui_group() { unset_("general-ui-group"); }
-    /** Sets `generation-action`. */
-    void generation_action(::std::string_view value) { assign_("generation-action", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_general_ui_group() {
+        unset_("general-ui-group");
+        return *this;
+    }
+    /** generation-action. Default: `noop`. */
+    ProfileAccessEdit &generation_action(::std::string_view value) {
+        assign_("generation-action", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `generation-action` back its default. */
-    void clear_generation_action() { unset_("generation-action"); }
-    /** Sets `httponly-cookie`. */
-    void httponly_cookie(::std::string_view value) { assign_("httponly-cookie", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_generation_action() {
+        unset_("generation-action");
+        return *this;
+    }
+    /** httponly-cookie. Default: `false`. */
+    ProfileAccessEdit &httponly_cookie(::std::string_view value) {
+        assign_("httponly-cookie", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `httponly-cookie` back its default. */
-    void clear_httponly_cookie() { unset_("httponly-cookie"); }
-    /** Sets `logout-uri-include`. */
-    void logout_uri_include(::std::string_view value) { assign_("logout-uri-include", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_httponly_cookie() {
+        unset_("httponly-cookie");
+        return *this;
+    }
+    /** logout-uri-include. */
+    ProfileAccessEdit &logout_uri_include(::std::string_view value) {
+        assign_("logout-uri-include", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `logout-uri-include` back its default. */
-    void clear_logout_uri_include() { unset_("logout-uri-include"); }
-    /** Sets `logout-uri-timeout`. */
-    void logout_uri_timeout(::std::int64_t value) { assign_("logout-uri-timeout", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_logout_uri_include() {
+        unset_("logout-uri-include");
+        return *this;
+    }
+    /** logout-uri-timeout. Default: `5`. */
+    ProfileAccessEdit &logout_uri_timeout(::std::int64_t value) {
+        assign_("logout-uri-timeout", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `logout-uri-timeout` back its default. */
-    void clear_logout_uri_timeout() { unset_("logout-uri-timeout"); }
-    /** Sets `max-concurrent-sessions`. */
-    void max_concurrent_sessions(::std::int64_t value) { assign_("max-concurrent-sessions", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_logout_uri_timeout() {
+        unset_("logout-uri-timeout");
+        return *this;
+    }
+    /** max-concurrent-sessions. Default: `0`. */
+    ProfileAccessEdit &max_concurrent_sessions(::std::int64_t value) {
+        assign_("max-concurrent-sessions", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-concurrent-sessions` back its default. */
-    void clear_max_concurrent_sessions() { unset_("max-concurrent-sessions"); }
-    /** Sets `max-concurrent-users`. */
-    void max_concurrent_users(::std::int64_t value) { assign_("max-concurrent-users", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_max_concurrent_sessions() {
+        unset_("max-concurrent-sessions");
+        return *this;
+    }
+    /** max-concurrent-users. Default: `0`. */
+    ProfileAccessEdit &max_concurrent_users(::std::int64_t value) {
+        assign_("max-concurrent-users", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-concurrent-users` back its default. */
-    void clear_max_concurrent_users() { unset_("max-concurrent-users"); }
-    /** Sets `max-failure-delay`. */
-    void max_failure_delay(::std::int64_t value) { assign_("max-failure-delay", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_max_concurrent_users() {
+        unset_("max-concurrent-users");
+        return *this;
+    }
+    /** max-failure-delay. Default: `5`. */
+    ProfileAccessEdit &max_failure_delay(::std::int64_t value) {
+        assign_("max-failure-delay", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-failure-delay` back its default. */
-    void clear_max_failure_delay() { unset_("max-failure-delay"); }
-    /** Sets `max-in-progress-sessions`. */
-    void max_in_progress_sessions(::std::int64_t value) { assign_("max-in-progress-sessions", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_max_failure_delay() {
+        unset_("max-failure-delay");
+        return *this;
+    }
+    /** max-in-progress-sessions. Default: `128`. */
+    ProfileAccessEdit &max_in_progress_sessions(::std::int64_t value) {
+        assign_("max-in-progress-sessions", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `max-in-progress-sessions` back its default. */
-    void clear_max_in_progress_sessions() { unset_("max-in-progress-sessions"); }
-    /** Sets `min-failure-delay`. */
-    void min_failure_delay(::std::int64_t value) { assign_("min-failure-delay", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_max_in_progress_sessions() {
+        unset_("max-in-progress-sessions");
+        return *this;
+    }
+    /** min-failure-delay. Default: `2`. */
+    ProfileAccessEdit &min_failure_delay(::std::int64_t value) {
+        assign_("min-failure-delay", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `min-failure-delay` back its default. */
-    void clear_min_failure_delay() { unset_("min-failure-delay"); }
-    /** Sets `modified-since-last-policy-sync`. */
-    void modified_since_last_policy_sync(::std::string_view value) {
+    ProfileAccessEdit &clear_min_failure_delay() {
+        unset_("min-failure-delay");
+        return *this;
+    }
+    /** modified-since-last-policy-sync. Default: `true`. */
+    ProfileAccessEdit &modified_since_last_policy_sync(::std::string_view value) {
         assign_("modified-since-last-policy-sync", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `modified-since-last-policy-sync` back its default. */
-    void clear_modified_since_last_policy_sync() { unset_("modified-since-last-policy-sync"); }
-    /** Sets `ntlm-auth-name`. */
-    void ntlm_auth_name(::std::string_view value) { assign_("ntlm-auth-name", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_modified_since_last_policy_sync() {
+        unset_("modified-since-last-policy-sync");
+        return *this;
+    }
+    /** ntlm-auth-name. */
+    ProfileAccessEdit &ntlm_auth_name(::std::string_view value) {
+        assign_("ntlm-auth-name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `ntlm-auth-name` back its default. */
-    void clear_ntlm_auth_name() { unset_("ntlm-auth-name"); }
-    /** Sets `oauth-profile`. */
-    void oauth_profile(::std::string_view value) { assign_("oauth-profile", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_ntlm_auth_name() {
+        unset_("ntlm-auth-name");
+        return *this;
+    }
+    /** oauth-profile. */
+    ProfileAccessEdit &oauth_profile(::std::string_view value) {
+        assign_("oauth-profile", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `oauth-profile` back its default. */
-    void clear_oauth_profile() { unset_("oauth-profile"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_oauth_profile() {
+        unset_("oauth-profile");
+        return *this;
+    }
+    /** tm-partition. */
+    ProfileAccessEdit &tm_partition(::std::string_view value) {
+        assign_("tm-partition", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
-    /** Sets `persistent-cookie`. */
-    void persistent_cookie(::std::string_view value) { assign_("persistent-cookie", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_tm_partition() {
+        unset_("tm-partition");
+        return *this;
+    }
+    /** persistent-cookie. Default: `false`. */
+    ProfileAccessEdit &persistent_cookie(::std::string_view value) {
+        assign_("persistent-cookie", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `persistent-cookie` back its default. */
-    void clear_persistent_cookie() { unset_("persistent-cookie"); }
-    /** Sets `primary-auth-service`. */
-    void primary_auth_service(::std::string_view value) { assign_("primary-auth-service", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_persistent_cookie() {
+        unset_("persistent-cookie");
+        return *this;
+    }
+    /** primary-auth-service. */
+    ProfileAccessEdit &primary_auth_service(::std::string_view value) {
+        assign_("primary-auth-service", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `primary-auth-service` back its default. */
-    void clear_primary_auth_service() { unset_("primary-auth-service"); }
-    /** Sets `restrict-to-single-client-ip`. */
-    void restrict_to_single_client_ip(::std::string_view value) {
+    ProfileAccessEdit &clear_primary_auth_service() {
+        unset_("primary-auth-service");
+        return *this;
+    }
+    /** restrict-to-single-client-ip. Default: `false`. */
+    ProfileAccessEdit &restrict_to_single_client_ip(::std::string_view value) {
         assign_("restrict-to-single-client-ip", ::bigip::Value(value));
+        return *this;
     }
     /** Gives `restrict-to-single-client-ip` back its default. */
-    void clear_restrict_to_single_client_ip() { unset_("restrict-to-single-client-ip"); }
-    /** Sets `scope`. */
-    void scope(::std::string_view value) { assign_("scope", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_restrict_to_single_client_ip() {
+        unset_("restrict-to-single-client-ip");
+        return *this;
+    }
+    /** scope. Default: `profile`. */
+    ProfileAccessEdit &scope(::std::string_view value) {
+        assign_("scope", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `scope` back its default. */
-    void clear_scope() { unset_("scope"); }
-    /** Sets `secure-cookie`. */
-    void secure_cookie(::std::string_view value) { assign_("secure-cookie", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_scope() {
+        unset_("scope");
+        return *this;
+    }
+    /** secure-cookie. Default: `true`. */
+    ProfileAccessEdit &secure_cookie(::std::string_view value) {
+        assign_("secure-cookie", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `secure-cookie` back its default. */
-    void clear_secure_cookie() { unset_("secure-cookie"); }
-    /** Sets `sso-name`. */
-    void sso_name(::std::string_view value) { assign_("sso-name", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_secure_cookie() {
+        unset_("secure-cookie");
+        return *this;
+    }
+    /** sso-name. */
+    ProfileAccessEdit &sso_name(::std::string_view value) {
+        assign_("sso-name", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `sso-name` back its default. */
-    void clear_sso_name() { unset_("sso-name"); }
-    /** Sets `type`. */
-    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_sso_name() {
+        unset_("sso-name");
+        return *this;
+    }
+    /** type. Default: `all`. */
+    ProfileAccessEdit &type(::std::string_view value) {
+        assign_("type", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `type` back its default. */
-    void clear_type() { unset_("type"); }
-    /** Sets `use-http-503-on-error`. */
-    void use_http_503_on_error(::std::string_view value) { assign_("use-http-503-on-error", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_type() {
+        unset_("type");
+        return *this;
+    }
+    /** use-http-503-on-error. Default: `false`. */
+    ProfileAccessEdit &use_http_503_on_error(::std::string_view value) {
+        assign_("use-http-503-on-error", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `use-http-503-on-error` back its default. */
-    void clear_use_http_503_on_error() { unset_("use-http-503-on-error"); }
-    /** Sets `user-identity-method`. */
-    void user_identity_method(::std::string_view value) { assign_("user-identity-method", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_use_http_503_on_error() {
+        unset_("use-http-503-on-error");
+        return *this;
+    }
+    /** user-identity-method. Default: `http`. */
+    ProfileAccessEdit &user_identity_method(::std::string_view value) {
+        assign_("user-identity-method", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `user-identity-method` back its default. */
-    void clear_user_identity_method() { unset_("user-identity-method"); }
-    /** Sets `domain-groups`. */
-    void domain_groups(::std::string_view value) { assign_("domain-groups", ::bigip::Value(value)); }
+    ProfileAccessEdit &clear_user_identity_method() {
+        unset_("user-identity-method");
+        return *this;
+    }
+    /** domain-groups. */
+    ProfileAccessEdit &domain_groups(::std::string_view value) {
+        assign_("domain-groups", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `domain-groups` back its default. */
-    void clear_domain_groups() { unset_("domain-groups"); }
-    /** Sets `log-settings`. */
-    void log_settings(const ::std::vector<::std::string_view> &names) {
-        assign_("log-settings", ::bigip::model::detail::names_value(names));
+    ProfileAccessEdit &clear_domain_groups() {
+        unset_("domain-groups");
+        return *this;
+    }
+    /** log-settings. */
+    ProfileAccessEdit &
+    log_settings(const ::std::vector<::bigip::model::Named<::bigip::model::apm::LogSetting>> &targets) {
+        links_<::bigip::model::apm::LogSetting>("log-settings", targets);
+        return *this;
     }
     /** Gives `log-settings` back its default. */
-    void clear_log_settings() { unset_("log-settings"); }
+    ProfileAccessEdit &clear_log_settings() {
+        unset_("log-settings");
+        return *this;
+    }
 };
 
 /**
@@ -5319,15 +5838,15 @@ class ProfileAccessEdit : public ::bigip::model::Edit {
  *
  * Kind `apm/profile/access/domain-groups`. Access: refer.
  */
-class ProfileAccessDomainGroup : public ::bigip::model::Object {
+class ProfileAccessDomainGroup : public ::bigip::model::Typed<ProfileAccessDomainGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/access/domain-groups";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileAccessDomainGroup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileAccessDomainGroup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAccessDomainGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAccessDomainGroup>(::std::move(view), observation) {}
 };
 
 /**
@@ -5335,78 +5854,89 @@ class ProfileAccessDomainGroup : public ::bigip::model::Object {
  *
  * Kind `apm/profile/connectivity`. Access: read.
  */
-class ProfileConnectivity : public ::bigip::model::Object {
+class ProfileConnectivity : public ::bigip::model::Typed<ProfileConnectivity> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/connectivity";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileConnectivity(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileConnectivity") {}
-    /** adaptive-compression. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivity>(::std::move(view), observation) {}
+    /** adaptive-compression. Default: `enabled`. */
     ::std::optional<::std::string> adaptive_compression() const { return text_("adaptive-compression"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** citrix-client-bundle. Default: `default-citrix-client-bundle`. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<::std::string> citrix_client_bundle() const { return text_("citrix-client-bundle"); }
-    /** compress-buffer-size. Default: `4096`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** citrix-client-bundle. Default: `default-citrix-client-bundle`. */
+    ::bigip::model::Link<::bigip::model::apm::ResourceRemoteDesktopCitrixClientBundle> citrix_client_bundle() const {
+        return link_<::bigip::model::apm::ResourceRemoteDesktopCitrixClientBundle>("citrix-client-bundle");
+    }
+    /** compress-buffer-size. Default: `4096`. */
     ::std::optional<::std::int64_t> compress_buffer_size() const { return integer_("compress-buffer-size"); }
-    /** compress-cpu-saver. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-cpu-saver. Default: `true`. */
     ::std::optional<::std::string> compress_cpu_saver() const { return text_("compress-cpu-saver"); }
-    /** compress-cpu-saver-high. Default: `90`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-cpu-saver-high. Default: `90`. */
     ::std::optional<::std::int64_t> compress_cpu_saver_high() const { return integer_("compress-cpu-saver-high"); }
-    /** compress-cpu-saver-low. Default: `75`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-cpu-saver-low. Default: `75`. */
     ::std::optional<::std::int64_t> compress_cpu_saver_low() const { return integer_("compress-cpu-saver-low"); }
-    /** compress-gzip-level. Default: `6`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-gzip-level. Default: `6`. */
     ::std::optional<::std::int64_t> compress_gzip_level() const { return integer_("compress-gzip-level"); }
-    /** compress-gzip-memlevel. Default: `8192`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-gzip-memlevel. Default: `8192`. */
     ::std::optional<::std::int64_t> compress_gzip_memlevel() const { return integer_("compress-gzip-memlevel"); }
-    /** compress-gzip-window-size. Default: `16384`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-gzip-window-size. Default: `16384`. */
     ::std::optional<::std::int64_t> compress_gzip_window_size() const { return integer_("compress-gzip-window-size"); }
-    /** compress-ingress. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-ingress. Default: `false`. */
     ::std::optional<::std::string> compress_ingress() const { return text_("compress-ingress"); }
-    /** compress-preferred-method. Default: `zlib`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compress-preferred-method. Default: `zlib`. */
     ::std::optional<::std::string> compress_preferred_method() const { return text_("compress-preferred-method"); }
-    /** compression. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compression. Default: `enabled`. */
     ::std::optional<::std::string> compression() const { return text_("compression"); }
-    /** compression-codecs. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> compression_codecs() const { return text_("compression-codecs"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compression-codecs. */
+    ::std::optional<::std::vector<::std::string>> compression_codecs() const {
+        return list_<::std::string>("compression-codecs");
+    }
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** deflate-compression-level. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** deflate-compression-level. Default: `1`. */
     ::std::optional<::std::int64_t> deflate_compression_level() const { return integer_("deflate-compression-level"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** fec-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fec-name. */
     ::std::optional<::std::string> fec_name() const { return text_("fec-name"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** tunnel-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tunnel-name. */
     ::std::optional<::std::string> tunnel_name() const { return text_("tunnel-name"); }
-    /** client-policy. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-policy. */
     ::std::optional<::std::string> client_policy() const { return text_("client-policy"); }
+    /** allow-tls-fallback. */
+    ::std::optional<::std::string> allow_tls_fallback() const { return text_("allow-tls-fallback"); }
+    /** apm-clients-log-level. */
+    ::std::optional<::std::string> apm_clients_log_level() const { return text_("apm-clients-log-level"); }
+    /** vpn-profile-type. */
+    ::std::optional<::std::string> vpn_profile_type() const { return text_("vpn-profile-type"); }
 };
 
 /**
  * apm/profile/connectivity/client-policy.
  *
- * Kind `apm/profile/connectivity/client-policy`. Access: refer.
+ * Kind `apm/profile/connectivity/client-policy`. Access: read.
  */
-class ProfileConnectivityClientPolicy : public ::bigip::model::Object {
+class ProfileConnectivityClientPolicy : public ::bigip::model::Typed<ProfileConnectivityClientPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileConnectivityClientPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileConnectivityClientPolicy") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicy>(::std::move(view), observation) {}
+    /** location-specific. */
+    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
 };
 
 /**
@@ -5414,17 +5944,18 @@ class ProfileConnectivityClientPolicy : public ::bigip::model::Object {
  *
  * Kind `apm/profile/eca`. Access: read.
  */
-class ProfileEca : public ::bigip::model::Object {
+class ProfileEca : public ::bigip::model::Typed<ProfileEca> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/eca";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileEca(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileEca") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileEca(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileEca>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5433,61 +5964,60 @@ class ProfileEca : public ::bigip::model::Object {
  *
  * Kind `apm/profile/exchange`. Access: read.
  */
-class ProfileExchange : public ::bigip::model::Object {
+class ProfileExchange : public ::bigip::model::Typed<ProfileExchange> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/exchange";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileExchange(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileExchange") {}
-    /** active-sync-auth-type. Default: `basic`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileExchange(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileExchange>(::std::move(view), observation) {}
+    /** active-sync-auth-type. Default: `basic`. */
     ::std::optional<::std::string> active_sync_auth_type() const { return text_("active-sync-auth-type"); }
-    /** active-sync-sso-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** active-sync-sso-config. */
     ::std::optional<::std::string> active_sync_sso_config() const { return text_("active-sync-sso-config"); }
-    /** active-sync-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** active-sync-url. */
     ::std::optional<::std::string> active_sync_url() const { return text_("active-sync-url"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-discover-auth-type. Default: `basic`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-discover-auth-type. Default: `basic`. */
     ::std::optional<::std::string> auto_discover_auth_type() const { return text_("auto-discover-auth-type"); }
-    /** auto-discover-sso-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-discover-sso-config. */
     ::std::optional<::std::string> auto_discover_sso_config() const { return text_("auto-discover-sso-config"); }
-    /** auto-discover-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-discover-url. */
     ::std::optional<::std::string> auto_discover_url() const { return text_("auto-discover-url"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ntlm-auth-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ntlm-auth-name. */
     ::std::optional<::std::string> ntlm_auth_name() const { return text_("ntlm-auth-name"); }
-    /** offline-address-book-auth-type. Default: `basic`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** offline-address-book-auth-type. Default: `basic`. */
     ::std::optional<::std::string> offline_address_book_auth_type() const {
         return text_("offline-address-book-auth-type");
     }
-    /** offline-address-book-sso-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** offline-address-book-sso-config. */
     ::std::optional<::std::string> offline_address_book_sso_config() const {
         return text_("offline-address-book-sso-config");
     }
-    /** offline-address-book-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** offline-address-book-url. */
     ::std::optional<::std::string> offline_address_book_url() const { return text_("offline-address-book-url"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** rpc-over-http-auth-type. Default: `basic`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rpc-over-http-auth-type. Default: `basic`. */
     ::std::optional<::std::string> rpc_over_http_auth_type() const { return text_("rpc-over-http-auth-type"); }
-    /** rpc-over-http-sso-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rpc-over-http-sso-config. */
     ::std::optional<::std::string> rpc_over_http_sso_config() const { return text_("rpc-over-http-sso-config"); }
-    /** rpc-over-http-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rpc-over-http-url. */
     ::std::optional<::std::string> rpc_over_http_url() const { return text_("rpc-over-http-url"); }
-    /** user-agent-pattern-for-utf8. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-agent-pattern-for-utf8. */
     ::std::optional<::std::string> user_agent_pattern_for_utf8() const { return text_("user-agent-pattern-for-utf8"); }
-    /** web-service-auth-type. Default: `basic`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** web-service-auth-type. Default: `basic`. */
     ::std::optional<::std::string> web_service_auth_type() const { return text_("web-service-auth-type"); }
-    /** web-service-sso-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** web-service-sso-config. */
     ::std::optional<::std::string> web_service_sso_config() const { return text_("web-service-sso-config"); }
-    /** web-service-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** web-service-url. */
     ::std::optional<::std::string> web_service_url() const { return text_("web-service-url"); }
 };
 
@@ -5496,54 +6026,136 @@ class ProfileExchange : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth`. Access: read.
  */
-class ProfileOauth : public ::bigip::model::Object {
+class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauth(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauth") {}
-    /** access-token-lifetime. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauth>(::std::move(view), observation) {}
+    /** access-token-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> access_token_lifetime() const { return integer_("access-token-lifetime"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auth-code-lifetime. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-code-lifetime. Default: `5`. */
     ::std::optional<::std::int64_t> auth_code_lifetime() const { return integer_("auth-code-lifetime"); }
-    /** auth-url. Default: `/f5-oauth2/v1/authorize`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-url. Default: `/f5-oauth2/v1/authorize`. */
     ::std::optional<::std::string> auth_url() const { return text_("auth-url"); }
-    /** db-instance. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> db_instance() const { return text_("db-instance"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    /** db-instance. */
+    ::bigip::model::Link<::bigip::model::apm::OauthDbInstance> db_instance() const {
+        return link_<::bigip::model::apm::OauthDbInstance>("db-instance");
+    }
+    /** defaults-from. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** generate-refresh-token. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** generate-refresh-token. Default: `true`. */
     ::std::optional<::std::string> generate_refresh_token() const { return text_("generate-refresh-token"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** per-user-token-limit. Default: `255`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** per-user-token-limit. Default: `255`. */
     ::std::optional<::std::int64_t> per_user_token_limit() const { return integer_("per-user-token-limit"); }
-    /** refresh-token-lifetime. Default: `480`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-lifetime. Default: `480`. */
     ::std::optional<::std::int64_t> refresh_token_lifetime() const { return integer_("refresh-token-lifetime"); }
-    /** refresh-token-usage-limit. Default: `64`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** refresh-token-usage-limit. Default: `64`. */
     ::std::optional<::std::int64_t> refresh_token_usage_limit() const { return integer_("refresh-token-usage-limit"); }
-    /** reuse-access-token. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reuse-access-token. Default: `false`. */
     ::std::optional<::std::string> reuse_access_token() const { return text_("reuse-access-token"); }
-    /** reuse-refresh-token. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reuse-refresh-token. Default: `false`. */
     ::std::optional<::std::string> reuse_refresh_token() const { return text_("reuse-refresh-token"); }
-    /** token-introspection-url. Default: `/f5-oauth2/v1/introspect`. @throws bigip::not_loaded_error If the load did
-     * not read it. */
+    /** token-introspection-url. Default: `/f5-oauth2/v1/introspect`. */
     ::std::optional<::std::string> token_introspection_url() const { return text_("token-introspection-url"); }
-    /** token-issuance-url. Default: `/f5-oauth2/v1/token`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** token-issuance-url. Default: `/f5-oauth2/v1/token`. */
     ::std::optional<::std::string> token_issuance_url() const { return text_("token-issuance-url"); }
-    /** token-revocation-url. Default: `/f5-oauth2/v1/revoke`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** token-revocation-url. Default: `/f5-oauth2/v1/revoke`. */
     ::std::optional<::std::string> token_revocation_url() const { return text_("token-revocation-url"); }
-    /** client-apps. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> client_apps() const { return links_("client-apps"); }
-    /** resource-servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> resource_servers() const { return links_("resource-servers"); }
+    /** client-apps. */
+    ::bigip::model::Links<::bigip::model::apm::OauthOauthClientApp> client_apps() const {
+        return links_<::bigip::model::apm::OauthOauthClientApp>("client-apps");
+    }
+    /** resource-servers. */
+    ::bigip::model::Links<::bigip::model::apm::OauthOauthResourceServer> resource_servers() const {
+        return links_<::bigip::model::apm::OauthOauthResourceServer>("resource-servers");
+    }
+    /** allow-plain-code-challenge. */
+    ::std::optional<::std::string> allow_plain_code_challenge() const { return text_("allow-plain-code-challenge"); }
+    /** client-registration-url. */
+    ::std::optional<::std::string> client_registration_url() const { return text_("client-registration-url"); }
+    /** dynamic-client-auth-type-cert. */
+    ::std::optional<::std::string> dynamic_client_auth_type_cert() const {
+        return text_("dynamic-client-auth-type-cert");
+    }
+    /** dynamic-client-auth-type-none. */
+    ::std::optional<::std::string> dynamic_client_auth_type_none() const {
+        return text_("dynamic-client-auth-type-none");
+    }
+    /** dynamic-client-grant-code. */
+    ::std::optional<::std::string> dynamic_client_grant_code() const { return text_("dynamic-client-grant-code"); }
+    /** dynamic-client-openid-connect. */
+    ::std::optional<::std::string> dynamic_client_openid_connect() const {
+        return text_("dynamic-client-openid-connect");
+    }
+    /** dynamic-client-registration. */
+    ::std::optional<::std::string> dynamic_client_registration() const { return text_("dynamic-client-registration"); }
+    /** dynamic-client-scopes. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthDynamicClientScope> dynamic_client_scopes() const {
+        return parts_<::bigip::model::apm::ProfileOauthDynamicClientScope>("dynamic-client-scopes",
+                                                                           "apm/profile/oauth/dynamic-client-scopes");
+    }
+    /** dynamic-client-secret-expires-in. */
+    ::std::optional<::std::int64_t> dynamic_client_secret_expires_in() const {
+        return integer_("dynamic-client-secret-expires-in");
+    }
+    /** iat-client-apps. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthIatClientApp> iat_client_apps() const {
+        return parts_<::bigip::model::apm::ProfileOauthIatClientApp>("iat-client-apps",
+                                                                     "apm/profile/oauth/iat-client-apps");
+    }
+    /** id-token-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthIdTokenClaim> id_token_claims() const {
+        return parts_<::bigip::model::apm::ProfileOauthIdTokenClaim>("id-token-claims",
+                                                                     "apm/profile/oauth/id-token-claims");
+    }
+    /** id-token-lifetime. */
+    ::std::optional<::std::int64_t> id_token_lifetime() const { return integer_("id-token-lifetime"); }
+    /** ignore-expired-cert. */
+    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    /** jwks-url. */
+    ::std::optional<::std::string> jwks_url() const { return text_("jwks-url"); }
+    /** jwt-access-token-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthJwtAccessTokenClaim> jwt_access_token_claims() const {
+        return parts_<::bigip::model::apm::ProfileOauthJwtAccessTokenClaim>(
+            "jwt-access-token-claims", "apm/profile/oauth/jwt-access-token-claims");
+    }
+    /** jwt-access-token-lifetime. */
+    ::std::optional<::std::int64_t> jwt_access_token_lifetime() const { return integer_("jwt-access-token-lifetime"); }
+    /** jwt-ec-signature-format. */
+    ::std::optional<::std::string> jwt_ec_signature_format() const { return text_("jwt-ec-signature-format"); }
+    /** jwt-refresh-token-lifetime. */
+    ::std::optional<::std::int64_t> jwt_refresh_token_lifetime() const {
+        return integer_("jwt-refresh-token-lifetime");
+    }
+    /** jwt-type. */
+    ::std::optional<::std::string> jwt_type() const { return text_("jwt-type"); }
+    /** openid-cfg-url. */
+    ::std::optional<::std::string> openid_cfg_url() const { return text_("openid-cfg-url"); }
+    /** openid-connect. */
+    ::std::optional<::std::string> openid_connect() const { return text_("openid-connect"); }
+    /** require-pkce. */
+    ::std::optional<::std::string> require_pkce() const { return text_("require-pkce"); }
+    /** rotation-keys. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthRotationKey> rotation_keys() const {
+        return parts_<::bigip::model::apm::ProfileOauthRotationKey>("rotation-keys", "apm/profile/oauth/rotation-keys");
+    }
+    /** subject. */
+    ::std::optional<::std::string> subject() const { return text_("subject"); }
+    /** userinfo-claims. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileOauthUserinfoClaim> userinfo_claims() const {
+        return parts_<::bigip::model::apm::ProfileOauthUserinfoClaim>("userinfo-claims",
+                                                                      "apm/profile/oauth/userinfo-claims");
+    }
+    /** userinfo-url. */
+    ::std::optional<::std::string> userinfo_url() const { return text_("userinfo-url"); }
 };
 
 /**
@@ -5551,15 +6163,15 @@ class ProfileOauth : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/client-apps`. Access: refer.
  */
-class ProfileOauthClientApp : public ::bigip::model::Object {
+class ProfileOauthClientApp : public ::bigip::model::Typed<ProfileOauthClientApp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/client-apps";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthClientApp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthClientApp") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthClientApp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthClientApp>(::std::move(view), observation) {}
 };
 
 /**
@@ -5567,15 +6179,15 @@ class ProfileOauthClientApp : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
  */
-class ProfileOauthDynamicClientScope : public ::bigip::model::Object {
+class ProfileOauthDynamicClientScope : public ::bigip::model::Typed<ProfileOauthDynamicClientScope> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/dynamic-client-scopes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthDynamicClientScope(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthDynamicClientScope") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthDynamicClientScope(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthDynamicClientScope>(::std::move(view), observation) {}
 };
 
 /**
@@ -5583,15 +6195,15 @@ class ProfileOauthDynamicClientScope : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
  */
-class ProfileOauthIatClientApp : public ::bigip::model::Object {
+class ProfileOauthIatClientApp : public ::bigip::model::Typed<ProfileOauthIatClientApp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/iat-client-apps";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthIatClientApp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthIatClientApp") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthIatClientApp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthIatClientApp>(::std::move(view), observation) {}
 };
 
 /**
@@ -5599,15 +6211,15 @@ class ProfileOauthIatClientApp : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/id-token-claims`. Access: refer.
  */
-class ProfileOauthIdTokenClaim : public ::bigip::model::Object {
+class ProfileOauthIdTokenClaim : public ::bigip::model::Typed<ProfileOauthIdTokenClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/id-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthIdTokenClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthIdTokenClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthIdTokenClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthIdTokenClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -5615,15 +6227,15 @@ class ProfileOauthIdTokenClaim : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
  */
-class ProfileOauthJwtAccessTokenClaim : public ::bigip::model::Object {
+class ProfileOauthJwtAccessTokenClaim : public ::bigip::model::Typed<ProfileOauthJwtAccessTokenClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/jwt-access-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthJwtAccessTokenClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthJwtAccessTokenClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthJwtAccessTokenClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthJwtAccessTokenClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -5631,15 +6243,15 @@ class ProfileOauthJwtAccessTokenClaim : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/resource-servers`. Access: refer.
  */
-class ProfileOauthResourceServer : public ::bigip::model::Object {
+class ProfileOauthResourceServer : public ::bigip::model::Typed<ProfileOauthResourceServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/resource-servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthResourceServer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthResourceServer") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthResourceServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthResourceServer>(::std::move(view), observation) {}
 };
 
 /**
@@ -5647,15 +6259,15 @@ class ProfileOauthResourceServer : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/rotation-keys`. Access: refer.
  */
-class ProfileOauthRotationKey : public ::bigip::model::Object {
+class ProfileOauthRotationKey : public ::bigip::model::Typed<ProfileOauthRotationKey> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/rotation-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthRotationKey(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthRotationKey") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthRotationKey(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthRotationKey>(::std::move(view), observation) {}
 };
 
 /**
@@ -5663,15 +6275,15 @@ class ProfileOauthRotationKey : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
  */
-class ProfileOauthUserinfoClaim : public ::bigip::model::Object {
+class ProfileOauthUserinfoClaim : public ::bigip::model::Typed<ProfileOauthUserinfoClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauth/userinfo-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthUserinfoClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthUserinfoClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthUserinfoClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthUserinfoClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -5679,18 +6291,18 @@ class ProfileOauthUserinfoClaim : public ::bigip::model::Object {
  *
  * Kind `apm/profile/oauthplugin`. Access: read.
  */
-class ProfileOauthplugin : public ::bigip::model::Object {
+class ProfileOauthplugin : public ::bigip::model::Typed<ProfileOauthplugin> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/oauthplugin";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileOauthplugin(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileOauthplugin") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileOauthplugin(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileOauthplugin>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5699,26 +6311,26 @@ class ProfileOauthplugin : public ::bigip::model::Object {
  *
  * Kind `apm/profile/ping-access`. Access: read.
  */
-class ProfilePingAccess : public ::bigip::model::Object {
+class ProfilePingAccess : public ::bigip::model::Typed<ProfilePingAccess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/ping-access";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfilePingAccess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfilePingAccess") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfilePingAccess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfilePingAccess>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** ping-access-properties. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ping-access-properties. */
     ::std::optional<::std::string> ping_access_properties() const { return text_("ping-access-properties"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** serverssl-profile. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serverssl-profile. */
     ::std::optional<::std::string> serverssl_profile() const { return text_("serverssl-profile"); }
-    /** use-https. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** use-https. Default: `true`. */
     ::std::optional<::std::string> use_https() const { return text_("use-https"); }
 };
 
@@ -5727,22 +6339,22 @@ class ProfilePingAccess : public ::bigip::model::Object {
  *
  * Kind `apm/profile/remote-desktop`. Access: read.
  */
-class ProfileRemoteDesktop : public ::bigip::model::Object {
+class ProfileRemoteDesktop : public ::bigip::model::Typed<ProfileRemoteDesktop> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/remote-desktop";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileRemoteDesktop(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileRemoteDesktop") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRemoteDesktop(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRemoteDesktop>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5751,29 +6363,31 @@ class ProfileRemoteDesktop : public ::bigip::model::Object {
  *
  * Kind `apm/profile/vdi`. Access: read.
  */
-class ProfileVdi : public ::bigip::model::Object {
+class ProfileVdi : public ::bigip::model::Typed<ProfileVdi> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/vdi";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileVdi(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileVdi") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileVdi(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileVdi>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** citrix-storefront-replacement. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** citrix-storefront-replacement. Default: `disabled`. */
     ::std::optional<::std::string> citrix_storefront_replacement() const {
         return text_("citrix-storefront-replacement");
     }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** msrdp-ntlm-auth-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** msrdp-ntlm-auth-name. */
     ::std::optional<::std::string> msrdp_ntlm_auth_name() const { return text_("msrdp-ntlm-auth-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** vmware-view-udp-transport. */
+    ::std::optional<::std::string> vmware_view_udp_transport() const { return text_("vmware-view-udp-transport"); }
 };
 
 /**
@@ -5781,18 +6395,18 @@ class ProfileVdi : public ::bigip::model::Object {
  *
  * Kind `apm/profile/vmware-view`. Access: read.
  */
-class ProfileVmwareView : public ::bigip::model::Object {
+class ProfileVmwareView : public ::bigip::model::Typed<ProfileVmwareView> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/vmware-view";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileVmwareView(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileVmwareView") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileVmwareView(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileVmwareView>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5801,15 +6415,15 @@ class ProfileVmwareView : public ::bigip::model::Object {
  *
  * Kind `apm/profile/webssh`. Access: refer.
  */
-class ProfileWebssh : public ::bigip::model::Object {
+class ProfileWebssh : public ::bigip::model::Typed<ProfileWebssh> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/webssh";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileWebssh(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProfileWebssh") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileWebssh(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileWebssh>(::std::move(view), observation) {}
 };
 
 /**
@@ -5817,20 +6431,20 @@ class ProfileWebssh : public ::bigip::model::Object {
  *
  * Kind `apm/report/custom-report`. Access: read.
  */
-class ReportCustomReport : public ::bigip::model::Object {
+class ReportCustomReport : public ::bigip::model::Typed<ReportCustomReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/report/custom-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ReportCustomReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ReportCustomReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ReportCustomReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ReportCustomReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** constraints. @throws bigip::not_loaded_error If the load did not read it. */
+    /** constraints. */
     ::std::optional<::std::string> constraints() const { return text_("constraints"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -5839,32 +6453,32 @@ class ReportCustomReport : public ::bigip::model::Object {
  *
  * Kind `apm/report/custom-report-field`. Access: read.
  */
-class ReportCustomReportField : public ::bigip::model::Object {
+class ReportCustomReportField : public ::bigip::model::Typed<ReportCustomReportField> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/report/custom-report-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ReportCustomReportField(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ReportCustomReportField") {}
-    /** alias. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ReportCustomReportField(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ReportCustomReportField>(::std::move(view), observation) {}
+    /** alias. */
     ::std::optional<::std::string> alias() const { return text_("alias"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** field-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-id. */
     ::std::optional<::std::int64_t> field_id() const { return integer_("field-id"); }
-    /** field-position. @throws bigip::not_loaded_error If the load did not read it. */
+    /** field-position. */
     ::std::optional<::std::int64_t> field_position() const { return integer_("field-position"); }
-    /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** report-name. */
     ::std::optional<::std::string> report_name() const { return text_("report-name"); }
-    /** sort-direction. Default: `unsorted`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sort-direction. Default: `unsorted`. */
     ::std::optional<::std::string> sort_direction() const { return text_("sort-direction"); }
-    /** sort-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sort-order. Default: `0`. */
     ::std::optional<::std::int64_t> sort_order() const { return integer_("sort-order"); }
 };
 
@@ -5873,22 +6487,22 @@ class ReportCustomReportField : public ::bigip::model::Object {
  *
  * Kind `apm/report/default-report`. Access: read.
  */
-class ReportDefaultReport : public ::bigip::model::Object {
+class ReportDefaultReport : public ::bigip::model::Typed<ReportDefaultReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/report/default-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ReportDefaultReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ReportDefaultReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ReportDefaultReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ReportDefaultReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** report-name. */
     ::std::optional<::std::string> report_name() const { return text_("report-name"); }
-    /** user. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
 };
 
@@ -5897,43 +6511,59 @@ class ReportDefaultReport : public ::bigip::model::Object {
  *
  * Kind `apm/report/favorite-report`. Access: read.
  */
-class ReportFavoriteReport : public ::bigip::model::Object {
+class ReportFavoriteReport : public ::bigip::model::Typed<ReportFavoriteReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/report/favorite-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ReportFavoriteReport(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ReportFavoriteReport") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ReportFavoriteReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ReportFavoriteReport>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** report-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** report-name. */
     ::std::optional<::std::string> report_name() const { return text_("report-name"); }
-    /** report-type. Default: `builtin`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** report-type. Default: `builtin`. */
     ::std::optional<::std::string> report_type() const { return text_("report-type"); }
-    /** source. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source. */
     ::std::optional<::std::string> source() const { return text_("source"); }
-    /** user. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
 };
 
 /**
  * apm/resource/address-space.
  *
- * Kind `apm/resource/address-space`. Access: refer.
+ * Kind `apm/resource/address-space`. Access: read.
  */
-class ResourceAddressSpace : public ::bigip::model::Object {
+class ResourceAddressSpace : public ::bigip::model::Typed<ResourceAddressSpace> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/address-space";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceAddressSpace(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceAddressSpace") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceAddressSpace(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceAddressSpace>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** discovery-interval. */
+    ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
+    /** dns. */
+    ::std::optional<::std::vector<::std::string>> dns() const { return list_<::std::string>("dns"); }
+    /** ipv4. */
+    ::std::optional<::std::vector<::std::string>> ipv4() const { return list_<::std::string>("ipv4"); }
+    /** ipv6. */
+    ::std::optional<::std::vector<::std::string>> ipv6() const { return list_<::std::string>("ipv6"); }
+    /** last-discovery-time. */
+    ::std::optional<::std::string> last_discovery_time() const { return text_("last-discovery-time"); }
+    /** max-response-size. */
+    ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
@@ -5941,34 +6571,34 @@ class ResourceAddressSpace : public ::bigip::model::Object {
  *
  * Kind `apm/resource/app-tunnel`. Access: read.
  */
-class ResourceAppTunnel : public ::bigip::model::Object {
+class ResourceAppTunnel : public ::bigip::model::Typed<ResourceAppTunnel> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/app-tunnel";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceAppTunnel(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceAppTunnel") {}
-    /** acl-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceAppTunnel(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceAppTunnel>(::std::move(view), observation) {}
+    /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** application-launch-warning. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application-launch-warning. Default: `true`. */
     ::std::optional<::std::string> application_launch_warning() const { return text_("application-launch-warning"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** java-tunnel. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** java-tunnel. Default: `false`. */
     ::std::optional<::std::string> java_tunnel() const { return text_("java-tunnel"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** type. Default: `app-tunnel`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `app-tunnel`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** apps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** apps. */
     ::std::optional<::std::string> apps() const { return text_("apps"); }
 };
 
@@ -5977,15 +6607,15 @@ class ResourceAppTunnel : public ::bigip::model::Object {
  *
  * Kind `apm/resource/app-tunnel/apps`. Access: refer.
  */
-class ResourceAppTunnelApp : public ::bigip::model::Object {
+class ResourceAppTunnelApp : public ::bigip::model::Typed<ResourceAppTunnelApp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/app-tunnel/apps";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceAppTunnelApp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceAppTunnelApp") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceAppTunnelApp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceAppTunnelApp>(::std::move(view), observation) {}
 };
 
 /**
@@ -5993,34 +6623,34 @@ class ResourceAppTunnelApp : public ::bigip::model::Object {
  *
  * Kind `apm/resource/client-rate-class`. Access: read.
  */
-class ResourceClientRateClass : public ::bigip::model::Object {
+class ResourceClientRateClass : public ::bigip::model::Typed<ResourceClientRateClass> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/client-rate-class";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceClientRateClass(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceClientRateClass") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceClientRateClass(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceClientRateClass>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** burst. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** burst. Default: `0`. */
     ::std::optional<::std::int64_t> burst() const { return integer_("burst"); }
-    /** ceiling. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ceiling. Default: `0`. */
     ::std::optional<::std::int64_t> ceiling() const { return integer_("ceiling"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** dscp. Default: `-1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dscp. Default: `-1`. */
     ::std::optional<::std::int64_t> dscp() const { return integer_("dscp"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** mode. Default: `borrow`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. Default: `borrow`. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** rate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rate. */
     ::std::optional<::std::int64_t> rate() const { return integer_("rate"); }
-    /** type. Default: `best-effort`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `best-effort`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
@@ -6029,22 +6659,22 @@ class ResourceClientRateClass : public ::bigip::model::Object {
  *
  * Kind `apm/resource/client-traffic-classifier`. Access: read.
  */
-class ResourceClientTrafficClassifier : public ::bigip::model::Object {
+class ResourceClientTrafficClassifier : public ::bigip::model::Typed<ResourceClientTrafficClassifier> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/client-traffic-classifier";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceClientTrafficClassifier(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceClientTrafficClassifier") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceClientTrafficClassifier(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceClientTrafficClassifier>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** entries. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entries. */
     ::std::optional<::std::string> entries() const { return text_("entries"); }
 };
 
@@ -6053,15 +6683,15 @@ class ResourceClientTrafficClassifier : public ::bigip::model::Object {
  *
  * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
  */
-class ResourceClientTrafficClassifierEntry : public ::bigip::model::Object {
+class ResourceClientTrafficClassifierEntry : public ::bigip::model::Typed<ResourceClientTrafficClassifierEntry> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/client-traffic-classifier/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceClientTrafficClassifierEntry(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceClientTrafficClassifierEntry") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceClientTrafficClassifierEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceClientTrafficClassifierEntry>(::std::move(view), observation) {}
 };
 
 /**
@@ -6069,22 +6699,22 @@ class ResourceClientTrafficClassifierEntry : public ::bigip::model::Object {
  *
  * Kind `apm/resource/ipv6-leasepool`. Access: read.
  */
-class ResourceIpv6Leasepool : public ::bigip::model::Object {
+class ResourceIpv6Leasepool : public ::bigip::model::Typed<ResourceIpv6Leasepool> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/ipv6-leasepool";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceIpv6Leasepool(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceIpv6Leasepool") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceIpv6Leasepool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceIpv6Leasepool>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -6093,22 +6723,22 @@ class ResourceIpv6Leasepool : public ::bigip::model::Object {
  *
  * Kind `apm/resource/leasepool`. Access: read.
  */
-class ResourceLeasepool : public ::bigip::model::Object {
+class ResourceLeasepool : public ::bigip::model::Typed<ResourceLeasepool> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/leasepool";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceLeasepool(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceLeasepool") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceLeasepool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceLeasepool>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -6117,176 +6747,172 @@ class ResourceLeasepool : public ::bigip::model::Object {
  *
  * Kind `apm/resource/network-access`. Access: read.
  */
-class ResourceNetworkAccess : public ::bigip::model::Object {
+class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/network-access";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceNetworkAccess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceNetworkAccess") {}
-    /** address-space-dhcp-requests-excluded. Default: `true`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceNetworkAccess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceNetworkAccess>(::std::move(view), observation) {}
+    /** address-space-dhcp-requests-excluded. Default: `true`. */
     ::std::optional<::std::string> address_space_dhcp_requests_excluded() const {
         return text_("address-space-dhcp-requests-excluded");
     }
-    /** address-space-exclude-dns-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** address-space-exclude-dns-name. */
     ::std::optional<::std::string> address_space_exclude_dns_name() const {
         return text_("address-space-exclude-dns-name");
     }
-    /** address-space-exclude-subnet. @throws bigip::not_loaded_error If the load did not read it. */
+    /** address-space-exclude-subnet. */
     ::std::optional<::std::string> address_space_exclude_subnet() const {
         return text_("address-space-exclude-subnet");
     }
-    /** address-space-include-dns-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** address-space-include-dns-name. */
     ::std::optional<::std::string> address_space_include_dns_name() const {
         return text_("address-space-include-dns-name");
     }
-    /** address-space-include-subnet. @throws bigip::not_loaded_error If the load did not read it. */
+    /** address-space-include-subnet. */
     ::std::optional<::std::string> address_space_include_subnet() const {
         return text_("address-space-include-subnet");
     }
-    /** address-space-loc-dns-servers-excluded. Default: `false`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** address-space-loc-dns-servers-excluded. Default: `false`. */
     ::std::optional<::std::string> address_space_loc_dns_servers_excluded() const {
         return text_("address-space-loc-dns-servers-excluded");
     }
-    /** address-space-local-subnets-excluded. Default: `false`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** address-space-local-subnets-excluded. Default: `false`. */
     ::std::optional<::std::string> address_space_local_subnets_excluded() const {
         return text_("address-space-local-subnets-excluded");
     }
-    /** address-space-protect. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** address-space-protect. Default: `false`. */
     ::std::optional<::std::string> address_space_protect() const { return text_("address-space-protect"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** application-launch. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application-launch. */
     ::std::optional<::std::string> application_launch() const { return text_("application-launch"); }
-    /** application-launch-warning. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application-launch-warning. Default: `true`. */
     ::std::optional<::std::string> application_launch_warning() const { return text_("application-launch-warning"); }
-    /** auto-launch. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-launch. Default: `false`. */
     ::std::optional<::std::string> auto_launch() const { return text_("auto-launch"); }
-    /** client-interface-speed. Default: `100000000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-interface-speed. Default: `100000000`. */
     ::std::optional<::std::int64_t> client_interface_speed() const { return integer_("client-interface-speed"); }
-    /** client-ip-filter-engine. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-ip-filter-engine. Default: `false`. */
     ::std::optional<::std::string> client_ip_filter_engine() const { return text_("client-ip-filter-engine"); }
-    /** client-power-management. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-power-management. Default: `ignore`. */
     ::std::optional<::std::string> client_power_management() const { return text_("client-power-management"); }
-    /** client-proxy. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy. Default: `false`. */
     ::std::optional<::std::string> client_proxy() const { return text_("client-proxy"); }
-    /** client-proxy-address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-address. */
     ::std::optional<::std::string> client_proxy_address() const { return text_("client-proxy-address"); }
-    /** client-proxy-enforce-subnets. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-enforce-subnets. Default: `true`. */
     ::std::optional<::std::string> client_proxy_enforce_subnets() const {
         return text_("client-proxy-enforce-subnets");
     }
-    /** client-proxy-exclusion-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-exclusion-list. */
     ::std::optional<::std::string> client_proxy_exclusion_list() const { return text_("client-proxy-exclusion-list"); }
-    /** client-proxy-ignore-auto-config-error. Default: `false`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** client-proxy-ignore-auto-config-error. Default: `false`. */
     ::std::optional<::std::string> client_proxy_ignore_auto_config_error() const {
         return text_("client-proxy-ignore-auto-config-error");
     }
-    /** client-proxy-local-bypass. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-local-bypass. Default: `false`. */
     ::std::optional<::std::string> client_proxy_local_bypass() const { return text_("client-proxy-local-bypass"); }
-    /** client-proxy-port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-port. */
     ::std::optional<::std::int64_t> client_proxy_port() const { return integer_("client-proxy-port"); }
-    /** client-proxy-script. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-script. */
     ::std::optional<::std::string> client_proxy_script() const { return text_("client-proxy-script"); }
-    /** client-proxy-use-http-pac. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-use-http-pac. Default: `false`. */
     ::std::optional<::std::string> client_proxy_use_http_pac() const { return text_("client-proxy-use-http-pac"); }
-    /** client-proxy-use-local-proxy. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-proxy-use-local-proxy. Default: `false`. */
     ::std::optional<::std::string> client_proxy_use_local_proxy() const {
         return text_("client-proxy-use-local-proxy");
     }
-    /** client-traffic-classifier. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-traffic-classifier. */
     ::std::optional<::std::string> client_traffic_classifier() const { return text_("client-traffic-classifier"); }
-    /** client-tray-icon. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** client-tray-icon. Default: `true`. */
     ::std::optional<::std::string> client_tray_icon() const { return text_("client-tray-icon"); }
-    /** compression. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compression. Default: `none`. */
     ::std::optional<::std::string> compression() const { return text_("compression"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** dns-enforce-search-order. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-enforce-search-order. Default: `true`. */
     ::std::optional<::std::string> dns_enforce_search_order() const { return text_("dns-enforce-search-order"); }
-    /** dns-primary. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-primary. */
     ::std::optional<::std::string> dns_primary() const { return text_("dns-primary"); }
-    /** dns-register-connection. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-register-connection. */
     ::std::optional<::std::string> dns_register_connection() const { return text_("dns-register-connection"); }
-    /** dns-secondary. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-secondary. */
     ::std::optional<::std::string> dns_secondary() const { return text_("dns-secondary"); }
-    /** dns-suffix. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-suffix. */
     ::std::optional<::std::string> dns_suffix() const { return text_("dns-suffix"); }
-    /** dns-use-dns-suffix-for-registration. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dns-use-dns-suffix-for-registration. */
     ::std::optional<::std::string> dns_use_dns_suffix_for_registration() const {
         return text_("dns-use-dns-suffix-for-registration");
     }
-    /** drive-mapping. @throws bigip::not_loaded_error If the load did not read it. */
+    /** drive-mapping. */
     ::std::optional<::std::string> drive_mapping() const { return text_("drive-mapping"); }
-    /** dtls. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dtls. Default: `false`. */
     ::std::optional<::std::string> dtls() const { return text_("dtls"); }
-    /** dtls-port. Default: `4433`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dtls-port. Default: `4433`. */
     ::std::optional<::std::int64_t> dtls_port() const { return integer_("dtls-port"); }
-    /** execute-logoff-scripts. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** execute-logoff-scripts. Default: `false`. */
     ::std::optional<::std::string> execute_logoff_scripts() const { return text_("execute-logoff-scripts"); }
-    /** idle-timeout-threshold. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout-threshold. Default: `0`. */
     ::std::optional<::std::int64_t> idle_timeout_threshold() const { return integer_("idle-timeout-threshold"); }
-    /** idle-timeout-window. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout-window. Default: `0`. */
     ::std::optional<::std::int64_t> idle_timeout_window() const { return integer_("idle-timeout-window"); }
-    /** ipv6-address-space-exclude-subnet. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ipv6-address-space-exclude-subnet. */
     ::std::optional<::std::string> ipv6_address_space_exclude_subnet() const {
         return text_("ipv6-address-space-exclude-subnet");
     }
-    /** ipv6-address-space-include-subnet. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ipv6-address-space-include-subnet. */
     ::std::optional<::std::string> ipv6_address_space_include_subnet() const {
         return text_("ipv6-address-space-include-subnet");
     }
-    /** ipv6-dns-primary. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ipv6-dns-primary. */
     ::std::optional<::std::string> ipv6_dns_primary() const { return text_("ipv6-dns-primary"); }
-    /** ipv6-dns-secondary. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ipv6-dns-secondary. */
     ::std::optional<::std::string> ipv6_dns_secondary() const { return text_("ipv6-dns-secondary"); }
-    /** ipv6-leasepool-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ipv6-leasepool-name. */
     ::std::optional<::std::string> ipv6_leasepool_name() const { return text_("ipv6-leasepool-name"); }
-    /** leasepool-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** leasepool-name. */
     ::std::optional<::std::string> leasepool_name() const { return text_("leasepool-name"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** microsoft-network-client. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** microsoft-network-client. Default: `true`. */
     ::std::optional<::std::string> microsoft_network_client() const { return text_("microsoft-network-client"); }
-    /** microsoft-network-server. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** microsoft-network-server. Default: `false`. */
     ::std::optional<::std::string> microsoft_network_server() const { return text_("microsoft-network-server"); }
-    /** network-tunnel. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** network-tunnel. Default: `enabled`. */
     ::std::optional<::std::string> network_tunnel() const { return text_("network-tunnel"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** preserve-source-port-strict. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** preserve-source-port-strict. Default: `none`. */
     ::std::optional<::std::string> preserve_source_port_strict() const { return text_("preserve-source-port-strict"); }
-    /** provide-client-cert. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** provide-client-cert. Default: `true`. */
     ::std::optional<::std::string> provide_client_cert() const { return text_("provide-client-cert"); }
-    /** proxy-arp. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** proxy-arp. Default: `false`. */
     ::std::optional<::std::string> proxy_arp() const { return text_("proxy-arp"); }
-    /** snat. Default: `automap`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** snat. Default: `automap`. */
     ::std::optional<::std::string> snat() const { return text_("snat"); }
-    /** snatpool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** snatpool. */
     ::std::optional<::std::string> snatpool() const { return text_("snatpool"); }
-    /** split-tunneling. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** split-tunneling. Default: `false`. */
     ::std::optional<::std::string> split_tunneling() const { return text_("split-tunneling"); }
-    /** static-host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** static-host. */
     ::std::optional<::std::string> static_host() const { return text_("static-host"); }
-    /** supported-ip-version. Default: `ipv4`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** supported-ip-version. Default: `ipv4`. */
     ::std::optional<::std::string> supported_ip_version() const { return text_("supported-ip-version"); }
-    /** sync-with-active-directory. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sync-with-active-directory. Default: `false`. */
     ::std::optional<::std::string> sync_with_active_directory() const { return text_("sync-with-active-directory"); }
-    /** type. Default: `network-access`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. Default: `network-access`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** wins-primary. @throws bigip::not_loaded_error If the load did not read it. */
+    /** wins-primary. */
     ::std::optional<::std::string> wins_primary() const { return text_("wins-primary"); }
-    /** wins-secondary. @throws bigip::not_loaded_error If the load did not read it. */
+    /** wins-secondary. */
     ::std::optional<::std::string> wins_secondary() const { return text_("wins-secondary"); }
-    /** optimized-app. @throws bigip::not_loaded_error If the load did not read it. */
+    /** optimized-app. */
     ::std::optional<::std::string> optimized_app() const { return text_("optimized-app"); }
 };
 
@@ -6295,15 +6921,16 @@ class ResourceNetworkAccess : public ::bigip::model::Object {
  *
  * Kind `apm/resource/network-access/address-space-exclude`. Access: refer.
  */
-class ResourceNetworkAccessAddressSpaceExclude : public ::bigip::model::Object {
+class ResourceNetworkAccessAddressSpaceExclude
+    : public ::bigip::model::Typed<ResourceNetworkAccessAddressSpaceExclude> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/network-access/address-space-exclude";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceNetworkAccessAddressSpaceExclude(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceNetworkAccessAddressSpaceExclude") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceNetworkAccessAddressSpaceExclude(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceNetworkAccessAddressSpaceExclude>(::std::move(view), observation) {}
 };
 
 /**
@@ -6311,15 +6938,16 @@ class ResourceNetworkAccessAddressSpaceExclude : public ::bigip::model::Object {
  *
  * Kind `apm/resource/network-access/address-space-include`. Access: refer.
  */
-class ResourceNetworkAccessAddressSpaceInclude : public ::bigip::model::Object {
+class ResourceNetworkAccessAddressSpaceInclude
+    : public ::bigip::model::Typed<ResourceNetworkAccessAddressSpaceInclude> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/network-access/address-space-include";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceNetworkAccessAddressSpaceInclude(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceNetworkAccessAddressSpaceInclude") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceNetworkAccessAddressSpaceInclude(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceNetworkAccessAddressSpaceInclude>(::std::move(view), observation) {}
 };
 
 /**
@@ -6327,15 +6955,15 @@ class ResourceNetworkAccessAddressSpaceInclude : public ::bigip::model::Object {
  *
  * Kind `apm/resource/network-access/optimized-app`. Access: refer.
  */
-class ResourceNetworkAccessOptimizedApp : public ::bigip::model::Object {
+class ResourceNetworkAccessOptimizedApp : public ::bigip::model::Typed<ResourceNetworkAccessOptimizedApp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/network-access/optimized-app";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceNetworkAccessOptimizedApp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceNetworkAccessOptimizedApp") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceNetworkAccessOptimizedApp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceNetworkAccessOptimizedApp>(::std::move(view), observation) {}
 };
 
 /**
@@ -6343,60 +6971,60 @@ class ResourceNetworkAccessOptimizedApp : public ::bigip::model::Object {
  *
  * Kind `apm/resource/portal-access`. Access: read.
  */
-class ResourcePortalAccess : public ::bigip::model::Object {
+class ResourcePortalAccess : public ::bigip::model::Typed<ResourcePortalAccess> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/portal-access";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourcePortalAccess(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourcePortalAccess") {}
-    /** acl-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourcePortalAccess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourcePortalAccess>(::std::move(view), observation) {}
+    /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** application-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application-uri. */
     ::std::optional<::std::string> application_uri() const { return text_("application-uri"); }
-    /** css-patching. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** css-patching. Default: `true`. */
     ::std::optional<::std::string> css_patching() const { return text_("css-patching"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** flash-patching. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** flash-patching. Default: `true`. */
     ::std::optional<::std::string> flash_patching() const { return text_("flash-patching"); }
-    /** host-replace-string. @throws bigip::not_loaded_error If the load did not read it. */
+    /** host-replace-string. */
     ::std::optional<::std::string> host_replace_string() const { return text_("host-replace-string"); }
-    /** host-search-strings. @throws bigip::not_loaded_error If the load did not read it. */
+    /** host-search-strings. */
     ::std::optional<::std::string> host_search_strings() const { return text_("host-search-strings"); }
-    /** html-patching. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** html-patching. Default: `true`. */
     ::std::optional<::std::string> html_patching() const { return text_("html-patching"); }
-    /** java-patching. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** java-patching. Default: `false`. */
     ::std::optional<::std::string> java_patching() const { return text_("java-patching"); }
-    /** javascript-patching. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** javascript-patching. Default: `true`. */
     ::std::optional<::std::string> javascript_patching() const { return text_("javascript-patching"); }
-    /** link-type. Default: `uri`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** link-type. Default: `uri`. */
     ::std::optional<::std::string> link_type() const { return text_("link-type"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** patching-type. Default: `full-patch`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** patching-type. Default: `full-patch`. */
     ::std::optional<::std::string> patching_type() const { return text_("patching-type"); }
-    /** path-match-case. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** path-match-case. Default: `true`. */
     ::std::optional<::std::string> path_match_case() const { return text_("path-match-case"); }
-    /** proxy-host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** proxy-host. */
     ::std::optional<::std::string> proxy_host() const { return text_("proxy-host"); }
-    /** proxy-port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** proxy-port. */
     ::std::optional<::std::int64_t> proxy_port() const { return integer_("proxy-port"); }
-    /** publish-on-webtop. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** publish-on-webtop. Default: `false`. */
     ::std::optional<::std::string> publish_on_webtop() const { return text_("publish-on-webtop"); }
-    /** sandbox-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sandbox-file. */
     ::std::optional<::std::string> sandbox_file() const { return text_("sandbox-file"); }
-    /** scheme-patching. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scheme-patching. Default: `false`. */
     ::std::optional<::std::string> scheme_patching() const { return text_("scheme-patching"); }
-    /** items. @throws bigip::not_loaded_error If the load did not read it. */
+    /** items. */
     ::std::optional<::std::string> items() const { return text_("items"); }
 };
 
@@ -6405,15 +7033,15 @@ class ResourcePortalAccess : public ::bigip::model::Object {
  *
  * Kind `apm/resource/portal-access/items`. Access: refer.
  */
-class ResourcePortalAccessItem : public ::bigip::model::Object {
+class ResourcePortalAccessItem : public ::bigip::model::Typed<ResourcePortalAccessItem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/portal-access/items";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourcePortalAccessItem(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourcePortalAccessItem") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourcePortalAccessItem(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourcePortalAccessItem>(::std::move(view), observation) {}
 };
 
 /**
@@ -6421,59 +7049,56 @@ class ResourcePortalAccessItem : public ::bigip::model::Object {
  *
  * Kind `apm/resource/remote-desktop/citrix`. Access: read.
  */
-class ResourceRemoteDesktopCitrix : public ::bigip::model::Object {
+class ResourceRemoteDesktopCitrix : public ::bigip::model::Typed<ResourceRemoteDesktopCitrix> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/citrix";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceRemoteDesktopCitrix(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceRemoteDesktopCitrix") {}
-    /** acl-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopCitrix(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopCitrix>(::std::move(view), observation) {}
+    /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-launch. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-launch. Default: `disabled`. */
     ::std::optional<::std::string> auto_launch() const { return text_("auto-launch"); }
-    /** auto-logon. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-logon. Default: `disabled`. */
     ::std::optional<::std::string> auto_logon() const { return text_("auto-logon"); }
-    /** broker-auth. Default: `password`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** broker-auth. Default: `password`. */
     ::std::optional<::std::string> broker_auth() const { return text_("broker-auth"); }
-    /** custom-parameters. @throws bigip::not_loaded_error If the load did not read it. */
+    /** custom-parameters. */
     ::std::optional<::std::string> custom_parameters() const { return text_("custom-parameters"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** domain-source. Default: `session.logon.last.domain`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** domain-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
-    /** enable-serverside-ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enable-serverside-ssl. Default: `disabled`. */
     ::std::optional<::std::string> enable_serverside_ssl() const { return text_("enable-serverside-ssl"); }
-    /** host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
-    /** ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ip. */
     ::std::optional<::std::string> ip() const { return text_("ip"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** log. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log. Default: `none`. */
     ::std::optional<::std::string> log() const { return text_("log"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password-source. Default: `session.logon.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.logon.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** sso-config-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-config-name. */
     ::std::optional<::std::string> sso_config_name() const { return text_("sso-config-name"); }
-    /** terminal-type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** terminal-type. Default: `none`. */
     ::std::optional<::std::string> terminal_type() const { return text_("terminal-type"); }
-    /** username-source. Default: `session.logon.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.logon.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -6482,26 +7107,26 @@ class ResourceRemoteDesktopCitrix : public ::bigip::model::Object {
  *
  * Kind `apm/resource/remote-desktop/citrix-client-bundle`. Access: read.
  */
-class ResourceRemoteDesktopCitrixClientBundle : public ::bigip::model::Object {
+class ResourceRemoteDesktopCitrixClientBundle : public ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientBundle> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/citrix-client-bundle";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceRemoteDesktopCitrixClientBundle(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceRemoteDesktopCitrixClientBundle") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopCitrixClientBundle(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientBundle>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** download-url. Default: `receiver.citrix.com`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** download-url. Default: `receiver.citrix.com`. */
     ::std::optional<::std::string> download_url() const { return text_("download-url"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sb-windows-package. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sb-windows-package. */
     ::std::optional<::std::string> sb_windows_package() const { return text_("sb-windows-package"); }
-    /** windows-download-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** windows-download-url. */
     ::std::optional<::std::string> windows_download_url() const { return text_("windows-download-url"); }
-    /** windows-min-version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** windows-min-version. */
     ::std::optional<::std::string> windows_min_version() const { return text_("windows-min-version"); }
 };
 
@@ -6510,15 +7135,16 @@ class ResourceRemoteDesktopCitrixClientBundle : public ::bigip::model::Object {
  *
  * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: refer.
  */
-class ResourceRemoteDesktopCitrixClientPackageFile : public ::bigip::model::Object {
+class ResourceRemoteDesktopCitrixClientPackageFile
+    : public ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientPackageFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/citrix-client-package-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceRemoteDesktopCitrixClientPackageFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceRemoteDesktopCitrixClientPackageFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopCitrixClientPackageFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopCitrixClientPackageFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -6526,15 +7152,15 @@ class ResourceRemoteDesktopCitrixClientPackageFile : public ::bigip::model::Obje
  *
  * Kind `apm/resource/remote-desktop/quest`. Access: refer.
  */
-class ResourceRemoteDesktopQuest : public ::bigip::model::Object {
+class ResourceRemoteDesktopQuest : public ::bigip::model::Typed<ResourceRemoteDesktopQuest> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/quest";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceRemoteDesktopQuest(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceRemoteDesktopQuest") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopQuest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopQuest>(::std::move(view), observation) {}
 };
 
 /**
@@ -6542,103 +7168,98 @@ class ResourceRemoteDesktopQuest : public ::bigip::model::Object {
  *
  * Kind `apm/resource/remote-desktop/rdp`. Access: read.
  */
-class ResourceRemoteDesktopRdp : public ::bigip::model::Object {
+class ResourceRemoteDesktopRdp : public ::bigip::model::Typed<ResourceRemoteDesktopRdp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/rdp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceRemoteDesktopRdp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceRemoteDesktopRdp") {}
-    /** acl-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopRdp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopRdp>(::std::move(view), observation) {}
+    /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** application. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application. */
     ::std::optional<::std::string> application() const { return text_("application"); }
-    /** auto-logon. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-logon. Default: `disabled`. */
     ::std::optional<::std::string> auto_logon() const { return text_("auto-logon"); }
-    /** color-depth. Default: `32-bit`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** color-depth. Default: `32-bit`. */
     ::std::optional<::std::string> color_depth() const { return text_("color-depth"); }
-    /** custom-parameters. @throws bigip::not_loaded_error If the load did not read it. */
+    /** custom-parameters. */
     ::std::optional<::std::string> custom_parameters() const { return text_("custom-parameters"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** domain-source. Default: `session.logon.last.domain`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** domain-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
-    /** enable-serverside-ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enable-serverside-ssl. Default: `disabled`. */
     ::std::optional<::std::string> enable_serverside_ssl() const { return text_("enable-serverside-ssl"); }
-    /** host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
-    /** ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ip. */
     ::std::optional<::std::string> ip() const { return text_("ip"); }
-    /** java-client. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** java-client. Default: `disabled`. */
     ::std::optional<::std::string> java_client() const { return text_("java-client"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** log. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log. Default: `none`. */
     ::std::optional<::std::string> log() const { return text_("log"); }
-    /** native-client. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** native-client. Default: `disabled`. */
     ::std::optional<::std::string> native_client() const { return text_("native-client"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password-source. Default: `session.logon.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.logon.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** rdp-cache-bitmaps. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rdp-cache-bitmaps. Default: `true`. */
     ::std::optional<::std::string> rdp_cache_bitmaps() const { return text_("rdp-cache-bitmaps"); }
-    /** rdp-plugins. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rdp-plugins. */
     ::std::optional<::std::string> rdp_plugins() const { return text_("rdp-plugins"); }
-    /** rdp-show-contents-while-dragging. Default: `false`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** rdp-show-contents-while-dragging. Default: `false`. */
     ::std::optional<::std::string> rdp_show_contents_while_dragging() const {
         return text_("rdp-show-contents-while-dragging");
     }
-    /** rdp-show-desktop-wallpaper. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rdp-show-desktop-wallpaper. Default: `false`. */
     ::std::optional<::std::string> rdp_show_desktop_wallpaper() const { return text_("rdp-show-desktop-wallpaper"); }
-    /** rdp-show-themes. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rdp-show-themes. Default: `false`. */
     ::std::optional<::std::string> rdp_show_themes() const { return text_("rdp-show-themes"); }
-    /** rdp-window-animations. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** rdp-window-animations. Default: `false`. */
     ::std::optional<::std::string> rdp_window_animations() const { return text_("rdp-window-animations"); }
-    /** redirect-com-ports. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-com-ports. Default: `false`. */
     ::std::optional<::std::string> redirect_com_ports() const { return text_("redirect-com-ports"); }
-    /** redirect-drives. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-drives. Default: `false`. */
     ::std::optional<::std::string> redirect_drives() const { return text_("redirect-drives"); }
-    /** redirect-keyboard-commands. Default: `in-full-screen`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** redirect-keyboard-commands. Default: `in-full-screen`. */
     ::std::optional<::std::string> redirect_keyboard_commands() const { return text_("redirect-keyboard-commands"); }
-    /** redirect-printers. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-printers. Default: `false`. */
     ::std::optional<::std::string> redirect_printers() const { return text_("redirect-printers"); }
-    /** redirect-sound. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** redirect-sound. Default: `true`. */
     ::std::optional<::std::string> redirect_sound() const { return text_("redirect-sound"); }
-    /** server-type. Default: `rdsh`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server-type. Default: `rdsh`. */
     ::std::optional<::std::string> server_type() const { return text_("server-type"); }
-    /** sso-config-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-config-name. */
     ::std::optional<::std::string> sso_config_name() const { return text_("sso-config-name"); }
-    /** terminal-type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** terminal-type. Default: `none`. */
     ::std::optional<::std::string> terminal_type() const { return text_("terminal-type"); }
-    /** user-defined-dst. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-defined-dst. Default: `disabled`. */
     ::std::optional<::std::string> user_defined_dst() const { return text_("user-defined-dst"); }
-    /** username-source. Default: `session.logon.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.logon.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
-    /** window-height. Default: `600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** window-height. Default: `600`. */
     ::std::optional<::std::int64_t> window_height() const { return integer_("window-height"); }
-    /** window-percent-of-desktop. Default: `90`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** window-percent-of-desktop. Default: `90`. */
     ::std::optional<::std::int64_t> window_percent_of_desktop() const { return integer_("window-percent-of-desktop"); }
-    /** window-size. Default: `custom`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** window-size. Default: `custom`. */
     ::std::optional<::std::string> window_size() const { return text_("window-size"); }
-    /** window-width. Default: `800`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** window-width. Default: `800`. */
     ::std::optional<::std::int64_t> window_width() const { return integer_("window-width"); }
-    /** workdir. @throws bigip::not_loaded_error If the load did not read it. */
+    /** workdir. */
     ::std::optional<::std::string> workdir() const { return text_("workdir"); }
 };
 
@@ -6647,57 +7268,54 @@ class ResourceRemoteDesktopRdp : public ::bigip::model::Object {
  *
  * Kind `apm/resource/remote-desktop/vmware-view`. Access: read.
  */
-class ResourceRemoteDesktopVmwareView : public ::bigip::model::Object {
+class ResourceRemoteDesktopVmwareView : public ::bigip::model::Typed<ResourceRemoteDesktopVmwareView> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/remote-desktop/vmware-view";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceRemoteDesktopVmwareView(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceRemoteDesktopVmwareView") {}
-    /** acl-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopVmwareView(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopVmwareView>(::std::move(view), observation) {}
+    /** acl-order. Default: `0`. */
     ::std::optional<::std::int64_t> acl_order() const { return integer_("acl-order"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-logon. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auto-logon. Default: `disabled`. */
     ::std::optional<::std::string> auto_logon() const { return text_("auto-logon"); }
-    /** broker-auth. Default: `password`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** broker-auth. Default: `password`. */
     ::std::optional<::std::string> broker_auth() const { return text_("broker-auth"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** domain-source. Default: `session.logon.last.domain`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** domain-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
-    /** enable-serverside-ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enable-serverside-ssl. Default: `disabled`. */
     ::std::optional<::std::string> enable_serverside_ssl() const { return text_("enable-serverside-ssl"); }
-    /** host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
-    /** ip. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ip. */
     ::std::optional<::std::string> ip() const { return text_("ip"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** log. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log. Default: `none`. */
     ::std::optional<::std::string> log() const { return text_("log"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password-source. Default: `session.logon.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.logon.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** pool. */
     ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** sso-config-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-config-name. */
     ::std::optional<::std::string> sso_config_name() const { return text_("sso-config-name"); }
-    /** sso-saml-resource. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-saml-resource. */
     ::std::optional<::std::string> sso_saml_resource() const { return text_("sso-saml-resource"); }
-    /** terminal-type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** terminal-type. Default: `none`. */
     ::std::optional<::std::string> terminal_type() const { return text_("terminal-type"); }
-    /** username-source. Default: `session.logon.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.logon.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -6706,26 +7324,26 @@ class ResourceRemoteDesktopVmwareView : public ::bigip::model::Object {
  *
  * Kind `apm/resource/sandbox`. Access: read.
  */
-class ResourceSandbox : public ::bigip::model::Object {
+class ResourceSandbox : public ::bigip::model::Typed<ResourceSandbox> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/sandbox";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceSandbox(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceSandbox") {}
-    /** base-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceSandbox(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceSandbox>(::std::move(view), observation) {}
+    /** base-uri. */
     ::std::optional<::std::string> base_uri() const { return text_("base-uri"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** max-size. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-size. Default: `0`. */
     ::std::optional<::std::int64_t> max_size() const { return integer_("max-size"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** files. @throws bigip::not_loaded_error If the load did not read it. */
+    /** files. */
     ::std::optional<::std::string> files() const { return text_("files"); }
 };
 
@@ -6734,15 +7352,15 @@ class ResourceSandbox : public ::bigip::model::Object {
  *
  * Kind `apm/resource/sandbox/files`. Access: refer.
  */
-class ResourceSandboxFile : public ::bigip::model::Object {
+class ResourceSandboxFile : public ::bigip::model::Typed<ResourceSandboxFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/sandbox/files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceSandboxFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceSandboxFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceSandboxFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceSandboxFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -6750,15 +7368,15 @@ class ResourceSandboxFile : public ::bigip::model::Object {
  *
  * Kind `apm/resource/webssh-resource`. Access: refer.
  */
-class ResourceWebsshResource : public ::bigip::model::Object {
+class ResourceWebsshResource : public ::bigip::model::Typed<ResourceWebsshResource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/webssh-resource";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceWebsshResource(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceWebsshResource") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceWebsshResource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceWebsshResource>(::std::move(view), observation) {}
 };
 
 /**
@@ -6766,45 +7384,44 @@ class ResourceWebsshResource : public ::bigip::model::Object {
  *
  * Kind `apm/resource/webtop`. Access: read.
  */
-class ResourceWebtop : public ::bigip::model::Object {
+class ResourceWebtop : public ::bigip::model::Typed<ResourceWebtop> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/webtop";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceWebtop(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceWebtop") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceWebtop(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceWebtop>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** fallback-section-initial-state. Default: `expanded`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** fallback-section-initial-state. Default: `expanded`. */
     ::std::optional<::std::string> fallback_section_initial_state() const {
         return text_("fallback-section-initial-state");
     }
-    /** link-type. Default: `uri`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** link-type. Default: `uri`. */
     ::std::optional<::std::string> link_type() const { return text_("link-type"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** minimize-to-tray. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimize-to-tray. Default: `true`. */
     ::std::optional<::std::string> minimize_to_tray() const { return text_("minimize-to-tray"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** portal-access-start-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** portal-access-start-uri. */
     ::std::optional<::std::string> portal_access_start_uri() const { return text_("portal-access-start-uri"); }
-    /** sandbox-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sandbox-file. */
     ::std::optional<::std::string> sandbox_file() const { return text_("sandbox-file"); }
-    /** show-search. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-search. Default: `true`. */
     ::std::optional<::std::string> show_search() const { return text_("show-search"); }
-    /** show-url-entry-field. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** show-url-entry-field. Default: `true`. */
     ::std::optional<::std::string> show_url_entry_field() const { return text_("show-url-entry-field"); }
-    /** warn-when-closed. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** warn-when-closed. Default: `true`. */
     ::std::optional<::std::string> warn_when_closed() const { return text_("warn-when-closed"); }
-    /** webtop-type. Default: `last`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** webtop-type. Default: `last`. */
     ::std::optional<::std::string> webtop_type() const { return text_("webtop-type"); }
 };
 
@@ -6813,30 +7430,30 @@ class ResourceWebtop : public ::bigip::model::Object {
  *
  * Kind `apm/resource/webtop-link`. Access: read.
  */
-class ResourceWebtopLink : public ::bigip::model::Object {
+class ResourceWebtopLink : public ::bigip::model::Typed<ResourceWebtopLink> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/webtop-link";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceWebtopLink(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceWebtopLink") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceWebtopLink(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceWebtopLink>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** application-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** application-uri. */
     ::std::optional<::std::string> application_uri() const { return text_("application-uri"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** link-type. Default: `uri`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** link-type. Default: `uri`. */
     ::std::optional<::std::string> link_type() const { return text_("link-type"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sandbox-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sandbox-file. */
     ::std::optional<::std::string> sandbox_file() const { return text_("sandbox-file"); }
 };
 
@@ -6845,28 +7462,28 @@ class ResourceWebtopLink : public ::bigip::model::Object {
  *
  * Kind `apm/resource/webtop-section`. Access: read.
  */
-class ResourceWebtopSection : public ::bigip::model::Object {
+class ResourceWebtopSection : public ::bigip::model::Typed<ResourceWebtopSection> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/resource/webtop-section";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResourceWebtopSection(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ResourceWebtopSection") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceWebtopSection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceWebtopSection>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** display-order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** display-order. Default: `0`. */
     ::std::optional<::std::int64_t> display_order() const { return integer_("display-order"); }
-    /** initial-state. Default: `expanded`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** initial-state. Default: `expanded`. */
     ::std::optional<::std::string> initial_state() const { return text_("initial-state"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sort-resources. Default: `by-priority`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sort-resources. Default: `by-priority`. */
     ::std::optional<::std::string> sort_resources() const { return text_("sort-resources"); }
 };
 
@@ -6875,21 +7492,22 @@ class ResourceWebtopSection : public ::bigip::model::Object {
  *
  * Kind `apm/risk-class`. Access: read.
  */
-class RiskClass : public ::bigip::model::Object {
+class RiskClass : public ::bigip::model::Typed<RiskClass> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/risk-class";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RiskClass(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RiskClass") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RiskClass(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RiskClass>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** categories. @throws bigip::not_loaded_error If the load did not read it. */
+    /** categories. */
     ::std::optional<::std::int64_t> categories() const { return integer_("categories"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -6898,49 +7516,46 @@ class RiskClass : public ::bigip::model::Object {
  *
  * Kind `apm/saml/artifact-resolution-service`. Access: read.
  */
-class SamlArtifactResolutionService : public ::bigip::model::Object {
+class SamlArtifactResolutionService : public ::bigip::model::Typed<SamlArtifactResolutionService> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/artifact-resolution-service";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SamlArtifactResolutionService(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SamlArtifactResolutionService") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SamlArtifactResolutionService(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SamlArtifactResolutionService>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** artifact-resolution-service-host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-host. */
     ::std::optional<::std::string> artifact_resolution_service_host() const {
         return text_("artifact-resolution-service-host");
     }
-    /** artifact-resolution-service-port. Default: `443`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** artifact-resolution-service-port. Default: `443`. */
     ::std::optional<::std::int64_t> artifact_resolution_service_port() const {
         return integer_("artifact-resolution-service-port");
     }
-    /** artifact-send-method. Default: `http-redirect`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-send-method. Default: `http-redirect`. */
     ::std::optional<::std::string> artifact_send_method() const { return text_("artifact-send-method"); }
-    /** artifact-validity. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-validity. Default: `60`. */
     ::std::optional<::std::int64_t> artifact_validity() const { return integer_("artifact-validity"); }
-    /** basic-auth-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-password. */
     ::std::optional<::std::string> basic_auth_password() const { return text_("basic-auth-password"); }
-    /** basic-auth-username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-username. */
     ::std::optional<::std::string> basic_auth_username() const { return text_("basic-auth-username"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `true`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** virtual-server-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** virtual-server-name. */
     ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
-    /** want-artifact-resolution-rq-encrypted. Default: `false`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** want-artifact-resolution-rq-encrypted. Default: `false`. */
     ::std::optional<::std::string> want_artifact_resolution_rq_encrypted() const {
         return text_("want-artifact-resolution-rq-encrypted");
     }
-    /** want-artifact-resolution-rq-signed. Default: `true`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** want-artifact-resolution-rq-signed. Default: `true`. */
     ::std::optional<::std::string> want_artifact_resolution_rq_signed() const {
         return text_("want-artifact-resolution-rq-signed");
     }
@@ -6951,15 +7566,15 @@ class SamlArtifactResolutionService : public ::bigip::model::Object {
  *
  * Kind `apm/saml/attribute-consuming-service`. Access: refer.
  */
-class SamlAttributeConsumingService : public ::bigip::model::Object {
+class SamlAttributeConsumingService : public ::bigip::model::Typed<SamlAttributeConsumingService> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/attribute-consuming-service";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SamlAttributeConsumingService(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SamlAttributeConsumingService") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SamlAttributeConsumingService(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SamlAttributeConsumingService>(::std::move(view), observation) {}
 };
 
 /**
@@ -6967,15 +7582,15 @@ class SamlAttributeConsumingService : public ::bigip::model::Object {
  *
  * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
  */
-class SamlAttributeConsumingServiceAttribute : public ::bigip::model::Object {
+class SamlAttributeConsumingServiceAttribute : public ::bigip::model::Typed<SamlAttributeConsumingServiceAttribute> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/attribute-consuming-service/attributes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SamlAttributeConsumingServiceAttribute(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SamlAttributeConsumingServiceAttribute") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SamlAttributeConsumingServiceAttribute(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SamlAttributeConsumingServiceAttribute>(::std::move(view), observation) {}
 };
 
 /**
@@ -6983,20 +7598,20 @@ class SamlAttributeConsumingServiceAttribute : public ::bigip::model::Object {
  *
  * Kind `apm/saml/auth-context-class-list`. Access: read.
  */
-class SamlAuthContextClassList : public ::bigip::model::Object {
+class SamlAuthContextClassList : public ::bigip::model::Typed<SamlAuthContextClassList> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/saml/auth-context-class-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SamlAuthContextClassList(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SamlAuthContextClassList") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SamlAuthContextClassList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SamlAuthContextClassList>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -7005,14 +7620,15 @@ class SamlAuthContextClassList : public ::bigip::model::Object {
  *
  * Kind `apm/session`. Access: refer.
  */
-class Session : public ::bigip::model::Object {
+class Session : public ::bigip::model::Typed<Session> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/session";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Session(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Session") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Session(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Session>(::std::move(view), observation) {}
 };
 
 /**
@@ -7020,35 +7636,34 @@ class Session : public ::bigip::model::Object {
  *
  * Kind `apm/sso/basic`. Access: read.
  */
-class SsoBasic : public ::bigip::model::Object {
+class SsoBasic : public ::bigip::model::Typed<SsoBasic> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/basic";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoBasic(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SsoBasic") {}
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoBasic(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoBasic>(::std::move(view), observation) {}
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** external-access-management. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** method. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** oam-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oam-server. */
     ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password-source. Default: `session.sso.token.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.sso.token.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** username-conversion. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username-conversion. Default: `disabled`. */
     ::std::optional<::std::string> username_conversion() const { return text_("username-conversion"); }
-    /** username-source. Default: `session.sso.token.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.sso.token.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -7057,48 +7672,46 @@ class SsoBasic : public ::bigip::model::Object {
  *
  * Kind `apm/sso/form-based`. Access: read.
  */
-class SsoFormBased : public ::bigip::model::Object {
+class SsoFormBased : public ::bigip::model::Typed<SsoFormBased> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/form-based";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoFormBased(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoFormBased") {}
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoFormBased(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoFormBased>(::std::move(view), observation) {}
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** form-action. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-action. */
     ::std::optional<::std::string> form_action() const { return text_("form-action"); }
-    /** form-field. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-field. */
     ::std::optional<::std::string> form_field() const { return text_("form-field"); }
-    /** form-method. Default: `post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-method. Default: `post`. */
     ::std::optional<::std::string> form_method() const { return text_("form-method"); }
-    /** form-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-password. */
     ::std::optional<::std::string> form_password() const { return text_("form-password"); }
-    /** form-username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** form-username. */
     ::std::optional<::std::string> form_username() const { return text_("form-username"); }
-    /** method. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** oam-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oam-server. */
     ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** passthru. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** passthru. Default: `false`. */
     ::std::optional<::std::string> passthru() const { return text_("passthru"); }
-    /** password-source. Default: `session.sso.token.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.sso.token.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** start-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** start-uri. */
     ::std::optional<::std::string> start_uri() const { return text_("start-uri"); }
-    /** success-match-type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** success-match-type. Default: `none`. */
     ::std::optional<::std::string> success_match_type() const { return text_("success-match-type"); }
-    /** success-match-value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** success-match-value. */
     ::std::optional<::std::string> success_match_value() const { return text_("success-match-value"); }
-    /** username-source. Default: `session.sso.token.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.sso.token.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -7107,28 +7720,28 @@ class SsoFormBased : public ::bigip::model::Object {
  *
  * Kind `apm/sso/form-basedv2`. Access: read.
  */
-class SsoFormBasedv2 : public ::bigip::model::Object {
+class SsoFormBasedv2 : public ::bigip::model::Typed<SsoFormBasedv2> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/form-basedv2";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoFormBasedv2(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoFormBasedv2") {}
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoFormBasedv2(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoFormBasedv2>(::std::move(view), observation) {}
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** log-level. Default: `notice`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log-level. Default: `notice`. */
     ::std::optional<::std::string> log_level() const { return text_("log-level"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** passthrough-mode. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** passthrough-mode. Default: `false`. */
     ::std::optional<::std::string> passthrough_mode() const { return text_("passthrough-mode"); }
-    /** forms. @throws bigip::not_loaded_error If the load did not read it. */
+    /** forms. */
     ::std::optional<::std::string> forms() const { return text_("forms"); }
 };
 
@@ -7137,15 +7750,15 @@ class SsoFormBasedv2 : public ::bigip::model::Object {
  *
  * Kind `apm/sso/form-basedv2/forms`. Access: refer.
  */
-class SsoFormBasedv2Form : public ::bigip::model::Object {
+class SsoFormBasedv2Form : public ::bigip::model::Typed<SsoFormBasedv2Form> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/form-basedv2/forms";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoFormBasedv2Form(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoFormBasedv2Form") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoFormBasedv2Form(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoFormBasedv2Form>(::std::move(view), observation) {}
 };
 
 /**
@@ -7153,43 +7766,42 @@ class SsoFormBasedv2Form : public ::bigip::model::Object {
  *
  * Kind `apm/sso/kerberos`. Access: read.
  */
-class SsoKerberos : public ::bigip::model::Object {
+class SsoKerberos : public ::bigip::model::Typed<SsoKerberos> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/kerberos";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoKerberos(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SsoKerberos") {}
-    /** account-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoKerberos(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoKerberos>(::std::move(view), observation) {}
+    /** account-name. */
     ::std::optional<::std::string> account_name() const { return text_("account-name"); }
-    /** account-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** account-password. */
     ::std::optional<::std::string> account_password() const { return text_("account-password"); }
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** kdc. @throws bigip::not_loaded_error If the load did not read it. */
+    /** kdc. */
     ::std::optional<::std::string> kdc() const { return text_("kdc"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** method. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** realm. @throws bigip::not_loaded_error If the load did not read it. */
+    /** realm. */
     ::std::optional<::std::string> realm() const { return text_("realm"); }
-    /** send-authorization. Default: `always`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send-authorization. Default: `always`. */
     ::std::optional<::std::string> send_authorization() const { return text_("send-authorization"); }
-    /** spn-pattern. @throws bigip::not_loaded_error If the load did not read it. */
+    /** spn-pattern. */
     ::std::optional<::std::string> spn_pattern() const { return text_("spn-pattern"); }
-    /** ticket-lifetime. Default: `600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ticket-lifetime. Default: `600`. */
     ::std::optional<::std::int64_t> ticket_lifetime() const { return integer_("ticket-lifetime"); }
-    /** user-realm-source. Default: `session.logon.last.domain`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** user-realm-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> user_realm_source() const { return text_("user-realm-source"); }
-    /** username-source. Default: `session.sso.token.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.sso.token.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -7198,40 +7810,38 @@ class SsoKerberos : public ::bigip::model::Object {
  *
  * Kind `apm/sso/ntlmv1`. Access: read.
  */
-class SsoNtlmv1 : public ::bigip::model::Object {
+class SsoNtlmv1 : public ::bigip::model::Typed<SsoNtlmv1> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/ntlmv1";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoNtlmv1(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SsoNtlmv1") {}
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoNtlmv1(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoNtlmv1>(::std::move(view), observation) {}
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** domain-source. Default: `session.logon.last.domain`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** domain-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
-    /** external-access-management. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** method. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** ntlm-domain. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ntlm-domain. */
     ::std::optional<::std::string> ntlm_domain() const { return text_("ntlm-domain"); }
-    /** oam-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oam-server. */
     ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password-source. Default: `session.sso.token.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.sso.token.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** username-conversion. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username-conversion. Default: `disabled`. */
     ::std::optional<::std::string> username_conversion() const { return text_("username-conversion"); }
-    /** username-source. Default: `session.sso.token.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.sso.token.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -7240,40 +7850,38 @@ class SsoNtlmv1 : public ::bigip::model::Object {
  *
  * Kind `apm/sso/ntlmv2`. Access: read.
  */
-class SsoNtlmv2 : public ::bigip::model::Object {
+class SsoNtlmv2 : public ::bigip::model::Typed<SsoNtlmv2> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/ntlmv2";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoNtlmv2(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SsoNtlmv2") {}
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoNtlmv2(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoNtlmv2>(::std::move(view), observation) {}
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** domain-source. Default: `session.logon.last.domain`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** domain-source. Default: `session.logon.last.domain`. */
     ::std::optional<::std::string> domain_source() const { return text_("domain-source"); }
-    /** external-access-management. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** method. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** ntlm-domain. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ntlm-domain. */
     ::std::optional<::std::string> ntlm_domain() const { return text_("ntlm-domain"); }
-    /** oam-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oam-server. */
     ::std::optional<::std::string> oam_server() const { return text_("oam-server"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password-source. Default: `session.sso.token.last.password`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** password-source. Default: `session.sso.token.last.password`. */
     ::std::optional<::std::string> password_source() const { return text_("password-source"); }
-    /** username-conversion. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username-conversion. Default: `disabled`. */
     ::std::optional<::std::string> username_conversion() const { return text_("username-conversion"); }
-    /** username-source. Default: `session.sso.token.last.username`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** username-source. Default: `session.sso.token.last.username`. */
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
 };
 
@@ -7282,24 +7890,24 @@ class SsoNtlmv2 : public ::bigip::model::Object {
  *
  * Kind `apm/sso/oauth-bearer`. Access: read.
  */
-class SsoOauthBearer : public ::bigip::model::Object {
+class SsoOauthBearer : public ::bigip::model::Typed<SsoOauthBearer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/oauth-bearer";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoOauthBearer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoOauthBearer") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoOauthBearer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoOauthBearer>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** method. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** oauth-server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** oauth-server. */
     ::std::optional<::std::string> oauth_server() const { return text_("oauth-server"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -7308,15 +7916,15 @@ class SsoOauthBearer : public ::bigip::model::Object {
  *
  * Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
  */
-class SsoOauthBearerJwtAccessTokenClaim : public ::bigip::model::Object {
+class SsoOauthBearerJwtAccessTokenClaim : public ::bigip::model::Typed<SsoOauthBearerJwtAccessTokenClaim> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/oauth-bearer/jwt-access-token-claims";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoOauthBearerJwtAccessTokenClaim(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoOauthBearerJwtAccessTokenClaim") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoOauthBearerJwtAccessTokenClaim(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoOauthBearerJwtAccessTokenClaim>(::std::move(view), observation) {}
 };
 
 /**
@@ -7324,73 +7932,75 @@ class SsoOauthBearerJwtAccessTokenClaim : public ::bigip::model::Object {
  *
  * Kind `apm/sso/saml`. Access: read.
  */
-class SsoSaml : public ::bigip::model::Object {
+class SsoSaml : public ::bigip::model::Typed<SsoSaml> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoSaml(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SsoSaml") {}
-    /** apm-log-config. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoSaml(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoSaml>(::std::move(view), observation) {}
+    /** apm-log-config. */
     ::std::optional<::std::string> apm_log_config() const { return text_("apm-log-config"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** artifact-resolution-service-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-name. */
     ::std::optional<::std::string> artifact_resolution_service_name() const {
         return text_("artifact-resolution-service-name");
     }
-    /** assertion-validity. Default: `600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** assertion-validity. Default: `600`. */
     ::std::optional<::std::int64_t> assertion_validity() const { return integer_("assertion-validity"); }
-    /** attributes. @throws bigip::not_loaded_error If the load did not read it. */
+    /** attributes. */
     ::std::optional<::std::string> attributes() const { return text_("attributes"); }
-    /** auth-context-class-list. @throws bigip::not_loaded_error If the load did not read it. */
+    /** auth-context-class-list. */
     ::std::optional<::std::string> auth_context_class_list() const { return text_("auth-context-class-list"); }
-    /** auth-context-method. Default: `urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
+    /** auth-context-method. Default: `urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport`. */
     ::std::optional<::std::string> auth_context_method() const { return text_("auth-context-method"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** encrypt-subject. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** encrypt-subject. Default: `false`. */
     ::std::optional<::std::string> encrypt_subject() const { return text_("encrypt-subject"); }
-    /** encryption-type-subject. Default: `aes128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** encryption-type-subject. Default: `aes128`. */
     ::std::optional<::std::string> encryption_type_subject() const { return text_("encryption-type-subject"); }
-    /** entity-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
-    /** export-metadata. @throws bigip::not_loaded_error If the load did not read it. */
+    /** export-metadata. */
     ::std::optional<::std::string> export_metadata() const { return text_("export-metadata"); }
-    /** idp-certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-certificate. */
     ::std::optional<::std::string> idp_certificate() const { return text_("idp-certificate"); }
-    /** idp-host. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-host. */
     ::std::optional<::std::string> idp_host() const { return text_("idp-host"); }
-    /** idp-scheme. Default: `https`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-scheme. Default: `https`. */
     ::std::optional<::std::string> idp_scheme() const { return text_("idp-scheme"); }
-    /** idp-signkey. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idp-signkey. */
     ::std::optional<::std::string> idp_signkey() const { return text_("idp-signkey"); }
-    /** key-transport-algorithm. Default: `rsa-oaep`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key-transport-algorithm. Default: `rsa-oaep`. */
     ::std::optional<::std::string> key_transport_algorithm() const { return text_("key-transport-algorithm"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** log-level. Default: `notice`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log-level. Default: `notice`. */
     ::std::optional<::std::string> log_level() const { return text_("log-level"); }
-    /** metadata-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-cert. */
     ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
-    /** metadata-file. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-file. */
     ::std::optional<::std::string> metadata_file() const { return text_("metadata-file"); }
-    /** metadata-signkey. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-signkey. */
     ::std::optional<::std::string> metadata_signkey() const { return text_("metadata-signkey"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** saml-profiles. Default: `web-browser-sso`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** saml-profiles. Default: `web-browser-sso`. */
     ::std::optional<::std::string> saml_profiles() const { return text_("saml-profiles"); }
-    /** sso-service-binding. Default: `http-post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-service-binding. Default: `http-post`. */
     ::std::optional<::std::string> sso_service_binding() const { return text_("sso-service-binding"); }
-    /** subject-type. Default: `email-address`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** subject-type. Default: `email-address`. */
     ::std::optional<::std::string> subject_type() const { return text_("subject-type"); }
-    /** subject-value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** subject-value. */
     ::std::optional<::std::string> subject_value() const { return text_("subject-value"); }
-    /** sp-connectors. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> sp_connectors() const { return links_("sp-connectors"); }
+    /** sp-connectors. */
+    ::bigip::model::Links<::bigip::model::apm::SsoSamlSpConnector> sp_connectors() const {
+        return links_<::bigip::model::apm::SsoSamlSpConnector>("sp-connectors");
+    }
 };
 
 /**
@@ -7398,28 +8008,28 @@ class SsoSaml : public ::bigip::model::Object {
  *
  * Kind `apm/sso/saml-resource`. Access: read.
  */
-class SsoSamlResource : public ::bigip::model::Object {
+class SsoSamlResource : public ::bigip::model::Typed<SsoSamlResource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-resource";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoSamlResource(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoSamlResource") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoSamlResource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoSamlResource>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
+    /** customization-group. */
     ::std::optional<::std::string> customization_group() const { return text_("customization-group"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** publish-on-webtop. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** publish-on-webtop. Default: `true`. */
     ::std::optional<::std::string> publish_on_webtop() const { return text_("publish-on-webtop"); }
-    /** sso-config-saml. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso-config-saml. */
     ::std::optional<::std::string> sso_config_saml() const { return text_("sso-config-saml"); }
 };
 
@@ -7428,15 +8038,15 @@ class SsoSamlResource : public ::bigip::model::Object {
  *
  * Kind `apm/sso/saml-sp-automation`. Access: refer.
  */
-class SsoSamlSpAutomation : public ::bigip::model::Object {
+class SsoSamlSpAutomation : public ::bigip::model::Typed<SsoSamlSpAutomation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-sp-automation";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoSamlSpAutomation(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoSamlSpAutomation") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoSamlSpAutomation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoSamlSpAutomation>(::std::move(view), observation) {}
 };
 
 /**
@@ -7444,15 +8054,15 @@ class SsoSamlSpAutomation : public ::bigip::model::Object {
  *
  * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
  */
-class SsoSamlSpAutomationMetadataUrl : public ::bigip::model::Object {
+class SsoSamlSpAutomationMetadataUrl : public ::bigip::model::Typed<SsoSamlSpAutomationMetadataUrl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-sp-automation/metadata-urls";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoSamlSpAutomationMetadataUrl(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoSamlSpAutomationMetadataUrl") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoSamlSpAutomationMetadataUrl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoSamlSpAutomationMetadataUrl>(::std::move(view), observation) {}
 };
 
 /**
@@ -7460,85 +8070,87 @@ class SsoSamlSpAutomationMetadataUrl : public ::bigip::model::Object {
  *
  * Kind `apm/sso/saml-sp-connector`. Access: read.
  */
-class SsoSamlSpConnector : public ::bigip::model::Object {
+class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/sso/saml-sp-connector";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SsoSamlSpConnector(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SsoSamlSpConnector") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoSamlSpConnector(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoSamlSpConnector>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** artifact-resolution-service-addr. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-addr. */
     ::std::optional<::std::string> artifact_resolution_service_addr() const {
         return text_("artifact-resolution-service-addr");
     }
-    /** artifact-resolution-service-port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-port. */
     ::std::optional<::std::int64_t> artifact_resolution_service_port() const {
         return integer_("artifact-resolution-service-port");
     }
-    /** artifact-resolution-service-url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** artifact-resolution-service-url. */
     ::std::optional<::std::string> artifact_resolution_service_url() const {
         return text_("artifact-resolution-service-url");
     }
-    /** assertion-consumer-binding. Default: `http-post`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** assertion-consumer-binding. Default: `http-post`. */
     ::std::optional<::std::string> assertion_consumer_binding() const { return text_("assertion-consumer-binding"); }
-    /** assertion-consumer-services. @throws bigip::not_loaded_error If the load did not read it. */
+    /** assertion-consumer-services. */
     ::std::optional<::std::string> assertion_consumer_services() const { return text_("assertion-consumer-services"); }
-    /** assertion-consumer-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** assertion-consumer-uri. */
     ::std::optional<::std::string> assertion_consumer_uri() const { return text_("assertion-consumer-uri"); }
-    /** basic-auth-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-password. */
     ::std::optional<::std::string> basic_auth_password() const { return text_("basic-auth-password"); }
-    /** basic-auth-username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** basic-auth-username. */
     ::std::optional<::std::string> basic_auth_username() const { return text_("basic-auth-username"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** encrypt-artifact-resolution-rq. Default: `false`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** encrypt-artifact-resolution-rq. Default: `false`. */
     ::std::optional<::std::string> encrypt_artifact_resolution_rq() const {
         return text_("encrypt-artifact-resolution-rq");
     }
-    /** encryption-type. Default: `aes128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** encryption-type. Default: `aes128`. */
     ::std::optional<::std::string> encryption_type() const { return text_("encryption-type"); }
-    /** entity-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** entity-id. */
     ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
-    /** import-metadata. @throws bigip::not_loaded_error If the load did not read it. */
+    /** import-metadata. */
     ::std::optional<::std::string> import_metadata() const { return text_("import-metadata"); }
-    /** is-authn-request-signed. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-authn-request-signed. Default: `false`. */
     ::std::optional<::std::string> is_authn_request_signed() const { return text_("is-authn-request-signed"); }
-    /** location-specific. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location-specific. Default: `false`. */
     ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
-    /** metadata-cert. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metadata-cert. */
     ::std::optional<::std::string> metadata_cert() const { return text_("metadata-cert"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** relay-state. @throws bigip::not_loaded_error If the load did not read it. */
+    /** relay-state. */
     ::std::optional<::std::string> relay_state() const { return text_("relay-state"); }
-    /** serverssl-profile-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serverssl-profile-name. */
     ::std::optional<::std::string> serverssl_profile_name() const { return text_("serverssl-profile-name"); }
-    /** sign-artifact-resolution-rq. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sign-artifact-resolution-rq. Default: `false`. */
     ::std::optional<::std::string> sign_artifact_resolution_rq() const { return text_("sign-artifact-resolution-rq"); }
-    /** signature-type. Default: `rsa-sha1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** signature-type. Default: `rsa-sha1`. */
     ::std::optional<::std::string> signature_type() const { return text_("signature-type"); }
-    /** single-logout-binding. Default: `http-post`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** single-logout-binding. Default: `http-post`. */
     ::std::optional<::std::string> single_logout_binding() const { return text_("single-logout-binding"); }
-    /** single-logout-response-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** single-logout-response-uri. */
     ::std::optional<::std::string> single_logout_response_uri() const { return text_("single-logout-response-uri"); }
-    /** single-logout-uri. @throws bigip::not_loaded_error If the load did not read it. */
+    /** single-logout-uri. */
     ::std::optional<::std::string> single_logout_uri() const { return text_("single-logout-uri"); }
-    /** sp-certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-certificate. */
     ::std::optional<::std::string> sp_certificate() const { return text_("sp-certificate"); }
-    /** sp-encryption-certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sp-encryption-certificate. */
     ::std::optional<::std::string> sp_encryption_certificate() const { return text_("sp-encryption-certificate"); }
-    /** want-assertion-encrypted. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-assertion-encrypted. Default: `false`. */
     ::std::optional<::std::string> want_assertion_encrypted() const { return text_("want-assertion-encrypted"); }
-    /** want-assertion-signed. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-assertion-signed. Default: `true`. */
     ::std::optional<::std::string> want_assertion_signed() const { return text_("want-assertion-signed"); }
-    /** want-response-signed. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** want-response-signed. Default: `false`. */
     ::std::optional<::std::string> want_response_signed() const { return text_("want-response-signed"); }
+    /** single-logout-uri-path. */
+    ::std::optional<::std::string> single_logout_uri_path() const { return text_("single-logout-uri-path"); }
+    /** sp-location. */
+    ::std::optional<::std::string> sp_location() const { return text_("sp-location"); }
 };
 
 /**
@@ -7546,18 +8158,18 @@ class SsoSamlSpConnector : public ::bigip::model::Object {
  *
  * Kind `apm/swg-content-type`. Access: read.
  */
-class SwgContentType : public ::bigip::model::Object {
+class SwgContentType : public ::bigip::model::Typed<SwgContentType> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/swg-content-type";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SwgContentType(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SwgContentType") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgContentType(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgContentType>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -7566,36 +8178,36 @@ class SwgContentType : public ::bigip::model::Object {
  *
  * Kind `apm/swg-scheme`. Access: read.
  */
-class SwgScheme : public ::bigip::model::Object {
+class SwgScheme : public ::bigip::model::Typed<SwgScheme> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/swg-scheme";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SwgScheme(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SwgScheme") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgScheme(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgScheme>(::std::move(view), observation) {}
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** content-scanning. Default: `recommended`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** content-scanning. Default: `recommended`. */
     ::std::optional<::std::string> content_scanning() const { return text_("content-scanning"); }
-    /** content-scanning-max-buffer-size. Default: `1048576`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** content-scanning-max-buffer-size. Default: `1048576`. */
     ::std::optional<::std::int64_t> content_scanning_max_buffer_size() const {
         return integer_("content-scanning-max-buffer-size");
     }
-    /** content-scanning-max-buffer-time. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** content-scanning-max-buffer-time. Default: `30`. */
     ::std::optional<::std::int64_t> content_scanning_max_buffer_time() const {
         return integer_("content-scanning-max-buffer-time");
     }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** excluded-content-types. @throws bigip::not_loaded_error If the load did not read it. */
+    /** excluded-content-types. */
     ::std::optional<::std::string> excluded_content_types() const { return text_("excluded-content-types"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** safe-search. Default: `enable`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** safe-search. Default: `enable`. */
     ::std::optional<::std::string> safe_search() const { return text_("safe-search"); }
-    /** swg-service-failure-action. Default: `block`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** swg-service-failure-action. Default: `block`. */
     ::std::optional<::std::string> swg_service_failure_action() const { return text_("swg-service-failure-action"); }
 };
 
@@ -7604,33 +8216,34 @@ class SwgScheme : public ::bigip::model::Object {
  *
  * Kind `apm/url-filter`. Access: read.
  */
-class UrlFilter : public ::bigip::model::Object {
+class UrlFilter : public ::bigip::model::Typed<UrlFilter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/url-filter";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit UrlFilter(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "UrlFilter") {}
-    /** allowed-categories. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UrlFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UrlFilter>(::std::move(view), observation) {}
+    /** allowed-categories. */
     ::std::optional<::std::string> allowed_categories() const { return text_("allowed-categories"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** blocked-categories. @throws bigip::not_loaded_error If the load did not read it. */
+    /** blocked-categories. */
     ::std::optional<::std::string> blocked_categories() const { return text_("blocked-categories"); }
-    /** confirmed-categories. @throws bigip::not_loaded_error If the load did not read it. */
+    /** confirmed-categories. */
     ::std::optional<::std::string> confirmed_categories() const { return text_("confirmed-categories"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** int-allowed-cats. @throws bigip::not_loaded_error If the load did not read it. */
+    /** int-allowed-cats. */
     ::std::optional<::std::int64_t> int_allowed_cats() const { return integer_("int-allowed-cats"); }
-    /** int-blocked-cats. @throws bigip::not_loaded_error If the load did not read it. */
+    /** int-blocked-cats. */
     ::std::optional<::std::int64_t> int_blocked_cats() const { return integer_("int-blocked-cats"); }
-    /** int-confirmed-cats. @throws bigip::not_loaded_error If the load did not read it. */
+    /** int-confirmed-cats. */
     ::std::optional<::std::int64_t> int_confirmed_cats() const { return integer_("int-confirmed-cats"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** url-filter-type. Default: `url-filter-swg`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** url-filter-type. Default: `url-filter-swg`. */
     ::std::optional<::std::string> url_filter_type() const { return text_("url-filter-type"); }
 };
 

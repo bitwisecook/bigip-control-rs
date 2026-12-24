@@ -32,9 +32,9 @@ impl PyView {
         let class = class_of(py, &id)?;
         let objects = PyDict::new(py);
         for object in found {
-            if let Some(name) = object.name() {
-                objects.set_item(name, class.call1((PyNode(object.shared()),))?)?;
-            }
+            // The one object of a kind without names has an empty name.
+            let name = object.name().unwrap_or_default();
+            objects.set_item(name, class.call1((PyNode(object.shared()),))?)?;
         }
         Ok(objects)
     }

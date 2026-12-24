@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/webhook</code>. Access: manage.
  */
-public final class PolicyWebhook extends TypedObject {
+public final class PolicyWebhook extends TypedObject implements Named<PolicyWebhook> {
     /** The kind. */
     public static final String KIND = "asm/policy/webhook";
 
@@ -26,30 +28,22 @@ public final class PolicyWebhook extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyWebhook(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyWebhook> allIn(View view) {
-        return all(view, KIND, PolicyWebhook::new);
+    public PolicyWebhook(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Name. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> nameValue() {
         return readText("name");
@@ -58,18 +52,20 @@ public final class PolicyWebhook extends TypedObject {
     /**
      * Trigger event.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> triggerEvent() {
-        return readText("trigger-event");
+    public Optional<ValueOrText<TriggerEvent>> triggerEvent() {
+        return readOpenWord("trigger-event", TriggerEvent.values());
     }
 
     /**
      * URL.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> url() {
         return readText("url");
@@ -78,8 +74,9 @@ public final class PolicyWebhook extends TypedObject {
     /**
      * Content type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> contentType() {
         return readText("content-type");
@@ -88,10 +85,41 @@ public final class PolicyWebhook extends TypedObject {
     /**
      * Body.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> body() {
         return readText("body");
+    }
+
+    /** The words of <code>trigger-event</code>. */
+    public enum TriggerEvent implements Word {
+        /** <code>apply-policy</code>. */
+        APPLY_POLICY("apply-policy"),
+        /** <code>apply-policy-failed</code>. */
+        APPLY_POLICY_FAILED("apply-policy-failed"),
+        /** <code>http-request-illegal</code>. */
+        HTTP_REQUEST_ILLEGAL("http-request-illegal"),
+        /** <code>http-request-needing-examination</code>. */
+        HTTP_REQUEST_NEEDING_EXAMINATION("http-request-needing-examination"),
+        /** <code>http-request-likely-malicious</code>. */
+        HTTP_REQUEST_LIKELY_MALICIOUS("http-request-likely-malicious"),
+        /** <code>incident-start</code>. */
+        INCIDENT_START("incident-start"),
+        /** <code>incident-end</code>. */
+        INCIDENT_END("incident-end"),
+        ;
+
+        private final String text;
+
+        TriggerEvent(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

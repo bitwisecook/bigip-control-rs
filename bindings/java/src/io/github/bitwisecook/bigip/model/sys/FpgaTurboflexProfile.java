@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * sys/fpga/turboflex-profile.
  *
  * <p>Kind <code>sys/fpga/turboflex-profile</code>. Access: refer.
  */
-public final class FpgaTurboflexProfile extends TypedObject {
+public final class FpgaTurboflexProfile extends TypedObject implements Named<FpgaTurboflexProfile> {
     /** The kind. */
     public static final String KIND = "sys/fpga/turboflex-profile";
 
@@ -25,22 +24,13 @@ public final class FpgaTurboflexProfile extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FpgaTurboflexProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, FpgaTurboflexProfile> allIn(View view) {
-        return all(view, KIND, FpgaTurboflexProfile::new);
+    public FpgaTurboflexProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

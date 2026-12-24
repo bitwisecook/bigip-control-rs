@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/packet-tester/security</code>. Access: read.
  */
-public final class PacketTesterSecurity extends TypedObject {
+public final class PacketTesterSecurity extends TypedObject implements Named<PacketTesterSecurity> {
     /** The kind. */
     public static final String KIND = "net/packet-tester/security";
 
@@ -27,30 +27,22 @@ public final class PacketTesterSecurity extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PacketTesterSecurity(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PacketTesterSecurity> allIn(View view) {
-        return all(view, KIND, PacketTesterSecurity::new);
+    public PacketTesterSecurity(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * ack. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ack() {
         return readFlag("ack");
@@ -59,8 +51,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * check-staged. Default: <code>disable</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> checkStaged() {
         return readText("check-staged");
@@ -69,8 +62,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * dst-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dstAddr() {
         return readText("dst-addr");
@@ -79,8 +73,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * dst-port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dstPort() {
         return readInteger("dst-port");
@@ -89,8 +84,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * fin. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> fin() {
         return readFlag("fin");
@@ -99,8 +95,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * protocol. Default: <code>ip</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> protocol() {
         return readText("protocol");
@@ -109,8 +106,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * push. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> push() {
         return readFlag("push");
@@ -119,8 +117,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * rst. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> rst() {
         return readFlag("rst");
@@ -129,8 +128,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * src-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> srcAddr() {
         return readText("src-addr");
@@ -139,8 +139,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * src-port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong srcPort() {
         return readInteger("src-port");
@@ -149,8 +150,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * src-vlan. Default: <code>unset</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> srcVlan() {
         return readText("src-vlan");
@@ -159,8 +161,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * syn. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> syn() {
         return readFlag("syn");
@@ -169,8 +172,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * trigger-log. Default: <code>disable</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> triggerLog() {
         return readText("trigger-log");
@@ -179,8 +183,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * ttl. Default: <code>255</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ttl() {
         return readInteger("ttl");
@@ -189,8 +194,9 @@ public final class PacketTesterSecurity extends TypedObject {
     /**
      * urg. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> urg() {
         return readFlag("urg");

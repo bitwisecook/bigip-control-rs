@@ -294,7 +294,7 @@ fn nothing_is_proved_unless_the_source_is_whole() {
         assert_eq!(error.reason, Reason::NotLoaded);
         assert!(!find(&view, POOL, "/Shop/images").users_known());
     }
-    // An LTM policy uses this pool, but a REST read of these kinds does not
+    // An LTM policy names this pool, but a REST read of these kinds does not
     // include policies. Thus even a full account cannot prove that the pool
     // has no users. An archive gives every object, so it finds the policy.
     let view = load(rest(Device::new(0)), &FOLLOW, true).unwrap();

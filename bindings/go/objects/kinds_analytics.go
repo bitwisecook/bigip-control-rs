@@ -2878,6 +2878,29 @@ func (o AnalyticsGlobalSettings) UseHsl() (string, error) { return text(o.node, 
 // UseOffbox returns use-offbox. use-offbox. Default: disabled.
 func (o AnalyticsGlobalSettings) UseOffbox() (string, error) { return text(o.node, "use-offbox") }
 
+// EnableBigiqConfiguration returns enable-bigiq-configuration. enable-bigiq-configuration.
+func (o AnalyticsGlobalSettings) EnableBigiqConfiguration() (string, error) {
+	return text(o.node, "enable-bigiq-configuration")
+}
+
+// OffboxProtocol returns offbox-protocol. offbox-protocol.
+func (o AnalyticsGlobalSettings) OffboxProtocol() (string, error) {
+	return text(o.node, "offbox-protocol")
+}
+
+// OffboxTCPPort returns offbox-tcp-port. offbox-tcp-port.
+func (o AnalyticsGlobalSettings) OffboxTCPPort() (int64, error) {
+	return integer(o.node, "offbox-tcp-port")
+}
+
+// TenantID returns tenant-id. tenant-id.
+func (o AnalyticsGlobalSettings) TenantID() (string, error) { return text(o.node, "tenant-id") }
+
+// TriggerConfigurationUpdate returns trigger-configuration-update. trigger-configuration-update.
+func (o AnalyticsGlobalSettings) TriggerConfigurationUpdate() (string, error) {
+	return text(o.node, "trigger-configuration-update")
+}
+
 // AnalyticsGTMWideipReport is an object of the kind analytics/gtm-wideip/report.
 //
 // analytics/gtm-wideip/report.
@@ -4333,7 +4356,9 @@ func (o AnalyticsPredefinedReport) IsProxyLogFilter() (string, error) {
 func (o AnalyticsPredefinedReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsPredefinedReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsPredefinedReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // Module returns module. module. Default: asm.
 func (o AnalyticsPredefinedReport) Module() (string, error) { return text(o.node, "module") }

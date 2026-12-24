@@ -47,7 +47,7 @@ end
 def read(adaptor)
   device = adaptor.device("east-a")
   pool = device.key("ltm/pool", POOL)
-  { "result" => result { device.load(keys: [pool]).fetch(pool).presence } }
+  { "result" => result { device.load(pool).observation(pool).presence } }
 end
 
 $stdin.each_line(chomp: true) do |line|

@@ -68,11 +68,11 @@
     DeviceObject {
         kind cm/device access read
         fields {
-            active_modules {active-modules text 1 clear_active_modules {} {}}
+            active_modules {active-modules list 1 clear_active_modules {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             base_mac {base-mac text 1 clear_base_mac {} {}}
             build {build text 1 clear_build {} {}}
-            cert {cert text 1 clear_cert {} {}}
+            cert {cert link 1 clear_cert {} {}}
             chassis_id {chassis-id text 1 clear_chassis_id {} {}}
             chassis_type {chassis-type text 1 clear_chassis_type {} {}}
             comment {comment text 1 clear_comment {} {}}
@@ -84,7 +84,7 @@
             ha_capacity {ha-capacity integer 1 clear_ha_capacity {} {}}
             hostname {hostname text 1 clear_hostname {} {}}
             inactive_modules {inactive-modules text 1 clear_inactive_modules {} {}}
-            key_value {key text 1 clear_key {} {}}
+            key_value {key link 1 clear_key {} {}}
             location {location text 1 clear_location {} {}}
             management_ip {management-ip text 1 clear_management_ip {} {}}
             marketing_name {marketing-name text 1 clear_marketing_name {} {}}
@@ -93,15 +93,17 @@
             multicast_interface {multicast-interface text 1 clear_multicast_interface {} {}}
             multicast_ip {multicast-ip text 1 clear_multicast_ip {} {}}
             multicast_port {multicast-port integer 1 clear_multicast_port {} {}}
-            optional_modules {optional-modules text 1 clear_optional_modules {} {}}
+            optional_modules {optional-modules list 1 clear_optional_modules {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             platform_id {platform-id text 1 clear_platform_id {} {}}
             product {product text 1 clear_product {} {}}
             self_device {self-device text 1 clear_self_device {} {}}
-            time_limited_modules {time-limited-modules text 1 clear_time_limited_modules {} {}}
+            time_limited_modules {time-limited-modules list 1 clear_time_limited_modules {} {}}
             time_zone {time-zone text 1 clear_time_zone {} {}}
             unicast_address {unicast-address text 1 clear_unicast_address {} {}}
             version {version text 1 clear_version {} {}}
+            alternate_ip {alternate-ip text 1 clear_alternate_ip {} {}}
+            mgmt_unicast_mode {mgmt-unicast-mode text 1 clear_mgmt_unicast_mode {} {}}
         }
     }
     DeviceGroup {
@@ -200,10 +202,10 @@
         kind cm/trust-domain access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            ca_cert {ca-cert text 1 clear_ca_cert {} {}}
-            ca_cert_bundle {ca-cert-bundle text 1 clear_ca_cert_bundle {} {}}
+            ca_cert {ca-cert link 1 clear_ca_cert {} {}}
+            ca_cert_bundle {ca-cert-bundle link 1 clear_ca_cert_bundle {} {}}
             ca_devices {ca-devices text 1 clear_ca_devices {} {}}
-            ca_key {ca-key text 1 clear_ca_key {} {}}
+            ca_key {ca-key link 1 clear_ca_key {} {}}
             devices {devices text 1 clear_devices {} {}}
             guid {guid text 1 clear_guid {} {}}
             md5_fingerprint {md5-fingerprint text 1 clear_md5_fingerprint {} {}}
@@ -216,7 +218,7 @@
             sha1_fingerprint {sha1-fingerprint text 1 clear_sha1_fingerprint {} {}}
             signature {signature text 1 clear_signature {} {}}
             status {status text 1 clear_status {} {}}
-            trust_group {trust-group text 1 clear_trust_group {} {}}
+            trust_group {trust-group link 1 clear_trust_group {} {}}
             username {username text 1 clear_username {} {}}
         }
     }

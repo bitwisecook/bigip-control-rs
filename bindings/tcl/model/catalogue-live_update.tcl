@@ -8,43 +8,87 @@
 
 ::bigip::model::_build live_update {
     AsmAttackSignaturesInstallations {
-        kind live-update/asm-attack-signatures/installations access refer
+        kind live-update/asm-attack-signatures/installations access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            load_date_time {load-date-time text 1 clear_load_date_time {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     AsmAttackSignaturesUpdateFiles {
-        kind live-update/asm-attack-signatures/update-files access refer
+        kind live-update/asm-attack-signatures/update-files access read
         fields {
+            create_date_time {create-date-time text 1 clear_create_date_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_file_available {is-file-available flag 1 clear_is_file_available {} {}}
+            is_file_manually_uploaded {is-file-manually-uploaded flag 1 clear_is_file_manually_uploaded {} {}}
+            is_genesis {is-genesis flag 1 clear_is_genesis {} {}}
+            md5 {md5 text 1 clear_md5 {} {}}
         }
     }
     BehavioralWafInstallations {
-        kind live-update/behavioral-waf/installations access refer
+        kind live-update/behavioral-waf/installations access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            load_date_time {load-date-time text 1 clear_load_date_time {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     BehavioralWafUpdateFiles {
-        kind live-update/behavioral-waf/update-files access refer
+        kind live-update/behavioral-waf/update-files access read
         fields {
+            create_date_time {create-date-time text 1 clear_create_date_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_file_available {is-file-available flag 1 clear_is_file_available {} {}}
+            is_file_manually_uploaded {is-file-manually-uploaded flag 1 clear_is_file_manually_uploaded {} {}}
+            is_genesis {is-genesis flag 1 clear_is_genesis {} {}}
+            md5 {md5 text 1 clear_md5 {} {}}
         }
     }
     BotSignaturesInstallations {
-        kind live-update/bot-signatures/installations access refer
+        kind live-update/bot-signatures/installations access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            load_date_time {load-date-time text 1 clear_load_date_time {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     BotSignaturesUpdateFiles {
-        kind live-update/bot-signatures/update-files access refer
+        kind live-update/bot-signatures/update-files access read
         fields {
+            create_date_time {create-date-time text 1 clear_create_date_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_file_available {is-file-available flag 1 clear_is_file_available {} {}}
+            is_file_manually_uploaded {is-file-manually-uploaded flag 1 clear_is_file_manually_uploaded {} {}}
+            is_genesis {is-genesis flag 1 clear_is_genesis {} {}}
+            md5 {md5 text 1 clear_md5 {} {}}
         }
     }
     BrowserChallengesInstallations {
-        kind live-update/browser-challenges/installations access refer
+        kind live-update/browser-challenges/installations access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            load_date_time {load-date-time text 1 clear_load_date_time {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     BrowserChallengesUpdateFiles {
-        kind live-update/browser-challenges/update-files access refer
+        kind live-update/browser-challenges/update-files access read
         fields {
+            create_date_time {create-date-time text 1 clear_create_date_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_file_available {is-file-available flag 1 clear_is_file_available {} {}}
+            is_file_manually_uploaded {is-file-manually-uploaded flag 1 clear_is_file_manually_uploaded {} {}}
+            is_genesis {is-genesis flag 1 clear_is_genesis {} {}}
+            md5 {md5 text 1 clear_md5 {} {}}
         }
     }
     FileTransferDownloads {
@@ -58,13 +102,24 @@
         }
     }
     ServerTechnologiesInstallations {
-        kind live-update/server-technologies/installations access refer
+        kind live-update/server-technologies/installations access read
         fields {
+            id {id text 1 clear_id {} {}}
+            last_update_micros {last-update-micros integer 1 clear_last_update_micros {} {}}
+            load_date_time {load-date-time text 1 clear_load_date_time {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     ServerTechnologiesUpdateFiles {
-        kind live-update/server-technologies/update-files access refer
+        kind live-update/server-technologies/update-files access read
         fields {
+            create_date_time {create-date-time text 1 clear_create_date_time {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            id {id text 1 clear_id {} {}}
+            is_file_available {is-file-available flag 1 clear_is_file_available {} {}}
+            is_file_manually_uploaded {is-file-manually-uploaded flag 1 clear_is_file_manually_uploaded {} {}}
+            is_genesis {is-genesis flag 1 clear_is_genesis {} {}}
+            md5 {md5 text 1 clear_md5 {} {}}
         }
     }
     ThreatCampaignsInstallations {

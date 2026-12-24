@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -28,8 +28,192 @@ read_kind! {
 read_kind! {
     /// saas/ap-ai/profile.
     ///
-    /// Kind `saas/ap-ai/profile`. Access: refer.
-    ApAiProfile, "saas/ap-ai/profile", Refer
+    /// Kind `saas/ap-ai/profile`. Access: read.
+    ApAiProfile, "saas/ap-ai/profile", Read
+}
+
+impl<'v> ApAiProfile<'v> {
+    /// account-protection.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn account_protection(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("account-protection")
+    }
+
+    /// add-connecting-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add_connecting_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("add-connecting-ip")
+    }
+
+    /// ai-header-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ai_header_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ai-header-name")
+    }
+
+    /// ap-header-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ap_header_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ap-header-name")
+    }
+
+    /// authentication-intelligence.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authentication_intelligence(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authentication-intelligence")
+    }
+
+    /// block-response-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_response_body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("block-response-body")
+    }
+
+    /// block-response-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("block-response-code")
+    }
+
+    /// block-response-content-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_response_content_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("block-response-content-type")
+    }
+
+    /// connecting-ip-header.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn connecting_ip_header(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("connecting-ip-header")
+    }
+
+    /// decrypt-cookie.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn decrypt_cookie(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("decrypt-cookie")
+    }
+
+    /// gui-advanced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn gui_advanced(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("gui-advanced")
+    }
+
+    /// hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("hostname")
+    }
+
+    /// js-inject-exclude-paths-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_exclude_paths_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-exclude-paths-enable")
+    }
+
+    /// js-inject-include-paths-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_include_paths_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-include-paths-enable")
+    }
+
+    /// js-inject-location.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-location")
+    }
+
+    /// js-inject-script-attribute.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_script_attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-script-attribute")
+    }
+
+    /// protected-endpoints.
+    #[must_use]
+    pub fn protected_endpoints(&self) -> BTreeMap<&'v str, ApAiProfileProtectedEndpoint<'v>> {
+        self.0.parts()
+    }
+
+    /// proxy-destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn proxy_destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("proxy-destination")
+    }
+
+    /// recommendation-cookie-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn recommendation_cookie_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("recommendation-cookie-name")
+    }
+
+    /// redirect-response-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redirect_response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("redirect-response-code")
+    }
+
+    /// telemetry-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn telemetry_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("telemetry-path")
+    }
+
+    /// use-proxy-server.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_proxy_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-proxy-server")
+    }
+
+    /// use-sni.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_sni(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-sni")
+    }
 }
 
 read_kind! {
@@ -42,15 +226,479 @@ read_kind! {
 read_kind! {
     /// saas/ati/profile.
     ///
-    /// Kind `saas/ati/profile`. Access: refer.
-    AtiProfile, "saas/ati/profile", Refer
+    /// Kind `saas/ati/profile`. Access: read.
+    AtiProfile, "saas/ati/profile", Read
+}
+
+impl<'v> AtiProfile<'v> {
+    /// api-svc-add-connecting-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_svc_add_connecting_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-svc-add-connecting-ip")
+    }
+
+    /// api-svc-connecting-ip-header.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_svc_connecting_ip_header(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-svc-connecting-ip-header")
+    }
+
+    /// api-svc-hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_svc_hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-svc-hostname")
+    }
+
+    /// api-svc-telemetry-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_svc_telemetry_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-svc-telemetry-path")
+    }
+
+    /// api-svc-use-sni.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_svc_use_sni(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-svc-use-sni")
+    }
+
+    /// bas-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bas_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bas-enable")
+    }
+
+    /// bas-hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bas_hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bas-hostname")
+    }
+
+    /// bas-proxy-destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bas_proxy_destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bas-proxy-destination")
+    }
+
+    /// bas-telemetry-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bas_telemetry_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bas-telemetry-path")
+    }
+
+    /// gui-advanced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn gui_advanced(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("gui-advanced")
+    }
+
+    /// js-inject-exclude-paths-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_exclude_paths_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-exclude-paths-enable")
+    }
+
+    /// js-inject-include-paths-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_include_paths_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-include-paths-enable")
+    }
+
+    /// js-inject-location.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-location")
+    }
+
+    /// js-inject-script-attribute.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_script_attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-script-attribute")
+    }
+
+    /// proxy-destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn proxy_destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("proxy-destination")
+    }
+
+    /// use-proxy-server.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_proxy_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-proxy-server")
+    }
 }
 
 read_kind! {
     /// saas/bd/profile.
     ///
-    /// Kind `saas/bd/profile`. Access: refer.
-    BdProfile, "saas/bd/profile", Refer
+    /// Kind `saas/bd/profile`. Access: read.
+    BdProfile, "saas/bd/profile", Read
+}
+
+impl<'v> BdProfile<'v> {
+    /// api-hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-hostname")
+    }
+
+    /// bigip-handles-js-injections.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bigip_handles_js_injections(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bigip-handles-js-injections")
+    }
+
+    /// block-response-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_response_body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("block-response-body")
+    }
+
+    /// block-response-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("block-response-code")
+    }
+
+    /// block-response-content-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_response_content_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("block-response-content-type")
+    }
+
+    /// block-responses.
+    #[must_use]
+    pub fn block_responses(&self) -> BTreeMap<&'v str, BdProfileBlockResponse<'v>> {
+        self.0.parts()
+    }
+
+    /// cors-support.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_support(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-support")
+    }
+
+    /// deployment-environment.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deployment_environment(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("deployment-environment")
+    }
+
+    /// exclude-js-injection-from-specific-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn exclude_js_injection_from_specific_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("exclude-js-injection-from-specific-url")
+    }
+
+    /// include-post-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_post_body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("include-post-body")
+    }
+
+    /// inject-js-in-specific-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inject_js_in_specific_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("inject-js-in-specific-url")
+    }
+
+    /// inject-telemetry-js-in-body-tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inject_telemetry_js_in_body_tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("inject-telemetry-js-in-body-tag")
+    }
+
+    /// js-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-mode")
+    }
+
+    /// location-for-shape-js-injection.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn location_for_shape_js_injection(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("location-for-shape-js-injection")
+    }
+
+    /// log-level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn log_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-level")
+    }
+
+    /// log-publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn log_publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("log-publisher")
+    }
+
+    /// The full path of the target of [`log_publisher`](Self::log_publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn log_publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-publisher")
+    }
+
+    /// mitigation-handler.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mitigation_handler(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mitigation-handler")
+    }
+
+    /// mobile-api-hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_api_hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-api-hostname")
+    }
+
+    /// mobile-applications-in-scope.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_applications_in_scope(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-applications-in-scope")
+    }
+
+    /// mobile-block-response-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_block_response_body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-block-response-body")
+    }
+
+    /// mobile-block-response-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_block_response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("mobile-block-response-code")
+    }
+
+    /// mobile-block-response-content-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_block_response_content_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-block-response-content-type")
+    }
+
+    /// mobile-include-post-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_include_post_body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-include-post-body")
+    }
+
+    /// mobile-mitigation-handler.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_mitigation_handler(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-mitigation-handler")
+    }
+
+    /// mobile-protected-endpoints.
+    #[must_use]
+    pub fn mobile_protected_endpoints(
+        &self,
+    ) -> BTreeMap<&'v str, BdProfileMobileProtectedEndpoint<'v>> {
+        self.0.parts()
+    }
+
+    /// mobile-sdk-config-fetch-url-android.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_sdk_config_fetch_url_android(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-sdk-config-fetch-url-android")
+    }
+
+    /// mobile-sdk-config-fetch-url-ios.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_sdk_config_fetch_url_ios(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-sdk-config-fetch-url-ios")
+    }
+
+    /// protected-endpoints.
+    #[must_use]
+    pub fn protected_endpoints(&self) -> BTreeMap<&'v str, BdProfileProtectedEndpoint<'v>> {
+        self.0.parts()
+    }
+
+    /// redirect-response-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redirect_response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("redirect-response-code")
+    }
+
+    /// redirect-responses.
+    #[must_use]
+    pub fn redirect_responses(&self) -> BTreeMap<&'v str, BdProfileRedirectResponse<'v>> {
+        self.0.parts()
+    }
+
+    /// report-transaction-result.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn report_transaction_result(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("report-transaction-result")
+    }
+
+    /// service-level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn service_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("service-level")
+    }
+
+    /// shape-api-response-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn shape_api_response_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("shape-api-response-timeout")
+    }
+
+    /// shape-js-url-or-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn shape_js_url_or_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("shape-js-url-or-path")
+    }
+
+    /// source-of-client-ip-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_of_client_ip_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-of-client-ip-address")
+    }
+
+    /// telemetry-header-prefix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn telemetry_header_prefix(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("telemetry-header-prefix")
+    }
+
+    /// telemetry-request-body-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn telemetry_request_body_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("telemetry-request-body-size")
+    }
+
+    /// tls-fingerprint.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tls_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tls-fingerprint")
+    }
+
+    /// use-proxy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-proxy")
+    }
+
+    /// use-sni.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_sni(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-sni")
+    }
+
+    /// web-applications-in-scope.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn web_applications_in_scope(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("web-applications-in-scope")
+    }
 }
 
 read_kind! {
@@ -84,6 +732,120 @@ read_kind! {
 read_kind! {
     /// saas/csd/profile.
     ///
-    /// Kind `saas/csd/profile`. Access: refer.
-    CsdProfile, "saas/csd/profile", Refer
+    /// Kind `saas/csd/profile`. Access: read.
+    CsdProfile, "saas/csd/profile", Read
+}
+
+impl<'v> CsdProfile<'v> {
+    /// add-connecting-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add_connecting_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("add-connecting-ip")
+    }
+
+    /// api-hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-hostname")
+    }
+
+    /// api-proxy-destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_proxy_destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-proxy-destination")
+    }
+
+    /// connecting-ip-header.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn connecting_ip_header(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("connecting-ip-header")
+    }
+
+    /// gui-advanced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn gui_advanced(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("gui-advanced")
+    }
+
+    /// js-inject-exclude-paths-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_exclude_paths_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-exclude-paths-enable")
+    }
+
+    /// js-inject-include-paths-enable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_include_paths_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-include-paths-enable")
+    }
+
+    /// js-inject-location.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-location")
+    }
+
+    /// js-inject-script-attribute.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn js_inject_script_attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("js-inject-script-attribute")
+    }
+
+    /// telemetry-hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn telemetry_hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("telemetry-hostname")
+    }
+
+    /// telemetry-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn telemetry_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("telemetry-path")
+    }
+
+    /// telemetry-proxy-destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn telemetry_proxy_destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("telemetry-proxy-destination")
+    }
+
+    /// use-proxy-server.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_proxy_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-proxy-server")
+    }
+
+    /// use-sni.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_sni(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("use-sni")
+    }
 }

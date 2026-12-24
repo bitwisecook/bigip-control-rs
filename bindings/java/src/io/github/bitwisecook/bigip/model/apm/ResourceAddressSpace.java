@@ -8,39 +8,121 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/address-space.
  *
- * <p>Kind <code>apm/resource/address-space</code>. Access: refer.
+ * <p>Kind <code>apm/resource/address-space</code>. Access: read.
  */
-public final class ResourceAddressSpace extends TypedObject {
+public final class ResourceAddressSpace extends TypedObject implements Named<ResourceAddressSpace> {
     /** The kind. */
     public static final String KIND = "apm/resource/address-space";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceAddressSpace(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public ResourceAddressSpace(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * description.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, ResourceAddressSpace> allIn(View view) {
-        return all(view, KIND, ResourceAddressSpace::new);
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * discovery-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong discoveryInterval() {
+        return readInteger("discovery-interval");
+    }
+
+    /**
+     * dns.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> dns() {
+        return readList("dns", text -> text);
+    }
+
+    /**
+     * ipv4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ipv4() {
+        return readList("ipv4", text -> text);
+    }
+
+    /**
+     * ipv6.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ipv6() {
+        return readList("ipv6", text -> text);
+    }
+
+    /**
+     * last-discovery-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastDiscoveryTime() {
+        return readText("last-discovery-time");
+    }
+
+    /**
+     * max-response-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxResponseSize() {
+        return readInteger("max-response-size");
+    }
+
+    /**
+     * type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> type() {
+        return readText("type");
     }
 }

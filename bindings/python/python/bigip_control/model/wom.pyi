@@ -206,12 +206,22 @@ class ProfileCifs(Object):
     def write_behind(self) -> str | None:
         """write-behind. Default: ``enabled``."""
 
+class ProfileIsessionLinks(ObjectLinks):
+    """The state of each link of a ``wom/profile/isession``."""
+
+    @property
+    def defaults_from(self) -> Link[ProfileIsession]:
+        """defaults-from."""
+
 class ProfileIsession(Object):
     """wom/profile/isession.
 
     Kind ``wom/profile/isession``. Access: read.
     """
 
+    @property
+    def links(self) -> ProfileIsessionLinks:
+        """Each link of the object with its state."""
     @property
     def adaptive_compression(self) -> str | None:
         """adaptive-compression. Default: ``enabled``."""
@@ -222,7 +232,7 @@ class ProfileIsession(Object):
     def compression(self) -> str | None:
         """compression. Default: ``enabled``."""
     @property
-    def compression_codecs(self) -> str | None:
+    def compression_codecs(self) -> tuple[str, ...] | None:
         """compression-codecs."""
     @property
     def data_encryption(self) -> str | None:
@@ -231,7 +241,7 @@ class ProfileIsession(Object):
     def deduplication(self) -> str | None:
         """deduplication. Default: ``enabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileIsession | None:
         """defaults-from."""
     @property
     def deflate_compression_level(self) -> int | None:
@@ -411,6 +421,7 @@ __all__ = [
     "LocalEndpoint",
     "ProfileCifs",
     "ProfileIsession",
+    "ProfileIsessionLinks",
     "ProfileMapi",
     "ProfilePassthruWocPlugin",
     "RemoteEndpoint",

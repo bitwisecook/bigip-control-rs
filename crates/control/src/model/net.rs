@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -541,6 +541,14 @@ impl<'v> DagGlobals<'v> {
     pub fn round_robin_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("round-robin-mode")
     }
+
+    /// icmp-monitor-priority.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp_monitor_priority(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("icmp-monitor-priority")
+    }
 }
 
 read_kind! {
@@ -611,7 +619,16 @@ impl<'v> DnsResolver<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn route_domain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn route_domain(&self) -> Result<Option<RouteDomain<'v>>, Error> {
+        self.0.link("route-domain")
+    }
+
+    /// The full path of the target of [`route_domain`](Self::route_domain), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_domain_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("route-domain")
     }
 
@@ -653,6 +670,46 @@ impl<'v> DnsResolver<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn use_udp(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("use-udp")
+    }
+
+    /// nameserver-min-rtt.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nameserver_min_rtt(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("nameserver-min-rtt")
+    }
+
+    /// nameserver-ttl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nameserver_ttl(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("nameserver-ttl")
+    }
+
+    /// outbound-msg-retry.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn outbound_msg_retry(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("outbound-msg-retry")
+    }
+
+    /// prefetch.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefetch(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefetch")
+    }
+
+    /// qname-minimisation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn qname_minimisation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("qname-minimisation")
     }
 }
 
@@ -1038,6 +1095,22 @@ impl<'v> Interface<'v> {
     pub fn vendor_revision(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("vendor-revision")
     }
+
+    /// lacp-port-priority.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lacp_port_priority(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("lacp-port-priority")
+    }
+
+    /// link-traps-enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn link_traps_enabled(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("link-traps-enabled")
+    }
 }
 
 read_kind! {
@@ -1112,7 +1185,17 @@ impl<'v> IpsecIkeDaemon<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn log_publisher(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn log_publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("log-publisher")
+    }
+
+    /// The full path of the target of [`log_publisher`](Self::log_publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn log_publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("log-publisher")
     }
 
@@ -1201,7 +1284,17 @@ impl<'v> IpsecIkePeer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn my_cert_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn my_cert_file(&self) -> Result<Option<super::sys::FileSslCert<'v>>, Error> {
+        self.0.link("my-cert-file")
+    }
+
+    /// The full path of the target of [`my_cert_file`](Self::my_cert_file), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn my_cert_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("my-cert-file")
     }
 
@@ -1209,7 +1302,17 @@ impl<'v> IpsecIkePeer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn my_cert_key_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn my_cert_key_file(&self) -> Result<Option<super::sys::FileSslKey<'v>>, Error> {
+        self.0.link("my-cert-key-file")
+    }
+
+    /// The full path of the target of [`my_cert_key_file`](Self::my_cert_key_file), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn my_cert_key_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("my-cert-key-file")
     }
 
@@ -1393,8 +1496,144 @@ impl<'v> IpsecIkePeer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("version")
+    pub fn version(&self) -> Result<Option<Vec<IpsecIkePeerVersion>>, Error> {
+        self.0.words("version")
+    }
+
+    /// ip4-dhcp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip4_dhcp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip4-dhcp")
+    }
+
+    /// ip4-dns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip4_dns(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip4-dns")
+    }
+
+    /// ip6-dhcp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip6_dhcp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip6-dhcp")
+    }
+
+    /// ip6-dns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip6_dns(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip6-dns")
+    }
+
+    /// is-access-ipsec.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_access_ipsec(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("is-access-ipsec")
+    }
+
+    /// local-port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn local_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("local-port")
+    }
+
+    /// ocsp-ha-reauth.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ocsp_ha_reauth(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ocsp-ha-reauth")
+    }
+
+    /// ocsp-jitter-percent.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ocsp_jitter_percent(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ocsp-jitter-percent")
+    }
+
+    /// ocsp-lifetime.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ocsp_lifetime(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ocsp-lifetime")
+    }
+
+    /// ocsp-reauth-fail-open.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ocsp_reauth_fail_open(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ocsp-reauth-fail-open")
+    }
+
+    /// peer-dynamic-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn peer_dynamic_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("peer-dynamic-ip")
+    }
+
+    /// phase1-encrypt-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn phase1_encrypt_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("phase1-encrypt-algorithms")
+    }
+
+    /// phase1-hash-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn phase1_hash_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("phase1-hash-algorithms")
+    }
+
+    /// phase1-perfect-forward-secrecies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn phase1_perfect_forward_secrecies(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("phase1-perfect-forward-secrecies")
+    }
+
+    /// prfs.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prfs(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("prfs")
+    }
+
+    /// remote-port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remote_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("remote-port")
+    }
+}
+
+words! {
+    /// The words of `version` of `net/ipsec/ike-peer`.
+    IpsecIkePeerVersion {
+        V1 = "v1",
+        V2 = "v2",
     }
 }
 
@@ -1549,6 +1788,38 @@ impl<'v> IpsecIpsecPolicy<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tunnel_remote_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tunnel-remote-address")
+    }
+
+    /// ike-phase2-auth-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ike_phase2_auth_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ike-phase2-auth-algorithms")
+    }
+
+    /// ike-phase2-encrypt-algorithms.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ike_phase2_encrypt_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ike-phase2-encrypt-algorithms")
+    }
+
+    /// ike-phase2-perfect-forward-secrecies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ike_phase2_perfect_forward_secrecies(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ike-phase2-perfect-forward-secrecies")
+    }
+
+    /// is-access-ipsec.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_access_ipsec(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("is-access-ipsec")
     }
 }
 
@@ -1782,7 +2053,16 @@ impl<'v> IpsecTrafficSelector<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ipsec_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn ipsec_policy(&self) -> Result<Option<IpsecIpsecPolicy<'v>>, Error> {
+        self.0.link("ipsec-policy")
+    }
+
+    /// The full path of the target of [`ipsec_policy`](Self::ipsec_policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ipsec_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ipsec-policy")
     }
 
@@ -1816,6 +2096,14 @@ impl<'v> IpsecTrafficSelector<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn source_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("source-port")
+    }
+
+    /// is-access-ipsec.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_access_ipsec(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("is-access-ipsec")
     }
 }
 
@@ -3779,8 +4067,58 @@ read_kind! {
 read_kind! {
     /// net/routing/profile/bgp.
     ///
-    /// Kind `net/routing/profile/bgp`. Access: refer.
-    RoutingProfileBgp, "net/routing/profile/bgp", Refer
+    /// Kind `net/routing/profile/bgp`. Access: read.
+    RoutingProfileBgp, "net/routing/profile/bgp", Read
+}
+
+impl<'v> RoutingProfileBgp<'v> {
+    /// adj-out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn adj_out(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("adj-out")
+    }
+
+    /// aggregate-nexthop-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn aggregate_nexthop_check(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("aggregate-nexthop-check")
+    }
+
+    /// as-local-count.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_local_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("as-local-count")
+    }
+
+    /// bgp-multiple-instance.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bgp_multiple_instance(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bgp-multiple-instance")
+    }
+
+    /// extended-asn-cap.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extended_asn_cap(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("extended-asn-cap")
+    }
+
+    /// router-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn router_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("router-id")
+    }
 }
 
 read_kind! {
@@ -3896,7 +4234,17 @@ impl<'v> SelfObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn traffic_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn traffic_group(&self) -> Result<Option<super::cm::TrafficGroup<'v>>, Error> {
+        self.0.link("traffic-group")
+    }
+
+    /// The full path of the target of [`traffic_group`](Self::traffic_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-group")
     }
 
@@ -3912,7 +4260,16 @@ impl<'v> SelfObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn vlan(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn vlan(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("vlan")
+    }
+
+    /// The full path of the target of [`vlan`](Self::vlan), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn vlan_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("vlan")
     }
 
@@ -3961,8 +4318,8 @@ impl<'v> SelfAllow<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("defaults")
+    pub fn defaults(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("defaults")
     }
 }
 
@@ -4990,7 +5347,16 @@ impl<'v> TunnelsGre<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<TunnelsGre<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 
@@ -5063,7 +5429,16 @@ impl<'v> TunnelsIpip<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<TunnelsIpip<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 
@@ -5144,7 +5519,16 @@ impl<'v> TunnelsIpsec<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn traffic_selector(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn traffic_selector(&self) -> Result<Option<IpsecTrafficSelector<'v>>, Error> {
+        self.0.link("traffic-selector")
+    }
+
+    /// The full path of the target of [`traffic_selector`](Self::traffic_selector), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_selector_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-selector")
     }
 }
@@ -5501,7 +5885,16 @@ impl<'v> TunnelsTunnel<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn profile(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("profile")
+    }
+
+    /// The full path of the target of [`profile`](Self::profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("profile")
     }
 
@@ -5704,8 +6097,8 @@ impl TunnelsTunnelEdit<'_> {
     /// Sets `profile`.
     ///
     /// profile.
-    pub fn set_profile(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("profile", Value::Text(value.into()));
+    pub fn set_profile(&mut self, path: &str) -> &mut Self {
+        self.0.set("profile", link(path));
         self
     }
 
@@ -5893,7 +6286,16 @@ impl<'v> TunnelsVxlan<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn defaults_from(&self) -> Result<Option<TunnelsVxlan<'v>>, Error> {
+        self.0.link("defaults-from")
+    }
+
+    /// The full path of the target of [`defaults_from`](Self::defaults_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn defaults_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
 
@@ -6169,6 +6571,38 @@ impl<'v> Vlan<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn interfaces(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("interfaces")
+    }
+
+    /// dag-adjustment.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dag_adjustment(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dag-adjustment")
+    }
+
+    /// fwd-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fwd_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fwd-mode")
+    }
+
+    /// ipv6-prefix-len.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv6_prefix_len(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ipv6-prefix-len")
+    }
+
+    /// nti.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nti(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("nti")
     }
 }
 

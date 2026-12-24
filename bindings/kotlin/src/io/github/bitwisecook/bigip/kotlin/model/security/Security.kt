@@ -11,8 +11,12 @@
 package io.github.bitwisecook.bigip.kotlin.model.security
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
@@ -23,17 +27,43 @@ import io.github.bitwisecook.bigip.model.security.AntiFraudSignaturesUpdate
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherBlacklistPublisherStats
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherCategory
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherProfile
+import io.github.bitwisecook.bigip.model.security.BotDefenseAnomaly
+import io.github.bitwisecook.bigip.model.security.BotDefenseAnomalyCategory
 import io.github.bitwisecook.bigip.model.security.BotDefenseAsmProfile
+import io.github.bitwisecook.bigip.model.security.BotDefenseClass
+import io.github.bitwisecook.bigip.model.security.BotDefenseClassTemplate
+import io.github.bitwisecook.bigip.model.security.BotDefenseMicroService
+import io.github.bitwisecook.bigip.model.security.BotDefenseMicroServiceClass
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfile
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileAnomalyCategoryOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileAnomalyOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileClassOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileExternalDomain
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileMicroService
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileSignatureCategoryOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileSignatureOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileSiteDomain
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileStagedSignature
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileWhitelist
+import io.github.bitwisecook.bigip.model.security.BotDefenseSignature
+import io.github.bitwisecook.bigip.model.security.BotDefenseSignatureCategory
+import io.github.bitwisecook.bigip.model.security.BotDefenseTemplate
+import io.github.bitwisecook.bigip.model.security.CloudServicesApplication
+import io.github.bitwisecook.bigip.model.security.CloudServicesApplicationParameter
+import io.github.bitwisecook.bigip.model.security.DatasyncBackgroundTasks
 import io.github.bitwisecook.bigip.model.security.DatasyncDeviceStats
 import io.github.bitwisecook.bigip.model.security.DatasyncGlobalProfile
 import io.github.bitwisecook.bigip.model.security.DatasyncLocalProfile
 import io.github.bitwisecook.bigip.model.security.DatasyncUpdateFile
 import io.github.bitwisecook.bigip.model.security.DeviceDeviceContext
 import io.github.bitwisecook.bigip.model.security.DeviceDeviceContextNatRules
+import io.github.bitwisecook.bigip.model.security.DeviceIdAttribute
 import io.github.bitwisecook.bigip.model.security.DnsProfile
 import io.github.bitwisecook.bigip.model.security.DosBotSignature
 import io.github.bitwisecook.bigip.model.security.DosBotSignatureCategory
 import io.github.bitwisecook.bigip.model.security.DosDeviceConfig
+import io.github.bitwisecook.bigip.model.security.DosIpUncommonProtolist
+import io.github.bitwisecook.bigip.model.security.DosIpv6ExtHdr
 import io.github.bitwisecook.bigip.model.security.DosNetworkWhitelist
 import io.github.bitwisecook.bigip.model.security.DosProfile
 import io.github.bitwisecook.bigip.model.security.DosProfileApplication
@@ -122,6 +152,30 @@ val AnalyticsSettings.publisher: String?
 /** smtp-config. */
 val AnalyticsSettings.smtpConfig: String?
     get() = smtpConfig().orElse(null)
+
+/** dns-collect-stats. */
+val AnalyticsSettings.dnsCollectStats: String?
+    get() = dnsCollectStats().orElse(null)
+
+/** dosl3-collect-stats. */
+val AnalyticsSettings.dosl3CollectStats: String?
+    get() = dosl3CollectStats().orElse(null)
+
+/** fw-acl-collect-stats. */
+val AnalyticsSettings.fwAclCollectStats: String?
+    get() = fwAclCollectStats().orElse(null)
+
+/** fw-drops-collect-stats. */
+val AnalyticsSettings.fwDropsCollectStats: String?
+    get() = fwDropsCollectStats().orElse(null)
+
+/** ip-reputation-collect-stats. */
+val AnalyticsSettings.ipReputationCollectStats: String?
+    get() = ipReputationCollectStats().orElse(null)
+
+/** sip-collect-stats. */
+val AnalyticsSettings.sipCollectStats: String?
+    get() = sipCollectStats().orElse(null)
 
 /** current-version-create-datetime. */
 val AntiFraudEngineUpdate.currentVersionCreateDatetime: String?
@@ -348,8 +402,8 @@ val BlacklistPublisherCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** profile-names. */
-val BlacklistPublisherCategory.profileNames: List<String>?
-    get() = profileNames().orElse(null)
+val BlacklistPublisherCategory.profileNames: Links<BlacklistPublisherProfile>
+    get() = profileNames()
 
 /** app-service. */
 val BlacklistPublisherProfile.appService: String?
@@ -374,6 +428,34 @@ val BlacklistPublisherProfile.routeDomain: String?
 /** traffic-group. Default: `none`. */
 val BlacklistPublisherProfile.trafficGroup: String?
     get() = trafficGroup().orElse(null)
+
+/** category. */
+val BotDefenseAnomaly.category: BotDefenseAnomalyCategory?
+    get() = category().orElse(null)
+
+/** The link of [category], with the name of its target. It does not follow the link. */
+val BotDefenseAnomaly.categoryLink: Link<BotDefenseAnomalyCategory>?
+    get() = categoryLink().orElse(null)
+
+/** description. */
+val BotDefenseAnomaly.description: String?
+    get() = description().orElse(null)
+
+/** type. */
+val BotDefenseAnomaly.type: String?
+    get() = type().orElse(null)
+
+/** description. */
+val BotDefenseAnomalyCategory.description: String?
+    get() = description().orElse(null)
+
+/** tm-class. */
+val BotDefenseAnomalyCategory.tmClass: BotDefenseClass?
+    get() = tmClass().orElse(null)
+
+/** The link of [tmClass], with the name of its target. It does not follow the link. */
+val BotDefenseAnomalyCategory.tmClassLink: Link<BotDefenseClass>?
+    get() = tmClassLink().orElse(null)
 
 /** app-service. */
 val BotDefenseAsmProfile.appService: String?
@@ -406,6 +488,252 @@ val BotDefenseAsmProfile.sendJavascriptEfoxy: String?
 /** send-javascript-fingerprint. Default: `disabled`. */
 val BotDefenseAsmProfile.sendJavascriptFingerprint: String?
     get() = sendJavascriptFingerprint().orElse(null)
+
+/** clientside-in-use. */
+val BotDefenseAsmProfile.clientsideInUse: String?
+    get() = clientsideInUse().orElse(null)
+
+/** persistent-data-validity-period. */
+val BotDefenseAsmProfile.persistentDataValidityPeriod: Long?
+    get() = persistentDataValidityPeriod().orNull()
+
+/** description. */
+val BotDefenseClass.description: String?
+    get() = description().orElse(null)
+
+/** templates. */
+val BotDefenseClass.templates: Map<String, BotDefenseClassTemplate>
+    get() = templates()
+
+/** type. */
+val BotDefenseClass.type: String?
+    get() = type().orElse(null)
+
+/** action. */
+val BotDefenseMicroService.action: String?
+    get() = action().orElse(null)
+
+/** anomaly. */
+val BotDefenseMicroService.anomaly: BotDefenseAnomaly?
+    get() = anomaly().orElse(null)
+
+/** The link of [anomaly], with the name of its target. It does not follow the link. */
+val BotDefenseMicroService.anomalyLink: Link<BotDefenseAnomaly>?
+    get() = anomalyLink().orElse(null)
+
+/** classes. */
+val BotDefenseMicroService.classes: Map<String, BotDefenseMicroServiceClass>
+    get() = classes()
+
+/** description. */
+val BotDefenseMicroService.description: String?
+    get() = description().orElse(null)
+
+/** detection-threshold. */
+val BotDefenseMicroService.detectionThreshold: Long?
+    get() = detectionThreshold().orNull()
+
+/** detection-time. */
+val BotDefenseMicroService.detectionTime: Long?
+    get() = detectionTime().orNull()
+
+/** intent. */
+val BotDefenseMicroService.intent: String?
+    get() = intent().orElse(null)
+
+/** mitigation-time. */
+val BotDefenseMicroService.mitigationTime: Long?
+    get() = mitigationTime().orNull()
+
+/** type. */
+val BotDefenseMicroService.type: String?
+    get() = type().orElse(null)
+
+/** allow-browser-access. */
+val BotDefenseProfile.allowBrowserAccess: String?
+    get() = allowBrowserAccess().orElse(null)
+
+/** anomaly-category-overrides. */
+val BotDefenseProfile.anomalyCategoryOverrides:
+    Map<String, BotDefenseProfileAnomalyCategoryOverride>
+    get() = anomalyCategoryOverrides()
+
+/** anomaly-overrides. */
+val BotDefenseProfile.anomalyOverrides: Map<String, BotDefenseProfileAnomalyOverride>
+    get() = anomalyOverrides()
+
+/** api-access-strict-mitigation. */
+val BotDefenseProfile.apiAccessStrictMitigation: String?
+    get() = apiAccessStrictMitigation().orElse(null)
+
+/** browser-mitigation-action. */
+val BotDefenseProfile.browserMitigationAction: String?
+    get() = browserMitigationAction().orElse(null)
+
+/** class-overrides. */
+val BotDefenseProfile.classOverrides: Map<String, BotDefenseProfileClassOverride>
+    get() = classOverrides()
+
+/** cross-domain-requests. */
+val BotDefenseProfile.crossDomainRequests: String?
+    get() = crossDomainRequests().orElse(null)
+
+/** deviceid-mode. */
+val BotDefenseProfile.deviceidMode: String?
+    get() = deviceidMode().orElse(null)
+
+/** dos-attack-strict-mitigation. */
+val BotDefenseProfile.dosAttackStrictMitigation: String?
+    get() = dosAttackStrictMitigation().orElse(null)
+
+/** enforcement-mode. */
+val BotDefenseProfile.enforcementMode: String?
+    get() = enforcementMode().orElse(null)
+
+/** enforcement-readiness-period. */
+val BotDefenseProfile.enforcementReadinessPeriod: Long?
+    get() = enforcementReadinessPeriod().orNull()
+
+/** external-domains. */
+val BotDefenseProfile.externalDomains: Map<String, BotDefenseProfileExternalDomain>
+    get() = externalDomains()
+
+/** grace-period. */
+val BotDefenseProfile.gracePeriod: Long?
+    get() = gracePeriod().orNull()
+
+/** micro-services. */
+val BotDefenseProfile.microServices: Map<String, BotDefenseProfileMicroService>
+    get() = microServices()
+
+/** perform-challenge-in-transparent. */
+val BotDefenseProfile.performChallengeInTransparent: String?
+    get() = performChallengeInTransparent().orElse(null)
+
+/** signature-category-overrides. */
+val BotDefenseProfile.signatureCategoryOverrides:
+    Map<String, BotDefenseProfileSignatureCategoryOverride>
+    get() = signatureCategoryOverrides()
+
+/** signature-overrides. */
+val BotDefenseProfile.signatureOverrides: Map<String, BotDefenseProfileSignatureOverride>
+    get() = signatureOverrides()
+
+/** signature-staging-upon-update. */
+val BotDefenseProfile.signatureStagingUponUpdate: String?
+    get() = signatureStagingUponUpdate().orElse(null)
+
+/** single-page-application. */
+val BotDefenseProfile.singlePageApplication: String?
+    get() = singlePageApplication().orElse(null)
+
+/** site-domains. */
+val BotDefenseProfile.siteDomains: Map<String, BotDefenseProfileSiteDomain>
+    get() = siteDomains()
+
+/** staged-signatures. */
+val BotDefenseProfile.stagedSignatures: Map<String, BotDefenseProfileStagedSignature>
+    get() = stagedSignatures()
+
+/** template. */
+val BotDefenseProfile.template: String?
+    get() = template().orElse(null)
+
+/** whitelist. */
+val BotDefenseProfile.whitelist: Map<String, BotDefenseProfileWhitelist>
+    get() = whitelist()
+
+/** action. */
+val BotDefenseProfileAnomalyOverride.action: String?
+    get() = action().orElse(null)
+
+/** disable-mitigation. */
+val BotDefenseProfileWhitelist.disableMitigation: String?
+    get() = disableMitigation().orElse(null)
+
+/** disable-verification. */
+val BotDefenseProfileWhitelist.disableVerification: String?
+    get() = disableVerification().orElse(null)
+
+/** match-order. */
+val BotDefenseProfileWhitelist.matchOrder: Long?
+    get() = matchOrder().orNull()
+
+/** source-address. */
+val BotDefenseProfileWhitelist.sourceAddress: String?
+    get() = sourceAddress().orElse(null)
+
+/** url. */
+val BotDefenseProfileWhitelist.url: String?
+    get() = url().orElse(null)
+
+/** category. */
+val BotDefenseSignature.category: BotDefenseSignatureCategory?
+    get() = category().orElse(null)
+
+/** The link of [category], with the name of its target. It does not follow the link. */
+val BotDefenseSignature.categoryLink: Link<BotDefenseSignatureCategory>?
+    get() = categoryLink().orElse(null)
+
+/** risk. */
+val BotDefenseSignature.risk: String?
+    get() = risk().orElse(null)
+
+/** user-defined. */
+val BotDefenseSignature.userDefined: String?
+    get() = userDefined().orElse(null)
+
+/** tm-class. */
+val BotDefenseSignatureCategory.tmClass: BotDefenseClass?
+    get() = tmClass().orElse(null)
+
+/** The link of [tmClass], with the name of its target. It does not follow the link. */
+val BotDefenseSignatureCategory.tmClassLink: Link<BotDefenseClass>?
+    get() = tmClassLink().orElse(null)
+
+/** user-defined. */
+val BotDefenseSignatureCategory.userDefined: String?
+    get() = userDefined().orElse(null)
+
+/** api-access-strict-mitigation. */
+val BotDefenseTemplate.apiAccessStrictMitigation: String?
+    get() = apiAccessStrictMitigation().orElse(null)
+
+/** deviceid-mode. */
+val BotDefenseTemplate.deviceidMode: String?
+    get() = deviceidMode().orElse(null)
+
+/** dos-attack-strict-mitigation. */
+val BotDefenseTemplate.dosAttackStrictMitigation: String?
+    get() = dosAttackStrictMitigation().orElse(null)
+
+/** parameters. */
+val CloudServicesApplication.parameters: Map<String, CloudServicesApplicationParameter>
+    get() = parameters()
+
+/** service-class. */
+val CloudServicesApplication.serviceClass: String?
+    get() = serviceClass().orElse(null)
+
+/** status. */
+val CloudServicesApplicationParameter.status: String?
+    get() = status().orElse(null)
+
+/** value. */
+val CloudServicesApplicationParameter.value: String?
+    get() = value().orElse(null)
+
+/** daily-start-time. */
+val DatasyncBackgroundTasks.dailyStartTime: String?
+    get() = dailyStartTime().orElse(null)
+
+/** daily-start-time-must-be-after. */
+val DatasyncBackgroundTasks.dailyStartTimeMustBeAfter: String?
+    get() = dailyStartTimeMustBeAfter().orElse(null)
+
+/** daily-start-time-must-be-before. */
+val DatasyncBackgroundTasks.dailyStartTimeMustBeBefore: String?
+    get() = dailyStartTimeMustBeBefore().orElse(null)
 
 /** activation-epoch. */
 val DatasyncDeviceStats.activationEpoch: Long?
@@ -559,6 +887,10 @@ val DatasyncLocalProfile.offlineUntilGen: String?
 val DatasyncLocalProfile.rowsBulk: Long?
     get() = rowsBulk().orNull()
 
+/** max-iowait-percent. */
+val DatasyncLocalProfile.maxIowaitPercent: Long?
+    get() = maxIowaitPercent().orNull()
+
 /** app-service. */
 val DatasyncUpdateFile.appService: String?
     get() = appService().orElse(null)
@@ -614,6 +946,14 @@ val DatasyncUpdateFile.sourcePath: String?
 /** updated-by. */
 val DatasyncUpdateFile.updatedBy: String?
     get() = updatedBy().orElse(null)
+
+/** collect. */
+val DeviceIdAttribute.collect: String?
+    get() = collect().orElse(null)
+
+/** id. */
+val DeviceIdAttribute.id: Long?
+    get() = id().orNull()
 
 /** description. */
 val DeviceDeviceContext.description: String?
@@ -719,6 +1059,18 @@ val DosDeviceConfig.tmPartition: String?
 val DosDeviceConfig.thresholdSensitivity: String?
     get() = thresholdSensitivity().orElse(null)
 
+/** description. */
+val DosIpUncommonProtolist.description: String?
+    get() = description().orElse(null)
+
+/** entries. */
+val DosIpUncommonProtolist.entries: List<String>?
+    get() = entries().orElse(null)
+
+/** frame-types. */
+val DosIpv6ExtHdr.frameTypes: List<String>?
+    get() = frameTypes().orElse(null)
+
 /** address-list. */
 val DosNetworkWhitelist.addressList: String?
     get() = addressList().orElse(null)
@@ -766,6 +1118,22 @@ val DosProfile.protocolDns: String?
 /** protocol-sip. */
 val DosProfile.protocolSip: String?
     get() = protocolSip().orElse(null)
+
+/** creation-time. */
+val DosProfile.creationTime: String?
+    get() = creationTime().orElse(null)
+
+/** creation-user. */
+val DosProfile.creationUser: String?
+    get() = creationUser().orElse(null)
+
+/** last-modified-time. */
+val DosProfile.lastModifiedTime: String?
+    get() = lastModifiedTime().orElse(null)
+
+/** modify-user. */
+val DosProfile.modifyUser: String?
+    get() = modifyUser().orElse(null)
 
 /** app-service. */
 val DosProfileApplication.appService: String?
@@ -1039,9 +1407,14 @@ val FirewallPolicy.description: String?
 val FirewallPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** Returns the edit of a `security/firewall/policy` in this transaction. No I/O. */
-fun Transaction.edit(target: FirewallPolicy): FirewallPolicyEdit =
-    edit(target.key(), ::FirewallPolicyEdit)
+/**
+ * Edits a `security/firewall/policy` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<FirewallPolicy>,
+    block: FirewallPolicyEdit.() -> Unit = {},
+): FirewallPolicyEdit = FirewallPolicyEdit(draft, target).apply(block)
 
 /** Rules. */
 val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRuleEdit>
@@ -1049,27 +1422,35 @@ val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRuleEdit>
 
 /** app-service. */
 var FirewallPolicyEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** copy-from. */
 var FirewallPolicyEdit.copyFrom: String
-    get() = writeOnly("copy-from")
-    set(value) = setCopyFrom(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("copy-from")
+    set(value) {
+        setCopyFrom(value)
+    }
 
 /** description. */
 var FirewallPolicyEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** tm-partition. */
 var FirewallPolicyEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** Source address lists. */
-val FirewallPolicyRule.sourceAddressLists: List<String>?
-    get() = sourceAddressLists().orElse(null)
+val FirewallPolicyRule.sourceAddressLists: Links<FirewallAddressList>
+    get() = sourceAddressLists()
 
 /** action. Default: `none`. */
 val FirewallPolicyRule.action: String?
@@ -1128,79 +1509,110 @@ val FirewallPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** Source address lists. */
-var FirewallPolicyRuleEdit.sourceAddressLists: List<String>
+var FirewallPolicyRuleEdit.sourceAddressLists: List<Named<FirewallAddressList>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("source-address-lists")
-    set(value) = setSourceAddressLists(value)
+    set(value) {
+        setSourceAddressLists(value)
+    }
 
 /** action. Default: `none`. */
 var FirewallPolicyRuleEdit.action: String
-    get() = writeOnly("action")
-    set(value) = setAction(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("action")
+    set(value) {
+        setAction(value)
+    }
 
 /** app-service. */
 var FirewallPolicyRuleEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** description. */
 var FirewallPolicyRuleEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
 
 /** ip-protocol. */
 var FirewallPolicyRuleEdit.ipProtocol: String
-    get() = writeOnly("ip-protocol")
-    set(value) = setIpProtocol(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-protocol")
+    set(value) {
+        setIpProtocol(value)
+    }
 
 /** irule. */
 var FirewallPolicyRuleEdit.irule: String
-    get() = writeOnly("irule")
-    set(value) = setIrule(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("irule")
+    set(value) {
+        setIrule(value)
+    }
 
 /** irule-sample-rate. Default: `1`. */
 var FirewallPolicyRuleEdit.iruleSampleRate: Long
-    get() = writeOnly("irule-sample-rate")
-    set(value) = setIruleSampleRate(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("irule-sample-rate")
+    set(value) {
+        setIruleSampleRate(value)
+    }
 
 /** log. Default: `no`. */
 var FirewallPolicyRuleEdit.log: String
-    get() = writeOnly("log")
-    set(value) = setLog(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log")
+    set(value) {
+        setLog(value)
+    }
 
 /** place-after. */
 var FirewallPolicyRuleEdit.placeAfter: String
-    get() = writeOnly("place-after")
-    set(value) = setPlaceAfter(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("place-after")
+    set(value) {
+        setPlaceAfter(value)
+    }
 
 /** place-before. */
 var FirewallPolicyRuleEdit.placeBefore: String
-    get() = writeOnly("place-before")
-    set(value) = setPlaceBefore(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("place-before")
+    set(value) {
+        setPlaceBefore(value)
+    }
 
 /** rule-list. */
 var FirewallPolicyRuleEdit.ruleList: String
-    get() = writeOnly("rule-list")
-    set(value) = setRuleList(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rule-list")
+    set(value) {
+        setRuleList(value)
+    }
 
 /** schedule. */
 var FirewallPolicyRuleEdit.schedule: String
-    get() = writeOnly("schedule")
-    set(value) = setSchedule(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("schedule")
+    set(value) {
+        setSchedule(value)
+    }
 
 /** service-policy. */
 var FirewallPolicyRuleEdit.servicePolicy: String
-    get() = writeOnly("service-policy")
-    set(value) = setServicePolicy(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("service-policy")
+    set(value) {
+        setServicePolicy(value)
+    }
 
 /** status. Default: `enabled`. */
 var FirewallPolicyRuleEdit.status: String
-    get() = writeOnly("status")
-    set(value) = setStatus(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("status")
+    set(value) {
+        setStatus(value)
+    }
 
 /** virtual-server. */
 var FirewallPolicyRuleEdit.virtualServer: String
-    get() = writeOnly("virtual-server")
-    set(value) = setVirtualServer(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("virtual-server")
+    set(value) {
+        setVirtualServer(value)
+    }
 
 /** app-service. */
 val FirewallPortList.appService: String?
@@ -1495,8 +1907,8 @@ val IpIntelligencePolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** feed-lists. */
-val IpIntelligencePolicy.feedLists: List<String>?
-    get() = feedLists().orElse(null)
+val IpIntelligencePolicy.feedLists: Links<IpIntelligenceFeedList>
+    get() = feedLists()
 
 /** app-service. */
 val LogNetworkStorageField.appService: String?
@@ -1545,6 +1957,10 @@ val LogProfile.protocolDns: String?
 /** protocol-sip. */
 val LogProfile.protocolSip: String?
     get() = protocolSip().orElse(null)
+
+/** hidden. */
+val LogProfile.hidden: String?
+    get() = hidden().orElse(null)
 
 /** app-service. */
 val LogProfileApplication.appService: String?
@@ -1601,6 +2017,22 @@ val LogProfileApplication.reportAnomalies: String?
 /** response-logging. Default: `none`. */
 val LogProfileApplication.responseLogging: String?
     get() = responseLogging().orElse(null)
+
+/** filter-gui-config-level. */
+val LogProfileApplication.filterGuiConfigLevel: String?
+    get() = filterGuiConfigLevel().orElse(null)
+
+/** gui-config-level. */
+val LogProfileApplication.guiConfigLevel: String?
+    get() = guiConfigLevel().orElse(null)
+
+/** logger-type. */
+val LogProfileApplication.loggerType: String?
+    get() = loggerType().orElse(null)
+
+/** report-challenge-failure-messages. */
+val LogProfileApplication.reportChallengeFailureMessages: String?
+    get() = reportChallengeFailureMessages().orElse(null)
 
 /** app-service. */
 val LogProfileNetwork.appService: String?
@@ -1767,8 +2199,9 @@ val NatSourceTranslation.type: String?
     get() = type().orElse(null)
 
 /** egress-interfaces. */
-val NatSourceTranslation.egressInterfaces: List<String>?
-    get() = egressInterfaces().orElse(null)
+val NatSourceTranslation.egressInterfaces:
+    Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = egressInterfaces()
 
 /** app-service. */
 val SshProfile.appService: String?

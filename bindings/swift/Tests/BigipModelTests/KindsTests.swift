@@ -21,12 +21,11 @@ func opened() async throws -> (FixtureDevice, Device) {
     return (fixture, try adaptor.device("east-a"))
 }
 
-func loaded(_ device: Device) async throws -> (Key, View) {
-    let key = try device.key(kind: Ltm.Pool.kind, path: pool)
-    return (key, try await device.load(keys: [key]))
+func loaded(_ device: Device) async throws -> Ltm.Pool {
+    try await device.load(Ltm.Pool.named(pool)).object(Ltm.Pool.self, named: pool)
 }
 
-func code(of body: () throws -> Void) -> String? {
+func code(_ body: () throws -> Void) -> String? {
     do {
         try body()
         return nil
@@ -38,50 +37,40 @@ func code(of body: () throws -> Void) -> String? {
 }
 
 @Suite struct KindsTests {
-    @Test func aStructReadsTypedFieldsOfAnObservation() async throws {
+    @Test func aStructHasTypedProperties() async throws {
         let (_, device) = try await opened()
-        let (key, view) = try await loaded(device)
-        let checkout = try Ltm.Pool(try #require(view[key]))
-        #expect(checkout.name == pool)
+        let checkout = try await loaded(device)
+        #expect(checkout.name == pool && checkout.kind == "ltm/pool")
         #expect(try checkout.loadBalancingMode == "round-robin")
-        #expect(try checkout.descriptionValue == nil)
-        #expect(checkout.members.keys.sorted() == [web1, web2])
-        let member = try #require(checkout.members[web1])
+        #expect(try checkout.description == nil)
+        #expect(try checkout.members.names == [web1, web2])
+        let member = try #require(try checkout.members[web1])
         #expect(try member.ratio == 2)
         #expect(try checkout.members[web2]?.ratio == 3)
-        #expect(try member.node == "/P/web1")
-        #expect(Ltm.Pool.allIn(view) == [pool: checkout])
+        #expect(try member.nodeLink?.name == "/P/web1")
+        #expect("\(checkout)" == "ltm/pool /P/checkout")
     }
 
     @Test func aFieldThatTheLoadDidNotReadIsAnErrorNotNil() async throws {
         let (_, device) = try await opened()
-        let (key, view) = try await loaded(device)
-        let checkout = try Ltm.Pool(try #require(view[key]))
+        let checkout = try await loaded(device)
         #expect(checkout.fieldState("traffic-acceleration-status") == .unread)
-        #expect(code { _ = try checkout.trafficAccelerationStatus } == "bigip.view.not-loaded")
         do {
             _ = try checkout.trafficAccelerationStatus
+            Issue.record("no error")
         } catch .notLoaded(let detail) {
-            #expect(detail.retry == "refresh")
+            #expect(detail.code == "bigip.view.not-loaded")
         }
     }
 
-    @Test func aStructRefusesAnObservationOfAnotherKind() async throws {
-        let (_, device) = try await opened()
-        let (key, view) = try await loaded(device)
-        let observation = try #require(view[key])
-        #expect(code { _ = try Ltm.Virtual(observation) } == "bigip.swift.argument")
-        let tx = try device.transaction()
-        #expect(code { _ = try Ltm.VirtualEdit(tx, key) } == "bigip.swift.argument")
-    }
-
-    @Test func anEditStructSetsAndClearsThroughTheTransaction() async throws {
+    @Test func aBlockEditsAndClears() async throws {
         let (fixture, device) = try await opened()
-        let key = try device.key(kind: Ltm.Pool.kind, path: pool)
         let tx = try device.transaction()
-        let edit = try Ltm.PoolEdit(tx, key)
-        try edit.members[web1].set(ratio: 7)
-        try edit.members[web2].clearRatio()
+        try tx.edit(Ltm.Pool.named(pool)) { pool in
+            pool.members["web1:8443"].ratio = 7
+            pool.members[web2].ratio = nil
+            #expect(pool.members[web1].ratio == 7)
+        }
         #expect(try await tx.commit().committed)
         #expect(fixture.ratio(pool: pool, member: web1) == 7)
         #expect(fixture.ratio(pool: pool, member: web2) == 1)
@@ -90,11 +79,39 @@ func code(of body: () throws -> Void) -> String? {
     @Test func anEditOfAPoolFieldIsInThePreview() async throws {
         // The fixture device writes only members, so this checks the preview.
         let (_, device) = try await opened()
-        let key = try device.key(kind: Ltm.Pool.kind, path: pool)
         let tx = try device.transaction()
-        try Ltm.PoolEdit(tx, key).set(descriptionValue: "checkout")
+        try tx.edit(try await loaded(device)) { $0.description = "checkout" }
         try await tx.load()
         #expect(try tx.preview().changes.map(\.path) == [["description"]])
+    }
+
+    @Test func aWrongValueLeavesTheDraftAsItWas() async throws {
+        let (_, device) = try await opened()
+        let tx = try device.transaction()
+        #expect(throws: BigipError.self) {
+            try tx.edit(Ltm.Pool.named(pool)) { pool in
+                pool.description = "checkout"
+                pool.serviceDownAction = .unrecognised("explode")
+            }
+        }
+        try await tx.load()
+        #expect(try tx.preview().changes.isEmpty)
+    }
+
+    @Test func anEditTakesTypedValues() async throws {
+        let (_, device) = try await opened()
+        let web = Ltm.Pool.named("/P/web")
+        let tx = try device.transaction()
+        try tx.add(web) { pool in
+            pool.loadBalancingMode = "round-robin"
+            pool.serviceDownAction = .reset
+            pool.monitor = .atLeast(1, of: [Ltm.MonitorHttp.named("/Common/http")])
+        }
+        try tx.edit(Ltm.Virtual.named("/P/shop")) { server in
+            server.defaultPool = web
+            server.destination = Endpoint("/P/192.0.2.1:443")
+            server.source = IPNetwork("10.0.0.0/8")
+        }
     }
 
     @Test func theKindsAndTheCatalogueAreThere() {

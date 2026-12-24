@@ -202,7 +202,7 @@ func (o CLIPreference) Pager() (string, error) { return text(o.node, "pager") }
 func (o CLIPreference) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
 // Prompt returns prompt. prompt.
-func (o CLIPreference) Prompt() (string, error) { return text(o.node, "prompt") }
+func (o CLIPreference) Prompt() ([]string, error) { return list(o.node, "prompt", asWord[string]) }
 
 // ShowAliases returns show-aliases. show-aliases. Default: enabled.
 func (o CLIPreference) ShowAliases() (string, error) { return text(o.node, "show-aliases") }
@@ -289,8 +289,13 @@ func (o CLIScript) ScriptSignature() (string, error) { return text(o.node, "scri
 // SigningAction returns signing-action. signing-action. Default: none.
 func (o CLIScript) SigningAction() (string, error) { return text(o.node, "signing-action") }
 
-// SigningKey returns signing-key. signing-key.
-func (o CLIScript) SigningKey() (string, error) { return text(o.node, "signing-key") }
+// SigningKeyLink returns the link of [CLIScript.SigningKey] with its state.
+func (o CLIScript) SigningKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "signing-key")
+}
+
+// SigningKey follows the link signing-key. signing-key.
+func (o CLIScript) SigningKey() (SysFileSSLKey, error) { return o.SigningKeyLink().Get() }
 
 // CLIScriptEdit changes one cli/script in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -423,8 +428,8 @@ func (e CLIScriptEdit) ClearSigningAction() CLIScriptEdit {
 }
 
 // SetSigningKey sets signing-key. signing-key.
-func (e CLIScriptEdit) SetSigningKey(value string) CLIScriptEdit {
-	e.set("signing-key", native.Text(value))
+func (e CLIScriptEdit) SetSigningKey(target Named[SysFileSSLKey]) CLIScriptEdit {
+	linkTo(e.edit, "signing-key", target)
 	return e
 }
 

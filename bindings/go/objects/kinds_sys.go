@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 // Sys is an object of the kind sys.
@@ -202,8 +203,13 @@ func (o SysApplicationAplScript) SigningAction() (string, error) {
 	return text(o.node, "signing-action")
 }
 
-// SigningKey returns signing-key. signing-key.
-func (o SysApplicationAplScript) SigningKey() (string, error) { return text(o.node, "signing-key") }
+// SigningKeyLink returns the link of [SysApplicationAplScript.SigningKey] with its state.
+func (o SysApplicationAplScript) SigningKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "signing-key")
+}
+
+// SigningKey follows the link signing-key. signing-key.
+func (o SysApplicationAplScript) SigningKey() (SysFileSSLKey, error) { return o.SigningKeyLink().Get() }
 
 // TotalSigningStatus returns total-signing-status. total-signing-status. Default: init. The device sets it.
 func (o SysApplicationAplScript) TotalSigningStatus() (string, error) {
@@ -214,6 +220,9 @@ func (o SysApplicationAplScript) TotalSigningStatus() (string, error) {
 func (o SysApplicationAplScript) VerificationStatus() (string, error) {
 	return text(o.node, "verification-status")
 }
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o SysApplicationAplScript) APIAnonymous() (string, error) { return text(o.node, "api-anonymous") }
 
 // SysApplicationCustomStat is an object of the kind sys/application/custom-stat.
 //
@@ -355,8 +364,8 @@ func (o SysApplicationTemplate) RequiresBigipVersionMin() (string, error) {
 }
 
 // RequiresModules returns requires-modules. requires-modules.
-func (o SysApplicationTemplate) RequiresModules() (string, error) {
-	return text(o.node, "requires-modules")
+func (o SysApplicationTemplate) RequiresModules() ([]string, error) {
+	return list(o.node, "requires-modules", asWord[string])
 }
 
 // SigningAction returns signing-action. signing-action. Default: none.
@@ -364,8 +373,13 @@ func (o SysApplicationTemplate) SigningAction() (string, error) {
 	return text(o.node, "signing-action")
 }
 
-// SigningKey returns signing-key. signing-key.
-func (o SysApplicationTemplate) SigningKey() (string, error) { return text(o.node, "signing-key") }
+// SigningKeyLink returns the link of [SysApplicationTemplate.SigningKey] with its state.
+func (o SysApplicationTemplate) SigningKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "signing-key")
+}
+
+// SigningKey follows the link signing-key. signing-key.
+func (o SysApplicationTemplate) SigningKey() (SysFileSSLKey, error) { return o.SigningKeyLink().Get() }
 
 // TmplChecksum returns tmpl-checksum. tmpl-checksum.
 func (o SysApplicationTemplate) TmplChecksum() (string, error) { return text(o.node, "tmpl-checksum") }
@@ -395,7 +409,7 @@ func (o SysApplicationTemplate) State() (string, error) { return text(o.node, "s
 //
 // sys/application/template/actions.
 //
-// Kind sys/application/template/actions. Access: refer.
+// Kind sys/application/template/actions. Access: read.
 type SysApplicationTemplateAction struct{ node }
 
 // KindSysApplicationTemplateAction is the kind of [SysApplicationTemplateAction], for a load.
@@ -407,6 +421,19 @@ func (SysApplicationTemplateAction) Kind() string { return KindSysApplicationTem
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysApplicationTemplateAction) Ref() Ref[SysApplicationTemplateAction] {
 	return Ref[SysApplicationTemplateAction]{o.NativeKey()}
+}
+
+// HTMLHelp returns html-help. html-help.
+func (o SysApplicationTemplateAction) HTMLHelp() (string, error) { return text(o.node, "html-help") }
+
+// Implementation returns implementation. implementation.
+func (o SysApplicationTemplateAction) Implementation() (string, error) {
+	return text(o.node, "implementation")
+}
+
+// Presentation returns presentation. presentation.
+func (o SysApplicationTemplateAction) Presentation() (string, error) {
+	return text(o.node, "presentation")
 }
 
 // SysAutoscaleGroup is an object of the kind sys/autoscale-group.
@@ -757,9 +784,14 @@ func (o SysCryptoCABundleManager) ProxyServer() (string, error) { return text(o.
 // TimeOut returns time-out. time-out. Default: 8.
 func (o SysCryptoCABundleManager) TimeOut() (int64, error) { return integer(o.node, "time-out") }
 
-// TrustedCABundle returns trusted-ca-bundle. trusted-ca-bundle.
-func (o SysCryptoCABundleManager) TrustedCABundle() (string, error) {
-	return text(o.node, "trusted-ca-bundle")
+// TrustedCABundleLink returns the link of [SysCryptoCABundleManager.TrustedCABundle] with its state.
+func (o SysCryptoCABundleManager) TrustedCABundleLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "trusted-ca-bundle")
+}
+
+// TrustedCABundle follows the link trusted-ca-bundle. trusted-ca-bundle.
+func (o SysCryptoCABundleManager) TrustedCABundle() (SysFileSSLCert, error) {
+	return o.TrustedCABundleLink().Get()
 }
 
 // UpdateInterval returns update-interval. update-interval. Default: 0.
@@ -781,6 +813,11 @@ func (o SysCryptoCABundleManager) ExcludeBundle() Links[SysFileSSLCert] {
 // IncludeBundle follows the links include-bundle. include-bundle.
 func (o SysCryptoCABundleManager) IncludeBundle() Links[SysFileSSLCert] {
 	return linksOf[SysFileSSLCert](o.node, "include-bundle", "")
+}
+
+// IncludeURL returns include-url. include-url.
+func (o SysCryptoCABundleManager) IncludeURL() ([]string, error) {
+	return list(o.node, "include-url", asWord[string])
 }
 
 // SysCryptoCert is an object of the kind sys/crypto/cert.
@@ -853,6 +890,9 @@ func (o SysCryptoCert) SubjectAlternativeName() (string, error) {
 
 // CertValidators returns cert-validators. cert-validators.
 func (o SysCryptoCert) CertValidators() (string, error) { return text(o.node, "cert-validators") }
+
+// Fingerprint returns fingerprint. fingerprint.
+func (o SysCryptoCert) Fingerprint() (string, error) { return text(o.node, "fingerprint") }
 
 // SysCryptoCertOrderManager is an object of the kind sys/crypto/cert-order-manager.
 //
@@ -1840,6 +1880,9 @@ func (o SysDiagsIhealth) Password() (string, error) { return text(o.node, "passw
 // User returns user. user.
 func (o SysDiagsIhealth) User() (string, error) { return text(o.node, "user") }
 
+// NoIhealth returns no-ihealth. no-ihealth.
+func (o SysDiagsIhealth) NoIhealth() (string, error) { return text(o.node, "no-ihealth") }
+
 // SysDiagsIhealthRequest is an object of the kind sys/diags/ihealth-request.
 //
 // sys/diags/ihealth-request.
@@ -2272,6 +2315,15 @@ func (o SysEcmConfig) TransportManagerMaxConnections() (int64, error) {
 
 // UserName returns user-name. user-name.
 func (o SysEcmConfig) UserName() (string, error) { return text(o.node, "user-name") }
+
+// NodesDynDisc returns nodes-dyn-disc. nodes-dyn-disc.
+func (o SysEcmConfig) NodesDynDisc() (string, error) { return text(o.node, "nodes-dyn-disc") }
+
+// NodesDynDiscUpd returns nodes-dyn-disc-upd. nodes-dyn-disc-upd.
+func (o SysEcmConfig) NodesDynDiscUpd() (string, error) { return text(o.node, "nodes-dyn-disc-upd") }
+
+// TenantID returns tenant-id. tenant-id.
+func (o SysEcmConfig) TenantID() (string, error) { return text(o.node, "tenant-id") }
 
 // SysEcmRegister is an object of the kind sys/ecm/register.
 //
@@ -4150,6 +4202,34 @@ func (o SysGlobalSettings) QuietBoot() (string, error) { return text(o.node, "qu
 // UsernamePrompt returns username-prompt. username-prompt.
 func (o SysGlobalSettings) UsernamePrompt() (string, error) { return text(o.node, "username-prompt") }
 
+// GUIAudit returns gui-audit. gui-audit.
+func (o SysGlobalSettings) GUIAudit() (string, error) { return text(o.node, "gui-audit") }
+
+// GUIExpiredCertAlert returns gui-expired-cert-alert. gui-expired-cert-alert.
+func (o SysGlobalSettings) GUIExpiredCertAlert() (string, error) {
+	return text(o.node, "gui-expired-cert-alert")
+}
+
+// SSHMaxSessionLimit returns ssh-max-session-limit. ssh-max-session-limit.
+func (o SysGlobalSettings) SSHMaxSessionLimit() (int64, error) {
+	return integer(o.node, "ssh-max-session-limit")
+}
+
+// SSHMaxSessionLimitPerUser returns ssh-max-session-limit-per-user. ssh-max-session-limit-per-user.
+func (o SysGlobalSettings) SSHMaxSessionLimitPerUser() (int64, error) {
+	return integer(o.node, "ssh-max-session-limit-per-user")
+}
+
+// SSHRootSessionLimit returns ssh-root-session-limit. ssh-root-session-limit.
+func (o SysGlobalSettings) SSHRootSessionLimit() (string, error) {
+	return text(o.node, "ssh-root-session-limit")
+}
+
+// SSHSessionLimit returns ssh-session-limit. ssh-session-limit.
+func (o SysGlobalSettings) SSHSessionLimit() (string, error) {
+	return text(o.node, "ssh-session-limit")
+}
+
 // SysHaGroup is an object of the kind sys/ha-group.
 //
 // sys/ha-group.
@@ -4246,7 +4326,9 @@ func (SysHttpd) Kind() string { return KindSysHttpd }
 func (o SysHttpd) Ref() Ref[SysHttpd] { return Ref[SysHttpd]{o.NativeKey()} }
 
 // Allow returns allow. allow.
-func (o SysHttpd) Allow() (string, error) { return text(o.node, "allow") }
+func (o SysHttpd) Allow() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allow", orText(model.ParseNetwork))
+}
 
 // AuthName returns auth-name. auth-name.
 func (o SysHttpd) AuthName() (string, error) { return text(o.node, "auth-name") }
@@ -4375,6 +4457,36 @@ func (o SysHttpd) SSLVerifyClient() (string, error) { return text(o.node, "ssl-v
 
 // SSLVerifyDepth returns ssl-verify-depth. ssl-verify-depth.
 func (o SysHttpd) SSLVerifyDepth() (int64, error) { return integer(o.node, "ssl-verify-depth") }
+
+// APIRatelimit returns api-ratelimit. api-ratelimit.
+func (o SysHttpd) APIRatelimit() (int64, error) { return integer(o.node, "api-ratelimit") }
+
+// APIRatelimitErrcode returns api-ratelimit-errcode. api-ratelimit-errcode.
+func (o SysHttpd) APIRatelimitErrcode() (int64, error) {
+	return integer(o.node, "api-ratelimit-errcode")
+}
+
+// APIRequestlimit returns api-requestlimit. api-requestlimit.
+func (o SysHttpd) APIRequestlimit() (int64, error) { return integer(o.node, "api-requestlimit") }
+
+// MaxConnectionsPerClient returns max-connections-per-client. max-connections-per-client.
+func (o SysHttpd) MaxConnectionsPerClient() (int64, error) {
+	return integer(o.node, "max-connections-per-client")
+}
+
+// MaxWorkers returns max-workers. max-workers.
+func (o SysHttpd) MaxWorkers() (int64, error) { return integer(o.node, "max-workers") }
+
+// MpmType returns mpm-type. mpm-type.
+func (o SysHttpd) MpmType() (string, error) { return text(o.node, "mpm-type") }
+
+// RequestTimeout returns request-timeout. request-timeout.
+func (o SysHttpd) RequestTimeout() (int64, error) { return integer(o.node, "request-timeout") }
+
+// SSLOCSPUseRequestNonce returns ssl-ocsp-use-request-nonce. ssl-ocsp-use-request-nonce.
+func (o SysHttpd) SSLOCSPUseRequestNonce() (string, error) {
+	return text(o.node, "ssl-ocsp-use-request-nonce")
+}
 
 // SysHypervisorInfo is an object of the kind sys/hypervisor-info.
 //
@@ -4707,7 +4819,9 @@ func (SysIcontrolSoap) Kind() string { return KindSysIcontrolSoap }
 func (o SysIcontrolSoap) Ref() Ref[SysIcontrolSoap] { return Ref[SysIcontrolSoap]{o.NativeKey()} }
 
 // Allow returns allow. allow.
-func (o SysIcontrolSoap) Allow() (string, error) { return text(o.node, "allow") }
+func (o SysIcontrolSoap) Allow() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allow", orText(model.ParseNetwork))
+}
 
 // SysIntegrityStatusCheck is an object of the kind sys/integrity/status-check.
 //
@@ -5548,7 +5662,9 @@ func (o SysManagementDHCP) Description() (string, error) { return text(o.node, "
 func (o SysManagementDHCP) Hostname() (string, error) { return text(o.node, "hostname") }
 
 // RequestOptions returns request-options. request-options.
-func (o SysManagementDHCP) RequestOptions() (string, error) { return text(o.node, "request-options") }
+func (o SysManagementDHCP) RequestOptions() ([]string, error) {
+	return list(o.node, "request-options", asWord[string])
+}
 
 // SendOptions returns send-options. send-options.
 func (o SysManagementDHCP) SendOptions() (string, error) { return text(o.node, "send-options") }
@@ -5647,6 +5763,9 @@ func (o SysManagementOvsdb) TunnelLocalAddress() (string, error) {
 func (o SysManagementOvsdb) TunnelMaintenanceMode() (string, error) {
 	return text(o.node, "tunnel-maintenance-mode")
 }
+
+// BfdDisabled returns bfd-disabled. bfd-disabled.
+func (o SysManagementOvsdb) BfdDisabled() (bool, error) { return flag(o.node, "bfd-disabled") }
 
 // SysManagementProxyConfig is an object of the kind sys/management-proxy-config.
 //
@@ -6699,13 +6818,17 @@ func (SysSNMP) Kind() string { return KindSysSNMP }
 func (o SysSNMP) Ref() Ref[SysSNMP] { return Ref[SysSNMP]{o.NativeKey()} }
 
 // AgentAddresses returns agent-addresses. agent-addresses.
-func (o SysSNMP) AgentAddresses() (string, error) { return text(o.node, "agent-addresses") }
+func (o SysSNMP) AgentAddresses() ([]string, error) {
+	return list(o.node, "agent-addresses", asWord[string])
+}
 
 // AgentTrap returns agent-trap. agent-trap.
 func (o SysSNMP) AgentTrap() (string, error) { return text(o.node, "agent-trap") }
 
 // AllowedAddresses returns allowed-addresses. allowed-addresses.
-func (o SysSNMP) AllowedAddresses() (string, error) { return text(o.node, "allowed-addresses") }
+func (o SysSNMP) AllowedAddresses() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allowed-addresses", orText(model.ParseNetwork))
+}
 
 // AuthTrap returns auth-trap. auth-trap.
 func (o SysSNMP) AuthTrap() (string, error) { return text(o.node, "auth-trap") }
@@ -7330,7 +7453,9 @@ func (SysSshd) Kind() string { return KindSysSshd }
 func (o SysSshd) Ref() Ref[SysSshd] { return Ref[SysSshd]{o.NativeKey()} }
 
 // Allow returns allow. allow.
-func (o SysSshd) Allow() (string, error) { return text(o.node, "allow") }
+func (o SysSshd) Allow() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "allow", orText(model.ParseNetwork))
+}
 
 // Banner returns banner. banner.
 func (o SysSshd) Banner() (string, error) { return text(o.node, "banner") }

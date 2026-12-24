@@ -776,6 +776,57 @@ func (o APMAAAOauthProvider) TokenValidationScopeURI() (string, error) {
 // Type returns type. type. Default: f5.
 func (o APMAAAOauthProvider) Type() (string, error) { return text(o.node, "type") }
 
+// AllowSelfSignedJwkCert returns allow-self-signed-jwk-cert. allow-self-signed-jwk-cert.
+func (o APMAAAOauthProvider) AllowSelfSignedJwkCert() (string, error) {
+	return text(o.node, "allow-self-signed-jwk-cert")
+}
+
+// DiscoveryInterval returns discovery-interval. discovery-interval.
+func (o APMAAAOauthProvider) DiscoveryInterval() (int64, error) {
+	return integer(o.node, "discovery-interval")
+}
+
+// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert.
+func (o APMAAAOauthProvider) IgnoreExpiredCert() (string, error) {
+	return text(o.node, "ignore-expired-cert")
+}
+
+// Introspect returns introspect. introspect.
+func (o APMAAAOauthProvider) Introspect() (string, error) { return text(o.node, "introspect") }
+
+// LastDiscoveryTime returns last-discovery-time. last-discovery-time.
+func (o APMAAAOauthProvider) LastDiscoveryTime() (string, error) {
+	return text(o.node, "last-discovery-time")
+}
+
+// MaxJSONNestingLayers returns max-json-nesting-layers. max-json-nesting-layers.
+func (o APMAAAOauthProvider) MaxJSONNestingLayers() (int64, error) {
+	return integer(o.node, "max-json-nesting-layers")
+}
+
+// MaxResponseSize returns max-response-size. max-response-size.
+func (o APMAAAOauthProvider) MaxResponseSize() (int64, error) {
+	return integer(o.node, "max-response-size")
+}
+
+// OpenidCfgURI returns openid-cfg-uri. openid-cfg-uri.
+func (o APMAAAOauthProvider) OpenidCfgURI() (string, error) { return text(o.node, "openid-cfg-uri") }
+
+// SaveJSONPayload returns save-json-payload. save-json-payload.
+func (o APMAAAOauthProvider) SaveJSONPayload() (string, error) {
+	return text(o.node, "save-json-payload")
+}
+
+// UseAutoJWTConfig returns use-auto-jwt-config. use-auto-jwt-config.
+func (o APMAAAOauthProvider) UseAutoJWTConfig() (string, error) {
+	return text(o.node, "use-auto-jwt-config")
+}
+
+// UserinfoRequestURI returns userinfo-request-uri. userinfo-request-uri.
+func (o APMAAAOauthProvider) UserinfoRequestURI() (string, error) {
+	return text(o.node, "userinfo-request-uri")
+}
+
 // APMAAAOauthRequest is an object of the kind apm/aaa/oauth-request.
 //
 // apm/aaa/oauth-request.
@@ -1722,8 +1773,13 @@ func (APMApplication) Kind() string { return KindAPMApplication }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMApplication) Ref() Ref[APMApplication] { return Ref[APMApplication]{o.NativeKey()} }
 
-// AppFamily returns app-family. app-family.
-func (o APMApplication) AppFamily() (string, error) { return text(o.node, "app-family") }
+// AppFamilyLink returns the link of [APMApplication.AppFamily] with its state.
+func (o APMApplication) AppFamilyLink() Link[APMApplicationFamily] {
+	return linkOf[APMApplicationFamily](o.node, "app-family")
+}
+
+// AppFamily follows the link app-family. app-family.
+func (o APMApplication) AppFamily() (APMApplicationFamily, error) { return o.AppFamilyLink().Get() }
 
 // AppFamilyID returns app-family-id. app-family-id.
 func (o APMApplication) AppFamilyID() (int64, error) { return integer(o.node, "app-family-id") }
@@ -1848,7 +1904,7 @@ func (o APMClientPackaging) TmPartition() (string, error) { return text(o.node, 
 //
 // apm/client/image.
 //
-// Kind apm/client/image. Access: refer.
+// Kind apm/client/image. Access: read.
 type APMClientImage struct{ node }
 
 // KindAPMClientImage is the kind of [APMClientImage], for a load.
@@ -1859,6 +1915,18 @@ func (APMClientImage) Kind() string { return KindAPMClientImage }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMClientImage) Ref() Ref[APMClientImage] { return Ref[APMClientImage]{o.NativeKey()} }
+
+// Checksum returns checksum. checksum.
+func (o APMClientImage) Checksum() (string, error) { return text(o.node, "checksum") }
+
+// ConfigSource returns config-source. config-source.
+func (o APMClientImage) ConfigSource() (string, error) { return text(o.node, "config-source") }
+
+// FileSize returns file-size. file-size.
+func (o APMClientImage) FileSize() (string, error) { return text(o.node, "file-size") }
+
+// LastModified returns last-modified. last-modified.
+func (o APMClientImage) LastModified() (string, error) { return text(o.node, "last-modified") }
 
 // APMConfigurationCaptcha is an object of the kind apm/configuration/captcha.
 //
@@ -2042,7 +2110,7 @@ func (o APMEphemeralAuthRadiusAuthClientHostGroup) Ref() Ref[APMEphemeralAuthRad
 //
 // apm/ephemeral-auth/radius-auth/profile.
 //
-// Kind apm/ephemeral-auth/radius-auth/profile. Access: refer.
+// Kind apm/ephemeral-auth/radius-auth/profile. Access: read.
 type APMEphemeralAuthRadiusAuthProfile struct{ node }
 
 // KindAPMEphemeralAuthRadiusAuthProfile is the kind of [APMEphemeralAuthRadiusAuthProfile], for a load.
@@ -2054,6 +2122,21 @@ func (APMEphemeralAuthRadiusAuthProfile) Kind() string { return KindAPMEphemeral
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMEphemeralAuthRadiusAuthProfile) Ref() Ref[APMEphemeralAuthRadiusAuthProfile] {
 	return Ref[APMEphemeralAuthRadiusAuthProfile]{o.NativeKey()}
+}
+
+// Clients returns the parts clients. clients.
+func (o APMEphemeralAuthRadiusAuthProfile) Clients() (Parts[APMEphemeralAuthRadiusAuthProfileClient], error) {
+	return partsOf[APMEphemeralAuthRadiusAuthProfileClient](o.node, "clients")
+}
+
+// EnableRadiusAttributes returns enable-radius-attributes. enable-radius-attributes.
+func (o APMEphemeralAuthRadiusAuthProfile) EnableRadiusAttributes() (string, error) {
+	return text(o.node, "enable-radius-attributes")
+}
+
+// RadiusUserGroupsSessVar returns radius-user-groups-sess-var. radius-user-groups-sess-var.
+func (o APMEphemeralAuthRadiusAuthProfile) RadiusUserGroupsSessVar() (string, error) {
+	return text(o.node, "radius-user-groups-sess-var")
 }
 
 // APMEphemeralAuthRadiusAuthProfileClient is an object of the kind apm/ephemeral-auth/radius-auth/profile/clients.
@@ -4340,9 +4423,14 @@ func (o APMPolicyAgentEndingDeny) Ref() Ref[APMPolicyAgentEndingDeny] {
 // AppService returns app-service. app-service.
 func (o APMPolicyAgentEndingDeny) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMPolicyAgentEndingDeny) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMPolicyAgentEndingDeny.CustomizationGroup] with its state.
+func (o APMPolicyAgentEndingDeny) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMPolicyAgentEndingDeny) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // TmPartition returns tm-partition. tm-partition.
@@ -5267,6 +5355,16 @@ func (o APMPolicyAgentKerberos) RequestBasedAuth() (string, error) {
 
 // Server returns server. server.
 func (o APMPolicyAgentKerberos) Server() (string, error) { return text(o.node, "server") }
+
+// ExtractGroupSids returns extract-group-sids. extract-group-sids.
+func (o APMPolicyAgentKerberos) ExtractGroupSids() (string, error) {
+	return text(o.node, "extract-group-sids")
+}
+
+// GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var.
+func (o APMPolicyAgentKerberos) GroupSidsSessVar() (string, error) {
+	return text(o.node, "group-sids-sess-var")
+}
 
 // APMPolicyAgentL7ProtocolLookup is an object of the kind apm/policy/agent/l7-protocol-lookup.
 //
@@ -6330,6 +6428,16 @@ func (o APMPolicyCustomizationGroup) UpdatedBy() (string, error) { return text(o
 // Templates returns templates. templates.
 func (o APMPolicyCustomizationGroup) Templates() (string, error) { return text(o.node, "templates") }
 
+// SourceLink returns the link of [APMPolicyCustomizationGroup.Source] with its state.
+func (o APMPolicyCustomizationGroup) SourceLink() Link[APMPolicyCustomizationSource] {
+	return linkOf[APMPolicyCustomizationSource](o.node, "source")
+}
+
+// Source follows the link source. source.
+func (o APMPolicyCustomizationGroup) Source() (APMPolicyCustomizationSource, error) {
+	return o.SourceLink().Get()
+}
+
 // APMPolicyCustomizationGroupSet is an object of the kind apm/policy/customization-group-set.
 //
 // apm/policy/customization-group-set.
@@ -6969,16 +7077,26 @@ func (o APMProfileAccess) AcceptLanguages() (string, error) { return text(o.node
 // AppService returns app-service. app-service.
 func (o APMProfileAccess) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CustomizationGroup returns customization-group. customization-group.
-func (o APMProfileAccess) CustomizationGroup() (string, error) {
-	return text(o.node, "customization-group")
+// CustomizationGroupLink returns the link of [APMProfileAccess.CustomizationGroup] with its state.
+func (o APMProfileAccess) CustomizationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "customization-group")
+}
+
+// CustomizationGroup follows the link customization-group. customization-group.
+func (o APMProfileAccess) CustomizationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.CustomizationGroupLink().Get()
 }
 
 // DefaultLanguage returns default-language. default-language.
 func (o APMProfileAccess) DefaultLanguage() (string, error) { return text(o.node, "default-language") }
 
-// DefaultsFrom returns defaults-from. defaults-from.
-func (o APMProfileAccess) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
+// DefaultsFromLink returns the link of [APMProfileAccess.DefaultsFrom] with its state.
+func (o APMProfileAccess) DefaultsFromLink() Link[APMProfileAccess] {
+	return linkOf[APMProfileAccess](o.node, "defaults-from")
+}
+
+// DefaultsFrom follows the link defaults-from. defaults-from.
+func (o APMProfileAccess) DefaultsFrom() (APMProfileAccess, error) { return o.DefaultsFromLink().Get() }
 
 // DomainCookie returns domain-cookie. domain-cookie.
 func (o APMProfileAccess) DomainCookie() (string, error) { return text(o.node, "domain-cookie") }
@@ -6986,22 +7104,48 @@ func (o APMProfileAccess) DomainCookie() (string, error) { return text(o.node, "
 // DomainMode returns domain-mode. domain-mode. Default: single-domain.
 func (o APMProfileAccess) DomainMode() (string, error) { return text(o.node, "domain-mode") }
 
-// EpsGroup returns eps-group. eps-group.
-func (o APMProfileAccess) EpsGroup() (string, error) { return text(o.node, "eps-group") }
+// EpsGroupLink returns the link of [APMProfileAccess.EpsGroup] with its state.
+func (o APMProfileAccess) EpsGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "eps-group")
+}
 
-// ErrormapGroup returns errormap-group. errormap-group.
-func (o APMProfileAccess) ErrormapGroup() (string, error) { return text(o.node, "errormap-group") }
+// EpsGroup follows the link eps-group. eps-group.
+func (o APMProfileAccess) EpsGroup() (APMPolicyCustomizationGroup, error) {
+	return o.EpsGroupLink().Get()
+}
+
+// ErrormapGroupLink returns the link of [APMProfileAccess.ErrormapGroup] with its state.
+func (o APMProfileAccess) ErrormapGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "errormap-group")
+}
+
+// ErrormapGroup follows the link errormap-group. errormap-group.
+func (o APMProfileAccess) ErrormapGroup() (APMPolicyCustomizationGroup, error) {
+	return o.ErrormapGroupLink().Get()
+}
 
 // ExchangeProfile returns exchange-profile. exchange-profile.
 func (o APMProfileAccess) ExchangeProfile() (string, error) { return text(o.node, "exchange-profile") }
 
-// FrameworkInstallationGroup returns framework-installation-group. framework-installation-group.
-func (o APMProfileAccess) FrameworkInstallationGroup() (string, error) {
-	return text(o.node, "framework-installation-group")
+// FrameworkInstallationGroupLink returns the link of [APMProfileAccess.FrameworkInstallationGroup] with its state.
+func (o APMProfileAccess) FrameworkInstallationGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "framework-installation-group")
 }
 
-// GeneralUIGroup returns general-ui-group. general-ui-group.
-func (o APMProfileAccess) GeneralUIGroup() (string, error) { return text(o.node, "general-ui-group") }
+// FrameworkInstallationGroup follows the link framework-installation-group. framework-installation-group.
+func (o APMProfileAccess) FrameworkInstallationGroup() (APMPolicyCustomizationGroup, error) {
+	return o.FrameworkInstallationGroupLink().Get()
+}
+
+// GeneralUIGroupLink returns the link of [APMProfileAccess.GeneralUIGroup] with its state.
+func (o APMProfileAccess) GeneralUIGroupLink() Link[APMPolicyCustomizationGroup] {
+	return linkOf[APMPolicyCustomizationGroup](o.node, "general-ui-group")
+}
+
+// GeneralUIGroup follows the link general-ui-group. general-ui-group.
+func (o APMProfileAccess) GeneralUIGroup() (APMPolicyCustomizationGroup, error) {
+	return o.GeneralUIGroupLink().Get()
+}
 
 // GenerationAction returns generation-action. generation-action. Default: noop.
 func (o APMProfileAccess) GenerationAction() (string, error) {
@@ -7188,8 +7332,8 @@ func (e APMProfileAccessEdit) ClearAppService() APMProfileAccessEdit {
 }
 
 // SetCustomizationGroup sets customization-group. customization-group.
-func (e APMProfileAccessEdit) SetCustomizationGroup(value string) APMProfileAccessEdit {
-	e.set("customization-group", native.Text(value))
+func (e APMProfileAccessEdit) SetCustomizationGroup(target Named[APMPolicyCustomizationGroup]) APMProfileAccessEdit {
+	linkTo(e.edit, "customization-group", target)
 	return e
 }
 
@@ -7212,8 +7356,8 @@ func (e APMProfileAccessEdit) ClearDefaultLanguage() APMProfileAccessEdit {
 }
 
 // SetDefaultsFrom sets defaults-from. defaults-from.
-func (e APMProfileAccessEdit) SetDefaultsFrom(value string) APMProfileAccessEdit {
-	e.set("defaults-from", native.Text(value))
+func (e APMProfileAccessEdit) SetDefaultsFrom(target Named[APMProfileAccess]) APMProfileAccessEdit {
+	linkTo(e.edit, "defaults-from", target)
 	return e
 }
 
@@ -7248,8 +7392,8 @@ func (e APMProfileAccessEdit) ClearDomainMode() APMProfileAccessEdit {
 }
 
 // SetEpsGroup sets eps-group. eps-group.
-func (e APMProfileAccessEdit) SetEpsGroup(value string) APMProfileAccessEdit {
-	e.set("eps-group", native.Text(value))
+func (e APMProfileAccessEdit) SetEpsGroup(target Named[APMPolicyCustomizationGroup]) APMProfileAccessEdit {
+	linkTo(e.edit, "eps-group", target)
 	return e
 }
 
@@ -7260,8 +7404,8 @@ func (e APMProfileAccessEdit) ClearEpsGroup() APMProfileAccessEdit {
 }
 
 // SetErrormapGroup sets errormap-group. errormap-group.
-func (e APMProfileAccessEdit) SetErrormapGroup(value string) APMProfileAccessEdit {
-	e.set("errormap-group", native.Text(value))
+func (e APMProfileAccessEdit) SetErrormapGroup(target Named[APMPolicyCustomizationGroup]) APMProfileAccessEdit {
+	linkTo(e.edit, "errormap-group", target)
 	return e
 }
 
@@ -7284,8 +7428,8 @@ func (e APMProfileAccessEdit) ClearExchangeProfile() APMProfileAccessEdit {
 }
 
 // SetFrameworkInstallationGroup sets framework-installation-group. framework-installation-group.
-func (e APMProfileAccessEdit) SetFrameworkInstallationGroup(value string) APMProfileAccessEdit {
-	e.set("framework-installation-group", native.Text(value))
+func (e APMProfileAccessEdit) SetFrameworkInstallationGroup(target Named[APMPolicyCustomizationGroup]) APMProfileAccessEdit {
+	linkTo(e.edit, "framework-installation-group", target)
 	return e
 }
 
@@ -7296,8 +7440,8 @@ func (e APMProfileAccessEdit) ClearFrameworkInstallationGroup() APMProfileAccess
 }
 
 // SetGeneralUIGroup sets general-ui-group. general-ui-group.
-func (e APMProfileAccessEdit) SetGeneralUIGroup(value string) APMProfileAccessEdit {
-	e.set("general-ui-group", native.Text(value))
+func (e APMProfileAccessEdit) SetGeneralUIGroup(target Named[APMPolicyCustomizationGroup]) APMProfileAccessEdit {
+	linkTo(e.edit, "general-ui-group", target)
 	return e
 }
 
@@ -7639,9 +7783,14 @@ func (o APMProfileConnectivity) AdaptiveCompression() (string, error) {
 // AppService returns app-service. app-service.
 func (o APMProfileConnectivity) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CitrixClientBundle returns citrix-client-bundle. citrix-client-bundle. Default: default-citrix-client-bundle.
-func (o APMProfileConnectivity) CitrixClientBundle() (string, error) {
-	return text(o.node, "citrix-client-bundle")
+// CitrixClientBundleLink returns the link of [APMProfileConnectivity.CitrixClientBundle] with its state.
+func (o APMProfileConnectivity) CitrixClientBundleLink() Link[APMResourceRemoteDesktopCitrixClientBundle] {
+	return linkOf[APMResourceRemoteDesktopCitrixClientBundle](o.node, "citrix-client-bundle")
+}
+
+// CitrixClientBundle follows the link citrix-client-bundle. citrix-client-bundle. Default: default-citrix-client-bundle.
+func (o APMProfileConnectivity) CitrixClientBundle() (APMResourceRemoteDesktopCitrixClientBundle, error) {
+	return o.CitrixClientBundleLink().Get()
 }
 
 // CompressBufferSize returns compress-buffer-size. compress-buffer-size. Default: 4096.
@@ -7693,8 +7842,8 @@ func (o APMProfileConnectivity) CompressPreferredMethod() (string, error) {
 func (o APMProfileConnectivity) Compression() (string, error) { return text(o.node, "compression") }
 
 // CompressionCodecs returns compression-codecs. compression-codecs.
-func (o APMProfileConnectivity) CompressionCodecs() (string, error) {
-	return text(o.node, "compression-codecs")
+func (o APMProfileConnectivity) CompressionCodecs() ([]string, error) {
+	return list(o.node, "compression-codecs", asWord[string])
 }
 
 // CustomizationGroup returns customization-group. customization-group.
@@ -7730,11 +7879,26 @@ func (o APMProfileConnectivity) TunnelName() (string, error) { return text(o.nod
 // ClientPolicy returns client-policy. client-policy.
 func (o APMProfileConnectivity) ClientPolicy() (string, error) { return text(o.node, "client-policy") }
 
+// AllowTLSFallback returns allow-tls-fallback. allow-tls-fallback.
+func (o APMProfileConnectivity) AllowTLSFallback() (string, error) {
+	return text(o.node, "allow-tls-fallback")
+}
+
+// APMClientsLogLevel returns apm-clients-log-level. apm-clients-log-level.
+func (o APMProfileConnectivity) APMClientsLogLevel() (string, error) {
+	return text(o.node, "apm-clients-log-level")
+}
+
+// VPNProfileType returns vpn-profile-type. vpn-profile-type.
+func (o APMProfileConnectivity) VPNProfileType() (string, error) {
+	return text(o.node, "vpn-profile-type")
+}
+
 // APMProfileConnectivityClientPolicy is an object of the kind apm/profile/connectivity/client-policy.
 //
 // apm/profile/connectivity/client-policy.
 //
-// Kind apm/profile/connectivity/client-policy. Access: refer.
+// Kind apm/profile/connectivity/client-policy. Access: read.
 type APMProfileConnectivityClientPolicy struct{ node }
 
 // KindAPMProfileConnectivityClientPolicy is the kind of [APMProfileConnectivityClientPolicy], for a load.
@@ -7748,6 +7912,11 @@ func (APMProfileConnectivityClientPolicy) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMProfileConnectivityClientPolicy) Ref() Ref[APMProfileConnectivityClientPolicy] {
 	return Ref[APMProfileConnectivityClientPolicy]{o.NativeKey()}
+}
+
+// LocationSpecific returns location-specific. location-specific.
+func (o APMProfileConnectivityClientPolicy) LocationSpecific() (string, error) {
+	return text(o.node, "location-specific")
 }
 
 // APMProfileEca is an object of the kind apm/profile/eca.
@@ -7913,8 +8082,13 @@ func (o APMProfileOauth) AuthCodeLifetime() (int64, error) {
 // AuthURL returns auth-url. auth-url. Default: /f5-oauth2/v1/authorize.
 func (o APMProfileOauth) AuthURL() (string, error) { return text(o.node, "auth-url") }
 
-// DBInstance returns db-instance. db-instance.
-func (o APMProfileOauth) DBInstance() (string, error) { return text(o.node, "db-instance") }
+// DBInstanceLink returns the link of [APMProfileOauth.DBInstance] with its state.
+func (o APMProfileOauth) DBInstanceLink() Link[APMOauthDBInstance] {
+	return linkOf[APMOauthDBInstance](o.node, "db-instance")
+}
+
+// DBInstance follows the link db-instance. db-instance.
+func (o APMProfileOauth) DBInstance() (APMOauthDBInstance, error) { return o.DBInstanceLink().Get() }
 
 // DefaultsFrom returns defaults-from. defaults-from.
 func (o APMProfileOauth) DefaultsFrom() (string, error) { return text(o.node, "defaults-from") }
@@ -7976,6 +8150,122 @@ func (o APMProfileOauth) ClientApps() Links[APMOauthOauthClientApp] {
 func (o APMProfileOauth) ResourceServers() Links[APMOauthOauthResourceServer] {
 	return linksOf[APMOauthOauthResourceServer](o.node, "resource-servers", "")
 }
+
+// AllowPlainCodeChallenge returns allow-plain-code-challenge. allow-plain-code-challenge.
+func (o APMProfileOauth) AllowPlainCodeChallenge() (string, error) {
+	return text(o.node, "allow-plain-code-challenge")
+}
+
+// ClientRegistrationURL returns client-registration-url. client-registration-url.
+func (o APMProfileOauth) ClientRegistrationURL() (string, error) {
+	return text(o.node, "client-registration-url")
+}
+
+// DynamicClientAuthTypeCert returns dynamic-client-auth-type-cert. dynamic-client-auth-type-cert.
+func (o APMProfileOauth) DynamicClientAuthTypeCert() (string, error) {
+	return text(o.node, "dynamic-client-auth-type-cert")
+}
+
+// DynamicClientAuthTypeNone returns dynamic-client-auth-type-none. dynamic-client-auth-type-none.
+func (o APMProfileOauth) DynamicClientAuthTypeNone() (string, error) {
+	return text(o.node, "dynamic-client-auth-type-none")
+}
+
+// DynamicClientGrantCode returns dynamic-client-grant-code. dynamic-client-grant-code.
+func (o APMProfileOauth) DynamicClientGrantCode() (string, error) {
+	return text(o.node, "dynamic-client-grant-code")
+}
+
+// DynamicClientOpenidConnect returns dynamic-client-openid-connect. dynamic-client-openid-connect.
+func (o APMProfileOauth) DynamicClientOpenidConnect() (string, error) {
+	return text(o.node, "dynamic-client-openid-connect")
+}
+
+// DynamicClientRegistration returns dynamic-client-registration. dynamic-client-registration.
+func (o APMProfileOauth) DynamicClientRegistration() (string, error) {
+	return text(o.node, "dynamic-client-registration")
+}
+
+// DynamicClientScopes returns the parts dynamic-client-scopes. dynamic-client-scopes.
+func (o APMProfileOauth) DynamicClientScopes() (Parts[APMProfileOauthDynamicClientScope], error) {
+	return partsOf[APMProfileOauthDynamicClientScope](o.node, "dynamic-client-scopes")
+}
+
+// DynamicClientSecretExpiresIn returns dynamic-client-secret-expires-in. dynamic-client-secret-expires-in.
+func (o APMProfileOauth) DynamicClientSecretExpiresIn() (int64, error) {
+	return integer(o.node, "dynamic-client-secret-expires-in")
+}
+
+// IatClientApps returns the parts iat-client-apps. iat-client-apps.
+func (o APMProfileOauth) IatClientApps() (Parts[APMProfileOauthIatClientApp], error) {
+	return partsOf[APMProfileOauthIatClientApp](o.node, "iat-client-apps")
+}
+
+// IDTokenClaims returns the parts id-token-claims. id-token-claims.
+func (o APMProfileOauth) IDTokenClaims() (Parts[APMProfileOauthIDTokenClaim], error) {
+	return partsOf[APMProfileOauthIDTokenClaim](o.node, "id-token-claims")
+}
+
+// IDTokenLifetime returns id-token-lifetime. id-token-lifetime.
+func (o APMProfileOauth) IDTokenLifetime() (int64, error) {
+	return integer(o.node, "id-token-lifetime")
+}
+
+// IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert.
+func (o APMProfileOauth) IgnoreExpiredCert() (string, error) {
+	return text(o.node, "ignore-expired-cert")
+}
+
+// JwksURL returns jwks-url. jwks-url.
+func (o APMProfileOauth) JwksURL() (string, error) { return text(o.node, "jwks-url") }
+
+// JWTAccessTokenClaims returns the parts jwt-access-token-claims. jwt-access-token-claims.
+func (o APMProfileOauth) JWTAccessTokenClaims() (Parts[APMProfileOauthJWTAccessTokenClaim], error) {
+	return partsOf[APMProfileOauthJWTAccessTokenClaim](o.node, "jwt-access-token-claims")
+}
+
+// JWTAccessTokenLifetime returns jwt-access-token-lifetime. jwt-access-token-lifetime.
+func (o APMProfileOauth) JWTAccessTokenLifetime() (int64, error) {
+	return integer(o.node, "jwt-access-token-lifetime")
+}
+
+// JWTEcSignatureFormat returns jwt-ec-signature-format. jwt-ec-signature-format.
+func (o APMProfileOauth) JWTEcSignatureFormat() (string, error) {
+	return text(o.node, "jwt-ec-signature-format")
+}
+
+// JWTRefreshTokenLifetime returns jwt-refresh-token-lifetime. jwt-refresh-token-lifetime.
+func (o APMProfileOauth) JWTRefreshTokenLifetime() (int64, error) {
+	return integer(o.node, "jwt-refresh-token-lifetime")
+}
+
+// JWTType returns jwt-type. jwt-type.
+func (o APMProfileOauth) JWTType() (string, error) { return text(o.node, "jwt-type") }
+
+// OpenidCfgURL returns openid-cfg-url. openid-cfg-url.
+func (o APMProfileOauth) OpenidCfgURL() (string, error) { return text(o.node, "openid-cfg-url") }
+
+// OpenidConnect returns openid-connect. openid-connect.
+func (o APMProfileOauth) OpenidConnect() (string, error) { return text(o.node, "openid-connect") }
+
+// RequirePkce returns require-pkce. require-pkce.
+func (o APMProfileOauth) RequirePkce() (string, error) { return text(o.node, "require-pkce") }
+
+// RotationKeys returns the parts rotation-keys. rotation-keys.
+func (o APMProfileOauth) RotationKeys() (Parts[APMProfileOauthRotationKey], error) {
+	return partsOf[APMProfileOauthRotationKey](o.node, "rotation-keys")
+}
+
+// Subject returns subject. subject.
+func (o APMProfileOauth) Subject() (string, error) { return text(o.node, "subject") }
+
+// UserinfoClaims returns the parts userinfo-claims. userinfo-claims.
+func (o APMProfileOauth) UserinfoClaims() (Parts[APMProfileOauthUserinfoClaim], error) {
+	return partsOf[APMProfileOauthUserinfoClaim](o.node, "userinfo-claims")
+}
+
+// UserinfoURL returns userinfo-url. userinfo-url.
+func (o APMProfileOauth) UserinfoURL() (string, error) { return text(o.node, "userinfo-url") }
 
 // APMProfileOauthClientApp is an object of the kind apm/profile/oauth/client-apps.
 //
@@ -8257,6 +8547,11 @@ func (o APMProfileVdi) MsrdpNtlmAuthName() (string, error) {
 // TmPartition returns tm-partition. tm-partition.
 func (o APMProfileVdi) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
+// VmwareViewUDPTransport returns vmware-view-udp-transport. vmware-view-udp-transport.
+func (o APMProfileVdi) VmwareViewUDPTransport() (string, error) {
+	return text(o.node, "vmware-view-udp-transport")
+}
+
 // APMProfileVmwareView is an object of the kind apm/profile/vmware-view.
 //
 // apm/profile/vmware-view.
@@ -8445,7 +8740,7 @@ func (o APMReportFavoriteReport) User() (string, error) { return text(o.node, "u
 //
 // apm/resource/address-space.
 //
-// Kind apm/resource/address-space. Access: refer.
+// Kind apm/resource/address-space. Access: read.
 type APMResourceAddressSpace struct{ node }
 
 // KindAPMResourceAddressSpace is the kind of [APMResourceAddressSpace], for a load.
@@ -8458,6 +8753,40 @@ func (APMResourceAddressSpace) Kind() string { return KindAPMResourceAddressSpac
 func (o APMResourceAddressSpace) Ref() Ref[APMResourceAddressSpace] {
 	return Ref[APMResourceAddressSpace]{o.NativeKey()}
 }
+
+// Description returns description. description.
+func (o APMResourceAddressSpace) Description() (string, error) { return text(o.node, "description") }
+
+// DiscoveryInterval returns discovery-interval. discovery-interval.
+func (o APMResourceAddressSpace) DiscoveryInterval() (int64, error) {
+	return integer(o.node, "discovery-interval")
+}
+
+// DNS returns dns. dns.
+func (o APMResourceAddressSpace) DNS() ([]string, error) { return list(o.node, "dns", asWord[string]) }
+
+// Ipv4 returns ipv4. ipv4.
+func (o APMResourceAddressSpace) Ipv4() ([]string, error) {
+	return list(o.node, "ipv4", asWord[string])
+}
+
+// Ipv6 returns ipv6. ipv6.
+func (o APMResourceAddressSpace) Ipv6() ([]string, error) {
+	return list(o.node, "ipv6", asWord[string])
+}
+
+// LastDiscoveryTime returns last-discovery-time. last-discovery-time.
+func (o APMResourceAddressSpace) LastDiscoveryTime() (string, error) {
+	return text(o.node, "last-discovery-time")
+}
+
+// MaxResponseSize returns max-response-size. max-response-size.
+func (o APMResourceAddressSpace) MaxResponseSize() (int64, error) {
+	return integer(o.node, "max-response-size")
+}
+
+// Type returns type. type.
+func (o APMResourceAddressSpace) Type() (string, error) { return text(o.node, "type") }
 
 // APMResourceAppTunnel is an object of the kind apm/resource/app-tunnel.
 //
@@ -10883,6 +11212,14 @@ func (o APMSSOSAMLSpConnector) WantAssertionSigned() (string, error) {
 func (o APMSSOSAMLSpConnector) WantResponseSigned() (string, error) {
 	return text(o.node, "want-response-signed")
 }
+
+// SingleLogoutURIPath returns single-logout-uri-path. single-logout-uri-path.
+func (o APMSSOSAMLSpConnector) SingleLogoutURIPath() (string, error) {
+	return text(o.node, "single-logout-uri-path")
+}
+
+// SpLocation returns sp-location. sp-location.
+func (o APMSSOSAMLSpConnector) SpLocation() (string, error) { return text(o.node, "sp-location") }
 
 // APMSwgContentType is an object of the kind apm/swg-content-type.
 //

@@ -6,10 +6,13 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Endpoint;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.PartsEdit;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -25,11 +28,10 @@ public final class VirtualEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public VirtualEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public VirtualEdit(Draft tx, Named<Virtual> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -47,93 +49,131 @@ public final class VirtualEdit extends Edit {
      * Sets: Address status. Controls whether this virtual contributes to the health shown for its
      * virtual address. Default: <code>yes</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAddressStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAddressStatus(String value) {
-        change("address-status", value, "clearAddressStatus");
+    public VirtualEdit setAddressStatus(boolean value) {
+        change("address-status", value ? "yes" : "no");
+        return this;
     }
 
-    /** Clears <code>address-status</code>: the field takes its default. */
-    public void clearAddressStatus() {
+    /**
+     * Clears <code>address-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearAddressStatus() {
         clearField("address-status");
+        return this;
     }
 
     /**
      * Sets: Description. Operator-supplied description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public VirtualEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Auto last hop. Controls automatic last-hop selection for return traffic. Default:
      * <code>default</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAutoLasthop</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoLasthop(String value) {
-        change("auto-lasthop", value, "clearAutoLasthop");
+    public VirtualEdit setAutoLasthop(Virtual.AutoLasthop value) {
+        change("auto-lasthop", value);
+        return this;
     }
 
-    /** Clears <code>auto-lasthop</code>: the field takes its default. */
-    public void clearAutoLasthop() {
+    /**
+     * Clears <code>auto-lasthop</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearAutoLasthop() {
         clearField("auto-lasthop");
+        return this;
     }
 
     /**
      * Sets: Destination. Listener address and service port. A BIG-IP address can include a
      * route-domain suffix.
      *
-     * @param value the value. Null is refused: call <code>clearDestination</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDestination(String value) {
-        change(
-                "destination",
-                new Value.Endpoint(
-                        java.util.Objects.requireNonNull(
-                                value, "destination: null is not a value; call clearDestination")));
+    public VirtualEdit setDestination(Endpoint value) {
+        change("destination", value);
+        return this;
     }
 
-    /** Clears <code>destination</code>: the field takes its default. */
-    public void clearDestination() {
+    /**
+     * Clears <code>destination</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearDestination() {
         clearField("destination");
+        return this;
     }
 
     /**
      * Sets: CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms.
      * Default: <code>yes</code>.
      *
-     * @param value the value. Null is refused: call <code>clearCmpEnabled</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCmpEnabled(String value) {
-        change("cmp-enabled", value, "clearCmpEnabled");
+    public VirtualEdit setCmpEnabled(boolean value) {
+        change("cmp-enabled", value ? "yes" : "no");
+        return this;
     }
 
-    /** Clears <code>cmp-enabled</code>: the field takes its default. */
-    public void clearCmpEnabled() {
+    /**
+     * Clears <code>cmp-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearCmpEnabled() {
         clearField("cmp-enabled");
+        return this;
     }
 
     /**
      * Sets: Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <code>any
      * </code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpProtocol</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpProtocol(String value) {
-        change("ip-protocol", value, "clearIpProtocol");
+    public VirtualEdit setIpProtocol(String value) {
+        change("ip-protocol", value);
+        return this;
     }
 
-    /** Clears <code>ip-protocol</code>: the field takes its default. */
-    public void clearIpProtocol() {
+    /**
+     * Clears <code>ip-protocol</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearIpProtocol() {
         clearField("ip-protocol");
+        return this;
     }
 
     /**
@@ -141,157 +181,247 @@ public final class VirtualEdit extends Edit {
      * <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setConnectionLimit(long value) {
-        change("connection-limit", Value.of(value));
+    public VirtualEdit setConnectionLimit(long value) {
+        change("connection-limit", value);
+        return this;
     }
 
-    /** Clears <code>connection-limit</code>: the field takes its default. */
-    public void clearConnectionLimit() {
+    /**
+     * Clears <code>connection-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearConnectionLimit() {
         clearField("connection-limit");
+        return this;
     }
 
     /**
      * Sets: Source address. Source address or network allowed to match this virtual.
      *
-     * @param value the value. Null is refused: call <code>clearSource</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSource(String value) {
-        change("source", value, "clearSource");
+    public VirtualEdit setSource(Network value) {
+        change("source", value);
+        return this;
     }
 
-    /** Clears <code>source</code>: the field takes its default. */
-    public void clearSource() {
+    /**
+     * Clears <code>source</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSource() {
         clearField("source");
+        return this;
     }
 
     /**
      * Sets: State. Allows this listener to accept new connections. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setEnabled(boolean value) {
-        change("enabled", Value.of(value));
+    public VirtualEdit setEnabled(boolean value) {
+        change("enabled", value);
+        return this;
     }
 
-    /** Clears <code>enabled</code>: the field takes its default. */
-    public void clearEnabled() {
+    /**
+     * Clears <code>enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearEnabled() {
         clearField("enabled");
+        return this;
     }
 
     /**
      * Sets: Eviction protected. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearEvictionProtected</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEvictionProtected(String value) {
-        change("eviction-protected", value, "clearEvictionProtected");
+    public VirtualEdit setEvictionProtected(boolean value) {
+        change("eviction-protected", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>eviction-protected</code>: the field takes its default. */
-    public void clearEvictionProtected() {
+    /**
+     * Clears <code>eviction-protected</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearEvictionProtected() {
         clearField("eviction-protected");
+        return this;
     }
 
     /**
      * Sets: Default pool. Default LTM pool that receives traffic unless policy or an iRule directs
      * it elsewhere.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultPool</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultPool(String value) {
-        change("default-pool", value, "clearDefaultPool");
+    public VirtualEdit setDefaultPool(Named<Pool> value) {
+        change("default-pool", value);
+        return this;
     }
 
-    /** Clears <code>default-pool</code>: the field takes its default. */
-    public void clearDefaultPool() {
+    /**
+     * Clears <code>default-pool</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearDefaultPool() {
         clearField("default-pool");
+        return this;
     }
 
     /**
      * Sets: Fallback persistence profile. Persistence profile used when the default persistence
      * profile is unavailable.
      *
-     * @param value the value. Null is refused: call <code>clearFallbackPersistence</code>
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
+     * @return this edit
      */
-    public void setFallbackPersistence(String value) {
-        change("fallback-persistence", value, "clearFallbackPersistence");
+    public VirtualEdit setFallbackPersistence(Target value) {
+        change(
+                "fallback-persistence",
+                value,
+                "ltm/persistence/cookie",
+                "ltm/persistence/dest-addr",
+                "ltm/persistence/hash",
+                "ltm/persistence/host",
+                "ltm/persistence/msrdp",
+                "ltm/persistence/sip",
+                "ltm/persistence/source-addr",
+                "ltm/persistence/ssl",
+                "ltm/persistence/universal");
+        return this;
     }
 
-    /** Clears <code>fallback-persistence</code>: the field takes its default. */
-    public void clearFallbackPersistence() {
+    /**
+     * Clears <code>fallback-persistence</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearFallbackPersistence() {
         clearField("fallback-persistence");
+        return this;
     }
 
     /**
      * Sets: Flow eviction policy. Policy for evicting flows as connection usage approaches its
      * limit.
      *
-     * @param value the value. Null is refused: call <code>clearFlowEvictionPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFlowEvictionPolicy(String value) {
-        change("flow-eviction-policy", value, "clearFlowEvictionPolicy");
+    public VirtualEdit setFlowEvictionPolicy(Named<EvictionPolicy> value) {
+        change("flow-eviction-policy", value);
+        return this;
     }
 
-    /** Clears <code>flow-eviction-policy</code>: the field takes its default. */
-    public void clearFlowEvictionPolicy() {
+    /**
+     * Clears <code>flow-eviction-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearFlowEvictionPolicy() {
         clearField("flow-eviction-policy");
+        return this;
     }
 
     /**
      * Sets: iRules.
      *
-     * @param value the value. Null is refused: call <code>clearRules</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRules(List<String> value) {
-        change("rules", value, "clearRules");
+    public VirtualEdit setRules(List<? extends Named<Rule>> value) {
+        change("rules", value);
+        return this;
     }
 
-    /** Clears <code>rules</code>: the field takes its default. */
-    public void clearRules() {
+    /**
+     * Clears <code>rules</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRules() {
         clearField("rules");
+        return this;
     }
 
     /**
      * Sets: Enforced firewall policy. Firewall policy actively applied to traffic.
      *
-     * @param value the value. Null is refused: call <code>clearFwEnforcedPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFwEnforcedPolicy(String value) {
-        change("fw-enforced-policy", value, "clearFwEnforcedPolicy");
+    public VirtualEdit setFwEnforcedPolicy(
+            Named<io.github.bitwisecook.bigip.model.security.FirewallPolicy> value) {
+        change("fw-enforced-policy", value);
+        return this;
     }
 
-    /** Clears <code>fw-enforced-policy</code>: the field takes its default. */
-    public void clearFwEnforcedPolicy() {
+    /**
+     * Clears <code>fw-enforced-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearFwEnforcedPolicy() {
         clearField("fw-enforced-policy");
+        return this;
     }
 
     /**
      * Sets: VLANs and tunnels.
      *
-     * @param value the value. Null is refused: call <code>clearVlans</code>
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
+     * @return this edit
      */
-    public void setVlans(List<String> value) {
-        change("vlans", value, "clearVlans");
+    public VirtualEdit setVlans(List<? extends Target> value) {
+        change("vlans", value, "net/vlan", "net/vlan-group", "net/tunnels/tunnel");
+        return this;
     }
 
-    /** Clears <code>vlans</code>: the field takes its default. */
-    public void clearVlans() {
+    /**
+     * Clears <code>vlans</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearVlans() {
         clearField("vlans");
+        return this;
     }
 
     /**
      * Sets: Staged firewall policy. Firewall policy evaluated in staged mode.
      *
-     * @param value the value. Null is refused: call <code>clearFwStagedPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFwStagedPolicy(String value) {
-        change("fw-staged-policy", value, "clearFwStagedPolicy");
+    public VirtualEdit setFwStagedPolicy(
+            Named<io.github.bitwisecook.bigip.model.security.FirewallPolicy> value) {
+        change("fw-staged-policy", value);
+        return this;
     }
 
-    /** Clears <code>fw-staged-policy</code>: the field takes its default. */
-    public void clearFwStagedPolicy() {
+    /**
+     * Clears <code>fw-staged-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearFwStagedPolicy() {
         clearField("fw-staged-policy");
+        return this;
     }
 
     /**
@@ -299,14 +429,21 @@ public final class VirtualEdit extends Edit {
      * virtual. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setVlansEnabled(boolean value) {
-        change("vlans-enabled", Value.of(value));
+    public VirtualEdit setVlansEnabled(boolean value) {
+        change("vlans-enabled", value);
+        return this;
     }
 
-    /** Clears <code>vlans-enabled</code>: the field takes its default. */
-    public void clearVlansEnabled() {
+    /**
+     * Clears <code>vlans-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearVlansEnabled() {
         clearField("vlans-enabled");
+        return this;
     }
 
     /**
@@ -314,143 +451,237 @@ public final class VirtualEdit extends Edit {
      * </code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setGtmScore(long value) {
-        change("gtm-score", Value.of(value));
+    public VirtualEdit setGtmScore(long value) {
+        change("gtm-score", value);
+        return this;
     }
 
-    /** Clears <code>gtm-score</code>: the field takes its default. */
-    public void clearGtmScore() {
+    /**
+     * Clears <code>gtm-score</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearGtmScore() {
         clearField("gtm-score");
+        return this;
     }
 
     /**
      * Sets: Traffic matching criteria.
      *
-     * @param value the value. Null is refused: call <code>clearTrafficMatchingCriteria</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTrafficMatchingCriteria(String value) {
-        change("traffic-matching-criteria", value, "clearTrafficMatchingCriteria");
+    public VirtualEdit setTrafficMatchingCriteria(Named<TrafficMatchingCriteria> value) {
+        change("traffic-matching-criteria", value);
+        return this;
     }
 
-    /** Clears <code>traffic-matching-criteria</code>: the field takes its default. */
-    public void clearTrafficMatchingCriteria() {
+    /**
+     * Clears <code>traffic-matching-criteria</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTrafficMatchingCriteria() {
         clearField("traffic-matching-criteria");
+        return this;
     }
 
     /**
      * Sets: ACME HTTP-01 challenge. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAcmev2Challenge</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAcmev2Challenge(String value) {
-        change("acmev2-challenge", value, "clearAcmev2Challenge");
+    public VirtualEdit setAcmev2Challenge(boolean value) {
+        change("acmev2-challenge", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>acmev2-challenge</code>: the field takes its default. */
-    public void clearAcmev2Challenge() {
+    /**
+     * Clears <code>acmev2-challenge</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearAcmev2Challenge() {
         clearField("acmev2-challenge");
+        return this;
     }
 
     /**
      * Sets: Last hop pool. Pool of last-hop routers used for reply traffic.
      *
-     * @param value the value. Null is refused: call <code>clearLastHopPool</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLastHopPool(String value) {
-        change("last-hop-pool", value, "clearLastHopPool");
+    public VirtualEdit setLastHopPool(Named<Pool> value) {
+        change("last-hop-pool", value);
+        return this;
     }
 
-    /** Clears <code>last-hop-pool</code>: the field takes its default. */
-    public void clearLastHopPool() {
+    /**
+     * Clears <code>last-hop-pool</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearLastHopPool() {
         clearField("last-hop-pool");
+        return this;
     }
 
     /**
      * Sets: Mask. Address mask for matching a network virtual destination.
      *
-     * @param value the value. Null is refused: call <code>clearMask</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMask(String value) {
-        change("mask", value, "clearMask");
+    public VirtualEdit setMask(Virtual.Mask value) {
+        change("mask", value);
+        return this;
     }
 
-    /** Clears <code>mask</code>: the field takes its default. */
-    public void clearMask() {
+    /**
+     * Clears <code>mask</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearMask() {
         clearField("mask");
+        return this;
+    }
+
+    /**
+     * Sets: Mask. Address mask for matching a network virtual destination.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public VirtualEdit setMask(ValueOrText<Virtual.Mask> value) {
+        change("mask", value);
+        return this;
+    }
+
+    /**
+     * Sets: Mask. Address mask for matching a network virtual destination.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public VirtualEdit setMask(String value) {
+        change("mask", value);
+        return this;
     }
 
     /**
      * Sets: Connection mirroring. Controls connection state mirroring to the standby member.
      * Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMirror</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMirror(String value) {
-        change("mirror", value, "clearMirror");
+    public VirtualEdit setMirror(boolean value) {
+        change("mirror", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>mirror</code>: the field takes its default. */
-    public void clearMirror() {
+    /**
+     * Clears <code>mirror</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearMirror() {
         clearField("mirror");
+        return this;
     }
 
     /**
      * Sets: NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: <code>
      * disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearNat64</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNat64(String value) {
-        change("nat64", value, "clearNat64");
+    public VirtualEdit setNat64(boolean value) {
+        change("nat64", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>nat64</code>: the field takes its default. */
-    public void clearNat64() {
+    /**
+     * Clears <code>nat64</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearNat64() {
         clearField("nat64");
+        return this;
     }
 
     /**
      * Sets: Per flow request access policy. Per-flow request access policy reference.
      *
-     * @param value the value. Null is refused: call <code>clearPerFlowRequestAccessPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPerFlowRequestAccessPolicy(String value) {
-        change("per-flow-request-access-policy", value, "clearPerFlowRequestAccessPolicy");
+    public VirtualEdit setPerFlowRequestAccessPolicy(
+            Named<io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy> value) {
+        change("per-flow-request-access-policy", value);
+        return this;
     }
 
-    /** Clears <code>per-flow-request-access-policy</code>: the field takes its default. */
-    public void clearPerFlowRequestAccessPolicy() {
+    /**
+     * Clears <code>per-flow-request-access-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearPerFlowRequestAccessPolicy() {
         clearField("per-flow-request-access-policy");
+        return this;
     }
 
     /**
      * Sets: Rate class. Name of the configured traffic rate class.
      *
-     * @param value the value. Null is refused: call <code>clearRateClass</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRateClass(String value) {
-        change("rate-class", value, "clearRateClass");
+    public VirtualEdit setRateClass(
+            Named<io.github.bitwisecook.bigip.model.net.RateShapingClass> value) {
+        change("rate-class", value);
+        return this;
     }
 
-    /** Clears <code>rate-class</code>: the field takes its default. */
-    public void clearRateClass() {
+    /**
+     * Clears <code>rate-class</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRateClass() {
         clearField("rate-class");
+        return this;
     }
 
     /**
      * Sets: Connection rate limit. Maximum accepted connection rate per second. Default: <code>
      * disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRateLimit</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRateLimit(String value) {
-        change("rate-limit", value, "clearRateLimit");
+    public VirtualEdit setRateLimit(String value) {
+        change("rate-limit", value);
+        return this;
     }
 
-    /** Clears <code>rate-limit</code>: the field takes its default. */
-    public void clearRateLimit() {
+    /**
+     * Clears <code>rate-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRateLimit() {
         clearField("rate-limit");
+        return this;
     }
 
     /**
@@ -458,29 +689,43 @@ public final class VirtualEdit extends Edit {
      * rate-limit buckets. The value 0 means the full address. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRateLimitDstMask(long value) {
-        change("rate-limit-dst-mask", Value.of(value));
+    public VirtualEdit setRateLimitDstMask(long value) {
+        change("rate-limit-dst-mask", value);
+        return this;
     }
 
-    /** Clears <code>rate-limit-dst-mask</code>: the field takes its default. */
-    public void clearRateLimitDstMask() {
+    /**
+     * Clears <code>rate-limit-dst-mask</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRateLimitDstMask() {
         clearField("rate-limit-dst-mask");
+        return this;
     }
 
     /**
      * Sets: Rate limit mode. Selects whether rate limits are grouped by virtual, source address,
      * destination address, or a combination. Default: <code>object</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRateLimitMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRateLimitMode(String value) {
-        change("rate-limit-mode", value, "clearRateLimitMode");
+    public VirtualEdit setRateLimitMode(Virtual.RateLimitMode value) {
+        change("rate-limit-mode", value);
+        return this;
     }
 
-    /** Clears <code>rate-limit-mode</code>: the field takes its default. */
-    public void clearRateLimitMode() {
+    /**
+     * Clears <code>rate-limit-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRateLimitMode() {
         clearField("rate-limit-mode");
+        return this;
     }
 
     /**
@@ -488,115 +733,172 @@ public final class VirtualEdit extends Edit {
      * The value 0 means the full address. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRateLimitSrcMask(long value) {
-        change("rate-limit-src-mask", Value.of(value));
+    public VirtualEdit setRateLimitSrcMask(long value) {
+        change("rate-limit-src-mask", value);
+        return this;
     }
 
-    /** Clears <code>rate-limit-src-mask</code>: the field takes its default. */
-    public void clearRateLimitSrcMask() {
+    /**
+     * Clears <code>rate-limit-src-mask</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRateLimitSrcMask() {
         clearField("rate-limit-src-mask");
+        return this;
     }
 
     /**
      * Sets: Server SSL uses SNI. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearServersslUseSni</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServersslUseSni(String value) {
-        change("serverssl-use-sni", value, "clearServersslUseSni");
+    public VirtualEdit setServersslUseSni(boolean value) {
+        change("serverssl-use-sni", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>serverssl-use-sni</code>: the field takes its default. */
-    public void clearServersslUseSni() {
+    /**
+     * Clears <code>serverssl-use-sni</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearServersslUseSni() {
         clearField("serverssl-use-sni");
+        return this;
     }
 
     /**
      * Sets: Service down immediate action. Action on a new client SYN while the virtual is
      * unavailable. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearServiceDownImmediateAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServiceDownImmediateAction(String value) {
-        change("service-down-immediate-action", value, "clearServiceDownImmediateAction");
+    public VirtualEdit setServiceDownImmediateAction(Virtual.ServiceDownImmediateAction value) {
+        change("service-down-immediate-action", value);
+        return this;
     }
 
-    /** Clears <code>service-down-immediate-action</code>: the field takes its default. */
-    public void clearServiceDownImmediateAction() {
+    /**
+     * Clears <code>service-down-immediate-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearServiceDownImmediateAction() {
         clearField("service-down-immediate-action");
+        return this;
     }
 
     /**
      * Sets: Service policy. Attached service policy name.
      *
-     * @param value the value. Null is refused: call <code>clearServicePolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServicePolicy(String value) {
-        change("service-policy", value, "clearServicePolicy");
+    public VirtualEdit setServicePolicy(
+            Named<io.github.bitwisecook.bigip.model.net.ServicePolicy> value) {
+        change("service-policy", value);
+        return this;
     }
 
-    /** Clears <code>service-policy</code>: the field takes its default. */
-    public void clearServicePolicy() {
+    /**
+     * Clears <code>service-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearServicePolicy() {
         clearField("service-policy");
+        return this;
     }
 
     /**
      * Sets: Source port. Controls whether source ports are preserved or translated. Default: <code>
      * preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSourcePort</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSourcePort(String value) {
-        change("source-port", value, "clearSourcePort");
+    public VirtualEdit setSourcePort(Virtual.SourcePort value) {
+        change("source-port", value);
+        return this;
     }
 
-    /** Clears <code>source-port</code>: the field takes its default. */
-    public void clearSourcePort() {
+    /**
+     * Clears <code>source-port</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSourcePort() {
         clearField("source-port");
+        return this;
     }
 
     /**
      * Sets: Translate address. Controls destination address translation to a pool member.
      *
-     * @param value the value. Null is refused: call <code>clearTranslateAddress</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTranslateAddress(String value) {
-        change("translate-address", value, "clearTranslateAddress");
+    public VirtualEdit setTranslateAddress(boolean value) {
+        change("translate-address", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>translate-address</code>: the field takes its default. */
-    public void clearTranslateAddress() {
+    /**
+     * Clears <code>translate-address</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTranslateAddress() {
         clearField("translate-address");
+        return this;
     }
 
     /**
      * Sets: Translate port. Controls destination port translation to a pool member.
      *
-     * @param value the value. Null is refused: call <code>clearTranslatePort</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTranslatePort(String value) {
-        change("translate-port", value, "clearTranslatePort");
+    public VirtualEdit setTranslatePort(boolean value) {
+        change("translate-port", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>translate-port</code>: the field takes its default. */
-    public void clearTranslatePort() {
+    /**
+     * Clears <code>translate-port</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTranslatePort() {
         clearField("translate-port");
+        return this;
     }
 
     /**
      * Sets: Transparent next hop. Egress interface for the traffic. It preserves the Layer 2
      * address, and thus disables Layer 3 address translation.
      *
-     * @param value the value. Null is refused: call <code>clearTransparentNexthop</code>
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
+     * @return this edit
      */
-    public void setTransparentNexthop(String value) {
-        change("transparent-nexthop", value, "clearTransparentNexthop");
+    public VirtualEdit setTransparentNexthop(Target value) {
+        change("transparent-nexthop", value, "net/vlan", "net/vlan-group", "net/tunnels/tunnel");
+        return this;
     }
 
-    /** Clears <code>transparent-nexthop</code>: the field takes its default. */
-    public void clearTransparentNexthop() {
+    /**
+     * Clears <code>transparent-nexthop</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTransparentNexthop() {
         clearField("transparent-nexthop");
+        return this;
     }
 
     /**
@@ -604,14 +906,21 @@ public final class VirtualEdit extends Edit {
      * </code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDhcpRelay(boolean value) {
-        change("dhcp-relay", Value.of(value));
+    public VirtualEdit setDhcpRelay(boolean value) {
+        change("dhcp-relay", value);
+        return this;
     }
 
-    /** Clears <code>dhcp-relay</code>: the field takes its default. */
-    public void clearDhcpRelay() {
+    /**
+     * Clears <code>dhcp-relay</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearDhcpRelay() {
         clearField("dhcp-relay");
+        return this;
     }
 
     /**
@@ -619,14 +928,21 @@ public final class VirtualEdit extends Edit {
      * adaptation. Default: <code>false</code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setInternal(boolean value) {
-        change("internal", Value.of(value));
+    public VirtualEdit setInternal(boolean value) {
+        change("internal", value);
+        return this;
     }
 
-    /** Clears <code>internal</code>: the field takes its default. */
-    public void clearInternal() {
+    /**
+     * Clears <code>internal</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearInternal() {
         clearField("internal");
+        return this;
     }
 
     /**
@@ -634,14 +950,21 @@ public final class VirtualEdit extends Edit {
      * member. Default: <code>false</code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpForward(boolean value) {
-        change("ip-forward", Value.of(value));
+    public VirtualEdit setIpForward(boolean value) {
+        change("ip-forward", value);
+        return this;
     }
 
-    /** Clears <code>ip-forward</code>: the field takes its default. */
-    public void clearIpForward() {
+    /**
+     * Clears <code>ip-forward</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearIpForward() {
         clearField("ip-forward");
+        return this;
     }
 
     /**
@@ -649,14 +972,21 @@ public final class VirtualEdit extends Edit {
      * false</code>. Only a replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setL2Forward(boolean value) {
-        change("l2-forward", Value.of(value));
+    public VirtualEdit setL2Forward(boolean value) {
+        change("l2-forward", value);
+        return this;
     }
 
-    /** Clears <code>l2-forward</code>: the field takes its default. */
-    public void clearL2Forward() {
+    /**
+     * Clears <code>l2-forward</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearL2Forward() {
         clearField("l2-forward");
+        return this;
     }
 
     /**
@@ -664,42 +994,63 @@ public final class VirtualEdit extends Edit {
      * replacement of the object changes it.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setReject(boolean value) {
-        change("reject", Value.of(value));
+    public VirtualEdit setReject(boolean value) {
+        change("reject", value);
+        return this;
     }
 
-    /** Clears <code>reject</code>: the field takes its default. */
-    public void clearReject() {
+    /**
+     * Clears <code>reject</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearReject() {
         clearField("reject");
+        return this;
     }
 
     /**
      * Sets: app-service. Application service that owns the object.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public VirtualEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: bwc-policy. Bandwidth controller policy for inbound traffic.
      *
-     * @param value the value. Null is refused: call <code>clearBwcPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setBwcPolicy(String value) {
-        change("bwc-policy", value, "clearBwcPolicy");
+    public VirtualEdit setBwcPolicy(String value) {
+        change("bwc-policy", value);
+        return this;
     }
 
-    /** Clears <code>bwc-policy</code>: the field takes its default. */
-    public void clearBwcPolicy() {
+    /**
+     * Clears <code>bwc-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearBwcPolicy() {
         clearField("bwc-policy");
+        return this;
     }
 
     /**
@@ -707,85 +1058,139 @@ public final class VirtualEdit extends Edit {
      * finish. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDisabled(boolean value) {
-        change("disabled", Value.of(value));
+    public VirtualEdit setDisabled(boolean value) {
+        change("disabled", value);
+        return this;
     }
 
-    /** Clears <code>disabled</code>: the field takes its default. */
-    public void clearDisabled() {
+    /**
+     * Clears <code>disabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearDisabled() {
         clearField("disabled");
+        return this;
     }
 
     /**
      * Sets: ip-intelligence-policy. Attached IP Intelligence policy.
      *
-     * @param value the value. Null is refused: call <code>clearIpIntelligencePolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpIntelligencePolicy(String value) {
-        change("ip-intelligence-policy", value, "clearIpIntelligencePolicy");
+    public VirtualEdit setIpIntelligencePolicy(String value) {
+        change("ip-intelligence-policy", value);
+        return this;
     }
 
-    /** Clears <code>ip-intelligence-policy</code>: the field takes its default. */
-    public void clearIpIntelligencePolicy() {
+    /**
+     * Clears <code>ip-intelligence-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearIpIntelligencePolicy() {
         clearField("ip-intelligence-policy");
+        return this;
     }
 
     /**
      * Sets: mobile-app-tunnel. Deprecated since version 13.1. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMobileAppTunnel</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMobileAppTunnel(String value) {
-        change("mobile-app-tunnel", value, "clearMobileAppTunnel");
+    public VirtualEdit setMobileAppTunnel(String value) {
+        change("mobile-app-tunnel", value);
+        return this;
     }
 
-    /** Clears <code>mobile-app-tunnel</code>: the field takes its default. */
-    public void clearMobileAppTunnel() {
+    /**
+     * Clears <code>mobile-app-tunnel</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearMobileAppTunnel() {
         clearField("mobile-app-tunnel");
+        return this;
     }
 
     /**
      * Sets: tm-partition. Administrative partition indicated by this property.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public VirtualEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: snat. Legacy SNAT automap setting. Use the source address translation group on
      * supported builds.
      *
-     * @param value the value. Null is refused: call <code>clearSnat</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSnat(String value) {
-        change("snat", value, "clearSnat");
+    public VirtualEdit setSnat(Named<Snatpool> value) {
+        change("snat", value);
+        return this;
     }
 
-    /** Clears <code>snat</code>: the field takes its default. */
-    public void clearSnat() {
+    /**
+     * Clears <code>snat</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSnat() {
         clearField("snat");
+        return this;
+    }
+
+    /**
+     * Sets: snat. Legacy SNAT automap setting. Use the source address translation group on
+     * supported builds.
+     *
+     * @param value the word in place of the link
+     * @return this edit
+     */
+    public VirtualEdit setSnat(String value) {
+        change("snat", value);
+        return this;
     }
 
     /**
      * Sets: snatpool. Legacy SNAT pool name. See the source address translation group.
      *
-     * @param value the value. Null is refused: call <code>clearSnatpool</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSnatpool(String value) {
-        change("snatpool", value, "clearSnatpool");
+    public VirtualEdit setSnatpool(Named<Snatpool> value) {
+        change("snatpool", value);
+        return this;
     }
 
-    /** Clears <code>snatpool</code>: the field takes its default. */
-    public void clearSnatpool() {
+    /**
+     * Clears <code>snatpool</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSnatpool() {
         clearField("snatpool");
+        return this;
     }
 
     /**
@@ -793,127 +1198,190 @@ public final class VirtualEdit extends Edit {
      * pool-based</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setStateless(boolean value) {
-        change("stateless", Value.of(value));
+    public VirtualEdit setStateless(boolean value) {
+        change("stateless", value);
+        return this;
     }
 
-    /** Clears <code>stateless</code>: the field takes its default. */
-    public void clearStateless() {
+    /**
+     * Clears <code>stateless</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearStateless() {
         clearField("stateless");
+        return this;
     }
 
     /**
      * Sets: syn-cookie-status. TMM-reported SYN cookie status. Default: <code>not-activated</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSynCookieStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSynCookieStatus(String value) {
-        change("syn-cookie-status", value, "clearSynCookieStatus");
+    public VirtualEdit setSynCookieStatus(String value) {
+        change("syn-cookie-status", value);
+        return this;
     }
 
-    /** Clears <code>syn-cookie-status</code>: the field takes its default. */
-    public void clearSynCookieStatus() {
+    /**
+     * Clears <code>syn-cookie-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSynCookieStatus() {
         clearField("syn-cookie-status");
+        return this;
     }
 
     /**
      * Sets: throughput-capacity. Virtual-server throughput capacity, expressed in Mbps.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setThroughputCapacity(long value) {
-        change("throughput-capacity", Value.of(value));
+    public VirtualEdit setThroughputCapacity(long value) {
+        change("throughput-capacity", value);
+        return this;
     }
 
-    /** Clears <code>throughput-capacity</code>: the field takes its default. */
-    public void clearThroughputCapacity() {
+    /**
+     * Clears <code>throughput-capacity</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearThroughputCapacity() {
         clearField("throughput-capacity");
+        return this;
     }
 
     /**
      * Sets: traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration
      * profile. The system sets this value. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTrafficAccelerationStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTrafficAccelerationStatus(String value) {
-        change("traffic-acceleration-status", value, "clearTrafficAccelerationStatus");
+    public VirtualEdit setTrafficAccelerationStatus(String value) {
+        change("traffic-acceleration-status", value);
+        return this;
     }
 
-    /** Clears <code>traffic-acceleration-status</code>: the field takes its default. */
-    public void clearTrafficAccelerationStatus() {
+    /**
+     * Clears <code>traffic-acceleration-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTrafficAccelerationStatus() {
         clearField("traffic-acceleration-status");
+        return this;
     }
 
     /**
      * Sets: urldb-feed-policy. Legacy attached URL database feed policy.
      *
-     * @param value the value. Null is refused: call <code>clearUrldbFeedPolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUrldbFeedPolicy(String value) {
-        change("urldb-feed-policy", value, "clearUrldbFeedPolicy");
+    public VirtualEdit setUrldbFeedPolicy(String value) {
+        change("urldb-feed-policy", value);
+        return this;
     }
 
-    /** Clears <code>urldb-feed-policy</code>: the field takes its default. */
-    public void clearUrldbFeedPolicy() {
+    /**
+     * Clears <code>urldb-feed-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearUrldbFeedPolicy() {
         clearField("urldb-feed-policy");
+        return this;
     }
 
     /**
      * Sets: vlans-disabled. Interprets the selected VLAN list as a deny list for this virtual.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setVlansDisabled(boolean value) {
-        change("vlans-disabled", Value.of(value));
+    public VirtualEdit setVlansDisabled(boolean value) {
+        change("vlans-disabled", value);
+        return this;
     }
 
-    /** Clears <code>vlans-disabled</code>: the field takes its default. */
-    public void clearVlansDisabled() {
+    /**
+     * Clears <code>vlans-disabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearVlansDisabled() {
         clearField("vlans-disabled");
+        return this;
     }
 
     /**
      * Sets: vs-index. Unique index that the system gives to the virtual. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setVsIndex(long value) {
-        change("vs-index", Value.of(value));
+    public VirtualEdit setVsIndex(long value) {
+        change("vs-index", value);
+        return this;
     }
 
-    /** Clears <code>vs-index</code>: the field takes its default. */
-    public void clearVsIndex() {
+    /**
+     * Clears <code>vs-index</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearVsIndex() {
         clearField("vs-index");
+        return this;
     }
 
     /**
      * Sets: fw-enforced-policy-rules.
      *
-     * @param value the value. Null is refused: call <code>clearFwEnforcedPolicyRules</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFwEnforcedPolicyRules(String value) {
-        change("fw-enforced-policy-rules", value, "clearFwEnforcedPolicyRules");
+    public VirtualEdit setFwEnforcedPolicyRules(String value) {
+        change("fw-enforced-policy-rules", value);
+        return this;
     }
 
-    /** Clears <code>fw-enforced-policy-rules</code>: the field takes its default. */
-    public void clearFwEnforcedPolicyRules() {
+    /**
+     * Clears <code>fw-enforced-policy-rules</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearFwEnforcedPolicyRules() {
         clearField("fw-enforced-policy-rules");
+        return this;
     }
 
     /**
      * Sets: fw-staged-policy-rules.
      *
-     * @param value the value. Null is refused: call <code>clearFwStagedPolicyRules</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFwStagedPolicyRules(String value) {
-        change("fw-staged-policy-rules", value, "clearFwStagedPolicyRules");
+    public VirtualEdit setFwStagedPolicyRules(String value) {
+        change("fw-staged-policy-rules", value);
+        return this;
     }
 
-    /** Clears <code>fw-staged-policy-rules</code>: the field takes its default. */
-    public void clearFwStagedPolicyRules() {
+    /**
+     * Clears <code>fw-staged-policy-rules</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearFwStagedPolicyRules() {
         clearField("fw-staged-policy-rules");
+        return this;
     }
 
     /**
@@ -922,7 +1390,7 @@ public final class VirtualEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<VirtualPolicyEdit> policies() {
-        return parts("policies", VirtualPolicyEdit::new);
+        return parts("policies", VirtualPolicyEdit.KIND, VirtualPolicyEdit::new);
     }
 
     /**
@@ -932,76 +1400,112 @@ public final class VirtualEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<VirtualProfileEdit> profiles() {
-        return parts("profiles", VirtualProfileEdit::new);
+        return parts("profiles", VirtualProfileEdit.KIND, VirtualProfileEdit::new);
     }
 
     /**
      * Sets: security-nat-rules.
      *
-     * @param value the value. Null is refused: call <code>clearSecurityNatRules</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSecurityNatRules(String value) {
-        change("security-nat-rules", value, "clearSecurityNatRules");
+    public VirtualEdit setSecurityNatRules(String value) {
+        change("security-nat-rules", value);
+        return this;
     }
 
-    /** Clears <code>security-nat-rules</code>: the field takes its default. */
-    public void clearSecurityNatRules() {
+    /**
+     * Clears <code>security-nat-rules</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSecurityNatRules() {
         clearField("security-nat-rules");
+        return this;
     }
 
     /**
      * Sets: auth.
      *
-     * @param value the value. Null is refused: call <code>clearAuth</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAuth(List<String> value) {
-        change("auth", value, "clearAuth");
+    public VirtualEdit setAuth(List<? extends Named<AuthProfile>> value) {
+        change("auth", value);
+        return this;
     }
 
-    /** Clears <code>auth</code>: the field takes its default. */
-    public void clearAuth() {
+    /**
+     * Clears <code>auth</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearAuth() {
         clearField("auth");
+        return this;
     }
 
     /**
      * Sets: related-rules.
      *
-     * @param value the value. Null is refused: call <code>clearRelatedRules</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRelatedRules(List<String> value) {
-        change("related-rules", value, "clearRelatedRules");
+    public VirtualEdit setRelatedRules(List<? extends Named<Rule>> value) {
+        change("related-rules", value);
+        return this;
     }
 
-    /** Clears <code>related-rules</code>: the field takes its default. */
-    public void clearRelatedRules() {
+    /**
+     * Clears <code>related-rules</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearRelatedRules() {
         clearField("related-rules");
+        return this;
     }
 
     /**
      * Sets: security-log-profiles.
      *
-     * @param value the value. Null is refused: call <code>clearSecurityLogProfiles</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSecurityLogProfiles(List<String> value) {
-        change("security-log-profiles", value, "clearSecurityLogProfiles");
+    public VirtualEdit setSecurityLogProfiles(
+            List<? extends Named<io.github.bitwisecook.bigip.model.security.LogProfile>> value) {
+        change("security-log-profiles", value);
+        return this;
     }
 
-    /** Clears <code>security-log-profiles</code>: the field takes its default. */
-    public void clearSecurityLogProfiles() {
+    /**
+     * Clears <code>security-log-profiles</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearSecurityLogProfiles() {
         clearField("security-log-profiles");
+        return this;
     }
 
     /**
      * Sets: traffic-classes.
      *
-     * @param value the value. Null is refused: call <code>clearTrafficClasses</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTrafficClasses(List<String> value) {
-        change("traffic-classes", value, "clearTrafficClasses");
+    public VirtualEdit setTrafficClasses(List<? extends Named<TrafficClass>> value) {
+        change("traffic-classes", value);
+        return this;
     }
 
-    /** Clears <code>traffic-classes</code>: the field takes its default. */
-    public void clearTrafficClasses() {
+    /**
+     * Clears <code>traffic-classes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualEdit clearTrafficClasses() {
         clearField("traffic-classes");
+        return this;
     }
 }

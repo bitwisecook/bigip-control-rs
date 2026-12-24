@@ -127,7 +127,7 @@
             file_name {file-name text 1 clear_file_name {} {}}
             idle_timeout {idle-timeout integer 1 clear_idle_timeout {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            rule {rule text 1 clear_rule {} {}}
+            rule {rule link 1 clear_rule {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
@@ -250,7 +250,7 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             application_id {application-id integer 1 clear_application_id {} {}}
-            category {category text 1 clear_category {} {}}
+            category {category link 1 clear_category {} {}}
             deprecated {deprecated text 1 clear_deprecated {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -476,6 +476,11 @@
             cache_maximum_ttl {cache-maximum-ttl integer 1 clear_cache_maximum_ttl {} {}}
             cache_minimum_ttl {cache-minimum-ttl integer 1 clear_cache_minimum_ttl {} {}}
             resolver_edns_buffer_size {resolver-edns-buffer-size integer 1 clear_resolver_edns_buffer_size {} {}}
+            serve_expired {serve-expired text 1 clear_serve_expired {} {}}
+            serve_expired_client_timeout {serve-expired-client-timeout integer 1 clear_serve_expired_client_timeout {} {}}
+            serve_expired_reply_ttl {serve-expired-reply-ttl integer 1 clear_serve_expired_reply_ttl {} {}}
+            serve_expired_ttl {serve-expired-ttl integer 1 clear_serve_expired_ttl {} {}}
+            serve_expired_ttl_reset {serve-expired-ttl-reset text 1 clear_serve_expired_ttl_reset {} {}}
         }
     }
     DnsCacheRecordsAll {
@@ -712,7 +717,7 @@
             adaptive_reaper_lowater {adaptive-reaper-lowater integer 1 clear_adaptive_reaper_lowater {} {}}
             auto_last_hop {auto-last-hop text 1 clear_auto_last_hop {} {}}
             default_vs_syn_challenge_threshold {default-vs-syn-challenge-threshold text 1 clear_default_vs_syn_challenge_threshold {} {}}
-            global_flow_eviction_policy {global-flow-eviction-policy text 1 clear_global_flow_eviction_policy {} {}}
+            global_flow_eviction_policy {global-flow-eviction-policy link 1 clear_global_flow_eviction_policy {} {}}
             global_syn_challenge_threshold {global-syn-challenge-threshold text 1 clear_global_syn_challenge_threshold {} {}}
             syncookies_threshold {syncookies-threshold integer 1 clear_syncookies_threshold {} {}}
             vlan_keyed_conn {vlan-keyed-conn text 1 clear_vlan_keyed_conn {} {}}
@@ -727,6 +732,7 @@
             maintenance_mode {maintenance-mode text 1 clear_maintenance_mode {} {}}
             share_single_mac {share-single-mac text 1 clear_share_single_mac {} {}}
             snat_packet_forward {snat-packet-forward text 1 clear_snat_packet_forward {} {}}
+            mgmt_auto_last_hop {mgmt-auto-last-hop text 1 clear_mgmt_auto_last_hop {} {}}
         }
     }
     GlobalSettingsRule {
@@ -886,13 +892,68 @@
         }
     }
     MessageRoutingDiameterProfileRouter {
-        kind ltm/message-routing/diameter/profile/router access refer
+        kind ltm/message-routing/diameter/profile/router access read
         fields {
+            associate_clientside_to_poolmember {associate-clientside-to-poolmember text 1 clear_associate_clientside_to_poolmember {} {}}
+            ignore_peer_port {ignore-peer-port text 1 clear_ignore_peer_port {} {}}
+            inherited_traffic_group {inherited-traffic-group text 1 clear_inherited_traffic_group {} {}}
+            irule_scope_message {irule-scope-message text 1 clear_irule_scope_message {} {}}
+            max_pending_bytes {max-pending-bytes integer 1 clear_max_pending_bytes {} {}}
+            max_pending_messages {max-pending-messages integer 1 clear_max_pending_messages {} {}}
+            max_retries {max-retries integer 1 clear_max_retries {} {}}
+            mirror {mirror text 1 clear_mirror {} {}}
+            mirrored_message_sweeper_interval {mirrored-message-sweeper-interval integer 1 clear_mirrored_message_sweeper_interval {} {}}
+            pending_request_sweeper_interval {pending-request-sweeper-interval integer 1 clear_pending_request_sweeper_interval {} {}}
+            per_peer_stats {per-peer-stats text 1 clear_per_peer_stats {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
+            transaction_timeout {transaction-timeout integer 1 clear_transaction_timeout {} {}}
+            use_local_connection {use-local-connection text 1 clear_use_local_connection {} {}}
         }
     }
     MessageRoutingDiameterProfileSession {
-        kind ltm/message-routing/diameter/profile/session access refer
+        kind ltm/message-routing/diameter/profile/session access read
         fields {
+            acct_application_id {acct-application-id integer 1 clear_acct_application_id {} {}}
+            array_acct_application_id {array-acct-application-id list 1 clear_array_acct_application_id {} {}}
+            array_auth_application_id {array-auth-application-id list 1 clear_array_auth_application_id {} {}}
+            array_retransmission_result_codes {array-retransmission-result-codes list 1 clear_array_retransmission_result_codes {} {}}
+            auth_application_id {auth-application-id integer 1 clear_auth_application_id {} {}}
+            discard_unroutable {discard-unroutable text 1 clear_discard_unroutable {} {}}
+            disconnect_peer_action {disconnect-peer-action text 1 clear_disconnect_peer_action {} {}}
+            dynamic_route_insertion {dynamic-route-insertion text 1 clear_dynamic_route_insertion {} {}}
+            dynamic_route_lookup {dynamic-route-lookup text 1 clear_dynamic_route_lookup {} {}}
+            dynamic_route_timeout {dynamic-route-timeout integer 1 clear_dynamic_route_timeout {} {}}
+            egress_critical_message_rate_limit {egress-critical-message-rate-limit integer 1 clear_egress_critical_message_rate_limit {} {}}
+            egress_major_message_rate_limit {egress-major-message-rate-limit integer 1 clear_egress_major_message_rate_limit {} {}}
+            firmware_revision {firmware-revision integer 1 clear_firmware_revision {} {}}
+            handshake_timeout {handshake-timeout integer 1 clear_handshake_timeout {} {}}
+            host_ip_address {host-ip-address text 1 clear_host_ip_address {} {}}
+            ingress_critical_message_rate_limit {ingress-critical-message-rate-limit integer 1 clear_ingress_critical_message_rate_limit {} {}}
+            ingress_major_message_rate_limit {ingress-major-message-rate-limit integer 1 clear_ingress_major_message_rate_limit {} {}}
+            loop_detection {loop-detection text 1 clear_loop_detection {} {}}
+            max_message_size {max-message-size integer 1 clear_max_message_size {} {}}
+            max_retransmissions {max-retransmissions integer 1 clear_max_retransmissions {} {}}
+            max_watchdog_failures {max-watchdog-failures integer 1 clear_max_watchdog_failures {} {}}
+            peer_delay_critical_limit {peer-delay-critical-limit integer 1 clear_peer_delay_critical_limit {} {}}
+            peer_errors_major_threshold {peer-errors-major-threshold integer 1 clear_peer_errors_major_threshold {} {}}
+            peer_timeouts_major_threshold {peer-timeouts-major-threshold integer 1 clear_peer_timeouts_major_threshold {} {}}
+            persist_avp {persist-avp text 1 clear_persist_avp {} {}}
+            persist_timeout {persist-timeout integer 1 clear_persist_timeout {} {}}
+            persist_type {persist-type text 1 clear_persist_type {} {}}
+            reset_on_timeout {reset-on-timeout text 1 clear_reset_on_timeout {} {}}
+            respond_unroutable {respond-unroutable text 1 clear_respond_unroutable {} {}}
+            retransmission_action {retransmission-action text 1 clear_retransmission_action {} {}}
+            retransmission_queue_limit_high {retransmission-queue-limit-high integer 1 clear_retransmission_queue_limit_high {} {}}
+            retransmission_queue_limit_low {retransmission-queue-limit-low integer 1 clear_retransmission_queue_limit_low {} {}}
+            retransmission_queue_max_bytes {retransmission-queue-max-bytes integer 1 clear_retransmission_queue_max_bytes {} {}}
+            retransmission_queue_max_messages {retransmission-queue-max-messages integer 1 clear_retransmission_queue_max_messages {} {}}
+            retransmission_timeout {retransmission-timeout integer 1 clear_retransmission_timeout {} {}}
+            route_unconfigured_peers {route-unconfigured-peers text 1 clear_route_unconfigured_peers {} {}}
+            vendor_id {vendor-id integer 1 clear_vendor_id {} {}}
+            vendor_specific_acct_application_id {vendor-specific-acct-application-id integer 1 clear_vendor_specific_acct_application_id {} {}}
+            vendor_specific_auth_application_id {vendor-specific-auth-application-id integer 1 clear_vendor_specific_auth_application_id {} {}}
+            vendor_specific_vendor_id {vendor-specific-vendor-id integer 1 clear_vendor_specific_vendor_id {} {}}
+            watchdog_timeout {watchdog-timeout integer 1 clear_watchdog_timeout {} {}}
         }
     }
     MessageRoutingDiameterRoute {
@@ -926,8 +987,14 @@
         }
     }
     MessageRoutingGenericProtocol {
-        kind ltm/message-routing/generic/protocol access refer
+        kind ltm/message-routing/generic/protocol access read
         fields {
+            cur_pending_req_sweeper_interval {cur-pending-req-sweeper-interval integer 1 clear_cur_pending_req_sweeper_interval {} {}}
+            disable_parser {disable-parser text 1 clear_disable_parser {} {}}
+            max_egress_buffer {max-egress-buffer integer 1 clear_max_egress_buffer {} {}}
+            max_message_size {max-message-size integer 1 clear_max_message_size {} {}}
+            no_response {no-response text 1 clear_no_response {} {}}
+            transaction_timeout {transaction-timeout integer 1 clear_transaction_timeout {} {}}
         }
     }
     MessageRoutingGenericRoute {
@@ -936,8 +1003,20 @@
         }
     }
     MessageRoutingGenericRouter {
-        kind ltm/message-routing/generic/router access refer
+        kind ltm/message-routing/generic/router access read
         fields {
+            ignore_client_port {ignore-client-port text 1 clear_ignore_client_port {} {}}
+            inherited_traffic_group {inherited-traffic-group text 1 clear_inherited_traffic_group {} {}}
+            irule_scope_message {irule-scope-message text 1 clear_irule_scope_message {} {}}
+            max_payload_pending_bytes {max-payload-pending-bytes integer 1 clear_max_payload_pending_bytes {} {}}
+            max_pending_bytes {max-pending-bytes integer 1 clear_max_pending_bytes {} {}}
+            max_pending_messages {max-pending-messages integer 1 clear_max_pending_messages {} {}}
+            max_retries {max-retries integer 1 clear_max_retries {} {}}
+            mirror {mirror text 1 clear_mirror {} {}}
+            mirrored_message_sweeper_interval {mirrored-message-sweeper-interval integer 1 clear_mirrored_message_sweeper_interval {} {}}
+            per_peer_stats {per-peer-stats text 1 clear_per_peer_stats {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
+            use_local_connection {use-local-connection text 1 clear_use_local_connection {} {}}
         }
     }
     MessageRoutingGenericTransportConfig {
@@ -966,13 +1045,25 @@
         }
     }
     MessageRoutingMqttProfileRouter {
-        kind ltm/message-routing/mqtt/profile/router access refer
+        kind ltm/message-routing/mqtt/profile/router access read
         fields {
+            inherited_traffic_group {inherited-traffic-group text 1 clear_inherited_traffic_group {} {}}
+            max_payload_pending_bytes {max-payload-pending-bytes integer 1 clear_max_payload_pending_bytes {} {}}
+            max_pending_bytes {max-pending-bytes integer 1 clear_max_pending_bytes {} {}}
+            max_pending_messages {max-pending-messages integer 1 clear_max_pending_messages {} {}}
+            max_retries {max-retries integer 1 clear_max_retries {} {}}
+            per_peer_stats {per-peer-stats text 1 clear_per_peer_stats {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
+            use_local_connection {use-local-connection text 1 clear_use_local_connection {} {}}
         }
     }
     MessageRoutingMqttProfileSession {
-        kind ltm/message-routing/mqtt/profile/session access refer
+        kind ltm/message-routing/mqtt/profile/session access read
         fields {
+            client_will_handling_mode {client-will-handling-mode text 1 clear_client_will_handling_mode {} {}}
+            keepalive_int {keepalive-int integer 1 clear_keepalive_int {} {}}
+            peered_session_mode {peered-session-mode text 1 clear_peered_session_mode {} {}}
+            server_will_handling_mode {server-will-handling-mode text 1 clear_server_will_handling_mode {} {}}
         }
     }
     MessageRoutingMqttRoute {
@@ -1006,13 +1097,51 @@
         }
     }
     MessageRoutingSipProfileRouter {
-        kind ltm/message-routing/sip/profile/router access refer
+        kind ltm/message-routing/sip/profile/router access read
         fields {
+            concurrent_sessions_per_subscriber {concurrent-sessions-per-subscriber integer 1 clear_concurrent_sessions_per_subscriber {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            dialog_establishment_timeout {dialog-establishment-timeout integer 1 clear_dialog_establishment_timeout {} {}}
+            inherited_traffic_group {inherited-traffic-group text 1 clear_inherited_traffic_group {} {}}
+            max_global_registrations {max-global-registrations integer 1 clear_max_global_registrations {} {}}
+            max_pending_bytes {max-pending-bytes integer 1 clear_max_pending_bytes {} {}}
+            max_pending_messages {max-pending-messages integer 1 clear_max_pending_messages {} {}}
+            max_registrations_per_subscriber {max-registrations-per-subscriber integer 1 clear_max_registrations_per_subscriber {} {}}
+            max_retries {max-retries integer 1 clear_max_retries {} {}}
+            mirror {mirror text 1 clear_mirror {} {}}
+            mirrored_message_sweeper_interval {mirrored-message-sweeper-interval integer 1 clear_mirrored_message_sweeper_interval {} {}}
+            nonregister_subscriber_callout {nonregister-subscriber-callout text 1 clear_nonregister_subscriber_callout {} {}}
+            nonregister_subscriber_listener {nonregister-subscriber-listener text 1 clear_nonregister_subscriber_listener {} {}}
+            operation_mode {operation-mode text 1 clear_operation_mode {} {}}
+            per_peer_stats {per-peer-stats text 1 clear_per_peer_stats {} {}}
+            registration_timeout {registration-timeout integer 1 clear_registration_timeout {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
+            use_local_connection {use-local-connection text 1 clear_use_local_connection {} {}}
         }
     }
     MessageRoutingSipProfileSession {
-        kind ltm/message-routing/sip/profile/session access refer
+        kind ltm/message-routing/sip/profile/session access read
         fields {
+            allow_unknown_methods {allow-unknown-methods text 1 clear_allow_unknown_methods {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            do_not_connect_back {do-not-connect-back text 1 clear_do_not_connect_back {} {}}
+            enable_sip_firewall {enable-sip-firewall text 1 clear_enable_sip_firewall {} {}}
+            generate_response_on_failure {generate-response-on-failure text 1 clear_generate_response_on_failure {} {}}
+            honor_route_header {honor-route-header text 1 clear_honor_route_header {} {}}
+            honor_route_mode {honor-route-mode text 1 clear_honor_route_mode {} {}}
+            honor_via {honor-via text 1 clear_honor_via {} {}}
+            insert_record_route_header {insert-record-route-header text 1 clear_insert_record_route_header {} {}}
+            insert_via_header {insert-via-header text 1 clear_insert_via_header {} {}}
+            loop_detection {loop-detection text 1 clear_loop_detection {} {}}
+            loop_detection_mode {loop-detection-mode text 1 clear_loop_detection_mode {} {}}
+            maintenance_mode {maintenance-mode text 1 clear_maintenance_mode {} {}}
+            max_forwards_check {max-forwards-check text 1 clear_max_forwards_check {} {}}
+            max_msg_header_count {max-msg-header-count integer 1 clear_max_msg_header_count {} {}}
+            max_msg_header_size {max-msg-header-size integer 1 clear_max_msg_header_size {} {}}
+            max_msg_size {max-msg-size integer 1 clear_max_msg_size {} {}}
+            passthru_mode {passthru-mode text 1 clear_passthru_mode {} {}}
+            record_route_mode {record-route-mode text 1 clear_record_route_mode {} {}}
+            service_port {service-port integer 1 clear_service_port {} {}}
         }
     }
     MessageRoutingSipRoute {
@@ -1031,8 +1160,20 @@
         }
     }
     MonitorArp {
-        kind ltm/monitor/arp access refer
+        kind ltm/monitor/arp access read
         fields {
+            adaptive {adaptive text 1 clear_adaptive {} {}}
+            adaptive_divergence_type {adaptive-divergence-type text 1 clear_adaptive_divergence_type {} {}}
+            adaptive_divergence_value {adaptive-divergence-value integer 1 clear_adaptive_divergence_value {} {}}
+            adaptive_limit {adaptive-limit integer 1 clear_adaptive_limit {} {}}
+            adaptive_sampling_timespan {adaptive-sampling-timespan integer 1 clear_adaptive_sampling_timespan {} {}}
+            destination {destination text 1 clear_destination {} {}}
+            interval {interval integer 1 clear_interval {} {}}
+            manual_resume {manual-resume text 1 clear_manual_resume {} {}}
+            time_until_up {time-until-up integer 1 clear_time_until_up {} {}}
+            timeout {timeout integer 1 clear_timeout {} {}}
+            transparent {transparent text 1 clear_transparent {} {}}
+            up_interval {up-interval integer 1 clear_up_interval {} {}}
         }
     }
     MonitorDiameter {
@@ -1058,6 +1199,7 @@
             vendor_specific_acct_application_id {vendor-specific-acct-application-id text 1 clear_vendor_specific_acct_application_id {} {}}
             vendor_specific_auth_application_id {vendor-specific-auth-application-id text 1 clear_vendor_specific_auth_application_id {} {}}
             vendor_specific_vendor_id {vendor-specific-vendor-id text 1 clear_vendor_specific_vendor_id {} {}}
+            mode {mode text 1 clear_mode {} {}}
         }
     }
     MonitorDns {
@@ -1115,7 +1257,7 @@
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            max_load_average {max-load-average text 1 clear_max_load_average {} {}}
+            max_load_average {max-load-average integer 1 clear_max_load_average {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             time_until_up {time-until-up integer 1 clear_time_until_up {} {}}
@@ -1199,8 +1341,25 @@
         }
     }
     MonitorHttp2 {
-        kind ltm/monitor/http2 access refer
+        kind ltm/monitor/http2 access read
         fields {
+            adaptive {adaptive text 1 clear_adaptive {} {}}
+            adaptive_divergence_type {adaptive-divergence-type text 1 clear_adaptive_divergence_type {} {}}
+            adaptive_divergence_value {adaptive-divergence-value integer 1 clear_adaptive_divergence_value {} {}}
+            adaptive_limit {adaptive-limit integer 1 clear_adaptive_limit {} {}}
+            adaptive_sampling_timespan {adaptive-sampling-timespan integer 1 clear_adaptive_sampling_timespan {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            destination {destination text 1 clear_destination {} {}}
+            interval {interval integer 1 clear_interval {} {}}
+            ip_dscp {ip-dscp integer 1 clear_ip_dscp {} {}}
+            manual_resume {manual-resume text 1 clear_manual_resume {} {}}
+            recv {recv text 1 clear_recv {} {}}
+            reverse {reverse text 1 clear_reverse {} {}}
+            send {send text 1 clear_send {} {}}
+            time_until_up {time-until-up integer 1 clear_time_until_up {} {}}
+            timeout {timeout integer 1 clear_timeout {} {}}
+            transparent {transparent text 1 clear_transparent {} {}}
+            up_interval {up-interval integer 1 clear_up_interval {} {}}
         }
     }
     MonitorHttps {
@@ -1333,8 +1492,16 @@
         }
     }
     MonitorMqtt {
-        kind ltm/monitor/mqtt access refer
+        kind ltm/monitor/mqtt access read
         fields {
+            debug {debug text 1 clear_debug {} {}}
+            destination {destination text 1 clear_destination {} {}}
+            interval {interval integer 1 clear_interval {} {}}
+            manual_resume {manual-resume text 1 clear_manual_resume {} {}}
+            mqtt_version {mqtt-version text 1 clear_mqtt_version {} {}}
+            time_until_up {time-until-up integer 1 clear_time_until_up {} {}}
+            timeout {timeout integer 1 clear_timeout {} {}}
+            up_interval {up-interval integer 1 clear_up_interval {} {}}
         }
     }
     MonitorMssql {
@@ -1951,6 +2118,7 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             secure {secure text 1 clear_secure {} {}}
             timeout {timeout text 1 clear_timeout {} {}}
+            encrypt_cookie_poolname {encrypt-cookie-poolname text 1 clear_encrypt_cookie_poolname {} {}}
         }
     }
     PersistenceDestAddr {
@@ -2020,8 +2188,12 @@
         }
     }
     PersistenceMcp {
-        kind ltm/persistence/mcp access refer
+        kind ltm/persistence/mcp access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            override_connection_limit {override-connection-limit text 1 clear_override_connection_limit {} {}}
         }
     }
     PersistenceMsrdp {
@@ -2128,7 +2300,7 @@
         kind ltm/policy access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            controls {controls text 1 clear_controls {} {}}
+            controls {controls list 1 clear_controls {} {}}
             copy_from {copy-from text 1 clear_copy_from {} {}}
             create_draft {create-draft flag 1 clear_create_draft {} {}}
             description {description text 1 clear_description {} {}}
@@ -2138,9 +2310,9 @@
             legacy {legacy flag 1 clear_legacy {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             published_copy {published-copy text 1 clear_published_copy {} {}}
-            requires {requires text 1 clear_requires {} {}}
+            requires {requires list 1 clear_requires {} {}}
             status {status text 1 clear_status {} {}}
-            strategy {strategy text 1 clear_strategy {} {}}
+            strategy {strategy link 1 clear_strategy {} {}}
             rules {rules parts 1 clear_rules ::bigip::model::ltm::PolicyRule {}}
         }
     }
@@ -2526,8 +2698,11 @@
         }
     }
     ProfileAimcp {
-        kind ltm/profile/aimcp access refer
+        kind ltm/profile/aimcp access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProfileAnalytics {
@@ -2600,13 +2775,13 @@
             app_detection {app-detection text 1 clear_app_detection {} {}}
             avr_publisher {avr-publisher text 1 clear_avr_publisher {} {}}
             avr_stat_collect {avr-stat-collect text 1 clear_avr_stat_collect {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             irule_event {irule-event text 1 clear_irule_event {} {}}
             log_publisher {log-publisher text 1 clear_log_publisher {} {}}
             log_unclassified_domain {log-unclassified-domain text 1 clear_log_unclassified_domain {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            preset {preset text 1 clear_preset {} {}}
+            preset {preset link 1 clear_preset {} {}}
             smtp_server {smtp-server text 1 clear_smtp_server {} {}}
             urlcat {urlcat text 1 clear_urlcat {} {}}
         }
@@ -2687,9 +2862,10 @@
             ssl_sign_hash {ssl-sign-hash text 1 clear_ssl_sign_hash {} {}}
             strict_resume {strict-resume text 1 clear_strict_resume {} {}}
             unclean_shutdown {unclean-shutdown text 1 clear_unclean_shutdown {} {}}
+            cert_extension_includes {cert-extension-includes list 1 clear_cert_extension_includes {} {}}
+            hello_extension_includes {hello-extension-includes list 1 clear_hello_extension_includes {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            cert_extension_includes {cert-extension-includes text 1 clear_cert_extension_includes {} {}}
             crl_file {crl-file text 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
             destination_ip_blacklist {destination-ip-blacklist text 1 clear_destination_ip_blacklist {} {}}
@@ -2717,8 +2893,13 @@
         }
     }
     ProfileConnector {
-        kind ltm/profile/connector access refer
+        kind ltm/profile/connector access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            connect_on_data {connect-on-data text 1 clear_connect_on_data {} {}}
+            connection_timeout {connection-timeout integer 1 clear_connection_timeout {} {}}
+            entry_virtual_server {entry-virtual-server text 1 clear_entry_virtual_server {} {}}
+            service_down_action {service-down-action text 1 clear_service_down_action {} {}}
         }
     }
     ProfileDhcpv4 {
@@ -2726,7 +2907,7 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             default_lease_time {default-lease-time integer 1 clear_default_lease_time {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             idle_timeout {idle-timeout text 1 clear_idle_timeout {} {}}
             max_hops {max-hops integer 1 clear_max_hops {} {}}
@@ -2735,6 +2916,8 @@
             transaction_timeout {transaction-timeout integer 1 clear_transaction_timeout {} {}}
             ttl_dec_value {ttl-dec-value text 1 clear_ttl_dec_value {} {}}
             ttl_value {ttl-value integer 1 clear_ttl_value {} {}}
+            lease_query_max_retry {lease-query-max-retry integer 1 clear_lease_query_max_retry {} {}}
+            lease_query_only {lease-query-only text 1 clear_lease_query_only {} {}}
         }
     }
     ProfileDhcpv6 {
@@ -2742,12 +2925,14 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             default_lease_time {default-lease-time integer 1 clear_default_lease_time {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             idle_timeout {idle-timeout text 1 clear_idle_timeout {} {}}
             mode {mode text 1 clear_mode {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             transaction_timeout {transaction-timeout integer 1 clear_transaction_timeout {} {}}
+            lease_query_max_retry {lease-query-max-retry integer 1 clear_lease_query_max_retry {} {}}
+            lease_query_only {lease-query-only text 1 clear_lease_query_only {} {}}
         }
     }
     ProfileDiameter {
@@ -2802,6 +2987,8 @@
             rapid_response_last_action {rapid-response-last-action text 1 clear_rapid_response_last_action {} {}}
             unhandled_query_action {unhandled-query-action text 1 clear_unhandled_query_action {} {}}
             use_local_bind {use-local-bind text 1 clear_use_local_bind {} {}}
+            edns0_client_subnet_insert {edns0-client-subnet-insert text 1 clear_edns0_client_subnet_insert {} {}}
+            enable_odoh {enable-odoh text 1 clear_enable_odoh {} {}}
         }
     }
     ProfileDnsLogging {
@@ -2821,13 +3008,19 @@
         }
     }
     ProfileDohProxy {
-        kind ltm/profile/doh-proxy access refer
+        kind ltm/profile/doh-proxy access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProfileDohServer {
-        kind ltm/profile/doh-server access refer
+        kind ltm/profile/doh-server access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProfileFasthttp {
@@ -2867,7 +3060,7 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             client_timeout {client-timeout integer 1 clear_client_timeout {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             explicit_flow_migration {explicit-flow-migration text 1 clear_explicit_flow_migration {} {}}
             hardware_syn_cookie {hardware-syn-cookie text 1 clear_hardware_syn_cookie {} {}}
@@ -2913,6 +3106,17 @@
             tcp_timestamp_mode {tcp-timestamp-mode text 1 clear_tcp_timestamp_mode {} {}}
             tcp_wscale_mode {tcp-wscale-mode text 1 clear_tcp_wscale_mode {} {}}
             timeout_recovery {timeout-recovery text 1 clear_timeout_recovery {} {}}
+            other_pva_clientpkts_threshold {other-pva-clientpkts-threshold integer 1 clear_other_pva_clientpkts_threshold {} {}}
+            other_pva_offload_direction {other-pva-offload-direction text 1 clear_other_pva_offload_direction {} {}}
+            other_pva_serverpkts_threshold {other-pva-serverpkts-threshold integer 1 clear_other_pva_serverpkts_threshold {} {}}
+            other_pva_whento_offload {other-pva-whento-offload text 1 clear_other_pva_whento_offload {} {}}
+            pva_offload_dynamic_priority {pva-offload-dynamic-priority text 1 clear_pva_offload_dynamic_priority {} {}}
+            pva_offload_initial_priority {pva-offload-initial-priority text 1 clear_pva_offload_initial_priority {} {}}
+            reset_on_client_fin {reset-on-client-fin text 1 clear_reset_on_client_fin {} {}}
+            syn_cookie_dsr_flow_reset_by {syn-cookie-dsr-flow-reset-by text 1 clear_syn_cookie_dsr_flow_reset_by {} {}}
+            syn_cookie_mss {syn-cookie-mss integer 1 clear_syn_cookie_mss {} {}}
+            tcp_pva_offload_direction {tcp-pva-offload-direction text 1 clear_tcp_pva_offload_direction {} {}}
+            tcp_pva_whento_offload {tcp-pva-whento-offload text 1 clear_tcp_pva_whento_offload {} {}}
         }
     }
     ProfileFix {
@@ -2928,7 +3132,7 @@
             quick_parsing {quick-parsing text 1 clear_quick_parsing {} {}}
             report_log_publisher {report-log-publisher text 1 clear_report_log_publisher {} {}}
             response_parsing {response-parsing text 1 clear_response_parsing {} {}}
-            sender_tag_class {sender-tag-class text 1 clear_sender_tag_class {} {}}
+            sender_tag_class {sender-tag-class list 1 clear_sender_tag_class {} {}}
             statistics_sample_interval {statistics-sample-interval integer 1 clear_statistics_sample_interval {} {}}
         }
     }
@@ -2947,11 +3151,27 @@
             port {port integer 1 clear_port {} {}}
             security {security text 1 clear_security {} {}}
             translate_extended {translate-extended text 1 clear_translate_extended {} {}}
+            allow_active_mode {allow-active-mode text 1 clear_allow_active_mode {} {}}
+            enforce_tls_session_reuse {enforce-tls-session-reuse text 1 clear_enforce_tls_session_reuse {} {}}
+            ftps_mode {ftps-mode text 1 clear_ftps_mode {} {}}
         }
     }
     ProfileGeoredundancy {
-        kind ltm/profile/georedundancy access refer
+        kind ltm/profile/georedundancy access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            group_id {group-id text 1 clear_group_id {} {}}
+            local_site_id {local-site-id text 1 clear_local_site_id {} {}}
+            message_send_max_retries {message-send-max-retries integer 1 clear_message_send_max_retries {} {}}
+            message_timeout_ms {message-timeout-ms integer 1 clear_message_timeout_ms {} {}}
+            metadata_refresh_interval_ms {metadata-refresh-interval-ms integer 1 clear_metadata_refresh_interval_ms {} {}}
+            prefix {prefix list 1 clear_prefix {} {}}
+            read_broker_list {read-broker-list text 1 clear_read_broker_list {} {}}
+            remote_site_id {remote-site-id text 1 clear_remote_site_id {} {}}
+            transport_name {transport-name text 1 clear_transport_name {} {}}
+            write_broker_list {write-broker-list text 1 clear_write_broker_list {} {}}
         }
     }
     ProfileGtp {
@@ -2969,7 +3189,7 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             content_detection {content-detection text 1 clear_content_detection {} {}}
-            content_selection {content-selection text 1 clear_content_selection {} {}}
+            content_selection {content-selection list 1 clear_content_selection {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -2985,9 +3205,9 @@
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             encrypt_cookie_secret {encrypt-cookie-secret text 1 clear_encrypt_cookie_secret {} {}}
-            encrypt_cookies {encrypt-cookies text 1 clear_encrypt_cookies {} {}}
+            encrypt_cookies {encrypt-cookies list 1 clear_encrypt_cookies {} {}}
             fallback_host {fallback-host text 1 clear_fallback_host {} {}}
-            fallback_status_codes {fallback-status-codes text 1 clear_fallback_status_codes {} {}}
+            fallback_status_codes {fallback-status-codes list 1 clear_fallback_status_codes {} {}}
             header_erase {header-erase text 1 clear_header_erase {} {}}
             header_insert {header-insert text 1 clear_header_insert {} {}}
             insert_xforwarded_for {insert-xforwarded-for text 1 clear_insert_xforwarded_for {} {}}
@@ -2999,12 +3219,13 @@
             redirect_rewrite {redirect-rewrite text 1 clear_redirect_rewrite {} {}}
             request_chunking {request-chunking text 1 clear_request_chunking {} {}}
             response_chunking {response-chunking text 1 clear_response_chunking {} {}}
-            response_headers_permitted {response-headers-permitted text 1 clear_response_headers_permitted {} {}}
+            response_headers_permitted {response-headers-permitted list 1 clear_response_headers_permitted {} {}}
             server_agent_name {server-agent-name text 1 clear_server_agent_name {} {}}
             via_host_name {via-host-name text 1 clear_via_host_name {} {}}
             via_request {via-request text 1 clear_via_request {} {}}
             via_response {via-response text 1 clear_via_response {} {}}
-            xff_alternative_names {xff-alternative-names text 1 clear_xff_alternative_names {} {}}
+            xff_alternative_names {xff-alternative-names list 1 clear_xff_alternative_names {} {}}
+            oneconnect_status_reuse {oneconnect-status-reuse text 1 clear_oneconnect_status_reuse {} {}}
         }
     }
     ProfileHttpCompression {
@@ -3014,12 +3235,12 @@
             app_service {app-service text 1 clear_app_service {} {}}
             browser_workarounds {browser-workarounds text 1 clear_browser_workarounds {} {}}
             buffer_size {buffer-size integer 1 clear_buffer_size {} {}}
-            content_type_exclude {content-type-exclude text 1 clear_content_type_exclude {} {}}
-            content_type_include {content-type-include text 1 clear_content_type_include {} {}}
+            content_type_exclude {content-type-exclude list 1 clear_content_type_exclude {} {}}
+            content_type_include {content-type-include list 1 clear_content_type_include {} {}}
             cpu_saver {cpu-saver text 1 clear_cpu_saver {} {}}
             cpu_saver_high {cpu-saver-high integer 1 clear_cpu_saver_high {} {}}
             cpu_saver_low {cpu-saver-low integer 1 clear_cpu_saver_low {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             gzip_level {gzip-level integer 1 clear_gzip_level {} {}}
             gzip_memory_level {gzip-memory-level integer 1 clear_gzip_memory_level {} {}}
@@ -3029,8 +3250,8 @@
             min_size {min-size integer 1 clear_min_size {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             selective {selective text 1 clear_selective {} {}}
-            uri_exclude {uri-exclude text 1 clear_uri_exclude {} {}}
-            uri_include {uri-include text 1 clear_uri_include {} {}}
+            uri_exclude {uri-exclude list 1 clear_uri_exclude {} {}}
+            uri_include {uri-include list 1 clear_uri_include {} {}}
             vary_header {vary-header text 1 clear_vary_header {} {}}
         }
     }
@@ -3047,7 +3268,7 @@
     ProfileHttp2 {
         kind ltm/profile/http2 access manage
         fields {
-            activation_modes {activation-modes text 1 clear_activation_modes {} {}}
+            activation_modes {activation-modes list 1 clear_activation_modes {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             concurrent_streams_per_connection {concurrent-streams-per-connection integer 1 clear_concurrent_streams_per_connection {} {}}
             connection_idle_timeout {connection-idle-timeout integer 1 clear_connection_idle_timeout {} {}}
@@ -3061,16 +3282,24 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             receive_window {receive-window integer 1 clear_receive_window {} {}}
             write_size {write-size integer 1 clear_write_size {} {}}
+            include_content_length {include-content-length text 1 clear_include_content_length {} {}}
         }
     }
     ProfileHttp3 {
-        kind ltm/profile/http3 access refer
+        kind ltm/profile/http3 access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            header_table_size {header-table-size integer 1 clear_header_table_size {} {}}
         }
     }
     ProfileHttprouter {
-        kind ltm/profile/httprouter access refer
+        kind ltm/profile/httprouter access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProfileIcap {
@@ -3104,8 +3333,12 @@
         }
     }
     ProfileImap {
-        kind ltm/profile/imap access refer
+        kind ltm/profile/imap access read
         fields {
+            activation_mode {activation-mode text 1 clear_activation_mode {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProfileIpother {
@@ -3116,6 +3349,9 @@
             description {description text 1 clear_description {} {}}
             idle_timeout {idle-timeout text 1 clear_idle_timeout {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            ip_ttl_mode {ip-ttl-mode text 1 clear_ip_ttl_mode {} {}}
+            ip_ttl_v4 {ip-ttl-v4 integer 1 clear_ip_ttl_v4 {} {}}
+            ip_ttl_v6 {ip-ttl-v6 integer 1 clear_ip_ttl_v6 {} {}}
         }
     }
     ProfileIpsecalg {
@@ -3133,8 +3369,14 @@
         }
     }
     ProfileJson {
-        kind ltm/profile/json access refer
+        kind ltm/profile/json access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            maximum_bytes {maximum-bytes integer 1 clear_maximum_bytes {} {}}
+            maximum_entries {maximum-entries integer 1 clear_maximum_entries {} {}}
+            maximum_non_json_bytes {maximum-non-json-bytes integer 1 clear_maximum_non_json_bytes {} {}}
         }
     }
     ProfileMapT {
@@ -3183,8 +3425,15 @@
         }
     }
     ProfileMrRatelimit {
-        kind ltm/profile/mr-ratelimit access refer
+        kind ltm/profile/mr-ratelimit access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            egress_byte_rate_threshold_per_conn {egress-byte-rate-threshold-per-conn integer 1 clear_egress_byte_rate_threshold_per_conn {} {}}
+            egress_msg_rate_threshold_per_conn {egress-msg-rate-threshold-per-conn integer 1 clear_egress_msg_rate_threshold_per_conn {} {}}
+            ingress_byte_rate_threshold_per_conn {ingress-byte-rate-threshold-per-conn integer 1 clear_ingress_byte_rate_threshold_per_conn {} {}}
+            ingress_msg_rate_threshold_per_conn {ingress-msg-rate-threshold-per-conn integer 1 clear_ingress_msg_rate_threshold_per_conn {} {}}
         }
     }
     ProfileMrRatelimitAction {
@@ -3210,6 +3459,7 @@
             description {description text 1 clear_description {} {}}
             netflow_version {netflow-version text 1 clear_netflow_version {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            sampling_rate {sampling-rate integer 1 clear_sampling_rate {} {}}
         }
     }
     ProfileNtlm {
@@ -3231,8 +3481,12 @@
         }
     }
     ProfileOcsp {
-        kind ltm/profile/ocsp access refer
+        kind ltm/profile/ocsp access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            max_age {max-age integer 1 clear_max_age {} {}}
+            nonce {nonce text 1 clear_nonce {} {}}
         }
     }
     ProfileOcspStaplingParams {
@@ -3298,8 +3552,12 @@
         }
     }
     ProfilePop3 {
-        kind ltm/profile/pop3 access refer
+        kind ltm/profile/pop3 access read
         fields {
+            activation_mode {activation-mode text 1 clear_activation_mode {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProfilePptp {
@@ -3325,16 +3583,22 @@
         }
     }
     ProfileQuic {
-        kind ltm/profile/quic access refer
+        kind ltm/profile/quic access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            bidi_concurrent_streams_per_connection {bidi-concurrent-streams-per-connection integer 1 clear_bidi_concurrent_streams_per_connection {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            spin_bit {spin-bit text 1 clear_spin_bit {} {}}
+            uni_concurrent_streams_per_connection {uni-concurrent-streams-per-connection integer 1 clear_uni_concurrent_streams_per_connection {} {}}
         }
     }
     ProfileRadius {
         kind ltm/profile/radius access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            clients {clients text 1 clear_clients {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            clients {clients list 1 clear_clients {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             pem_protocol_profile_radius {pem-protocol-profile-radius text 1 clear_pem_protocol_profile_radius {} {}}
@@ -3412,18 +3676,18 @@
         kind ltm/profile/rewrite access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            bypass_list {bypass-list text 1 clear_bypass_list {} {}}
+            bypass_list {bypass-list list 1 clear_bypass_list {} {}}
             client_caching_type {client-caching-type text 1 clear_client_caching_type {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
-            java_ca_file {java-ca-file text 1 clear_java_ca_file {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            java_ca_file {java-ca-file link 1 clear_java_ca_file {} {}}
             java_crl {java-crl text 1 clear_java_crl {} {}}
-            java_sign_key {java-sign-key text 1 clear_java_sign_key {} {}}
+            java_sign_key {java-sign-key link 1 clear_java_sign_key {} {}}
             java_sign_key_passphrase {java-sign-key-passphrase text 1 clear_java_sign_key_passphrase {} {}}
             java_sign_key_passphrase_encrypted {java-sign-key-passphrase-encrypted text 1 clear_java_sign_key_passphrase_encrypted {} {}}
-            java_signer {java-signer text 1 clear_java_signer {} {}}
+            java_signer {java-signer link 1 clear_java_signer {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            rewrite_list {rewrite-list text 1 clear_rewrite_list {} {}}
+            rewrite_list {rewrite-list list 1 clear_rewrite_list {} {}}
             rewrite_mode {rewrite-mode text 1 clear_rewrite_mode {} {}}
             split_tunneling {split-tunneling text 1 clear_split_tunneling {} {}}
             uri_rules {uri-rules structure 1 clear_uri_rules {} {}}
@@ -3491,6 +3755,10 @@
             tcp_shutdown {tcp-shutdown text 1 clear_tcp_shutdown {} {}}
             transmit_chunks {transmit-chunks integer 1 clear_transmit_chunks {} {}}
             alternate_addresses {alternate-addresses links 1 clear_alternate_addresses {} {}}
+            rto_initial {rto-initial integer 1 clear_rto_initial {} {}}
+            rto_max {rto-max integer 1 clear_rto_max {} {}}
+            rto_min {rto-min integer 1 clear_rto_min {} {}}
+            sack_timeout {sack-timeout integer 1 clear_sack_timeout {} {}}
         }
     }
     ProfileServerLdap {
@@ -3521,6 +3789,8 @@
             peer_cert_mode {peer-cert-mode text 1 clear_peer_cert_mode {} {}}
             server_name {server-name text 1 clear_server_name {} {}}
             untrusted_cert_response_control {untrusted-cert-response-control text 1 clear_untrusted_cert_response_control {} {}}
+            c3d_cert_extension_includes {c3d-cert-extension-includes list 1 clear_c3d_cert_extension_includes {} {}}
+            c3d_cert_extension_custom_oids {c3d-cert-extension-custom-oids list 1 clear_c3d_cert_extension_custom_oids {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
             allow_expired_crl {allow-expired-crl text 1 clear_allow_expired_crl {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3557,8 +3827,10 @@
         }
     }
     ProfileService {
-        kind ltm/profile/service access refer
+        kind ltm/profile/service access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     ProfileSip {
@@ -3618,9 +3890,10 @@
             description {description text 1 clear_description {} {}}
             dns_resolver {dns-resolver text 1 clear_dns_resolver {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            protocol_versions {protocol-versions text 1 clear_protocol_versions {} {}}
-            route_domain {route-domain text 1 clear_route_domain {} {}}
-            tunnel_name {tunnel-name text 1 clear_tunnel_name {} {}}
+            protocol_versions {protocol-versions list 1 clear_protocol_versions {} {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            tunnel_name {tunnel-name link 1 clear_tunnel_name {} {}}
+            ipv6 {ipv6 text 1 clear_ipv6 {} {}}
         }
     }
     ProfileSplitsessionclient {
@@ -3632,6 +3905,9 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             peer_ip {peer-ip text 1 clear_peer_ip {} {}}
             peer_port {peer-port integer 1 clear_peer_port {} {}}
+            http_header {http-header text 1 clear_http_header {} {}}
+            local_peer {local-peer text 1 clear_local_peer {} {}}
+            session_lookup_type {session-lookup-type text 1 clear_session_lookup_type {} {}}
         }
     }
     ProfileSplitsessionserver {
@@ -3643,11 +3919,20 @@
             listen_ip {listen-ip text 1 clear_listen_ip {} {}}
             listen_port {listen-port integer 1 clear_listen_port {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            http_header {http-header text 1 clear_http_header {} {}}
+            local_peer {local-peer text 1 clear_local_peer {} {}}
+            session_lookup_type {session-lookup-type text 1 clear_session_lookup_type {} {}}
+            splitsessionclient {splitsessionclient text 1 clear_splitsessionclient {} {}}
         }
     }
     ProfileSse {
-        kind ltm/profile/sse access refer
+        kind ltm/profile/sse access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            max_buffered_msg_bytes {max-buffered-msg-bytes integer 1 clear_max_buffered_msg_bytes {} {}}
+            max_field_name_size {max-field-name-size integer 1 clear_max_field_name_size {} {}}
         }
     }
     ProfileStatistics {
@@ -3717,7 +4002,7 @@
             cmetrics_cache {cmetrics-cache text 1 clear_cmetrics_cache {} {}}
             cmetrics_cache_timeout {cmetrics-cache-timeout integer 1 clear_cmetrics_cache_timeout {} {}}
             congestion_control {congestion-control text 1 clear_congestion_control {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             deferred_accept {deferred-accept text 1 clear_deferred_accept {} {}}
             delay_window_control {delay-window-control text 1 clear_delay_window_control {} {}}
             delayed_acks {delayed-acks text 1 clear_delayed_acks {} {}}
@@ -3789,6 +4074,7 @@
             timestamps {timestamps text 1 clear_timestamps {} {}}
             verified_accept {verified-accept text 1 clear_verified_accept {} {}}
             zero_window_timeout {zero-window-timeout integer 1 clear_zero_window_timeout {} {}}
+            push_flag {push-flag text 1 clear_push_flag {} {}}
         }
     }
     ProfileTcpAnalytics {
@@ -3814,13 +4100,23 @@
         }
     }
     ProfileTdr {
-        kind ltm/profile/tdr access refer
+        kind ltm/profile/tdr access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            filters {filters parts 1 clear_filters ::bigip::model::ltm::ProfileTdrFilter {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
         }
     }
     ProfileTdrFilter {
-        kind ltm/profile/tdr/filters access refer
+        kind ltm/profile/tdr/filters access read
         fields {
+            app_service {app-service text 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            message_type {message-type text 1 clear_message_type {} {}}
+            tdr_format {tdr-format text 1 clear_tdr_format {} {}}
+            traffic_direction {traffic-direction text 1 clear_traffic_direction {} {}}
         }
     }
     ProfileTftp {
@@ -3855,7 +4151,7 @@
             buffer_max_bytes {buffer-max-bytes integer 1 clear_buffer_max_bytes {} {}}
             buffer_max_packets {buffer-max-packets integer 1 clear_buffer_max_packets {} {}}
             datagram_load_balancing {datagram-load-balancing text 1 clear_datagram_load_balancing {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             idle_timeout {idle-timeout text 1 clear_idle_timeout {} {}}
             ip_df_mode {ip-df-mode text 1 clear_ip_df_mode {} {}}
@@ -3867,6 +4163,7 @@
             no_checksum {no-checksum text 1 clear_no_checksum {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             proxy_mss {proxy-mss text 1 clear_proxy_mss {} {}}
+            send_buffer_size {send-buffer-size integer 1 clear_send_buffer_size {} {}}
         }
     }
     ProfileWaCache {
@@ -3887,11 +4184,11 @@
             cache_object_max_size {cache-object-max-size integer 1 clear_cache_object_max_size {} {}}
             cache_object_min_size {cache-object-min-size integer 1 clear_cache_object_min_size {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
-            cache_uri_exclude {cache-uri-exclude text 1 clear_cache_uri_exclude {} {}}
-            cache_uri_include {cache-uri-include text 1 clear_cache_uri_include {} {}}
-            cache_uri_include_override {cache-uri-include-override text 1 clear_cache_uri_include_override {} {}}
-            cache_uri_pinned {cache-uri-pinned text 1 clear_cache_uri_pinned {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            cache_uri_exclude {cache-uri-exclude list 1 clear_cache_uri_exclude {} {}}
+            cache_uri_include {cache-uri-include list 1 clear_cache_uri_include {} {}}
+            cache_uri_include_override {cache-uri-include-override list 1 clear_cache_uri_include_override {} {}}
+            cache_uri_pinned {cache-uri-pinned list 1 clear_cache_uri_pinned {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             metadata_cache_max_size {metadata-cache-max-size integer 1 clear_metadata_cache_max_size {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
@@ -3911,6 +4208,12 @@
             description {description text 1 clear_description {} {}}
             masking {masking text 1 clear_masking {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            compress_mode {compress-mode text 1 clear_compress_mode {} {}}
+            compression {compression text 1 clear_compression {} {}}
+            no_delay {no-delay text 1 clear_no_delay {} {}}
+            payload_processing_mode {payload-processing-mode text 1 clear_payload_processing_mode {} {}}
+            payload_protocol_profile {payload-protocol-profile text 1 clear_payload_protocol_profile {} {}}
+            window_bits {window-bits integer 1 clear_window_bits {} {}}
         }
     }
     ProfileXml {
@@ -3920,9 +4223,9 @@
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             multiple_query_matches {multiple-query-matches text 1 clear_multiple_query_matches {} {}}
-            namespace_mappings {namespace-mappings text 1 clear_namespace_mappings {} {}}
+            namespace_mappings {namespace-mappings list 1 clear_namespace_mappings {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            xpath_queries {xpath-queries text 1 clear_xpath_queries {} {}}
+            xpath_queries {xpath-queries list 1 clear_xpath_queries {} {}}
         }
     }
     Rule {
@@ -4187,7 +4490,7 @@
             route_advertisement {route-advertisement text 1 clear_route_advertisement {} {}}
             server_scope {server-scope text 1 clear_server_scope {} {}}
             spanning {spanning text 1 clear_spanning {} {}}
-            traffic_group {traffic-group text 1 clear_traffic_group {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
             unit {unit integer 1 clear_unit {} {}}
         }
     }

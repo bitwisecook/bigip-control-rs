@@ -19,7 +19,7 @@ pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
-use bigip_conf_tree::objects::{quote, quote_field, read_objects};
+use bigip_conf_tree::objects::{ReadObjects, quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::{Listing, TmshDriver};
 use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
@@ -93,6 +93,7 @@ pub struct TextFile<'a> {
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
     let mut complete = true;
+    let mut problems = vec![];
     for file in files {
         let read = read_objects(file.text, file.folder, crate::schema());
         complete &= read.complete;
@@ -119,9 +120,26 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             }
         }
         inputs.extend(read.inputs);
+        problems.extend(read.problems.into_iter().map(|mut problem| {
+            let mut input = Input::new(problem.kind.clone(), &problem.name);
+            crate::codec::bare_names(&mut input, file.folder);
+            problem.name = input.name.unwrap_or_default();
+            problem
+        }));
     }
-    let inputs = tmsh::merge_definitions(inputs, crate::schema());
-    let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
+    // An object is not whole without a definition that the reader left out.
+    inputs.retain(|input| {
+        !problems
+            .iter()
+            .any(|p| p.kind == input.kind && input.name.as_ref() == Some(&p.name))
+    });
+    let mut inputs = tmsh::merge_definitions(inputs, crate::schema());
+    inputs.iter_mut().for_each(crate::codec::leave_unstated);
+    let read = ReadObjects {
+        inputs,
+        complete,
+        problems,
+    };
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
@@ -139,6 +157,17 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
                 input: input.clone(),
                 revision: None,
             });
+        }
+    }
+    for problem in &read.problems {
+        let key = ObjectRef::new(problem.kind.clone(), &problem.name);
+        if plan.names.contains(&key) || crate::in_kinds(&plan.kinds, &key.kind) {
+            let unread = Problem::new(
+                Class::Invalid,
+                "bigip.read.quotation-mark",
+                problem.to_string(),
+            );
+            batch.joined.unread.names.insert(key, unread);
         }
     }
     for key in &plan.names {
@@ -193,6 +222,27 @@ fn full_objects(input: &mut Input, folder: &str) {
     for (field, text) in words.iter_mut().chain(lists) {
         if !matches!(&**text, "" | "none") && !text.starts_with('{') && is_name(kind, field) {
             *text = full_name(text, folder).into();
+        }
+    }
+    if folder.trim_end_matches('/').is_empty() {
+        in_common(input);
+    }
+}
+
+/// The text reader puts the root folder before the name of a link. No object is
+/// directly there, so the name is one of `/Common`.
+fn in_common(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let (Form::Link(kinds), Some(text)) = (&field.form, input.words.get_mut(&field.name[..]))
+        else {
+            continue;
+        };
+        let leaf = text.strip_prefix('/').filter(|leaf| !leaf.contains('/'));
+        if let Some(leaf) = leaf
+            && !crate::codec::in_no_folder(kinds)
+        {
+            *text = format!("/Common/{leaf}").into();
         }
     }
 }
@@ -292,9 +342,15 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     if !complete {
         return;
     }
+    // Without a clear end of a value, the entries stay one text.
+    let settings: Option<Vec<_>> = blocks
+        .iter()
+        .map(|block| tmsh::clear_settings(&block.body))
+        .collect();
+    let Some(settings) = settings else { return };
     let known = crate::schema().get(kind);
-    let entries = blocks.iter().map(|block| {
-        let name = tmsh::unquote(block.header.trim());
+    let entries = blocks.iter().zip(settings).map(|(block, settings)| {
+        let name = unescape(tmsh::unquote(block.header.trim()));
         let mut part = if matches!(field, "members" | "policies" | "pools" | "profiles")
             && !name.starts_with('/')
         {
@@ -303,9 +359,9 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
                 &format!("{}/{name}", folder.trim_end_matches('/')),
             )
         } else {
-            Input::new(kind.clone(), name)
+            Input::new(kind.clone(), &name)
         };
-        for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
+        for tmsh::Setting { key, value } in settings {
             let flag = known.and_then(|known| {
                 known.fields.iter().find_map(|field| {
                     let (opposite, _) = field.opposite.as_ref()?;
@@ -1316,7 +1372,8 @@ fn tmsh_change(
             let known = field(kind, name)
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
-                (Form::Links(_), _) => Ok("none".into()),
+                (Form::Links(_), _) | (Form::List(_), None) => Ok("none".into()),
+                (Form::List(_), Some(text)) => tmsh_value(kind, key, name, &known.form.read(text)),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
                 _ if known.keywords.iter().any(|k| &**k == "none")
                     || crate::codec::clears_with_none(kind, name) =>

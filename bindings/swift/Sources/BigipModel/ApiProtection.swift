@@ -5,66 +5,137 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `api-protection`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum ApiProtection {}
+/// The kinds of the module `api-protection`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum ApiProtection {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        ApiProtection.self,
+        ProfileApiprotection.self,
+        ProfileApiprotectionBlackWhiteList.self,
+        ProfileApiprotectionPath.self,
+        ProfileApiprotectionRateLimitingConfig.self,
+        ProfileApiprotectionRateLimitingKey.self,
+        ProfileApiprotectionResponse.self,
+        ProfileApiprotectionServer.self,
+        RateLimitingConfig.self,
+        RateLimitingConfigKey.self,
+        RateLimitingKey.self,
+        Response.self,
+        ResponseHeader.self,
+        Server.self,
+    ]
+}
 
 extension ApiProtection {
     /// api-protection.
     ///
     /// Kind `api-protection`. Access: refer.
-    public struct ApiProtection: BigipModel.ModelObject {
+    public struct ApiProtection: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ApiProtection")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
 
     /// api-protection/profile/apiprotection.
     ///
-    /// Kind `api-protection/profile/apiprotection`. Access: refer.
-    public struct ProfileApiprotection: BigipModel.ModelObject {
+    /// Kind `api-protection/profile/apiprotection`. Access: read.
+    public struct ProfileApiprotection: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotection")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// black-white-lists.
+        public var blackWhiteLists: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionBlackWhiteList> {
+            get throws(BigipErrors.BigipError) { try _parts("black-white-lists") }
+        }
+
+        /// create-security-policy.
+        public var createSecurityPolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("create-security-policy") }
+        }
+
+        /// dns-mode.
+        public var dnsMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dns-mode") }
+        }
+
+        /// last-generated-path-id.
+        public var lastGeneratedPathId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-generated-path-id") }
+        }
+
+        /// max-concurrent-subsessions.
+        public var maxConcurrentSubsessions: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-concurrent-subsessions") }
+        }
+
+        /// paths.
+        public var paths: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionPath> {
+            get throws(BigipErrors.BigipError) { try _parts("paths") }
+        }
+
+        /// rate-limiting-configs.
+        public var rateLimitingConfigs:
+            BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionRateLimitingConfig>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("rate-limiting-configs") }
+        }
+
+        /// rate-limiting-keys.
+        public var rateLimitingKeys: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionRateLimitingKey> {
+            get throws(BigipErrors.BigipError) { try _parts("rate-limiting-keys") }
+        }
+
+        /// responses.
+        public var responses: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionResponse> {
+            get throws(BigipErrors.BigipError) { try _parts("responses") }
+        }
+
+        /// security-policy-created.
+        public var securityPolicyCreated: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("security-policy-created") }
+        }
+
+        /// servers.
+        public var servers: BigipModel.Parts<BigipModel.ApiProtection.ProfileApiprotectionServer> {
+            get throws(BigipErrors.BigipError) { try _parts("servers") }
+        }
+
+        /// use-pool.
+        public var usePool: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("use-pool") }
         }
     }
 
     /// api-protection/profile/apiprotection/black-white-lists.
     ///
     /// Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
-    public struct ProfileApiprotectionBlackWhiteList: BigipModel.ModelObject {
+    public struct ProfileApiprotectionBlackWhiteList: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/black-white-lists"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionBlackWhiteList")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -72,18 +143,15 @@ extension ApiProtection {
     /// api-protection/profile/apiprotection/paths.
     ///
     /// Kind `api-protection/profile/apiprotection/paths`. Access: refer.
-    public struct ProfileApiprotectionPath: BigipModel.ModelObject {
+    public struct ProfileApiprotectionPath: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/paths"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionPath")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -91,19 +159,15 @@ extension ApiProtection {
     /// api-protection/profile/apiprotection/rate-limiting-configs.
     ///
     /// Kind `api-protection/profile/apiprotection/rate-limiting-configs`. Access: refer.
-    public struct ProfileApiprotectionRateLimitingConfig: BigipModel.ModelObject {
+    public struct ProfileApiprotectionRateLimitingConfig: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/rate-limiting-configs"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionRateLimitingConfig")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -111,19 +175,15 @@ extension ApiProtection {
     /// api-protection/profile/apiprotection/rate-limiting-keys.
     ///
     /// Kind `api-protection/profile/apiprotection/rate-limiting-keys`. Access: refer.
-    public struct ProfileApiprotectionRateLimitingKey: BigipModel.ModelObject {
+    public struct ProfileApiprotectionRateLimitingKey: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/rate-limiting-keys"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionRateLimitingKey")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -131,18 +191,15 @@ extension ApiProtection {
     /// api-protection/profile/apiprotection/responses.
     ///
     /// Kind `api-protection/profile/apiprotection/responses`. Access: refer.
-    public struct ProfileApiprotectionResponse: BigipModel.ModelObject {
+    public struct ProfileApiprotectionResponse: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/responses"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionResponse")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -150,18 +207,15 @@ extension ApiProtection {
     /// api-protection/profile/apiprotection/servers.
     ///
     /// Kind `api-protection/profile/apiprotection/servers`. Access: refer.
-    public struct ProfileApiprotectionServer: BigipModel.ModelObject {
+    public struct ProfileApiprotectionServer: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/profile/apiprotection/servers"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionServer")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -169,18 +223,15 @@ extension ApiProtection {
     /// api-protection/rate-limiting-config.
     ///
     /// Kind `api-protection/rate-limiting-config`. Access: refer.
-    public struct RateLimitingConfig: BigipModel.ModelObject {
+    public struct RateLimitingConfig: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/rate-limiting-config"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.RateLimitingConfig")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -188,18 +239,15 @@ extension ApiProtection {
     /// api-protection/rate-limiting-config/keys.
     ///
     /// Kind `api-protection/rate-limiting-config/keys`. Access: refer.
-    public struct RateLimitingConfigKey: BigipModel.ModelObject {
+    public struct RateLimitingConfigKey: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/rate-limiting-config/keys"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.RateLimitingConfigKey")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -207,18 +255,15 @@ extension ApiProtection {
     /// api-protection/rate-limiting-key.
     ///
     /// Kind `api-protection/rate-limiting-key`. Access: refer.
-    public struct RateLimitingKey: BigipModel.ModelObject {
+    public struct RateLimitingKey: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/rate-limiting-key"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.RateLimitingKey")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -226,18 +271,15 @@ extension ApiProtection {
     /// api-protection/response.
     ///
     /// Kind `api-protection/response`. Access: refer.
-    public struct Response: BigipModel.ModelObject {
+    public struct Response: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/response"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.Response")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -245,18 +287,15 @@ extension ApiProtection {
     /// api-protection/response/headers.
     ///
     /// Kind `api-protection/response/headers`. Access: refer.
-    public struct ResponseHeader: BigipModel.ModelObject {
+    public struct ResponseHeader: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/response/headers"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ResponseHeader")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -264,18 +303,15 @@ extension ApiProtection {
     /// api-protection/server.
     ///
     /// Kind `api-protection/server`. Access: refer.
-    public struct Server: BigipModel.ModelObject {
+    public struct Server: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "api-protection/server"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.Server")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }

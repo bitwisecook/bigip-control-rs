@@ -575,6 +575,7 @@ pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
         .ok_or_else(refuse)
 }
 
+#[expect(clippy::too_many_lines, reason = "one case for each form")]
 fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {
     if secret::is_secret_field(&field.name) {
         return Err(invalid(format!("{} requires a secret token", field.name)));
@@ -620,12 +621,31 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
             .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
         return links.resolve(field, references);
     }
+    if let (Form::List(item), Some(items)) = (&field.form, value.as_array()) {
+        let words = items.iter().map(|value| match value {
+            serde_json::Value::String(word) => Some(item.read(word)),
+            serde_json::Value::Number(number) => Some(item.read(&number.to_string())),
+            _ => None,
+        });
+        return words
+            .collect::<Option<Vec<_>>>()
+            .map(|words| Desired::Value(Value::List(words)))
+            .ok_or_else(|| invalid(format!("{} takes a list of words", field.name)));
+    }
     let keyword = |text: &str| field.keywords.iter().any(|word| &**word == text);
     if matches!(field.form, Form::Monitors(_)) && !value.as_str().is_some_and(keyword) {
         return Err(invalid(format!(
             "{} takes component references, and all of them must pass: a rule of at least N monitors is not supported",
             field.name
         )));
+    }
+    // The full path of an object that the document does not make, such as a strategy
+    // of BIG-IP.
+    if let (Form::Link(kinds), Some(name)) = (&field.form, value.as_str())
+        && name.starts_with('/')
+    {
+        links.names(kinds, name);
+        return Ok(Desired::Value(name.into()));
     }
     let candidate = match value {
         Json::String(text)

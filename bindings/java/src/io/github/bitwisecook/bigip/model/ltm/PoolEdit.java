@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.MonitorRule;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 
 import java.util.List;
@@ -25,11 +25,10 @@ public final class PoolEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PoolEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PoolEdit(Draft tx, Named<Pool> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -46,99 +45,148 @@ public final class PoolEdit extends Edit {
     /**
      * Sets: Allow NAT. Default: <code>yes</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAllowNat</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllowNat(String value) {
-        change("allow-nat", value, "clearAllowNat");
+    public PoolEdit setAllowNat(boolean value) {
+        change("allow-nat", value ? "yes" : "no");
+        return this;
     }
 
-    /** Clears <code>allow-nat</code>: the field takes its default. */
-    public void clearAllowNat() {
+    /**
+     * Clears <code>allow-nat</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearAllowNat() {
         clearField("allow-nat");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public PoolEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Load balancing method. Default: <code>round-robin</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLoadBalancingMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLoadBalancingMode(String value) {
-        change("load-balancing-mode", value, "clearLoadBalancingMode");
+    public PoolEdit setLoadBalancingMode(String value) {
+        change("load-balancing-mode", value);
+        return this;
     }
 
-    /** Clears <code>load-balancing-mode</code>: the field takes its default. */
-    public void clearLoadBalancingMode() {
+    /**
+     * Clears <code>load-balancing-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearLoadBalancingMode() {
         clearField("load-balancing-mode");
+        return this;
     }
 
     /**
      * Sets: Priority group activation. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMinActiveMembers(long value) {
-        change("min-active-members", Value.of(value));
+    public PoolEdit setMinActiveMembers(long value) {
+        change("min-active-members", value);
+        return this;
     }
 
-    /** Clears <code>min-active-members</code>: the field takes its default. */
-    public void clearMinActiveMembers() {
+    /**
+     * Clears <code>min-active-members</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearMinActiveMembers() {
         clearField("min-active-members");
+        return this;
     }
 
     /**
      * Sets: Allow SNAT. Default: <code>yes</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAllowSnat</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllowSnat(String value) {
-        change("allow-snat", value, "clearAllowSnat");
+    public PoolEdit setAllowSnat(boolean value) {
+        change("allow-snat", value ? "yes" : "no");
+        return this;
     }
 
-    /** Clears <code>allow-snat</code>: the field takes its default. */
-    public void clearAllowSnat() {
+    /**
+     * Clears <code>allow-snat</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearAllowSnat() {
         clearField("allow-snat");
+        return this;
     }
 
     /**
      * Sets: Health monitors.
      *
-     * @param value the value. Null is refused: call <code>clearMonitor</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMonitor(String value) {
-        change("monitor", value, "clearMonitor");
+    public PoolEdit setMonitor(MonitorRule value) {
+        change("monitor", value);
+        return this;
     }
 
-    /** Clears <code>monitor</code>: the field takes its default. */
-    public void clearMonitor() {
+    /**
+     * Clears <code>monitor</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearMonitor() {
         clearField("monitor");
+        return this;
     }
 
     /**
      * Sets: Autoscale group ID.
      *
-     * @param value the value. Null is refused: call <code>clearAutoscaleGroupId</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoscaleGroupId(String value) {
-        change("autoscale-group-id", value, "clearAutoscaleGroupId");
+    public PoolEdit setAutoscaleGroupId(String value) {
+        change("autoscale-group-id", value);
+        return this;
     }
 
-    /** Clears <code>autoscale-group-id</code>: the field takes its default. */
-    public void clearAutoscaleGroupId() {
+    /**
+     * Clears <code>autoscale-group-id</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearAutoscaleGroupId() {
         clearField("autoscale-group-id");
+        return this;
     }
 
     /**
@@ -147,272 +195,407 @@ public final class PoolEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<PoolMemberEdit> members() {
-        return parts("members", PoolMemberEdit::new);
+        return parts("members", PoolMemberEdit.KIND, PoolMemberEdit::new);
     }
 
     /**
      * Sets: Gateway failsafe device.
      *
-     * @param value the value. Null is refused: call <code>clearGatewayFailsafeDevice</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setGatewayFailsafeDevice(String value) {
-        change("gateway-failsafe-device", value, "clearGatewayFailsafeDevice");
+    public PoolEdit setGatewayFailsafeDevice(
+            Named<io.github.bitwisecook.bigip.model.cm.DeviceObject> value) {
+        change("gateway-failsafe-device", value);
+        return this;
     }
 
-    /** Clears <code>gateway-failsafe-device</code>: the field takes its default. */
-    public void clearGatewayFailsafeDevice() {
+    /**
+     * Clears <code>gateway-failsafe-device</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearGatewayFailsafeDevice() {
         clearField("gateway-failsafe-device");
+        return this;
     }
 
     /**
      * Sets: Ignore persisted weight. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIgnorePersistedWeight</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIgnorePersistedWeight(String value) {
-        change("ignore-persisted-weight", value, "clearIgnorePersistedWeight");
+    public PoolEdit setIgnorePersistedWeight(boolean value) {
+        change("ignore-persisted-weight", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>ignore-persisted-weight</code>: the field takes its default. */
-    public void clearIgnorePersistedWeight() {
+    /**
+     * Clears <code>ignore-persisted-weight</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearIgnorePersistedWeight() {
         clearField("ignore-persisted-weight");
+        return this;
     }
 
     /**
      * Sets: IP ToS to client. Default: <code>pass-through</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTosToClient(String value) {
-        change("ip-tos-to-client", value, "clearIpTosToClient");
+    public PoolEdit setIpTosToClient(String value) {
+        change("ip-tos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>ip-tos-to-client</code>: the field takes its default. */
-    public void clearIpTosToClient() {
+    /**
+     * Clears <code>ip-tos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearIpTosToClient() {
         clearField("ip-tos-to-client");
+        return this;
     }
 
     /**
      * Sets: IP ToS to server. Default: <code>pass-through</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTosToServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTosToServer(String value) {
-        change("ip-tos-to-server", value, "clearIpTosToServer");
+    public PoolEdit setIpTosToServer(String value) {
+        change("ip-tos-to-server", value);
+        return this;
     }
 
-    /** Clears <code>ip-tos-to-server</code>: the field takes its default. */
-    public void clearIpTosToServer() {
+    /**
+     * Clears <code>ip-tos-to-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearIpTosToServer() {
         clearField("ip-tos-to-server");
+        return this;
     }
 
     /**
      * Sets: Link QoS to client. Default: <code>pass-through</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLinkQosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLinkQosToClient(String value) {
-        change("link-qos-to-client", value, "clearLinkQosToClient");
+    public PoolEdit setLinkQosToClient(String value) {
+        change("link-qos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>link-qos-to-client</code>: the field takes its default. */
-    public void clearLinkQosToClient() {
+    /**
+     * Clears <code>link-qos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearLinkQosToClient() {
         clearField("link-qos-to-client");
+        return this;
     }
 
     /**
      * Sets: Link QoS to server. Default: <code>pass-through</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLinkQosToServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLinkQosToServer(String value) {
-        change("link-qos-to-server", value, "clearLinkQosToServer");
+    public PoolEdit setLinkQosToServer(String value) {
+        change("link-qos-to-server", value);
+        return this;
     }
 
-    /** Clears <code>link-qos-to-server</code>: the field takes its default. */
-    public void clearLinkQosToServer() {
+    /**
+     * Clears <code>link-qos-to-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearLinkQosToServer() {
         clearField("link-qos-to-server");
+        return this;
     }
 
     /**
      * Sets: Minimum up members. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMinUpMembers(long value) {
-        change("min-up-members", Value.of(value));
+    public PoolEdit setMinUpMembers(long value) {
+        change("min-up-members", value);
+        return this;
     }
 
-    /** Clears <code>min-up-members</code>: the field takes its default. */
-    public void clearMinUpMembers() {
+    /**
+     * Clears <code>min-up-members</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearMinUpMembers() {
         clearField("min-up-members");
+        return this;
     }
 
     /**
      * Sets: Minimum up members action. Default: <code>failover</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMinUpMembersAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMinUpMembersAction(String value) {
-        change("min-up-members-action", value, "clearMinUpMembersAction");
+    public PoolEdit setMinUpMembersAction(Pool.MinUpMembersAction value) {
+        change("min-up-members-action", value);
+        return this;
     }
 
-    /** Clears <code>min-up-members-action</code>: the field takes its default. */
-    public void clearMinUpMembersAction() {
+    /**
+     * Clears <code>min-up-members-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearMinUpMembersAction() {
         clearField("min-up-members-action");
+        return this;
     }
 
     /**
      * Sets: Minimum up members checking. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMinUpMembersChecking</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMinUpMembersChecking(String value) {
-        change("min-up-members-checking", value, "clearMinUpMembersChecking");
+    public PoolEdit setMinUpMembersChecking(boolean value) {
+        change("min-up-members-checking", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>min-up-members-checking</code>: the field takes its default. */
-    public void clearMinUpMembersChecking() {
+    /**
+     * Clears <code>min-up-members-checking</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearMinUpMembersChecking() {
         clearField("min-up-members-checking");
+        return this;
     }
 
     /**
      * Sets: Queue depth limit. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setQueueDepthLimit(long value) {
-        change("queue-depth-limit", Value.of(value));
+    public PoolEdit setQueueDepthLimit(long value) {
+        change("queue-depth-limit", value);
+        return this;
     }
 
-    /** Clears <code>queue-depth-limit</code>: the field takes its default. */
-    public void clearQueueDepthLimit() {
+    /**
+     * Clears <code>queue-depth-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearQueueDepthLimit() {
         clearField("queue-depth-limit");
+        return this;
     }
 
     /**
      * Sets: Queue on connection limit. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearQueueOnConnectionLimit</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setQueueOnConnectionLimit(String value) {
-        change("queue-on-connection-limit", value, "clearQueueOnConnectionLimit");
+    public PoolEdit setQueueOnConnectionLimit(boolean value) {
+        change("queue-on-connection-limit", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>queue-on-connection-limit</code>: the field takes its default. */
-    public void clearQueueOnConnectionLimit() {
+    /**
+     * Clears <code>queue-on-connection-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearQueueOnConnectionLimit() {
         clearField("queue-on-connection-limit");
+        return this;
     }
 
     /**
      * Sets: Queue time limit. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setQueueTimeLimit(long value) {
-        change("queue-time-limit", Value.of(value));
+    public PoolEdit setQueueTimeLimit(long value) {
+        change("queue-time-limit", value);
+        return this;
     }
 
-    /** Clears <code>queue-time-limit</code>: the field takes its default. */
-    public void clearQueueTimeLimit() {
+    /**
+     * Clears <code>queue-time-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearQueueTimeLimit() {
         clearField("queue-time-limit");
+        return this;
     }
 
     /**
      * Sets: Reselect tries. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setReselectTries(long value) {
-        change("reselect-tries", Value.of(value));
+    public PoolEdit setReselectTries(long value) {
+        change("reselect-tries", value);
+        return this;
     }
 
-    /** Clears <code>reselect-tries</code>: the field takes its default. */
-    public void clearReselectTries() {
+    /**
+     * Clears <code>reselect-tries</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearReselectTries() {
         clearField("reselect-tries");
+        return this;
     }
 
     /**
      * Sets: Service down action. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearServiceDownAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServiceDownAction(String value) {
-        change("service-down-action", value, "clearServiceDownAction");
+    public PoolEdit setServiceDownAction(Pool.ServiceDownAction value) {
+        change("service-down-action", value);
+        return this;
     }
 
-    /** Clears <code>service-down-action</code>: the field takes its default. */
-    public void clearServiceDownAction() {
+    /**
+     * Clears <code>service-down-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearServiceDownAction() {
         clearField("service-down-action");
+        return this;
     }
 
     /**
      * Sets: Slow ramp time. Default: <code>10</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSlowRampTime(long value) {
-        change("slow-ramp-time", Value.of(value));
+    public PoolEdit setSlowRampTime(long value) {
+        change("slow-ramp-time", value);
+        return this;
     }
 
-    /** Clears <code>slow-ramp-time</code>: the field takes its default. */
-    public void clearSlowRampTime() {
+    /**
+     * Clears <code>slow-ramp-time</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearSlowRampTime() {
         clearField("slow-ramp-time");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public PoolEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public PoolEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: traffic-acceleration-status. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTrafficAccelerationStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTrafficAccelerationStatus(String value) {
-        change("traffic-acceleration-status", value, "clearTrafficAccelerationStatus");
+    public PoolEdit setTrafficAccelerationStatus(String value) {
+        change("traffic-acceleration-status", value);
+        return this;
     }
 
-    /** Clears <code>traffic-acceleration-status</code>: the field takes its default. */
-    public void clearTrafficAccelerationStatus() {
+    /**
+     * Clears <code>traffic-acceleration-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearTrafficAccelerationStatus() {
         clearField("traffic-acceleration-status");
+        return this;
     }
 
     /**
      * Sets: profiles.
      *
-     * @param value the value. Null is refused: call <code>clearProfiles</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProfiles(List<String> value) {
-        change("profiles", value, "clearProfiles");
+    public PoolEdit setProfiles(
+            List<? extends Named<io.github.bitwisecook.bigip.model.net.TunnelsGre>> value) {
+        change("profiles", value);
+        return this;
     }
 
-    /** Clears <code>profiles</code>: the field takes its default. */
-    public void clearProfiles() {
+    /**
+     * Clears <code>profiles</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PoolEdit clearProfiles() {
         clearField("profiles");
+        return this;
     }
 }

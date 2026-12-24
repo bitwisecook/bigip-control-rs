@@ -30,8 +30,47 @@ class ApiProtection(Object):
 class ProfileApiprotection(Object):
     """api-protection/profile/apiprotection.
 
-    Kind ``api-protection/profile/apiprotection``. Access: refer.
+    Kind ``api-protection/profile/apiprotection``. Access: read.
     """
+
+    @property
+    def black_white_lists(self) -> Mapping[str, ProfileApiprotectionBlackWhiteList]:
+        """black-white-lists."""
+    @property
+    def create_security_policy(self) -> str | None:
+        """create-security-policy."""
+    @property
+    def dns_mode(self) -> str | None:
+        """dns-mode."""
+    @property
+    def last_generated_path_id(self) -> int | None:
+        """last-generated-path-id."""
+    @property
+    def max_concurrent_subsessions(self) -> int | None:
+        """max-concurrent-subsessions."""
+    @property
+    def paths(self) -> Mapping[str, ProfileApiprotectionPath]:
+        """paths."""
+    @property
+    def rate_limiting_configs(
+        self,
+    ) -> Mapping[str, ProfileApiprotectionRateLimitingConfig]:
+        """rate-limiting-configs."""
+    @property
+    def rate_limiting_keys(self) -> Mapping[str, ProfileApiprotectionRateLimitingKey]:
+        """rate-limiting-keys."""
+    @property
+    def responses(self) -> Mapping[str, ProfileApiprotectionResponse]:
+        """responses."""
+    @property
+    def security_policy_created(self) -> str | None:
+        """security-policy-created."""
+    @property
+    def servers(self) -> Mapping[str, ProfileApiprotectionServer]:
+        """servers."""
+    @property
+    def use_pool(self) -> str | None:
+        """use-pool."""
 
 class ProfileApiprotectionBlackWhiteList(Object):
     """api-protection/profile/apiprotection/black-white-lists.

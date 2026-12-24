@@ -21,6 +21,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Catalogue;
 import io.github.bitwisecook.bigip.model.Endpoint;
+import io.github.bitwisecook.bigip.model.Ref;
 import io.github.bitwisecook.bigip.model.ltm.Pool;
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
 import io.github.bitwisecook.bigip.model.ltm.PoolMember;
@@ -82,8 +83,7 @@ public class KindsTest {
     }
 
     static Pool checkout(Device device) {
-        var key = device.key(Pool.KIND, POOL);
-        return new Pool(device.load(key).get(key).orElseThrow());
+        return device.load(Ref.to(Pool.class, POOL)).get(Pool.class, POOL);
     }
 
     static void aClassReadsTypedFieldsOfAnObservation() {
@@ -91,16 +91,20 @@ public class KindsTest {
             var device = adaptor.device("east-a");
             var key = device.key(Pool.KIND, POOL);
             var view = device.load(key);
-            var pool = new Pool(view.get(key).orElseThrow());
-            assert pool.name().equals(POOL) && pool.key().equals(key);
+            var pool = view.get(Pool.class, POOL);
+            assert pool.name().equals(POOL) && pool.ref().equals(key);
             assert pool.loadBalancingMode().equals(Optional.of("round-robin")) : pool.loadBalancingMode();
             assert pool.description().isEmpty();
             assert List.copyOf(pool.members().keySet()).equals(List.of(WEB1, WEB2)) : pool.members();
             PoolMember web1 = pool.members().get(WEB1);
             assert web1.ratio().equals(OptionalLong.of(2)) : web1.ratio();
             assert pool.members().get(WEB2).ratio().equals(OptionalLong.of(3));
-            assert web1.node().equals(Optional.of("/P/web1")) : web1.node();
-            assert Pool.allIn(view).equals(Map.of(POOL, pool));
+            assert web1.nodeLink().orElseThrow().name().equals("/P/web1") : web1.nodeLink();
+            assert web1.parent().orElseThrow().equals(pool);
+            assert view.all(Pool.class).equals(List.of(pool));
+            // The load did not read the virtual servers, so the view cannot tell.
+            expect(NotLoadedException.class, () -> view.all(Virtual.class));
+            expect(NotLoadedException.class, () -> view.find(Virtual.class, "/P/service"));
             assert pool.equals(checkout(device)) && pool.hashCode() == checkout(device).hashCode();
             BigipObject object = pool;
             var mode = switch (object) {
@@ -117,7 +121,7 @@ public class KindsTest {
             assert pool.fieldState("traffic-acceleration-status") == FieldState.UNREAD : pool.fieldState("traffic-acceleration-status");
             var error = expect(NotLoadedException.class, pool::trafficAccelerationStatus);
             assert error.code().equals("bigip.view.not-loaded") && error.errorClass().equals("invalid");
-            assert !error.retryable() && error.retry().equals("refresh");
+            assert !error.retryable();
         }
     }
 
@@ -137,10 +141,7 @@ public class KindsTest {
     static void aClassRefusesAnObservationOfAnotherKind() {
         try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var pool = checkout(adaptor.device("east-a"));
-            expect(IllegalArgumentException.class, () -> new Virtual(pool.observation()));
-            try (var tx = adaptor.device("east-a").transaction()) {
-                expect(IllegalArgumentException.class, () -> new VirtualEdit(tx, pool.key()));
-            }
+            expect(IllegalArgumentException.class, () -> new Virtual(pool.view(), pool.observation()));
         }
     }
 
@@ -148,11 +149,11 @@ public class KindsTest {
         try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             try (var tx = device.transaction()) {
-                var edit = new PoolEdit(tx, device.key(Pool.KIND, POOL));
-                edit.members().get(WEB1).setRatio(7);
+                var edit = new PoolEdit(tx, Ref.to(Pool.class, POOL));
+                edit.members().get("web1:8443").setRatio(7);
                 edit.members().get(WEB2).clearRatio();
                 var refused = expect(NullPointerException.class, () -> edit.setDescription(null));
-                assert refused.getMessage().contains("clearDescription") : refused.getMessage();
+                assert refused.getMessage().contains("description") : refused.getMessage();
                 assert tx.commit().committed();
             }
             assert lab.ratio(POOL, WEB1).getAsLong() == 7;
@@ -165,7 +166,7 @@ public class KindsTest {
         try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             try (var tx = device.transaction()) {
-                new PoolEdit(tx, device.key(Pool.KIND, POOL)).setDescription("checkout");
+                new PoolEdit(tx, Ref.to(Pool.class, POOL)).setDescription("checkout");
                 tx.load();
                 var paths = tx.preview().changes().stream().map(c -> c.path()).toList();
                 assert paths.equals(List.of(List.of("description"))) : paths;

@@ -203,13 +203,15 @@ export class ProfileIsession extends $kinds.KindObject<
   /** compression. Default: `enabled`. */
   get compression(): string | null;
   /** compression-codecs. */
-  get compressionCodecs(): string | null;
+  get compressionCodecs(): readonly string[] | null;
   /** data-encryption. Default: `disabled`. */
   get dataEncryption(): string | null;
   /** deduplication. Default: `enabled`. */
   get deduplication(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileIsession | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** deflate-compression-level. Default: `1`. */
   get deflateCompressionLevel(): number | null;
   /** description. */

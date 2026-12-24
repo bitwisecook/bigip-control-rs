@@ -12,7 +12,9 @@ use std::{
     path::PathBuf,
 };
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, constant_name,
+};
 
 use crate::Files;
 
@@ -35,7 +37,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
         for kind in &module.kinds {
             let class = kind.class(JAVA);
             let mut imports = Imports::new(&classes);
-            let body = read_class(interface, module, kind, &mut imports);
+            let body = read_class(interface, module, &classes, kind, &mut imports);
             files.insert(
                 PathBuf::from(format!("{package}/{class}.java")),
                 source(&package, &imports, &body),
@@ -43,7 +45,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
             kinds.insert(kind.id.to_string(), format!("{MODEL}.{package}.{class}"));
             if kind.access == Access::Manage {
                 let mut imports = Imports::new(&classes);
-                let body = edit_class(interface, module, kind, &mut imports);
+                let body = edit_class(interface, module, &classes, kind, &mut imports);
                 files.insert(
                     PathBuf::from(format!("{package}/{class}Edit.java")),
                     source(&package, &imports, &body),
@@ -235,20 +237,78 @@ fn class_ref(module: &Module, kind: &Kind, suffix: &str) -> String {
     }
 }
 
+/// The class of the target of a link: the class of its kind, or `BigipObject`.
+fn target(interface: &Interface, module: &Module, field: &Field, imports: &mut Imports) -> String {
+    match &*field.to {
+        [id] => interface.kind(id).map(|kind| class_ref(module, kind, "")),
+        _ => None,
+    }
+    .unwrap_or_else(|| imports.model("BigipObject"))
+}
+
+/// The simple name of the nested enum with the words of a field. A nested class
+/// hides each other class with its name, so it takes no name that the file uses.
+pub(crate) fn words_class(classes: &BTreeSet<String>, kind: &Kind, field: &Field) -> String {
+    const USED: &[&str] = &[
+        "Access",
+        "Address",
+        "BigipObject",
+        "Boolean",
+        "Endpoint",
+        "Instant",
+        "Link",
+        "LinkOrWord",
+        "Links",
+        "List",
+        "Map",
+        "MonitorRule",
+        "Named",
+        "Network",
+        "NumberOrWord",
+        "Object",
+        "Observation",
+        "Optional",
+        "OptionalLong",
+        "Override",
+        "String",
+        "TypedObject",
+        "View",
+        "Word",
+    ];
+    let name = field.name(JAVA);
+    let name = capital(name.strip_suffix('_').unwrap_or(&name));
+    if USED.contains(&&*name) || name == kind.class(JAVA) || classes.contains(&name) {
+        format!("{name}Word")
+    } else {
+        name
+    }
+}
+
+fn capital(name: &str) -> String {
+    let mut chars = name.chars();
+    chars.next().map_or_else(String::new, |first| {
+        format!("{}{}", first.to_uppercase(), chars.as_str())
+    })
+}
+
 fn read_class(
     interface: &Interface,
     module: &Module,
+    classes: &BTreeSet<String>,
     kind: &Kind,
     imports: &mut Imports,
 ) -> String {
     let class = kind.class(JAVA);
     let base = imports.model("TypedObject");
+    let named = imports.model("Named");
     let access_type = imports.model("Access");
     let observation = imports.adaptor("Observation");
     let view = imports.adaptor("View");
-    let map = imports.name("java.util.Map");
     let mut out = comment(&doc_text(&kind.doc()));
-    let _ = writeln!(out, "public final class {class} extends {base} {{");
+    let _ = writeln!(
+        out,
+        "public final class {class} extends {base} implements {named}<{class}> {{"
+    );
     let _ = writeln!(
         out,
         "    /** The kind. */\n    public static final String KIND = {};\n",
@@ -261,110 +321,284 @@ fn read_class(
         access(kind.access)
     );
     out.push_str(&comment(
-        "Reads an observation of an object of this kind.\n\n\
-         @param observation observation from a view\n\
+        "Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.\n\n\
+         @param view view of the observation\n\
+         @param observation observation from the view\n\
          @throws IllegalArgumentException if the observation has another kind",
-    ));
+    ).replace("View#", &format!("{view}#")));
     let _ = writeln!(
         out,
-        "    public {class}({observation} observation) {{ super(KIND, ACCESS, observation); }}\n"
+        "    public {class}({view} view, {observation} observation) {{ super(KIND, ACCESS, view, observation); }}"
     );
-    out.push_str(&comment(
-        "Returns each object of this kind in a view.\n\n\
-         @param view view\n\
-         @return each object by its full name, in key order",
-    ));
-    let _ = writeln!(
-        out,
-        "    public static {map}<String, {class}> allIn({view} view) {{ return all(view, KIND, {class}::new); }}"
-    );
+    let mut methods = BTreeSet::new();
     for field in &kind.fields {
-        read_field(&mut out, interface, module, field, imports);
+        for method in getters(interface, module, classes, kind, field, imports) {
+            assert!(
+                methods.insert(fold(&method.name)),
+                "{}: two methods {}",
+                kind.id,
+                method.name
+            );
+            out.push('\n');
+            out.push_str(&comment(&format!(
+                "{}\n\n@return {}\n\
+                 @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the \
+                 value, such as a field that the load did not read",
+                method.doc, method.returns
+            )));
+            let _ = writeln!(
+                out,
+                "    public {} {}() {{ return {}; }}",
+                method.result, method.name, method.body
+            );
+        }
+    }
+    out.push_str(&extras(&kind.id, imports));
+    for field in kind.fields.iter().filter(|f| f.has_words()) {
+        words(&mut out, classes, kind, field, imports);
     }
     out.push_str("}\n");
     out
 }
 
-/// The getter of one field of a read class.
-fn read_field(
+/// The methods that the facts of one kind need.
+fn extras(kind: &str, imports: &mut Imports) -> String {
+    match kind {
+        "sys/file/ssl-cert" => format!(
+            "\n{}    public boolean matches(FileSslKey key) {{ return isPair(key); }}\n",
+            comment(
+                "Returns whether a key belongs to this certificate: both have the same public key.\n\n\
+                 @param key key\n\
+                 @return true if they are a pair\n\
+                 @throws io.github.bitwisecook.bigip.errors.BigipException if the source does not give one \
+                 of the two public keys, such as for a key with a passphrase"
+            )
+        ),
+        "ltm/pool/members" => format!(
+            "\n{}    public {}<{}> endpoint() {{ return memberEndpoint(); }}\n",
+            comment(
+                "Returns the address and the port of the member.\n\n\
+                 @return the endpoint, or empty if the source does not give its address"
+            ),
+            imports.name("java.util.Optional"),
+            imports.model("Endpoint"),
+        ),
+        _ => String::new(),
+    }
+}
+
+/// The enum with the words of a field.
+fn words(
     out: &mut String,
-    interface: &Interface,
-    module: &Module,
+    classes: &BTreeSet<String>,
+    kind: &Kind,
     field: &Field,
     imports: &mut Imports,
 ) {
+    let class = words_class(classes, kind, field);
+    let _ = write!(
+        out,
+        "\n{}    public enum {class} implements {} {{\n",
+        comment(&format!(
+            "The words of <code>{}</code>.",
+            html(&field.label)
+        )),
+        imports.model("Word"),
+    );
+    for word in &field.words.known {
+        let _ = writeln!(
+            out,
+            "/** <code>{}</code>. */\n{}({}),",
+            html(word),
+            constant_name(word),
+            quote(word)
+        );
+    }
+    // An open set gives another word as a text beside the enum.
+    out.push_str(if field.words.closed {
+        "/** A word that this version does not know. The observation of the object has its text. */\n\
+         UNRECOGNISED(\"\");\n\n"
+    } else {
+        ";\n\n"
+    });
+    let _ = writeln!(
+        out,
+        "private final String text;\n\n\
+         {class}(String text) {{ this.text = text; }}\n\n\
+         @Override public String text() {{ return text; }}\n}}"
+    );
+}
+
+/// One getter of a read class.
+struct Getter {
+    name: String,
+    result: String,
+    body: String,
+    doc: String,
+    returns: &'static str,
+}
+
+/// The getters of one field of a read class.
+#[expect(clippy::too_many_lines, reason = "one case for each shape")]
+fn getters(
+    interface: &Interface,
+    module: &Module,
+    classes: &BTreeSet<String>,
+    kind: &Kind,
+    field: &Field,
+    imports: &mut Imports,
+) -> Vec<Getter> {
     let name = field.name(JAVA);
+    let base = name.strip_suffix('_').unwrap_or(&name).to_owned();
     let id = quote(&field.id);
-    let (result, read) = match field.form {
-        Form::Parts => {
-            let Some(part) = part(interface, field) else {
-                return;
-            };
+    let doc = doc_text(&field.doc());
+    let one = |result: String, body: String| {
+        vec![Getter {
+            name: name.clone(),
+            result,
+            body,
+            doc: doc.clone(),
+            returns: "the value, or empty when it is not set",
+        }]
+    };
+    let shape = field.shape();
+    let simple = match shape {
+        Shape::Text => Some(("String".to_owned(), "readText")),
+        Shape::IntegerOrWord => Some((imports.model("NumberOrWord"), "readNumberOrWord")),
+        Shape::Flag | Shape::Switch(..) => Some(("Boolean".into(), "readFlag")),
+        Shape::Time => Some((imports.name("java.time.Instant"), "readTime")),
+        Shape::Address => Some((imports.model("Address"), "readAddress")),
+        Shape::Endpoint => Some((imports.model("Endpoint"), "readEndpoint")),
+        Shape::Network => Some((imports.model("Network"), "readNetwork")),
+        Shape::Monitors => Some((imports.model("MonitorRule"), "readMonitors")),
+        _ => None,
+    };
+    if let Some((result, read)) = simple {
+        let optional = imports.name("java.util.Optional");
+        return one(format!("{optional}<{result}>"), format!("{read}({id})"));
+    }
+    let parts = |name: String, doc: String, imports: &mut Imports| {
+        part(interface, field).map(|part| {
             let part = class_ref(module, part, "");
-            (
-                format!("{}<String, {part}>", imports.name("java.util.Map")),
-                format!("readParts({part}.KIND, {part}::new)"),
-            )
-        }
-        Form::Integer => (
+            Getter {
+                name,
+                result: format!("{}<String, {part}>", imports.name("java.util.Map")),
+                body: format!("readParts({id}, {part}.class)"),
+                doc,
+                returns: "each part by its name, in order",
+            }
+        })
+    };
+    match shape {
+        Shape::Integer => one(
             imports.name("java.util.OptionalLong"),
             format!("readInteger({id})"),
         ),
-        Form::Flag => (
-            format!("{}<Boolean>", imports.name("java.util.Optional")),
-            format!("readFlag({id})"),
-        ),
-        Form::Address | Form::Endpoint => (
-            format!(
-                "{}<{}>",
-                imports.name("java.util.Optional"),
-                imports.model("Endpoint")
-            ),
-            format!("readEndpoint({id})"),
-        ),
-        Form::Links => (
-            format!(
-                "{}<{}<String>>",
-                imports.name("java.util.Optional"),
-                imports.name("java.util.List")
-            ),
-            format!("readNames({id})"),
-        ),
-        Form::Text | Form::Link | Form::Network | Form::Monitors | Form::Code | Form::Structure => {
-            (
-                format!("{}<String>", imports.name("java.util.Optional")),
-                format!("readText({id})"),
+        Shape::Words => {
+            let words = words_class(classes, kind, field);
+            let optional = imports.name("java.util.Optional");
+            if !field.words.closed {
+                let value = imports.model("ValueOrText");
+                return one(
+                    format!("{optional}<{value}<{words}>>"),
+                    format!("readOpenWord({id}, {words}.values())"),
+                );
+            }
+            one(
+                format!("{optional}<{words}>"),
+                format!("readWord({id}, {words}.values())"),
             )
         }
-    };
-    out.push('\n');
-    let returns = if field.form == Form::Parts {
-        "each part by its name, in order"
-    } else {
-        "the value, or empty when it is not set or is null"
-    };
-    out.push_str(&comment(
-        &format!(
-            "{}\n\n@return {returns}{}",
-            doc_text(&field.doc()),
-            if field.form == Form::Parts {
-                ""
-            } else {
-                "\n@throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it"
+        Shape::List(item) => {
+            let optional = imports.name("java.util.Optional");
+            let list = imports.name("java.util.List");
+            let words = words_class(classes, kind, field);
+            let item_type = item_type(field, item, &words, imports);
+            let read = match item {
+                Item::Text if !field.has_words() => "text -> text".into(),
+                Item::Text if field.words.closed => {
+                    format!("text -> word(text, {words}.values())")
+                }
+                Item::Text => format!("text -> openWord(text, {words}.values())"),
+                Item::Integer => "NumberOrWord::parse".into(),
+                Item::Address | Item::Network => {
+                    let class = if item == Item::Address {
+                        "Address"
+                    } else {
+                        "Network"
+                    };
+                    format!("text -> ValueOrText.parse(text, {class}::parse)")
+                }
+            };
+            one(
+                format!("{optional}<{list}<{item_type}>>"),
+                format!("readList({id}, {read})"),
+            )
+        }
+        Shape::Link | Shape::LinkOrWord => {
+            let optional = imports.name("java.util.Optional");
+            let to = target(interface, module, field, imports);
+            if shape == Shape::LinkOrWord {
+                let value = imports.model("LinkOrWord");
+                return one(
+                    format!("{optional}<{value}<{to}>>"),
+                    format!("readLinkOrWord({id}, {to}.class)"),
+                );
             }
-        )
-    ));
-    let _ = writeln!(out, "    public {result} {name}() {{ return {read}; }}");
+            let link = imports.model("Link");
+            vec![
+                Getter {
+                    name: name.clone(),
+                    result: format!("{optional}<{to}>"),
+                    body: format!("{base}Link().map({link}::get)"),
+                    doc,
+                    returns: "the object at the end of the link, or empty when it is not set",
+                },
+                Getter {
+                    name: format!("{base}Link"),
+                    result: format!("{optional}<{link}<{to}>>"),
+                    body: format!("readLink({id}, {to}.class)"),
+                    doc: format!(
+                        "The link of {{@link #{name}}}, with the name of its target. It does not follow the link."
+                    ),
+                    returns: "the link, or empty when it is not set",
+                },
+            ]
+        }
+        Shape::Links | Shape::Attachments => {
+            let mut to = target(interface, module, field, imports);
+            let mut through = "null".to_owned();
+            if let Some(id) = field.through.as_deref() {
+                // The entries are named after the targets of their link.
+                let entry = part(interface, field);
+                let link = entry.and_then(|entry| entry.fields.iter().find(|f| *f.id == *id));
+                to = match link {
+                    Some(link) => target(interface, module, link, imports),
+                    None => imports.model("BigipObject"),
+                };
+                through = quote(id);
+            }
+            let mut out = vec![Getter {
+                name: name.clone(),
+                result: format!("{}<{to}>", imports.model("Links")),
+                body: format!("readLinks({id}, {through}, {to}.class)"),
+                doc,
+                returns: "the object at the end of each link, in order",
+            }];
+            if field.through.is_some() {
+                let doc = format!("The links of {{@link #{name}}} with the settings of each.");
+                out.extend(parts(format!("{base}Entries"), doc, imports));
+            }
+            out
+        }
+        _ => parts(name.clone(), doc, imports).into_iter().collect(),
+    }
 }
 
 /// The name of the setter of a field.
 pub(crate) fn setter(field: &Field) -> String {
     let name = field.name(JAVA);
-    let name = name.strip_suffix('_').unwrap_or(&name);
-    let mut chars = name.chars();
-    chars.next().map_or_else(String::new, |first| {
-        format!("set{}{}", first.to_uppercase(), chars.as_str())
-    })
+    format!("set{}", capital(name.strip_suffix('_').unwrap_or(&name)))
 }
 
 /// The editable fields of an edit class, with a part kind for each parts
@@ -376,7 +610,7 @@ pub(crate) fn edits<'i>(
     let mut out = Vec::new();
     let mut methods = BTreeSet::new();
     for field in kind.fields.iter().filter(|f| f.editable()) {
-        if field.form == Form::Parts {
+        if matches!(field.shape(), Shape::Parts | Shape::Attachments) {
             let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
                 continue;
             };
@@ -396,36 +630,97 @@ pub(crate) fn edits<'i>(
     out
 }
 
-/// The type that a setter takes, and the expression of its value.
-fn set_type(form: Form, imports: &mut Imports) -> (String, &'static str) {
-    match form {
-        Form::Integer => ("long".into(), "integer"),
-        Form::Flag => ("boolean".into(), "flag"),
-        Form::Links => (
-            format!("{}<String>", imports.name("java.util.List")),
-            "names",
-        ),
-        Form::Address | Form::Endpoint => ("String".into(), "endpoint"),
-        Form::Text
-        | Form::Link
-        | Form::Parts
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("String".into(), "text"),
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(field: &Field, item: Item, words: &str, imports: &mut Imports) -> String {
+    let mut or_text = |value: &str| format!("{}<{value}>", imports.model("ValueOrText"));
+    match item {
+        Item::Text if !field.has_words() => "String".into(),
+        Item::Text if field.words.closed => words.to_owned(),
+        Item::Text => or_text(words),
+        Item::Integer => imports.model("NumberOrWord"),
+        Item::Address => {
+            let or_text = or_text("Address");
+            imports.model("Address");
+            or_text
+        }
+        Item::Network => {
+            let or_text = or_text("Network");
+            imports.model("Network");
+            or_text
+        }
+    }
+}
+
+/// The type that a setter takes, and the expressions after the value.
+fn set_type(
+    interface: &Interface,
+    module: &Module,
+    classes: &BTreeSet<String>,
+    kind: &Kind,
+    field: &Field,
+    imports: &mut Imports,
+) -> (String, String) {
+    let shape = field.shape();
+    let simple = |name: String| (name, String::new());
+    let words = || {
+        let class = words_class(classes, kind, field);
+        format!("{}.{class}", kind.class(JAVA))
+    };
+    if field.secret {
+        return simple(imports.name("io.github.bitwisecook.bigip.secret.SecretToken"));
+    }
+    match shape {
+        Shape::Text | Shape::Parts | Shape::Attachments => simple("String".into()),
+        Shape::Integer => simple("long".into()),
+        Shape::IntegerOrWord => simple(imports.model("NumberOrWord")),
+        Shape::Flag | Shape::Switch(..) => simple("boolean".into()),
+        Shape::Words => simple(words()),
+        Shape::List(item) => {
+            let list = imports.name("java.util.List");
+            simple(format!(
+                "{list}<{}>",
+                item_type(field, item, &words(), imports)
+            ))
+        }
+        Shape::Time => simple(imports.name("java.time.Instant")),
+        Shape::Address => simple(imports.model("Address")),
+        Shape::Endpoint => simple(imports.model("Endpoint")),
+        Shape::Network => simple(imports.model("Network")),
+        Shape::Monitors => simple(imports.model("MonitorRule")),
+        Shape::Link | Shape::LinkOrWord | Shape::Links => {
+            let one = match &*field.to {
+                [id] => interface.kind(id),
+                _ => None,
+            };
+            let (to, kinds) = if let Some(one) = one {
+                let to = class_ref(module, one, "");
+                (format!("{}<{to}>", imports.model("Named")), String::new())
+            } else {
+                let kinds = field.to.iter().map(|kind| format!(", {}", quote(kind)));
+                (imports.model("Target"), kinds.collect())
+            };
+            if shape == Shape::Links {
+                let list = imports.name("java.util.List");
+                (format!("{list}<? extends {to}>"), kinds)
+            } else {
+                (to, kinds)
+            }
+        }
     }
 }
 
 fn edit_class(
     interface: &Interface,
     module: &Module,
+    classes: &BTreeSet<String>,
     kind: &Kind,
     imports: &mut Imports,
 ) -> String {
     let class = format!("{}Edit", kind.class(JAVA));
     let base = imports.model("Edit");
     let draft = imports.adaptor("Draft");
-    let key = imports.adaptor("Key");
+    let named = imports.model("Named");
+    let read = kind.class(JAVA);
     let mut out = comment(&format!(
         "The changes to one <code>{}</code> in a transaction. A setter sets a field, and a\n\
              <code>clear</code> method gives it back its default. The edits do no I/O.",
@@ -440,12 +735,11 @@ fn edit_class(
     out.push_str(&comment(
         "Edits an object of this kind in a transaction.\n\n\
          @param tx transaction, sync or async\n\
-         @param key key of the object\n\
-         @throws IllegalArgumentException if the key has another kind",
+         @param target the object, or its name",
     ));
     let _ = writeln!(
         out,
-        "    public {class}({draft} tx, {key} key) {{ super(KIND, tx, key); }}\n"
+        "    public {class}({draft} tx, {named}<{read}> target) {{ super(KIND, tx, target); }}\n"
     );
     out.push_str(&comment(
         "Edits one part of an object, such as a member of a pool.\n\n\
@@ -469,60 +763,73 @@ fn edit_class(
             )));
             let _ = writeln!(
                 out,
-                "    public {parts}<{part}> {}() {{ return parts({id}, {part}::new); }}",
+                "    public {parts}<{part}> {}() {{ return parts({id}, {part}.KIND, {part}::new); }}",
                 field.name(JAVA)
             );
             continue;
         }
-        setter_methods(&mut out, field, &id, &doc, imports);
+        let (value, kinds) = set_type(interface, module, classes, kind, field, imports);
+        setter_methods(&mut out, &class, field, &value, &kinds);
+        if field.shape() == Shape::IntegerOrWord && !field.secret {
+            set_method(&mut out, &class, field, "long", "");
+        } else if field.shape() == Shape::LinkOrWord {
+            set_method(&mut out, &class, field, "String", "");
+        } else if field.shape() == Shape::Words && !field.words.closed {
+            let either = format!("{}<{value}>", imports.model("ValueOrText"));
+            set_method(&mut out, &class, field, &either, "");
+            set_method(&mut out, &class, field, "String", "");
+        }
     }
     out.push_str("}\n");
     out
 }
 
-/// The setter and the clear method of one field of an edit class.
-fn setter_methods(out: &mut String, field: &Field, id: &str, doc: &str, imports: &mut Imports) {
-    let clear = field.clear_name(JAVA);
-    let (value_type, how) = set_type(field.form, imports);
-    let value = match how {
-        "integer" | "flag" => format!("{}.of(value)", imports.adaptor("Value")),
-        "endpoint" => {
-            let value = imports.adaptor("Value");
-            let class = if field.form == Form::Address {
-                "Address"
-            } else {
-                "Endpoint"
-            };
-            format!(
-                "new {value}.{class}(java.util.Objects.requireNonNull(value, {}))",
-                quote(&format!("{}: null is not a value; call {clear}", field.id))
-            )
+/// One setter of a field. `Edit.change` has one form for each type of value.
+fn set_method(out: &mut String, class: &str, field: &Field, value: &str, kinds: &str) {
+    let id = quote(&field.id);
+    let shown = match value {
+        "String" if field.shape() == Shape::LinkOrWord => "the word in place of the link",
+        "String" if field.shape() == Shape::Words => "a word that this version does not have",
+        _ if value.ends_with("Target") || value.ends_with("Target>") => {
+            "the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}"
         }
-        _ => String::new(),
+        _ => "the value",
     };
     out.push_str(&comment(&format!(
-        "Sets: {doc}\n\n@param value the value{}",
-        if matches!(how, "integer" | "flag") {
-            String::new()
-        } else {
-            format!(". Null is refused: call <code>{clear}</code>")
-        }
+        "Sets: {}\n\n@param value {shown}\n@return this edit",
+        doc_text(&field.doc())
     )));
-    let body = if value.is_empty() {
-        format!("change({id}, value, {})", quote(&clear))
+    let body = match field.shape() {
+        Shape::Switch(on, off) if !field.secret => {
+            format!("value ? {} : {}", quote(on), quote(off))
+        }
+        _ => format!("value{kinds}"),
+    };
+    let change = if matches!(field.shape(), Shape::List(_)) {
+        "changeList"
     } else {
-        format!("change({id}, {value})")
+        "change"
     };
     let _ = writeln!(
         out,
-        "    public void {}({value_type} value) {{ {body}; }}\n",
+        "    public {class} {}({value} value) {{ {change}({id}, {body}); return this; }}\n",
         setter(field)
     );
+}
+
+/// The setter and the clear method of one field of an edit class.
+fn setter_methods(out: &mut String, class: &str, field: &Field, value: &str, kinds: &str) {
+    set_method(out, class, field, value, kinds);
     out.push_str(&comment(&format!(
-        "Clears <code>{}</code>: the field takes its default.",
+        "Clears <code>{}</code>: the field takes its default.\n\n@return this edit",
         html(&field.label)
     )));
-    let _ = writeln!(out, "    public void {clear}() {{ clearField({id}); }}");
+    let _ = writeln!(
+        out,
+        "    public {class} {}() {{ clearField({}); return this; }}",
+        field.clear_name(JAVA),
+        quote(&field.id)
+    );
 }
 
 fn package_info(module: &Module) -> String {

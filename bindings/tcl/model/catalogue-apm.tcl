@@ -227,6 +227,17 @@
             token_uri {token-uri text 1 clear_token_uri {} {}}
             token_validation_scope_uri {token-validation-scope-uri text 1 clear_token_validation_scope_uri {} {}}
             type {type text 1 clear_type {} {}}
+            allow_self_signed_jwk_cert {allow-self-signed-jwk-cert text 1 clear_allow_self_signed_jwk_cert {} {}}
+            discovery_interval {discovery-interval integer 1 clear_discovery_interval {} {}}
+            ignore_expired_cert {ignore-expired-cert text 1 clear_ignore_expired_cert {} {}}
+            introspect {introspect text 1 clear_introspect {} {}}
+            last_discovery_time {last-discovery-time text 1 clear_last_discovery_time {} {}}
+            max_json_nesting_layers {max-json-nesting-layers integer 1 clear_max_json_nesting_layers {} {}}
+            max_response_size {max-response-size integer 1 clear_max_response_size {} {}}
+            openid_cfg_uri {openid-cfg-uri text 1 clear_openid_cfg_uri {} {}}
+            save_json_payload {save-json-payload text 1 clear_save_json_payload {} {}}
+            use_auto_jwt_config {use-auto-jwt-config text 1 clear_use_auto_jwt_config {} {}}
+            userinfo_request_uri {userinfo-request-uri text 1 clear_userinfo_request_uri {} {}}
         }
     }
     AaaOauthRequest {
@@ -498,7 +509,7 @@
     Application {
         kind apm/application access read
         fields {
-            app_family {app-family text 1 clear_app_family {} {}}
+            app_family {app-family link 1 clear_app_family {} {}}
             app_family_id {app-family-id integer 1 clear_app_family_id {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             default_action {default-action text 1 clear_default_action {} {}}
@@ -536,8 +547,12 @@
         }
     }
     ClientImage {
-        kind apm/client/image access refer
+        kind apm/client/image access read
         fields {
+            checksum {checksum text 1 clear_checksum {} {}}
+            config_source {config-source text 1 clear_config_source {} {}}
+            file_size {file-size text 1 clear_file_size {} {}}
+            last_modified {last-modified text 1 clear_last_modified {} {}}
         }
     }
     ConfigurationCaptcha {
@@ -589,8 +604,11 @@
         }
     }
     EphemeralAuthRadiusAuthProfile {
-        kind apm/ephemeral-auth/radius-auth/profile access refer
+        kind apm/ephemeral-auth/radius-auth/profile access read
         fields {
+            clients {clients parts 1 clear_clients ::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient {}}
+            enable_radius_attributes {enable-radius-attributes text 1 clear_enable_radius_attributes {} {}}
+            radius_user_groups_sess_var {radius-user-groups-sess-var text 1 clear_radius_user_groups_sess_var {} {}}
         }
     }
     EphemeralAuthRadiusAuthProfileClient {
@@ -1160,7 +1178,7 @@
         kind apm/policy/agent/ending-deny access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
@@ -1381,6 +1399,8 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             request_based_auth {request-based-auth text 1 clear_request_based_auth {} {}}
             server {server text 1 clear_server {} {}}
+            extract_group_sids {extract-group-sids text 1 clear_extract_group_sids {} {}}
+            group_sids_sess_var {group-sids-sess-var text 1 clear_group_sids_sess_var {} {}}
         }
     }
     PolicyAgentL7ProtocolLookup {
@@ -1656,6 +1676,7 @@
             type {type text 1 clear_type {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
             templates {templates structure 1 clear_templates {} {}}
+            source {source link 1 clear_source {} {}}
         }
     }
     PolicyCustomizationGroupSet {
@@ -1801,16 +1822,16 @@
             max_session_timeout {max-session-timeout integer 1 clear_max_session_timeout {} {}}
             accept_languages {accept-languages text 1 clear_accept_languages {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             default_language {default-language text 1 clear_default_language {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             domain_cookie {domain-cookie text 1 clear_domain_cookie {} {}}
             domain_mode {domain-mode text 1 clear_domain_mode {} {}}
-            eps_group {eps-group text 1 clear_eps_group {} {}}
-            errormap_group {errormap-group text 1 clear_errormap_group {} {}}
+            eps_group {eps-group link 1 clear_eps_group {} {}}
+            errormap_group {errormap-group link 1 clear_errormap_group {} {}}
             exchange_profile {exchange-profile text 1 clear_exchange_profile {} {}}
-            framework_installation_group {framework-installation-group text 1 clear_framework_installation_group {} {}}
-            general_ui_group {general-ui-group text 1 clear_general_ui_group {} {}}
+            framework_installation_group {framework-installation-group link 1 clear_framework_installation_group {} {}}
+            general_ui_group {general-ui-group link 1 clear_general_ui_group {} {}}
             generation_action {generation-action text 1 clear_generation_action {} {}}
             httponly_cookie {httponly-cookie text 1 clear_httponly_cookie {} {}}
             logout_uri_include {logout-uri-include text 1 clear_logout_uri_include {} {}}
@@ -1847,7 +1868,7 @@
         fields {
             adaptive_compression {adaptive-compression text 1 clear_adaptive_compression {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            citrix_client_bundle {citrix-client-bundle text 1 clear_citrix_client_bundle {} {}}
+            citrix_client_bundle {citrix-client-bundle link 1 clear_citrix_client_bundle {} {}}
             compress_buffer_size {compress-buffer-size integer 1 clear_compress_buffer_size {} {}}
             compress_cpu_saver {compress-cpu-saver text 1 clear_compress_cpu_saver {} {}}
             compress_cpu_saver_high {compress-cpu-saver-high integer 1 clear_compress_cpu_saver_high {} {}}
@@ -1858,7 +1879,7 @@
             compress_ingress {compress-ingress text 1 clear_compress_ingress {} {}}
             compress_preferred_method {compress-preferred-method text 1 clear_compress_preferred_method {} {}}
             compression {compression text 1 clear_compression {} {}}
-            compression_codecs {compression-codecs text 1 clear_compression_codecs {} {}}
+            compression_codecs {compression-codecs list 1 clear_compression_codecs {} {}}
             customization_group {customization-group text 1 clear_customization_group {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             deflate_compression_level {deflate-compression-level integer 1 clear_deflate_compression_level {} {}}
@@ -1868,11 +1889,15 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             tunnel_name {tunnel-name text 1 clear_tunnel_name {} {}}
             client_policy {client-policy structure 1 clear_client_policy {} {}}
+            allow_tls_fallback {allow-tls-fallback text 1 clear_allow_tls_fallback {} {}}
+            apm_clients_log_level {apm-clients-log-level text 1 clear_apm_clients_log_level {} {}}
+            vpn_profile_type {vpn-profile-type text 1 clear_vpn_profile_type {} {}}
         }
     }
     ProfileConnectivityClientPolicy {
-        kind apm/profile/connectivity/client-policy access refer
+        kind apm/profile/connectivity/client-policy access read
         fields {
+            location_specific {location-specific text 1 clear_location_specific {} {}}
         }
     }
     ProfileEca {
@@ -1915,7 +1940,7 @@
             app_service {app-service text 1 clear_app_service {} {}}
             auth_code_lifetime {auth-code-lifetime integer 1 clear_auth_code_lifetime {} {}}
             auth_url {auth-url text 1 clear_auth_url {} {}}
-            db_instance {db-instance text 1 clear_db_instance {} {}}
+            db_instance {db-instance link 1 clear_db_instance {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
             generate_refresh_token {generate-refresh-token text 1 clear_generate_refresh_token {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -1929,6 +1954,32 @@
             token_revocation_url {token-revocation-url text 1 clear_token_revocation_url {} {}}
             client_apps {client-apps links 1 clear_client_apps {} {}}
             resource_servers {resource-servers links 1 clear_resource_servers {} {}}
+            allow_plain_code_challenge {allow-plain-code-challenge text 1 clear_allow_plain_code_challenge {} {}}
+            client_registration_url {client-registration-url text 1 clear_client_registration_url {} {}}
+            dynamic_client_auth_type_cert {dynamic-client-auth-type-cert text 1 clear_dynamic_client_auth_type_cert {} {}}
+            dynamic_client_auth_type_none {dynamic-client-auth-type-none text 1 clear_dynamic_client_auth_type_none {} {}}
+            dynamic_client_grant_code {dynamic-client-grant-code text 1 clear_dynamic_client_grant_code {} {}}
+            dynamic_client_openid_connect {dynamic-client-openid-connect text 1 clear_dynamic_client_openid_connect {} {}}
+            dynamic_client_registration {dynamic-client-registration text 1 clear_dynamic_client_registration {} {}}
+            dynamic_client_scopes {dynamic-client-scopes parts 1 clear_dynamic_client_scopes ::bigip::model::apm::ProfileOauthDynamicClientScope {}}
+            dynamic_client_secret_expires_in {dynamic-client-secret-expires-in integer 1 clear_dynamic_client_secret_expires_in {} {}}
+            iat_client_apps {iat-client-apps parts 1 clear_iat_client_apps ::bigip::model::apm::ProfileOauthIatClientApp {}}
+            id_token_claims {id-token-claims parts 1 clear_id_token_claims ::bigip::model::apm::ProfileOauthIdTokenClaim {}}
+            id_token_lifetime {id-token-lifetime integer 1 clear_id_token_lifetime {} {}}
+            ignore_expired_cert {ignore-expired-cert text 1 clear_ignore_expired_cert {} {}}
+            jwks_url {jwks-url text 1 clear_jwks_url {} {}}
+            jwt_access_token_claims {jwt-access-token-claims parts 1 clear_jwt_access_token_claims ::bigip::model::apm::ProfileOauthJwtAccessTokenClaim {}}
+            jwt_access_token_lifetime {jwt-access-token-lifetime integer 1 clear_jwt_access_token_lifetime {} {}}
+            jwt_ec_signature_format {jwt-ec-signature-format text 1 clear_jwt_ec_signature_format {} {}}
+            jwt_refresh_token_lifetime {jwt-refresh-token-lifetime integer 1 clear_jwt_refresh_token_lifetime {} {}}
+            jwt_type {jwt-type text 1 clear_jwt_type {} {}}
+            openid_cfg_url {openid-cfg-url text 1 clear_openid_cfg_url {} {}}
+            openid_connect {openid-connect text 1 clear_openid_connect {} {}}
+            require_pkce {require-pkce text 1 clear_require_pkce {} {}}
+            rotation_keys {rotation-keys parts 1 clear_rotation_keys ::bigip::model::apm::ProfileOauthRotationKey {}}
+            subject {subject text 1 clear_subject {} {}}
+            userinfo_claims {userinfo-claims parts 1 clear_userinfo_claims ::bigip::model::apm::ProfileOauthUserinfoClaim {}}
+            userinfo_url {userinfo-url text 1 clear_userinfo_url {} {}}
         }
     }
     ProfileOauthClientApp {
@@ -2007,6 +2058,7 @@
             description {description text 1 clear_description {} {}}
             msrdp_ntlm_auth_name {msrdp-ntlm-auth-name text 1 clear_msrdp_ntlm_auth_name {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            vmware_view_udp_transport {vmware-view-udp-transport text 1 clear_vmware_view_udp_transport {} {}}
         }
     }
     ProfileVmwareView {
@@ -2064,8 +2116,16 @@
         }
     }
     ResourceAddressSpace {
-        kind apm/resource/address-space access refer
+        kind apm/resource/address-space access read
         fields {
+            description {description text 1 clear_description {} {}}
+            discovery_interval {discovery-interval integer 1 clear_discovery_interval {} {}}
+            dns {dns list 1 clear_dns {} {}}
+            ipv4 {ipv4 list 1 clear_ipv4 {} {}}
+            ipv6 {ipv6 list 1 clear_ipv6 {} {}}
+            last_discovery_time {last-discovery-time text 1 clear_last_discovery_time {} {}}
+            max_response_size {max-response-size integer 1 clear_max_response_size {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     ResourceAppTunnel {
@@ -2696,6 +2756,8 @@
             want_assertion_encrypted {want-assertion-encrypted text 1 clear_want_assertion_encrypted {} {}}
             want_assertion_signed {want-assertion-signed text 1 clear_want_assertion_signed {} {}}
             want_response_signed {want-response-signed text 1 clear_want_response_signed {} {}}
+            single_logout_uri_path {single-logout-uri-path text 1 clear_single_logout_uri_path {} {}}
+            sp_location {sp-location text 1 clear_sp_location {} {}}
         }
     }
     SwgContentType {

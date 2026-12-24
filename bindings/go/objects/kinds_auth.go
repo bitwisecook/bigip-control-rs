@@ -408,6 +408,11 @@ func (o AuthPasswordPolicy) RequiredUppercase() (int64, error) {
 	return integer(o.node, "required-uppercase")
 }
 
+// LockoutDuration returns lockout-duration. lockout-duration.
+func (o AuthPasswordPolicy) LockoutDuration() (int64, error) {
+	return integer(o.node, "lockout-duration")
+}
+
 // AuthRadius is an object of the kind auth/radius.
 //
 // auth/radius.
@@ -693,3 +698,6 @@ func (o AuthUser) PromptForPassword() (bool, error) { return flag(o.node, "promp
 
 // Shell returns shell. shell.
 func (o AuthUser) Shell() (string, error) { return text(o.node, "shell") }
+
+// SessionLimit returns session-limit. session-limit.
+func (o AuthUser) SessionLimit() (int64, error) { return integer(o.node, "session-limit") }

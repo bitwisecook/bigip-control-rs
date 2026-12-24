@@ -6,9 +6,9 @@
 package io.github.bitwisecook.bigip.model.net;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Target;
 
 /**
  * The changes to one <code>net/tunnels/tunnel</code> in a transaction. A setter sets a field, and a
@@ -22,11 +22,10 @@ public final class TunnelsTunnelEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public TunnelsTunnelEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public TunnelsTunnelEdit(Draft tx, Named<TunnelsTunnel> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,238 +42,375 @@ public final class TunnelsTunnelEdit extends Edit {
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public TunnelsTunnelEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: auto-lasthop. Default: <code>default</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAutoLasthop</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAutoLasthop(String value) {
-        change("auto-lasthop", value, "clearAutoLasthop");
+    public TunnelsTunnelEdit setAutoLasthop(String value) {
+        change("auto-lasthop", value);
+        return this;
     }
 
-    /** Clears <code>auto-lasthop</code>: the field takes its default. */
-    public void clearAutoLasthop() {
+    /**
+     * Clears <code>auto-lasthop</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearAutoLasthop() {
         clearField("auto-lasthop");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public TunnelsTunnelEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: idle-timeout. Default: <code>300</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIdleTimeout(long value) {
-        change("idle-timeout", Value.of(value));
+    public TunnelsTunnelEdit setIdleTimeout(long value) {
+        change("idle-timeout", value);
+        return this;
     }
 
-    /** Clears <code>idle-timeout</code>: the field takes its default. */
-    public void clearIdleTimeout() {
+    /**
+     * Clears <code>idle-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearIdleTimeout() {
         clearField("idle-timeout");
+        return this;
     }
 
     /**
      * Sets: if-index. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIfIndex(long value) {
-        change("if-index", Value.of(value));
+    public TunnelsTunnelEdit setIfIndex(long value) {
+        change("if-index", value);
+        return this;
     }
 
-    /** Clears <code>if-index</code>: the field takes its default. */
-    public void clearIfIndex() {
+    /**
+     * Clears <code>if-index</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearIfIndex() {
         clearField("if-index");
+        return this;
     }
 
     /**
      * Sets: key. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setKeyValue(long value) {
-        change("key", Value.of(value));
+    public TunnelsTunnelEdit setKey(long value) {
+        change("key", value);
+        return this;
     }
 
-    /** Clears <code>key</code>: the field takes its default. */
-    public void clearKey() {
+    /**
+     * Clears <code>key</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearKey() {
         clearField("key");
+        return this;
     }
 
     /**
      * Sets: local-address.
      *
-     * @param value the value. Null is refused: call <code>clearLocalAddress</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLocalAddress(String value) {
-        change("local-address", value, "clearLocalAddress");
+    public TunnelsTunnelEdit setLocalAddress(String value) {
+        change("local-address", value);
+        return this;
     }
 
-    /** Clears <code>local-address</code>: the field takes its default. */
-    public void clearLocalAddress() {
+    /**
+     * Clears <code>local-address</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearLocalAddress() {
         clearField("local-address");
+        return this;
     }
 
     /**
      * Sets: mode. Default: <code>bidirectional</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMode(String value) {
-        change("mode", value, "clearMode");
+    public TunnelsTunnelEdit setMode(String value) {
+        change("mode", value);
+        return this;
     }
 
-    /** Clears <code>mode</code>: the field takes its default. */
-    public void clearMode() {
+    /**
+     * Clears <code>mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearMode() {
         clearField("mode");
+        return this;
     }
 
     /**
      * Sets: mtu. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMtu(long value) {
-        change("mtu", Value.of(value));
+    public TunnelsTunnelEdit setMtu(long value) {
+        change("mtu", value);
+        return this;
     }
 
-    /** Clears <code>mtu</code>: the field takes its default. */
-    public void clearMtu() {
+    /**
+     * Clears <code>mtu</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearMtu() {
         clearField("mtu");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public TunnelsTunnelEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: profile.
      *
-     * @param value the value. Null is refused: call <code>clearProfile</code>
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
+     * @return this edit
      */
-    public void setProfile(String value) {
-        change("profile", value, "clearProfile");
+    public TunnelsTunnelEdit setProfile(Target value) {
+        change(
+                "profile",
+                value,
+                "net/tunnels/endpoint",
+                "net/tunnels/etherip",
+                "net/tunnels/fec",
+                "net/tunnels/fec-stat",
+                "net/tunnels/geneve",
+                "net/tunnels/gre",
+                "net/tunnels/ipip",
+                "net/tunnels/ipsec",
+                "net/tunnels/lw4o6",
+                "net/tunnels/map",
+                "net/tunnels/ppp",
+                "net/tunnels/tcp-forward",
+                "net/tunnels/tunnel",
+                "net/tunnels/v6rd",
+                "net/tunnels/vxlan",
+                "net/tunnels/wccp");
+        return this;
     }
 
-    /** Clears <code>profile</code>: the field takes its default. */
-    public void clearProfile() {
+    /**
+     * Clears <code>profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearProfile() {
         clearField("profile");
+        return this;
     }
 
     /**
      * Sets: remote-address.
      *
-     * @param value the value. Null is refused: call <code>clearRemoteAddress</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRemoteAddress(String value) {
-        change("remote-address", value, "clearRemoteAddress");
+    public TunnelsTunnelEdit setRemoteAddress(String value) {
+        change("remote-address", value);
+        return this;
     }
 
-    /** Clears <code>remote-address</code>: the field takes its default. */
-    public void clearRemoteAddress() {
+    /**
+     * Clears <code>remote-address</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearRemoteAddress() {
         clearField("remote-address");
+        return this;
     }
 
     /**
      * Sets: secondary-address.
      *
-     * @param value the value. Null is refused: call <code>clearSecondaryAddress</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSecondaryAddress(String value) {
-        change("secondary-address", value, "clearSecondaryAddress");
+    public TunnelsTunnelEdit setSecondaryAddress(String value) {
+        change("secondary-address", value);
+        return this;
     }
 
-    /** Clears <code>secondary-address</code>: the field takes its default. */
-    public void clearSecondaryAddress() {
+    /**
+     * Clears <code>secondary-address</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearSecondaryAddress() {
         clearField("secondary-address");
+        return this;
     }
 
     /**
      * Sets: tos. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTos</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTos(String value) {
-        change("tos", value, "clearTos");
+    public TunnelsTunnelEdit setTos(String value) {
+        change("tos", value);
+        return this;
     }
 
-    /** Clears <code>tos</code>: the field takes its default. */
-    public void clearTos() {
+    /**
+     * Clears <code>tos</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearTos() {
         clearField("tos");
+        return this;
     }
 
     /**
      * Sets: traffic-group.
      *
-     * @param value the value. Null is refused: call <code>clearTrafficGroup</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTrafficGroup(String value) {
-        change("traffic-group", value, "clearTrafficGroup");
+    public TunnelsTunnelEdit setTrafficGroup(String value) {
+        change("traffic-group", value);
+        return this;
     }
 
-    /** Clears <code>traffic-group</code>: the field takes its default. */
-    public void clearTrafficGroup() {
+    /**
+     * Clears <code>traffic-group</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearTrafficGroup() {
         clearField("traffic-group");
+        return this;
     }
 
     /**
      * Sets: transparent. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTransparent</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTransparent(String value) {
-        change("transparent", value, "clearTransparent");
+    public TunnelsTunnelEdit setTransparent(String value) {
+        change("transparent", value);
+        return this;
     }
 
-    /** Clears <code>transparent</code>: the field takes its default. */
-    public void clearTransparent() {
+    /**
+     * Clears <code>transparent</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearTransparent() {
         clearField("transparent");
+        return this;
     }
 
     /**
      * Sets: use-pmtu. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearUsePmtu</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUsePmtu(String value) {
-        change("use-pmtu", value, "clearUsePmtu");
+    public TunnelsTunnelEdit setUsePmtu(String value) {
+        change("use-pmtu", value);
+        return this;
     }
 
-    /** Clears <code>use-pmtu</code>: the field takes its default. */
-    public void clearUsePmtu() {
+    /**
+     * Clears <code>use-pmtu</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public TunnelsTunnelEdit clearUsePmtu() {
         clearField("use-pmtu");
+        return this;
     }
 }

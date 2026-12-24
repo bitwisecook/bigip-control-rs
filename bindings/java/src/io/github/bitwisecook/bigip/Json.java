@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-package io.github.bitwisecook.bigip.errors;
+package io.github.bitwisecook.bigip;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads and writes the JSON of an error record. An object gives a {@link Map}, an array a {@link List}, a
+ * Reads and writes the JSON of the native library. Only the packages of this binding use it. An object gives a {@link Map}, an array a {@link List}, a
  * number a {@link Long} or a {@link Double}, and {@code null} gives null.
  */
-final class Json {
+public final class Json {
     private final String text;
     private int at;
 
@@ -26,7 +26,7 @@ final class Json {
      * @return the value
      * @throws IllegalArgumentException if the text is not one JSON value
      */
-    static Object read(String text) {
+    public static Object read(String text) {
         var json = new Json(text);
         Object value = json.value();
         json.space();
@@ -40,7 +40,7 @@ final class Json {
      * @param value the value
      * @return the JSON text
      */
-    static String write(Object value) {
+    public static String write(Object value) {
         var out = new StringBuilder();
         write(value, out);
         return out.toString();

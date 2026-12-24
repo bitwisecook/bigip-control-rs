@@ -33,6 +33,8 @@ export interface NativeDetail {
   readonly status: number | null;
   readonly messageId: string | null;
   readonly text: string;
+  /** The name of the network error of this host, such as `ECONNREFUSED`, or null. `cause` has it as its `code`. */
+  readonly osError: string | null;
 }
 
 /** The name of the operation, such as `adaptor.commit`, and the IDs of the call and the attempt. */
@@ -476,6 +478,7 @@ function recordOf(fields: NativeError): ErrorRecord {
       status: (fields.nativeStatus ?? native.status ?? null) as number | null,
       messageId: textOrNull(native.message_id),
       text: textOrNull(native.text) ?? "",
+      osError: textOrNull(native.os_error),
     }),
     attempts: attemptsOf(detail.attempts),
     run: run === null ? null : Object.freeze({ id: run }),
@@ -487,6 +490,11 @@ function recordOf(fields: NativeError): ErrorRecord {
       Object.freeze([name, error ? makeError({ record: error }) : null] as const))),
     cause: fields.cause ? recordIn(fields.cause) : detail.cause ? { record: detail.cause } : null,
   });
+}
+
+/** The error that Node.js gives for the same failure, for a program that reads `error.cause.code`, as with `fetch`. */
+function networkError(code: string, device: DeviceRef | null): Error & { readonly code: string } {
+  return Object.assign(new Error(device === null ? code : `${code} ${device.authority}`), { code });
 }
 
 // The codes of the class `invalid` for a value out of range: native-types.md gives `RangeError` for a value that
@@ -504,6 +512,8 @@ export function makeError(fields: NativeError, options?: ErrorOptions, failure?:
     if (record.cause !== null) options = { ...options, cause: makeError(record.cause, undefined, failure) };
     else if (failure && [record.code, record.lastAttempt?.code].includes(failure.code)) {
       options = { ...options, cause: failure.error };
+    } else if (record.native.osError !== null) {
+      options = { ...options, cause: networkError(record.native.osError, record.device) };
     }
   }
   return errorOf(record, options);

@@ -149,11 +149,15 @@ export class ApplicationAplScript extends $kinds.KindObject<
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
   /** signing-key. */
-  get signingKey(): string | null;
+  get signingKey(): FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** total-signing-status. Default: `init`. The device sets it. */
   get totalSigningStatus(): string | null;
   /** verification-status. Default: `none`. The device sets it. */
   get verificationStatus(): string | null;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -237,11 +241,13 @@ export class ApplicationTemplate extends $kinds.KindObject<
   /** requires-bigip-version-min. */
   get requiresBigipVersionMin(): string | null;
   /** requires-modules. */
-  get requiresModules(): string | null;
+  get requiresModules(): readonly string[] | null;
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
   /** signing-key. */
-  get signingKey(): string | null;
+  get signingKey(): FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** tmpl-checksum. */
   get tmplChecksum(): string | null;
   /** tmpl-signature. */
@@ -259,13 +265,19 @@ export class ApplicationTemplate extends $kinds.KindObject<
 /**
  * sys/application/template/actions.
  *
- * Kind `sys/application/template/actions`. Access: refer.
+ * Kind `sys/application/template/actions`. Access: read.
  */
 export class ApplicationTemplateAction extends $kinds.KindObject<
   "sys/application/template/actions"
 > {
   static readonly KIND: "sys/application/template/actions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** html-help. */
+  get htmlHelp(): string | null;
+  /** implementation. */
+  get implementation(): string | null;
+  /** presentation. */
+  get presentation(): string | null;
 }
 
 /**
@@ -507,7 +519,9 @@ export class CryptoCaBundleManager extends $kinds.KindObject<
   /** time-out. Default: `8`. */
   get timeOut(): number | null;
   /** trusted-ca-bundle. */
-  get trustedCaBundle(): string | null;
+  get trustedCaBundle(): FileSslCert | null;
+  /** The full path that `trustedCaBundle` gives, also if the load did not read the object. */
+  get trustedCaBundleName(): string | null;
   /** update-interval. Default: `0`. */
   get updateInterval(): number | null;
   /** update-now. Default: `no`. */
@@ -518,6 +532,8 @@ export class CryptoCaBundleManager extends $kinds.KindObject<
   get excludeBundle(): $kinds.Links<FileSslCert>;
   /** include-bundle. */
   get includeBundle(): $kinds.Links<FileSslCert>;
+  /** include-url. */
+  get includeUrl(): readonly string[] | null;
 }
 
 /**
@@ -564,6 +580,8 @@ export class CryptoCert extends $kinds.KindObject<
   get subjectAlternativeName(): string | null;
   /** cert-validators. */
   get certValidators(): string | null;
+  /** fingerprint. */
+  get fingerprint(): string | null;
 }
 
 /**
@@ -1240,6 +1258,8 @@ export class DiagsIhealth extends $kinds.KindObject<
   get password(): never;
   /** user. */
   get user(): string | null;
+  /** no-ihealth. */
+  get noIhealth(): string | null;
 }
 
 /**
@@ -1530,6 +1550,12 @@ export class EcmConfig extends $kinds.KindObject<
   get transportManagerMaxConnections(): number | null;
   /** user-name. */
   get userName(): string | null;
+  /** nodes-dyn-disc. */
+  get nodesDynDisc(): string | null;
+  /** nodes-dyn-disc-upd. */
+  get nodesDynDiscUpd(): string | null;
+  /** tenant-id. */
+  get tenantId(): string | null;
 }
 
 /**
@@ -2649,6 +2675,18 @@ export class GlobalSettings extends $kinds.KindObject<
   get quietBoot(): string | null;
   /** username-prompt. */
   get usernamePrompt(): string | null;
+  /** gui-audit. */
+  get guiAudit(): string | null;
+  /** gui-expired-cert-alert. */
+  get guiExpiredCertAlert(): string | null;
+  /** ssh-max-session-limit. */
+  get sshMaxSessionLimit(): number | null;
+  /** ssh-max-session-limit-per-user. */
+  get sshMaxSessionLimitPerUser(): number | null;
+  /** ssh-root-session-limit. */
+  get sshRootSessionLimit(): string | null;
+  /** ssh-session-limit. */
+  get sshSessionLimit(): string | null;
 }
 
 /**
@@ -2720,7 +2758,7 @@ export class Httpd extends $kinds.KindObject<
   static readonly KIND: "sys/httpd";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
   /** auth-name. */
   get authName(): string | null;
   /** auth-pam-dashboard-timeout. */
@@ -2789,6 +2827,22 @@ export class Httpd extends $kinds.KindObject<
   get sslVerifyClient(): string | null;
   /** ssl-verify-depth. */
   get sslVerifyDepth(): number | null;
+  /** api-ratelimit. */
+  get apiRatelimit(): number | null;
+  /** api-ratelimit-errcode. */
+  get apiRatelimitErrcode(): number | null;
+  /** api-requestlimit. */
+  get apiRequestlimit(): number | null;
+  /** max-connections-per-client. */
+  get maxConnectionsPerClient(): number | null;
+  /** max-workers. */
+  get maxWorkers(): number | null;
+  /** mpm-type. */
+  get mpmType(): string | null;
+  /** request-timeout. */
+  get requestTimeout(): number | null;
+  /** ssl-ocsp-use-request-nonce. */
+  get sslOcspUseRequestNonce(): string | null;
 }
 
 /**
@@ -3010,7 +3064,7 @@ export class IcontrolSoap extends $kinds.KindObject<
   static readonly KIND: "sys/icontrol-soap";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
 }
 
 /**
@@ -3540,7 +3594,7 @@ export class ManagementDhcp extends $kinds.KindObject<
   /** hostname. */
   get hostname(): string | null;
   /** request-options. */
-  get requestOptions(): string | null;
+  get requestOptions(): readonly string[] | null;
   /** send-options. */
   get sendOptions(): string | null;
 }
@@ -3601,6 +3655,8 @@ export class ManagementOvsdb extends $kinds.KindObject<
   get tunnelLocalAddress(): string | null;
   /** tunnel-maintenance-mode. Default: `active`. */
   get tunnelMaintenanceMode(): string | null;
+  /** bfd-disabled. */
+  get bfdDisabled(): boolean | null;
 }
 
 /**
@@ -4318,11 +4374,11 @@ export class Snmp extends $kinds.KindObject<
   static readonly KIND: "sys/snmp";
   static readonly ACCESS: "read";
   /** agent-addresses. */
-  get agentAddresses(): string | null;
+  get agentAddresses(): readonly string[] | null;
   /** agent-trap. */
   get agentTrap(): string | null;
   /** allowed-addresses. */
-  get allowedAddresses(): string | null;
+  get allowedAddresses(): readonly string[] | null;
   /** auth-trap. */
   get authTrap(): string | null;
   /** bigip-traps. */
@@ -4748,7 +4804,7 @@ export class Sshd extends $kinds.KindObject<
   static readonly KIND: "sys/sshd";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
   /** banner. */
   get banner(): string | null;
   /** banner-text. */

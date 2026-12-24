@@ -202,7 +202,9 @@ func (CmDevice) Kind() string { return KindCmDevice }
 func (o CmDevice) Ref() Ref[CmDevice] { return Ref[CmDevice]{o.NativeKey()} }
 
 // ActiveModules returns active-modules. active-modules.
-func (o CmDevice) ActiveModules() (string, error) { return text(o.node, "active-modules") }
+func (o CmDevice) ActiveModules() ([]string, error) {
+	return list(o.node, "active-modules", asWord[string])
+}
 
 // AppService returns app-service. app-service.
 func (o CmDevice) AppService() (string, error) { return text(o.node, "app-service") }
@@ -213,8 +215,11 @@ func (o CmDevice) BaseMAC() (string, error) { return text(o.node, "base-mac") }
 // Build returns build. build.
 func (o CmDevice) Build() (string, error) { return text(o.node, "build") }
 
-// Cert returns cert. cert.
-func (o CmDevice) Cert() (string, error) { return text(o.node, "cert") }
+// CertLink returns the link of [CmDevice.Cert] with its state.
+func (o CmDevice) CertLink() Link[CmCert] { return linkOf[CmCert](o.node, "cert") }
+
+// Cert follows the link cert. cert.
+func (o CmDevice) Cert() (CmCert, error) { return o.CertLink().Get() }
 
 // ChassisID returns chassis-id. chassis-id.
 func (o CmDevice) ChassisID() (string, error) { return text(o.node, "chassis-id") }
@@ -249,8 +254,11 @@ func (o CmDevice) Hostname() (string, error) { return text(o.node, "hostname") }
 // InactiveModules returns inactive-modules. inactive-modules.
 func (o CmDevice) InactiveModules() (string, error) { return text(o.node, "inactive-modules") }
 
-// Key returns key. key.
-func (o CmDevice) Key() (string, error) { return text(o.node, "key") }
+// KeyLink returns the link of [CmDevice.Key] with its state.
+func (o CmDevice) KeyLink() Link[CmKey] { return linkOf[CmKey](o.node, "key") }
+
+// Key follows the link key. key.
+func (o CmDevice) Key() (CmKey, error) { return o.KeyLink().Get() }
 
 // Location returns location. location.
 func (o CmDevice) Location() (string, error) { return text(o.node, "location") }
@@ -277,7 +285,9 @@ func (o CmDevice) MulticastIP() (string, error) { return text(o.node, "multicast
 func (o CmDevice) MulticastPort() (int64, error) { return integer(o.node, "multicast-port") }
 
 // OptionalModules returns optional-modules. optional-modules.
-func (o CmDevice) OptionalModules() (string, error) { return text(o.node, "optional-modules") }
+func (o CmDevice) OptionalModules() ([]string, error) {
+	return list(o.node, "optional-modules", asWord[string])
+}
 
 // TmPartition returns tm-partition. tm-partition.
 func (o CmDevice) TmPartition() (string, error) { return text(o.node, "tm-partition") }
@@ -292,7 +302,9 @@ func (o CmDevice) Product() (string, error) { return text(o.node, "product") }
 func (o CmDevice) SelfDevice() (string, error) { return text(o.node, "self-device") }
 
 // TimeLimitedModules returns time-limited-modules. time-limited-modules.
-func (o CmDevice) TimeLimitedModules() (string, error) { return text(o.node, "time-limited-modules") }
+func (o CmDevice) TimeLimitedModules() ([]string, error) {
+	return list(o.node, "time-limited-modules", asWord[string])
+}
 
 // TimeZone returns time-zone. time-zone.
 func (o CmDevice) TimeZone() (string, error) { return text(o.node, "time-zone") }
@@ -302,6 +314,12 @@ func (o CmDevice) UnicastAddress() (string, error) { return text(o.node, "unicas
 
 // Version returns version. version.
 func (o CmDevice) Version() (string, error) { return text(o.node, "version") }
+
+// AlternateIP returns alternate-ip. alternate-ip.
+func (o CmDevice) AlternateIP() (string, error) { return text(o.node, "alternate-ip") }
+
+// MgmtUnicastMode returns mgmt-unicast-mode. mgmt-unicast-mode.
+func (o CmDevice) MgmtUnicastMode() (string, error) { return text(o.node, "mgmt-unicast-mode") }
 
 // CmDeviceGroup is an object of the kind cm/device-group.
 //
@@ -615,17 +633,28 @@ func (o CmTrustDomain) Ref() Ref[CmTrustDomain] { return Ref[CmTrustDomain]{o.Na
 // AppService returns app-service. app-service.
 func (o CmTrustDomain) AppService() (string, error) { return text(o.node, "app-service") }
 
-// CACert returns ca-cert. ca-cert.
-func (o CmTrustDomain) CACert() (string, error) { return text(o.node, "ca-cert") }
+// CACertLink returns the link of [CmTrustDomain.CACert] with its state.
+func (o CmTrustDomain) CACertLink() Link[CmCert] { return linkOf[CmCert](o.node, "ca-cert") }
 
-// CACertBundle returns ca-cert-bundle. ca-cert-bundle.
-func (o CmTrustDomain) CACertBundle() (string, error) { return text(o.node, "ca-cert-bundle") }
+// CACert follows the link ca-cert. ca-cert.
+func (o CmTrustDomain) CACert() (CmCert, error) { return o.CACertLink().Get() }
+
+// CACertBundleLink returns the link of [CmTrustDomain.CACertBundle] with its state.
+func (o CmTrustDomain) CACertBundleLink() Link[CmCert] {
+	return linkOf[CmCert](o.node, "ca-cert-bundle")
+}
+
+// CACertBundle follows the link ca-cert-bundle. ca-cert-bundle.
+func (o CmTrustDomain) CACertBundle() (CmCert, error) { return o.CACertBundleLink().Get() }
 
 // CADevices returns ca-devices. ca-devices.
 func (o CmTrustDomain) CADevices() (string, error) { return text(o.node, "ca-devices") }
 
-// CAKey returns ca-key. ca-key.
-func (o CmTrustDomain) CAKey() (string, error) { return text(o.node, "ca-key") }
+// CAKeyLink returns the link of [CmTrustDomain.CAKey] with its state.
+func (o CmTrustDomain) CAKeyLink() Link[CmKey] { return linkOf[CmKey](o.node, "ca-key") }
+
+// CAKey follows the link ca-key. ca-key.
+func (o CmTrustDomain) CAKey() (CmKey, error) { return o.CAKeyLink().Get() }
 
 // Devices returns devices. devices.
 func (o CmTrustDomain) Devices() (string, error) { return text(o.node, "devices") }
@@ -663,8 +692,13 @@ func (o CmTrustDomain) Signature() (string, error) { return text(o.node, "signat
 // Status returns status. status. Default: not-set.
 func (o CmTrustDomain) Status() (string, error) { return text(o.node, "status") }
 
-// TrustGroup returns trust-group. trust-group.
-func (o CmTrustDomain) TrustGroup() (string, error) { return text(o.node, "trust-group") }
+// TrustGroupLink returns the link of [CmTrustDomain.TrustGroup] with its state.
+func (o CmTrustDomain) TrustGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "trust-group")
+}
+
+// TrustGroup follows the link trust-group. trust-group.
+func (o CmTrustDomain) TrustGroup() (CmDeviceGroup, error) { return o.TrustGroupLink().Get() }
 
 // Username returns username. username.
 func (o CmTrustDomain) Username() (string, error) { return text(o.node, "username") }

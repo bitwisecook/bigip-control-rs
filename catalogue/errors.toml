@@ -1353,6 +1353,12 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.read.quotation-mark"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.recovery.driver"
 facts = { class = "unsupported", advice = "never", template = "the {driver} driver carries this change, and the device does not have it" }
 

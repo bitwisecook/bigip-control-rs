@@ -1,0 +1,24 @@
+#TMSH-VERSION: 21.1.0
+
+ltm profile http /Common/two-words {
+    defaults-from /Common/http
+    encrypt-cookies { session basket }
+}
+ltm profile http /Common/one-word {
+    defaults-from /Common/http
+    encrypt-cookies { session }
+}
+ltm profile http /Common/no-word {
+    defaults-from /Common/http
+    encrypt-cookies none
+}
+ltm profile http2 /Common/modes {
+    activation-modes { alpn h3 }
+    defaults-from /Common/http2
+}
+ltm message-routing diameter profile session /Common/peer {
+    array-acct-application-id { 3 4 }
+}
+sys sshd {
+    allow { 10.0.0.0/8 192.0.2.5 ALL }
+}

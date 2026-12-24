@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * apm/resource/app-tunnel/apps.
  *
  * <p>Kind <code>apm/resource/app-tunnel/apps</code>. Access: refer.
  */
-public final class ResourceAppTunnelApp extends TypedObject {
+public final class ResourceAppTunnelApp extends TypedObject implements Named<ResourceAppTunnelApp> {
     /** The kind. */
     public static final String KIND = "apm/resource/app-tunnel/apps";
 
@@ -25,22 +24,13 @@ public final class ResourceAppTunnelApp extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceAppTunnelApp(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ResourceAppTunnelApp> allIn(View view) {
-        return all(view, KIND, ResourceAppTunnelApp::new);
+    public ResourceAppTunnelApp(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

@@ -6,8 +6,9 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>asm/policy/section</code> in a transaction. A setter sets a field, and a
@@ -21,11 +22,10 @@ public final class PolicySectionEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicySectionEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicySectionEdit(Draft tx, Named<PolicySection> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,56 +42,131 @@ public final class PolicySectionEdit extends Edit {
     /**
      * Sets: Section. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicySectionEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicySectionEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Inheritance. A parent policy sets it.
      *
-     * @param value the value. Null is refused: call <code>clearParentInheritanceStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setParentInheritanceStatus(String value) {
-        change("parent-inheritance-status", value, "clearParentInheritanceStatus");
+    public PolicySectionEdit setParentInheritanceStatus(
+            PolicySection.ParentInheritanceStatus value) {
+        change("parent-inheritance-status", value);
+        return this;
     }
 
-    /** Clears <code>parent-inheritance-status</code>: the field takes its default. */
-    public void clearParentInheritanceStatus() {
+    /**
+     * Clears <code>parent-inheritance-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicySectionEdit clearParentInheritanceStatus() {
         clearField("parent-inheritance-status");
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance. A parent policy sets it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicySectionEdit setParentInheritanceStatus(
+            ValueOrText<PolicySection.ParentInheritanceStatus> value) {
+        change("parent-inheritance-status", value);
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance. A parent policy sets it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicySectionEdit setParentInheritanceStatus(String value) {
+        change("parent-inheritance-status", value);
+        return this;
     }
 
     /**
      * Sets: Inheritance in the child policy. A child policy sets it.
      *
-     * @param value the value. Null is refused: call <code>clearChildInheritanceStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setChildInheritanceStatus(String value) {
-        change("child-inheritance-status", value, "clearChildInheritanceStatus");
+    public PolicySectionEdit setChildInheritanceStatus(PolicySection.ChildInheritanceStatus value) {
+        change("child-inheritance-status", value);
+        return this;
     }
 
-    /** Clears <code>child-inheritance-status</code>: the field takes its default. */
-    public void clearChildInheritanceStatus() {
+    /**
+     * Clears <code>child-inheritance-status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicySectionEdit clearChildInheritanceStatus() {
         clearField("child-inheritance-status");
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance in the child policy. A child policy sets it.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicySectionEdit setChildInheritanceStatus(
+            ValueOrText<PolicySection.ChildInheritanceStatus> value) {
+        change("child-inheritance-status", value);
+        return this;
+    }
+
+    /**
+     * Sets: Inheritance in the child policy. A child policy sets it.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicySectionEdit setChildInheritanceStatus(String value) {
+        change("child-inheritance-status", value);
+        return this;
     }
 
     /**
      * Sets: Comment. Only a child policy has it.
      *
-     * @param value the value. Null is refused: call <code>clearComment</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setComment(String value) {
-        change("comment", value, "clearComment");
+    public PolicySectionEdit setComment(String value) {
+        change("comment", value);
+        return this;
     }
 
-    /** Clears <code>comment</code>: the field takes its default. */
-    public void clearComment() {
+    /**
+     * Clears <code>comment</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicySectionEdit clearComment() {
         clearField("comment");
+        return this;
     }
 }

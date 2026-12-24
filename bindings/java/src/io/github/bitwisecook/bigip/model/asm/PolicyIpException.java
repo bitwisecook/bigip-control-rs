@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>asm/policy/ip-exception</code>. Access: manage.
  */
-public final class PolicyIpException extends TypedObject {
+public final class PolicyIpException extends TypedObject implements Named<PolicyIpException> {
     /** The kind. */
     public static final String KIND = "asm/policy/ip-exception";
 
@@ -26,30 +28,22 @@ public final class PolicyIpException extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyIpException(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyIpException> allIn(View view) {
-        return all(view, KIND, PolicyIpException::new);
+    public PolicyIpException(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * IP address. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> address() {
         return readText("address");
@@ -58,8 +52,9 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Netmask. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> mask() {
         return readText("mask");
@@ -68,8 +63,9 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -78,18 +74,20 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Block this IP address. Default: <code>policy-default</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> blockRequests() {
-        return readText("block-requests");
+    public Optional<ValueOrText<BlockRequests>> blockRequests() {
+        return readOpenWord("block-requests", BlockRequests.values());
     }
 
     /**
      * Ignore in anomaly detection. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ignoreAnomalies() {
         return readFlag("ignore-anomalies");
@@ -98,8 +96,9 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Ignore the IP address intelligence. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> ignoreIpReputation() {
         return readFlag("ignore-ip-reputation");
@@ -108,8 +107,9 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Never learn the traffic. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> neverLearnRequests() {
         return readFlag("never-learn-requests");
@@ -118,8 +118,9 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Never log the traffic. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> neverLogRequests() {
         return readFlag("never-log-requests");
@@ -128,10 +129,33 @@ public final class PolicyIpException extends TypedObject {
     /**
      * Policy Builder trusted IP address. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> trustedByPolicyBuilder() {
         return readFlag("trusted-by-policy-builder");
+    }
+
+    /** The words of <code>block-requests</code>. */
+    public enum BlockRequests implements Word {
+        /** <code>policy-default</code>. */
+        POLICY_DEFAULT("policy-default"),
+        /** <code>never</code>. */
+        NEVER("never"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        ;
+
+        private final String text;
+
+        BlockRequests(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

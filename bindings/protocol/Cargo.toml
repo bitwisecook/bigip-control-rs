@@ -19,7 +19,7 @@ ssh = ["bigip-control/ssh"]
 base64.workspace = true
 bigip-adaptor.workspace = true
 bigip-conf-tree.workspace = true
-bigip-control.workspace = true
+bigip-control = { workspace = true, features = ["document-types"] }
 bigip-driver-rest.workspace = true
 bigip-object.workspace = true
 bigip-transport.workspace = true

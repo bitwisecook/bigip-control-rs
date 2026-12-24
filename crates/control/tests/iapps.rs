@@ -942,6 +942,8 @@ fn a_person_ends_a_create_in_doubt_after_a_review() {
     let status = case.close(&review.digest).unwrap();
     assert_eq!(status.state, "in-doubt");
     assert_eq!(status.closed.unwrap().digest, review.digest);
+    let again = case.run().review(&Call::new()).unwrap_err();
+    assert!(again.problem().message.contains("was closed already"));
 
     // The result is still not known, and the request is not sent again.
     let outcome = case.run().outcome(&call).unwrap_err();

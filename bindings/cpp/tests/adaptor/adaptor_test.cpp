@@ -30,7 +30,7 @@ static const std::string WEB2 = "/P/web2:8443";
 
 static_assert(!std::is_copy_constructible_v<bigip::Adaptor> && std::is_move_constructible_v<bigip::Adaptor>);
 static_assert(!std::is_copy_constructible_v<bigip::Transaction> && std::is_move_constructible_v<bigip::Transaction>);
-static_assert(!std::is_copy_constructible_v<bigip::Run> && !std::is_copy_constructible_v<bigip::View>);
+static_assert(!std::is_copy_constructible_v<bigip::Run> && std::is_copy_constructible_v<bigip::View>);
 static_assert(!std::is_copy_constructible_v<bigip::Prepared> && std::is_move_constructible_v<bigip::Prepared>);
 static_assert(std::is_base_of_v<std::invalid_argument, bigip::invalid_error>);
 static_assert(std::is_base_of_v<bigip::error, bigip::invalid_error>);

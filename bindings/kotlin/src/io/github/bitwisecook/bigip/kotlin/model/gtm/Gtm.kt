@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.gtm
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.gtm.Datacenter
 import io.github.bitwisecook.bigip.model.gtm.DistributedApp
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsGeneral
@@ -534,12 +537,12 @@ val Listener.profiles: String?
     get() = profiles().orElse(null)
 
 /** rules. */
-val Listener.rules: List<String>?
-    get() = rules().orElse(null)
+val Listener.rules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = rules()
 
 /** vlans. */
-val Listener.vlans: List<String>?
-    get() = vlans().orElse(null)
+val Listener.vlans: Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = vlans()
 
 /** context. Default: `all`. */
 val ListenerProfile.context: String?
@@ -966,8 +969,8 @@ val MonitorHttps.interval: Long?
     get() = interval().orNull()
 
 /** key. */
-val MonitorHttps.keyValue: String?
-    get() = keyValue().orElse(null)
+val MonitorHttps.key: String?
+    get() = key().orElse(null)
 
 /** tm-partition. */
 val MonitorHttps.tmPartition: String?
@@ -1810,8 +1813,8 @@ val MonitorSip.interval: Long?
     get() = interval().orNull()
 
 /** key. */
-val MonitorSip.keyValue: String?
-    get() = keyValue().orElse(null)
+val MonitorSip.key: String?
+    get() = key().orElse(null)
 
 /** mode. */
 val MonitorSip.mode: String?
@@ -2390,8 +2393,8 @@ val Persist.destination: String?
     get() = destination().orElse(null)
 
 /** key. */
-val Persist.keyValue: String?
-    get() = keyValue().orElse(null)
+val Persist.key: String?
+    get() = key().orElse(null)
 
 /** level. Default: `datacenter`. */
 val Persist.level: String?
@@ -3265,33 +3268,44 @@ val Rule.tmPartition: String?
 val Rule.when_: String?
     get() = `when`().orElse(null)
 
-/** Returns the edit of a `gtm/rule` in this transaction. No I/O. */
-fun Transaction.edit(target: Rule): RuleEdit = edit(target.key(), ::RuleEdit)
+/** Edits a `gtm/rule` in this transaction, in a block or with the edit that it returns. No I/O. */
+fun Transaction.edit(target: Named<Rule>, block: RuleEdit.() -> Unit = {}): RuleEdit =
+    RuleEdit(draft, target).apply(block)
 
 /** Definition. */
 var RuleEdit.definition: String
-    get() = writeOnly("definition")
-    set(value) = setDefinition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("definition")
+    set(value) {
+        setDefinition(value)
+    }
 
 /** app-service. */
 var RuleEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** check. */
 var RuleEdit.check: String
-    get() = writeOnly("check")
-    set(value) = setCheck(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("check")
+    set(value) {
+        setCheck(value)
+    }
 
 /** tm-partition. */
 var RuleEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** when. */
 var RuleEdit.when_: String
-    get() = writeOnly("when")
-    set(value) = setWhen(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("when")
+    set(value) {
+        setWhen(value)
+    }
 
 /** app-service. */
 val Server.appService: String?
@@ -3566,8 +3580,8 @@ val WideipA.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipA.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipA.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
 val WideipA.pools: Map<String, WideipAPool>
@@ -3654,8 +3668,8 @@ val WideipAaaa.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipAaaa.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipAaaa.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
 val WideipAaaa.pools: Map<String, WideipAaaaPool>
@@ -3742,8 +3756,8 @@ val WideipCname.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipCname.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipCname.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
 val WideipCname.pools: Map<String, WideipCnamePool>
@@ -3842,8 +3856,8 @@ val WideipMx.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipMx.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipMx.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
 val WideipMx.pools: Map<String, WideipMxPool>
@@ -3930,8 +3944,8 @@ val WideipNaptr.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipNaptr.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipNaptr.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
 val WideipNaptr.pools: Map<String, WideipNaptrPool>
@@ -4018,8 +4032,8 @@ val WideipSrv.undefined: String?
     get() = undefined().orElse(null)
 
 /** rules. */
-val WideipSrv.rules: List<String>?
-    get() = rules().orElse(null)
+val WideipSrv.rules: Links<Rule>
+    get() = rules()
 
 /** pools. */
 val WideipSrv.pools: Map<String, WideipSrvPool>

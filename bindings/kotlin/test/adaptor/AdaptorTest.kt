@@ -120,7 +120,7 @@ suspend fun aLoadAndATransactionBlock() {
             check(device.authority == "east-a")
             val pool = device.key("ltm/pool", POOL)
             val view = device.load(pool)
-            val observed = view.get(pool).orElseThrow()
+            val observed = view.observation(pool).orElseThrow()
             check(observed.presence() == Presence.PRESENT)
             check(observed.parts().values.first().value("ratio").orElseThrow() == Value.Number(2))
 
@@ -167,7 +167,7 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
             check(web3 != device.key("ltm/pool", "/P/other").part(web3.kind(), web3.name()))
 
             // The key of a part from a view names the same member.
-            val web1 = device.load(pool).get(pool).orElseThrow().parts().getValue(WEB1).key()
+            val web1 = device.load(pool).observation(pool).orElseThrow().parts().getValue(WEB1).key()
             check(web1 == pool.part("ltm/pool/members", WEB1))
             device.transaction("members-1") {
                 add(web3, mapOf("ratio" to Value.Number(5)))
@@ -177,7 +177,7 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
                 check(commit().committed)
             }
             check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
-            check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
+            check(device.load(pool).observation(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
         }
     }
 }
@@ -371,7 +371,7 @@ suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
 
             // The first driver answers, and gives each field that it reads.
             val view = device.load(pool)
-            val observed = view.get(pool).orElseThrow()
+            val observed = view.observation(pool).orElseThrow()
             check(observed.source() == "tmsh") { observed.source() }
             val name = observed.fields().keys.first()
             check(observed.sourceOf(name) == "tmsh")
@@ -509,7 +509,7 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
         suspend fun presence(authority: String): Presence {
             val device = adaptor.device(authority)
             val pool = device.key("ltm/pool", "/Common/web_pool")
-            return device.load(pool).get(pool).orElseThrow().presence()
+            return device.load(pool).observation(pool).orElseThrow().presence()
         }
         check(presence("plain") == Presence.PRESENT)
         check(expect<BigipException> { presence("wrong") }.code() == "bigip.archive.format")

@@ -9,7 +9,7 @@ package objects
 //
 // live-update/asm-attack-signatures/installations.
 //
-// Kind live-update/asm-attack-signatures/installations. Access: refer.
+// Kind live-update/asm-attack-signatures/installations. Access: read.
 type LiveUpdateASMAttackSignaturesInstallations struct{ node }
 
 // KindLiveUpdateASMAttackSignaturesInstallations is the kind of [LiveUpdateASMAttackSignaturesInstallations], for a load.
@@ -25,11 +25,29 @@ func (o LiveUpdateASMAttackSignaturesInstallations) Ref() Ref[LiveUpdateASMAttac
 	return Ref[LiveUpdateASMAttackSignaturesInstallations]{o.NativeKey()}
 }
 
+// ID returns id. id.
+func (o LiveUpdateASMAttackSignaturesInstallations) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o LiveUpdateASMAttackSignaturesInstallations) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// LoadDateTime returns load-date-time. load-date-time.
+func (o LiveUpdateASMAttackSignaturesInstallations) LoadDateTime() (string, error) {
+	return text(o.node, "load-date-time")
+}
+
+// Status returns status. status.
+func (o LiveUpdateASMAttackSignaturesInstallations) Status() (string, error) {
+	return text(o.node, "status")
+}
+
 // LiveUpdateASMAttackSignaturesUpdateFiles is an object of the kind live-update/asm-attack-signatures/update-files.
 //
 // live-update/asm-attack-signatures/update-files.
 //
-// Kind live-update/asm-attack-signatures/update-files. Access: refer.
+// Kind live-update/asm-attack-signatures/update-files. Access: read.
 type LiveUpdateASMAttackSignaturesUpdateFiles struct{ node }
 
 // KindLiveUpdateASMAttackSignaturesUpdateFiles is the kind of [LiveUpdateASMAttackSignaturesUpdateFiles], for a load.
@@ -45,11 +63,42 @@ func (o LiveUpdateASMAttackSignaturesUpdateFiles) Ref() Ref[LiveUpdateASMAttackS
 	return Ref[LiveUpdateASMAttackSignaturesUpdateFiles]{o.NativeKey()}
 }
 
+// CreateDateTime returns create-date-time. create-date-time.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) CreateDateTime() (string, error) {
+	return text(o.node, "create-date-time")
+}
+
+// Filename returns filename. filename.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) Filename() (string, error) {
+	return text(o.node, "filename")
+}
+
+// ID returns id. id.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) ID() (string, error) { return text(o.node, "id") }
+
+// IsFileAvailable returns is-file-available. is-file-available.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) IsFileAvailable() (bool, error) {
+	return flag(o.node, "is-file-available")
+}
+
+// IsFileManuallyUploaded returns is-file-manually-uploaded. is-file-manually-uploaded.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) IsFileManuallyUploaded() (bool, error) {
+	return flag(o.node, "is-file-manually-uploaded")
+}
+
+// IsGenesis returns is-genesis. is-genesis.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) IsGenesis() (bool, error) {
+	return flag(o.node, "is-genesis")
+}
+
+// Md5 returns md5. md5.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) Md5() (string, error) { return text(o.node, "md5") }
+
 // LiveUpdateBehavioralWAFInstallations is an object of the kind live-update/behavioral-waf/installations.
 //
 // live-update/behavioral-waf/installations.
 //
-// Kind live-update/behavioral-waf/installations. Access: refer.
+// Kind live-update/behavioral-waf/installations. Access: read.
 type LiveUpdateBehavioralWAFInstallations struct{ node }
 
 // KindLiveUpdateBehavioralWAFInstallations is the kind of [LiveUpdateBehavioralWAFInstallations], for a load.
@@ -65,11 +114,27 @@ func (o LiveUpdateBehavioralWAFInstallations) Ref() Ref[LiveUpdateBehavioralWAFI
 	return Ref[LiveUpdateBehavioralWAFInstallations]{o.NativeKey()}
 }
 
+// ID returns id. id.
+func (o LiveUpdateBehavioralWAFInstallations) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o LiveUpdateBehavioralWAFInstallations) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// LoadDateTime returns load-date-time. load-date-time.
+func (o LiveUpdateBehavioralWAFInstallations) LoadDateTime() (string, error) {
+	return text(o.node, "load-date-time")
+}
+
+// Status returns status. status.
+func (o LiveUpdateBehavioralWAFInstallations) Status() (string, error) { return text(o.node, "status") }
+
 // LiveUpdateBehavioralWAFUpdateFiles is an object of the kind live-update/behavioral-waf/update-files.
 //
 // live-update/behavioral-waf/update-files.
 //
-// Kind live-update/behavioral-waf/update-files. Access: refer.
+// Kind live-update/behavioral-waf/update-files. Access: read.
 type LiveUpdateBehavioralWAFUpdateFiles struct{ node }
 
 // KindLiveUpdateBehavioralWAFUpdateFiles is the kind of [LiveUpdateBehavioralWAFUpdateFiles], for a load.
@@ -85,11 +150,42 @@ func (o LiveUpdateBehavioralWAFUpdateFiles) Ref() Ref[LiveUpdateBehavioralWAFUpd
 	return Ref[LiveUpdateBehavioralWAFUpdateFiles]{o.NativeKey()}
 }
 
+// CreateDateTime returns create-date-time. create-date-time.
+func (o LiveUpdateBehavioralWAFUpdateFiles) CreateDateTime() (string, error) {
+	return text(o.node, "create-date-time")
+}
+
+// Filename returns filename. filename.
+func (o LiveUpdateBehavioralWAFUpdateFiles) Filename() (string, error) {
+	return text(o.node, "filename")
+}
+
+// ID returns id. id.
+func (o LiveUpdateBehavioralWAFUpdateFiles) ID() (string, error) { return text(o.node, "id") }
+
+// IsFileAvailable returns is-file-available. is-file-available.
+func (o LiveUpdateBehavioralWAFUpdateFiles) IsFileAvailable() (bool, error) {
+	return flag(o.node, "is-file-available")
+}
+
+// IsFileManuallyUploaded returns is-file-manually-uploaded. is-file-manually-uploaded.
+func (o LiveUpdateBehavioralWAFUpdateFiles) IsFileManuallyUploaded() (bool, error) {
+	return flag(o.node, "is-file-manually-uploaded")
+}
+
+// IsGenesis returns is-genesis. is-genesis.
+func (o LiveUpdateBehavioralWAFUpdateFiles) IsGenesis() (bool, error) {
+	return flag(o.node, "is-genesis")
+}
+
+// Md5 returns md5. md5.
+func (o LiveUpdateBehavioralWAFUpdateFiles) Md5() (string, error) { return text(o.node, "md5") }
+
 // LiveUpdateBotSignaturesInstallations is an object of the kind live-update/bot-signatures/installations.
 //
 // live-update/bot-signatures/installations.
 //
-// Kind live-update/bot-signatures/installations. Access: refer.
+// Kind live-update/bot-signatures/installations. Access: read.
 type LiveUpdateBotSignaturesInstallations struct{ node }
 
 // KindLiveUpdateBotSignaturesInstallations is the kind of [LiveUpdateBotSignaturesInstallations], for a load.
@@ -105,11 +201,27 @@ func (o LiveUpdateBotSignaturesInstallations) Ref() Ref[LiveUpdateBotSignaturesI
 	return Ref[LiveUpdateBotSignaturesInstallations]{o.NativeKey()}
 }
 
+// ID returns id. id.
+func (o LiveUpdateBotSignaturesInstallations) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o LiveUpdateBotSignaturesInstallations) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// LoadDateTime returns load-date-time. load-date-time.
+func (o LiveUpdateBotSignaturesInstallations) LoadDateTime() (string, error) {
+	return text(o.node, "load-date-time")
+}
+
+// Status returns status. status.
+func (o LiveUpdateBotSignaturesInstallations) Status() (string, error) { return text(o.node, "status") }
+
 // LiveUpdateBotSignaturesUpdateFiles is an object of the kind live-update/bot-signatures/update-files.
 //
 // live-update/bot-signatures/update-files.
 //
-// Kind live-update/bot-signatures/update-files. Access: refer.
+// Kind live-update/bot-signatures/update-files. Access: read.
 type LiveUpdateBotSignaturesUpdateFiles struct{ node }
 
 // KindLiveUpdateBotSignaturesUpdateFiles is the kind of [LiveUpdateBotSignaturesUpdateFiles], for a load.
@@ -125,11 +237,42 @@ func (o LiveUpdateBotSignaturesUpdateFiles) Ref() Ref[LiveUpdateBotSignaturesUpd
 	return Ref[LiveUpdateBotSignaturesUpdateFiles]{o.NativeKey()}
 }
 
+// CreateDateTime returns create-date-time. create-date-time.
+func (o LiveUpdateBotSignaturesUpdateFiles) CreateDateTime() (string, error) {
+	return text(o.node, "create-date-time")
+}
+
+// Filename returns filename. filename.
+func (o LiveUpdateBotSignaturesUpdateFiles) Filename() (string, error) {
+	return text(o.node, "filename")
+}
+
+// ID returns id. id.
+func (o LiveUpdateBotSignaturesUpdateFiles) ID() (string, error) { return text(o.node, "id") }
+
+// IsFileAvailable returns is-file-available. is-file-available.
+func (o LiveUpdateBotSignaturesUpdateFiles) IsFileAvailable() (bool, error) {
+	return flag(o.node, "is-file-available")
+}
+
+// IsFileManuallyUploaded returns is-file-manually-uploaded. is-file-manually-uploaded.
+func (o LiveUpdateBotSignaturesUpdateFiles) IsFileManuallyUploaded() (bool, error) {
+	return flag(o.node, "is-file-manually-uploaded")
+}
+
+// IsGenesis returns is-genesis. is-genesis.
+func (o LiveUpdateBotSignaturesUpdateFiles) IsGenesis() (bool, error) {
+	return flag(o.node, "is-genesis")
+}
+
+// Md5 returns md5. md5.
+func (o LiveUpdateBotSignaturesUpdateFiles) Md5() (string, error) { return text(o.node, "md5") }
+
 // LiveUpdateBrowserChallengesInstallations is an object of the kind live-update/browser-challenges/installations.
 //
 // live-update/browser-challenges/installations.
 //
-// Kind live-update/browser-challenges/installations. Access: refer.
+// Kind live-update/browser-challenges/installations. Access: read.
 type LiveUpdateBrowserChallengesInstallations struct{ node }
 
 // KindLiveUpdateBrowserChallengesInstallations is the kind of [LiveUpdateBrowserChallengesInstallations], for a load.
@@ -145,11 +288,29 @@ func (o LiveUpdateBrowserChallengesInstallations) Ref() Ref[LiveUpdateBrowserCha
 	return Ref[LiveUpdateBrowserChallengesInstallations]{o.NativeKey()}
 }
 
+// ID returns id. id.
+func (o LiveUpdateBrowserChallengesInstallations) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o LiveUpdateBrowserChallengesInstallations) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// LoadDateTime returns load-date-time. load-date-time.
+func (o LiveUpdateBrowserChallengesInstallations) LoadDateTime() (string, error) {
+	return text(o.node, "load-date-time")
+}
+
+// Status returns status. status.
+func (o LiveUpdateBrowserChallengesInstallations) Status() (string, error) {
+	return text(o.node, "status")
+}
+
 // LiveUpdateBrowserChallengesUpdateFiles is an object of the kind live-update/browser-challenges/update-files.
 //
 // live-update/browser-challenges/update-files.
 //
-// Kind live-update/browser-challenges/update-files. Access: refer.
+// Kind live-update/browser-challenges/update-files. Access: read.
 type LiveUpdateBrowserChallengesUpdateFiles struct{ node }
 
 // KindLiveUpdateBrowserChallengesUpdateFiles is the kind of [LiveUpdateBrowserChallengesUpdateFiles], for a load.
@@ -164,6 +325,37 @@ func (LiveUpdateBrowserChallengesUpdateFiles) Kind() string {
 func (o LiveUpdateBrowserChallengesUpdateFiles) Ref() Ref[LiveUpdateBrowserChallengesUpdateFiles] {
 	return Ref[LiveUpdateBrowserChallengesUpdateFiles]{o.NativeKey()}
 }
+
+// CreateDateTime returns create-date-time. create-date-time.
+func (o LiveUpdateBrowserChallengesUpdateFiles) CreateDateTime() (string, error) {
+	return text(o.node, "create-date-time")
+}
+
+// Filename returns filename. filename.
+func (o LiveUpdateBrowserChallengesUpdateFiles) Filename() (string, error) {
+	return text(o.node, "filename")
+}
+
+// ID returns id. id.
+func (o LiveUpdateBrowserChallengesUpdateFiles) ID() (string, error) { return text(o.node, "id") }
+
+// IsFileAvailable returns is-file-available. is-file-available.
+func (o LiveUpdateBrowserChallengesUpdateFiles) IsFileAvailable() (bool, error) {
+	return flag(o.node, "is-file-available")
+}
+
+// IsFileManuallyUploaded returns is-file-manually-uploaded. is-file-manually-uploaded.
+func (o LiveUpdateBrowserChallengesUpdateFiles) IsFileManuallyUploaded() (bool, error) {
+	return flag(o.node, "is-file-manually-uploaded")
+}
+
+// IsGenesis returns is-genesis. is-genesis.
+func (o LiveUpdateBrowserChallengesUpdateFiles) IsGenesis() (bool, error) {
+	return flag(o.node, "is-genesis")
+}
+
+// Md5 returns md5. md5.
+func (o LiveUpdateBrowserChallengesUpdateFiles) Md5() (string, error) { return text(o.node, "md5") }
 
 // LiveUpdateFileTransferDownloads is an object of the kind live-update/file-transfer/downloads.
 //
@@ -205,7 +397,7 @@ func (o LiveUpdateFileTransferUploads) Ref() Ref[LiveUpdateFileTransferUploads] 
 //
 // live-update/server-technologies/installations.
 //
-// Kind live-update/server-technologies/installations. Access: refer.
+// Kind live-update/server-technologies/installations. Access: read.
 type LiveUpdateServerTechnologiesInstallations struct{ node }
 
 // KindLiveUpdateServerTechnologiesInstallations is the kind of [LiveUpdateServerTechnologiesInstallations], for a load.
@@ -221,11 +413,29 @@ func (o LiveUpdateServerTechnologiesInstallations) Ref() Ref[LiveUpdateServerTec
 	return Ref[LiveUpdateServerTechnologiesInstallations]{o.NativeKey()}
 }
 
+// ID returns id. id.
+func (o LiveUpdateServerTechnologiesInstallations) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o LiveUpdateServerTechnologiesInstallations) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// LoadDateTime returns load-date-time. load-date-time.
+func (o LiveUpdateServerTechnologiesInstallations) LoadDateTime() (string, error) {
+	return text(o.node, "load-date-time")
+}
+
+// Status returns status. status.
+func (o LiveUpdateServerTechnologiesInstallations) Status() (string, error) {
+	return text(o.node, "status")
+}
+
 // LiveUpdateServerTechnologiesUpdateFiles is an object of the kind live-update/server-technologies/update-files.
 //
 // live-update/server-technologies/update-files.
 //
-// Kind live-update/server-technologies/update-files. Access: refer.
+// Kind live-update/server-technologies/update-files. Access: read.
 type LiveUpdateServerTechnologiesUpdateFiles struct{ node }
 
 // KindLiveUpdateServerTechnologiesUpdateFiles is the kind of [LiveUpdateServerTechnologiesUpdateFiles], for a load.
@@ -240,6 +450,37 @@ func (LiveUpdateServerTechnologiesUpdateFiles) Kind() string {
 func (o LiveUpdateServerTechnologiesUpdateFiles) Ref() Ref[LiveUpdateServerTechnologiesUpdateFiles] {
 	return Ref[LiveUpdateServerTechnologiesUpdateFiles]{o.NativeKey()}
 }
+
+// CreateDateTime returns create-date-time. create-date-time.
+func (o LiveUpdateServerTechnologiesUpdateFiles) CreateDateTime() (string, error) {
+	return text(o.node, "create-date-time")
+}
+
+// Filename returns filename. filename.
+func (o LiveUpdateServerTechnologiesUpdateFiles) Filename() (string, error) {
+	return text(o.node, "filename")
+}
+
+// ID returns id. id.
+func (o LiveUpdateServerTechnologiesUpdateFiles) ID() (string, error) { return text(o.node, "id") }
+
+// IsFileAvailable returns is-file-available. is-file-available.
+func (o LiveUpdateServerTechnologiesUpdateFiles) IsFileAvailable() (bool, error) {
+	return flag(o.node, "is-file-available")
+}
+
+// IsFileManuallyUploaded returns is-file-manually-uploaded. is-file-manually-uploaded.
+func (o LiveUpdateServerTechnologiesUpdateFiles) IsFileManuallyUploaded() (bool, error) {
+	return flag(o.node, "is-file-manually-uploaded")
+}
+
+// IsGenesis returns is-genesis. is-genesis.
+func (o LiveUpdateServerTechnologiesUpdateFiles) IsGenesis() (bool, error) {
+	return flag(o.node, "is-genesis")
+}
+
+// Md5 returns md5. md5.
+func (o LiveUpdateServerTechnologiesUpdateFiles) Md5() (string, error) { return text(o.node, "md5") }
 
 // LiveUpdateThreatCampaignsInstallations is an object of the kind live-update/threat-campaigns/installations.
 //

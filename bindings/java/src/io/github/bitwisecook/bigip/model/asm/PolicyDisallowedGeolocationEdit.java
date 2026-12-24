@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/disallowed-geolocation</code> in a transaction. A setter sets
@@ -21,11 +21,10 @@ public final class PolicyDisallowedGeolocationEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyDisallowedGeolocationEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyDisallowedGeolocationEdit(Draft tx, Named<PolicyDisallowedGeolocation> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,14 +41,21 @@ public final class PolicyDisallowedGeolocationEdit extends Edit {
     /**
      * Sets: Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearCountryCode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCountryCode(String value) {
-        change("country-code", value, "clearCountryCode");
+    public PolicyDisallowedGeolocationEdit setCountryCode(String value) {
+        change("country-code", value);
+        return this;
     }
 
-    /** Clears <code>country-code</code>: the field takes its default. */
-    public void clearCountryCode() {
+    /**
+     * Clears <code>country-code</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyDisallowedGeolocationEdit clearCountryCode() {
         clearField("country-code");
+        return this;
     }
 }
