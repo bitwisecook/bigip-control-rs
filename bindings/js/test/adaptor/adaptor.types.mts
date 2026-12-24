@@ -46,8 +46,8 @@ function statisticsTypes(device: import("../../index.mjs").Device, syncDevice: s
 }
 function declaredTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, document: string) {
   const options = { owner: "payments", requestId: "shop" };
-  const draft: import("../../index.mjs").Transaction = device.declaredWorkload(document, options);
-  const immediate: sync.Transaction = syncDevice.declaredWorkload(document, options);
+  const draft: import("../../index.mjs").Draft = device.workloads.declared(document, options);
+  const immediate: sync.Draft = syncDevice.workloads.declared(document, options);
   return [draft, immediate];
 }
 function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {

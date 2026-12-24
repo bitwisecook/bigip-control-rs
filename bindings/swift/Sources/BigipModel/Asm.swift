@@ -5843,7 +5843,7 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// Allowed. Default: `true`.
+        /// Allowed. Default: `true`. Only a replacement of the object changes it.
         public var isAllowed: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "is-allowed") }
         }
@@ -6701,7 +6701,7 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// Allowed.
+        /// Allowed. Default: `true`. Only a replacement of the object changes it.
         public var isAllowed: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "is-allowed") }
         }

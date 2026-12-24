@@ -91,63 +91,7 @@ fn details(segment: &str) -> Vec<Detail> {
     let on = json!(true);
     match segment {
         "urls" => urls(&on),
-        "websocket-urls" => vec![
-            (
-                "allowTextMessage",
-                vec![("isAllowed", on.clone())],
-                Some(on.clone()),
-            ),
-            (
-                "allowJsonMessage",
-                vec![("isAllowed", on.clone())],
-                Some(json!(false)),
-            ),
-            (
-                "allowBinaryMessage",
-                vec![("isAllowed", on.clone())],
-                Some(json!(false)),
-            ),
-            wildcard("wildcardIncludesSlash", Some(on.clone())),
-            wildcard("metacharsOnWebsocketUrlCheck", Some(json!(false))),
-            (
-                "metacharOverrides",
-                vec![("metacharsOnWebsocketUrlCheck", on.clone())],
-                Some(json!([])),
-            ),
-            (
-                "checkBinaryMessageMaxSize",
-                vec![("allowBinaryMessage", on.clone())],
-                Some(json!(false)),
-            ),
-            (
-                "binaryMessageMaxSize",
-                vec![
-                    ("allowBinaryMessage", on.clone()),
-                    ("checkBinaryMessageMaxSize", on.clone()),
-                ],
-                Some(json!(10000)),
-            ),
-            (
-                "messageFrameMaxSize",
-                vec![("checkMessageFrameMaxSize", on.clone())],
-                Some(json!(10000)),
-            ),
-            (
-                "messageFrameMaxCount",
-                vec![("checkMessageFrameMaxCount", on.clone())],
-                Some(json!(100)),
-            ),
-            (
-                "jsonProfileReference",
-                vec![("allowJsonMessage", on.clone())],
-                None,
-            ),
-            (
-                "plainTextProfileReference",
-                vec![("allowTextMessage", on)],
-                None,
-            ),
-        ],
+        "websocket-urls" => websocket_urls(on),
         "parameters" => vec![
             (
                 "mandatory",
@@ -194,6 +138,66 @@ fn details(segment: &str) -> Vec<Detail> {
         "response-pages" => response_pages(),
         _ => vec![],
     }
+}
+
+fn websocket_urls(on: Value) -> Vec<Detail> {
+    vec![
+        (
+            "allowTextMessage",
+            vec![("isAllowed", on.clone())],
+            Some(on.clone()),
+        ),
+        (
+            "allowJsonMessage",
+            vec![("isAllowed", on.clone())],
+            Some(json!(false)),
+        ),
+        (
+            "allowBinaryMessage",
+            vec![("isAllowed", on.clone())],
+            Some(json!(false)),
+        ),
+        wildcard("wildcardIncludesSlash", Some(on.clone())),
+        wildcard("metacharsOnWebsocketUrlCheck", Some(json!(false))),
+        (
+            "metacharOverrides",
+            vec![("metacharsOnWebsocketUrlCheck", on.clone())],
+            Some(json!([])),
+        ),
+        (
+            "checkBinaryMessageMaxSize",
+            vec![("allowBinaryMessage", on.clone())],
+            Some(json!(false)),
+        ),
+        (
+            "binaryMessageMaxSize",
+            vec![
+                ("allowBinaryMessage", on.clone()),
+                ("checkBinaryMessageMaxSize", on.clone()),
+            ],
+            Some(json!(10000)),
+        ),
+        (
+            "messageFrameMaxSize",
+            vec![("checkMessageFrameMaxSize", on.clone())],
+            Some(json!(10000)),
+        ),
+        (
+            "messageFrameMaxCount",
+            vec![("checkMessageFrameMaxCount", on.clone())],
+            Some(json!(100)),
+        ),
+        (
+            "jsonProfileReference",
+            vec![("allowJsonMessage", on.clone())],
+            None,
+        ),
+        (
+            "plainTextProfileReference",
+            vec![("allowTextMessage", on)],
+            None,
+        ),
+    ]
 }
 
 fn response_pages() -> Vec<Detail> {
@@ -393,7 +397,7 @@ pub(super) fn check(segment: &str, item: &Value) -> Result<(), String> {
     }
     let profiles = item["urlContentProfiles"].as_array();
     let is_default = |row: &Value| row["headerOrder"] == "default";
-    if segment == "urls" && !profiles.is_some_and(|all| all.iter().any(is_default)) {
+    if segment == "urls" && profiles.is_some_and(|all| !all.iter().any(is_default)) {
         return Err("the default content profile cannot be deleted".into());
     }
     Ok(())

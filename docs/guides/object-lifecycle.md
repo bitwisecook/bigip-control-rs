@@ -111,6 +111,12 @@ some of its units committed. Until then, a fence of the run stays on the device.
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 
+After a revert, look at the `cause` too. It has the code `bigip.revert.gone` when
+the device no longer shows an object or an entry that the reverted run made. The
+message names each one. The state is still `committed` or `satisfied`. Another
+writer removed the entry, or BIG-IP keeps it under another name: then remove it
+yourself.
+
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 

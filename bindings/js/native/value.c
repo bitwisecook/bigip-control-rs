@@ -100,6 +100,19 @@ static napi_value pair(napi_env env, napi_value error, napi_value value) {
     return result;
 }
 
+/* The error of an argument that the library refused without an error of its own. */
+static napi_value refusal_value(napi_env env, const char *message) {
+    napi_value object;
+    napi_create_object(env, &object);
+    set_text(env, object, "kind", "error");
+    set_text(env, object, "code", "bigip.c.argument");
+    set_text(env, object, "class", "invalid");
+    set_text(env, object, "message", message);
+    set_text(env, object, "retry", "never");
+    set_text(env, object, "delivery", "not-sent");
+    return object;
+}
+
 static napi_value failed(napi_env env, bigip_error *error) {
     napi_value value = error_value(env, error);
     bigip_error_free(error);

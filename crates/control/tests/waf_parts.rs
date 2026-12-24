@@ -1560,7 +1560,7 @@ fn a_signature_goes_in_a_transaction_of_its_own() {
             tx.add(&signature, fields.clone());
         };
         let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
-        let sent = || device.state().log.iter().filter(bulk).count();
+        let tasks = || device.state().log.iter().filter(bulk).count();
         let refusals: [&dyn Fn(&mut blocking::Transaction); 2] = [&add, &|tx| {
             tx.add(&signature, fields.clone());
             tx.set(&policy(), &["description"], "with a signature".into());
@@ -1571,7 +1571,7 @@ fn a_signature_goes_in_a_transaction_of_its_own() {
             tx.accept_ordered();
             let refused = tx.commit(&Call::new()).unwrap_err();
             assert_eq!(refused.problem().code, "bigip.transaction.switch");
-            assert_eq!(sent(), 0, "{carrier}");
+            assert_eq!(tasks(), 0, "{carrier}");
         }
         let mut tx = handle.transaction(None);
         tx.add(&signature, fields.clone());

@@ -2063,7 +2063,6 @@ part-of = "asm/policy"
 rest = "/mgmt/tm/asm/policies/{resource-id}/parameters"
 tm = "tm:asm:policies:parameters:parameterstate"
 unique = ["url", "name"]
-aliases = "asm/policies/url-parameters"
 
 [[kind.field]]
 name = "url"
@@ -2163,7 +2162,6 @@ part-of = "asm/policy"
 rest = "/mgmt/tm/asm/policies/{resource-id}/parameters"
 tm = "tm:asm:policies:parameters:parameterstate"
 unique = ["from-url", "to-url", "method", "name"]
-aliases = "asm/policies/flow-parameters"
 
 [[kind.field]]
 name = "from-url"

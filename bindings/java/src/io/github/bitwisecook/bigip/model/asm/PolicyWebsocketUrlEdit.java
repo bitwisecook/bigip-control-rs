@@ -97,7 +97,7 @@ public final class PolicyWebsocketUrlEdit extends Edit {
     }
 
     /**
-     * Sets: Allowed.
+     * Sets: Allowed. Default: <code>true</code>. Only a replacement of the object changes it.
      *
      * @param value the value
      */

@@ -21,6 +21,53 @@ for request in "${requests[@]}"; do
     bigip-control-bridge binding < "$request"
 done > "$scratch/reference.jsonl"
 
+# The native archive that can refuse to register a callback, made once. It needs GNU objcopy.
+refused() {
+    [[ $(uname) == Linux ]] || return 0
+    if [[ ! -e "$scratch/refuse" ]]; then
+        python3 bindings/tests/refusing_library.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" "$scratch/refuse"
+        ln -s libbigip_control_c.a "$scratch/refuse/libbigip-control.a"
+    fi
+    "refused_$1" "$scratch/refuse/libbigip_control_c.a" "$scratch/refused-$1" >&2
+}
+
+released() { python3 bindings/tests/test_refused_registration.py -- "$@"; }
+
+refused_cpp() {
+    c++ -std=c++17 -Wall -Wextra -Werror -Ibindings bindings/cpp/tests/adaptor/refused_test.cpp "$1" -lpthread -ldl -lm -o "$2"
+    released "$2"
+}
+
+refused_go() {
+    (cd bindings/go && CGO_LDFLAGS="-L$(dirname "$1")" go test -c -o "$2" ./adaptor/native)
+    released "$2" -test.run ARefusedRegistration
+}
+
+refused_java() {
+    python3 tools/java_binding.py "$2" "$2-jni" "$1"
+    javac --release 21 -encoding UTF-8 -cp "$2" -d "$2" bindings/java/test/adaptor/RefusedTest.java
+    released java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$2-jni" -cp "$2" RefusedTest
+}
+
+refused_js() {
+    cp -R bindings/js "$2"
+    python3 tools/node_binding.py "$1" "$2/native"
+    released node --expose-gc "$2/test/adaptor/refused.fixture.mjs"
+}
+
+refused_ruby() {
+    cp -R bindings/ruby/lib "$2"
+    python3 tools/ruby_binding.py "$1" "$2/bigip/native"
+    released ruby -w "-I$2" bindings/ruby/test/adaptor/refused_fixture.rb
+}
+
+refused_swift() {
+    local -x BIGIP_CONTROL_LIB_DIR
+    BIGIP_CONTROL_LIB_DIR=$(dirname "$1")
+    swift build --build-tests --package-path bindings/swift --scratch-path "$2"
+    released swift test --skip-build --package-path bindings/swift --scratch-path "$2" --filter aRefusedRegistration
+}
+
 for language in "$@"; do
     case "$language" in
         c|cpp)
@@ -158,7 +205,8 @@ for language in "$@"; do
         js)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             BIGIP_NATIVE_REQUIRED=1 node --test \
-                bindings/js/test/adaptor/{call,claim,connection,device,errors,options,recovery,sync,transaction,view}.test.mjs >&2
+                bindings/js/test/adaptor/{baseline,call,claim,connection,device,errors,options,recovery,runtime,sync,transaction,view,workload}.test.mjs >&2
+            python3 bindings/tests/test_node_providers.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             node --test bindings/js/test/model/kinds.test.mjs >&2
             python3 bindings/tests/test_abi_version.py bindings/js adaptor/native.mjs -- node --input-type=module --eval \
                 'import { FixtureDevice } from "./adaptor/index.mjs";
@@ -233,6 +281,10 @@ for language in "$@"; do
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
     esac > "$scratch/$language.jsonl"
+
+    case "$language" in
+        cpp|go|java|js|ruby|swift) refused "$language" ;;
+    esac
 
     # Swift and Kotlin have only the front door, which their own tests check.
     if [[ "$language" == swift || "$language" == kotlin ]]; then

@@ -6906,7 +6906,7 @@ impl<'v> PolicyUrl<'v> {
         self.0.text("description")
     }
 
-    /// Allowed. Default: `true`.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7242,7 +7242,7 @@ impl PolicyUrlEdit<'_> {
 
     /// Sets `is-allowed`.
     ///
-    /// Allowed. Default: `true`.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     pub fn set_is_allowed(&mut self, value: bool) -> &mut Self {
         self.0.set("is-allowed", Value::Flag(value));
         self
@@ -8169,7 +8169,7 @@ impl<'v> PolicyWebsocketUrl<'v> {
         self.0.text("description")
     }
 
-    /// Allowed.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8403,7 +8403,7 @@ impl PolicyWebsocketUrlEdit<'_> {
 
     /// Sets `is-allowed`.
     ///
-    /// Allowed.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     pub fn set_is_allowed(&mut self, value: bool) -> &mut Self {
         self.0.set("is-allowed", Value::Flag(value));
         self

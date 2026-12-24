@@ -2815,7 +2815,7 @@ val PolicyUrl.method: String?
 val PolicyUrl.description: String?
     get() = description().orElse(null)
 
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 val PolicyUrl.isAllowed: Boolean?
     get() = isAllowed().orElse(null)
 
@@ -2994,7 +2994,7 @@ var PolicyUrlEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 var PolicyUrlEdit.isAllowed: Boolean
     get() = writeOnly("is-allowed")
     set(value) = setIsAllowed(value)
@@ -3358,7 +3358,7 @@ val PolicyWebsocketUrl.type: String?
 val PolicyWebsocketUrl.description: String?
     get() = description().orElse(null)
 
-/** Allowed. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 val PolicyWebsocketUrl.isAllowed: Boolean?
     get() = isAllowed().orElse(null)
 
@@ -3475,7 +3475,7 @@ var PolicyWebsocketUrlEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
-/** Allowed. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 var PolicyWebsocketUrlEdit.isAllowed: Boolean
     get() = writeOnly("is-allowed")
     set(value) = setIsAllowed(value)
