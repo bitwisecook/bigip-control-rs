@@ -233,11 +233,14 @@ client uses. Record the build, role, carrier, receipt and audit log of each step
    a copy, and the Access profile changes in place: the open session stays.
 2. Fail over. Expect that the other guest serves the new policies. A new login is
    permitted, because the session is on the first guest. Fail back.
-3. Repeat step 1 with new values, the release policy `revert` and lab1 first. Let
+3. Repeat step 1 with new values, the release policy `revert` and lab1 first. Name
+   the WAF policy that the LTM policy uses now, which is the copy of step 1. Let
    lab2 refuse after lab1 switched, for example with a monitor that another writer
-   deletes after the prepare. Expect that lab1 goes back, that the error names each
-   device that did not, and that traffic on lab1 meets the policies from before
-   the stage.
+   deletes after the prepare. Expect that lab1 goes back, and that its traffic
+   meets the policies from before the stage. On lab2 the WAF policy and the LTM
+   policy do not change. Its Access profile keeps the new item, because that
+   change goes into effect in place, before the switch. Record if the error names
+   it. Then set the item on lab2 back.
 4. Stop the coordinator before the decision, then repeat and stop it after the
    decision. Recover each one in a new process. Expect no change in the first
    case, all switches in the second case, and no second commit in the audit log.
