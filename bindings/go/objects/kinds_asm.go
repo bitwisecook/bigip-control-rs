@@ -1483,30 +1483,42 @@ func (o ASMPolicy) CsrfExpirationTime() (Number, error) {
 func (o ASMPolicy) CsrfSSLOnly() (bool, error) { return flag(o.node, "csrf-ssl-only") }
 
 // URLs returns the parts urls. URLs.
-func (o ASMPolicy) URLs() Parts[ASMPolicyURL] { return partsOf[ASMPolicyURL](o.node) }
+func (o ASMPolicy) URLs() (Parts[ASMPolicyURL], error) { return partsOf[ASMPolicyURL](o.node, "urls") }
 
 // Parameters returns the parts parameters. Parameters.
-func (o ASMPolicy) Parameters() Parts[ASMPolicyParameter] { return partsOf[ASMPolicyParameter](o.node) }
+func (o ASMPolicy) Parameters() (Parts[ASMPolicyParameter], error) {
+	return partsOf[ASMPolicyParameter](o.node, "parameters")
+}
 
 // Headers returns the parts headers. Headers.
-func (o ASMPolicy) Headers() Parts[ASMPolicyHeader] { return partsOf[ASMPolicyHeader](o.node) }
+func (o ASMPolicy) Headers() (Parts[ASMPolicyHeader], error) {
+	return partsOf[ASMPolicyHeader](o.node, "headers")
+}
 
 // Cookies returns the parts cookies. Cookies.
-func (o ASMPolicy) Cookies() Parts[ASMPolicyCookie] { return partsOf[ASMPolicyCookie](o.node) }
+func (o ASMPolicy) Cookies() (Parts[ASMPolicyCookie], error) {
+	return partsOf[ASMPolicyCookie](o.node, "cookies")
+}
 
 // Filetypes returns the parts filetypes. File types.
-func (o ASMPolicy) Filetypes() Parts[ASMPolicyFiletype] { return partsOf[ASMPolicyFiletype](o.node) }
+func (o ASMPolicy) Filetypes() (Parts[ASMPolicyFiletype], error) {
+	return partsOf[ASMPolicyFiletype](o.node, "filetypes")
+}
 
 // Methods returns the parts methods. Methods.
-func (o ASMPolicy) Methods() Parts[ASMPolicyMethod] { return partsOf[ASMPolicyMethod](o.node) }
+func (o ASMPolicy) Methods() (Parts[ASMPolicyMethod], error) {
+	return partsOf[ASMPolicyMethod](o.node, "methods")
+}
 
 // SignatureSets returns the parts signature-sets. Signature sets.
-func (o ASMPolicy) SignatureSets() Parts[ASMPolicySignatureSet] {
-	return partsOf[ASMPolicySignatureSet](o.node)
+func (o ASMPolicy) SignatureSets() (Parts[ASMPolicySignatureSet], error) {
+	return partsOf[ASMPolicySignatureSet](o.node, "signature-sets")
 }
 
 // HostNames returns the parts host-names. Host names.
-func (o ASMPolicy) HostNames() Parts[ASMPolicyHostName] { return partsOf[ASMPolicyHostName](o.node) }
+func (o ASMPolicy) HostNames() (Parts[ASMPolicyHostName], error) {
+	return partsOf[ASMPolicyHostName](o.node, "host-names")
+}
 
 // ASMPolicyEdit changes one asm/policy in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its

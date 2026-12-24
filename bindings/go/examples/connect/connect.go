@@ -14,6 +14,7 @@ import (
 	"os"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/objects"
 )
 
 func https() (*native.Connection, error) {
@@ -78,49 +79,10 @@ func Load(ctx context.Context, driver native.Driver, options native.LoadOptions)
 	return device.Load(ctx, options)
 }
 
-// Object reads one object of a device.
-func Object(ctx context.Context, driver native.Driver, key native.Key) (*native.Observation, error) {
-	view, err := Load(ctx, driver, native.LoadOptions{Keys: []native.Key{key}})
-	if err != nil {
-		return nil, err
-	}
-	return Get(view, key)
-}
-
-// Get finds an object that the device has.
-func Get(view *native.View, key native.Key) (*native.Observation, error) {
-	object, ok := view.Get(key)
-	if !ok || object.Presence() != native.Present {
-		return nil, fmt.Errorf("%s is not available", key)
-	}
-	return object, nil
-}
-
-// Value gives the value of a field that the object must have.
-func Value(object *native.Observation, name string) (native.Value, error) {
-	value, err := Optional(object, name)
-	if err == nil && value.IsNull() {
-		err = fmt.Errorf("%s has no %s", object.Key(), name)
-	}
-	return value, err
-}
-
-// Optional gives the value of a field, or a null value if the object has none. A
-// field that the driver did not read is an error.
-func Optional(object *native.Observation, name string) (native.Value, error) {
-	field, ok := object.Field(name)
-	switch {
-	case ok && field.State == native.Known:
-		return field.Value, nil
-	case ok && (field.State == native.Unset || field.State == native.Null):
-		return native.Value{}, nil
-	}
-	return native.Value{}, fmt.Errorf("%s: the %s is not known", object.Key(), name)
-}
-
-// Revision gives the generation of an object.
-func Revision(object *native.Observation) string {
-	if revision, ok := object.Revision(); ok {
+// Revision returns the revision of an object as text. The device increases it each time
+// that the object changes.
+func Revision(object objects.Object) string {
+	if revision, ok := object.Observation().Revision(); ok {
 		return fmt.Sprint(revision)
 	}
 	return "-"

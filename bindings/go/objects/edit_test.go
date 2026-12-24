@@ -36,7 +36,7 @@ func TestAnEditChangesAPart(t *testing.T) {
 	fixture, device := lab(t)
 	view := must[*native.View](t)(device.Load(ctx, native.LoadOptions{Keys: []native.Key{objects.At[objects.LTMPool]("/Shop/web").NativeKey()}}))
 	pool := must[objects.LTMPool](t)(objects.Get[objects.LTMPool](view, "/Shop/web"))
-	member, ok := pool.Members().Get("/Shop/web1:80")
+	member, ok := must[objects.Parts[objects.LTMPoolMembers]](t)(pool.Members()).Get("/Shop/web1:80")
 	if !ok || must[int64](t)(member.Ratio()) != 2 {
 		t.Fatalf("the member is %v", member)
 	}

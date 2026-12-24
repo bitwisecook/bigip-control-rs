@@ -21,8 +21,17 @@ type Link[T Object] struct {
 }
 
 // Name returns the full path of the target, also of one that the view does not
-// have. It is empty for a link that is not set.
-func (link Link[T]) Name() string { return link.link.Name }
+// have. The error is [ErrNotSet] for a link that is not set, or the reason why
+// no driver could read the field.
+func (link Link[T]) Name() (string, error) {
+	if link.err != nil {
+		return "", link.err
+	}
+	if link.link.Reason == native.NotConfigured {
+		return "", &notSetError{link.from, link.link.Field}
+	}
+	return link.link.Name, nil
+}
 
 // Reason tells why the link leads to no object. It is empty for a link to an
 // object, and for a field that no driver could read.
@@ -152,7 +161,7 @@ func (links Links[T]) Names() ([]string, error) {
 	}
 	names := make([]string, len(states))
 	for index, link := range states {
-		names[index] = link.Name()
+		names[index] = link.link.Name
 	}
 	return names, nil
 }
@@ -160,21 +169,24 @@ func (links Links[T]) Names() ([]string, error) {
 // Parts are the parts of an object by name, such as the members of a pool.
 type Parts[T Type] struct {
 	view  *native.View
-	parts []native.Part
+	parts []*native.Observation
 }
 
-func partsOf[T Type](object node) Parts[T] {
+func partsOf[T Type](object node, field string) (Parts[T], error) {
 	if object.facts == nil {
-		return Parts[T]{}
+		return Parts[T]{}, noObject()
 	}
 	kind := kindOf[T]()
+	if err := object.view.PartsError(object.facts, field, kind); err != nil {
+		return Parts[T]{}, err
+	}
 	found := Parts[T]{view: object.view}
 	for _, part := range object.facts.Parts() {
 		if part.Observation.Key().Kind == kind {
-			found.parts = append(found.parts, part)
+			found.parts = append(found.parts, part.Observation)
 		}
 	}
-	return found
+	return found, nil
 }
 
 // Len returns the number of parts.
@@ -184,7 +196,7 @@ func (parts Parts[T]) Len() int { return len(parts.parts) }
 func (parts Parts[T]) All() iter.Seq2[string, T] {
 	return func(yield func(string, T) bool) {
 		for _, part := range parts.parts {
-			if !yield(part.Name, T(struct{ node }{node{parts.view, part.Observation}})) {
+			if !yield(part.Key().Name, T(struct{ node }{node{parts.view, part}})) {
 				return
 			}
 		}
@@ -194,8 +206,8 @@ func (parts Parts[T]) All() iter.Seq2[string, T] {
 // Get returns the part of a name.
 func (parts Parts[T]) Get(name string) (T, bool) {
 	for _, part := range parts.parts {
-		if part.Name == name {
-			return T(struct{ node }{node{parts.view, part.Observation}}), true
+		if part.Key().Name == name {
+			return T(struct{ node }{node{parts.view, part}}), true
 		}
 	}
 	var zero T

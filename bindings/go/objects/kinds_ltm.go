@@ -1829,8 +1829,8 @@ func (o LTMDataGroupInternal) TmPartition() (string, error) { return text(o.node
 func (o LTMDataGroupInternal) Type() (string, error) { return text(o.node, "type") }
 
 // Records returns the parts records. records.
-func (o LTMDataGroupInternal) Records() Parts[LTMDataGroupInternalRecords] {
-	return partsOf[LTMDataGroupInternalRecords](o.node)
+func (o LTMDataGroupInternal) Records() (Parts[LTMDataGroupInternalRecords], error) {
+	return partsOf[LTMDataGroupInternalRecords](o.node, "records")
 }
 
 // LTMDataGroupInternalRecords is an object of the kind ltm/data-group/internal/records.
@@ -7846,7 +7846,9 @@ func (o LTMPolicy) Status() (string, error) { return text(o.node, "status") }
 func (o LTMPolicy) Strategy() (string, error) { return text(o.node, "strategy") }
 
 // Rules returns the parts rules. rules.
-func (o LTMPolicy) Rules() Parts[LTMPolicyRules] { return partsOf[LTMPolicyRules](o.node) }
+func (o LTMPolicy) Rules() (Parts[LTMPolicyRules], error) {
+	return partsOf[LTMPolicyRules](o.node, "rules")
+}
 
 // LTMPolicyStrategy is an object of the kind ltm/policy-strategy.
 //
@@ -8983,7 +8985,9 @@ func (o LTMPool) Monitor() (MonitorRule, error) { return monitorRule(o.node, "mo
 func (o LTMPool) AutoscaleGroupID() (string, error) { return text(o.node, "autoscale-group-id") }
 
 // Members returns the parts members. Members.
-func (o LTMPool) Members() Parts[LTMPoolMembers] { return partsOf[LTMPoolMembers](o.node) }
+func (o LTMPool) Members() (Parts[LTMPoolMembers], error) {
+	return partsOf[LTMPoolMembers](o.node, "members")
+}
 
 // GatewayFailsafeDeviceLink returns the link of [LTMPool.GatewayFailsafeDevice] with its state.
 func (o LTMPool) GatewayFailsafeDeviceLink() Link[CmDevice] {
@@ -10536,8 +10540,8 @@ func (o LTMProfileClientSSL) SourceIPWhitelist() (string, error) {
 }
 
 // CertKeyChain returns the parts cert-key-chain. cert-key-chain.
-func (o LTMProfileClientSSL) CertKeyChain() Parts[LTMProfileClientSSLCertKeyChain] {
-	return partsOf[LTMProfileClientSSLCertKeyChain](o.node)
+func (o LTMProfileClientSSL) CertKeyChain() (Parts[LTMProfileClientSSLCertKeyChain], error) {
+	return partsOf[LTMProfileClientSSLCertKeyChain](o.node, "cert-key-chain")
 }
 
 // LTMProfileClientSSLEdit changes one ltm/profile/client-ssl in a transaction. A Set method sets a field, and a
@@ -20604,14 +20608,16 @@ func (o LTMVirtual) FwStagedPolicyRules() (string, error) {
 }
 
 // Policies returns the parts policies. policies.
-func (o LTMVirtual) Policies() Parts[LTMVirtualPolicies] { return partsOf[LTMVirtualPolicies](o.node) }
+func (o LTMVirtual) Policies() (Parts[LTMVirtualPolicies], error) {
+	return partsOf[LTMVirtualPolicies](o.node, "policies")
+}
 
 // Profiles follows the links profiles. profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
 func (o LTMVirtual) Profiles() Links[Object] { return linksOf[Object](o.node, "profiles", "profile") }
 
 // ProfilesEntries returns the links of [LTMVirtual.Profiles] with the settings of each.
-func (o LTMVirtual) ProfilesEntries() Parts[LTMVirtualProfiles] {
-	return partsOf[LTMVirtualProfiles](o.node)
+func (o LTMVirtual) ProfilesEntries() (Parts[LTMVirtualProfiles], error) {
+	return partsOf[LTMVirtualProfiles](o.node, "profiles")
 }
 
 // SecurityNatRules returns security-nat-rules. security-nat-rules.

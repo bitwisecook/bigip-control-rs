@@ -209,6 +209,29 @@ pub unsafe extern "C" fn bigip_view_check_field(
     })
 }
 
+/// Gives the error of an object whose parts the view cannot list. A list that is
+/// empty because the object has no part is no error.
+///
+/// # Safety
+/// The field and the kind are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_check_parts(
+    view: Option<&ViewHandle>,
+    key: Option<&KeyHandle>,
+    field: *const c_char,
+    kind: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        // SAFETY: the caller promises readable strings.
+        let (field, kind) = unsafe { (text_in(field, "field")?, text_in(kind, "kind")?) };
+        let key = key_of(key)?;
+        let object = view_of(view)?.get(key).ok_or_else(|| not_loaded(key))?;
+        dynamic::parts(object, field, kind)?;
+        Ok(())
+    })
+}
+
 /// Gives the error of a kind whose objects the view cannot list: the source
 /// refused the kind, or the load did not read it.
 ///

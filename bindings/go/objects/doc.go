@@ -7,7 +7,8 @@
 //
 //	server, err := objects.Get[objects.LTMVirtual](view, "/Shop/checkout")
 //	pool, err := server.DefaultPool()
-//	for name, member := range pool.Members().All() {
+//	members, err := pool.Members()
+//	for name, member := range members.All() {
 //		node, err := member.Node()
 //	}
 //

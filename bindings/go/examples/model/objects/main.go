@@ -30,7 +30,7 @@ func open() (native.Driver, error) {
 
 func load(ctx context.Context, driver native.Driver) (*model.View, error) {
 	view, err := connect.Load(ctx, driver, native.LoadOptions{
-		Kind:   "ltm/virtual",
+		Kinds:  []string{"ltm/virtual"},
 		Follow: []string{"default-pool.members.node", "default-pool.monitor", "rules"},
 		Whole:  true,
 	})

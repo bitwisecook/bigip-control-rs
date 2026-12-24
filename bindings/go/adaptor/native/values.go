@@ -353,6 +353,7 @@ type retainedView interface {
 	users(object unsafe.Pointer) (lentLinks, bool, error)
 	fieldError(object unsafe.Pointer, field string) error
 	kindError(kind string) error
+	partsError(object unsafe.Pointer, field, kind string) error
 	objectError(key Key) error
 	pair(certificate unsafe.Pointer, other retainedView, key unsafe.Pointer) (bool, error)
 }
@@ -469,6 +470,17 @@ func (view *View) FieldError(object *Observation, field string) error {
 		return err
 	}
 	return library.fieldError(object.lent, field)
+}
+
+// PartsError tells why the parts of an object are not a complete list: the
+// source did not give every part of the field. It is nil for a list that is
+// right, also if it is empty.
+func (view *View) PartsError(object *Observation, field, kind string) error {
+	library, err := view.owned(object)
+	if err != nil {
+		return err
+	}
+	return library.partsError(object.lent, field, kind)
 }
 
 // KindError tells why the list of the objects of a kind is not complete: the

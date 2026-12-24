@@ -281,8 +281,9 @@ impl<'i> Source<'i> {
         let part = part.class(GO);
         let _ = write!(
             self.out,
-            "\n{}func (o {class}) {name}() Parts[{part}] {{ return partsOf[{part}](o.node) }}\n",
+            "\n{}func (o {class}) {name}() (Parts[{part}], error) {{ return partsOf[{part}](o.node, \"{}\") }}\n",
             comment(doc),
+            field.id,
         );
     }
 
@@ -334,9 +335,10 @@ impl<'i> Source<'i> {
         let set = format!("Set{}", clear.strip_prefix("Clear").unwrap_or(&clear));
         self.imports.extend(package(shape));
         let targets = |to: &[Box<str>]| {
-            to.iter()
-                .map(|kind| format!(", \"{kind}\""))
-                .collect::<String>()
+            to.iter().fold(String::new(), |mut out, kind| {
+                let _ = write!(out, ", \"{kind}\"");
+                out
+            })
         };
         let text = |value: &str| format!("e.set(\"{id}\", native.{value})");
         let one = self.target(field);

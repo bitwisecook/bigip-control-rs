@@ -59,7 +59,7 @@ func pairs(t *testing.T, server objects.LTMVirtual) []pair {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, entry := range profile.CertKeyChain().All() {
+		for _, entry := range must[objects.Parts[objects.LTMProfileClientSSLCertKeyChain]](t)(profile.CertKeyChain()).All() {
 			found = append(found, pair{
 				must[objects.SysFileSSLCert](t)(entry.Cert()),
 				must[objects.SysFileSSLKey](t)(entry.Key()),
@@ -132,7 +132,7 @@ func TestAnObjectIsComparable(t *testing.T) {
 		t.Fatalf("got %v", servers)
 	}
 	profile := must[[]objects.LTMProfileClientSSL](t)(objects.Of[objects.LTMProfileClientSSL](one.Profiles()).Slice())[0]
-	for _, entry := range profile.CertKeyChain().All() {
+	for _, entry := range must[objects.Parts[objects.LTMProfileClientSSLCertKeyChain]](t)(profile.CertKeyChain()).All() {
 		if parent, ok := entry.Parent(); !ok || parent != objects.Object(profile) {
 			t.Errorf("the parent is %v", parent)
 		}
@@ -153,6 +153,9 @@ func TestAFieldThatIsNotSetIsAnError(t *testing.T) {
 	if _, err := server.DefaultPool(); !errors.Is(err, objects.ErrNotSet) {
 		t.Errorf("got %v", err)
 	}
+	if _, err := server.DefaultPoolLink().Name(); !errors.Is(err, objects.ErrNotSet) {
+		t.Errorf("got %v", err)
+	}
 	if reason := server.DefaultPoolLink().Reason(); reason != native.NotConfigured {
 		t.Errorf("the reason is %q", reason)
 	}
@@ -166,7 +169,7 @@ func TestALinkShowsWhyItLeadsNowhere(t *testing.T) {
 	view := load(t, native.LoadOptions{Kinds: []string{objects.KindLTMVirtual}})
 	server := must[objects.LTMVirtual](t)(objects.Get[objects.LTMVirtual](view, "/Shop/checkout"))
 	states := must[[]objects.Link[objects.Object]](t)(server.Profiles().States())
-	if len(states) == 0 || states[0].Name() == "" || states[0].Reason() != native.NotLoaded {
+	if len(states) == 0 || must[string](t)(states[0].Name()) == "" || states[0].Reason() != native.NotLoaded {
 		t.Fatalf("got %v", states)
 	}
 	if _, err := server.Profiles().Slice(); err == nil {

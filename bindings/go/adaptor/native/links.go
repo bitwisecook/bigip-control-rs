@@ -96,6 +96,25 @@ func (view *libraryView) fieldError(object unsafe.Pointer, field string) error {
 	return nil
 }
 
+func (view *libraryView) partsError(object unsafe.Pointer, field, kind string) error {
+	ptr, ok := view.h.use()
+	if !ok {
+		return closedError("view")
+	}
+	defer view.h.done()
+	var args memory
+	defer args.release()
+	name, part := args.text(field, "field"), args.text(kind, "kind")
+	if args.err != nil {
+		return args.err
+	}
+	var problem *C.bigip_error
+	if C.bigip_view_check_parts((*C.bigip_view)(ptr), keyOf(object), name, part, &problem) != C.BIGIP_SUCCEEDED {
+		return failure(problem)
+	}
+	return nil
+}
+
 func (view *libraryView) kindError(kind string) error {
 	ptr, ok := view.h.use()
 	if !ok {

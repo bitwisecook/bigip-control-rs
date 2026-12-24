@@ -2993,8 +2993,8 @@ func (o SysFileSSLCert) CachePath() (string, error) { return text(o.node, "cache
 func (o SysFileSSLCert) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // BundleCertificates returns the parts bundle-certificates. Certificates in the bundle. The device sets it.
-func (o SysFileSSLCert) BundleCertificates() Parts[SysFileSSLCertBundleCertificates] {
-	return partsOf[SysFileSSLCertBundleCertificates](o.node)
+func (o SysFileSSLCert) BundleCertificates() (Parts[SysFileSSLCertBundleCertificates], error) {
+	return partsOf[SysFileSSLCertBundleCertificates](o.node, "bundle-certificates")
 }
 
 // SerialNumber returns serial-number. Serial number. The device sets it.

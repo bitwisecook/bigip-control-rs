@@ -2899,7 +2899,9 @@ func (o GTMPoolA) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolA) Members() Parts[GTMPoolAMembers] { return partsOf[GTMPoolAMembers](o.node) }
+func (o GTMPoolA) Members() (Parts[GTMPoolAMembers], error) {
+	return partsOf[GTMPoolAMembers](o.node, "members")
+}
 
 // GTMPoolAMembers is an object of the kind gtm/pool/a/members.
 //
@@ -3052,7 +3054,9 @@ func (o GTMPoolAaaa) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolAaaa) Members() Parts[GTMPoolAaaaMembers] { return partsOf[GTMPoolAaaaMembers](o.node) }
+func (o GTMPoolAaaa) Members() (Parts[GTMPoolAaaaMembers], error) {
+	return partsOf[GTMPoolAaaaMembers](o.node, "members")
+}
 
 // GTMPoolAaaaMembers is an object of the kind gtm/pool/aaaa/members.
 //
@@ -3174,8 +3178,8 @@ func (o GTMPoolCname) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolCname) Members() Parts[GTMPoolCnameMembers] {
-	return partsOf[GTMPoolCnameMembers](o.node)
+func (o GTMPoolCname) Members() (Parts[GTMPoolCnameMembers], error) {
+	return partsOf[GTMPoolCnameMembers](o.node, "members")
 }
 
 // GTMPoolCnameMembers is an object of the kind gtm/pool/cname/members.
@@ -3225,8 +3229,8 @@ func (GTMPoolHTTPS) Kind() string { return KindGTMPoolHTTPS }
 func (o GTMPoolHTTPS) Ref() Ref[GTMPoolHTTPS] { return Ref[GTMPoolHTTPS]{o.NativeKey()} }
 
 // Members returns the parts members. members.
-func (o GTMPoolHTTPS) Members() Parts[GTMPoolHTTPSMembers] {
-	return partsOf[GTMPoolHTTPSMembers](o.node)
+func (o GTMPoolHTTPS) Members() (Parts[GTMPoolHTTPSMembers], error) {
+	return partsOf[GTMPoolHTTPSMembers](o.node, "members")
 }
 
 // GTMPoolHTTPSMembers is an object of the kind gtm/pool/https/members.
@@ -3351,7 +3355,9 @@ func (o GTMPoolMx) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolMx) Members() Parts[GTMPoolMxMembers] { return partsOf[GTMPoolMxMembers](o.node) }
+func (o GTMPoolMx) Members() (Parts[GTMPoolMxMembers], error) {
+	return partsOf[GTMPoolMxMembers](o.node, "members")
+}
 
 // GTMPoolMxMembers is an object of the kind gtm/pool/mx/members.
 //
@@ -3473,8 +3479,8 @@ func (o GTMPoolNaptr) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolNaptr) Members() Parts[GTMPoolNaptrMembers] {
-	return partsOf[GTMPoolNaptrMembers](o.node)
+func (o GTMPoolNaptr) Members() (Parts[GTMPoolNaptrMembers], error) {
+	return partsOf[GTMPoolNaptrMembers](o.node, "members")
 }
 
 // GTMPoolNaptrMembers is an object of the kind gtm/pool/naptr/members.
@@ -3599,7 +3605,9 @@ func (o GTMPoolSrv) VerifyMemberAvailability() (string, error) {
 }
 
 // Members returns the parts members. members.
-func (o GTMPoolSrv) Members() Parts[GTMPoolSrvMembers] { return partsOf[GTMPoolSrvMembers](o.node) }
+func (o GTMPoolSrv) Members() (Parts[GTMPoolSrvMembers], error) {
+	return partsOf[GTMPoolSrvMembers](o.node, "members")
+}
 
 // GTMPoolSrvMembers is an object of the kind gtm/pool/srv/members.
 //
@@ -3646,7 +3654,9 @@ func (GTMPoolSvcb) Kind() string { return KindGTMPoolSvcb }
 func (o GTMPoolSvcb) Ref() Ref[GTMPoolSvcb] { return Ref[GTMPoolSvcb]{o.NativeKey()} }
 
 // Members returns the parts members. members.
-func (o GTMPoolSvcb) Members() Parts[GTMPoolSvcbMembers] { return partsOf[GTMPoolSvcbMembers](o.node) }
+func (o GTMPoolSvcb) Members() (Parts[GTMPoolSvcbMembers], error) {
+	return partsOf[GTMPoolSvcbMembers](o.node, "members")
+}
 
 // GTMPoolSvcbMembers is an object of the kind gtm/pool/svcb/members.
 //
@@ -3980,11 +3990,13 @@ func (o GTMServer) VirtualServerDiscovery() (string, error) {
 }
 
 // Devices returns the parts devices. devices.
-func (o GTMServer) Devices() Parts[GTMServerDevices] { return partsOf[GTMServerDevices](o.node) }
+func (o GTMServer) Devices() (Parts[GTMServerDevices], error) {
+	return partsOf[GTMServerDevices](o.node, "devices")
+}
 
 // VirtualServers returns the parts virtual-servers. virtual-servers.
-func (o GTMServer) VirtualServers() Parts[GTMServerVirtualServers] {
-	return partsOf[GTMServerVirtualServers](o.node)
+func (o GTMServer) VirtualServers() (Parts[GTMServerVirtualServers], error) {
+	return partsOf[GTMServerVirtualServers](o.node, "virtual-servers")
 }
 
 // GTMServerDevices is an object of the kind gtm/server/devices.
@@ -4215,7 +4227,9 @@ func (o GTMWideipA) Undefined() (string, error) { return text(o.node, "undefined
 func (o GTMWideipA) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipA) Pools() Parts[GTMWideipAPools] { return partsOf[GTMWideipAPools](o.node) }
+func (o GTMWideipA) Pools() (Parts[GTMWideipAPools], error) {
+	return partsOf[GTMWideipAPools](o.node, "pools")
+}
 
 // GTMWideipAPools is an object of the kind gtm/wideip/a/pools.
 //
@@ -4317,7 +4331,9 @@ func (o GTMWideipAaaa) Undefined() (string, error) { return text(o.node, "undefi
 func (o GTMWideipAaaa) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipAaaa) Pools() Parts[GTMWideipAaaaPools] { return partsOf[GTMWideipAaaaPools](o.node) }
+func (o GTMWideipAaaa) Pools() (Parts[GTMWideipAaaaPools], error) {
+	return partsOf[GTMWideipAaaaPools](o.node, "pools")
+}
 
 // GTMWideipAaaaPools is an object of the kind gtm/wideip/aaaa/pools.
 //
@@ -4421,8 +4437,8 @@ func (o GTMWideipCname) Undefined() (string, error) { return text(o.node, "undef
 func (o GTMWideipCname) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipCname) Pools() Parts[GTMWideipCnamePools] {
-	return partsOf[GTMWideipCnamePools](o.node)
+func (o GTMWideipCname) Pools() (Parts[GTMWideipCnamePools], error) {
+	return partsOf[GTMWideipCnamePools](o.node, "pools")
 }
 
 // GTMWideipCnamePools is an object of the kind gtm/wideip/cname/pools.
@@ -4466,8 +4482,8 @@ func (GTMWideipHTTPS) Kind() string { return KindGTMWideipHTTPS }
 func (o GTMWideipHTTPS) Ref() Ref[GTMWideipHTTPS] { return Ref[GTMWideipHTTPS]{o.NativeKey()} }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipHTTPS) Pools() Parts[GTMWideipHTTPSPools] {
-	return partsOf[GTMWideipHTTPSPools](o.node)
+func (o GTMWideipHTTPS) Pools() (Parts[GTMWideipHTTPSPools], error) {
+	return partsOf[GTMWideipHTTPSPools](o.node, "pools")
 }
 
 // GTMWideipHTTPSPools is an object of the kind gtm/wideip/https/pools.
@@ -4572,7 +4588,9 @@ func (o GTMWideipMx) Undefined() (string, error) { return text(o.node, "undefine
 func (o GTMWideipMx) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipMx) Pools() Parts[GTMWideipMxPools] { return partsOf[GTMWideipMxPools](o.node) }
+func (o GTMWideipMx) Pools() (Parts[GTMWideipMxPools], error) {
+	return partsOf[GTMWideipMxPools](o.node, "pools")
+}
 
 // GTMWideipMxPools is an object of the kind gtm/wideip/mx/pools.
 //
@@ -4674,8 +4692,8 @@ func (o GTMWideipNaptr) Undefined() (string, error) { return text(o.node, "undef
 func (o GTMWideipNaptr) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipNaptr) Pools() Parts[GTMWideipNaptrPools] {
-	return partsOf[GTMWideipNaptrPools](o.node)
+func (o GTMWideipNaptr) Pools() (Parts[GTMWideipNaptrPools], error) {
+	return partsOf[GTMWideipNaptrPools](o.node, "pools")
 }
 
 // GTMWideipNaptrPools is an object of the kind gtm/wideip/naptr/pools.
@@ -4780,7 +4798,9 @@ func (o GTMWideipSrv) Undefined() (string, error) { return text(o.node, "undefin
 func (o GTMWideipSrv) Rules() Links[GTMRule] { return linksOf[GTMRule](o.node, "rules", "") }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipSrv) Pools() Parts[GTMWideipSrvPools] { return partsOf[GTMWideipSrvPools](o.node) }
+func (o GTMWideipSrv) Pools() (Parts[GTMWideipSrvPools], error) {
+	return partsOf[GTMWideipSrvPools](o.node, "pools")
+}
 
 // GTMWideipSrvPools is an object of the kind gtm/wideip/srv/pools.
 //
@@ -4821,7 +4841,9 @@ func (GTMWideipSvcb) Kind() string { return KindGTMWideipSvcb }
 func (o GTMWideipSvcb) Ref() Ref[GTMWideipSvcb] { return Ref[GTMWideipSvcb]{o.NativeKey()} }
 
 // Pools returns the parts pools. pools.
-func (o GTMWideipSvcb) Pools() Parts[GTMWideipSvcbPools] { return partsOf[GTMWideipSvcbPools](o.node) }
+func (o GTMWideipSvcb) Pools() (Parts[GTMWideipSvcbPools], error) {
+	return partsOf[GTMWideipSvcbPools](o.node, "pools")
+}
 
 // GTMWideipSvcbPools is an object of the kind gtm/wideip/svcb/pools.
 //

@@ -520,6 +520,13 @@ void bigip_links_free(bigip_links *links);
 bigip_result bigip_view_check_field(const bigip_view *view, const bigip_key *key, const char *field,
                                     bigip_error **error);
 /**
+ * Why a list of the parts of an object would mislead: the source did not give every part. The field
+ * has the parts, such as `members`, and the kind is theirs, such as `ltm/pool/members`. It succeeds if
+ * the list is right, also for an object with no part. No I/O.
+ */
+bigip_result bigip_view_check_parts(const bigip_view *view, const bigip_key *key, const char *field,
+                                    const char *kind, bigip_error **error);
+/**
  * Why a list of the objects of a kind in the view would mislead: the device refused the kind, or the
  * view has no such object and the load did not read the kind. It succeeds if the list is right, also
  * for a kind with no object. Call it before you list the objects of a kind. No I/O.

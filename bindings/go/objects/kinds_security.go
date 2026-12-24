@@ -3001,8 +3001,8 @@ func (o SecurityFirewallPolicy) Ref() Ref[SecurityFirewallPolicy] {
 }
 
 // Rules returns the parts rules. Rules.
-func (o SecurityFirewallPolicy) Rules() Parts[SecurityFirewallPolicyRules] {
-	return partsOf[SecurityFirewallPolicyRules](o.node)
+func (o SecurityFirewallPolicy) Rules() (Parts[SecurityFirewallPolicyRules], error) {
+	return partsOf[SecurityFirewallPolicyRules](o.node, "rules")
 }
 
 // AppService returns app-service. app-service.

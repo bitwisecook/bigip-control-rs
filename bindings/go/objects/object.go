@@ -188,10 +188,23 @@ func Get[T Type](view *native.View, name string) (T, error) {
 		return T(struct{ node }{node{view, found}}), nil
 	}
 	var zero T
-	if err := view.ObjectError(key); err != nil {
-		return zero, err
+	return zero, missing(view, key)
+}
+
+// Find returns the object of a key of any kind, with the errors of [Get].
+func Find(view *native.View, key native.Key) (Object, error) {
+	found, ok := view.Get(key)
+	if ok && found.Presence() != native.Absent {
+		return typed(node{view, found}), nil
 	}
-	return zero, &bigip.Error{
+	return nil, missing(view, key)
+}
+
+func missing(view *native.View, key native.Key) error {
+	if err := view.ObjectError(key); err != nil {
+		return err
+	}
+	return &bigip.Error{
 		Code: "bigip.view.not-found", Class: bigip.ClassNotFound,
 		Message: view.Authority() + " has no " + key.String(), Target: key.String(), Device: view.Authority(),
 	}
