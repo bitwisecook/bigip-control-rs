@@ -948,6 +948,11 @@ fn a_transaction_that_names_the_original_again_keeps_the_copy() -> Result<(), Er
                 );
             }
             tx.set(&rule, &["actions"], actions(name, value).as_str().into());
+            tx.push(bigip_control::Edit::RequireLink {
+                key: rule.clone(),
+                field: "policy".into(),
+                name: WAF.into(),
+            });
             Ok::<_, Error>(tx)
         };
         assert!(start(WAF, "a", true)?.commit(&call)?.is_committed());
@@ -994,5 +999,58 @@ fn a_revert_gives_a_rule_the_original_again() -> Result<(), Error> {
     assert_eq!(used().as_deref(), Some(COPY));
     assert!(outcome.revert(&call)?.is_committed());
     assert_eq!(used().as_deref(), Some(WAF));
+    Ok(())
+}
+
+#[test]
+fn a_transaction_that_names_the_original_profile_again_keeps_the_copy() -> Result<(), Error> {
+    let call = Call::new();
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let rest = open(&device)?;
+    let tmsh = blocking::Adaptor::open(
+        [("east-a", TmshDriver::new(Connection::tmsh(device.clone())))],
+        Providers::in_memory(),
+    )?;
+    let server = ObjectRef::new("ltm/virtual", "/P/vs");
+    let attached = server.clone().part("ltm/virtual/profiles", PROFILE);
+    let ensure = || bigip_control::Edit::Ensure {
+        key: attached.clone(),
+        fields: [].into(),
+    };
+    let start = |adaptor: &blocking::Adaptor, with_item: bool| {
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        if with_item {
+            let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+            tx.set(&item, &["caption"], Value::Text("Begin".into()));
+            let profile = ObjectRef::new("apm/profile/access", PROFILE);
+            tx.activation(&profile, bigip_control::Activation::Copy);
+        }
+        tx.push(ensure());
+        tx.push(bigip_control::Edit::RequireLink {
+            key: server.clone(),
+            field: "profiles".into(),
+            name: PROFILE.into(),
+        });
+        Ok::<_, Error>(tx)
+    };
+    let first = start(&rest, true)?.commit(&call)?;
+    let (copy, _) = access_in_effect(&device);
+    assert_ne!(copy, PROFILE);
+    let after = device.virtual_profiles("/P/vs");
+    for (adaptor, with_item) in [(&rest, true), (&rest, false), (&tmsh, false)] {
+        let preview = start(adaptor, with_item)?.qualify(&call)?;
+        assert_eq!(preview.blockers, []);
+        assert_eq!(preview.units, []);
+        let warnings: Vec<_> = preview.warnings.iter().map(|one| &*one.code).collect();
+        assert_eq!(warnings, ["bigip.copy.kept"]);
+        assert!(preview.warnings[0].message.contains(&copy));
+        start(adaptor, with_item)?.commit(&call)?;
+        assert_eq!(device.virtual_profiles("/P/vs"), after);
+    }
+    assert!(first.revert(&call)?.is_committed());
+    assert_eq!(access_in_effect(&device).0, PROFILE);
     Ok(())
 }

@@ -91,8 +91,9 @@ a new run uses the unfinished copy.
 After a change of a WAF policy with the activation `copy`, the rules of the LTM
 policies name the copy. A transaction can still name the original in the
 `actions` of such a rule. The rule then keeps the copy, and the preview has the
-warning `bigip.copy.kept` with both names. Thus the same transaction can be
-applied again and changes nothing. To give the original its traffic again, revert
+warning `bigip.copy.kept` with both names. The same is true for a
+virtual server whose transaction names the original Access profile. Thus the same
+transaction can be applied again and changes nothing. To give the original its traffic again, revert
 the run that made the switch.
 
 `adaptor.recover()` also removes the fences of each ended run, 300 seconds after
