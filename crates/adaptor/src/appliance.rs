@@ -12,7 +12,7 @@ use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
 use crate::files::{
-    FileSession, Transfer,
+    FileSession, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
@@ -324,10 +324,10 @@ impl Appliance {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
-        session.make(call, request, access, permit_save)
+        session.make(call, request, access, permit.into())
     }
 
     /// The authority.

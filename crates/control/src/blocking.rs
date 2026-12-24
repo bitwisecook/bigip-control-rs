@@ -30,7 +30,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use bigip_adaptor::files::{
-    Fetched, Transfer,
+    Fetched, Permit, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
@@ -552,6 +552,8 @@ impl Device {
 
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
+    /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
+    /// SCF without encryption from a device in FIPS mode.
     ///
     /// # Errors
     /// The request is unqualified, the utility refused it, or readback failed.
@@ -559,10 +561,11 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Error> {
+        let permit = permit.into();
         let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
-        let _exclusive = if request.plan()?.saves && permit_save {
+        let _exclusive = if request.plan()?.saves && permit.save {
             let local = gate.enter_exclusive(call)?;
             let store = self.adaptor.0.store.as_ref();
             let shared = store.execution_lock(call, &self.authority, None)?;
@@ -572,7 +575,7 @@ impl Device {
         } else {
             None
         };
-        Ok(appliance.make_artefact(call, request, permit_save)?)
+        Ok(appliance.make_artefact(call, request, permit)?)
     }
 
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.
