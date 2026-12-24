@@ -17,7 +17,9 @@ use bigip_call::{
     Call, Problem,
     secret::{SecretLookup, SecretToken, is_secret_field},
 };
-use bigip_object::{Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{
+    Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Provenance, Value,
+};
 use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport_fixture::{Device, Point, gtm};
 use serde_json::{Value as Json, json};
@@ -215,6 +217,43 @@ fn each_option_is_made_changed_and_given_back() {
         let fields = known.fields.iter().filter(|f| !f.device && !f.fixed);
         for field in fields.filter(|f| !other.contains(&&*f.name) && !is_secret_field(&f.name)) {
             round(kind, &field.name, &values(field));
+        }
+    }
+}
+
+/// `sys ntp` has no name, so no name goes into its command or its path.
+#[test]
+fn a_setting_without_a_name_is_written_without_one() {
+    let device = Device::with_pool("/P/checkout", &[]);
+    let provenance = Provenance {
+        source: "rest".into(),
+        revision: None,
+        complete: true,
+    };
+    // A load gives the key an empty name, and the object of a view has none.
+    let loaded = ObjectRef::new("sys/ntp", "");
+    let mut nameless = loaded.clone();
+    nameless.name = None;
+    let mut seen = Observation::present("east", loaded.clone(), provenance);
+    let zone = FieldState::explicit(Value::from("UTC"));
+    seen.fields.insert("timezone".into(), zone);
+    let baselines = BTreeMap::from([(loaded.clone(), seen)]);
+    for codec in &codecs(&device) {
+        for key in [&loaded, &nameless] {
+            let edit = Edit::Set {
+                key: key.clone(),
+                path: FieldPath::new(["timezone"]),
+                value: "Europe/London".into(),
+            };
+            let preview = preview(&baselines, &[edit], Some(&*codec.writes));
+            assert_eq!(preview.blockers, []);
+            let units = preview.units_for_execution();
+            let steps = format!("{:?}", units[0].steps);
+            let expected = match codec.name {
+                "rest" => "/mgmt/tm/sys/ntp\"",
+                _ => "modify sys ntp { timezone Europe/London }",
+            };
+            assert!(steps.contains(expected), "{steps}");
         }
     }
 }
