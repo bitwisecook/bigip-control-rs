@@ -3186,7 +3186,7 @@ fn a_document_describes_a_whole_https_application() {
 
 /// The LTM policies of a virtual server are entries, from `uses` and from `spec`.
 #[test]
-fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
+fn a_document_attaches_ltm_policies() {
     let (device, fixture) = fixture();
     for name in ["/P/routing", "/P/headers"] {
         fixture.add_ltm_policy(name, &[]);
@@ -3212,10 +3212,7 @@ fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
         listener.contains(r#""policies":[{"name":"/P/routing"},{"name":"/P/headers"}]"#),
         "{listener}"
     );
-    let [problem] = &preview.blockers[..] else {
-        panic!("{:?}", preview.blockers);
-    };
-    assert!(problem.message.contains("add-part of ltm/virtual/policies"));
+    assert_eq!(preview.blockers, []);
 }
 
 #[test]

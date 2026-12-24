@@ -1348,6 +1348,44 @@ route = "route:rest-part:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
+# The LTM policies of a virtual server (LAB-121). No run has a policy that
+# enables a WAF policy.
+[[capability]]
+id = "ltm/virtual/policies#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/virtual/policies"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/virtual/policies#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/virtual/policies"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/virtual/policies#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/virtual/policies"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/virtual/policies#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "ltm/virtual/policies"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 # The push of the configuration from one device of a pair to its group.
 [[capability]]
 id = "cm/device-group#sync"
