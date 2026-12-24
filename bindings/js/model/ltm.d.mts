@@ -7777,26 +7777,34 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get chain(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
+  /** Frequency of server authentication. */
+  get authenticate(): string | null;
   /** Options. */
   get options(): string | null;
+  /** Certificate chain depth. */
+  get authenticateDepth(): bigint | null;
+  /** Name in the certificate of the server. */
+  get authenticateName(): string | null;
+  /** Trusted certificate authorities. */
+  get caFile(): string | null;
+  /** Expired server certificate. Default: `drop`. */
+  get expireCertResponseControl(): string | null;
+  /** Server certificate. Default: `ignore`. */
+  get peerCertMode(): string | null;
+  /** Server name. */
+  get serverName(): string | null;
+  /** Untrusted server certificate. Default: `drop`. */
+  get untrustedCertResponseControl(): string | null;
   /** alert-timeout. */
   get alertTimeout(): string | null;
   /** allow-expired-crl. */
   get allowExpiredCrl(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** authenticate. */
-  get authenticate(): string | null;
-  /** authenticate-depth. */
-  get authenticateDepth(): bigint | null;
-  /** authenticate-name. */
-  get authenticateName(): string | null;
   /** bypass-on-client-cert-fail. Default: `disabled`. */
   get bypassOnClientCertFail(): string | null;
   /** bypass-on-handshake-alert. Default: `disabled`. */
   get bypassOnHandshakeAlert(): string | null;
-  /** ca-file. */
-  get caFile(): string | null;
   /** cache-size. */
   get cacheSize(): bigint | null;
   /** cache-timeout. */
@@ -7805,8 +7813,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get crlFile(): string | null;
   /** description. */
   get description(): string | null;
-  /** expire-cert-response-control. Default: `drop`. */
-  get expireCertResponseControl(): string | null;
   /** generic-alert. Default: `enabled`. */
   get genericAlert(): string | null;
   /** handshake-timeout. */
@@ -7823,8 +7829,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): string | null;
   /** proxy-ssl. Default: `disabled`. */
   get proxySsl(): string | null;
   /** proxy-ssl-passthrough. Default: `disabled`. */
@@ -7839,8 +7843,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get retainCertificate(): string | null;
   /** secure-renegotiation. Default: `request`. */
   get secureRenegotiation(): string | null;
-  /** server-name. */
-  get serverName(): string | null;
   /** session-mirroring. Default: `disabled`. */
   get sessionMirroring(): string | null;
   /** session-ticket. */
@@ -7859,8 +7861,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get strictResume(): string | null;
   /** unclean-shutdown. */
   get uncleanShutdown(): string | null;
-  /** untrusted-cert-response-control. Default: `drop`. */
-  get untrustedCertResponseControl(): string | null;
 }
 
 /**
@@ -7899,11 +7899,51 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set ciphers(value: string);
   /** Clears `ciphers`. */
   clearCiphers(): void;
+  /** Frequency of server authentication. */
+  get authenticate(): never;
+  set authenticate(value: string);
+  /** Clears `authenticate`. */
+  clearAuthenticate(): void;
   /** Options. */
   get options(): never;
   set options(value: string);
   /** Clears `options`. */
   clearOptions(): void;
+  /** Certificate chain depth. */
+  get authenticateDepth(): never;
+  set authenticateDepth(value: bigint | number);
+  /** Clears `authenticate-depth`. */
+  clearAuthenticateDepth(): void;
+  /** Name in the certificate of the server. */
+  get authenticateName(): never;
+  set authenticateName(value: string);
+  /** Clears `authenticate-name`. */
+  clearAuthenticateName(): void;
+  /** Trusted certificate authorities. */
+  get caFile(): never;
+  set caFile(value: $kinds.LinkInput);
+  /** Clears `ca-file`. */
+  clearCaFile(): void;
+  /** Expired server certificate. Default: `drop`. */
+  get expireCertResponseControl(): never;
+  set expireCertResponseControl(value: string);
+  /** Clears `expire-cert-response-control`. */
+  clearExpireCertResponseControl(): void;
+  /** Server certificate. Default: `ignore`. */
+  get peerCertMode(): never;
+  set peerCertMode(value: string);
+  /** Clears `peer-cert-mode`. */
+  clearPeerCertMode(): void;
+  /** Server name. */
+  get serverName(): never;
+  set serverName(value: string);
+  /** Clears `server-name`. */
+  clearServerName(): void;
+  /** Untrusted server certificate. Default: `drop`. */
+  get untrustedCertResponseControl(): never;
+  set untrustedCertResponseControl(value: string);
+  /** Clears `untrusted-cert-response-control`. */
+  clearUntrustedCertResponseControl(): void;
   /** alert-timeout. */
   get alertTimeout(): never;
   set alertTimeout(value: string);
@@ -7919,21 +7959,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** authenticate. */
-  get authenticate(): never;
-  set authenticate(value: string);
-  /** Clears `authenticate`. */
-  clearAuthenticate(): void;
-  /** authenticate-depth. */
-  get authenticateDepth(): never;
-  set authenticateDepth(value: bigint | number);
-  /** Clears `authenticate-depth`. */
-  clearAuthenticateDepth(): void;
-  /** authenticate-name. */
-  get authenticateName(): never;
-  set authenticateName(value: string);
-  /** Clears `authenticate-name`. */
-  clearAuthenticateName(): void;
   /** bypass-on-client-cert-fail. Default: `disabled`. */
   get bypassOnClientCertFail(): never;
   set bypassOnClientCertFail(value: string);
@@ -7944,11 +7969,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set bypassOnHandshakeAlert(value: string);
   /** Clears `bypass-on-handshake-alert`. */
   clearBypassOnHandshakeAlert(): void;
-  /** ca-file. */
-  get caFile(): never;
-  set caFile(value: string);
-  /** Clears `ca-file`. */
-  clearCaFile(): void;
   /** cache-size. */
   get cacheSize(): never;
   set cacheSize(value: bigint | number);
@@ -7969,11 +7989,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
-  /** expire-cert-response-control. Default: `drop`. */
-  get expireCertResponseControl(): never;
-  set expireCertResponseControl(value: string);
-  /** Clears `expire-cert-response-control`. */
-  clearExpireCertResponseControl(): void;
   /** generic-alert. Default: `enabled`. */
   get genericAlert(): never;
   set genericAlert(value: string);
@@ -8014,11 +8029,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set passphrase(value: string);
   /** Clears `passphrase`. */
   clearPassphrase(): void;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): never;
-  set peerCertMode(value: string);
-  /** Clears `peer-cert-mode`. */
-  clearPeerCertMode(): void;
   /** proxy-ssl. Default: `disabled`. */
   get proxySsl(): never;
   set proxySsl(value: string);
@@ -8054,11 +8064,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set secureRenegotiation(value: string);
   /** Clears `secure-renegotiation`. */
   clearSecureRenegotiation(): void;
-  /** server-name. */
-  get serverName(): never;
-  set serverName(value: string);
-  /** Clears `server-name`. */
-  clearServerName(): void;
   /** session-mirroring. Default: `disabled`. */
   get sessionMirroring(): never;
   set sessionMirroring(value: string);
@@ -8104,11 +8109,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set uncleanShutdown(value: string);
   /** Clears `unclean-shutdown`. */
   clearUncleanShutdown(): void;
-  /** untrusted-cert-response-control. Default: `drop`. */
-  get untrustedCertResponseControl(): never;
-  set untrustedCertResponseControl(value: string);
-  /** Clears `untrusted-cert-response-control`. */
-  clearUntrustedCertResponseControl(): void;
 }
 
 /**

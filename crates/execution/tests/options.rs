@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Each option of a client SSL profile, a node, an iRule, a cipher rule, a
+//! Each option of an SSL profile, a node, an iRule, a cipher rule, a
 //! cipher group and a tmsh script, through REST and through tmsh: a create, a
 //! second preview that has nothing to do, a change, and an exact revert.
 
@@ -188,6 +188,7 @@ fn each_option_is_made_changed_and_given_back() {
     ];
     for kind in [
         "ltm/profile/client-ssl",
+        "ltm/profile/server-ssl",
         "ltm/node",
         "ltm/rule",
         "ltm/cipher/rule",
@@ -256,6 +257,48 @@ fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
         CODE,
         &[PROC.into(), PROC.replace("one", "two").as_str().into()],
     );
+}
+
+/// The create has code of more than one line, so it is a merge. The other writes
+/// are commands in a transaction.
+#[test]
+fn each_write_of_a_script_over_tmsh_has_a_record_for_its_route() {
+    let key = ObjectRef::new("cli/script", "/P/drain");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let [_, tmsh] = &codecs(&device);
+    let records = bigip_adaptor::appliance::capabilities();
+    for (edit, operation, route) in [
+        (
+            add(&key, &[(CODE, PROC.into())]),
+            "create",
+            "route:tmsh-merge:1",
+        ),
+        (
+            set_in(&key, "description", &"one".into()),
+            "set-field",
+            "route:tmsh-transaction:1",
+        ),
+        (
+            Edit::Delete { key: key.clone() },
+            "delete",
+            "route:tmsh-transaction:1",
+        ),
+    ] {
+        let (units, blockers) = plan(tmsh, edit);
+        assert_eq!(blockers, [], "{operation}");
+        let needs: Vec<_> = units.iter().flat_map(|unit| &unit.needs).collect();
+        let [need] = needs[..] else {
+            panic!("{operation}: {needs:?}");
+        };
+        assert_eq!((&*need.operation, &*need.route), (operation, route));
+        assert!(
+            records.iter().any(|record| record.kind == need.kind
+                && record.operation == need.operation
+                && record.route == need.route),
+            "{need:?}"
+        );
+        send(tmsh, &units, operation);
+    }
 }
 
 fn add(key: &ObjectRef, fields: &[(&str, Value)]) -> Edit {
