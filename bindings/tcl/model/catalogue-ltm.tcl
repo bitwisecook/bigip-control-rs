@@ -301,7 +301,7 @@
     }}
     ClassificationUrldbFeedList {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        default_url_category {default-url-category text 1 {} {} 0 {}}
+        default_url_category {default-url-category link 1 {ltm/classification/url-category sys/url-db/url-category} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         disabled {disabled flag 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}

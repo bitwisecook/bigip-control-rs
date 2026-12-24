@@ -61,13 +61,15 @@
         risk_engine_publisher {risk-engine-publisher link 1 sys/log-config/publisher {} 0 {}}
         suggested_username_header {suggested-username-header text 1 {} {} 0 {}}
         trigger_irule {trigger-irule words 1 {} {enabled disabled} 0 {}}
-        whitelist_custom_alerts {whitelist-custom-alerts text 1 {} {} 0 {}}
+        whitelist_custom_alerts {whitelist-custom-alerts texts 1 {} {} 0 {}}
         users {users text 1 {} {} 0 {}}
         dummy_alert_html_maximum_length {dummy-alert-html-maximum-length integer 1 {} {} 0 {}}
         geolocation {geolocation switch 1 {} {enabled disabled} 1 {}}
         javascript_grace_threshold {javascript-grace-threshold integer 1 {} {} 0 {}}
         javascript_removal_location {javascript-removal-location text 1 {} {} 0 {}}
         local_syslog_publisher {local-syslog-publisher link 1 sys/log-config/publisher {} 0 {}}
+        referrer_info_header {referrer-info-header text 1 {} {} 0 {}}
+        risk_engine_path {risk-engine-path text 1 {} {} 0 {}}
     }}
     AntiFraudProfileRule {refer {
     }}
@@ -231,7 +233,8 @@
     }}
     BotDefenseProfileSiteDomain {refer {
     }}
-    BotDefenseProfileStagedSignature {refer {
+    BotDefenseProfileStagedSignature {read {
+        since {since text 1 {} {} 0 {}}
     }}
     BotDefenseProfileWhitelist {read {
         disable_mitigation {disable-mitigation switch 1 {} {yes no} 1 {}}
@@ -453,7 +456,12 @@
         log_publisher {log-publisher link 1 sys/log-config/publisher {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         threshold_sensitivity {threshold-sensitivity words 1 {} {low medium high} 1 {}}
+        dns_dos_mitigation_percentage {dns-dos-mitigation-percentage integer 1 {} {} 0 {}}
         ip_uncommon_protolist {ip-uncommon-protolist link 1 security/dos/ip-uncommon-protolist {} 0 {}}
+        network_dos_mitigation_percentage {network-dos-mitigation-percentage integer 1 {} {} 0 {}}
+        sip_dos_mitigation_percentage {sip-dos-mitigation-percentage integer 1 {} {} 0 {}}
+        syn_cookie_dsr_flow_reset_by {syn-cookie-dsr-flow-reset-by words 1 {} {bigip client none} 1 {}}
+        syn_cookie_whitelist {syn-cookie-whitelist switch 1 {} {enabled disabled} 1 {}}
     }}
     DosDnsNxdomainStat {refer {
     }}
@@ -743,7 +751,8 @@
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
-    FirewallUuidDefaultAutogenerate {refer {
+    FirewallUuidDefaultAutogenerate {read {
+        mode {mode text 1 {} {} 0 {}}
     }}
     FlowspecRouteInjectorFlowspecAdvertisedRouteInfo {refer {
     }}
@@ -1001,7 +1010,9 @@
     }}
     ProtectedZone {refer {
     }}
-    ProtocolInspectionAutoUpdateSettings {refer {
+    ProtocolInspectionAutoUpdateSettings {read {
+        auto_update_interval {auto-update-interval text 1 {} {} 0 {}}
+        enabled {enabled text 1 {} {} 0 {}}
     }}
     ProtocolInspectionAutoUpdateStatus {read {
         last_updated_time {last-updated-time text 0 {} {} 0 {}}
@@ -1018,9 +1029,26 @@
     }}
     ProtocolInspectionCommonConfigServiceMeta {refer {
     }}
-    ProtocolInspectionCompliance {refer {
+    ProtocolInspectionCompliance {read {
+        accuracy {accuracy text 1 {} {} 0 {}}
+        action {action text 1 {} {} 0 {}}
+        deprecated {deprecated text 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        direction {direction text 1 {} {} 0 {}}
+        documentation {documentation text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        log {log text 1 {} {} 0 {}}
+        performance_impact {performance-impact text 1 {} {} 0 {}}
+        protocol {protocol text 1 {} {} 0 {}}
+        risk {risk text 1 {} {} 0 {}}
+        service {service text 1 {} {} 0 {}}
+        subscription {subscription text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
+        value_type {value-type text 1 {} {} 0 {}}
     }}
-    ProtocolInspectionComplianceEnums {refer {
+    ProtocolInspectionComplianceEnums {read {
+        insp_id {insp-id integer 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ProtocolInspectionComplianceMap {refer {
     }}
@@ -1046,7 +1074,10 @@
     }}
     ProtocolInspectionProfileStatus {refer {
     }}
-    ProtocolInspectionService {refer {
+    ProtocolInspectionService {read {
+        description {description text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        ports {ports text 1 {} {} 0 {}}
     }}
     ProtocolInspectionServiceConfigEnums {refer {
     }}
@@ -1078,7 +1109,18 @@
     }}
     ProtocolInspectionStaging {refer {
     }}
-    ProtocolInspectionSystem {refer {
+    ProtocolInspectionSystem {read {
+        accuracy {accuracy text 1 {} {} 0 {}}
+        action {action text 1 {} {} 0 {}}
+        deprecated {deprecated text 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        documentation {documentation text 1 {} {} 0 {}}
+        id {id integer 1 {} {} 0 {}}
+        log {log text 1 {} {} 0 {}}
+        performance_impact {performance-impact text 1 {} {} 0 {}}
+        risk {risk text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
+        value_type {value-type text 1 {} {} 0 {}}
     }}
     ProtocolInspectionUpdates {refer {
     }}

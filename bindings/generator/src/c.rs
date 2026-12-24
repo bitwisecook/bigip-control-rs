@@ -272,6 +272,7 @@ fn reads(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) 
                  return bigip_view_is_pair(certificate.object.view, bigip_object_ref(certificate.object), key.object.view, bigip_object_ref(key.object), matches, error);\n}}"
             );
         }
+        "sys/db" => variable(out, &class),
         "ltm/pool/members" => {
             let _ = writeln!(
                 out,
@@ -283,6 +284,36 @@ fn reads(out: &mut String, interface: &Interface, module: &Module, kind: &Kind) 
         _ => {}
     }
     out.push('\n');
+}
+
+/// The typed value of a database variable, which no field has.
+fn variable(out: &mut String, class: &str) {
+    for (name, call, text) in [
+        (
+            "typed_value",
+            "bigip_view_variable",
+            "The value in the type that the range of the device gives. It fails for a secret, and if the\n * \
+             source does not give the range, such as an SCF. Free it with bigip_variable_free().",
+        ),
+        (
+            "typed_default",
+            "bigip_view_variable_default",
+            "The default of the device in its type. It fails, and you free it, as for the value.",
+        ),
+        (
+            "permits",
+            "bigip_view_variable_range",
+            "The range alone, also for a secret: read it with bigip_variable_permits(). Free it with\n * \
+             bigip_variable_free().",
+        ),
+    ] {
+        let _ = writeln!(
+            out,
+            "/** {text} */\n\
+             static inline bigip_result {class}_get_{name}({class} object, bigip_variable **variable, bigip_error **error) {{\n    \
+             return {call}(object.object.view, bigip_object_ref(object.object), variable, error);\n}}"
+        );
+    }
 }
 
 /// The function of `kinds.h` that reads a shape, and the C type of its value.

@@ -12,10 +12,24 @@ from pathlib import Path
 
 from bigip_control import Adaptor, Connection
 from bigip_control.document import (
-    DeviceLink, DocumentObject, UnknownObject, as3, declarative_api, fast, iapps, iapps_lx, onboarding,
+    DeviceLink,
+    DocumentObject,
+    UnknownObject,
+    as3,
+    declarative_api,
+    fast,
+    iapps,
+    iapps_lx,
+    onboarding,
 )
-from bigip_control.errors import BigipError, InvalidError, NotFoundError, NotLoadedError, UnsupportedError
-from bigip_control.model import auth, ltm, net
+from bigip_control.errors import (
+    BigipError,
+    InvalidError,
+    NotFoundError,
+    NotLoadedError,
+    UnsupportedError,
+)
+from bigip_control.model import auth, ltm, net, sys
 from bigip_control.model.addresses import Network
 
 FIXTURES = Path(__file__).parents[4] / "fixtures"
@@ -41,8 +55,10 @@ class As3Test(unittest.TestCase):
         assert isinstance(certificate, as3.Certificate)
         self.assertEqual(certificate.certificate, "fixture certificate")
         self.assertEqual(certificate.private_key, "fixture-hush-key")
-        self.assertEqual([use.path for use in certificate.node.used_by],
-                         ["/shop/web/tls/certificates/0/certificate"])
+        self.assertEqual(
+            [use.path for use in certificate.node.used_by],
+            ["/shop/web/tls/certificates/0/certificate"],
+        )
         self.assertIs(certificate.node.used_by[0].object, entry)
 
     def test_a_link_gives_the_object_and_used_by_goes_back(self) -> None:
@@ -78,8 +94,10 @@ class As3Test(unittest.TestCase):
         self.assertIs(mode, as3.PoolLoadBalancingMode.LEAST_CONNECTIONS_MEMBER)
         controls = self.document.root.controls
         assert controls is not None
-        self.assertEqual(controls.archive_timestamp,
-                         datetime(2026, 12, 24, 18, 30, tzinfo=timezone.utc))
+        self.assertEqual(
+            controls.archive_timestamp,
+            datetime(2026, 12, 24, 18, 30, tzinfo=timezone.utc),
+        )
 
     def test_a_property_that_is_not_there_gives_its_default_or_none(self) -> None:
         (pool,) = self.document.all(as3.Pool)
@@ -129,7 +147,7 @@ class OnboardingTest(unittest.TestCase):
         vlans = document.root.common.objects.of(onboarding.Vlan)
         self.assertEqual((vlans["internal"].tag, vlans["external"].tag), (4094, 7))
         interface = vlans["internal"].interfaces[0]
-        self.assertEqual((interface.name, interface.tagged), ("1.1", True))
+        self.assertEqual((interface.name.path, interface.tagged), ("1.1", True))
 
     def test_a_self_ip_leads_to_its_vlan_and_its_traffic_group(self) -> None:
         document = onboarding.parse(read("do.json"))
@@ -160,8 +178,8 @@ class OnboardingTest(unittest.TestCase):
     def test_a_block_with_a_secret_name_gives_its_native_object(self) -> None:
         (community,) = onboarding.parse(read("do-faults.json")).all(onboarding.SnmpCommunity)
         self.assertEqual(community.node.name, "fixture-hush-community")
-        (first, *_) = community.native_objects
-        self.assertNotIn("hush", str(first))
+        self.assertIsInstance(community.object, sys.SnmpCommunities)
+        self.assertEqual(community.object.name, "/Common/hidden-1")
 
     def test_a_fault_is_an_error_at_the_read(self) -> None:
         document = onboarding.parse(read("do-faults.json"))
@@ -195,7 +213,11 @@ class OnboardingTest(unittest.TestCase):
     def test_no_text_for_a_person_shows_a_secret(self) -> None:
         for name in ("do.json", "do-faults.json"):
             document = onboarding.parse(read(name))
-            shown = [repr(document), *map(str, document.findings), *map(repr, document.findings)]
+            shown = [
+                repr(document),
+                *map(str, document.findings),
+                *map(repr, document.findings),
+            ]
             for one in document.all(DocumentObject):
                 shown += [repr(one), str(one.node), repr(one.node)]
                 for member in dir(type(one)):
@@ -212,13 +234,17 @@ class OnboardingTest(unittest.TestCase):
 
 class OtherEnginesTest(unittest.TestCase):
     def test_fast_selects_the_parameters_with_the_name_of_the_template(self) -> None:
-        document = fast.parse({
-            "name": "bigip-fast-templates/http",
-            "parameters": {
-                "tenant_name": "shop", "application_name": "web", "virtual_address": "192.0.2.1",
-                "pool_members": [{"serverAddresses": ["198.51.100.1"]}],
-            },
-        })
+        document = fast.parse(
+            {
+                "name": "bigip-fast-templates/http",
+                "parameters": {
+                    "tenant_name": "shop",
+                    "application_name": "web",
+                    "virtual_address": "192.0.2.1",
+                    "pool_members": [{"serverAddresses": ["198.51.100.1"]}],
+                },
+            }
+        )
         root = document.root
         assert isinstance(root, fast.FastApplicationDefinitionBigipFastTemplatesHttp)
         parameters = root.parameters
@@ -230,10 +256,20 @@ class OtherEnginesTest(unittest.TestCase):
         self.assertEqual(other.parameters["size"], 5)
 
     def test_an_iapp_has_its_template_and_its_tables(self) -> None:
-        root = iapps.parse({
-            "name": "shop", "template": "/Common/f5.http", "trafficGroup": "traffic-group-1",
-            "tables": [{"name": "members", "columnNames": ["addr"], "rows": [{"row": ["192.0.2.1"]}]}],
-        }).root
+        root = iapps.parse(
+            {
+                "name": "shop",
+                "template": "/Common/f5.http",
+                "trafficGroup": "traffic-group-1",
+                "tables": [
+                    {
+                        "name": "members",
+                        "columnNames": ["addr"],
+                        "rows": [{"row": ["192.0.2.1"]}],
+                    }
+                ],
+            }
+        ).root
         assert isinstance(root, iapps.Service) and isinstance(root.template, DeviceLink)
         self.assertEqual(root.template.kinds, ("sys/application/template",))
         assert root.tables and root.tables[0].rows
@@ -241,10 +277,15 @@ class OtherEnginesTest(unittest.TestCase):
 
     def test_an_input_of_iapps_lx_has_the_type_that_it_names(self) -> None:
         address = "https://localhost/mgmt/tm/ltm/pool/~Common~web"
-        root = iapps_lx.parse({"name": "shop", "inputProperties": [
-            {"id": "port", "type": "NUMBER", "value": 80},
-            {"id": "pool", "type": "REFERENCE", "value": {"link": address}},
-        ]}).root
+        root = iapps_lx.parse(
+            {
+                "name": "shop",
+                "inputProperties": [
+                    {"id": "port", "type": "NUMBER", "value": 80},
+                    {"id": "pool", "type": "REFERENCE", "value": {"link": address}},
+                ],
+            }
+        ).root
         assert root.input_properties is not None
         port, pool = root.input_properties
         assert isinstance(port, iapps_lx.PropertyNumber)

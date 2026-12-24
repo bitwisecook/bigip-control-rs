@@ -374,8 +374,8 @@ func (o SecurityAntiFraudProfile) TriggerIrule() (SecurityAntiFraudProfileTrigge
 }
 
 // WhitelistCustomAlerts returns whitelist-custom-alerts. whitelist-custom-alerts.
-func (o SecurityAntiFraudProfile) WhitelistCustomAlerts() (string, error) {
-	return text(o.node, "whitelist-custom-alerts")
+func (o SecurityAntiFraudProfile) WhitelistCustomAlerts() ([]string, error) {
+	return list(o.node, "whitelist-custom-alerts", asWord[string])
 }
 
 // Users returns users. users.
@@ -407,6 +407,16 @@ func (o SecurityAntiFraudProfile) LocalSyslogPublisherLink() Link[SysLogConfigPu
 // LocalSyslogPublisher follows the link local-syslog-publisher. local-syslog-publisher.
 func (o SecurityAntiFraudProfile) LocalSyslogPublisher() (SysLogConfigPublisher, error) {
 	return o.LocalSyslogPublisherLink().Get()
+}
+
+// ReferrerInfoHeader returns referrer-info-header. referrer-info-header.
+func (o SecurityAntiFraudProfile) ReferrerInfoHeader() (string, error) {
+	return text(o.node, "referrer-info-header")
+}
+
+// RiskEnginePath returns risk-engine-path. risk-engine-path.
+func (o SecurityAntiFraudProfile) RiskEnginePath() (string, error) {
+	return text(o.node, "risk-engine-path")
 }
 
 // SecurityAntiFraudProfileRule is an object of the kind security/anti-fraud/profile/rules.
@@ -1785,7 +1795,7 @@ func (o SecurityBotDefenseProfileSiteDomain) Ref() Ref[SecurityBotDefenseProfile
 //
 // security/bot-defense/profile/staged-signatures.
 //
-// Kind security/bot-defense/profile/staged-signatures. Access: refer.
+// Kind security/bot-defense/profile/staged-signatures. Access: read.
 type SecurityBotDefenseProfileStagedSignature struct{ node }
 
 // KindSecurityBotDefenseProfileStagedSignature is the kind of [SecurityBotDefenseProfileStagedSignature], for a load.
@@ -1799,6 +1809,11 @@ func (SecurityBotDefenseProfileStagedSignature) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileStagedSignature) Ref() Ref[SecurityBotDefenseProfileStagedSignature] {
 	return Ref[SecurityBotDefenseProfileStagedSignature]{o.NativeKey()}
+}
+
+// Since returns since. since.
+func (o SecurityBotDefenseProfileStagedSignature) Since() (string, error) {
+	return text(o.node, "since")
 }
 
 // SecurityBotDefenseProfileWhitelist is an object of the kind security/bot-defense/profile/whitelist.
@@ -3438,6 +3453,26 @@ func (word SecurityDosDeviceConfigThresholdSensitivity) Known() bool {
 	return false
 }
 
+// SecurityDosDeviceConfigSYNCookieDsrFlowResetBy is a word of the method SYNCookieDsrFlowResetBy of [SecurityDosDeviceConfig]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigSYNCookieDsrFlowResetBy string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigSYNCookieDsrFlowResetByBigip  SecurityDosDeviceConfigSYNCookieDsrFlowResetBy = "bigip"
+	SecurityDosDeviceConfigSYNCookieDsrFlowResetByClient SecurityDosDeviceConfigSYNCookieDsrFlowResetBy = "client"
+	SecurityDosDeviceConfigSYNCookieDsrFlowResetByNone   SecurityDosDeviceConfigSYNCookieDsrFlowResetBy = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigSYNCookieDsrFlowResetBy) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigSYNCookieDsrFlowResetByBigip, SecurityDosDeviceConfigSYNCookieDsrFlowResetByClient, SecurityDosDeviceConfigSYNCookieDsrFlowResetByNone:
+		return true
+	}
+	return false
+}
+
 // SecurityDosDeviceConfig is an object of the kind security/dos/device-config.
 //
 // security/dos/device-config.
@@ -3486,6 +3521,11 @@ func (o SecurityDosDeviceConfig) ThresholdSensitivity() (SecurityDosDeviceConfig
 	return word[SecurityDosDeviceConfigThresholdSensitivity](o.node, "threshold-sensitivity")
 }
 
+// DNSDosMitigationPercentage returns dns-dos-mitigation-percentage. dns-dos-mitigation-percentage.
+func (o SecurityDosDeviceConfig) DNSDosMitigationPercentage() (int64, error) {
+	return integer(o.node, "dns-dos-mitigation-percentage")
+}
+
 // IPUncommonProtolistLink returns the link of [SecurityDosDeviceConfig.IPUncommonProtolist] with its state.
 func (o SecurityDosDeviceConfig) IPUncommonProtolistLink() Link[SecurityDosIPUncommonProtolist] {
 	return linkOf[SecurityDosIPUncommonProtolist](o.node, "ip-uncommon-protolist")
@@ -3494,6 +3534,26 @@ func (o SecurityDosDeviceConfig) IPUncommonProtolistLink() Link[SecurityDosIPUnc
 // IPUncommonProtolist follows the link ip-uncommon-protolist. ip-uncommon-protolist.
 func (o SecurityDosDeviceConfig) IPUncommonProtolist() (SecurityDosIPUncommonProtolist, error) {
 	return o.IPUncommonProtolistLink().Get()
+}
+
+// NetworkDosMitigationPercentage returns network-dos-mitigation-percentage. network-dos-mitigation-percentage.
+func (o SecurityDosDeviceConfig) NetworkDosMitigationPercentage() (int64, error) {
+	return integer(o.node, "network-dos-mitigation-percentage")
+}
+
+// SIPDosMitigationPercentage returns sip-dos-mitigation-percentage. sip-dos-mitigation-percentage.
+func (o SecurityDosDeviceConfig) SIPDosMitigationPercentage() (int64, error) {
+	return integer(o.node, "sip-dos-mitigation-percentage")
+}
+
+// SYNCookieDsrFlowResetBy returns syn-cookie-dsr-flow-reset-by. syn-cookie-dsr-flow-reset-by.
+func (o SecurityDosDeviceConfig) SYNCookieDsrFlowResetBy() (SecurityDosDeviceConfigSYNCookieDsrFlowResetBy, error) {
+	return word[SecurityDosDeviceConfigSYNCookieDsrFlowResetBy](o.node, "syn-cookie-dsr-flow-reset-by")
+}
+
+// SYNCookieWhitelist returns syn-cookie-whitelist. syn-cookie-whitelist.
+func (o SecurityDosDeviceConfig) SYNCookieWhitelist() (bool, error) {
+	return flag(o.node, "syn-cookie-whitelist")
 }
 
 // SecurityDosDNSNxdomainStat is an object of the kind security/dos/dns-nxdomain-stat.
@@ -6098,7 +6158,7 @@ func (o SecurityFirewallUserList) TmPartition() (AuthPartition, error) {
 //
 // security/firewall/uuid-default-autogenerate.
 //
-// Kind security/firewall/uuid-default-autogenerate. Access: refer.
+// Kind security/firewall/uuid-default-autogenerate. Access: read.
 type SecurityFirewallUUIDDefaultAutogenerate struct{ node }
 
 // KindSecurityFirewallUUIDDefaultAutogenerate is the kind of [SecurityFirewallUUIDDefaultAutogenerate], for a load.
@@ -6113,6 +6173,9 @@ func (SecurityFirewallUUIDDefaultAutogenerate) Kind() string {
 func (o SecurityFirewallUUIDDefaultAutogenerate) Ref() Ref[SecurityFirewallUUIDDefaultAutogenerate] {
 	return Ref[SecurityFirewallUUIDDefaultAutogenerate]{o.NativeKey()}
 }
+
+// Mode returns mode. mode.
+func (o SecurityFirewallUUIDDefaultAutogenerate) Mode() (string, error) { return text(o.node, "mode") }
 
 // SecurityFlowspecRouteInjectorFlowspecAdvertisedRouteInfo is an object of the kind security/flowspec-route-injector/flowspec-advertised-route-info.
 //
@@ -8366,7 +8429,7 @@ func (o SecurityProtectedZone) Ref() Ref[SecurityProtectedZone] {
 //
 // security/protocol-inspection/auto-update/settings.
 //
-// Kind security/protocol-inspection/auto-update/settings. Access: refer.
+// Kind security/protocol-inspection/auto-update/settings. Access: read.
 type SecurityProtocolInspectionAutoUpdateSettings struct{ node }
 
 // KindSecurityProtocolInspectionAutoUpdateSettings is the kind of [SecurityProtocolInspectionAutoUpdateSettings], for a load.
@@ -8380,6 +8443,16 @@ func (SecurityProtocolInspectionAutoUpdateSettings) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionAutoUpdateSettings) Ref() Ref[SecurityProtocolInspectionAutoUpdateSettings] {
 	return Ref[SecurityProtocolInspectionAutoUpdateSettings]{o.NativeKey()}
+}
+
+// AutoUpdateInterval returns auto-update-interval. auto-update-interval.
+func (o SecurityProtocolInspectionAutoUpdateSettings) AutoUpdateInterval() (string, error) {
+	return text(o.node, "auto-update-interval")
+}
+
+// Enabled returns enabled. enabled.
+func (o SecurityProtocolInspectionAutoUpdateSettings) Enabled() (string, error) {
+	return text(o.node, "enabled")
 }
 
 // SecurityProtocolInspectionAutoUpdateStatus is an object of the kind security/protocol-inspection/auto-update/status.
@@ -8506,7 +8579,7 @@ func (o SecurityProtocolInspectionCommonConfigServiceMeta) Ref() Ref[SecurityPro
 //
 // security/protocol-inspection/compliance.
 //
-// Kind security/protocol-inspection/compliance. Access: refer.
+// Kind security/protocol-inspection/compliance. Access: read.
 type SecurityProtocolInspectionCompliance struct{ node }
 
 // KindSecurityProtocolInspectionCompliance is the kind of [SecurityProtocolInspectionCompliance], for a load.
@@ -8522,11 +8595,76 @@ func (o SecurityProtocolInspectionCompliance) Ref() Ref[SecurityProtocolInspecti
 	return Ref[SecurityProtocolInspectionCompliance]{o.NativeKey()}
 }
 
+// Accuracy returns accuracy. accuracy.
+func (o SecurityProtocolInspectionCompliance) Accuracy() (string, error) {
+	return text(o.node, "accuracy")
+}
+
+// Action returns action. action.
+func (o SecurityProtocolInspectionCompliance) Action() (string, error) { return text(o.node, "action") }
+
+// Deprecated returns deprecated. deprecated.
+func (o SecurityProtocolInspectionCompliance) Deprecated() (string, error) {
+	return text(o.node, "deprecated")
+}
+
+// Description returns description. description.
+func (o SecurityProtocolInspectionCompliance) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Direction returns direction. direction.
+func (o SecurityProtocolInspectionCompliance) Direction() (string, error) {
+	return text(o.node, "direction")
+}
+
+// Documentation returns documentation. documentation.
+func (o SecurityProtocolInspectionCompliance) Documentation() (string, error) {
+	return text(o.node, "documentation")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionCompliance) ID() (int64, error) { return integer(o.node, "id") }
+
+// Log returns log. log.
+func (o SecurityProtocolInspectionCompliance) Log() (string, error) { return text(o.node, "log") }
+
+// PerformanceImpact returns performance-impact. performance-impact.
+func (o SecurityProtocolInspectionCompliance) PerformanceImpact() (string, error) {
+	return text(o.node, "performance-impact")
+}
+
+// Protocol returns protocol. protocol.
+func (o SecurityProtocolInspectionCompliance) Protocol() (string, error) {
+	return text(o.node, "protocol")
+}
+
+// Risk returns risk. risk.
+func (o SecurityProtocolInspectionCompliance) Risk() (string, error) { return text(o.node, "risk") }
+
+// Service returns service. service.
+func (o SecurityProtocolInspectionCompliance) Service() (string, error) {
+	return text(o.node, "service")
+}
+
+// Subscription returns subscription. subscription.
+func (o SecurityProtocolInspectionCompliance) Subscription() (string, error) {
+	return text(o.node, "subscription")
+}
+
+// Value returns value. value.
+func (o SecurityProtocolInspectionCompliance) Value() (string, error) { return text(o.node, "value") }
+
+// ValueType returns value-type. value-type.
+func (o SecurityProtocolInspectionCompliance) ValueType() (string, error) {
+	return text(o.node, "value-type")
+}
+
 // SecurityProtocolInspectionComplianceEnums is an object of the kind security/protocol-inspection/compliance-enums.
 //
 // security/protocol-inspection/compliance-enums.
 //
-// Kind security/protocol-inspection/compliance-enums. Access: refer.
+// Kind security/protocol-inspection/compliance-enums. Access: read.
 type SecurityProtocolInspectionComplianceEnums struct{ node }
 
 // KindSecurityProtocolInspectionComplianceEnums is the kind of [SecurityProtocolInspectionComplianceEnums], for a load.
@@ -8540,6 +8678,16 @@ func (SecurityProtocolInspectionComplianceEnums) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionComplianceEnums) Ref() Ref[SecurityProtocolInspectionComplianceEnums] {
 	return Ref[SecurityProtocolInspectionComplianceEnums]{o.NativeKey()}
+}
+
+// InspID returns insp-id. insp-id.
+func (o SecurityProtocolInspectionComplianceEnums) InspID() (int64, error) {
+	return integer(o.node, "insp-id")
+}
+
+// Value returns value. value.
+func (o SecurityProtocolInspectionComplianceEnums) Value() (string, error) {
+	return text(o.node, "value")
 }
 
 // SecurityProtocolInspectionComplianceMap is an object of the kind security/protocol-inspection/compliance-map.
@@ -8834,7 +8982,7 @@ func (o SecurityProtocolInspectionProfileStatus) Ref() Ref[SecurityProtocolInspe
 //
 // security/protocol-inspection/service.
 //
-// Kind security/protocol-inspection/service. Access: refer.
+// Kind security/protocol-inspection/service. Access: read.
 type SecurityProtocolInspectionService struct{ node }
 
 // KindSecurityProtocolInspectionService is the kind of [SecurityProtocolInspectionService], for a load.
@@ -8847,6 +8995,17 @@ func (SecurityProtocolInspectionService) Kind() string { return KindSecurityProt
 func (o SecurityProtocolInspectionService) Ref() Ref[SecurityProtocolInspectionService] {
 	return Ref[SecurityProtocolInspectionService]{o.NativeKey()}
 }
+
+// Description returns description. description.
+func (o SecurityProtocolInspectionService) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionService) ID() (int64, error) { return integer(o.node, "id") }
+
+// Ports returns ports. ports.
+func (o SecurityProtocolInspectionService) Ports() (string, error) { return text(o.node, "ports") }
 
 // SecurityProtocolInspectionServiceConfigEnums is an object of the kind security/protocol-inspection/service-config-enums.
 //
@@ -9175,7 +9334,7 @@ func (o SecurityProtocolInspectionStaging) Ref() Ref[SecurityProtocolInspectionS
 //
 // security/protocol-inspection/system.
 //
-// Kind security/protocol-inspection/system. Access: refer.
+// Kind security/protocol-inspection/system. Access: read.
 type SecurityProtocolInspectionSystem struct{ node }
 
 // KindSecurityProtocolInspectionSystem is the kind of [SecurityProtocolInspectionSystem], for a load.
@@ -9187,6 +9346,49 @@ func (SecurityProtocolInspectionSystem) Kind() string { return KindSecurityProto
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionSystem) Ref() Ref[SecurityProtocolInspectionSystem] {
 	return Ref[SecurityProtocolInspectionSystem]{o.NativeKey()}
+}
+
+// Accuracy returns accuracy. accuracy.
+func (o SecurityProtocolInspectionSystem) Accuracy() (string, error) { return text(o.node, "accuracy") }
+
+// Action returns action. action.
+func (o SecurityProtocolInspectionSystem) Action() (string, error) { return text(o.node, "action") }
+
+// Deprecated returns deprecated. deprecated.
+func (o SecurityProtocolInspectionSystem) Deprecated() (string, error) {
+	return text(o.node, "deprecated")
+}
+
+// Description returns description. description.
+func (o SecurityProtocolInspectionSystem) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Documentation returns documentation. documentation.
+func (o SecurityProtocolInspectionSystem) Documentation() (string, error) {
+	return text(o.node, "documentation")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionSystem) ID() (int64, error) { return integer(o.node, "id") }
+
+// Log returns log. log.
+func (o SecurityProtocolInspectionSystem) Log() (string, error) { return text(o.node, "log") }
+
+// PerformanceImpact returns performance-impact. performance-impact.
+func (o SecurityProtocolInspectionSystem) PerformanceImpact() (string, error) {
+	return text(o.node, "performance-impact")
+}
+
+// Risk returns risk. risk.
+func (o SecurityProtocolInspectionSystem) Risk() (string, error) { return text(o.node, "risk") }
+
+// Value returns value. value.
+func (o SecurityProtocolInspectionSystem) Value() (string, error) { return text(o.node, "value") }
+
+// ValueType returns value-type. value-type.
+func (o SecurityProtocolInspectionSystem) ValueType() (string, error) {
+	return text(o.node, "value-type")
 }
 
 // SecurityProtocolInspectionUpdates is an object of the kind security/protocol-inspection/updates.

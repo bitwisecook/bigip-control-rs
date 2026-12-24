@@ -8848,8 +8848,13 @@ static inline bigip_got bigip_ltm_classification_urldb_feed_list_get_app_service
 }
 /** default-url-category. */
 static inline bigip_got bigip_ltm_classification_urldb_feed_list_get_default_url_category(
+    bigip_ltm_classification_urldb_feed_list object, bigip_object *target, bigip_error **error) {
+    return bigip_model_link(object.object, "default-url-category", target, error);
+}
+/** The full path that `default-url-category` gives. */
+static inline bigip_got bigip_ltm_classification_urldb_feed_list_get_default_url_category_name(
     bigip_ltm_classification_urldb_feed_list object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "default-url-category", value, error);
+    return bigip_model_link_name(object.object, "default-url-category", value, error);
 }
 /** description. */
 static inline bigip_got bigip_ltm_classification_urldb_feed_list_get_description(

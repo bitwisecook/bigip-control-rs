@@ -40,5 +40,8 @@ export const {
     ["poolReference", "pool-reference", "link", { to: ["cloud/ltm/pools"] }],
     ["port", "port", "integer"],
   ]],
-  ["ServicesIapp", "cloud/services/iapp", "refer", []],
+  ["ServicesIapp", "cloud/services/iapp", "read", [
+    ["items", "items", "list"],
+    ["lastUpdateMicros", "last-update-micros", "integer"],
+  ]],
 ]);

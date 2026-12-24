@@ -1877,7 +1877,9 @@ class ClassificationUrldbFeedList : public ::bigip::model::Typed<ClassificationU
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** default-url-category. */
-    ::std::optional<::std::string> default_url_category() const { return text_("default-url-category"); }
+    ::bigip::model::Link<::bigip::model::Object> default_url_category() const {
+        return link_<::bigip::model::Object>("default-url-category");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** disabled. Default: `false`. */

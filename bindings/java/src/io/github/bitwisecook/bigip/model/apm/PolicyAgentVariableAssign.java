@@ -13,8 +13,6 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
-
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -23,115 +21,117 @@ import java.util.Optional;
  * <p>Kind <code>apm/policy/agent/variable-assign</code>. Access: read.
  */
 public final class PolicyAgentVariableAssign extends TypedObject
-        implements Named<PolicyAgentVariableAssign> {
-    /** The kind. */
-    public static final String KIND = "apm/policy/agent/variable-assign";
+    implements Named<PolicyAgentVariableAssign> {
+  /** The kind. */
+  public static final String KIND = "apm/policy/agent/variable-assign";
 
-    /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+  /** What a program can do with the kind. */
+  public static final Access ACCESS = Access.READ;
 
-    /**
-     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
-     *
-     * @param view view of the observation
-     * @param observation observation from the view
-     * @throws IllegalArgumentException if the observation has another kind
-     */
-    public PolicyAgentVariableAssign(View view, Observation observation) {
-        super(KIND, ACCESS, view, observation);
+  /**
+   * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
+   *
+   * @param view view of the observation
+   * @param observation observation from the view
+   * @throws IllegalArgumentException if the observation has another kind
+   */
+  public PolicyAgentVariableAssign(View view, Observation observation) {
+    super(KIND, ACCESS, view, observation);
+  }
+
+  /**
+   * app-service.
+   *
+   * @return the object at the end of the link, or empty when it is not set
+   * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the value,
+   *     such as a field that the load did not read
+   */
+  public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+    return appServiceLink().map(Link::get);
+  }
+
+  /**
+   * The link of {@link #appService}, with the name of its target. It does not follow the link.
+   *
+   * @return the link, or empty when it is not set
+   * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the value,
+   *     such as a field that the load did not read
+   */
+  public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>> appServiceLink() {
+    return readLink("app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+  }
+
+  /**
+   * tm-partition.
+   *
+   * @return the object at the end of the link, or empty when it is not set
+   * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the value,
+   *     such as a field that the load did not read
+   */
+  public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+    return tmPartitionLink().map(Link::get);
+  }
+
+  /**
+   * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+   *
+   * @return the link, or empty when it is not set
+   * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the value,
+   *     such as a field that the load did not read
+   */
+  public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+    return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
+  }
+
+  /**
+   * type. Default: <code>general</code>.
+   *
+   * @return the value, or empty when it is not set
+   * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the value,
+   *     such as a field that the load did not read
+   */
+  public Optional<ValueOrText<Type>> type() {
+    return readOpenWord("type", Type.values());
+  }
+
+  /**
+   * variables.
+   *
+   * @return the value, or empty when it is not set
+   * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the value,
+   *     such as a field that the load did not read
+   */
+  public Optional<String> variables() {
+    return readText("variables");
+  }
+
+  /** The words of <code>type</code>. */
+  public enum Type implements Word {
+    /** <code>general</code>. */
+    GENERAL("general"),
+    /** <code>citrix-smart-access</code>. */
+    CITRIX_SMART_ACCESS("citrix-smart-access"),
+    /** <code>intranet-webtop</code>. */
+    INTRANET_WEBTOP("intranet-webtop"),
+    /** <code>sso-cred-mapping</code>. */
+    SSO_CRED_MAPPING("sso-cred-mapping"),
+    /** <code>virtual-keyboard</code>. */
+    VIRTUAL_KEYBOARD("virtual-keyboard"),
+    /** <code>assign-credentials</code>. */
+    ASSIGN_CREDENTIALS("assign-credentials"),
+    /** <code>vmware-view-policy</code>. */
+    VMWARE_VIEW_POLICY("vmware-view-policy"),
+    ;
+
+    private final String text;
+
+    Type(String text) {
+      this.text = text;
     }
 
-    /**
-     * app-service.
-     *
-     * @return the object at the end of the link, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
-        return appServiceLink().map(Link::get);
+    @Override
+    public String text() {
+      return text;
     }
-
-    /**
-     * The link of {@link #appService}, with the name of its target. It does not follow the link.
-     *
-     * @return the link, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
-            appServiceLink() {
-        return readLink(
-                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
-    }
-
-    /**
-     * tm-partition.
-     *
-     * @return the object at the end of the link, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
-        return tmPartitionLink().map(Link::get);
-    }
-
-    /**
-     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
-     *
-     * @return the link, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
-        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
-    }
-
-    /**
-     * type. Default: <code>general</code>.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<ValueOrText<Type>> type() {
-        return readOpenWord("type", Type.values());
-    }
-
-    /**
-     * variables.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<List<String>> variables() {
-        return readList("variables", text -> text);
-    }
-
-    /** The words of <code>type</code>. */
-    public enum Type implements Word {
-        /** <code>citrix-smart-access</code>. */
-        CITRIX_SMART_ACCESS("citrix-smart-access"),
-        /** <code>general</code>. */
-        GENERAL("general"),
-        /** <code>intranet-webtop</code>. */
-        INTRANET_WEBTOP("intranet-webtop"),
-        /** <code>sso-cred-mapping</code>. */
-        SSO_CRED_MAPPING("sso-cred-mapping"),
-        /** <code>virtual-keyboard</code>. */
-        VIRTUAL_KEYBOARD("virtual-keyboard"),
-        ;
-
-        private final String text;
-
-        Type(String text) {
-            this.text = text;
-        }
-
-        @Override
-        public String text() {
-            return text;
-        }
-    }
+  }
 }

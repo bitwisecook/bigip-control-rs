@@ -3034,7 +3034,16 @@ impl<'v> ClassificationUrldbFeedList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn default_url_category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn default_url_category(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("default-url-category")
+    }
+
+    /// The full path of the target of [`default_url_category`](Self::default_url_category), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn default_url_category_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("default-url-category")
     }
 

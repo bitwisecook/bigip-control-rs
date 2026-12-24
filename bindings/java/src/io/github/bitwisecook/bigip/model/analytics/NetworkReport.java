@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class NetworkReport extends TypedObject implements Named<NetworkRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class NetworkReport extends TypedObject implements Named<NetworkRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -203,7 +205,155 @@ public final class NetworkReport extends TypedObject implements Named<NetworkRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>acl-matches</code>. */
+        ACL_MATCHES("acl-matches"),
+        /** <code>errors</code>. */
+        ERRORS("errors"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>l3l4-errors-error-reason</code>. */
+        L3L4_ERRORS_ERROR_REASON("l3l4-errors-error-reason"),
+        /** <code>l3l4-errors-network-protocol</code>. */
+        L3L4_ERRORS_NETWORK_PROTOCOL("l3l4-errors-network-protocol"),
+        /** <code>l3l4-errors-action</code>. */
+        L3L4_ERRORS_ACTION("l3l4-errors-action"),
+        /** <code>l3l4-errors-source-ip</code>. */
+        L3L4_ERRORS_SOURCE_IP("l3l4-errors-source-ip"),
+        /** <code>l3l4-errors-destination-ip</code>. */
+        L3L4_ERRORS_DESTINATION_IP("l3l4-errors-destination-ip"),
+        /** <code>l3l4-errors-vlan</code>. */
+        L3L4_ERRORS_VLAN("l3l4-errors-vlan"),
+        /** <code>acl-enforced-application</code>. */
+        ACL_ENFORCED_APPLICATION("acl-enforced-application"),
+        /** <code>acl-enforced-destination-ip</code>. */
+        ACL_ENFORCED_DESTINATION_IP("acl-enforced-destination-ip"),
+        /** <code>acl-enforced-destination-port</code>. */
+        ACL_ENFORCED_DESTINATION_PORT("acl-enforced-destination-port"),
+        /** <code>acl-enforced-policy</code>. */
+        ACL_ENFORCED_POLICY("acl-enforced-policy"),
+        /** <code>acl-enforced-rule</code>. */
+        ACL_ENFORCED_RULE("acl-enforced-rule"),
+        /** <code>acl-enforced-rule-action</code>. */
+        ACL_ENFORCED_RULE_ACTION("acl-enforced-rule-action"),
+        /** <code>acl-enforced-rule-context</code>. */
+        ACL_ENFORCED_RULE_CONTEXT("acl-enforced-rule-context"),
+        /** <code>acl-enforced-rule-context-type</code>. */
+        ACL_ENFORCED_RULE_CONTEXT_TYPE("acl-enforced-rule-context-type"),
+        /** <code>acl-enforced-self-ip</code>. */
+        ACL_ENFORCED_SELF_IP("acl-enforced-self-ip"),
+        /** <code>acl-enforced-server-ip</code>. */
+        ACL_ENFORCED_SERVER_IP("acl-enforced-server-ip"),
+        /** <code>acl-enforced-source-ip</code>. */
+        ACL_ENFORCED_SOURCE_IP("acl-enforced-source-ip"),
+        /** <code>acl-enforced-source-port</code>. */
+        ACL_ENFORCED_SOURCE_PORT("acl-enforced-source-port"),
+        /** <code>acl-enforced-translation-pool</code>. */
+        ACL_ENFORCED_TRANSLATION_POOL("acl-enforced-translation-pool"),
+        /** <code>acl-enforced-translation-type</code>. */
+        ACL_ENFORCED_TRANSLATION_TYPE("acl-enforced-translation-type"),
+        /** <code>acl-enforced-vlan</code>. */
+        ACL_ENFORCED_VLAN("acl-enforced-vlan"),
+        /** <code>acl-mgmt-application</code>. */
+        ACL_MGMT_APPLICATION("acl-mgmt-application"),
+        /** <code>acl-mgmt-destination-ip</code>. */
+        ACL_MGMT_DESTINATION_IP("acl-mgmt-destination-ip"),
+        /** <code>acl-mgmt-destination-port</code>. */
+        ACL_MGMT_DESTINATION_PORT("acl-mgmt-destination-port"),
+        /** <code>acl-mgmt-rule</code>. */
+        ACL_MGMT_RULE("acl-mgmt-rule"),
+        /** <code>acl-mgmt-rule-action</code>. */
+        ACL_MGMT_RULE_ACTION("acl-mgmt-rule-action"),
+        /** <code>acl-mgmt-rule-context</code>. */
+        ACL_MGMT_RULE_CONTEXT("acl-mgmt-rule-context"),
+        /** <code>acl-mgmt-source-ip</code>. */
+        ACL_MGMT_SOURCE_IP("acl-mgmt-source-ip"),
+        /** <code>acl-mgmt-source-port</code>. */
+        ACL_MGMT_SOURCE_PORT("acl-mgmt-source-port"),
+        /** <code>acl-staged-application</code>. */
+        ACL_STAGED_APPLICATION("acl-staged-application"),
+        /** <code>acl-staged-destination-ip</code>. */
+        ACL_STAGED_DESTINATION_IP("acl-staged-destination-ip"),
+        /** <code>acl-staged-destination-port</code>. */
+        ACL_STAGED_DESTINATION_PORT("acl-staged-destination-port"),
+        /** <code>acl-staged-policy</code>. */
+        ACL_STAGED_POLICY("acl-staged-policy"),
+        /** <code>acl-staged-rule</code>. */
+        ACL_STAGED_RULE("acl-staged-rule"),
+        /** <code>acl-staged-rule-action</code>. */
+        ACL_STAGED_RULE_ACTION("acl-staged-rule-action"),
+        /** <code>acl-staged-rule-context</code>. */
+        ACL_STAGED_RULE_CONTEXT("acl-staged-rule-context"),
+        /** <code>acl-staged-rule-context-type</code>. */
+        ACL_STAGED_RULE_CONTEXT_TYPE("acl-staged-rule-context-type"),
+        /** <code>acl-staged-self-ip</code>. */
+        ACL_STAGED_SELF_IP("acl-staged-self-ip"),
+        /** <code>acl-staged-server-ip</code>. */
+        ACL_STAGED_SERVER_IP("acl-staged-server-ip"),
+        /** <code>acl-staged-source-ip</code>. */
+        ACL_STAGED_SOURCE_IP("acl-staged-source-ip"),
+        /** <code>acl-staged-source-port</code>. */
+        ACL_STAGED_SOURCE_PORT("acl-staged-source-port"),
+        /** <code>acl-staged-translation-pool</code>. */
+        ACL_STAGED_TRANSLATION_POOL("acl-staged-translation-pool"),
+        /** <code>acl-staged-translation-type</code>. */
+        ACL_STAGED_TRANSLATION_TYPE("acl-staged-translation-type"),
+        /** <code>acl-staged-vlan</code>. */
+        ACL_STAGED_VLAN("acl-staged-vlan"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

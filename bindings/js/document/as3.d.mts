@@ -5153,7 +5153,7 @@ export class EnforcementRule extends $documents.DocumentObject {
   get forwarding(): AnyEnforcementRuleForwarding | null;
   /** Default: `true`. */
   get gateStatusEnabled(): boolean;
-  get iRule(): EnforcementIRule | $documents.DeviceLink<$pem.Irule> | null;
+  get iRule(): EnforcementIrule | $documents.DeviceLink<$pem.Irule> | null;
   get insertContent(): EnforcementRuleInsertContent | null;
   get interceptionEndpoint():
     | EnforcementInterceptionEndpoint
@@ -5964,7 +5964,7 @@ export interface EnforcementSubscriberManagementProfileDhcpJson {
 }
 
 /** The class `Enforcement_iRule`. */
-export class EnforcementIRule extends $documents.DocumentObject {
+export class EnforcementIrule extends $documents.DocumentObject {
   get class(): "Enforcement_iRule";
   /** Default: `true`. */
   get expand(): boolean;
@@ -5975,8 +5975,8 @@ export class EnforcementIRule extends $documents.DocumentObject {
   get remark(): string | null;
 }
 
-/** The JSON of a `EnforcementIRule`. */
-export interface EnforcementIRuleJson {
+/** The JSON of a `EnforcementIrule`. */
+export interface EnforcementIruleJson {
   class: "Enforcement_iRule";
   /** Default: `true`. */
   expand?: boolean;
@@ -6931,7 +6931,7 @@ export class GslbDomain extends $documents.DocumentObject {
   /** Default: `0`. At least 0. */
   get failureRcodeTtl(): number;
   get iRules():
-    | readonly (GslbIRule | $documents.DeviceLink<$gtm.Rule>)[]
+    | readonly (GslbIrule | $documents.DeviceLink<$gtm.Rule>)[]
     | null;
   /** From 0 to 64 characters. */
   get label(): string | null;
@@ -9626,7 +9626,7 @@ export interface GslbVirtualServerJson {
 }
 
 /** The class `GSLB_iRule`. */
-export class GslbIRule extends $documents.DocumentObject {
+export class GslbIrule extends $documents.DocumentObject {
   get class(): "GSLB_iRule";
   /** Default: `true`. */
   get expand(): boolean;
@@ -9637,8 +9637,8 @@ export class GslbIRule extends $documents.DocumentObject {
   get remark(): string | null;
 }
 
-/** The JSON of a `GslbIRule`. */
-export interface GslbIRuleJson {
+/** The JSON of a `GslbIrule`. */
+export interface GslbIruleJson {
   class: "GSLB_iRule";
   /** Default: `true`. */
   expand?: boolean;
@@ -23483,7 +23483,7 @@ export type ApplicationObject =
   | EnforcementRadiusAaaProfile
   | EnforcementServiceChainEndpoint
   | EnforcementSubscriberManagementProfile
-  | EnforcementIRule
+  | EnforcementIrule
   | FixProfile
   | FtpProfile
   | FirewallAddressList
@@ -23498,7 +23498,7 @@ export type ApplicationObject =
   | AnyGslbServer
   | GslbTopologyRecords
   | GslbTopologyRegion
-  | GslbIRule
+  | GslbIrule
   | HtmlProfile
   | AnyHtmlRule
   | Http2Profile
@@ -23608,7 +23608,7 @@ export type ApplicationObjectJson =
   | EnforcementRadiusAaaProfileJson
   | EnforcementServiceChainEndpointJson
   | EnforcementSubscriberManagementProfileJson
-  | EnforcementIRuleJson
+  | EnforcementIruleJson
   | FixProfileJson
   | FtpProfileJson
   | FirewallAddressListJson
@@ -23623,7 +23623,7 @@ export type ApplicationObjectJson =
   | GslbServerJson
   | GslbTopologyRecordsJson
   | GslbTopologyRegionJson
-  | GslbIRuleJson
+  | GslbIruleJson
   | HtmlProfileJson
   | HtmlRuleJson
   | Http2ProfileJson

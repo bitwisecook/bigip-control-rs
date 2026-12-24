@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,8 +47,8 @@ public final class AdvancedSettings extends TypedObject implements Named<Advance
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<ValueOrText<Format>> format() {
+        return readOpenWord("format", Format.values());
     }
 
     /**
@@ -124,5 +126,36 @@ public final class AdvancedSettings extends TypedObject implements Named<Advance
      */
     public Optional<String> units() {
         return readText("units");
+    }
+
+    /**
+     * value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> value() {
+        return readText("value");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>integer</code>. */
+        INTEGER("integer"),
+        /** <code>string</code>. */
+        STRING("string"),
+        ;
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

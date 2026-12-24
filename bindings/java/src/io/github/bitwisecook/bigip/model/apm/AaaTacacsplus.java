@@ -236,8 +236,8 @@ public final class AaaTacacsplus extends TypedObject implements Named<AaaTacacsp
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usePool() {
-        return readText("use-pool");
+    public Optional<Boolean> usePool() {
+        return readFlag("use-pool");
     }
 
     /** The words of <code>auth-service</code>. */

@@ -82,14 +82,14 @@ public final class LogRotate extends TypedObject implements Named<LogRotate> {
     }
 
     /**
-     * ilx-rotations.
+     * ilx-rotations. Default: <code>10</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ilxRotations() {
-        return readText("ilx-rotations");
+    public OptionalLong ilxRotations() {
+        return readInteger("ilx-rotations");
     }
 
     /**

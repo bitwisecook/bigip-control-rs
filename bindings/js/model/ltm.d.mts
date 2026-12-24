@@ -1080,7 +1080,12 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** default-url-category. */
-  get defaultUrlCategory(): string | null;
+  get defaultUrlCategory():
+    | ClassificationUrlCategory
+    | $sys.UrlDbUrlCategory
+    | null;
+  /** The full path that `defaultUrlCategory` gives, also if the load did not read the object. */
+  get defaultUrlCategoryName(): string | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `false`. */

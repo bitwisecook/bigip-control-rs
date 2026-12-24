@@ -103,10 +103,16 @@ module BigIP
 
       # cloud/services/iapp.
       #
-      # Kind <tt>cloud/services/iapp</tt>. Access: refer.
+      # Kind <tt>cloud/services/iapp</tt>. Access: read.
       class ServicesIapp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # items.
+        def items: () -> Array[String]?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
       end
     end
   end

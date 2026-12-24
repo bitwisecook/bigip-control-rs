@@ -13,6 +13,7 @@ package io.github.bitwisecook.bigip.kotlin.model.saas
 import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.NumberOrWord
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.saas.ApAiProfile
 import io.github.bitwisecook.bigip.model.saas.ApAiProfileProtectedEndpoint
 import io.github.bitwisecook.bigip.model.saas.AtiProfile
@@ -100,7 +101,7 @@ val ApAiProfile.encryptionKey: String?
     get() = encryptionKey().orElse(null)
 
 /** gui-advanced. */
-val ApAiProfile.guiAdvanced: String?
+val ApAiProfile.guiAdvanced: Boolean?
     get() = guiAdvanced().orElse(null)
 
 /** hostname. */
@@ -338,7 +339,7 @@ val AtiProfile.description: String?
     get() = description().orElse(null)
 
 /** gui-advanced. */
-val AtiProfile.guiAdvanced: String?
+val AtiProfile.guiAdvanced: Boolean?
     get() = guiAdvanced().orElse(null)
 
 /** irules. */
@@ -756,6 +757,11 @@ val BdProfileMobileProtectedEndpoint.checkMobileRequestIdentifier:
 val BdProfileMobileProtectedEndpoint.endpoint: String?
     get() = endpoint().orElse(null)
 
+/** flow-label. */
+val BdProfileMobileProtectedEndpoint.flowLabel:
+    ValueOrText<BdProfileMobileProtectedEndpoint.FlowLabel>?
+    get() = flowLabel().orElse(null)
+
 /** get. */
 val BdProfileMobileProtectedEndpoint.get: Boolean?
     get() = get().orElse(null)
@@ -772,6 +778,10 @@ val BdProfileMobileProtectedEndpoint.mitigationAction:
 /** post. */
 val BdProfileMobileProtectedEndpoint.post: Boolean?
     get() = post().orElse(null)
+
+/** put. */
+val BdProfileMobileProtectedEndpoint.put: Boolean?
+    get() = put().orElse(null)
 
 /** any-method. */
 val BdProfileProtectedEndpoint.anyMethod: Boolean?
@@ -793,6 +803,10 @@ val BdProfileProtectedEndpoint.blockResponseName: String?
 /** endpoint. */
 val BdProfileProtectedEndpoint.endpoint: String?
     get() = endpoint().orElse(null)
+
+/** flow-label. */
+val BdProfileProtectedEndpoint.flowLabel: ValueOrText<BdProfileProtectedEndpoint.FlowLabel>?
+    get() = flowLabel().orElse(null)
 
 /** get-document. */
 val BdProfileProtectedEndpoint.getDocument: Boolean?
@@ -900,7 +914,7 @@ val CsdProfile.description: String?
     get() = description().orElse(null)
 
 /** gui-advanced. */
-val CsdProfile.guiAdvanced: String?
+val CsdProfile.guiAdvanced: Boolean?
     get() = guiAdvanced().orElse(null)
 
 /** irules. */

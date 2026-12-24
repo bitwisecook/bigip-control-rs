@@ -178,7 +178,7 @@ export class AntiFraudProfile extends $kinds.KindObject<
   /** trigger-irule. Default: `disabled`. */
   get triggerIrule(): $kinds.Word<"enabled" | "disabled"> | null;
   /** whitelist-custom-alerts. */
-  get whitelistCustomAlerts(): string | null;
+  get whitelistCustomAlerts(): readonly string[] | null;
   /** users. */
   get users(): string | null;
   /** dummy-alert-html-maximum-length. */
@@ -193,6 +193,10 @@ export class AntiFraudProfile extends $kinds.KindObject<
   get localSyslogPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `localSyslogPublisher` gives, also if the load did not read the object. */
   get localSyslogPublisherName(): string | null;
+  /** referrer-info-header. */
+  get referrerInfoHeader(): string | null;
+  /** risk-engine-path. */
+  get riskEnginePath(): string | null;
 }
 
 /**
@@ -886,15 +890,17 @@ export class BotDefenseProfileSiteDomain extends $kinds.KindObject<
 /**
  * security/bot-defense/profile/staged-signatures.
  *
- * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
+ * Kind `security/bot-defense/profile/staged-signatures`. Access: read.
  */
 export class BotDefenseProfileStagedSignature extends $kinds.KindObject<
   "security/bot-defense/profile/staged-signatures"
 > {
   static readonly KIND: "security/bot-defense/profile/staged-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): BotDefenseProfile;
+  /** since. */
+  get since(): string | null;
 }
 
 /**
@@ -1715,10 +1721,22 @@ export class DosDeviceConfig extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** threshold-sensitivity. Default: `medium`. */
   get thresholdSensitivity(): $kinds.Word<"low" | "medium" | "high"> | null;
+  /** dns-dos-mitigation-percentage. */
+  get dnsDosMitigationPercentage(): number | null;
   /** ip-uncommon-protolist. */
   get ipUncommonProtolist(): DosIpUncommonProtolist | null;
   /** The full path that `ipUncommonProtolist` gives, also if the load did not read the object. */
   get ipUncommonProtolistName(): string | null;
+  /** network-dos-mitigation-percentage. */
+  get networkDosMitigationPercentage(): number | null;
+  /** sip-dos-mitigation-percentage. */
+  get sipDosMitigationPercentage(): number | null;
+  /** syn-cookie-dsr-flow-reset-by. */
+  get synCookieDsrFlowResetBy():
+    | $kinds.Word<"bigip" | "client" | "none">
+    | null;
+  /** syn-cookie-whitelist. */
+  get synCookieWhitelist(): boolean | null;
 }
 
 /**
@@ -2918,13 +2936,15 @@ export class FirewallUserList extends $kinds.KindObject<
 /**
  * security/firewall/uuid-default-autogenerate.
  *
- * Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
+ * Kind `security/firewall/uuid-default-autogenerate`. Access: read.
  */
 export class FirewallUuidDefaultAutogenerate extends $kinds.KindObject<
   "security/firewall/uuid-default-autogenerate"
 > {
   static readonly KIND: "security/firewall/uuid-default-autogenerate";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** mode. */
+  get mode(): string | null;
 }
 
 /**
@@ -4039,13 +4059,17 @@ export class ProtectedZone extends $kinds.KindObject<
 /**
  * security/protocol-inspection/auto-update/settings.
  *
- * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/settings`. Access: read.
  */
 export class ProtocolInspectionAutoUpdateSettings extends $kinds.KindObject<
   "security/protocol-inspection/auto-update/settings"
 > {
   static readonly KIND: "security/protocol-inspection/auto-update/settings";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** auto-update-interval. */
+  get autoUpdateInterval(): string | null;
+  /** enabled. */
+  get enabled(): string | null;
 }
 
 /**
@@ -4119,25 +4143,59 @@ export class ProtocolInspectionCommonConfigServiceMeta
 /**
  * security/protocol-inspection/compliance.
  *
- * Kind `security/protocol-inspection/compliance`. Access: refer.
+ * Kind `security/protocol-inspection/compliance`. Access: read.
  */
 export class ProtocolInspectionCompliance extends $kinds.KindObject<
   "security/protocol-inspection/compliance"
 > {
   static readonly KIND: "security/protocol-inspection/compliance";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accuracy. */
+  get accuracy(): string | null;
+  /** action. */
+  get action(): string | null;
+  /** deprecated. */
+  get deprecated(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** direction. */
+  get direction(): string | null;
+  /** documentation. */
+  get documentation(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): string | null;
+  /** performance-impact. */
+  get performanceImpact(): string | null;
+  /** protocol. */
+  get protocol(): string | null;
+  /** risk. */
+  get risk(): string | null;
+  /** service. */
+  get service(): string | null;
+  /** subscription. */
+  get subscription(): string | null;
+  /** value. */
+  get value(): string | null;
+  /** value-type. */
+  get valueType(): string | null;
 }
 
 /**
  * security/protocol-inspection/compliance-enums.
  *
- * Kind `security/protocol-inspection/compliance-enums`. Access: refer.
+ * Kind `security/protocol-inspection/compliance-enums`. Access: read.
  */
 export class ProtocolInspectionComplianceEnums extends $kinds.KindObject<
   "security/protocol-inspection/compliance-enums"
 > {
   static readonly KIND: "security/protocol-inspection/compliance-enums";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** insp-id. */
+  get inspId(): number | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4245,13 +4303,19 @@ export class ProtocolInspectionProfileStatus extends $kinds.KindObject<
 /**
  * security/protocol-inspection/service.
  *
- * Kind `security/protocol-inspection/service`. Access: refer.
+ * Kind `security/protocol-inspection/service`. Access: read.
  */
 export class ProtocolInspectionService extends $kinds.KindObject<
   "security/protocol-inspection/service"
 > {
   static readonly KIND: "security/protocol-inspection/service";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** ports. */
+  get ports(): string | null;
 }
 
 /**
@@ -4361,13 +4425,35 @@ export class ProtocolInspectionStaging extends $kinds.KindObject<
 /**
  * security/protocol-inspection/system.
  *
- * Kind `security/protocol-inspection/system`. Access: refer.
+ * Kind `security/protocol-inspection/system`. Access: read.
  */
 export class ProtocolInspectionSystem extends $kinds.KindObject<
   "security/protocol-inspection/system"
 > {
   static readonly KIND: "security/protocol-inspection/system";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accuracy. */
+  get accuracy(): string | null;
+  /** action. */
+  get action(): string | null;
+  /** deprecated. */
+  get deprecated(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** documentation. */
+  get documentation(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): string | null;
+  /** performance-impact. */
+  get performanceImpact(): string | null;
+  /** risk. */
+  get risk(): string | null;
+  /** value. */
+  get value(): string | null;
+  /** value-type. */
+  get valueType(): string | null;
 }
 
 /**

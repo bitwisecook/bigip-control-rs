@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,8 +125,8 @@ public final class UdpReport extends TypedObject implements Named<UdpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -145,8 +147,8 @@ public final class UdpReport extends TypedObject implements Named<UdpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -203,7 +205,93 @@ public final class UdpReport extends TypedObject implements Named<UdpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>avg-active-conns</code>. */
+        AVG_ACTIVE_CONNS("avg-active-conns"),
+        /** <code>max-active-conns</code>. */
+        MAX_ACTIVE_CONNS("max-active-conns"),
+        /** <code>total-accepts</code>. */
+        TOTAL_ACCEPTS("total-accepts"),
+        /** <code>total-accept_fails</code>. */
+        TOTAL_ACCEPT_FAILS("total-accept_fails"),
+        /** <code>total-new-conns</code>. */
+        TOTAL_NEW_CONNS("total-new-conns"),
+        /** <code>total-failed-conns</code>. */
+        TOTAL_FAILED_CONNS("total-failed-conns"),
+        /** <code>total-expired-conns</code>. */
+        TOTAL_EXPIRED_CONNS("total-expired-conns"),
+        /** <code>total-received-datagrams</code>. */
+        TOTAL_RECEIVED_DATAGRAMS("total-received-datagrams"),
+        /** <code>total-malformed-datagrams</code>. */
+        TOTAL_MALFORMED_DATAGRAMS("total-malformed-datagrams"),
+        /** <code>total-icmp-unreachable</code>. */
+        TOTAL_ICMP_UNREACHABLE("total-icmp-unreachable"),
+        /** <code>total-bad-sum-datagrams</code>. */
+        TOTAL_BAD_SUM_DATAGRAMS("total-bad-sum-datagrams"),
+        /** <code>total-no-sum-datagrams</code>. */
+        TOTAL_NO_SUM_DATAGRAMS("total-no-sum-datagrams"),
+        /** <code>total-transmitted-datagrams</code>. */
+        TOTAL_TRANSMITTED_DATAGRAMS("total-transmitted-datagrams"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

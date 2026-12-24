@@ -114,6 +114,7 @@ import io.github.bitwisecook.bigip.model.security.FirewallSchedule
 import io.github.bitwisecook.bigip.model.security.FirewallUserDomain
 import io.github.bitwisecook.bigip.model.security.FirewallUserGroupEntity
 import io.github.bitwisecook.bigip.model.security.FirewallUserList
+import io.github.bitwisecook.bigip.model.security.FirewallUuidDefaultAutogenerate
 import io.github.bitwisecook.bigip.model.security.FlowspecRouteInjectorProfile
 import io.github.bitwisecook.bigip.model.security.FlowspecRouteInjectorProfileNeighbor
 import io.github.bitwisecook.bigip.model.security.FlowspecRouteInjectorProfileRule
@@ -146,11 +147,15 @@ import io.github.bitwisecook.bigip.model.security.NatSourceTranslation
 import io.github.bitwisecook.bigip.model.security.PacketFilterDefaultRules
 import io.github.bitwisecook.bigip.model.security.PacketFilterPolicy
 import io.github.bitwisecook.bigip.model.security.PacketFilterPolicyRule
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionAutoUpdateSettings
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionAutoUpdateStatus
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCommonConfig
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCompliance
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionComplianceEnums
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionProfile
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionService
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionSignature
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionSystem
 import io.github.bitwisecook.bigip.model.security.ScrubberProfile
 import io.github.bitwisecook.bigip.model.security.ScrubberProfileScrubberNetflowProtectedServer
 import io.github.bitwisecook.bigip.model.security.SharedObjectsAddressList
@@ -396,7 +401,7 @@ val AntiFraudProfile.triggerIrule: ValueOrText<AntiFraudProfile.TriggerIrule>?
     get() = triggerIrule().orElse(null)
 
 /** whitelist-custom-alerts. */
-val AntiFraudProfile.whitelistCustomAlerts: String?
+val AntiFraudProfile.whitelistCustomAlerts: List<String>?
     get() = whitelistCustomAlerts().orElse(null)
 
 /** users. */
@@ -427,6 +432,14 @@ val AntiFraudProfile.localSyslogPublisher: io.github.bitwisecook.bigip.model.sys
 val AntiFraudProfile.localSyslogPublisherLink:
     Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
     get() = localSyslogPublisherLink().orElse(null)
+
+/** referrer-info-header. */
+val AntiFraudProfile.referrerInfoHeader: String?
+    get() = referrerInfoHeader().orElse(null)
+
+/** risk-engine-path. */
+val AntiFraudProfile.riskEnginePath: String?
+    get() = riskEnginePath().orElse(null)
 
 /** modes. */
 val AntiFraudProfileUser.modes: String?
@@ -932,6 +945,10 @@ val BotDefenseProfileSignatureOverride.action: BotDefenseProfileSignatureOverrid
 /** rate-limit-tps. */
 val BotDefenseProfileSignatureOverride.rateLimitTps: Long?
     get() = rateLimitTps().orNull()
+
+/** since. */
+val BotDefenseProfileStagedSignature.since: String?
+    get() = since().orElse(null)
 
 /** disable-mitigation. */
 val BotDefenseProfileWhitelist.disableMitigation: Boolean?
@@ -1663,6 +1680,10 @@ val DosDeviceConfig.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth
 val DosDeviceConfig.thresholdSensitivity: DosDeviceConfig.ThresholdSensitivity?
     get() = thresholdSensitivity().orElse(null)
 
+/** dns-dos-mitigation-percentage. */
+val DosDeviceConfig.dnsDosMitigationPercentage: Long?
+    get() = dnsDosMitigationPercentage().orNull()
+
 /** ip-uncommon-protolist. */
 val DosDeviceConfig.ipUncommonProtolist: DosIpUncommonProtolist?
     get() = ipUncommonProtolist().orElse(null)
@@ -1670,6 +1691,22 @@ val DosDeviceConfig.ipUncommonProtolist: DosIpUncommonProtolist?
 /** The link of [ipUncommonProtolist], with the name of its target. It does not follow the link. */
 val DosDeviceConfig.ipUncommonProtolistLink: Link<DosIpUncommonProtolist>?
     get() = ipUncommonProtolistLink().orElse(null)
+
+/** network-dos-mitigation-percentage. */
+val DosDeviceConfig.networkDosMitigationPercentage: Long?
+    get() = networkDosMitigationPercentage().orNull()
+
+/** sip-dos-mitigation-percentage. */
+val DosDeviceConfig.sipDosMitigationPercentage: Long?
+    get() = sipDosMitigationPercentage().orNull()
+
+/** syn-cookie-dsr-flow-reset-by. */
+val DosDeviceConfig.synCookieDsrFlowResetBy: DosDeviceConfig.SynCookieDsrFlowResetBy?
+    get() = synCookieDsrFlowResetBy().orElse(null)
+
+/** syn-cookie-whitelist. */
+val DosDeviceConfig.synCookieWhitelist: Boolean?
+    get() = synCookieWhitelist().orElse(null)
 
 /** alias. */
 val DosDosSignature.alias: String?
@@ -2869,6 +2906,10 @@ val FirewallUserList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partiti
 val FirewallUserList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
+/** mode. */
+val FirewallUuidDefaultAutogenerate.mode: String?
+    get() = mode().orElse(null)
+
 /** app-service. */
 val FlowspecRouteInjectorProfile.appService:
     io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -3641,6 +3682,14 @@ val PacketFilterPolicyRule.log: Boolean?
 val PacketFilterPolicyRule.status: Boolean?
     get() = status().orElse(null)
 
+/** auto-update-interval. */
+val ProtocolInspectionAutoUpdateSettings.autoUpdateInterval: String?
+    get() = autoUpdateInterval().orElse(null)
+
+/** enabled. */
+val ProtocolInspectionAutoUpdateSettings.enabled: String?
+    get() = enabled().orElse(null)
+
 /** last-updated-time. The device sets it. */
 val ProtocolInspectionAutoUpdateStatus.lastUpdatedTime: String?
     get() = lastUpdatedTime().orElse(null)
@@ -3674,6 +3723,74 @@ val ProtocolInspectionCommonConfig.description: String?
 /** service. */
 val ProtocolInspectionCommonConfig.service: List<String>?
     get() = service().orElse(null)
+
+/** accuracy. */
+val ProtocolInspectionCompliance.accuracy: String?
+    get() = accuracy().orElse(null)
+
+/** action. */
+val ProtocolInspectionCompliance.action: String?
+    get() = action().orElse(null)
+
+/** deprecated. */
+val ProtocolInspectionCompliance.deprecated: String?
+    get() = deprecated().orElse(null)
+
+/** description. */
+val ProtocolInspectionCompliance.description: String?
+    get() = description().orElse(null)
+
+/** direction. */
+val ProtocolInspectionCompliance.direction: String?
+    get() = direction().orElse(null)
+
+/** documentation. */
+val ProtocolInspectionCompliance.documentation: String?
+    get() = documentation().orElse(null)
+
+/** id. */
+val ProtocolInspectionCompliance.id: Long?
+    get() = id().orNull()
+
+/** log. */
+val ProtocolInspectionCompliance.log: String?
+    get() = log().orElse(null)
+
+/** performance-impact. */
+val ProtocolInspectionCompliance.performanceImpact: String?
+    get() = performanceImpact().orElse(null)
+
+/** protocol. */
+val ProtocolInspectionCompliance.protocol: String?
+    get() = protocol().orElse(null)
+
+/** risk. */
+val ProtocolInspectionCompliance.risk: String?
+    get() = risk().orElse(null)
+
+/** service. */
+val ProtocolInspectionCompliance.service: String?
+    get() = service().orElse(null)
+
+/** subscription. */
+val ProtocolInspectionCompliance.subscription: String?
+    get() = subscription().orElse(null)
+
+/** value. */
+val ProtocolInspectionCompliance.value: String?
+    get() = value().orElse(null)
+
+/** value-type. */
+val ProtocolInspectionCompliance.valueType: String?
+    get() = valueType().orElse(null)
+
+/** insp-id. */
+val ProtocolInspectionComplianceEnums.inspId: Long?
+    get() = inspId().orNull()
+
+/** value. */
+val ProtocolInspectionComplianceEnums.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val ProtocolInspectionProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -3739,6 +3856,18 @@ val ProtocolInspectionProfile.signatureEnable:
 /** staging-period. */
 val ProtocolInspectionProfile.stagingPeriod: Long?
     get() = stagingPeriod().orNull()
+
+/** description. */
+val ProtocolInspectionService.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val ProtocolInspectionService.id: Long?
+    get() = id().orNull()
+
+/** ports. */
+val ProtocolInspectionService.ports: String?
+    get() = ports().orElse(null)
 
 /** accuracy. */
 val ProtocolInspectionSignature.accuracy: ProtocolInspectionSignature.Accuracy?
@@ -3829,6 +3958,50 @@ val ProtocolInspectionSignature.systems: String?
 /** user-defined. */
 val ProtocolInspectionSignature.userDefined: Boolean?
     get() = userDefined().orElse(null)
+
+/** accuracy. */
+val ProtocolInspectionSystem.accuracy: String?
+    get() = accuracy().orElse(null)
+
+/** action. */
+val ProtocolInspectionSystem.action: String?
+    get() = action().orElse(null)
+
+/** deprecated. */
+val ProtocolInspectionSystem.deprecated: String?
+    get() = deprecated().orElse(null)
+
+/** description. */
+val ProtocolInspectionSystem.description: String?
+    get() = description().orElse(null)
+
+/** documentation. */
+val ProtocolInspectionSystem.documentation: String?
+    get() = documentation().orElse(null)
+
+/** id. */
+val ProtocolInspectionSystem.id: Long?
+    get() = id().orNull()
+
+/** log. */
+val ProtocolInspectionSystem.log: String?
+    get() = log().orElse(null)
+
+/** performance-impact. */
+val ProtocolInspectionSystem.performanceImpact: String?
+    get() = performanceImpact().orElse(null)
+
+/** risk. */
+val ProtocolInspectionSystem.risk: String?
+    get() = risk().orElse(null)
+
+/** value. */
+val ProtocolInspectionSystem.value: String?
+    get() = value().orElse(null)
+
+/** value-type. */
+val ProtocolInspectionSystem.valueType: String?
+    get() = valueType().orElse(null)
 
 /** advertisement-ttl. */
 val ScrubberProfile.advertisementTtl: Long?

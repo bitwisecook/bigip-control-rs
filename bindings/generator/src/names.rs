@@ -98,7 +98,7 @@ enum Case {
 /// The words of a catalogue name: `default-pool` and `ltm/monitor/http` give
 /// `default`, `pool` and `ltm`, `monitor`, `http`.
 fn words(name: &str) -> impl Iterator<Item = String> + '_ {
-    name.split(['-', '/', '_', '.', ':'])
+    name.split(['-', '/', '_', '.', ':', ' '])
         .filter(|w| !w.is_empty())
         .map(str::to_lowercase)
 }

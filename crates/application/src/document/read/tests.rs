@@ -5,10 +5,10 @@ use serde_json::json;
 
 use super::*;
 
-fn device_of(common: Json, credentials: Json) -> Objects {
+fn device_of(common: &Json, credentials: &Json) -> Objects {
     let mut document = json!({"class": "Device", "schemaVersion": "1.47.0", "Common": common});
     document["Common"]["class"] = "Tenant".into();
-    document["Credentials"] = credentials;
+    document["Credentials"] = credentials.clone();
     Schema::onboarding().objects(&document)
 }
 
@@ -24,12 +24,12 @@ fn text(value: &Value) -> String {
 #[test]
 fn a_link_leads_to_its_object_and_the_object_has_its_users() {
     let read = device_of(
-        json!({
+        &json!({
             "internal": {"class": "VLAN", "interfaces": [{"name": 1.1, "tagged": "true"}], "tag": "4094"},
             "self": {"class": "SelfIp", "address": "192.0.2.1/24", "vlan": "internal"},
             "lost": {"class": "SelfIp", "address": "192.0.2.2/24"},
         }),
-        json!([]),
+        &json!([]),
     );
     let own = find(&read, "/Common/self");
     assert_eq!(own.class.as_deref(), Some("SelfIp"));
@@ -48,7 +48,11 @@ fn a_link_leads_to_its_object_and_the_object_has_its_users() {
     assert_eq!(vlan.used_by[0].path, "/Common/self/vlan");
     assert_eq!(vlan.values.get("tag"), Some(&Value::Number(4094.into())));
     let port = find(&read, "/Common/internal/interfaces/0");
-    assert_eq!(port.values.get("name"), Some(&Value::Text("1.1".into())));
+    // The number is the name of an interface, which is in no partition.
+    assert_eq!(
+        text(port.values.get("name").unwrap()),
+        r#"{"is":"link","name":"1.1","to":{"is":"device","path":"1.1","kinds":["net/interface"]}}"#
+    );
     assert_eq!(port.values.get("tagged"), Some(&Value::Flag(true)));
     let lost = find(&read, "/Common/lost").values.get("vlan").unwrap();
     assert_eq!(
@@ -60,12 +64,12 @@ fn a_link_leads_to_its_object_and_the_object_has_its_users() {
 #[test]
 fn a_pointer_gives_the_value_at_its_place() {
     let read = device_of(
-        json!({
+        &json!({
             "a": {"class": "VLAN", "tag": "/Credentials/0/tag", "interfaces": []},
             "b": {"class": "VLAN", "tag": "/Credentials/1/tag", "interfaces": []},
             "db": {"class": "DbVariables", "ui.advisory.text": "/Common/none"},
         }),
-        json!([{"tag": "7"}]),
+        &json!([{"tag": "7"}]),
     );
     let tag = |path| find(&read, path).values.get("tag").unwrap().clone();
     assert_eq!(tag("/Common/a"), Value::Number(7.into()));
@@ -77,11 +81,11 @@ fn a_pointer_gives_the_value_at_its_place() {
 #[test]
 fn a_class_or_a_word_without_types_gives_an_object_without_a_class() {
     let read = device_of(
-        json!({
+        &json!({
             "later": {"class": "Later", "size": 5},
             "license": {"class": "License", "licenseType": "later"},
         }),
-        json!([]),
+        &json!([]),
     );
     let later = find(&read, "/Common/later");
     assert_eq!((later.class.as_ref(), later.unknown.len()), (None, 2));
@@ -92,12 +96,12 @@ fn a_class_or_a_word_without_types_gives_an_object_without_a_class() {
 #[test]
 fn no_error_shows_a_value_and_a_secret_has_its_mark() {
     let read = device_of(
-        json!({
+        &json!({
             "hush-name": {"class": "SnmpCommunity", "name": "hush-real", "ipv6": "hush-flag"},
             "admin": {"class": "User", "userType": "regular", "password": "hush-password"},
             "wrong": {"class": "VLAN", "tag": "hush-tag", "interfaces": []},
         }),
-        json!([]),
+        &json!([]),
     );
     let community = find(&read, "/Common/hush-name");
     assert_eq!(community.shown.as_deref(), Some("/Common/*"));

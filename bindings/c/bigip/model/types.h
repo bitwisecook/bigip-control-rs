@@ -314,7 +314,7 @@ typedef struct bigip_analytics_bot_defense_event_report {
 /**
  * analytics/cpu-per-vip/report.
  *
- * Kind `analytics/cpu-per-vip/report`. Access: refer.
+ * Kind `analytics/cpu-per-vip/report`. Access: read.
  */
 typedef struct bigip_analytics_cpu_per_vip_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -341,7 +341,7 @@ typedef struct bigip_analytics_cpu_scheduled_report {
 /**
  * analytics/device-traffic/report.
  *
- * Kind `analytics/device-traffic/report`. Access: refer.
+ * Kind `analytics/device-traffic/report`. Access: read.
  */
 typedef struct bigip_analytics_device_traffic_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -422,7 +422,7 @@ typedef struct bigip_analytics_dns_protocol_scheduled_report {
 /**
  * analytics/dns-rpz/report.
  *
- * Kind `analytics/dns-rpz/report`. Access: refer.
+ * Kind `analytics/dns-rpz/report`. Access: read.
  */
 typedef struct bigip_analytics_dns_rpz_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -503,7 +503,7 @@ typedef struct bigip_analytics_dos_vis_vips_report {
 /**
  * analytics/fw-nat/report.
  *
- * Kind `analytics/fw-nat/report`. Access: refer.
+ * Kind `analytics/fw-nat/report`. Access: read.
  */
 typedef struct bigip_analytics_fw_nat_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -620,7 +620,7 @@ typedef struct bigip_analytics_lsn_pool_scheduled_report {
 /**
  * analytics/memory-per-process/report.
  *
- * Kind `analytics/memory-per-process/report`. Access: refer.
+ * Kind `analytics/memory-per-process/report`. Access: read.
  */
 typedef struct bigip_analytics_memory_per_process_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -737,7 +737,7 @@ typedef struct bigip_analytics_proc_cpu_scheduled_report {
 /**
  * analytics/protocol-inspection/report.
  *
- * Kind `analytics/protocol-inspection/report`. Access: refer.
+ * Kind `analytics/protocol-inspection/report`. Access: read.
  */
 typedef struct bigip_analytics_protocol_inspection_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -827,7 +827,7 @@ typedef struct bigip_analytics_sip_scheduled_report {
 /**
  * analytics/ssl-orchestrator-service-virtual/report.
  *
- * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
+ * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: read.
  */
 typedef struct bigip_analytics_ssl_orchestrator_service_virtual_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -1052,7 +1052,7 @@ typedef struct bigip_api_protection_profile_apiprotection {
 /**
  * api-protection/profile/apiprotection/black-white-lists.
  *
- * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
+ * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: read.
  */
 typedef struct bigip_api_protection_profile_apiprotection_black_white_list {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -1547,7 +1547,7 @@ typedef struct bigip_apm_ephemeral_auth_radius_auth_client {
 /**
  * apm/ephemeral-auth/radius-auth/client/host-groups.
  *
- * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: read.
  */
 typedef struct bigip_apm_ephemeral_auth_radius_auth_client_host_group {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -2150,7 +2150,7 @@ typedef struct bigip_apm_policy_agent_endpoint_check_software {
 /**
  * apm/policy/agent/endpoint-check-software/items.
  *
- * Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
+ * Kind `apm/policy/agent/endpoint-check-software/items`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_endpoint_check_software_item {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -2717,7 +2717,7 @@ typedef struct bigip_apm_profile_access {
 /**
  * apm/profile/access/domain-groups.
  *
- * Kind `apm/profile/access/domain-groups`. Access: refer.
+ * Kind `apm/profile/access/domain-groups`. Access: read.
  */
 typedef struct bigip_apm_profile_access_domain_group {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -2951,7 +2951,7 @@ typedef struct bigip_apm_resource_app_tunnel {
 /**
  * apm/resource/app-tunnel/apps.
  *
- * Kind `apm/resource/app-tunnel/apps`. Access: refer.
+ * Kind `apm/resource/app-tunnel/apps`. Access: read.
  */
 typedef struct bigip_apm_resource_app_tunnel_app {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3032,7 +3032,7 @@ typedef struct bigip_apm_resource_network_access_address_space_include {
 /**
  * apm/resource/network-access/optimized-app.
  *
- * Kind `apm/resource/network-access/optimized-app`. Access: refer.
+ * Kind `apm/resource/network-access/optimized-app`. Access: read.
  */
 typedef struct bigip_apm_resource_network_access_optimized_app {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3050,7 +3050,7 @@ typedef struct bigip_apm_resource_portal_access {
 /**
  * apm/resource/portal-access/items.
  *
- * Kind `apm/resource/portal-access/items`. Access: refer.
+ * Kind `apm/resource/portal-access/items`. Access: read.
  */
 typedef struct bigip_apm_resource_portal_access_item {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3572,7 +3572,7 @@ typedef struct bigip_asm_owasp_policy_setting {
 /**
  * asm/policies/action-items.
  *
- * Kind `asm/policies/action-items`. Access: refer.
+ * Kind `asm/policies/action-items`. Access: read.
  */
 typedef struct bigip_asm_policies_action_item {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3581,7 +3581,7 @@ typedef struct bigip_asm_policies_action_item {
 /**
  * asm/policies/audit-logs.
  *
- * Kind `asm/policies/audit-logs`. Access: refer.
+ * Kind `asm/policies/audit-logs`. Access: read.
  */
 typedef struct bigip_asm_policies_audit_log {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3590,7 +3590,7 @@ typedef struct bigip_asm_policies_audit_log {
 /**
  * asm/policies/blocking-settings/evasions.
  *
- * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
+ * Kind `asm/policies/blocking-settings/evasions`. Access: read.
  */
 typedef struct bigip_asm_policies_blocking_settings_evasion {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3599,7 +3599,7 @@ typedef struct bigip_asm_policies_blocking_settings_evasion {
 /**
  * asm/policies/blocking-settings/http-protocols.
  *
- * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
+ * Kind `asm/policies/blocking-settings/http-protocols`. Access: read.
  */
 typedef struct bigip_asm_policies_blocking_settings_http_protocol {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3608,7 +3608,7 @@ typedef struct bigip_asm_policies_blocking_settings_http_protocol {
 /**
  * asm/policies/blocking-settings/violations.
  *
- * Kind `asm/policies/blocking-settings/violations`. Access: refer.
+ * Kind `asm/policies/blocking-settings/violations`. Access: read.
  */
 typedef struct bigip_asm_policies_blocking_settings_violation {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3617,7 +3617,7 @@ typedef struct bigip_asm_policies_blocking_settings_violation {
 /**
  * asm/policies/blocking-settings/web-services-securities.
  *
- * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
+ * Kind `asm/policies/blocking-settings/web-services-securities`. Access: read.
  */
 typedef struct bigip_asm_policies_blocking_settings_web_services_security {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3626,7 +3626,7 @@ typedef struct bigip_asm_policies_blocking_settings_web_services_security {
 /**
  * asm/policies/character-sets.
  *
- * Kind `asm/policies/character-sets`. Access: refer.
+ * Kind `asm/policies/character-sets`. Access: read.
  */
 typedef struct bigip_asm_policies_character_set {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3653,7 +3653,7 @@ typedef struct bigip_asm_policies_disabled_action_item {
 /**
  * asm/policies/extractions.
  *
- * Kind `asm/policies/extractions`. Access: refer.
+ * Kind `asm/policies/extractions`. Access: read.
  */
 typedef struct bigip_asm_policies_extraction {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3662,7 +3662,7 @@ typedef struct bigip_asm_policies_extraction {
 /**
  * asm/policies/graphql-profiles.
  *
- * Kind `asm/policies/graphql-profiles`. Access: refer.
+ * Kind `asm/policies/graphql-profiles`. Access: read.
  */
 typedef struct bigip_asm_policies_graphql_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3671,7 +3671,7 @@ typedef struct bigip_asm_policies_graphql_profile {
 /**
  * asm/policies/gwt-profiles.
  *
- * Kind `asm/policies/gwt-profiles`. Access: refer.
+ * Kind `asm/policies/gwt-profiles`. Access: read.
  */
 typedef struct bigip_asm_policies_gwt_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3680,7 +3680,7 @@ typedef struct bigip_asm_policies_gwt_profile {
 /**
  * asm/policies/history-revisions.
  *
- * Kind `asm/policies/history-revisions`. Access: refer.
+ * Kind `asm/policies/history-revisions`. Access: read.
  */
 typedef struct bigip_asm_policies_history_revision {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3689,7 +3689,7 @@ typedef struct bigip_asm_policies_history_revision {
 /**
  * asm/policies/idl-files.
  *
- * Kind `asm/policies/idl-files`. Access: refer.
+ * Kind `asm/policies/idl-files`. Access: read.
  */
 typedef struct bigip_asm_policies_idl_file {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3698,7 +3698,7 @@ typedef struct bigip_asm_policies_idl_file {
 /**
  * asm/policies/json-profiles.
  *
- * Kind `asm/policies/json-profiles`. Access: refer.
+ * Kind `asm/policies/json-profiles`. Access: read.
  */
 typedef struct bigip_asm_policies_json_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3707,7 +3707,7 @@ typedef struct bigip_asm_policies_json_profile {
 /**
  * asm/policies/json-validation-files.
  *
- * Kind `asm/policies/json-validation-files`. Access: refer.
+ * Kind `asm/policies/json-validation-files`. Access: read.
  */
 typedef struct bigip_asm_policies_json_validation_file {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3725,7 +3725,7 @@ typedef struct bigip_asm_policies_open_api_file {
 /**
  * asm/policies/plain-text-profiles.
  *
- * Kind `asm/policies/plain-text-profiles`. Access: refer.
+ * Kind `asm/policies/plain-text-profiles`. Access: read.
  */
 typedef struct bigip_asm_policies_plain_text_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3734,7 +3734,7 @@ typedef struct bigip_asm_policies_plain_text_profile {
 /**
  * asm/policies/sensitive-parameters.
  *
- * Kind `asm/policies/sensitive-parameters`. Access: refer.
+ * Kind `asm/policies/sensitive-parameters`. Access: read.
  */
 typedef struct bigip_asm_policies_sensitive_parameter {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3761,7 +3761,7 @@ typedef struct bigip_asm_policies_signature_requirement {
 /**
  * asm/policies/signatures.
  *
- * Kind `asm/policies/signatures`. Access: refer.
+ * Kind `asm/policies/signatures`. Access: read.
  */
 typedef struct bigip_asm_policies_signature {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -3815,7 +3815,7 @@ typedef struct bigip_asm_policies_vulnerability_assessment_scanner_sync_status {
 /**
  * asm/policies/xml-validation-files.
  *
- * Kind `asm/policies/xml-validation-files`. Access: refer.
+ * Kind `asm/policies/xml-validation-files`. Access: read.
  */
 typedef struct bigip_asm_policies_xml_validation_file {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -4868,7 +4868,7 @@ typedef struct bigip_cloud_ltm_virtual_servers {
 /**
  * cloud/services/iapp.
  *
- * Kind `cloud/services/iapp`. Access: refer.
+ * Kind `cloud/services/iapp`. Access: read.
  */
 typedef struct bigip_cloud_services_iapp {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -10583,7 +10583,7 @@ typedef struct bigip_security_bot_defense_profile_site_domain {
 /**
  * security/bot-defense/profile/staged-signatures.
  *
- * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
+ * Kind `security/bot-defense/profile/staged-signatures`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_staged_signature {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11348,7 +11348,7 @@ typedef struct bigip_security_firewall_user_list {
 /**
  * security/firewall/uuid-default-autogenerate.
  *
- * Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
+ * Kind `security/firewall/uuid-default-autogenerate`. Access: read.
  */
 typedef struct bigip_security_firewall_uuid_default_autogenerate {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11888,7 +11888,7 @@ typedef struct bigip_security_protected_zone {
 /**
  * security/protocol-inspection/auto-update/settings.
  *
- * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/settings`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_auto_update_settings {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11933,7 +11933,7 @@ typedef struct bigip_security_protocol_inspection_common_config_service_meta {
 /**
  * security/protocol-inspection/compliance.
  *
- * Kind `security/protocol-inspection/compliance`. Access: refer.
+ * Kind `security/protocol-inspection/compliance`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_compliance {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11942,7 +11942,7 @@ typedef struct bigip_security_protocol_inspection_compliance {
 /**
  * security/protocol-inspection/compliance-enums.
  *
- * Kind `security/protocol-inspection/compliance-enums`. Access: refer.
+ * Kind `security/protocol-inspection/compliance-enums`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_compliance_enums {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -12005,7 +12005,7 @@ typedef struct bigip_security_protocol_inspection_profile_status {
 /**
  * security/protocol-inspection/service.
  *
- * Kind `security/protocol-inspection/service`. Access: refer.
+ * Kind `security/protocol-inspection/service`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_service {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -12059,7 +12059,7 @@ typedef struct bigip_security_protocol_inspection_staging {
 /**
  * security/protocol-inspection/system.
  *
- * Kind `security/protocol-inspection/system`. Access: refer.
+ * Kind `security/protocol-inspection/system`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_system {
     bigip_object object; /**< The object, for the functions of each kind. */

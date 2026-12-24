@@ -612,7 +612,7 @@ export const {
   ]],
   ["ClassificationUrldbFeedList", "ltm/classification/urldb-feed-list", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
-    ["defaultUrlCategory", "default-url-category", "text"],
+    ["defaultUrlCategory", "default-url-category", "link", { to: ["ltm/classification/url-category", "sys/url-db/url-category"] }],
     ["description", "description", "text"],
     ["disabled", "disabled", "flag"],
     ["enabled", "enabled", "flag"],

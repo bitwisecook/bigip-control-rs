@@ -1575,8 +1575,12 @@ val ClassificationUrldbFeedList.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** default-url-category. */
-val ClassificationUrldbFeedList.defaultUrlCategory: String?
+val ClassificationUrldbFeedList.defaultUrlCategory: BigipObject?
     get() = defaultUrlCategory().orElse(null)
+
+/** The link of [defaultUrlCategory], with the name of its target. It does not follow the link. */
+val ClassificationUrldbFeedList.defaultUrlCategoryLink: Link<BigipObject>?
+    get() = defaultUrlCategoryLink().orElse(null)
 
 /** description. */
 val ClassificationUrldbFeedList.description: String?

@@ -26,7 +26,7 @@
         description {description text 1 {} {} 0 {}}
         domain_pool {domain-pool link 1 ltm/pool {} 0 {}}
         encryption_key {encryption-key secret 1 {} {} 0 {}}
-        gui_advanced {gui-advanced text 1 {} {} 0 {}}
+        gui_advanced {gui-advanced switch 1 {} {enabled disabled} 1 {}}
         hostname {hostname text 1 {} {} 0 {}}
         irules {irules links 1 ltm/rule {} 0 {}}
         ivs_ssl {ivs-ssl link 1 ltm/profile/server-ssl {} 0 {}}
@@ -80,7 +80,7 @@
         customer_id {customer-id text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 saas/ati/profile {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        gui_advanced {gui-advanced text 1 {} {} 0 {}}
+        gui_advanced {gui-advanced switch 1 {} {enabled disabled} 1 {}}
         irules {irules links 1 ltm/rule {} 0 {}}
         js_inject_exclude_paths {js-inject-exclude-paths texts 1 {} {} 0 {}}
         js_inject_exclude_paths_enable {js-inject-exclude-paths-enable switch 1 {} {enabled disabled} 1 {}}
@@ -179,16 +179,19 @@
         block_response_name {block-response-name text 1 {} {} 0 {}}
         check_mobile_request_identifier {check-mobile-request-identifier words 1 {} {body header skip} 1 {}}
         endpoint {endpoint text 1 {} {} 0 {}}
+        flow_label {flow-label words 1 {} {account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined} 0 {}}
         get {get switch 1 {} {enabled disabled} 1 {}}
         host {host text 1 {} {} 0 {}}
         mitigation_action {mitigation-action words 1 {} {block continue} 1 {}}
         post {post switch 1 {} {enabled disabled} 1 {}}
+        put {put switch 1 {} {enabled disabled} 1 {}}
     }}
     BdProfileProtectedEndpoint {read {
         any_method {any-method switch 1 {} {enabled disabled} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         block_response_name {block-response-name text 1 {} {} 0 {}}
         endpoint {endpoint text 1 {} {} 0 {}}
+        flow_label {flow-label words 1 {} {account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined} 0 {}}
         get_document {get-document switch 1 {} {enabled disabled} 1 {}}
         get_xhr_or_fetch {get-xhr-or-fetch switch 1 {} {enabled disabled} 1 {}}
         host {host text 1 {} {} 0 {}}
@@ -214,7 +217,7 @@
         customer_id {customer-id text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 saas/csd/profile {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        gui_advanced {gui-advanced text 1 {} {} 0 {}}
+        gui_advanced {gui-advanced switch 1 {} {enabled disabled} 1 {}}
         irules {irules links 1 ltm/rule {} 0 {}}
         js_inject_exclude_paths {js-inject-exclude-paths texts 1 {} {} 0 {}}
         js_inject_exclude_paths_enable {js-inject-exclude-paths-enable switch 1 {} {enabled disabled} 1 {}}

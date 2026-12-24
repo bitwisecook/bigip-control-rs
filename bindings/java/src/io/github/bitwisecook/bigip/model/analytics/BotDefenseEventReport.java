@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -85,17 +87,6 @@ public final class BotDefenseEventReport extends TypedObject
     }
 
     /**
-     * drilldown.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<List<String>> drilldown() {
-        return readList("drilldown", text -> text);
-    }
-
-    /**
      * email-addresses.
      *
      * @return the value, or empty when it is not set
@@ -124,8 +115,8 @@ public final class BotDefenseEventReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -146,19 +137,8 @@ public final class BotDefenseEventReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> measures() {
-        return readList("measures", text -> text);
-    }
-
-    /**
-     * order-by.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<List<String>> orderBy() {
-        return readList("order-by", text -> text);
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -204,7 +184,89 @@ public final class BotDefenseEventReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>occurrences</code>. */
+        OCCURRENCES("occurrences"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>bot-category</code>. */
+        BOT_CATEGORY("bot-category"),
+        /** <code>bot-classification</code>. */
+        BOT_CLASSIFICATION("bot-classification"),
+        /** <code>implied-mitigation-action</code>. */
+        IMPLIED_MITIGATION_ACTION("implied-mitigation-action"),
+        /** <code>micro-service-type</code>. */
+        MICRO_SERVICE_TYPE("micro-service-type"),
+        /** <code>mobile-app-emulation-mode</code>. */
+        MOBILE_APP_EMULATION_MODE("mobile-app-emulation-mode"),
+        /** <code>mobile-app-jailbroken</code>. */
+        MOBILE_APP_JAILBROKEN("mobile-app-jailbroken"),
+        /** <code>mobile-app-version</code>. */
+        MOBILE_APP_VERSION("mobile-app-version"),
+        /** <code>mobile-is-human-behavior</code>. */
+        MOBILE_IS_HUMAN_BEHAVIOR("mobile-is-human-behavior"),
+        /** <code>profile</code>. */
+        PROFILE("profile"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>micro-service-name</code>. */
+        MICRO_SERVICE_NAME("micro-service-name"),
+        /** <code>mobile-app-name</code>. */
+        MOBILE_APP_NAME("mobile-app-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -68,7 +70,27 @@ public final class PolicyAgentEventWait extends TypedObject implements Named<Pol
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> eventName() {
-        return readText("event-name");
+    public Optional<ValueOrText<EventName>> eventName() {
+        return readOpenWord("event-name", EventName.values());
+    }
+
+    /** The words of <code>event-name</code>. */
+    public enum EventName implements Word {
+        /** <code>ssl-client-hello</code>. */
+        SSL_CLIENT_HELLO("ssl-client-hello"),
+        /** <code>ssl-cert-available</code>. */
+        SSL_CERT_AVAILABLE("ssl-cert-available"),
+        ;
+
+        private final String text;
+
+        EventName(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -12,6 +12,7 @@
 #include "c/bigip/document/iapps_lx.h"
 #include "c/bigip/document/onboarding.h"
 #include "c/bigip/model/ltm.h"
+#include "c/bigip/model/net.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -249,6 +250,33 @@ static void test_a_resource_is_an_object_of_its_native_kind(void) {
     bigip_document_free(document);
 }
 
+static void test_a_block_gives_the_native_objects_that_it_sets(void) {
+    bigip_error *error = NULL;
+    bigip_document *document = read_document("do.json", bigip_onboarding_parse);
+    const bigip_document_object common = {document, bigip_document_block(document, "/Common")};
+    bigip_onboarding_self_ip own;
+    bigip_object object;
+    bigip_net_self address;
+    bigip_net_vlan vlan;
+    bigip_number_or_word tag;
+    assert(bigip_onboarding_self_ip_find_in(common, "internal-self", &own) == BIGIP_GOT_VALUE);
+    assert(bigip_onboarding_self_ip_native(own, &object, &error) == BIGIP_GOT_VALUE);
+    assert(bigip_net_self_of(object, &address));
+    assert(bigip_net_self_get_vlan(address, &object, &error) == BIGIP_GOT_VALUE);
+    assert(bigip_net_vlan_of(object, &vlan));
+    assert(bigip_net_vlan_get_tag(vlan, &tag, &error) == BIGIP_GOT_VALUE && tag.number == 4094);
+    bigip_document_free(document);
+
+    // The name of a community is a secret, so its object has another name.
+    size_t at = 0;
+    bigip_onboarding_snmp_community community;
+    document = read_document("do-faults.json", bigip_onboarding_parse);
+    assert(bigip_onboarding_snmp_community_next(document, &at, &community) == BIGIP_GOT_VALUE);
+    assert(bigip_onboarding_snmp_community_native(community, &object, &error) == BIGIP_GOT_VALUE);
+    assert(same(bigip_object_name(object), "/Common/hidden-1"));
+    bigip_document_free(document);
+}
+
 static void test_a_document_can_be_one_object(void) {
     bigip_document *document = NULL;
     bigip_error *error = NULL;
@@ -275,6 +303,7 @@ int main(void) {
     test_a_fault_is_an_error_at_the_read();
     test_a_number_can_be_a_text_or_a_pointer();
     test_a_resource_is_an_object_of_its_native_kind();
+    test_a_block_gives_the_native_objects_that_it_sets();
     test_a_document_can_be_one_object();
     puts("documents: passed");
     return 0;

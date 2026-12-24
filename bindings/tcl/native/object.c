@@ -268,3 +268,64 @@ cmd_object_pair(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(matches));
     return TCL_OK;
 }
+
+static Tcl_Obj *
+number_out(const bigip_variable_value *value)
+{
+    if (value->type == BIGIP_VARIABLE_LARGE_NUMBER) {
+        return Tcl_ObjPrintf("%" PRIu64, value->large_number);
+    }
+    return value->type == BIGIP_VARIABLE_NUMBER ? Tcl_NewWideIntObj(value->number) : Tcl_NewObj();
+}
+
+static Tcl_Obj *
+range_out(State *state, const bigip_variable_range *range)
+{
+    static const char *const types[] = {"other", "words", "integer", "text", "address", "ports"};
+    Tcl_Obj *words = Tcl_NewListObj(0, NULL);
+    for (size_t i = 0; i < range->word_count; ++i) {
+        Tcl_ListObjAppendElement(NULL, words, new_text(state, range->words[i]));
+    }
+    Tcl_Obj *found = Tcl_NewDictObj();
+    put(found, "type", Tcl_NewStringObj(types[range->type <= BIGIP_RANGE_PORTS ? range->type : 0], -1));
+    put(found, "words", words);
+    put(found, "min", number_out(&range->min));
+    put(found, "max", number_out(&range->max));
+    put(found, "text", new_text(state, range->text));
+    return found;
+}
+
+/* object_variable view ref part: the {type value} of the value or the default of a database variable, or
+ * the dictionary of its range. */
+int
+cmd_object_variable(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    static const char *const parts[] = {"value", "default", "range", NULL};
+    static bigip_result (*const read[])(const bigip_view *, const bigip_key *, bigip_variable **, bigip_error **) = {
+        bigip_view_variable, bigip_view_variable_default, bigip_view_variable_range};
+    static const char *const types[] = {"unset", "flag", "text", "text", "text", "address", "text", "text", "outside"};
+    bigip_object object;
+    int part;
+    if (object_in(interp, state, objv, &object) != TCL_OK ||
+        Tcl_GetIndexFromObj(interp, objv[2], parts, "part", TCL_EXACT, &part) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    if (read[part](object.view, bigip_object_ref(object), &variable, &error) != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    const bigip_variable_value *value = bigip_variable_get(variable);
+    if (part == 2) {
+        Tcl_SetObjResult(interp, range_out(state, bigip_variable_permits(variable)));
+    } else {
+        Tcl_Obj *found[] = {
+            Tcl_NewStringObj(types[value->type <= BIGIP_VARIABLE_OUTSIDE ? value->type : BIGIP_VARIABLE_TEXT], -1),
+            value->type == BIGIP_VARIABLE_FLAG    ? Tcl_NewBooleanObj(value->flag)
+            : value->type == BIGIP_VARIABLE_UNSET ? Tcl_NewObj()
+                                                  : new_text(state, value->text)};
+        Tcl_SetObjResult(interp, Tcl_NewListObj(2, found));
+    }
+    bigip_variable_free(variable);
+    return TCL_OK;
+}

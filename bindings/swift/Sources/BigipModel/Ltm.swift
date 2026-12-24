@@ -2909,8 +2909,13 @@ extension Ltm {
         }
 
         /// default-url-category.
-        public var defaultUrlCategory: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-url-category") }
+        public var defaultUrlCategory: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try defaultUrlCategoryLink?.target }
+        }
+
+        /// The link of `defaultUrlCategory`, with the name of its target. It does not follow the link.
+        public var defaultUrlCategoryLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("default-url-category") }
         }
 
         /// description.

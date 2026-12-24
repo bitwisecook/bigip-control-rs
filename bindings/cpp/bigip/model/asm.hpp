@@ -204,6 +204,28 @@ class Asm : public ::bigip::model::Typed<Asm> {
         : ::bigip::model::Typed<Asm>(::std::move(view), observation) {}
 };
 
+/** The words of `severity` of `asm/action-items`. A field gives them as a bigip::model::Word. */
+enum class ActionItemsSeverity {
+    high,        /**< `high` */
+    low,         /**< `low` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ActionItemsSeverity) noexcept {
+    return {{"high", "low"}};
+}
+
+/** The words of `type` of `asm/action-items`. A field gives them as a bigip::model::Word. */
+enum class ActionItemsType {
+    missing_sync_group, /**< `missing-sync-group` */
+    policy_summary,     /**< `policy-summary` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ActionItemsType) noexcept {
+    return {{"missing-sync-group", "policy-summary"}};
+}
+
 /**
  * asm/action-items.
  *
@@ -225,16 +247,29 @@ class ActionItems : public ::bigip::model::Typed<ActionItems> {
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** severity. Default: `low`. */
-    ::std::optional<::std::string> severity() const { return text_("severity"); }
+    ::std::optional<::bigip::model::Word<ActionItemsSeverity>> severity() const {
+        return word_<ActionItemsSeverity>("severity");
+    }
     /** severity-enums. */
     ::std::optional<::std::vector<::std::string>> severity_enums() const {
         return list_<::std::string>("severity-enums");
     }
     /** type. Default: `policy-summary`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ActionItemsType>> type() const { return word_<ActionItemsType>("type"); }
     /** type-enums. */
     ::std::optional<::std::vector<::std::string>> type_enums() const { return list_<::std::string>("type-enums"); }
 };
+
+/** The words of `format` of `asm/advanced-settings`. A field gives them as a bigip::model::Word. */
+enum class AdvancedSettingsFormat {
+    integer,     /**< `integer` */
+    string,      /**< `string` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AdvancedSettingsFormat) noexcept {
+    return {{"integer", "string"}};
+}
 
 /**
  * asm/advanced-settings.
@@ -251,7 +286,9 @@ class AdvancedSettings : public ::bigip::model::Typed<AdvancedSettings> {
     AdvancedSettings(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AdvancedSettings>(::std::move(view), observation) {}
     /** format. Default: `string`. */
-    ::std::optional<::std::string> format() const { return text_("format"); }
+    ::std::optional<::bigip::model::Word<AdvancedSettingsFormat>> format() const {
+        return word_<AdvancedSettingsFormat>("format");
+    }
     /** format-enums. */
     ::std::optional<::std::vector<::std::string>> format_enums() const { return list_<::std::string>("format-enums"); }
     /** id. */
@@ -268,6 +305,8 @@ class AdvancedSettings : public ::bigip::model::Typed<AdvancedSettings> {
     ::std::optional<::std::int64_t> min_value() const { return integer_("min-value"); }
     /** units. */
     ::std::optional<::std::string> units() const { return text_("units"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -1196,87 +1235,153 @@ class OwaspPolicySetting : public ::bigip::model::Typed<OwaspPolicySetting> {
 /**
  * asm/policies/action-items.
  *
- * Kind `asm/policies/action-items`. Access: refer.
+ * Kind `asm/policies/action-items`. Access: read.
  */
 class PoliciesActionItem : public ::bigip::model::Typed<PoliciesActionItem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/action-items";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesActionItem(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesActionItem>(::std::move(view), observation) {}
+    /** created-date-time. */
+    ::std::optional<::std::string> created_date_time() const { return text_("created-date-time"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** severity. */
+    ::std::optional<::std::string> severity() const { return text_("severity"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**
  * asm/policies/audit-logs.
  *
- * Kind `asm/policies/audit-logs`. Access: refer.
+ * Kind `asm/policies/audit-logs`. Access: read.
  */
 class PoliciesAuditLog : public ::bigip::model::Typed<PoliciesAuditLog> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/audit-logs";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesAuditLog(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesAuditLog>(::std::move(view), observation) {}
+    /** component. */
+    ::std::optional<::std::string> component() const { return text_("component"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** device-name. */
+    ::std::optional<::std::string> device_name() const { return text_("device-name"); }
+    /** entity-id. */
+    ::std::optional<::std::string> entity_id() const { return text_("entity-id"); }
+    /** entity-kind. */
+    ::std::optional<::std::string> entity_kind() const { return text_("entity-kind"); }
+    /** entity-name. */
+    ::std::optional<::std::string> entity_name() const { return text_("entity-name"); }
+    /** entity-type-display-name. */
+    ::std::optional<::std::string> entity_type_display_name() const { return text_("entity-type-display-name"); }
+    /** event-type. */
+    ::std::optional<::std::string> event_type() const { return text_("event-type"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** username. */
+    ::std::optional<::std::string> username() const { return text_("username"); }
+    /** version-event. */
+    ::std::optional<bool> version_event() const { return flag_("version-event"); }
 };
 
 /**
  * asm/policies/blocking-settings/evasions.
  *
- * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
+ * Kind `asm/policies/blocking-settings/evasions`. Access: read.
  */
 class PoliciesBlockingSettingsEvasion : public ::bigip::model::Typed<PoliciesBlockingSettingsEvasion> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/evasions";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesBlockingSettingsEvasion(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesBlockingSettingsEvasion>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** enabled. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** learn. */
+    ::std::optional<bool> learn() const { return flag_("learn"); }
+    /** max-decoding-passes. */
+    ::std::optional<::std::int64_t> max_decoding_passes() const { return integer_("max-decoding-passes"); }
 };
 
 /**
  * asm/policies/blocking-settings/http-protocols.
  *
- * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
+ * Kind `asm/policies/blocking-settings/http-protocols`. Access: read.
  */
 class PoliciesBlockingSettingsHttpProtocol : public ::bigip::model::Typed<PoliciesBlockingSettingsHttpProtocol> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/http-protocols";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesBlockingSettingsHttpProtocol(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesBlockingSettingsHttpProtocol>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** enabled. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** learn. */
+    ::std::optional<bool> learn() const { return flag_("learn"); }
+    /** max-cookies. */
+    ::std::optional<::std::int64_t> max_cookies() const { return integer_("max-cookies"); }
+    /** max-headers. */
+    ::std::optional<::std::int64_t> max_headers() const { return integer_("max-headers"); }
+    /** max-params. */
+    ::std::optional<::std::int64_t> max_params() const { return integer_("max-params"); }
 };
 
 /**
  * asm/policies/blocking-settings/violations.
  *
- * Kind `asm/policies/blocking-settings/violations`. Access: refer.
+ * Kind `asm/policies/blocking-settings/violations`. Access: read.
  */
 class PoliciesBlockingSettingsViolation : public ::bigip::model::Typed<PoliciesBlockingSettingsViolation> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/violations";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesBlockingSettingsViolation(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesBlockingSettingsViolation>(::std::move(view), observation) {}
+    /** alarm. */
+    ::std::optional<bool> alarm() const { return flag_("alarm"); }
+    /** block. */
+    ::std::optional<bool> block() const { return flag_("block"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** learn. */
+    ::std::optional<bool> learn() const { return flag_("learn"); }
 };
 
 /**
  * asm/policies/blocking-settings/web-services-securities.
  *
- * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
+ * Kind `asm/policies/blocking-settings/web-services-securities`. Access: read.
  */
 class PoliciesBlockingSettingsWebServicesSecurity
     : public ::bigip::model::Typed<PoliciesBlockingSettingsWebServicesSecurity> {
@@ -1284,26 +1389,42 @@ class PoliciesBlockingSettingsWebServicesSecurity
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/blocking-settings/web-services-securities";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesBlockingSettingsWebServicesSecurity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesBlockingSettingsWebServicesSecurity>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** enabled. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** learn. */
+    ::std::optional<bool> learn() const { return flag_("learn"); }
 };
 
 /**
  * asm/policies/character-sets.
  *
- * Kind `asm/policies/character-sets`. Access: refer.
+ * Kind `asm/policies/character-sets`. Access: read.
  */
 class PoliciesCharacterSet : public ::bigip::model::Typed<PoliciesCharacterSet> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/character-sets";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesCharacterSet(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesCharacterSet>(::std::move(view), observation) {}
+    /** character-set. */
+    ::std::optional<::std::vector<::std::string>> character_set() const {
+        return list_<::std::string>("character-set");
+    }
+    /** character-set-type. */
+    ::std::optional<::std::string> character_set_type() const { return text_("character-set-type"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -1341,113 +1462,233 @@ class PoliciesDisabledActionItem : public ::bigip::model::Typed<PoliciesDisabled
 /**
  * asm/policies/extractions.
  *
- * Kind `asm/policies/extractions`. Access: refer.
+ * Kind `asm/policies/extractions`. Access: read.
  */
 class PoliciesExtraction : public ::bigip::model::Typed<PoliciesExtraction> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/extractions";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesExtraction(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesExtraction>(::std::move(view), observation) {}
+    /** extract-from-all-items. */
+    ::std::optional<bool> extract_from_all_items() const { return flag_("extract-from-all-items"); }
+    /** extract-level. */
+    ::std::optional<::std::string> extract_level() const { return text_("extract-level"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** search-entire-form. */
+    ::std::optional<bool> search_entire_form() const { return flag_("search-entire-form"); }
+    /** search-in-links. */
+    ::std::optional<bool> search_in_links() const { return flag_("search-in-links"); }
+    /** search-in-response-body. */
+    ::std::optional<bool> search_in_response_body() const { return flag_("search-in-response-body"); }
+    /** search-in-xml. */
+    ::std::optional<bool> search_in_xml() const { return flag_("search-in-xml"); }
+    /** search-within-form. */
+    ::std::optional<bool> search_within_form() const { return flag_("search-within-form"); }
 };
 
 /**
  * asm/policies/graphql-profiles.
  *
- * Kind `asm/policies/graphql-profiles`. Access: refer.
+ * Kind `asm/policies/graphql-profiles`. Access: read.
  */
 class PoliciesGraphqlProfile : public ::bigip::model::Typed<PoliciesGraphqlProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/graphql-profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesGraphqlProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesGraphqlProfile>(::std::move(view), observation) {}
+    /** attack-signatures-check. */
+    ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** has-idl-files. */
+    ::std::optional<bool> has_idl_files() const { return flag_("has-idl-files"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** idl-files. */
+    ::std::optional<::std::vector<::std::string>> idl_files() const { return list_<::std::string>("idl-files"); }
+    /** is-default. */
+    ::std::optional<bool> is_default() const { return flag_("is-default"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
+    /** metachar-element-check. */
+    ::std::optional<bool> metachar_element_check() const { return flag_("metachar-element-check"); }
+    /** metachar-overrides. */
+    ::std::optional<::std::vector<::std::string>> metachar_overrides() const {
+        return list_<::std::string>("metachar-overrides");
+    }
+    /** sensitive-data. */
+    ::std::optional<::std::vector<::std::string>> sensitive_data() const {
+        return list_<::std::string>("sensitive-data");
+    }
+    /** signature-overrides. */
+    ::std::optional<::std::vector<::std::string>> signature_overrides() const {
+        return list_<::std::string>("signature-overrides");
+    }
 };
 
 /**
  * asm/policies/gwt-profiles.
  *
- * Kind `asm/policies/gwt-profiles`. Access: refer.
+ * Kind `asm/policies/gwt-profiles`. Access: read.
  */
 class PoliciesGwtProfile : public ::bigip::model::Typed<PoliciesGwtProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/gwt-profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesGwtProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesGwtProfile>(::std::move(view), observation) {}
+    /** attack-signatures-check. */
+    ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-default. */
+    ::std::optional<bool> is_default() const { return flag_("is-default"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
+    /** metachar-element-check. */
+    ::std::optional<bool> metachar_element_check() const { return flag_("metachar-element-check"); }
+    /** metachar-overrides. */
+    ::std::optional<::std::vector<::std::string>> metachar_overrides() const {
+        return list_<::std::string>("metachar-overrides");
+    }
+    /** signature-overrides. */
+    ::std::optional<::std::vector<::std::string>> signature_overrides() const {
+        return list_<::std::string>("signature-overrides");
+    }
 };
 
 /**
  * asm/policies/history-revisions.
  *
- * Kind `asm/policies/history-revisions`. Access: refer.
+ * Kind `asm/policies/history-revisions`. Access: read.
  */
 class PoliciesHistoryRevision : public ::bigip::model::Typed<PoliciesHistoryRevision> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/history-revisions";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesHistoryRevision(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesHistoryRevision>(::std::move(view), observation) {}
+    /** activated-at-datetime. */
+    ::std::optional<::std::string> activated_at_datetime() const { return text_("activated-at-datetime"); }
+    /** active-until-datetime. */
+    ::std::optional<::std::string> active_until_datetime() const { return text_("active-until-datetime"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-available-to-be-restored. */
+    ::std::optional<bool> is_available_to_be_restored() const { return flag_("is-available-to-be-restored"); }
+    /** revision. */
+    ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
+    /** source-host-name. */
+    ::std::optional<::std::string> source_host_name() const { return text_("source-host-name"); }
+    /** source-policy-name. */
+    ::std::optional<::std::string> source_policy_name() const { return text_("source-policy-name"); }
+    /** username. */
+    ::std::optional<::std::string> username() const { return text_("username"); }
+    /** validation-errors. */
+    ::std::optional<::std::string> validation_errors() const { return text_("validation-errors"); }
+    /** version-datetime. */
+    ::std::optional<::std::string> version_datetime() const { return text_("version-datetime"); }
 };
 
 /**
  * asm/policies/idl-files.
  *
- * Kind `asm/policies/idl-files`. Access: refer.
+ * Kind `asm/policies/idl-files`. Access: read.
  */
 class PoliciesIdlFile : public ::bigip::model::Typed<PoliciesIdlFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/idl-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesIdlFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesIdlFile>(::std::move(view), observation) {}
+    /** contents. */
+    ::std::optional<::std::string> contents() const { return text_("contents"); }
+    /** file-name. */
+    ::std::optional<::std::string> file_name() const { return text_("file-name"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-inherited. */
+    ::std::optional<bool> is_inherited() const { return flag_("is-inherited"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
 };
 
 /**
  * asm/policies/json-profiles.
  *
- * Kind `asm/policies/json-profiles`. Access: refer.
+ * Kind `asm/policies/json-profiles`. Access: read.
  */
 class PoliciesJsonProfile : public ::bigip::model::Typed<PoliciesJsonProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/json-profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesJsonProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesJsonProfile>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** handle-json-values-as-parameters. */
+    ::std::optional<bool> handle_json_values_as_parameters() const { return flag_("handle-json-values-as-parameters"); }
+    /** has-validation-files. */
+    ::std::optional<bool> has_validation_files() const { return flag_("has-validation-files"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-default. */
+    ::std::optional<bool> is_default() const { return flag_("is-default"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
+    /** validation-files. */
+    ::std::optional<::std::vector<::std::string>> validation_files() const {
+        return list_<::std::string>("validation-files");
+    }
 };
 
 /**
  * asm/policies/json-validation-files.
  *
- * Kind `asm/policies/json-validation-files`. Access: refer.
+ * Kind `asm/policies/json-validation-files`. Access: read.
  */
 class PoliciesJsonValidationFile : public ::bigip::model::Typed<PoliciesJsonValidationFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/json-validation-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesJsonValidationFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesJsonValidationFile>(::std::move(view), observation) {}
+    /** contents. */
+    ::std::optional<::std::string> contents() const { return text_("contents"); }
+    /** file-name. */
+    ::std::optional<::std::string> file_name() const { return text_("file-name"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-inherited. */
+    ::std::optional<bool> is_inherited() const { return flag_("is-inherited"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
 };
 
 /**
@@ -1469,33 +1710,51 @@ class PoliciesOpenApiFile : public ::bigip::model::Typed<PoliciesOpenApiFile> {
 /**
  * asm/policies/plain-text-profiles.
  *
- * Kind `asm/policies/plain-text-profiles`. Access: refer.
+ * Kind `asm/policies/plain-text-profiles`. Access: read.
  */
 class PoliciesPlainTextProfile : public ::bigip::model::Typed<PoliciesPlainTextProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/plain-text-profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesPlainTextProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesPlainTextProfile>(::std::move(view), observation) {}
+    /** attack-signatures-check. */
+    ::std::optional<bool> attack_signatures_check() const { return flag_("attack-signatures-check"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-default. */
+    ::std::optional<bool> is_default() const { return flag_("is-default"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
+    /** metachar-element-check. */
+    ::std::optional<bool> metachar_element_check() const { return flag_("metachar-element-check"); }
+    /** signature-overrides. */
+    ::std::optional<::std::vector<::std::string>> signature_overrides() const {
+        return list_<::std::string>("signature-overrides");
+    }
 };
 
 /**
  * asm/policies/sensitive-parameters.
  *
- * Kind `asm/policies/sensitive-parameters`. Access: refer.
+ * Kind `asm/policies/sensitive-parameters`. Access: read.
  */
 class PoliciesSensitiveParameter : public ::bigip::model::Typed<PoliciesSensitiveParameter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/sensitive-parameters";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesSensitiveParameter(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesSensitiveParameter>(::std::move(view), observation) {}
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
 /**
@@ -1533,17 +1792,31 @@ class PoliciesSignatureRequirement : public ::bigip::model::Typed<PoliciesSignat
 /**
  * asm/policies/signatures.
  *
- * Kind `asm/policies/signatures`. Access: refer.
+ * Kind `asm/policies/signatures`. Access: read.
  */
 class PoliciesSignature : public ::bigip::model::Typed<PoliciesSignature> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/signatures";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesSignature(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesSignature>(::std::move(view), observation) {}
+    /** alarm. */
+    ::std::optional<bool> alarm() const { return flag_("alarm"); }
+    /** block. */
+    ::std::optional<bool> block() const { return flag_("block"); }
+    /** enabled. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-prior-rule-enforced. */
+    ::std::optional<bool> is_prior_rule_enforced() const { return flag_("is-prior-rule-enforced"); }
+    /** learn. */
+    ::std::optional<bool> learn() const { return flag_("learn"); }
+    /** perform-staging. */
+    ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }
 };
 
 /**
@@ -1630,17 +1903,27 @@ class PoliciesVulnerabilityAssessmentScannerSyncStatus
 /**
  * asm/policies/xml-validation-files.
  *
- * Kind `asm/policies/xml-validation-files`. Access: refer.
+ * Kind `asm/policies/xml-validation-files`. Access: read.
  */
 class PoliciesXmlValidationFile : public ::bigip::model::Typed<PoliciesXmlValidationFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "asm/policies/xml-validation-files";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     PoliciesXmlValidationFile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesXmlValidationFile>(::std::move(view), observation) {}
+    /** contents. */
+    ::std::optional<::std::string> contents() const { return text_("contents"); }
+    /** file-name. */
+    ::std::optional<::std::string> file_name() const { return text_("file-name"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** is-inherited. */
+    ::std::optional<bool> is_inherited() const { return flag_("is-inherited"); }
+    /** is-referenced. */
+    ::std::optional<bool> is_referenced() const { return flag_("is-referenced"); }
 };
 
 /** The words of `enforcement-mode` of `asm/policy`. A field gives them as a bigip::model::Word. */
@@ -2965,6 +3248,18 @@ class PolicyGroups : public ::bigip::model::Typed<PolicyGroups> {
     }
 };
 
+/** The words of `template-type` of `asm/policy-templates`. A field gives them as a bigip::model::Word. */
+enum class PolicyTemplatesTemplateType {
+    application_ready, /**< `application-ready` */
+    generic,           /**< `generic` */
+    user_defined,      /**< `user-defined` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyTemplatesTemplateType) noexcept {
+    return {{"application-ready", "generic", "user-defined"}};
+}
+
 /**
  * asm/policy-templates.
  *
@@ -2994,7 +3289,9 @@ class PolicyTemplates : public ::bigip::model::Typed<PolicyTemplates> {
         return list_<::std::string>("policy-type-enums");
     }
     /** template-type. Default: `user-defined`. */
-    ::std::optional<::std::string> template_type() const { return text_("template-type"); }
+    ::std::optional<::bigip::model::Word<PolicyTemplatesTemplateType>> template_type() const {
+        return word_<PolicyTemplatesTemplateType>("template-type");
+    }
     /** template-type-enums. */
     ::std::optional<::std::vector<::std::string>> template_type_enums() const {
         return list_<::std::string>("template-type-enums");
@@ -8083,6 +8380,60 @@ class SavedFilters : public ::bigip::model::Typed<SavedFilters> {
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
 };
 
+/** The words of `section-type` of `asm/sections`. A field gives them as a bigip::model::Word. */
+enum class SectionsSectionType {
+    antivirus,                /**< `antivirus` */
+    attack_signatures,        /**< `attack-signatures` */
+    content_profiles,         /**< `content-profiles` */
+    cookies,                  /**< `cookies` */
+    csrf_protection,          /**< `csrf-protection` */
+    data_guard,               /**< `data-guard` */
+    database_protection,      /**< `database-protection` */
+    evasion_techniques,       /**< `evasion-techniques` */
+    filetypes,                /**< `filetypes` */
+    general_settings,         /**< `general-settings` */
+    headers,                  /**< `headers` */
+    http_protocol_compliance, /**< `http-protocol-compliance` */
+    ip_addresses,             /**< `ip-addresses` */
+    parameters,               /**< `parameters` */
+    policy_building,          /**< `policy-building` */
+    redirection_protection,   /**< `redirection-protection` */
+    server_technologies,      /**< `server-technologies` */
+    sessions_and_logins,      /**< `sessions-and-logins` */
+    threat_campaigns,         /**< `threat-campaigns` */
+    urls,                     /**< `urls` */
+    violations,               /**< `violations` */
+    vulnerability_assessment, /**< `vulnerability-assessment` */
+    websocket_protocol,       /**< `websocket-protocol` */
+    unrecognised              /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 23> catalogue_words(SectionsSectionType) noexcept {
+    return {{"antivirus",
+             "attack-signatures",
+             "content-profiles",
+             "cookies",
+             "csrf-protection",
+             "data-guard",
+             "database-protection",
+             "evasion-techniques",
+             "filetypes",
+             "general-settings",
+             "headers",
+             "http-protocol-compliance",
+             "ip-addresses",
+             "parameters",
+             "policy-building",
+             "redirection-protection",
+             "server-technologies",
+             "sessions-and-logins",
+             "threat-campaigns",
+             "urls",
+             "violations",
+             "vulnerability-assessment",
+             "websocket-protocol"}};
+}
+
 /**
  * asm/sections.
  *
@@ -8108,7 +8459,9 @@ class Sections : public ::bigip::model::Typed<Sections> {
     /** is-inheritable. Default: `false`. */
     ::std::optional<bool> is_inheritable() const { return flag_("is-inheritable"); }
     /** section-type. Default: `server-technologies`. */
-    ::std::optional<::std::string> section_type() const { return text_("section-type"); }
+    ::std::optional<::bigip::model::Word<SectionsSectionType>> section_type() const {
+        return word_<SectionsSectionType>("section-type");
+    }
     /** section-type-enums. */
     ::std::optional<::std::vector<::std::string>> section_type_enums() const {
         return list_<::std::string>("section-type-enums");
@@ -8754,6 +9107,18 @@ class Tags : public ::bigip::model::Typed<Tags> {
     ::std::optional<::std::string> id() const { return text_("id"); }
 };
 
+/** The words of `status` of `asm/tasks/api-protection-profile-config`. A field gives them as a bigip::model::Word. */
+enum class TasksApiProtectionProfileConfigStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksApiProtectionProfileConfigStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
+
 /**
  * asm/tasks/api-protection-profile-config.
  *
@@ -8781,10 +9146,24 @@ class TasksApiProtectionProfileConfig : public ::bigip::model::Typed<TasksApiPro
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksApiProtectionProfileConfigStatus>> status() const {
+        return word_<TasksApiProtectionProfileConfigStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/apply-policy`. A field gives them as a bigip::model::Word. */
+enum class TasksApplyPolicyStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksApplyPolicyStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/apply-policy.
@@ -8809,10 +9188,24 @@ class TasksApplyPolicy : public ::bigip::model::Typed<TasksApplyPolicy> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksApplyPolicyStatus>> status() const {
+        return word_<TasksApplyPolicyStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/apply-server-technologies`. A field gives them as a bigip::model::Word. */
+enum class TasksApplyServerTechnologiesStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksApplyServerTechnologiesStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/apply-server-technologies.
@@ -8849,10 +9242,25 @@ class TasksApplyServerTechnologies : public ::bigip::model::Typed<TasksApplyServ
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksApplyServerTechnologiesStatus>> status() const {
+        return word_<TasksApplyServerTechnologiesStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/associate-idl-files-to-graphql-profile`. A field gives them as a
+ * bigip::model::Word. */
+enum class TasksAssociateIdlFilesToGraphqlProfileStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksAssociateIdlFilesToGraphqlProfileStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/associate-idl-files-to-graphql-profile.
@@ -8879,10 +9287,26 @@ class TasksAssociateIdlFilesToGraphqlProfile : public ::bigip::model::Typed<Task
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksAssociateIdlFilesToGraphqlProfileStatus>> status() const {
+        return word_<TasksAssociateIdlFilesToGraphqlProfileStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/associate-json-validation-files-to-json-profile`. A field gives them as a
+ * bigip::model::Word. */
+enum class TasksAssociateJsonValidationFilesToJsonProfileStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(TasksAssociateJsonValidationFilesToJsonProfileStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/associate-json-validation-files-to-json-profile.
@@ -8916,10 +9340,26 @@ class TasksAssociateJsonValidationFilesToJsonProfile
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksAssociateJsonValidationFilesToJsonProfileStatus>> status() const {
+        return word_<TasksAssociateJsonValidationFilesToJsonProfileStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/associate-xml-validation-files-to-xml-profile`. A field gives them as a
+ * bigip::model::Word. */
+enum class TasksAssociateXmlValidationFilesToXmlProfileStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(TasksAssociateXmlValidationFilesToXmlProfileStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/associate-xml-validation-files-to-xml-profile.
@@ -8949,7 +9389,9 @@ class TasksAssociateXmlValidationFilesToXmlProfile
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksAssociateXmlValidationFilesToXmlProfileStatus>> status() const {
+        return word_<TasksAssociateXmlValidationFilesToXmlProfileStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** xml-validation-files. */
@@ -8957,6 +9399,18 @@ class TasksAssociateXmlValidationFilesToXmlProfile
         return list_<::std::string>("xml-validation-files");
     }
 };
+
+/** The words of `status` of `asm/tasks/bulk`. A field gives them as a bigip::model::Word. */
+enum class TasksBulkStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksBulkStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/bulk.
@@ -8987,7 +9441,7 @@ class TasksBulk : public ::bigip::model::Typed<TasksBulk> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksBulkStatus>> status() const { return word_<TasksBulkStatus>("status"); }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** timeout-seconds. Default: `0`. */
@@ -8995,6 +9449,18 @@ class TasksBulk : public ::bigip::model::Typed<TasksBulk> {
     /** transaction. Default: `true`. */
     ::std::optional<bool> transaction() const { return flag_("transaction"); }
 };
+
+/** The words of `status` of `asm/tasks/check-signatures`. A field gives them as a bigip::model::Word. */
+enum class TasksCheckSignaturesStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksCheckSignaturesStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/check-signatures.
@@ -9021,10 +9487,24 @@ class TasksCheckSignatures : public ::bigip::model::Typed<TasksCheckSignatures> 
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksCheckSignaturesStatus>> status() const {
+        return word_<TasksCheckSignaturesStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/check-threat-campaigns`. A field gives them as a bigip::model::Word. */
+enum class TasksCheckThreatCampaignsStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksCheckThreatCampaignsStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/check-threat-campaigns.
@@ -9051,10 +9531,24 @@ class TasksCheckThreatCampaigns : public ::bigip::model::Typed<TasksCheckThreatC
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksCheckThreatCampaignsStatus>> status() const {
+        return word_<TasksCheckThreatCampaignsStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/export-data-protection`. A field gives them as a bigip::model::Word. */
+enum class TasksExportDataProtectionStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportDataProtectionStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-data-protection.
@@ -9085,10 +9579,24 @@ class TasksExportDataProtection : public ::bigip::model::Typed<TasksExportDataPr
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportDataProtectionStatus>> status() const {
+        return word_<TasksExportDataProtectionStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/export-policy`. A field gives them as a bigip::model::Word. */
+enum class TasksExportPolicyStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportPolicyStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-policy.
@@ -9133,10 +9641,24 @@ class TasksExportPolicy : public ::bigip::model::Typed<TasksExportPolicy> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportPolicyStatus>> status() const {
+        return word_<TasksExportPolicyStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/export-policy-template`. A field gives them as a bigip::model::Word. */
+enum class TasksExportPolicyTemplateStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportPolicyTemplateStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-policy-template.
@@ -9169,10 +9691,24 @@ class TasksExportPolicyTemplate : public ::bigip::model::Typed<TasksExportPolicy
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportPolicyTemplateStatus>> status() const {
+        return word_<TasksExportPolicyTemplateStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/export-requests`. A field gives them as a bigip::model::Word. */
+enum class TasksExportRequestsStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportRequestsStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-requests.
@@ -9209,10 +9745,24 @@ class TasksExportRequests : public ::bigip::model::Typed<TasksExportRequests> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportRequestsStatus>> status() const {
+        return word_<TasksExportRequestsStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/export-signatures`. A field gives them as a bigip::model::Word. */
+enum class TasksExportSignaturesStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportSignaturesStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-signatures.
@@ -9251,12 +9801,26 @@ class TasksExportSignatures : public ::bigip::model::Typed<TasksExportSignatures
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportSignaturesStatus>> status() const {
+        return word_<TasksExportSignaturesStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** tag. */
     ::std::optional<::std::string> tag() const { return text_("tag"); }
 };
+
+/** The words of `status` of `asm/tasks/export-suggestions`. A field gives them as a bigip::model::Word. */
+enum class TasksExportSuggestionsStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportSuggestionsStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-suggestions.
@@ -9287,10 +9851,24 @@ class TasksExportSuggestions : public ::bigip::model::Typed<TasksExportSuggestio
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportSuggestionsStatus>> status() const {
+        return word_<TasksExportSuggestionsStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/export-to-file`. A field gives them as a bigip::model::Word. */
+enum class TasksExportToFileStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksExportToFileStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/export-to-file.
@@ -9333,10 +9911,26 @@ class TasksExportToFile : public ::bigip::model::Typed<TasksExportToFile> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksExportToFileStatus>> status() const {
+        return word_<TasksExportToFileStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/get-vulnerability-assessment-subscriptions`. A field gives them as a
+ * bigip::model::Word. */
+enum class TasksGetVulnerabilityAssessmentSubscriptionsStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(TasksGetVulnerabilityAssessmentSubscriptionsStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/get-vulnerability-assessment-subscriptions.
@@ -9364,10 +9958,24 @@ class TasksGetVulnerabilityAssessmentSubscriptions
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksGetVulnerabilityAssessmentSubscriptionsStatus>> status() const {
+        return word_<TasksGetVulnerabilityAssessmentSubscriptionsStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/import-certificate`. A field gives them as a bigip::model::Word. */
+enum class TasksImportCertificateStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksImportCertificateStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/import-certificate.
@@ -9410,10 +10018,24 @@ class TasksImportCertificate : public ::bigip::model::Typed<TasksImportCertifica
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksImportCertificateStatus>> status() const {
+        return word_<TasksImportCertificateStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/import-data-protection`. A field gives them as a bigip::model::Word. */
+enum class TasksImportDataProtectionStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksImportDataProtectionStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/import-data-protection.
@@ -9458,10 +10080,24 @@ class TasksImportDataProtection : public ::bigip::model::Typed<TasksImportDataPr
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksImportDataProtectionStatus>> status() const {
+        return word_<TasksImportDataProtectionStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/import-open-api`. A field gives them as a bigip::model::Word. */
+enum class TasksImportOpenApiStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksImportOpenApiStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/import-open-api.
@@ -9516,12 +10152,26 @@ class TasksImportOpenApi : public ::bigip::model::Typed<TasksImportOpenApi> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksImportOpenApiStatus>> status() const {
+        return word_<TasksImportOpenApiStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
+
+/** The words of `status` of `asm/tasks/import-policy`. A field gives them as a bigip::model::Word. */
+enum class TasksImportPolicyStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksImportPolicyStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/import-policy.
@@ -9570,10 +10220,24 @@ class TasksImportPolicy : public ::bigip::model::Typed<TasksImportPolicy> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksImportPolicyStatus>> status() const {
+        return word_<TasksImportPolicyStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/import-policy-template`. A field gives them as a bigip::model::Word. */
+enum class TasksImportPolicyTemplateStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksImportPolicyTemplateStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/import-policy-template.
@@ -9608,12 +10272,26 @@ class TasksImportPolicyTemplate : public ::bigip::model::Typed<TasksImportPolicy
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksImportPolicyTemplateStatus>> status() const {
+        return word_<TasksImportPolicyTemplateStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** title. */
     ::std::optional<::std::string> title() const { return text_("title"); }
 };
+
+/** The words of `status` of `asm/tasks/import-vulnerabilities`. A field gives them as a bigip::model::Word. */
+enum class TasksImportVulnerabilitiesStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksImportVulnerabilitiesStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/import-vulnerabilities.
@@ -9654,12 +10332,27 @@ class TasksImportVulnerabilities : public ::bigip::model::Typed<TasksImportVulne
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksImportVulnerabilitiesStatus>> status() const {
+        return word_<TasksImportVulnerabilitiesStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** subscription-id. */
     ::std::optional<::std::string> subscription_id() const { return text_("subscription-id"); }
 };
+
+/** The words of `status` of `asm/tasks/initiate-vulnerability-assessment`. A field gives them as a bigip::model::Word.
+ */
+enum class TasksInitiateVulnerabilityAssessmentStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksInitiateVulnerabilityAssessmentStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/initiate-vulnerability-assessment.
@@ -9686,12 +10379,26 @@ class TasksInitiateVulnerabilityAssessment : public ::bigip::model::Typed<TasksI
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksInitiateVulnerabilityAssessmentStatus>> status() const {
+        return word_<TasksInitiateVulnerabilityAssessmentStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** subscription-id. */
     ::std::optional<::std::string> subscription_id() const { return text_("subscription-id"); }
 };
+
+/** The words of `status` of `asm/tasks/policy-diff`. A field gives them as a bigip::model::Word. */
+enum class TasksPolicyDiffStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksPolicyDiffStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/policy-diff.
@@ -9718,10 +10425,24 @@ class TasksPolicyDiff : public ::bigip::model::Typed<TasksPolicyDiff> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksPolicyDiffStatus>> status() const {
+        return word_<TasksPolicyDiffStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/policy-merge`. A field gives them as a bigip::model::Word. */
+enum class TasksPolicyMergeStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksPolicyMergeStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/policy-merge.
@@ -9760,10 +10481,24 @@ class TasksPolicyMerge : public ::bigip::model::Typed<TasksPolicyMerge> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksPolicyMergeStatus>> status() const {
+        return word_<TasksPolicyMergeStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/resolve-vulnerabilities`. A field gives them as a bigip::model::Word. */
+enum class TasksResolveVulnerabilitiesStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksResolveVulnerabilitiesStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/resolve-vulnerabilities.
@@ -9794,7 +10529,9 @@ class TasksResolveVulnerabilities : public ::bigip::model::Typed<TasksResolveVul
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksResolveVulnerabilitiesStatus>> status() const {
+        return word_<TasksResolveVulnerabilitiesStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** vulnerability-references. */
@@ -9802,6 +10539,19 @@ class TasksResolveVulnerabilities : public ::bigip::model::Typed<TasksResolveVul
         return list_<::std::string>("vulnerability-references");
     }
 };
+
+/** The words of `status` of `asm/tasks/terminate-vulnerability-assessment`. A field gives them as a bigip::model::Word.
+ */
+enum class TasksTerminateVulnerabilityAssessmentStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksTerminateVulnerabilityAssessmentStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/terminate-vulnerability-assessment.
@@ -9828,10 +10578,24 @@ class TasksTerminateVulnerabilityAssessment : public ::bigip::model::Typed<Tasks
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksTerminateVulnerabilityAssessmentStatus>> status() const {
+        return word_<TasksTerminateVulnerabilityAssessmentStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/update-enforcer`. A field gives them as a bigip::model::Word. */
+enum class TasksUpdateEnforcerStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksUpdateEnforcerStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/update-enforcer.
@@ -9858,10 +10622,24 @@ class TasksUpdateEnforcer : public ::bigip::model::Typed<TasksUpdateEnforcer> {
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksUpdateEnforcerStatus>> status() const {
+        return word_<TasksUpdateEnforcerStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/update-signatures`. A field gives them as a bigip::model::Word. */
+enum class TasksUpdateSignaturesStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksUpdateSignaturesStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/update-signatures.
@@ -9898,10 +10676,24 @@ class TasksUpdateSignatures : public ::bigip::model::Typed<TasksUpdateSignatures
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksUpdateSignaturesStatus>> status() const {
+        return word_<TasksUpdateSignaturesStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
+
+/** The words of `status` of `asm/tasks/update-threat-campaigns`. A field gives them as a bigip::model::Word. */
+enum class TasksUpdateThreatCampaignsStatus {
+    new_,        /**< `NEW` */
+    completed,   /**< `COMPLETED` */
+    failure,     /**< `FAILURE` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(TasksUpdateThreatCampaignsStatus) noexcept {
+    return {{"NEW", "COMPLETED", "FAILURE"}};
+}
 
 /**
  * asm/tasks/update-threat-campaigns.
@@ -9936,7 +10728,9 @@ class TasksUpdateThreatCampaigns : public ::bigip::model::Typed<TasksUpdateThrea
     /** start-time. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `NEW`. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<TasksUpdateThreatCampaignsStatus>> status() const {
+        return word_<TasksUpdateThreatCampaignsStatus>("status");
+    }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
 };
@@ -10045,6 +10839,38 @@ class ThreatCampaigns : public ::bigip::model::Typed<ThreatCampaigns> {
     ::std::optional<::std::string> threat_actor_name() const { return text_("threat-actor-name"); }
 };
 
+/** The words of `severity` of `asm/violations`. A field gives them as a bigip::model::Word. */
+enum class ViolationsSeverity {
+    critical,      /**< `critical` */
+    emergency,     /**< `emergency` */
+    error,         /**< `error` */
+    informational, /**< `informational` */
+    notice,        /**< `notice` */
+    warning,       /**< `warning` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ViolationsSeverity) noexcept {
+    return {{"critical", "emergency", "error", "informational", "notice", "warning"}};
+}
+
+/** The words of `type` of `asm/violations`. A field gives them as a bigip::model::Word. */
+enum class ViolationsType {
+    access_violation,            /**< `access-violation` */
+    cookie_violation,            /**< `cookie-violation` */
+    input_violation,             /**< `input-violation` */
+    length_violation,            /**< `length-violation` */
+    negative_security_violation, /**< `negative-security-violation` */
+    none,                        /**< `none` */
+    rfc_violation,               /**< `rfc-violation` */
+    unrecognised                 /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(ViolationsType) noexcept {
+    return {{"access-violation", "cookie-violation", "input-violation", "length-violation",
+             "negative-security-violation", "none", "rfc-violation"}};
+}
+
 /**
  * asm/violations.
  *
@@ -10082,7 +10908,9 @@ class Violations : public ::bigip::model::Typed<Violations> {
     /** risk. */
     ::std::optional<::std::string> risk() const { return text_("risk"); }
     /** severity. Default: `emergency`. */
-    ::std::optional<::std::string> severity() const { return text_("severity"); }
+    ::std::optional<::bigip::model::Word<ViolationsSeverity>> severity() const {
+        return word_<ViolationsSeverity>("severity");
+    }
     /** severity-enums. */
     ::std::optional<::std::vector<::std::string>> severity_enums() const {
         return list_<::std::string>("severity-enums");
@@ -10090,10 +10918,25 @@ class Violations : public ::bigip::model::Typed<Violations> {
     /** title. */
     ::std::optional<::std::string> title() const { return text_("title"); }
     /** type. Default: `none`. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    ::std::optional<::bigip::model::Word<ViolationsType>> type() const { return word_<ViolationsType>("type"); }
     /** type-enums. */
     ::std::optional<::std::vector<::std::string>> type_enums() const { return list_<::std::string>("type-enums"); }
 };
+
+/** The words of `profile-type` of `asm/virtual-server-profiles`. A field gives them as a bigip::model::Word. */
+enum class VirtualServerProfilesProfileType {
+    access_value,  /**< `access` */
+    botdefenseasm, /**< `botdefenseasm` */
+    http,          /**< `http` */
+    ipip,          /**< `ipip` */
+    tcp,           /**< `tcp` */
+    websecurity,   /**< `websecurity` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(VirtualServerProfilesProfileType) noexcept {
+    return {{"access", "botdefenseasm", "http", "ipip", "tcp", "websecurity"}};
+}
 
 /**
  * asm/virtual-server-profiles.
@@ -10114,7 +10957,9 @@ class VirtualServerProfiles : public ::bigip::model::Typed<VirtualServerProfiles
     /** profile-name. */
     ::std::optional<::std::string> profile_name() const { return text_("profile-name"); }
     /** profile-type. Default: `ipip`. */
-    ::std::optional<::std::string> profile_type() const { return text_("profile-type"); }
+    ::std::optional<::bigip::model::Word<VirtualServerProfilesProfileType>> profile_type() const {
+        return word_<VirtualServerProfilesProfileType>("profile-type");
+    }
     /** profile-type-enums. */
     ::std::optional<::std::vector<::std::string>> profile_type_enums() const {
         return list_<::std::string>("profile-type-enums");

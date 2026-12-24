@@ -26,6 +26,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -1495,6 +1496,11 @@ class ClassificationUrldbFeedListLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def default_url_category(
+        self,
+    ) -> Link[ClassificationUrlCategory | _sys.UrlDbUrlCategory]:
+        """default-url-category."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -1511,7 +1517,9 @@ class ClassificationUrldbFeedList(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def default_url_category(self) -> str | None:
+    def default_url_category(
+        self,
+    ) -> ClassificationUrlCategory | _sys.UrlDbUrlCategory | None:
         """default-url-category."""
     @property
     def description(self) -> str | None:

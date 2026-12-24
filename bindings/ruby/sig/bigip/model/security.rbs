@@ -207,7 +207,7 @@ module BigIP
         def trigger_irule: () -> (:enabled | :disabled | String)?
 
         # whitelist-custom-alerts.
-        def whitelist_custom_alerts: () -> String?
+        def whitelist_custom_alerts: () -> Array[String]?
 
         # users.
         def users: () -> String?
@@ -227,6 +227,12 @@ module BigIP
 
         # local-syslog-publisher.
         def local_syslog_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+
+        # referrer-info-header.
+        def referrer_info_header: () -> String?
+
+        # risk-engine-path.
+        def risk_engine_path: () -> String?
       end
 
       # The state of each link of a <tt>security/anti-fraud/profile</tt>.
@@ -889,10 +895,13 @@ module BigIP
 
       # security/bot-defense/profile/staged-signatures.
       #
-      # Kind <tt>security/bot-defense/profile/staged-signatures</tt>. Access: refer.
+      # Kind <tt>security/bot-defense/profile/staged-signatures</tt>. Access: read.
       class BotDefenseProfileStagedSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # since.
+        def since: () -> String?
       end
 
       # security/bot-defense/profile/whitelist.
@@ -1793,8 +1802,24 @@ module BigIP
         # threshold-sensitivity. Default: <tt>medium</tt>.
         def threshold_sensitivity: () -> (:low | :medium | :high | String)?
 
+        # dns-dos-mitigation-percentage.
+        def dns_dos_mitigation_percentage: () -> Integer?
+
         # ip-uncommon-protolist.
         def ip_uncommon_protolist: () -> (::BigIP::Model::Security::DosIpUncommonProtolist)?
+
+        # network-dos-mitigation-percentage.
+        def network_dos_mitigation_percentage: () -> Integer?
+
+        # sip-dos-mitigation-percentage.
+        def sip_dos_mitigation_percentage: () -> Integer?
+
+        # syn-cookie-dsr-flow-reset-by.
+        def syn_cookie_dsr_flow_reset_by: () -> (:bigip | :client | :none | String)?
+
+        # syn-cookie-whitelist.
+        def syn_cookie_whitelist: () -> bool?
+        def syn_cookie_whitelist?: () -> bool
       end
 
       # The state of each link of a <tt>security/dos/device-config</tt>.
@@ -3149,10 +3174,13 @@ module BigIP
 
       # security/firewall/uuid-default-autogenerate.
       #
-      # Kind <tt>security/firewall/uuid-default-autogenerate</tt>. Access: refer.
+      # Kind <tt>security/firewall/uuid-default-autogenerate</tt>. Access: read.
       class FirewallUuidDefaultAutogenerate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # mode.
+        def mode: () -> String?
       end
 
       # security/flowspec-route-injector/flowspec-advertised-route-info.
@@ -4289,10 +4317,16 @@ module BigIP
 
       # security/protocol-inspection/auto-update/settings.
       #
-      # Kind <tt>security/protocol-inspection/auto-update/settings</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/auto-update/settings</tt>. Access: read.
       class ProtocolInspectionAutoUpdateSettings < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # auto-update-interval.
+        def auto_update_interval: () -> String?
+
+        # enabled.
+        def enabled: () -> String?
       end
 
       # security/protocol-inspection/auto-update/status.
@@ -4358,18 +4392,69 @@ module BigIP
 
       # security/protocol-inspection/compliance.
       #
-      # Kind <tt>security/protocol-inspection/compliance</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/compliance</tt>. Access: read.
       class ProtocolInspectionCompliance < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # accuracy.
+        def accuracy: () -> String?
+
+        # action.
+        def action: () -> String?
+
+        # deprecated.
+        def deprecated: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # direction.
+        def direction: () -> String?
+
+        # documentation.
+        def documentation: () -> String?
+
+        # id.
+        def id: () -> Integer?
+
+        # log.
+        def log: () -> String?
+
+        # performance-impact.
+        def performance_impact: () -> String?
+
+        # protocol.
+        def protocol: () -> String?
+
+        # risk.
+        def risk: () -> String?
+
+        # service.
+        def service: () -> String?
+
+        # subscription.
+        def subscription: () -> String?
+
+        # value.
+        def value: () -> String?
+
+        # value-type.
+        def value_type: () -> String?
       end
 
       # security/protocol-inspection/compliance-enums.
       #
-      # Kind <tt>security/protocol-inspection/compliance-enums</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/compliance-enums</tt>. Access: read.
       class ProtocolInspectionComplianceEnums < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # insp-id.
+        def insp_id: () -> Integer?
+
+        # value.
+        def value: () -> String?
       end
 
       # security/protocol-inspection/compliance-map.
@@ -4468,10 +4553,19 @@ module BigIP
 
       # security/protocol-inspection/service.
       #
-      # Kind <tt>security/protocol-inspection/service</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/service</tt>. Access: read.
       class ProtocolInspectionService < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # id.
+        def id: () -> Integer?
+
+        # ports.
+        def ports: () -> String?
       end
 
       # security/protocol-inspection/service-config-enums.
@@ -4587,10 +4681,43 @@ module BigIP
 
       # security/protocol-inspection/system.
       #
-      # Kind <tt>security/protocol-inspection/system</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/system</tt>. Access: read.
       class ProtocolInspectionSystem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # accuracy.
+        def accuracy: () -> String?
+
+        # action.
+        def action: () -> String?
+
+        # deprecated.
+        def deprecated: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # documentation.
+        def documentation: () -> String?
+
+        # id.
+        def id: () -> Integer?
+
+        # log.
+        def log: () -> String?
+
+        # performance-impact.
+        def performance_impact: () -> String?
+
+        # risk.
+        def risk: () -> String?
+
+        # value.
+        def value: () -> String?
+
+        # value-type.
+        def value_type: () -> String?
       end
 
       # security/protocol-inspection/updates.

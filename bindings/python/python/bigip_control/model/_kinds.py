@@ -30,7 +30,16 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from functools import cache
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Generic,
+    TypeAlias,
+    TypeVar,
+    cast,
+    overload,
+)
 
 from bigip_control import errors
 from bigip_control.model import addresses, parse_monitor_policy
@@ -46,6 +55,10 @@ O = TypeVar("O", bound="Object")
 K = TypeVar("K", bound="Object")
 E = TypeVar("E", bound="Edit")
 O_co = TypeVar("O_co", bound="Object", covariant=True)
+
+
+VariableValue: TypeAlias = "bool | int | str | addresses.Address | OutsideRange | None"
+"""The typed value of a database variable. A word and ports are text."""
 
 
 class Word(StrEnum):
@@ -233,7 +246,9 @@ class _Parts(_Property["Mapping[str, Object]"]):
 
     def read(self, node: Node) -> Mapping[str, Object]:
         part = class_of(self._kind)
-        return MappingProxyType({name: part(found) for name, found in node.parts(self.id, self._kind)})
+        return MappingProxyType(
+            {name: part(found) for name, found in node.parts(self.id, self._kind)}
+        )
 
 
 class _State(_Property["Link[Object]"]):
@@ -286,7 +301,9 @@ class Links(Sequence[O_co]):
 
     __slots__ = ("_node", "_id", "_through", "_kind", "_found")
 
-    def __init__(self, node: Node, id: str, through: str | None, kind: str | None) -> None:
+    def __init__(
+        self, node: Node, id: str, through: str | None, kind: str | None
+    ) -> None:
         self._node = node
         self._id = id
         self._through = through
@@ -357,7 +374,11 @@ class MonitorRule:
         return self._rule
 
     def __eq__(self, other: object) -> bool:
-        return self._rule == other._rule if isinstance(other, MonitorRule) else NotImplemented
+        return (
+            self._rule == other._rule
+            if isinstance(other, MonitorRule)
+            else NotImplemented
+        )
 
     def __hash__(self) -> int:
         return hash(self._rule)
@@ -484,7 +505,9 @@ class Object(_Holder):
         return self._node.state(field)
 
     def __eq__(self, other: object) -> bool:
-        return self._node == other._node if isinstance(other, Object) else NotImplemented
+        return (
+            self._node == other._node if isinstance(other, Object) else NotImplemented
+        )
 
     def __hash__(self) -> int:
         return hash(self._node)
@@ -493,7 +516,11 @@ class Object(_Holder):
         module = type(self).__module__.rpartition(".")[2]
         shown = f"{module}.{type(self).__name__}" if self.KIND else self._node.kind
         parent = self.parent
-        return f"<{shown} {self.name}>" if parent is None else f"<{shown} {self.name} of {parent.name}>"
+        return (
+            f"<{shown} {self.name}>"
+            if parent is None
+            else f"<{shown} {self.name} of {parent.name}>"
+        )
 
 
 class Certificate(Object):
@@ -512,7 +539,65 @@ class Certificate(Object):
         return self._node.is_pair(key._node)
 
 
-_BASES: dict[str, type[Object]] = {"sys/file/ssl-cert": Certificate}
+@dataclass(frozen=True, slots=True)
+class OutsideRange:
+    """A value that a database variable has and that its range does not permit."""
+
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class VariableRange:
+    """The values that the device permits for a database variable."""
+
+    type: str
+    """``words``, ``integer``, ``text``, ``address``, ``ports``, or ``other`` for a
+    range that the library does not know."""
+    words: tuple[str, ...]
+    """The words, for the type ``words``."""
+    min: int | None
+    """The smallest number, or the smallest number of characters of a text."""
+    max: int | None
+    """The largest number, or the largest number of characters of a text."""
+    text: str
+    """The range as text, for a person."""
+
+
+class Variable(Object):
+    """The part of ``sys.Db`` that no field has. ``value`` and ``default_value``
+    are the text of the device."""
+
+    __slots__ = ()
+
+    def _typed(self, default: bool) -> VariableValue:
+        type, value = self._node.variable(default)
+        if type == "address":
+            return addresses.parse_address(_text(value))
+        return OutsideRange(_text(value)) if type == "outside" else value
+
+    @property
+    def typed_value(self) -> VariableValue:
+        """The value in its own type, or ``None`` for no value.
+
+        It raises an error for a secret, and if the source does not give the
+        range, such as an SCF.
+        """
+        return self._typed(False)
+
+    @property
+    def typed_default(self) -> VariableValue:
+        """The default of the device in its own type. It raises an error as
+        ``typed_value`` does."""
+        return self._typed(True)
+
+    @property
+    def permits(self) -> VariableRange:
+        """The values that the device permits, also for a secret."""
+        type, words, least, most, text = self._node.permits()
+        return VariableRange(type, tuple(words), least, most, text)
+
+
+_BASES: dict[str, type[Object]] = {"sys/db": Variable, "sys/file/ssl-cert": Certificate}
 
 
 @cache
@@ -526,7 +611,8 @@ def class_of(kind: str) -> type[Object]:
         return Object
     module, name = found
     return cast(
-        "type[Object]", getattr(importlib.import_module(f"bigip_control.model.{module}"), name)
+        "type[Object]",
+        getattr(importlib.import_module(f"bigip_control.model.{module}"), name),
     )
 
 
@@ -560,7 +646,9 @@ def _name(id: str, to: Sequence[str], value: object) -> str:
 def _known(field: InterfaceField, words: type[Word], value: str) -> str:
     member = words(value)
     if field["closed"] and not member.is_known:
-        raise ValueError(f"{field['id']} takes one of {', '.join(words)}, not {value!r}")
+        raise ValueError(
+            f"{field['id']} takes one of {', '.join(words)}, not {value!r}"
+        )
     return member.value
 
 
@@ -602,7 +690,9 @@ def _writer(field: InterfaceField, word: type[Word] | None) -> Callable[[Any], o
                     raise TypeError(f"{id} takes a list")
                 if word is not None:
                     return [_known(field, word, _text(item)) for item in value]
-                return [item if isinstance(item, int) else _text(item) for item in value]
+                return [
+                    item if isinstance(item, int) else _text(item) for item in value
+                ]
 
             return items
         case "monitors":
@@ -617,14 +707,20 @@ class _EditProperty(Generic[T]):
     # An assignment sets the value in the transaction. A read gives the value
     # that the transaction sets, or None.
     def __init__(
-        self, id: str, doc: str, read: Callable[[object], T], write: Callable[[Any], object]
+        self,
+        id: str,
+        doc: str,
+        read: Callable[[object], T],
+        write: Callable[[Any], object],
     ) -> None:
         self.id = id
         self.__doc__ = doc
         self._read = read
         self._write = write
 
-    def __get__(self, obj: Edit | None, owner: type[Any] | None = None) -> Self | T | None:
+    def __get__(
+        self, obj: Edit | None, owner: type[Any] | None = None
+    ) -> Self | T | None:
         if obj is None:
             return self
         value = obj._tx.edited(obj._key, [*obj._path, self.id])
@@ -651,14 +747,18 @@ class PartsEdit(Generic[E]):
 
         # Only a member of a pool has the partition of its pool.
         return (
-            _native.member_name(self._owner._key, name) if self._part.KIND in _MEMBERS else name
+            _native.member_name(self._owner._key, name)
+            if self._part.KIND in _MEMBERS
+            else name
         )
 
     def __getitem__(self, name: str) -> E:
         """The edit of one part, by its full name. The name of a member can be
         short, and is then in the partition of the pool."""
         owner = self._owner
-        return self._part(owner._tx, owner._key, (*owner._path, self._id, self._full(name)))
+        return self._part(
+            owner._tx, owner._key, (*owner._path, self._id, self._full(name))
+        )
 
     def __delitem__(self, name: str) -> None:
         """Removes one part, and leaves the others."""
@@ -674,13 +774,17 @@ class _PartsEditProperty(Generic[E]):
         self.__doc__ = doc
         self._kind = kind
 
-    def __get__(self, obj: Edit | None, owner: type[Any] | None = None) -> Self | PartsEdit[E]:
+    def __get__(
+        self, obj: Edit | None, owner: type[Any] | None = None
+    ) -> Self | PartsEdit[E]:
         if obj is None:
             return self
         return PartsEdit(obj, self.id, cast("type[E]", _edit_class(self._kind)))
 
     def __set__(self, obj: Edit, value: object) -> None:
-        raise AttributeError(f"{self.id}: change one part, such as edit.{self.id}[name]")
+        raise AttributeError(
+            f"{self.id}: change one part, such as edit.{self.id}[name]"
+        )
 
 
 class Edit:
@@ -690,7 +794,9 @@ class Edit:
 
     KIND: ClassVar[str] = ""
 
-    def __init__(self, tx: Transaction, key: Key[Any] | Object, path: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self, tx: Transaction, key: Key[Any] | Object, path: tuple[str, ...] = ()
+    ) -> None:
         key = key.ref if isinstance(key, Object) else key
         if not path and key.kind != self.KIND:
             raise TypeError(f"{type(self).__name__} edits {self.KIND}, not {key.kind}")
@@ -709,9 +815,13 @@ class Edit:
 
 def _edit_class(kind: str) -> type[Edit]:
     found = class_of(kind)
-    edit = getattr(importlib.import_module(found.__module__), f"{found.__name__}Edit", None)
+    edit = getattr(
+        importlib.import_module(found.__module__), f"{found.__name__}Edit", None
+    )
     if edit is None:
-        raise TypeError(f"the library cannot change {kind}: use tx.set for a field of it")
+        raise TypeError(
+            f"the library cannot change {kind}: use tx.set for a field of it"
+        )
     return cast("type[Edit]", edit)
 
 
@@ -784,14 +894,20 @@ def build(namespace: dict[str, Any], module: str) -> None:
 
     def define(name: str, base: type, doc: str, members: dict[str, Any]) -> Any:
         members = {
-            "__slots__": (), "__doc__": doc, "__module__": where, "__qualname__": name, **members,
+            "__slots__": (),
+            "__doc__": doc,
+            "__module__": where,
+            "__qualname__": name,
+            **members,
         }
         made = type(name, (base,), members)
         namespace[name] = made
         exported.append(name)
         return made
 
-    for class_name, kind, access, doc, links_name, fields in _native.interface_module(module):
+    for class_name, kind, access, doc, links_name, fields in _native.interface_module(
+        module
+    ):
         reads: dict[str, Any] = {"KIND": kind, "ACCESS": access}
         edits: dict[str, Any] = {"KIND": kind}
         links: dict[str, Any] = {}
@@ -813,7 +929,9 @@ def build(namespace: dict[str, Any], module: str) -> None:
                 if field["managed"]:
                     edits[name] = _PartsEditProperty(id, field["doc"], field["part"])
                 continue
-            edits[name] = _EditProperty(id, field["doc"], _reader(field, word), _writer(field, word))
+            edits[name] = _EditProperty(
+                id, field["doc"], _reader(field, word), _writer(field, word)
+            )
             edits[clear] = _clearer(id, clear, f"{class_name}Edit")
         if links_name is not None:
             text = f"The state of each link of a ``{kind}``."
@@ -829,4 +947,6 @@ def build(namespace: dict[str, Any], module: str) -> None:
 
 
 def _names(value: object) -> list[str]:
-    return [_text(item) for item in value] if isinstance(value, list) else [_text(value)]
+    return (
+        [_text(item) for item in value] if isinstance(value, list) else [_text(value)]
+    )

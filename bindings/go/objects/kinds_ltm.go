@@ -2212,9 +2212,14 @@ func (o LTMClassificationUrldbFeedList) AppService() (SysApplicationService, err
 	return o.AppServiceLink().Get()
 }
 
-// DefaultURLCategory returns default-url-category. default-url-category.
-func (o LTMClassificationUrldbFeedList) DefaultURLCategory() (string, error) {
-	return text(o.node, "default-url-category")
+// DefaultURLCategoryLink returns the link of [LTMClassificationUrldbFeedList.DefaultURLCategory] with its state.
+func (o LTMClassificationUrldbFeedList) DefaultURLCategoryLink() Link[Object] {
+	return linkOf[Object](o.node, "default-url-category")
+}
+
+// DefaultURLCategory follows the link default-url-category. default-url-category.
+func (o LTMClassificationUrldbFeedList) DefaultURLCategory() (Object, error) {
+	return o.DefaultURLCategoryLink().Get()
 }
 
 // Description returns description. description.

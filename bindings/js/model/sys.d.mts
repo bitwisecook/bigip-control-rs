@@ -246,7 +246,7 @@ export class ApplicationTemplate extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** ignore-verification. Default: `false`. */
-  get ignoreVerification(): $kinds.Word<"false"> | null;
+  get ignoreVerification(): $kinds.Word<"false" | "true"> | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3891,7 +3891,9 @@ export class LogConfigDestinationIpfix extends $kinds.KindObject<
   /** template-retransmit-interval. Default: `30`. */
   get templateRetransmitInterval(): number | null;
   /** transport-profile. Default: `udp`. */
-  get transportProfile(): string | null;
+  get transportProfile(): $ltm.ProfileUdp | null;
+  /** The full path that `transportProfile` gives, also if the load did not read the object. */
+  get transportProfileName(): string | null;
 }
 
 /**
@@ -4099,6 +4101,7 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "alertd"
       | "all"
       | "api-protection"
+      | "apm-websso"
       | "apmacl"
       | "arp"
       | "authz"
@@ -4116,7 +4119,6 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "bigpipe"
       | "bigstart"
       | "bp"
-      | "keymgmtd"
       | "checkcert"
       | "chmand"
       | "cifs"
@@ -4127,6 +4129,8 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "common-fpdd"
       | "config-db"
       | "connapi"
+      | "connector"
+      | "cryptod"
       | "cs"
       | "cssd"
       | "csyncd"
@@ -4137,9 +4141,11 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "diameter"
       | "dmon"
       | "dosprotect"
+      | "dpi"
       | "dummy"
       | "dwbld"
       | "dynad"
+      | "dynconfd"
       | "eca"
       | "em-admin"
       | "em-alert"
@@ -4155,13 +4161,16 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "errdefsd"
       | "eventd"
       | "evrouted"
+      | "f5-api-com"
       | "fflag"
       | "fips"
       | "firewall-FQDN"
       | "firewall-nat"
       | "fix"
+      | "flowspecd"
       | "ftp"
       | "get-dossier"
+      | "gpa"
       | "gtmd"
       | "gtp"
       | "guestagentd"
@@ -4172,25 +4181,32 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "hornet-lib"
       | "hornet-nest"
       | "hornet-nest-flow-manager"
+      | "hornet-nest-flow-mgr"
       | "hornet-nest-updater"
       | "hornet-neuron-updater"
       | "hornet-server"
       | "hornet-text-client"
       | "hostagentd"
-      | "http"
       | "htconnector"
+      | "http"
       | "hwctl"
       | "hwpd"
+      | "icap"
+      | "icr-eventd"
       | "icrd"
       | "imap"
+      | "ip"
       | "ipfix"
       | "ipfix-proxy"
       | "ipfixirules"
       | "iprepd"
+      | "ips"
       | "ipsec"
+      | "ipsecalg"
       | "isession"
       | "istatsd"
       | "ivs"
+      | "keymgmtd"
       | "lacpd"
       | "layer4"
       | "libhal"
@@ -4224,20 +4240,29 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "mdm"
       | "mgmt-acld"
       | "mr"
+      | "mrftrap"
+      | "mrmqtt"
       | "mrsip"
       | "msgbusd"
       | "mysqlhad"
       | "natstatsd"
       | "net"
+      | "netflow"
+      | "network"
       | "no-source"
+      | "oauth"
+      | "ocsp-responder"
+      | "paa"
       | "packet-filter"
       | "pccd"
       | "pcp"
       | "pem"
       | "pfmand"
       | "pgadmind"
+      | "phonehome"
       | "pkcs11d"
       | "pktclass"
+      | "pktfilter"
       | "plugin"
       | "policy"
       | "pop3"
@@ -4261,6 +4286,7 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "scriptd"
       | "sctp"
       | "sdmd"
+      | "service"
       | "sflow"
       | "shell"
       | "shmmapd"
@@ -4289,6 +4315,7 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "tcl-checker"
       | "tcpdump"
       | "tftp"
+      | "tma"
       | "tmm"
       | "tmm-tcp"
       | "tmrouted"
@@ -4309,11 +4336,6 @@ export class LogConfigFilter extends $kinds.KindObject<
       | "xdb"
       | "zfd"
       | "zxfrd"
-      | "gpa"
-      | "cryptod"
-      | "icr-eventd"
-      | "ips"
-      | "dpi"
     >
     | null;
 }
@@ -4354,8 +4376,8 @@ export class LogRotate extends $kinds.KindObject<
   get description(): string | null;
   /** ilx-include. */
   get ilxInclude(): string | null;
-  /** ilx-rotations. */
-  get ilxRotations(): string | null;
+  /** ilx-rotations. Default: `10`. */
+  get ilxRotations(): number | null;
   /** ilx-schedule. */
   get ilxSchedule(): $kinds.Word<"daily"> | null;
   /** ilx-size. */

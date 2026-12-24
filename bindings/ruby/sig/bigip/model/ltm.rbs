@@ -1287,7 +1287,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # default-url-category.
-        def default_url_category: () -> String?
+        def default_url_category: () -> (::BigIP::Model::Ltm::ClassificationUrlCategory | ::BigIP::Model::Sys::UrlDbUrlCategory)?
 
         # description.
         def description: () -> String?
@@ -1322,6 +1322,7 @@ module BigIP
       # The state of each link of a <tt>ltm/classification/urldb-feed-list</tt>.
       class ClassificationUrldbFeedListLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def default_url_category: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ClassificationUrlCategory | ::BigIP::Model::Sys::UrlDbUrlCategory]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 

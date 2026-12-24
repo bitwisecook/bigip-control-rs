@@ -587,8 +587,8 @@ extension Security {
         }
 
         /// whitelist-custom-alerts.
-        public var whitelistCustomAlerts: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("whitelist-custom-alerts") }
+        public var whitelistCustomAlerts: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("whitelist-custom-alerts") }
         }
 
         /// users.
@@ -624,6 +624,16 @@ extension Security {
         /// The link of `localSyslogPublisher`, with the name of its target. It does not follow the link.
         public var localSyslogPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
             get throws(BigipErrors.BigipError) { try _link("local-syslog-publisher") }
+        }
+
+        /// referrer-info-header.
+        public var referrerInfoHeader: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("referrer-info-header") }
+        }
+
+        /// risk-engine-path.
+        public var riskEnginePath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("risk-engine-path") }
         }
 
         /// The words of `trigger-irule`.
@@ -2191,17 +2201,22 @@ extension Security {
 
     /// security/bot-defense/profile/staged-signatures.
     ///
-    /// Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
+    /// Kind `security/bot-defense/profile/staged-signatures`. Access: read.
     public struct BotDefenseProfileStagedSignature: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/bot-defense/profile/staged-signatures"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// since.
+        public var since: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("since") }
         }
     }
 
@@ -3962,6 +3977,11 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _word("threshold-sensitivity") }
         }
 
+        /// dns-dos-mitigation-percentage.
+        public var dnsDosMitigationPercentage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("dns-dos-mitigation-percentage") }
+        }
+
         /// ip-uncommon-protolist.
         public var ipUncommonProtolist: BigipModel.Security.DosIpUncommonProtolist? {
             get throws(BigipErrors.BigipError) { try ipUncommonProtolistLink?.target }
@@ -3970,6 +3990,26 @@ extension Security {
         /// The link of `ipUncommonProtolist`, with the name of its target. It does not follow the link.
         public var ipUncommonProtolistLink: BigipModel.Link<BigipModel.Security.DosIpUncommonProtolist>? {
             get throws(BigipErrors.BigipError) { try _link("ip-uncommon-protolist") }
+        }
+
+        /// network-dos-mitigation-percentage.
+        public var networkDosMitigationPercentage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("network-dos-mitigation-percentage") }
+        }
+
+        /// sip-dos-mitigation-percentage.
+        public var sipDosMitigationPercentage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("sip-dos-mitigation-percentage") }
+        }
+
+        /// syn-cookie-dsr-flow-reset-by.
+        public var synCookieDsrFlowResetBy: SynCookieDsrFlowResetBy? {
+            get throws(BigipErrors.BigipError) { try _word("syn-cookie-dsr-flow-reset-by") }
+        }
+
+        /// syn-cookie-whitelist.
+        public var synCookieWhitelist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("syn-cookie-whitelist") }
         }
 
         /// The words of `threshold-sensitivity`.
@@ -3997,6 +4037,40 @@ extension Security {
                 case .low: "low"
                 case .medium: "medium"
                 case .high: "high"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `syn-cookie-dsr-flow-reset-by`.
+        public enum SynCookieDsrFlowResetBy: BigipModel.Word {
+            /// `bigip`
+            case bigip
+            /// `client`
+            case client
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bigip": self = .bigip
+                case "client": self = .client
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bigip: "bigip"
+                case .client: "client"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -6721,17 +6795,22 @@ extension Security {
 
     /// security/firewall/uuid-default-autogenerate.
     ///
-    /// Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
+    /// Kind `security/firewall/uuid-default-autogenerate`. Access: read.
     public struct FirewallUuidDefaultAutogenerate: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/firewall/uuid-default-autogenerate"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// mode.
+        public var mode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mode") }
         }
     }
 
@@ -9085,17 +9164,27 @@ extension Security {
 
     /// security/protocol-inspection/auto-update/settings.
     ///
-    /// Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
+    /// Kind `security/protocol-inspection/auto-update/settings`. Access: read.
     public struct ProtocolInspectionAutoUpdateSettings: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/protocol-inspection/auto-update/settings"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// auto-update-interval.
+        public var autoUpdateInterval: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("auto-update-interval") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enabled") }
         }
     }
 
@@ -9205,11 +9294,11 @@ extension Security {
 
     /// security/protocol-inspection/compliance.
     ///
-    /// Kind `security/protocol-inspection/compliance`. Access: refer.
+    /// Kind `security/protocol-inspection/compliance`. Access: read.
     public struct ProtocolInspectionCompliance: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/protocol-inspection/compliance"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -9217,21 +9306,106 @@ extension Security {
             self.view = view
             self.observation = observation
         }
+
+        /// accuracy.
+        public var accuracy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("accuracy") }
+        }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// deprecated.
+        public var deprecated: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("deprecated") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// direction.
+        public var direction: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("direction") }
+        }
+
+        /// documentation.
+        public var documentation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("documentation") }
+        }
+
+        /// id.
+        public var id: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id") }
+        }
+
+        /// log.
+        public var log: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("log") }
+        }
+
+        /// performance-impact.
+        public var performanceImpact: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("performance-impact") }
+        }
+
+        /// protocol.
+        public var protocol_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("protocol") }
+        }
+
+        /// risk.
+        public var risk: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("risk") }
+        }
+
+        /// service.
+        public var service: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("service") }
+        }
+
+        /// subscription.
+        public var subscription: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subscription") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+
+        /// value-type.
+        public var valueType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value-type") }
+        }
     }
 
     /// security/protocol-inspection/compliance-enums.
     ///
-    /// Kind `security/protocol-inspection/compliance-enums`. Access: refer.
+    /// Kind `security/protocol-inspection/compliance-enums`. Access: read.
     public struct ProtocolInspectionComplianceEnums: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/protocol-inspection/compliance-enums"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// insp-id.
+        public var inspId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("insp-id") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -9558,17 +9732,32 @@ extension Security {
 
     /// security/protocol-inspection/service.
     ///
-    /// Kind `security/protocol-inspection/service`. Access: refer.
+    /// Kind `security/protocol-inspection/service`. Access: read.
     public struct ProtocolInspectionService: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/protocol-inspection/service"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// id.
+        public var id: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id") }
+        }
+
+        /// ports.
+        public var ports: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ports") }
         }
     }
 
@@ -9972,17 +10161,72 @@ extension Security {
 
     /// security/protocol-inspection/system.
     ///
-    /// Kind `security/protocol-inspection/system`. Access: refer.
+    /// Kind `security/protocol-inspection/system`. Access: read.
     public struct ProtocolInspectionSystem: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/protocol-inspection/system"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// accuracy.
+        public var accuracy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("accuracy") }
+        }
+
+        /// action.
+        public var action: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// deprecated.
+        public var deprecated: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("deprecated") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// documentation.
+        public var documentation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("documentation") }
+        }
+
+        /// id.
+        public var id: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id") }
+        }
+
+        /// log.
+        public var log: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("log") }
+        }
+
+        /// performance-impact.
+        public var performanceImpact: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("performance-impact") }
+        }
+
+        /// risk.
+        public var risk: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("risk") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+
+        /// value-type.
+        public var valueType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value-type") }
         }
     }
 

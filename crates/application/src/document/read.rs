@@ -292,7 +292,12 @@ fn users(links: &[Link], objects: &mut [Object]) {
 
 fn device(name: &str, kinds: &[String]) -> Value {
     /// The kinds whose objects are in no partition.
-    const BARE: [&str; 3] = ["auth/partition", "auth/user", "sys/provision"];
+    const BARE: [&str; 4] = [
+        "auth/partition",
+        "auth/user",
+        "net/interface",
+        "sys/provision",
+    ];
     let is_address = ["https://", "http://", "/mgmt/"]
         .iter()
         .any(|start| name.starts_with(start));
@@ -571,7 +576,7 @@ impl<'a> Reader<'a> {
 
     fn link(&self, facts: &LinkFacts, value: &Json, place: &Place) -> Value {
         let own = match value {
-            Json::String(_) => self.links.get(&place.path),
+            Json::String(_) | Json::Number(_) => self.links.get(&place.path),
             _ => facts.by.iter().find_map(|by| {
                 let path = join(&place.path, by.property()?);
                 self.links.get(&path)

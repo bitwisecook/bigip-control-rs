@@ -23,6 +23,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -257,7 +258,7 @@ class AntiFraudProfile(Object):
     def trigger_irule(self) -> AntiFraudProfileTriggerIrule | None:
         """trigger-irule. Default: ``disabled``."""
     @property
-    def whitelist_custom_alerts(self) -> str | None:
+    def whitelist_custom_alerts(self) -> tuple[str, ...] | None:
         """whitelist-custom-alerts."""
     @property
     def users(self) -> str | None:
@@ -277,6 +278,12 @@ class AntiFraudProfile(Object):
     @property
     def local_syslog_publisher(self) -> _sys.LogConfigPublisher | None:
         """local-syslog-publisher."""
+    @property
+    def referrer_info_header(self) -> str | None:
+        """referrer-info-header."""
+    @property
+    def risk_engine_path(self) -> str | None:
+        """risk-engine-path."""
 
 class AntiFraudProfileRule(Object):
     """security/anti-fraud/profile/rules.
@@ -1024,8 +1031,12 @@ class BotDefenseProfileSiteDomain(Object):
 class BotDefenseProfileStagedSignature(Object):
     """security/bot-defense/profile/staged-signatures.
 
-    Kind ``security/bot-defense/profile/staged-signatures``. Access: refer.
+    Kind ``security/bot-defense/profile/staged-signatures``. Access: read.
     """
+
+    @property
+    def since(self) -> str | None:
+        """since."""
 
 class BotDefenseProfileWhitelist(Object):
     """security/bot-defense/profile/whitelist.
@@ -1971,6 +1982,13 @@ class DosDeviceConfigThresholdSensitivity(Word):
     MEDIUM = "medium"
     HIGH = "high"
 
+class DosDeviceConfigSynCookieDsrFlowResetBy(Word):
+    """The words of ``DosDeviceConfig.syn_cookie_dsr_flow_reset_by``."""
+
+    BIGIP = "bigip"
+    CLIENT = "client"
+    NONE = "none"
+
 class DosDeviceConfigLinks(ObjectLinks):
     """The state of each link of a ``security/dos/device-config``."""
 
@@ -2006,8 +2024,25 @@ class DosDeviceConfig(Object):
     def threshold_sensitivity(self) -> DosDeviceConfigThresholdSensitivity | None:
         """threshold-sensitivity. Default: ``medium``."""
     @property
+    def dns_dos_mitigation_percentage(self) -> int | None:
+        """dns-dos-mitigation-percentage."""
+    @property
     def ip_uncommon_protolist(self) -> DosIpUncommonProtolist | None:
         """ip-uncommon-protolist."""
+    @property
+    def network_dos_mitigation_percentage(self) -> int | None:
+        """network-dos-mitigation-percentage."""
+    @property
+    def sip_dos_mitigation_percentage(self) -> int | None:
+        """sip-dos-mitigation-percentage."""
+    @property
+    def syn_cookie_dsr_flow_reset_by(
+        self,
+    ) -> DosDeviceConfigSynCookieDsrFlowResetBy | None:
+        """syn-cookie-dsr-flow-reset-by."""
+    @property
+    def syn_cookie_whitelist(self) -> bool | None:
+        """syn-cookie-whitelist."""
 
 class DosDnsNxdomainStat(Object):
     """security/dos/dns-nxdomain-stat.
@@ -3556,8 +3591,12 @@ class FirewallUserList(Object):
 class FirewallUuidDefaultAutogenerate(Object):
     """security/firewall/uuid-default-autogenerate.
 
-    Kind ``security/firewall/uuid-default-autogenerate``. Access: refer.
+    Kind ``security/firewall/uuid-default-autogenerate``. Access: read.
     """
+
+    @property
+    def mode(self) -> str | None:
+        """mode."""
 
 class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Object):
     """security/flowspec-route-injector/flowspec-advertised-route-info.
@@ -4790,8 +4829,15 @@ class ProtectedZone(Object):
 class ProtocolInspectionAutoUpdateSettings(Object):
     """security/protocol-inspection/auto-update/settings.
 
-    Kind ``security/protocol-inspection/auto-update/settings``. Access: refer.
+    Kind ``security/protocol-inspection/auto-update/settings``. Access: read.
     """
+
+    @property
+    def auto_update_interval(self) -> str | None:
+        """auto-update-interval."""
+    @property
+    def enabled(self) -> str | None:
+        """enabled."""
 
 class ProtocolInspectionAutoUpdateStatus(Object):
     """security/protocol-inspection/auto-update/status.
@@ -4853,14 +4899,67 @@ class ProtocolInspectionCommonConfigServiceMeta(Object):
 class ProtocolInspectionCompliance(Object):
     """security/protocol-inspection/compliance.
 
-    Kind ``security/protocol-inspection/compliance``. Access: refer.
+    Kind ``security/protocol-inspection/compliance``. Access: read.
     """
+
+    @property
+    def accuracy(self) -> str | None:
+        """accuracy."""
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def deprecated(self) -> str | None:
+        """deprecated."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def direction(self) -> str | None:
+        """direction."""
+    @property
+    def documentation(self) -> str | None:
+        """documentation."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> str | None:
+        """log."""
+    @property
+    def performance_impact(self) -> str | None:
+        """performance-impact."""
+    @property
+    def protocol(self) -> str | None:
+        """protocol."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def service(self) -> str | None:
+        """service."""
+    @property
+    def subscription(self) -> str | None:
+        """subscription."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+    @property
+    def value_type(self) -> str | None:
+        """value-type."""
 
 class ProtocolInspectionComplianceEnums(Object):
     """security/protocol-inspection/compliance-enums.
 
-    Kind ``security/protocol-inspection/compliance-enums``. Access: refer.
+    Kind ``security/protocol-inspection/compliance-enums``. Access: read.
     """
+
+    @property
+    def insp_id(self) -> int | None:
+        """insp-id."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProtocolInspectionComplianceMap(Object):
     """security/protocol-inspection/compliance-map.
@@ -4988,8 +5087,18 @@ class ProtocolInspectionProfileStatus(Object):
 class ProtocolInspectionService(Object):
     """security/protocol-inspection/service.
 
-    Kind ``security/protocol-inspection/service``. Access: refer.
+    Kind ``security/protocol-inspection/service``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def ports(self) -> str | None:
+        """ports."""
 
 class ProtocolInspectionServiceConfigEnums(Object):
     """security/protocol-inspection/service-config-enums.
@@ -5141,8 +5250,42 @@ class ProtocolInspectionStaging(Object):
 class ProtocolInspectionSystem(Object):
     """security/protocol-inspection/system.
 
-    Kind ``security/protocol-inspection/system``. Access: refer.
+    Kind ``security/protocol-inspection/system``. Access: read.
     """
+
+    @property
+    def accuracy(self) -> str | None:
+        """accuracy."""
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def deprecated(self) -> str | None:
+        """deprecated."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def documentation(self) -> str | None:
+        """documentation."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> str | None:
+        """log."""
+    @property
+    def performance_impact(self) -> str | None:
+        """performance-impact."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+    @property
+    def value_type(self) -> str | None:
+        """value-type."""
 
 class ProtocolInspectionUpdates(Object):
     """security/protocol-inspection/updates.
@@ -5632,6 +5775,7 @@ __all__ = [
     "DosBotSignatureRisk",
     "DosDeviceConfig",
     "DosDeviceConfigLinks",
+    "DosDeviceConfigSynCookieDsrFlowResetBy",
     "DosDeviceConfigThresholdSensitivity",
     "DosDnsNxdomainStat",
     "DosDosSignature",

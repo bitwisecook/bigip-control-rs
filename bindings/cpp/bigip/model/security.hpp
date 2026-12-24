@@ -456,7 +456,9 @@ class AntiFraudProfile : public ::bigip::model::Typed<AntiFraudProfile> {
         return word_<AntiFraudProfileTriggerIrule>("trigger-irule");
     }
     /** whitelist-custom-alerts. */
-    ::std::optional<::std::string> whitelist_custom_alerts() const { return text_("whitelist-custom-alerts"); }
+    ::std::optional<::std::vector<::std::string>> whitelist_custom_alerts() const {
+        return list_<::std::string>("whitelist-custom-alerts");
+    }
     /** users. */
     ::std::optional<::std::string> users() const { return text_("users"); }
     /** dummy-alert-html-maximum-length. */
@@ -475,6 +477,10 @@ class AntiFraudProfile : public ::bigip::model::Typed<AntiFraudProfile> {
     ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> local_syslog_publisher() const {
         return link_<::bigip::model::sys::LogConfigPublisher>("local-syslog-publisher");
     }
+    /** referrer-info-header. */
+    ::std::optional<::std::string> referrer_info_header() const { return text_("referrer-info-header"); }
+    /** risk-engine-path. */
+    ::std::optional<::std::string> risk_engine_path() const { return text_("risk-engine-path"); }
 };
 
 /**
@@ -1434,17 +1440,19 @@ class BotDefenseProfileSiteDomain : public ::bigip::model::Typed<BotDefenseProfi
 /**
  * security/bot-defense/profile/staged-signatures.
  *
- * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
+ * Kind `security/bot-defense/profile/staged-signatures`. Access: read.
  */
 class BotDefenseProfileStagedSignature : public ::bigip::model::Typed<BotDefenseProfileStagedSignature> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/staged-signatures";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BotDefenseProfileStagedSignature(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BotDefenseProfileStagedSignature>(::std::move(view), observation) {}
+    /** since. */
+    ::std::optional<::std::string> since() const { return text_("since"); }
 };
 
 /**
@@ -2507,6 +2515,19 @@ constexpr ::std::array<::std::string_view, 3> catalogue_words(DosDeviceConfigThr
     return {{"low", "medium", "high"}};
 }
 
+/** The words of `syn-cookie-dsr-flow-reset-by` of `security/dos/device-config`. A field gives them as a
+ * bigip::model::Word. */
+enum class DosDeviceConfigSynCookieDsrFlowResetBy {
+    bigip,       /**< `bigip` */
+    client,      /**< `client` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DosDeviceConfigSynCookieDsrFlowResetBy) noexcept {
+    return {{"bigip", "client", "none"}};
+}
+
 /**
  * security/dos/device-config.
  *
@@ -2537,10 +2558,28 @@ class DosDeviceConfig : public ::bigip::model::Typed<DosDeviceConfig> {
     ::std::optional<::bigip::model::Word<DosDeviceConfigThresholdSensitivity>> threshold_sensitivity() const {
         return word_<DosDeviceConfigThresholdSensitivity>("threshold-sensitivity");
     }
+    /** dns-dos-mitigation-percentage. */
+    ::std::optional<::std::int64_t> dns_dos_mitigation_percentage() const {
+        return integer_("dns-dos-mitigation-percentage");
+    }
     /** ip-uncommon-protolist. */
     ::bigip::model::Link<::bigip::model::security::DosIpUncommonProtolist> ip_uncommon_protolist() const {
         return link_<::bigip::model::security::DosIpUncommonProtolist>("ip-uncommon-protolist");
     }
+    /** network-dos-mitigation-percentage. */
+    ::std::optional<::std::int64_t> network_dos_mitigation_percentage() const {
+        return integer_("network-dos-mitigation-percentage");
+    }
+    /** sip-dos-mitigation-percentage. */
+    ::std::optional<::std::int64_t> sip_dos_mitigation_percentage() const {
+        return integer_("sip-dos-mitigation-percentage");
+    }
+    /** syn-cookie-dsr-flow-reset-by. */
+    ::std::optional<::bigip::model::Word<DosDeviceConfigSynCookieDsrFlowResetBy>> syn_cookie_dsr_flow_reset_by() const {
+        return word_<DosDeviceConfigSynCookieDsrFlowResetBy>("syn-cookie-dsr-flow-reset-by");
+    }
+    /** syn-cookie-whitelist. */
+    ::std::optional<bool> syn_cookie_whitelist() const { return flag_("syn-cookie-whitelist"); }
 };
 
 /**
@@ -4292,17 +4331,19 @@ class FirewallUserList : public ::bigip::model::Typed<FirewallUserList> {
 /**
  * security/firewall/uuid-default-autogenerate.
  *
- * Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
+ * Kind `security/firewall/uuid-default-autogenerate`. Access: read.
  */
 class FirewallUuidDefaultAutogenerate : public ::bigip::model::Typed<FirewallUuidDefaultAutogenerate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/uuid-default-autogenerate";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FirewallUuidDefaultAutogenerate(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FirewallUuidDefaultAutogenerate>(::std::move(view), observation) {}
+    /** mode. */
+    ::std::optional<::std::string> mode() const { return text_("mode"); }
 };
 
 /**
@@ -5854,17 +5895,21 @@ class ProtectedZone : public ::bigip::model::Typed<ProtectedZone> {
 /**
  * security/protocol-inspection/auto-update/settings.
  *
- * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/settings`. Access: read.
  */
 class ProtocolInspectionAutoUpdateSettings : public ::bigip::model::Typed<ProtocolInspectionAutoUpdateSettings> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/auto-update/settings";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionAutoUpdateSettings(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionAutoUpdateSettings>(::std::move(view), observation) {}
+    /** auto-update-interval. */
+    ::std::optional<::std::string> auto_update_interval() const { return text_("auto-update-interval"); }
+    /** enabled. */
+    ::std::optional<::std::string> enabled() const { return text_("enabled"); }
 };
 
 /**
@@ -5952,33 +5997,67 @@ class ProtocolInspectionCommonConfigServiceMeta
 /**
  * security/protocol-inspection/compliance.
  *
- * Kind `security/protocol-inspection/compliance`. Access: refer.
+ * Kind `security/protocol-inspection/compliance`. Access: read.
  */
 class ProtocolInspectionCompliance : public ::bigip::model::Typed<ProtocolInspectionCompliance> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionCompliance(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionCompliance>(::std::move(view), observation) {}
+    /** accuracy. */
+    ::std::optional<::std::string> accuracy() const { return text_("accuracy"); }
+    /** action. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** deprecated. */
+    ::std::optional<::std::string> deprecated() const { return text_("deprecated"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** direction. */
+    ::std::optional<::std::string> direction() const { return text_("direction"); }
+    /** documentation. */
+    ::std::optional<::std::string> documentation() const { return text_("documentation"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** log. */
+    ::std::optional<::std::string> log() const { return text_("log"); }
+    /** performance-impact. */
+    ::std::optional<::std::string> performance_impact() const { return text_("performance-impact"); }
+    /** protocol. */
+    ::std::optional<::std::string> protocol() const { return text_("protocol"); }
+    /** risk. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** service. */
+    ::std::optional<::std::string> service() const { return text_("service"); }
+    /** subscription. */
+    ::std::optional<::std::string> subscription() const { return text_("subscription"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+    /** value-type. */
+    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
 };
 
 /**
  * security/protocol-inspection/compliance-enums.
  *
- * Kind `security/protocol-inspection/compliance-enums`. Access: refer.
+ * Kind `security/protocol-inspection/compliance-enums`. Access: read.
  */
 class ProtocolInspectionComplianceEnums : public ::bigip::model::Typed<ProtocolInspectionComplianceEnums> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance-enums";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionComplianceEnums(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionComplianceEnums>(::std::move(view), observation) {}
+    /** insp-id. */
+    ::std::optional<::std::int64_t> insp_id() const { return integer_("insp-id"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -6182,17 +6261,23 @@ class ProtocolInspectionProfileStatus : public ::bigip::model::Typed<ProtocolIns
 /**
  * security/protocol-inspection/service.
  *
- * Kind `security/protocol-inspection/service`. Access: refer.
+ * Kind `security/protocol-inspection/service`. Access: read.
  */
 class ProtocolInspectionService : public ::bigip::model::Typed<ProtocolInspectionService> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionService(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionService>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** ports. */
+    ::std::optional<::std::string> ports() const { return text_("ports"); }
 };
 
 /**
@@ -6408,17 +6493,39 @@ class ProtocolInspectionStaging : public ::bigip::model::Typed<ProtocolInspectio
 /**
  * security/protocol-inspection/system.
  *
- * Kind `security/protocol-inspection/system`. Access: refer.
+ * Kind `security/protocol-inspection/system`. Access: read.
  */
 class ProtocolInspectionSystem : public ::bigip::model::Typed<ProtocolInspectionSystem> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/system";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProtocolInspectionSystem(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProtocolInspectionSystem>(::std::move(view), observation) {}
+    /** accuracy. */
+    ::std::optional<::std::string> accuracy() const { return text_("accuracy"); }
+    /** action. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** deprecated. */
+    ::std::optional<::std::string> deprecated() const { return text_("deprecated"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** documentation. */
+    ::std::optional<::std::string> documentation() const { return text_("documentation"); }
+    /** id. */
+    ::std::optional<::std::int64_t> id() const { return integer_("id"); }
+    /** log. */
+    ::std::optional<::std::string> log() const { return text_("log"); }
+    /** performance-impact. */
+    ::std::optional<::std::string> performance_impact() const { return text_("performance-impact"); }
+    /** risk. */
+    ::std::optional<::std::string> risk() const { return text_("risk"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+    /** value-type. */
+    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
 };
 
 /**

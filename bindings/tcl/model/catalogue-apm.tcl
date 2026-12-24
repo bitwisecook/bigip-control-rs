@@ -20,13 +20,13 @@
         group_cache_ttl {group-cache-ttl integer 1 {} {} 0 {}}
         kdc_lockout_duration {kdc-lockout-duration integer 1 {} {} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
-        padata {padata text 1 {} {} 0 {}}
+        padata {padata words 1 {} {none aes128-cts-hmac-sha1-96 aes256-cts-hmac-sha1-96 des-cbc-crc des-cbc-md4 des-cbc-md5 des-cbc-raw des-hmac-sha1 des3-cbc-env des3-cbc-raw des3-cbc-sha des3-cbc-sha1 dsa-sha1-cms md5-rsa-cms rc2-cbc-env rc4-hmac rc4-hmac-exp} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
         pso_cache_ttl {pso-cache-ttl integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        use_pool {use-pool text 1 {} {} 0 {}}
-        kdc_validation {kdc-validation text 1 {} {} 0 {}}
+        use_pool {use-pool switch 1 {} {enabled disabled} 1 {}}
+        kdc_validation {kdc-validation switch 1 {} {enabled disabled} 1 {}}
         keytab_file_obj {keytab-file-obj text 1 {} {} 0 {}}
         service_name {service-name text 1 {} {} 0 {}}
     }}
@@ -113,7 +113,7 @@
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         start_uri {start-uri text 1 {} {} 0 {}}
-        success_match_type {success-match-type words 1 {} {url cookie exact-cookie} 0 {}}
+        success_match_type {success-match-type words 1 {} {url cookie exact-cookie string} 0 {}}
         success_match_value {success-match-value text 1 {} {} 0 {}}
         connection_timeout {connection-timeout integer 1 {} {} 0 {}}
         form_params {form-params text 1 {} {} 0 {}}
@@ -121,11 +121,11 @@
     }}
     AaaHttpConnectorRequest {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        auth {auth text 1 {} {} 0 {}}
+        auth {auth words 1 {} {none basic bearer custom} 0 {}}
         method {method text 1 {} {} 0 {}}
         request_body {request-body text 1 {} {} 0 {}}
         request_headers {request-headers text 1 {} {} 0 {}}
-        response_action {response-action text 1 {} {} 0 {}}
+        response_action {response-action words 1 {} {ignore parse save} 0 {}}
         response_headers {response-headers text 1 {} {} 0 {}}
         secure_variables {secure-variables texts 1 {} {} 0 {}}
         transport {transport link 1 apm/aaa/http-connector-transport {} 0 {}}
@@ -148,7 +148,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         service_name {service-name text 1 {} {} 0 {}}
         spn {spn text 1 {} {} 0 {}}
-        spn_format {spn-format text 1 {} {} 0 {}}
+        spn_format {spn-format words 1 {} {host-based-service krb5-nt-principal-name} 0 {}}
     }}
     AaaKerberosKeytabFile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -222,7 +222,7 @@
         token_uri {token-uri text 1 {} {} 0 {}}
         token_validation_scope_uri {token-validation-scope-uri text 1 {} {} 0 {}}
         type {type words 1 {} {custom f5 facebook google ping azure-ad azure-ad-b2c ms-identity-platform2 okta} 0 {}}
-        allow_self_signed_jwk_cert {allow-self-signed-jwk-cert text 1 {} {true false} 0 {}}
+        allow_self_signed_jwk_cert {allow-self-signed-jwk-cert switch 1 {} {yes no} 1 {}}
         auto_jwt_config_name {auto-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
         discovery_interval {discovery-interval integer 1 {} {} 0 {}}
         ignore_expired_cert {ignore-expired-cert words 1 {} {true false} 0 {}}
@@ -242,7 +242,7 @@
         description {description text 1 {} {} 0 {}}
         method {method words 1 {} {get post} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {scope-data-request token-revocation-request} 0 {}}
         uri {uri text 1 {} {} 0 {}}
     }}
     AaaOauthServer {read {
@@ -259,8 +259,8 @@
         resource_serverssl_profile_name {resource-serverssl-profile-name link 1 ltm/profile/server-ssl {} 0 {}}
         token_validation_interval {token-validation-interval integer-or-word 1 {} none 0 {}}
         rules {rules links 1 ltm/rule {} 0 {}}
-        client_jwe_key {client-jwe-key secret 1 {} {} 0 {}}
-        route_domain {route-domain text 1 {} {} 0 {}}
+        client_jwe_key {client-jwe-key secret 1 apm/oauth/jwk-config {} 0 {}}
+        route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     AaaOcsp {read {
         allow_certs {allow-certs switch 1 {} {true false} 1 {}}
@@ -295,7 +295,7 @@
     AaaOktaConnector {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         domain {domain text 1 {} {} 0 {}}
-        transport {transport text 1 {} {} 0 {}}
+        transport {transport link 1 apm/aaa/http-connector-transport {} 0 {}}
     }}
     AaaPingAccessPropertiesFile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -326,7 +326,7 @@
         nas_ipv6_address {nas-ipv6-address address 1 {} {any6 none} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
-        radius_charset {radius-charset text 1 {} {} 0 {}}
+        radius_charset {radius-charset words 1 {} {cp1252 utf8} 0 {}}
         retries {retries integer 1 {} {} 0 {}}
         secret {secret secret 1 {} {} 0 {}}
         service_type {service-type words 1 {} {default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-prompt call-check callback-administrative} 0 {}}
@@ -364,8 +364,8 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         relay_state {relay-state text 1 {} {} 0 {}}
         sp_certificate {sp-certificate link 1 sys/file/ssl-cert {} 0 {}}
-        sp_decryption_cert {sp-decryption-cert text 1 {} {} 0 {}}
-        sp_decryption_key {sp-decryption-key text 1 {} {} 0 {}}
+        sp_decryption_cert {sp-decryption-cert link 1 sys/file/ssl-cert {} 0 {}}
+        sp_decryption_key {sp-decryption-key link 1 sys/file/ssl-key {} 0 {}}
         sp_host {sp-host text 1 {} {} 0 {}}
         sp_scheme {sp-scheme words 1 {} {http https} 1 {}}
         sp_signkey {sp-signkey link 1 sys/file/ssl-key {} 0 {}}
@@ -403,10 +403,10 @@
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         metadata_cert {metadata-cert link 1 sys/file/ssl-cert {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        secondary_idp_certificate {secondary-idp-certificate text 1 {} {} 0 {}}
+        secondary_idp_certificate {secondary-idp-certificate link 1 sys/file/ssl-cert {} 0 {}}
         serverssl_profile_name {serverssl-profile-name link 1 ltm/profile/server-ssl {} 0 {}}
         sign_artifact_resolution_rq {sign-artifact-resolution-rq switch 1 {} {true false} 1 {}}
-        signature_type {signature-type text 1 {} {} 0 {}}
+        signature_type {signature-type words 1 {} {rsa-sha1 rsa-sha384 rsa-sha512} 0 {}}
         single_logout_binding {single-logout-binding text 1 {} {} 0 {}}
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
@@ -441,7 +441,7 @@
         protocol {protocol words 1 {} {atalk deccp ftp http ip ipx lat lcp osicp pad rlogin telnet tn3270 unknown vines vpdn xremote} 1 {}}
         secret {secret secret 1 {} {} 0 {}}
         service {service words 1 {} {none arap connection firewall ppp shell slip system tty-daemon} 1 {}}
-        use_pool {use-pool text 1 {} {} 0 {}}
+        use_pool {use-pool switch 1 {} {enabled disabled} 1 {}}
     }}
     AccessInfo {read {
         client_ip {client-ip text 0 {} {} 0 {}}
@@ -467,7 +467,7 @@
         app_family {app-family link 1 apm/application-family {} 0 {}}
         app_family_id {app-family-id integer 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        default_action {default-action text 1 {} {} 0 {}}
+        default_action {default-action words 1 {} {block allow} 0 {}}
         description {description text 1 {} {} 0 {}}
         id {id integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -520,8 +520,8 @@
     EphemeralAuthAccessConfig {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        ephemeral_auth_auth_config {ephemeral-auth-auth-config text 1 {} {} 0 {}}
-        ephemeral_auth_ssh_security_config {ephemeral-auth-ssh-security-config text 1 {} {} 0 {}}
+        ephemeral_auth_auth_config {ephemeral-auth-auth-config link 1 apm/ephemeral-auth/auth-config {} 0 {}}
+        ephemeral_auth_ssh_security_config {ephemeral-auth-ssh-security-config link 1 apm/ephemeral-auth/ssh-security-config {} 0 {}}
         max_length {max-length integer 1 {} {} 0 {}}
         min_digits {min-digits integer 1 {} {} 0 {}}
         min_length {min-length integer 1 {} {} 0 {}}
@@ -534,10 +534,10 @@
     EphemeralAuthAuthConfig {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        enforce_ldap_auth {enforce-ldap-auth text 1 {} {} 0 {}}
-        enforce_radius_auth {enforce-radius-auth text 1 {} {} 0 {}}
+        enforce_ldap_auth {enforce-ldap-auth switch 1 {} {true false} 1 {}}
+        enforce_radius_auth {enforce-radius-auth switch 1 {} {true false} 1 {}}
         expiry {expiry integer 1 {} {} 0 {}}
-        one_time_usage {one-time-usage text 1 {} {} 0 {}}
+        one_time_usage {one-time-usage switch 1 {} {true false} 1 {}}
     }}
     EphemeralAuthLdapAuthProfile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -551,9 +551,11 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         nas_ip {nas-ip text 1 {} {} 0 {}}
-        vendor_name {vendor-name text 1 {} {} 0 {}}
+        vendor_name {vendor-name words 1 {} {cisco bluecoat f5 juniper paloalto} 0 {}}
     }}
-    EphemeralAuthRadiusAuthClientHostGroup {refer {
+    EphemeralAuthRadiusAuthClientHostGroup {read {
+        host_group {host-group text 1 {} {} 0 {}}
+        privilege_level {privilege-level integer 1 {} {} 0 {}}
     }}
     EphemeralAuthRadiusAuthProfile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -562,7 +564,7 @@
         defaults_from {defaults-from link 1 apm/ephemeral-auth/radius-auth/profile {} 0 {}}
         deny_user_list {deny-user-list texts 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        enable_radius_attributes {enable-radius-attributes text 1 {} {} 0 {}}
+        enable_radius_attributes {enable-radius-attributes switch 1 {} {true false} 1 {}}
         radius_user_groups_sess_var {radius-user-groups-sess-var text 1 {} {} 0 {}}
     }}
     EphemeralAuthRadiusAuthProfileClient {refer {
@@ -594,9 +596,9 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
     KerberosKerberosAuth {read {
-        aaa_kerberos_server {aaa-kerberos-server text 1 {} {} 0 {}}
+        aaa_kerberos_server {aaa-kerberos-server link 1 apm/aaa/kerberos {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        extract_group_sids {extract-group-sids text 1 {} {} 0 {}}
+        extract_group_sids {extract-group-sids switch 1 {} {true false} 1 {}}
         group_sids_sess_var {group-sids-sess-var text 1 {} {} 0 {}}
         max_logon_attempt {max-logon-attempt integer 1 {} {} 0 {}}
     }}
@@ -638,23 +640,24 @@
     OauthJwkConfig {read {
         alg_type {alg-type words 1 {} {none HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        auto_generated {auto-generated text 1 {} {enabled disabled} 0 {}}
+        auto_generated {auto-generated switch 1 {} {true false} 1 {}}
         cert {cert link 1 sys/file/ssl-cert {} 0 {}}
         cert_chain {cert-chain link 1 sys/file/ssl-cert {} 0 {}}
         cert_key {cert-key link 1 sys/file/ssl-key {} 0 {}}
         cert_thumbprint_sha1 {cert-thumbprint-sha1 text 1 {} {} 0 {}}
         cert_thumbprint_sha256 {cert-thumbprint-sha256 text 1 {} {} 0 {}}
-        content_encryption_algorithm {content-encryption-algorithm text 1 {} {} 0 {}}
+        content_encryption_algorithm {content-encryption-algorithm words 1 {} {a128gcm a128cbc-hs256 a192cbc-hs384 a256cbc-hs512 a256gcm} 0 {}}
         curve {curve text 1 {} {} 0 {}}
-        include_x5c {include-x5c text 1 {} {enabled disabled} 0 {}}
+        include_x5c {include-x5c switch 1 {} {yes no} 1 {}}
         jwk_config {jwk-config text 1 {} {} 0 {}}
-        jwt_type {jwt-type text 1 {} {} 0 {}}
-        key_encryption_algorithm {key-encryption-algorithm text 1 {} {} 0 {}}
+        jwt_type {jwt-type words 1 {} {jws jwe} 0 {}}
+        key_encryption_algorithm {key-encryption-algorithm words 1 {} {rsa-oaep a128kw a256kw dir ecdh-es-a128kw ecdh-es-a256kw rsa1-5} 0 {}}
         key_id {key-id text 1 {} {} 0 {}}
         key_type {key-type words 1 {} {rsa octet elliptic-curve} 1 {}}
         key_use {key-use text 1 {} {} 0 {}}
         modulus {modulus text 1 {} {} 0 {}}
         public_exponent {public-exponent text 1 {} {} 0 {}}
+        shared_secret_enc_format {shared-secret-enc-format words 1 {} {base64url none} 0 {}}
         use_client_secret {use-client-secret secret 1 {} {true false} 1 {}}
         x_coordinate {x-coordinate text 1 {} {} 0 {}}
         y_coordinate {y-coordinate text 1 {} {} 0 {}}
@@ -689,7 +692,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         claim_description {claim-description text 1 {} {} 0 {}}
         claim_name {claim-name text 1 {} {} 0 {}}
-        claim_type {claim-type text 1 {} {boolean custom} 0 {}}
+        claim_type {claim-type words 1 {} {string boolean custom number} 0 {}}
         claim_value {claim-value text 1 {} {} 0 {}}
     }}
     OauthOauthClientApp {read {
@@ -723,7 +726,9 @@
         scopes {scopes links 1 apm/oauth/oauth-scope {} 0 {}}
         allow_plain_code_challenge {allow-plain-code-challenge switch 1 {} {enabled disabled} 1 {}}
         audience {audience texts 1 {} {} 0 {}}
+        client_secret_auth_location {client-secret-auth-location words 1 {} {body header header-and-body} 0 {}}
         generate_jwt_refresh_token {generate-jwt-refresh-token switch 1 {} {true false} 1 {}}
+        grant_client_credentials {grant-client-credentials switch 1 {} {enabled disabled} 1 {}}
         id_token_claims {id-token-claims parts 1 apm/oauth/oauth-client-app/id-token-claims {} 0 {}}
         id_token_lifetime {id-token-lifetime integer 1 {} {} 0 {}}
         jwt_access_token_claims {jwt-access-token-claims parts 1 apm/oauth/oauth-client-app/jwt-access-token-claims {} 0 {}}
@@ -792,24 +797,24 @@
         macros {macros texts 1 {} {} 0 {}}
         max_macro_loop_count {max-macro-loop-count integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {access-policy api-protection api-protection-macro api-protection-subroutine api-protection-subroutine-macro macro per-rq-policy per-rq-policy-macro ssl-orchestrator-policy ssl-orchestrator-policy-macro subroutine subroutine-macro} 0 {}}
     }}
     PolicyAgentAaaActiveDirectory {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         auth_max_logon_attempt {auth-max-logon-attempt integer 1 {} {} 0 {}}
         fetch_nested_groups {fetch-nested-groups switch 1 {} {true false} 1 {}}
-        fetch_primary_group {fetch-primary-group text 1 {} {} 0 {}}
+        fetch_primary_group {fetch-primary-group switch 1 {} {true false} 1 {}}
         hints {hints switch 1 {} {true false} 1 {}}
         max_pwd_reset_attempt {max-pwd-reset-attempt integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        pwd_complexity_check {pwd-complexity-check text 1 {} {} 0 {}}
+        pwd_complexity_check {pwd-complexity-check switch 1 {} {true false} 1 {}}
         pwd_expiry_warn_days {pwd-expiry-warn-days integer 1 {} {} 0 {}}
         query_attrname {query-attrname texts 1 {} {} 0 {}}
         query_filter {query-filter text 1 {} {} 0 {}}
         server {server link 1 apm/aaa/active-directory {} 0 {}}
         show_extended_error {show-extended-error switch 1 {} {true false} 1 {}}
         trusted_domains {trusted-domains text 1 {} {} 0 {}}
-        type {type words 1 {} {query auth last} 0 {}}
+        type {type words 1 {} {last query auth group-sid-resolver} 0 {}}
         upn {upn switch 1 {} {true false} 1 {}}
         fetch_primary_groups {fetch-primary-groups switch 1 {} {true false} 1 {}}
         group_names_sess_var {group-names-sess-var text 1 {} {} 0 {}}
@@ -855,7 +860,7 @@
         max_pwd_reset_attempt {max-pwd-reset-attempt integer 1 {} {} 0 {}}
         modify_type {modify-type words 1 {} {add modify delete modify-last} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        pwd_complexity_check {pwd-complexity-check text 1 {} {} 0 {}}
+        pwd_complexity_check {pwd-complexity-check switch 1 {} {true false} 1 {}}
         search_dn {search-dn text 1 {} {} 0 {}}
         server {server link 1 apm/aaa/ldap {} 0 {}}
         show_extended_error {show-extended-error switch 1 {} {true false} 1 {}}
@@ -882,13 +887,13 @@
     }}
     PolicyAgentAaaManagedEndpointQuery {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        apps_info {apps-info text 1 {} {} 0 {}}
-        location_info {location-info text 1 {} {} 0 {}}
-        network_info {network-info text 1 {} {} 0 {}}
+        apps_info {apps-info switch 1 {} {true false} 1 {}}
+        location_info {location-info switch 1 {} {true false} 1 {}}
+        network_info {network-info switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        security_info {security-info text 1 {} {} 0 {}}
+        security_info {security-info switch 1 {} {true false} 1 {}}
         server {server text 1 {} {} 0 {}}
-        user_info {user-info text 1 {} {} 0 {}}
+        user_info {user-info switch 1 {} {true false} 1 {}}
     }}
     PolicyAgentAaaManagedEndpointStatus {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -898,7 +903,7 @@
     PolicyAgentAaaOauth {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         auth_redirect_request {auth-redirect-request link 1 apm/aaa/oauth-request {} 0 {}}
-        grant_type {grant-type text 1 {} {} 0 {}}
+        grant_type {grant-type words 1 {} {authorization-code password} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         redirection_uri {redirection-uri text 1 {} {} 0 {}}
         scope {scope text 1 {} {} 0 {}}
@@ -909,13 +914,13 @@
         validation_scopes_request {validation-scopes-request link 1 apm/aaa/oauth-request {} 0 {}}
         dynamicserver {dynamicserver text 1 {} {} 0 {}}
         jwt_provider_list {jwt-provider-list text 1 {} {} 0 {}}
-        openid_connect {openid-connect text 1 {} {} 0 {}}
-        openid_flow_type {openid-flow-type text 1 {} {} 0 {}}
-        openid_hybrid_response_type {openid-hybrid-response-type text 1 {} {} 0 {}}
+        openid_connect {openid-connect switch 1 {} {enabled disabled} 1 {}}
+        openid_flow_type {openid-flow-type words 1 {} {code hybrid} 0 {}}
+        openid_hybrid_response_type {openid-hybrid-response-type words 1 {} {code-idtoken code-idtoken-token code-token} 0 {}}
         openid_userinfo_request {openid-userinfo-request text 1 {} {} 0 {}}
         response {response text 1 {} {} 0 {}}
-        token_validation_mode {token-validation-mode text 1 {} {} 0 {}}
-        using_dynamic_server {using-dynamic-server text 1 {} {} 0 {}}
+        token_validation_mode {token-validation-mode words 1 {} {external internal} 0 {}}
+        using_dynamic_server {using-dynamic-server switch 1 {} {enabled disabled} 1 {}}
     }}
     PolicyAgentAaaOcsp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -932,33 +937,33 @@
         username_source {username-source text 1 {} {} 0 {}}
     }}
     PolicyAgentAaaRsaAa {read {
-        answer_complexity_check {answer-complexity-check text 1 {} {} 0 {}}
+        answer_complexity_check {answer-complexity-check switch 1 {} {true false} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        device_auth_option {device-auth-option text 1 {} {} 0 {}}
-        device_auth_option_remember_me {device-auth-option-remember-me text 1 {} {} 0 {}}
-        enroll_action {enroll-action text 1 {} {} 0 {}}
+        device_auth_option {device-auth-option words 1 {} {nobind bind last none} 0 {}}
+        device_auth_option_remember_me {device-auth-option-remember-me switch 1 {} {true false} 1 {}}
+        enroll_action {enroll-action words 1 {} {collect last nocollect} 0 {}}
         enrollment_max_risk_score {enrollment-max-risk-score integer 1 {} {} 0 {}}
         max_logon_attempt {max-logon-attempt integer 1 {} {} 0 {}}
-        noresponse_challenge_action {noresponse-challenge-action text 1 {} {} 0 {}}
-        noresponse_enroll_action {noresponse-enroll-action text 1 {} {} 0 {}}
-        noresponse_logon_action {noresponse-logon-action text 1 {} {} 0 {}}
-        out_of_band_phone {out-of-band-phone text 1 {} {} 0 {}}
+        noresponse_challenge_action {noresponse-challenge-action words 1 {} {deny allow last} 0 {}}
+        noresponse_enroll_action {noresponse-enroll-action words 1 {} {allow deny last} 0 {}}
+        noresponse_logon_action {noresponse-logon-action words 1 {} {deny allow last} 0 {}}
+        out_of_band_phone {out-of-band-phone switch 1 {} {true false} 1 {}}
         out_of_band_phone_delay {out-of-band-phone-delay integer 1 {} {} 0 {}}
         out_of_band_phone_max_phone_num {out-of-band-phone-max-phone-num integer 1 {} {} 0 {}}
         out_of_band_phone_max_retries {out-of-band-phone-max-retries integer 1 {} {} 0 {}}
         out_of_band_phone_min_phone_num {out-of-band-phone-min-phone-num integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        security_question {security-question text 1 {} {} 0 {}}
+        security_question {security-question switch 1 {} {true false} 1 {}}
         security_question_challenge_num {security-question-challenge-num integer 1 {} {} 0 {}}
         security_question_collect_num {security-question-collect-num integer 1 {} {} 0 {}}
         security_question_dropdown_display_num {security-question-dropdown-display-num integer 1 {} {} 0 {}}
         security_question_max_answer_len {security-question-max-answer-len integer 1 {} {} 0 {}}
         security_question_min_answer_len {security-question-min-answer-len integer 1 {} {} 0 {}}
-        security_question_rotate_on_error {security-question-rotate-on-error text 1 {} {} 0 {}}
+        security_question_rotate_on_error {security-question-rotate-on-error switch 1 {} {true false} 1 {}}
         server {server text 1 {} {} 0 {}}
-        show_extended_error {show-extended-error text 1 {} {} 0 {}}
-        user_enrollment {user-enrollment text 1 {} {} 0 {}}
-        username_case_senstive {username-case-senstive text 1 {} {} 0 {}}
+        show_extended_error {show-extended-error switch 1 {} {true false} 1 {}}
+        user_enrollment {user-enrollment switch 1 {} {true false} 1 {}}
+        username_case_senstive {username-case-senstive switch 1 {} {true false} 1 {}}
     }}
     PolicyAgentAaaSaml {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -966,7 +971,7 @@
         server {server link 1 apm/aaa/saml {} 0 {}}
         attr_consuming_service_session_var {attr-consuming-service-session-var text 1 {} {} 0 {}}
         attribute_consuming_service {attribute-consuming-service link 1 apm/saml/attribute-consuming-service {} 0 {}}
-        force_authn {force-authn text 1 {} {} 0 {}}
+        force_authn {force-authn words 1 {} {use-aaa-server-setting disable enable session-var-setting} 0 {}}
         force_authn_session_var {force-authn-session-var text 1 {} {} 0 {}}
     }}
     PolicyAgentAaaSecurid {read {
@@ -993,9 +998,8 @@
     }}
     PolicyAgentApiRateLimiting {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        enable_blacklist {enable-blacklist text 1 {} {} 0 {}}
-        enable_whitelist {enable-whitelist text 1 {} {} 0 {}}
-        rate_limiting_configs {rate-limiting-configs texts 1 {} {} 0 {}}
+        enable_blacklist {enable-blacklist switch 1 {} {enabled disabled} 1 {}}
+        enable_whitelist {enable-whitelist switch 1 {} {enabled disabled} 1 {}}
         response {response text 1 {} {} 0 {}}
     }}
     PolicyAgentApiServerSelection {read {
@@ -1004,7 +1008,7 @@
     }}
     PolicyAgentApplicationFilterLookup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        filter_name {filter-name text 1 {} {} 0 {}}
+        filter_name {filter-name link 1 apm/application-filter {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
     PolicyAgentApplicationLookup {read {
@@ -1013,24 +1017,24 @@
     }}
     PolicyAgentCategoryLookup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        input {input text 1 {} {} 0 {}}
-        lookup_type {lookup-type text 1 {} {} 0 {}}
+        input {input words 1 {} {sni http-connect-host http-uri subject-cn} 0 {}}
+        lookup_type {lookup-type words 1 {} {custom-first all custom-only standard} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        reset_on_failure {reset-on-failure text 1 {} {} 0 {}}
-        safe_search {safe-search text 1 {} {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        reset_on_failure {reset-on-failure words 1 {} {enable disable} 0 {}}
+        safe_search {safe-search words 1 {} {enable disable} 0 {}}
+        type {type words 1 {} {standard branch-only} 0 {}}
     }}
     PolicyAgentClientInformation {read {
-        allow_unsigned_client_info {allow-unsigned-client-info text 1 {} {} 0 {}}
+        allow_unsigned_client_info {allow-unsigned-client-info switch 1 {} {true false} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        certificate_file {certificate-file text 1 {} {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        certificate_file {certificate-file link 1 sys/file/ssl-cert {} 0 {}}
+        type {type words 1 {} {standard check-data} 0 {}}
     }}
     PolicyAgentDecisionBox {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {decision-box confirm-box} 0 {}}
     }}
     PolicyAgentDynamicAcl {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1044,7 +1048,7 @@
         email_rcpt {email-rcpt text 1 {} {} 0 {}}
         email_subject {email-subject text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        smtp_config_name {smtp-config-name text 1 {} {} 0 {}}
+        smtp_config_name {smtp-config-name link 1 sys/smtp-server {} 0 {}}
     }}
     PolicyAgentEndingAbort {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1081,7 +1085,7 @@
         store_location {store-location words 1 {} {machine user} 1 {}}
         store_name {store-name text 1 {} {} 0 {}}
         subject_alt_name {subject-alt-name text 1 {} {} 0 {}}
-        subject_match_fqdn {subject-match-fqdn text 1 {} {} 0 {}}
+        subject_match_fqdn {subject-match-fqdn switch 1 {} {true false} 1 {}}
     }}
     PolicyAgentEndpointCheckSoftware {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1092,7 +1096,13 @@
         type {type words 1 {} {antivirus firewall patch-management antispyware peer-to-peer hard-disk-encryption health-agent} 1 {}}
         items {items text 1 {} {} 0 {}}
     }}
-    PolicyAgentEndpointCheckSoftwareItem {refer {
+    PolicyAgentEndpointCheckSoftwareItem {read {
+        db_age {db-age integer 1 {} {} 0 {}}
+        last_scan {last-scan integer 1 {} {} 0 {}}
+        platform {platform text 1 {} {} 0 {}}
+        product_id {product-id integer 1 {} {} 0 {}}
+        state {state text 1 {} {} 0 {}}
+        vendor_id {vendor-id integer 1 {} {} 0 {}}
     }}
     PolicyAgentEndpointLinuxCheckFile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1127,10 +1137,10 @@
         cache_clean_type {cache-clean-type words 1 {} {all all-except-css-js all-except-img-css-js none} 1 {}}
         clean_passwords {clean-passwords switch 1 {} {true false} 1 {}}
         empty_recycle_bin {empty-recycle-bin switch 1 {} {true false} 1 {}}
-        empty_temp_folder {empty-temp-folder text 1 {} {} 0 {}}
+        empty_temp_folder {empty-temp-folder switch 1 {} {true false} 1 {}}
         idle_timeout {idle-timeout integer 1 {} {} 0 {}}
         idle_timeout_screen_lock {idle-timeout-screen-lock integer 1 {} {} 0 {}}
-        monitor_webtop {monitor-webtop words 1 {} {enable disable false} 0 {}}
+        monitor_webtop {monitor-webtop switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         remove_connection_entry {remove-connection-entry switch 1 {} {true false} 1 {}}
     }}
@@ -1166,18 +1176,18 @@
         allow_user_switch {allow-user-switch switch 1 {} {true false} 1 {}}
         allowed_network_shares {allowed-network-shares texts 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        clean_memory_on_exit {clean-memory-on-exit text 1 {} {} 0 {}}
+        clean_memory_on_exit {clean-memory-on-exit switch 1 {} {true false} 1 {}}
         close_google_desktop_search {close-google-desktop-search switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         server_group_name {server-group-name text 1 {} {} 0 {}}
-        storage_location_selection {storage-location-selection text 1 {} {} 0 {}}
-        storage_password_protection {storage-password-protection text 1 {} {} 0 {}}
-        storage_persistence {storage-persistence text 1 {} {} 0 {}}
+        storage_location_selection {storage-location-selection switch 1 {} {true false} 1 {}}
+        storage_password_protection {storage-password-protection switch 1 {} {true false} 1 {}}
+        storage_persistence {storage-persistence switch 1 {} {true false} 1 {}}
         usb_flash_access {usb-flash-access words 1 {} {all ironkey none} 1 {}}
     }}
     PolicyAgentEventWait {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        event_name {event-name text 1 {} {} 0 {}}
+        event_name {event-name words 1 {} {ssl-client-hello ssl-cert-available} 0 {}}
     }}
     PolicyAgentExternalLogonPage {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1187,7 +1197,7 @@
     }}
     PolicyAgentHttpConnector {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        request_name {request-name text 1 {} {} 0 {}}
+        request_name {request-name link 1 apm/aaa/http-connector-request {} 0 {}}
     }}
     PolicyAgentHttpHeaderModify {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1195,34 +1205,34 @@
     }}
     PolicyAgentIpGeolocationLookup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        input {input text 1 {} {} 0 {}}
-        reset_on_failure {reset-on-failure text 1 {} {} 0 {}}
+        input {input words 1 {} {client server} 0 {}}
+        reset_on_failure {reset-on-failure words 1 {} {enable disable} 0 {}}
     }}
     PolicyAgentIpReputationLookup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        input {input text 1 {} {} 0 {}}
-        reset_on_failure {reset-on-failure text 1 {} {} 0 {}}
+        input {input words 1 {} {client server} 0 {}}
+        reset_on_failure {reset-on-failure words 1 {} {enable disable} 0 {}}
     }}
     PolicyAgentIruleEvent {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         id {id text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        expect_data {expect-data text 1 {} {} 0 {}}
+        expect_data {expect-data words 1 {} {http client-accepted ssl-cert-available ssl-client-hello} 0 {}}
     }}
     PolicyAgentKerberos {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         max_logon_attempt {max-logon-attempt integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        request_based_auth {request-based-auth text 1 {} {} 0 {}}
+        request_based_auth {request-based-auth switch 1 {} {true false} 1 {}}
         server {server link 1 apm/aaa/kerberos {} 0 {}}
-        extract_group_sids {extract-group-sids text 1 {} {} 0 {}}
+        extract_group_sids {extract-group-sids switch 1 {} {true false} 1 {}}
         group_sids_sess_var {group-sids-sess-var text 1 {} {} 0 {}}
     }}
     PolicyAgentL7ProtocolLookup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     PolicyAgentLocaldb {read {
-        allow_create_user {allow-create-user text 1 {} {} 0 {}}
+        allow_create_user {allow-create-user switch 1 {} {true false} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         localdb_instance {localdb-instance link 1 apm/aaa/localdb {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1238,7 +1248,7 @@
         aaa_captcha_configuration {aaa-captcha-configuration link 1 apm/configuration/captcha {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         basic_auth_realm {basic-auth-realm text 1 {} {} 0 {}}
-        citrix_client_auth_type {citrix-client-auth-type text 1 {} {} 0 {}}
+        citrix_client_auth_type {citrix-client-auth-type words 1 {} {domain-only otp-challenge two-factor} 0 {}}
         clean_sess_var1 {clean-sess-var1 switch 1 {} {true false} 1 {}}
         clean_sess_var2 {clean-sess-var2 switch 1 {} {true false} 1 {}}
         clean_sess_var3 {clean-sess-var3 switch 1 {} {true false} 1 {}}
@@ -1250,11 +1260,11 @@
         field_modifiable3 {field-modifiable3 switch 1 {} {true false} 1 {}}
         field_modifiable4 {field-modifiable4 switch 1 {} {true false} 1 {}}
         field_modifiable5 {field-modifiable5 switch 1 {} {true false} 1 {}}
-        field_type2 {field-type2 text 1 {} {checkbox none} 0 {}}
-        field_type3 {field-type3 words 1 {} {checkbox none} 0 {}}
-        field_type4 {field-type4 words 1 {} {checkbox none} 0 {}}
-        field_type5 {field-type5 words 1 {} {checkbox none} 0 {}}
-        fieldtype1 {fieldtype1 text 1 {} {checkbox none} 0 {}}
+        field_type2 {field-type2 words 1 {} {password checkbox none button radio select text} 0 {}}
+        field_type3 {field-type3 words 1 {} {none checkbox button password radio select text} 0 {}}
+        field_type4 {field-type4 words 1 {} {none checkbox button password radio select text} 0 {}}
+        field_type5 {field-type5 words 1 {} {none checkbox button password radio select text} 0 {}}
+        fieldtype1 {fieldtype1 words 1 {} {text checkbox none button password radio select} 0 {}}
         http_401_auth_level {http-401-auth-level words 1 {} {basic basic-negotiate negotiate none} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         post_var_name1 {post-var-name1 text 1 {} {} 0 {}}
@@ -1273,11 +1283,11 @@
         sess_var_name4 {sess-var-name4 text 1 {} {} 0 {}}
         sess_var_name5 {sess-var-name5 text 1 {} {} 0 {}}
         split_username {split-username switch 1 {} {true false} 1 {}}
-        type {type words 1 {} {401 form-based} 0 {}}
+        type {type words 1 {} {form-based 401 407 citrix vmware-view} 0 {}}
         vmware_view_auth_label {vmware-view-auth-label text 1 {} {} 0 {}}
         vmware_view_domains {vmware-view-domains text 1 {} {} 0 {}}
-        vmware_view_logon_screen {vmware-view-logon-screen text 1 {} {} 0 {}}
-        aaa_kerberos_server {aaa-kerberos-server text 1 {} {} 0 {}}
+        vmware_view_logon_screen {vmware-view-logon-screen words 1 {} {windows-password cert-auth disclaimer radius rsa-securid} 0 {}}
+        aaa_kerberos_server {aaa-kerberos-server link 1 apm/aaa/kerberos {} 0 {}}
         session_var_name1 {session-var-name1 integer-or-word 1 {} none 0 {}}
         session_var_name2 {session-var-name2 integer-or-word 1 {} none 0 {}}
         session_var_name3 {session-var-name3 integer-or-word 1 {} none 0 {}}
@@ -1308,7 +1318,7 @@
     }}
     PolicyAgentOktaMfa {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        connector {connector text 1 {} {} 0 {}}
+        connector {connector link 1 apm/aaa/okta-connector {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
     }}
     PolicyAgentOtpGenerate {read {
@@ -1332,7 +1342,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         password {password secret 1 {} {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
-        upstream_proxy_mode {upstream-proxy-mode text 1 {} {} 0 {}}
+        upstream_proxy_mode {upstream-proxy-mode words 1 {} {explicit explicit-no-uri-rewrite transparent} 0 {}}
         username {username text 1 {} {} 0 {}}
         header_entries {header-entries texts 1 {} {} 0 {}}
     }}
@@ -1343,16 +1353,16 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         rules {rules texts 1 {} {} 0 {}}
-        type {type words 1 {} {acls general resources webtop-and-webtop-links} 0 {}}
+        type {type words 1 {} {general acls resources webtop-and-webtop-links ad-group-mapping bwc-policy ldap-group-mapping pool rdg-policy swg} 0 {}}
     }}
     PolicyAgentResponseAnalytics {read {
         analytics_max_buffer_size {analytics-max-buffer-size integer 1 {} {} 0 {}}
         analytics_max_buffer_time {analytics-max-buffer-time integer 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        excluded_content_types {excluded-content-types texts 1 {} {} 0 {}}
+        excluded_content_types {excluded-content-types links 1 apm/swg-content-type {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        reset_on_failure {reset-on-failure text 1 {} {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        reset_on_failure {reset-on-failure words 1 {} {enable disable} 0 {}}
+        type {type words 1 {} {response-analytics request-analytics} 0 {}}
     }}
     PolicyAgentResponseSelection {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1367,7 +1377,7 @@
         snatpool {snatpool link 1 ltm/snatpool {} 0 {}}
     }}
     PolicyAgentServerCertResponseControl {read {
-        action {action text 1 {} {} 0 {}}
+        action {action integer-or-word 1 {} {ignore mask} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     PolicyAgentServerCertStatus {read {
@@ -1375,7 +1385,7 @@
     }}
     PolicyAgentServiceConnect {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        connector_profile {connector-profile text 1 {} {} 0 {}}
+        connector_profile {connector-profile link 1 ltm/profile/connector {} 0 {}}
     }}
     PolicyAgentSessionCheck {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1385,11 +1395,11 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
     PolicyAgentSslBypassSet {read {
-        action {action text 1 {} {} 0 {}}
+        action {action words 1 {} {bypass intercept ip-based-bypass} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        bypass_on_ssl_client_hello {bypass-on-ssl-client-hello text 1 {} {} 0 {}}
-        incomplete_action {incomplete-action text 1 {} {} 0 {}}
+        bypass_on_ssl_client_hello {bypass-on-ssl-client-hello switch 1 {} {true false} 1 {}}
+        incomplete_action {incomplete-action words 1 {} {default allow deny} 0 {}}
     }}
     PolicyAgentSslCheck {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1407,14 +1417,14 @@
     }}
     PolicyAgentUrlFilterLookup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        filter_name {filter-name text 1 {} {} 0 {}}
+        filter_name {filter-name link 1 apm/url-filter {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
     PolicyAgentVariableAssign {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        type {type words 1 {} {citrix-smart-access general intranet-webtop sso-cred-mapping virtual-keyboard} 0 {}}
-        variables {variables texts 1 {} {} 0 {}}
+        type {type words 1 {} {general citrix-smart-access intranet-webtop sso-cred-mapping virtual-keyboard assign-credentials vmware-view-policy} 0 {}}
+        variables {variables text 1 {} {} 0 {}}
     }}
     PolicyCustomizationGroup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1428,7 +1438,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {logon aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification decision-box message-box oauth-authz oauth-authz-client-app oauth-authz-scope okta-mfa resource-app-tunnel resource-network-access resource-portal-access resource-remote-desktop resource-saml resource-webssh resource-webtop-link resource-webtop-section secure-access-client webtop} 0 {}}
         updated_by {updated-by text 1 {} {} 0 {}}
         templates {templates text 1 {} {} 0 {}}
         source {source link 1 apm/policy/customization-source {} 0 {}}
@@ -1473,19 +1483,19 @@
     PolicyPolicyItem {manage {
         caption {caption text 1 {} {} 0 {}}
         color {color integer 1 {} {} 0 {}}
-        item_type {item-type text 1 {} {} 0 {}}
+        item_type {item-type words 1 {} {action last macro-call terminal-out} 0 {}}
         agents {agents links 1 {apm/policy/agent/aaa-active-directory apm/policy/agent/aaa-client-cert apm/policy/agent/aaa-crldp apm/policy/agent/aaa-f5-mfa-device-registration apm/policy/agent/aaa-f5-mfa-user-verification apm/policy/agent/aaa-http apm/policy/agent/aaa-identity apm/policy/agent/aaa-ldap apm/policy/agent/aaa-localdb apm/policy/agent/aaa-madm apm/policy/agent/aaa-managed-endpoint-notification apm/policy/agent/aaa-managed-endpoint-query apm/policy/agent/aaa-managed-endpoint-status apm/policy/agent/aaa-oauth apm/policy/agent/aaa-ocsp apm/policy/agent/aaa-radius apm/policy/agent/aaa-rsa-aa apm/policy/agent/aaa-saml apm/policy/agent/aaa-securid apm/policy/agent/acct-radius apm/policy/agent/acct-tacacsplus apm/policy/agent/api-authentication apm/policy/agent/api-rate-limiting apm/policy/agent/api-server-selection apm/policy/agent/application-filter-lookup apm/policy/agent/application-lookup apm/policy/agent/category-lookup apm/policy/agent/client-information apm/policy/agent/decision-box apm/policy/agent/dynamic-acl apm/policy/agent/email apm/policy/agent/ending-abort apm/policy/agent/ending-allow apm/policy/agent/ending-deny apm/policy/agent/ending-redirect apm/policy/agent/ending-reject apm/policy/agent/endpoint-check-machine-cert apm/policy/agent/endpoint-check-software apm/policy/agent/endpoint-linux-check-file apm/policy/agent/endpoint-linux-check-process apm/policy/agent/endpoint-mac-check-file apm/policy/agent/endpoint-mac-check-process apm/policy/agent/endpoint-machine-info apm/policy/agent/endpoint-windows-browser-cache-cleaner apm/policy/agent/endpoint-windows-check-file apm/policy/agent/endpoint-windows-check-process apm/policy/agent/endpoint-windows-check-registry apm/policy/agent/endpoint-windows-group-policy apm/policy/agent/endpoint-windows-info-os apm/policy/agent/endpoint-windows-protected-workspace apm/policy/agent/event-wait apm/policy/agent/external-logon-page apm/policy/agent/http-connector apm/policy/agent/http-header-modify apm/policy/agent/ip-geolocation-lookup apm/policy/agent/ip-reputation-lookup apm/policy/agent/irule-event apm/policy/agent/kerberos apm/policy/agent/l7-protocol-lookup apm/policy/agent/localdb apm/policy/agent/logging apm/policy/agent/logon-page apm/policy/agent/message-box apm/policy/agent/oam apm/policy/agent/oauth-authz apm/policy/agent/okta-mfa apm/policy/agent/otp-generate apm/policy/agent/otp-verify apm/policy/agent/protocol-lookup apm/policy/agent/proxy-select apm/policy/agent/request-classification apm/policy/agent/resource-assign apm/policy/agent/response-analytics apm/policy/agent/response-selection apm/policy/agent/route-domain-selection apm/policy/agent/server-cert-response-control apm/policy/agent/server-cert-status apm/policy/agent/service-connect apm/policy/agent/session-check apm/policy/agent/ssl-bypass-lookup apm/policy/agent/ssl-bypass-set apm/policy/agent/ssl-check apm/policy/agent/sso-configuration-select apm/policy/agent/tacacsplus apm/policy/agent/url-filter-lookup apm/policy/agent/variable-assign} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        loop {loop text 1 {} {} 0 {}}
+        loop {loop switch 1 {} {true false} 1 {}}
         macro {macro text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         rules {rules text 1 {} {} 0 {}}
     }}
     PolicyPsyncData {read {
         access_profile {access-profile text 1 {} {} 0 {}}
-        created_by_psync_mgr {created-by-psync-mgr text 1 {} {} 0 {}}
+        created_by_psync_mgr {created-by-psync-mgr switch 1 {} {true false} 1 {}}
         device_group {device-group text 1 {} {} 0 {}}
-        has_location_specific {has-location-specific text 1 {} {} 0 {}}
+        has_location_specific {has-location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         psync_data_file {psync-data-file link 1 apm/policy/psync-data-file {} 0 {}}
         psync_objdef_file {psync-objdef-file text 1 {} {} 0 {}}
@@ -1525,7 +1535,7 @@
         source_device {source-device text 1 {} {} 0 {}}
         sync_description {sync-description text 1 {} {} 0 {}}
         sync_number {sync-number integer 1 {} {} 0 {}}
-        sync_status {sync-status text 1 {} {} 0 {}}
+        sync_status {sync-status words 1 {} {not-initiated aborted completed create-failed-on-target initiated invalid pending-creation-on-target pending-location-specific-updates success-secondary sync-blob-arrived-on-target user-changes-failed} 0 {}}
         update_time {update-time text 1 {} {} 0 {}}
     }}
     PolicyPsyncStatus {read {
@@ -1558,7 +1568,7 @@
         exchange_profile {exchange-profile link 1 apm/profile/exchange {} 0 {}}
         framework_installation_group {framework-installation-group link 1 apm/policy/customization-group {} 0 {}}
         general_ui_group {general-ui-group link 1 apm/policy/customization-group {} 0 {}}
-        generation_action {generation-action words 1 {} {increment noop} 0 {}}
+        generation_action {generation-action words 1 {} {noop increment sync} 0 {}}
         httponly_cookie {httponly-cookie switch 1 {} {true false} 1 {}}
         logout_uri_include {logout-uri-include texts 1 {} {} 0 {}}
         logout_uri_timeout {logout-uri-timeout integer 1 {} {} 0 {}}
@@ -1577,13 +1587,18 @@
         scope {scope words 1 {} {profile virtual-server global named public} 1 {}}
         secure_cookie {secure-cookie switch 1 {} {true false} 1 {}}
         sso_name {sso-name link 1 {apm/sso/basic apm/sso/form-based apm/sso/form-basedv2 apm/sso/kerberos apm/sso/ntlmv1 apm/sso/ntlmv2 apm/sso/oauth-bearer apm/sso/saml apm/sso/saml-resource apm/sso/saml-sp-automation apm/sso/saml-sp-connector} {} 0 {}}
-        type {type words 1 {} {all identity-service ltm-apm oauth-resource-server rdg-rap ssl-vpn sso swg-explicit swg-transparent system-authentication} 0 {}}
+        type {type words 1 {} {all identity-service ltm-apm oauth-resource-server rdg-rap ssl-vpn sso swg-explicit swg-transparent system-authentication api-protection ssl-orchestrator} 0 {}}
         use_http_503_on_error {use-http-503-on-error switch 1 {} {true false} 1 {}}
-        user_identity_method {user-identity-method words 1 {} {http ip-address} 0 {}}
+        user_identity_method {user-identity-method words 1 {} {http ip-address credentials oauth-token} 0 {}}
         domain_groups {domain-groups text 1 {} {} 0 {}}
         log_settings {log-settings links 1 apm/log-setting {} 0 {}}
     }}
-    ProfileAccessDomainGroup {refer {
+    ProfileAccessDomainGroup {read {
+        httponly_cookie {httponly-cookie switch 1 {} {true false} 1 {}}
+        persistent_cookie {persistent-cookie switch 1 {} {true false} 1 {}}
+        samesite_cookie {samesite-cookie switch 1 {} {true false} 1 {}}
+        samesite_cookie_attr_value {samesite-cookie-attr-value words 1 {} {lax none strict} 0 {}}
+        secure_cookie {secure-cookie switch 1 {} {true false} 1 {}}
     }}
     ProfileConnectivity {read {
         adaptive_compression {adaptive-compression switch 1 {} {enabled disabled} 1 {}}
@@ -1597,25 +1612,25 @@
         compress_gzip_memlevel {compress-gzip-memlevel integer 1 {} {} 0 {}}
         compress_gzip_window_size {compress-gzip-window-size integer 1 {} {} 0 {}}
         compress_ingress {compress-ingress switch 1 {} {true false} 1 {}}
-        compress_preferred_method {compress-preferred-method text 1 {} {} 0 {}}
+        compress_preferred_method {compress-preferred-method words 1 {} {zlib deflate gzip} 0 {}}
         compression {compression switch 1 {} {enabled disabled} 1 {}}
         compression_codecs {compression-codecs texts 1 {} {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         defaults_from {defaults-from link 1 apm/profile/connectivity {} 0 {}}
         deflate_compression_level {deflate-compression-level integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        fec_name {fec-name text 1 {} {} 0 {}}
+        fec_name {fec-name link 1 net/tunnels/fec {} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         tunnel_name {tunnel-name link 1 net/tunnels/tunnel {} 0 {}}
         client_policy {client-policy text 1 {} {} 0 {}}
-        allow_tls_fallback {allow-tls-fallback text 1 {} {} 0 {}}
-        apm_clients_log_level {apm-clients-log-level text 1 {} {} 0 {}}
+        allow_tls_fallback {allow-tls-fallback switch 1 {} {true false} 1 {}}
+        apm_clients_log_level {apm-clients-log-level words 1 {} {debug error trace warning} 0 {}}
         from {from text 1 {} {} 0 {}}
-        vpn_profile_type {vpn-profile-type text 1 {} {} 0 {}}
+        vpn_profile_type {vpn-profile-type text 1 {} ipsec 0 {}}
     }}
     ProfileConnectivityClientPolicy {read {
-        location_specific {location-specific text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
     }}
     ProfileEca {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1666,12 +1681,17 @@
         allow_plain_code_challenge {allow-plain-code-challenge words 1 {} {enalbed disabled enabled} 0 {}}
         audience {audience texts 1 {} {} 0 {}}
         client_registration_url {client-registration-url text 1 {} {} 0 {}}
-        dynamic_client_auth_type_cert {dynamic-client-auth-type-cert text 1 {} {} 0 {}}
-        dynamic_client_auth_type_none {dynamic-client-auth-type-none text 1 {} {} 0 {}}
-        dynamic_client_grant_code {dynamic-client-grant-code text 1 {} {} 0 {}}
-        dynamic_client_openid_connect {dynamic-client-openid-connect text 1 {} {} 0 {}}
-        dynamic_client_registration {dynamic-client-registration text 1 {} {} 0 {}}
+        dynamic_client_auth_type_cert {dynamic-client-auth-type-cert switch 1 {} {enabled disabled} 1 {}}
+        dynamic_client_auth_type_none {dynamic-client-auth-type-none switch 1 {} {enabled disabled} 1 {}}
+        dynamic_client_auth_type_secret {dynamic-client-auth-type-secret secret 1 {} {enabled disabled} 1 {}}
+        dynamic_client_grant_client_credential {dynamic-client-grant-client-credential switch 1 {} {enabled disabled} 1 {}}
+        dynamic_client_grant_code {dynamic-client-grant-code switch 1 {} {enabled disabled} 1 {}}
+        dynamic_client_grant_password {dynamic-client-grant-password secret 1 {} {enabled disabled} 1 {}}
+        dynamic_client_grant_token {dynamic-client-grant-token switch 1 {} {enabled disabled} 1 {}}
+        dynamic_client_openid_connect {dynamic-client-openid-connect switch 1 {} {enabled disabled} 1 {}}
+        dynamic_client_registration {dynamic-client-registration switch 1 {} {enabled disabled} 1 {}}
         dynamic_client_scopes {dynamic-client-scopes parts 1 apm/profile/oauth/dynamic-client-scopes {} 0 {}}
+        dynamic_client_secret_auth_location {dynamic-client-secret-auth-location words 1 {} {body header header-and-body} 0 {}}
         dynamic_client_secret_expires_in {dynamic-client-secret-expires-in integer 1 {} {} 0 {}}
         generate_jwt_refresh_token {generate-jwt-refresh-token switch 1 {} {true false} 1 {}}
         iat_client_apps {iat-client-apps parts 1 apm/profile/oauth/iat-client-apps {} 0 {}}
@@ -1687,7 +1707,7 @@
         jwt_refresh_token_enc_key {jwt-refresh-token-enc-key secret 1 {} {} 0 {}}
         jwt_refresh_token_lifetime {jwt-refresh-token-lifetime integer 1 {} {} 0 {}}
         jwt_token {jwt-token switch 1 {} {enabled disabled} 1 {}}
-        jwt_type {jwt-type text 1 {} {} 0 {}}
+        jwt_type {jwt-type text 1 {} jwe 0 {}}
         opaque_token {opaque-token switch 1 {} {enabled disabled} 1 {}}
         openid_cfg_url {openid-cfg-url text 1 {} {} 0 {}}
         openid_connect {openid-connect switch 1 {} {enabled disabled} 1 {}}
@@ -1726,7 +1746,7 @@
         ping_access_properties {ping-access-properties text 1 {} {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
         serverssl_profile {serverssl-profile text 1 {} {} 0 {}}
-        use_https {use-https text 1 {} {} 0 {}}
+        use_https {use-https switch 1 {} {true false} 1 {}}
     }}
     ProfileRemoteDesktop {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1741,7 +1761,7 @@
         description {description text 1 {} {} 0 {}}
         msrdp_ntlm_auth_name {msrdp-ntlm-auth-name link 1 apm/ntlm/ntlm-auth {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        vmware_view_udp_transport {vmware-view-udp-transport text 1 {} {} 0 {}}
+        vmware_view_udp_transport {vmware-view-udp-transport text 1 {} blast 0 {}}
     }}
     ProfileVmwareView {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1792,7 +1812,7 @@
         last_discovery_time {last-discovery-time text 1 {} {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
         trusted_ca_bundle {trusted-ca-bundle link 1 sys/file/ssl-cert {} 0 {}}
-        type {type text 1 {} {} 0 {}}
+        type {type words 1 {} {custom microsoft zoom} 0 {}}
     }}
     ResourceAppTunnel {read {
         acl_order {acl-order integer 1 {} {} 0 {}}
@@ -1803,10 +1823,27 @@
         java_tunnel {java-tunnel text 1 {} {} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        type {type words 1 {} {app-tunnel last network-access remote-desktop web-application} 0 {}}
+        type {type words 1 {} {app-tunnel last network-access remote-desktop web-application saml webssh} 0 {}}
         apps {apps text 1 {} {} 0 {}}
     }}
-    ResourceAppTunnelApp {refer {
+    ResourceAppTunnelApp {read {
+        compression_adaptive {compression-adaptive text 1 {} true 0 {}}
+        compression_bzip2 {compression-bzip2 text 1 {} true 0 {}}
+        compression_deflate {compression-deflate text 1 {} true 0 {}}
+        compression_lzo {compression-lzo text 1 {} true 0 {}}
+        compression_null {compression-null text 1 {} true 0 {}}
+        deflate_level {deflate-level integer 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        host {host text 1 {} {} 0 {}}
+        ip {ip address 1 {} {} 0 {}}
+        local_ip {local-ip address 1 {} {} 0 {}}
+        log {log words 1 {} {config none packet summary verbose} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        os_type {os-type words 1 {} {android ios mac unix windows} 0 {}}
+        param {param text 1 {} {} 0 {}}
+        path {path text 1 {} {} 0 {}}
+        port_range {port-range text 1 {} {} 0 {}}
+        protocol {protocol words 1 {} {exch-comm exch-imap exch-ldap exch-mtax400 exch-nntp exch-pop3 exch-smtp ftp http https ica icasr imap ldap msfs msrpc none pop rdp smtp ssh telnet vnc} 0 {}}
     }}
     ResourceClientRateClass {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1832,6 +1869,7 @@
         dst_ip {dst-ip address 1 {} none 0 {}}
         dst_mask {dst-mask integer-or-word 1 {} none 0 {}}
         dst_port {dst-port integer-or-word 1 {} none 0 {}}
+        interface {interface words 1 {} {all local vpn} 0 {}}
         protocol {protocol integer-or-word 1 {} none 0 {}}
         src_ip {src-ip address 1 {} none 0 {}}
         src_mask {src-mask integer-or-word 1 {} none 0 {}}
@@ -1876,16 +1914,16 @@
         client_proxy_use_http_pac {client-proxy-use-http-pac switch 1 {} {true false} 1 {}}
         client_proxy_use_local_proxy {client-proxy-use-local-proxy switch 1 {} {true false} 1 {}}
         client_traffic_classifier {client-traffic-classifier link 1 apm/resource/client-traffic-classifier {} 0 {}}
-        client_tray_icon {client-tray-icon text 1 {} {} 0 {}}
+        client_tray_icon {client-tray-icon switch 1 {} {true false} 1 {}}
         compression {compression words 1 {} {gzip none} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        dns_enforce_search_order {dns-enforce-search-order text 1 {} {} 0 {}}
+        dns_enforce_search_order {dns-enforce-search-order switch 1 {} {true false} 1 {}}
         dns_primary {dns-primary address 1 {} any6 0 {}}
-        dns_register_connection {dns-register-connection text 1 {} {} 0 {}}
+        dns_register_connection {dns-register-connection switch 1 {} {true false} 1 {}}
         dns_secondary {dns-secondary address 1 {} any6 0 {}}
         dns_suffix {dns-suffix text 1 {} {} 0 {}}
-        dns_use_dns_suffix_for_registration {dns-use-dns-suffix-for-registration text 1 {} {} 0 {}}
+        dns_use_dns_suffix_for_registration {dns-use-dns-suffix-for-registration switch 1 {} {true false} 1 {}}
         drive_mapping {drive-mapping texts 1 {} {} 0 {}}
         dtls {dtls switch 1 {} {true false} 1 {}}
         dtls_port {dtls-port integer-or-word 1 {} none 0 {}}
@@ -1903,16 +1941,16 @@
         microsoft_network_server {microsoft-network-server switch 1 {} {true false} 1 {}}
         network_tunnel {network-tunnel switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        preserve_source_port_strict {preserve-source-port-strict text 1 {} {} 0 {}}
+        preserve_source_port_strict {preserve-source-port-strict words 1 {} {none all} 0 {}}
         provide_client_cert {provide-client-cert switch 1 {} {true false} 1 {}}
         proxy_arp {proxy-arp switch 1 {} {true false} 1 {}}
-        snat {snat text 1 {} {} 0 {}}
+        snat {snat words 1 {} {automap none} 0 {}}
         snatpool {snatpool link 1 ltm/snatpool {} 0 {}}
         split_tunneling {split-tunneling switch 1 {} {true false} 1 {}}
         static_host {static-host texts 1 {} {} 0 {}}
         supported_ip_version {supported-ip-version words 1 {} {ipv4 ipv4-ipv6} 1 {}}
         sync_with_active_directory {sync-with-active-directory switch 1 {} {true false} 1 {}}
-        type {type words 1 {} {app-tunnel last network-access remote-desktop web-application} 0 {}}
+        type {type words 1 {} {network-access app-tunnel last remote-desktop web-application saml webssh} 0 {}}
         wins_primary {wins-primary address 1 {} any6 0 {}}
         wins_secondary {wins-secondary address 1 {} any6 0 {}}
         optimized_app {optimized-app text 1 {} {} 0 {}}
@@ -1923,7 +1961,16 @@
     }}
     ResourceNetworkAccessAddressSpaceInclude {refer {
     }}
-    ResourceNetworkAccessOptimizedApp {refer {
+    ResourceNetworkAccessOptimizedApp {read {
+        compression_adaptive {compression-adaptive text 1 {} true 0 {}}
+        compression_bzip2 {compression-bzip2 text 1 {} true 0 {}}
+        compression_deflate {compression-deflate text 1 {} true 0 {}}
+        compression_lzo {compression-lzo text 1 {} true 0 {}}
+        compression_null {compression-null text 1 {} true 0 {}}
+        deflate_level {deflate-level integer 1 {} {} 0 {}}
+        host {host text 1 {} {} 0 {}}
+        port_range {port-range text 1 {} {} 0 {}}
+        subnet {subnet text 1 {} {} 0 {}}
     }}
     ResourcePortalAccess {read {
         acl_order {acl-order integer 1 {} {} 0 {}}
@@ -1936,9 +1983,9 @@
         host_replace_string {host-replace-string text 1 {} {} 0 {}}
         host_search_strings {host-search-strings text 1 {} {} 0 {}}
         html_patching {html-patching switch 1 {} {true false} 1 {}}
-        java_patching {java-patching text 1 {} {} 0 {}}
+        java_patching {java-patching switch 1 {} {true false} 1 {}}
         javascript_patching {javascript-patching switch 1 {} {true false} 1 {}}
-        link_type {link-type text 1 {} {} 0 {}}
+        link_type {link-type words 1 {} {uri hosted-content} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         patching_type {patching-type words 1 {} {full-patch min-patch} 1 {}}
@@ -1949,16 +1996,30 @@
         sandbox_file {sandbox-file text 1 {} {} 0 {}}
         scheme_patching {scheme-patching switch 1 {} {true false} 1 {}}
         items {items text 1 {} {} 0 {}}
-        ephemeral_auth {ephemeral-auth text 1 {} {} 0 {}}
+        ephemeral_auth {ephemeral-auth switch 1 {} {true false} 1 {}}
     }}
-    ResourcePortalAccessItem {refer {
+    ResourcePortalAccessItem {read {
+        client_caching_type {client-caching-type words 1 {} {cache-all default no-cache} 0 {}}
+        compression_type {compression-type words 1 {} {gzip none} 0 {}}
+        home_tab {home-tab switch 1 {} {true false} 1 {}}
+        host {host text 1 {} {} 0 {}}
+        link_type {link-type words 1 {} {hosted-content uri} 0 {}}
+        log {log words 1 {} {config none packet summary verbose} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        paths {paths text 1 {} {} 0 {}}
+        port {port integer 1 {} {} 0 {}}
+        scheme {scheme words 1 {} {any http https} 0 {}}
+        session_timeout {session-timeout switch 1 {} {true false} 1 {}}
+        session_update {session-update switch 1 {} {true false} 1 {}}
+        sso {sso link 1 {apm/sso/basic apm/sso/form-based apm/sso/form-basedv2 apm/sso/kerberos apm/sso/ntlmv1 apm/sso/ntlmv2 apm/sso/oauth-bearer apm/sso/saml apm/sso/saml-resource apm/sso/saml-sp-automation apm/sso/saml-sp-connector} {} 0 {}}
+        subnet {subnet text 1 {} {} 0 {}}
     }}
     ResourceRemoteDesktopCitrix {read {
         acl_order {acl-order integer 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        auto_launch {auto-launch text 1 {} {} 0 {}}
+        auto_launch {auto-launch switch 1 {} {enabled disabled} 1 {}}
         auto_logon {auto-logon switch 1 {} {enabled disabled} 1 {}}
-        broker_auth {broker-auth text 1 {} {} 0 {}}
+        broker_auth {broker-auth words 1 {} {password anonymous kerberos smartcard} 0 {}}
         custom_parameters {custom-parameters text 1 {} {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
@@ -2037,10 +2098,10 @@
         redirect_keyboard_commands {redirect-keyboard-commands text 1 {} {} 0 {}}
         redirect_printers {redirect-printers text 1 {} {} 0 {}}
         redirect_sound {redirect-sound text 1 {} {} 0 {}}
-        server_type {server-type text 1 {} {} 0 {}}
-        sso_config_name {sso-config-name text 1 {} {} 0 {}}
+        server_type {server-type words 1 {} {rdsh rdweb} 0 {}}
+        sso_config_name {sso-config-name link 1 {apm/sso/basic apm/sso/form-based apm/sso/form-basedv2 apm/sso/kerberos apm/sso/ntlmv1 apm/sso/ntlmv2 apm/sso/oauth-bearer apm/sso/saml apm/sso/saml-resource apm/sso/saml-sp-automation apm/sso/saml-sp-connector} {} 0 {}}
         terminal_type {terminal-type text 1 {} {} 0 {}}
-        user_defined_dst {user-defined-dst text 1 {} {} 0 {}}
+        user_defined_dst {user-defined-dst switch 1 {} {enabled disabled} 1 {}}
         username_source {username-source words 1 {} {session.logon.last.username none} 0 {}}
         window_height {window-height integer 1 {} {} 0 {}}
         window_percent_of_desktop {window-percent-of-desktop integer 1 {} {} 0 {}}
@@ -2052,7 +2113,7 @@
         acl_order {acl-order integer 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         auto_logon {auto-logon switch 1 {} {enabled disabled} 1 {}}
-        broker_auth {broker-auth text 1 {} {} 0 {}}
+        broker_auth {broker-auth words 1 {} {password saml} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
         domain_source {domain-source words 1 {} {session.logon.last.domain none} 0 {}}
@@ -2073,7 +2134,7 @@
     ResourceSandbox {read {
         base_uri {base-uri text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        location_specific {location-specific text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
         max_size {max-size integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         files {files text 1 {} {} 0 {}}
@@ -2084,6 +2145,8 @@
         filename {filename text 1 {} {} 0 {}}
         folder {folder text 1 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
+        secure_level {secure-level words 1 {} {policy public session} 0 {}}
     }}
     ResourceWebsshResource {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2091,24 +2154,24 @@
         description {description text 1 {} {} 0 {}}
         host {host text 1 {} {} 0 {}}
         ip {ip text 1 {} {} 0 {}}
-        location_specific {location-specific text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
         port {port integer 1 {} {} 0 {}}
-        pua_auth_name {pua-auth-name text 1 {} {} 0 {}}
-        publish_on_webtop {publish-on-webtop text 1 {} {} 0 {}}
+        pua_auth_name {pua-auth-name link 1 apm/ephemeral-auth/auth-config {} 0 {}}
+        publish_on_webtop {publish-on-webtop switch 1 {} {true false} 1 {}}
     }}
     ResourceWebtop {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        fallback_section_initial_state {fallback-section-initial-state text 1 {} {} 0 {}}
-        link_type {link-type text 1 {} {} 0 {}}
+        fallback_section_initial_state {fallback-section-initial-state words 1 {} {expanded collapsed} 0 {}}
+        link_type {link-type words 1 {} {uri hosted-content} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         minimize_to_tray {minimize-to-tray switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         portal_access_start_uri {portal-access-start-uri text 1 {} {} 0 {}}
         sandbox_file {sandbox-file text 1 {} {} 0 {}}
-        show_search {show-search text 1 {} {} 0 {}}
-        show_url_entry_field {show-url-entry-field text 1 {} {} 0 {}}
+        show_search {show-search switch 1 {} {true false} 1 {}}
+        show_url_entry_field {show-url-entry-field switch 1 {} {true false} 1 {}}
         warn_when_closed {warn-when-closed switch 1 {} {true false} 1 {}}
         webtop_type {webtop-type words 1 {} {full last network-access portal-access} 1 {}}
     }}
@@ -2117,20 +2180,20 @@
         application_uri {application-uri text 1 {} {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        link_type {link-type text 1 {} {} 0 {}}
+        link_type {link-type words 1 {} {uri hosted-content} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         sandbox_file {sandbox-file text 1 {} {} 0 {}}
-        ephemeral_auth {ephemeral-auth text 1 {} {} 0 {}}
+        ephemeral_auth {ephemeral-auth switch 1 {} {true false} 1 {}}
     }}
     ResourceWebtopSection {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
         display_order {display-order integer 1 {} {} 0 {}}
-        initial_state {initial-state text 1 {} {} 0 {}}
+        initial_state {initial-state words 1 {} {expanded collapsed} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        sort_resources {sort-resources text 1 {} {} 0 {}}
+        sort_resources {sort-resources words 1 {} {by-priority alphabetically} 0 {}}
     }}
     RiskClass {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2176,7 +2239,7 @@
     SsoBasic {read {
         apm_log_config {apm-log-config link 1 apm/log-setting {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        external_access_management {external-access-management text 1 {} {} 0 {}}
+        external_access_management {external-access-management words 1 {} {none oam} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         method {method text 1 {} {} 0 {}}
         oam_server {oam-server link 1 apm/aaa/oam {} 0 {}}
@@ -2197,7 +2260,7 @@
         method {method text 1 {} {} 0 {}}
         oam_server {oam-server link 1 apm/aaa/oam {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        passthru {passthru text 1 {} {} 0 {}}
+        passthru {passthru switch 1 {} {true false} 1 {}}
         password_source {password-source words 1 {} {session.sso.token.last.password none} 0 {}}
         start_uri {start-uri text 1 {} {} 0 {}}
         success_match_type {success-match-type words 1 {} {cookie none url} 1 {}}
@@ -2212,11 +2275,23 @@
         description {description text 1 {} {} 0 {}}
         log_level {log-level words 1 {} {alert crit debug emerg err info notice warn} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        passthrough_mode {passthrough-mode text 1 {} {} 0 {}}
+        passthrough_mode {passthrough-mode switch 1 {} {true false} 1 {}}
         forms {forms text 1 {} {} 0 {}}
     }}
     SsoFormBasedv2Form {read {
+        id_type {id-type words 1 {} {action id inputs name order} 0 {}}
+        request_method {request-method words 1 {} {get post} 0 {}}
+        request_negative {request-negative switch 1 {} {true false} 1 {}}
+        request_prefix {request-prefix switch 1 {} {true false} 1 {}}
+        request_type {request-type words 1 {} {cookie header uri} 0 {}}
         request_value {request-value text 1 {} {} 0 {}}
+        submit_autodetect {submit-autodetect switch 1 {} {true false} 1 {}}
+        submit_javascript_type {submit-javascript-type words 1 {} {auto custom extra} 0 {}}
+        submit_method {submit-method words 1 {} {get post} 0 {}}
+        submit_negative {submit-negative switch 1 {} {true false} 1 {}}
+        submit_prefix {submit-prefix switch 1 {} {true false} 1 {}}
+        submit_type {submit-type words 1 {} {cookie header uri} 0 {}}
+        success_match_type {success-match-type words 1 {} {cookie none url} 0 {}}
     }}
     SsoKerberos {read {
         account_name {account-name text 1 {} {} 0 {}}
@@ -2239,7 +2314,7 @@
         apm_log_config {apm-log-config link 1 apm/log-setting {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         domain_source {domain-source words 1 {} {session.logon.last.domain none} 0 {}}
-        external_access_management {external-access-management text 1 {} {} 0 {}}
+        external_access_management {external-access-management words 1 {} {none oam} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         method {method text 1 {} {} 0 {}}
         ntlm_domain {ntlm-domain text 1 {} {} 0 {}}
@@ -2253,7 +2328,7 @@
         apm_log_config {apm-log-config link 1 apm/log-setting {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         domain_source {domain-source words 1 {} {session.logon.last.domain none} 0 {}}
-        external_access_management {external-access-management text 1 {} {} 0 {}}
+        external_access_management {external-access-management words 1 {} {none oam} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         method {method text 1 {} {} 0 {}}
         ntlm_domain {ntlm-domain text 1 {} {} 0 {}}
@@ -2269,23 +2344,23 @@
         method {method text 1 {} {} 0 {}}
         oauth_server {oauth-server link 1 apm/aaa/oauth-server {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        apm_log_config {apm-log-config text 1 {} {} 0 {}}
+        apm_log_config {apm-log-config link 1 apm/log-setting {} 0 {}}
         audience {audience texts 1 {} {} 0 {}}
-        enable_token_cache {enable-token-cache text 1 {} {} 0 {}}
-        ignore_expired_cert {ignore-expired-cert text 1 {} {} 0 {}}
+        enable_token_cache {enable-token-cache switch 1 {} {true false} 1 {}}
+        ignore_expired_cert {ignore-expired-cert switch 1 {} {true false} 1 {}}
         issuer {issuer text 1 {} {} 0 {}}
         jwt_access_token_lifetime {jwt-access-token-lifetime integer 1 {} {} 0 {}}
         jwt_provider_list {jwt-provider-list text 1 {} {} 0 {}}
-        jwt_type {jwt-type text 1 {} {} 0 {}}
+        jwt_type {jwt-type words 1 {} {jws jwe} 0 {}}
         scope {scope text 1 {} {} 0 {}}
-        send_token_always {send-token-always text 1 {} {} 0 {}}
+        send_token_always {send-token-always switch 1 {} {true false} 1 {}}
         send_token_on_400 {send-token-on-400 text 1 {} {} 0 {}}
         send_token_on_401 {send-token-on-401 text 1 {} {} 0 {}}
         send_token_on_403 {send-token-on-403 text 1 {} {} 0 {}}
-        signing_key {signing-key text 1 {} {} 0 {}}
+        signing_key {signing-key link 1 apm/oauth/jwk-config {} 0 {}}
         subject {subject text 1 {} {} 0 {}}
-        token_source {token-source text 1 {} {} 0 {}}
-        token_validation_mode {token-validation-mode text 1 {} {} 0 {}}
+        token_source {token-source words 1 {} {passthrough generate} 0 {}}
+        token_validation_mode {token-validation-mode words 1 {} {external internal} 0 {}}
     }}
     SsoOauthBearerJwtAccessTokenClaim {refer {
     }}
@@ -2315,7 +2390,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         saml_profiles {saml-profiles texts 1 {} {ecp web-browser-sso} 1 {}}
         sso_service_binding {sso-service-binding text 1 {} {} 0 {}}
-        subject_type {subject-type words 1 {} {email-address kerberos transient entity persistent unspecified x509-subject} 0 {}}
+        subject_type {subject-type words 1 {} {email-address kerberos transient entity persistent unspecified x509-subject win-domain-qualified-name} 0 {}}
         subject_value {subject-value text 1 {} {} 0 {}}
         sp_connectors {sp-connectors links 1 apm/sso/saml-sp-connector {} 0 {}}
         idp_certificate_session_var {idp-certificate-session-var text 1 {} {} 0 {}}
@@ -2371,7 +2446,7 @@
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
         sp_certificate {sp-certificate link 1 sys/file/ssl-cert {} 0 {}}
-        sp_encryption_certificate {sp-encryption-certificate text 1 {} {} 0 {}}
+        sp_encryption_certificate {sp-encryption-certificate link 1 sys/file/ssl-cert {} 0 {}}
         want_assertion_encrypted {want-assertion-encrypted switch 1 {} {true false} 1 {}}
         want_assertion_signed {want-assertion-signed switch 1 {} {true false} 1 {}}
         want_response_signed {want-response-signed switch 1 {} {true false} 1 {}}
@@ -2400,7 +2475,7 @@
         allowed_categories {allowed-categories texts 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         blocked_categories {blocked-categories texts 1 {} {} 0 {}}
-        confirmed_categories {confirmed-categories texts 1 {} {} 0 {}}
+        confirmed_categories {confirmed-categories links 1 ltm/classification/category {} 0 {}}
         description {description text 1 {} {} 0 {}}
         int_allowed_cats {int-allowed-cats integer 1 {} {} 0 {}}
         int_blocked_cats {int-blocked-cats integer 1 {} {} 0 {}}

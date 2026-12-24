@@ -22,6 +22,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -274,6 +275,12 @@ class ApplicationService(Object):
     def state(self) -> str | None:
         """state."""
 
+class ApplicationTemplateIgnoreVerification(Word):
+    """The words of ``ApplicationTemplate.ignore_verification``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
 class ApplicationTemplateLinks(ObjectLinks):
     """The state of each link of a ``sys/application/template``."""
 
@@ -297,7 +304,7 @@ class ApplicationTemplate(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ignore_verification(self) -> str | None:
+    def ignore_verification(self) -> ApplicationTemplateIgnoreVerification | None:
         """ignore-verification. Default: ``false``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -1865,7 +1872,7 @@ class DbScfConfig(Word):
     FALSE = "false"
     TRUE = "true"
 
-class Db(Object):
+class Db(Variable):
     """sys/db.
 
     Kind ``sys/db``. Access: manage.
@@ -4743,6 +4750,9 @@ class LogConfigDestinationIpfixLinks(ObjectLinks):
     @property
     def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
         """serverssl-profile."""
+    @property
+    def transport_profile(self) -> Link[_ltm.ProfileUdp]:
+        """transport-profile. Default: ``udp``."""
 
 class LogConfigDestinationIpfix(Object):
     """sys/log-config/destination/ipfix.
@@ -4775,7 +4785,7 @@ class LogConfigDestinationIpfix(Object):
     def template_retransmit_interval(self) -> int | None:
         """template-retransmit-interval. Default: ``30``."""
     @property
-    def transport_profile(self) -> str | None:
+    def transport_profile(self) -> _ltm.ProfileUdp | None:
         """transport-profile. Default: ``udp``."""
 
 class LogConfigDestinationLocalDatabase(Object):
@@ -5048,6 +5058,7 @@ class LogConfigFilterSource(Word):
     ALERTD = "alertd"
     ALL = "all"
     API_PROTECTION = "api-protection"
+    APM_WEBSSO = "apm-websso"
     APMACL = "apmacl"
     ARP = "arp"
     AUTHZ = "authz"
@@ -5065,7 +5076,6 @@ class LogConfigFilterSource(Word):
     BIGPIPE = "bigpipe"
     BIGSTART = "bigstart"
     BP = "bp"
-    KEYMGMTD = "keymgmtd"
     CHECKCERT = "checkcert"
     CHMAND = "chmand"
     CIFS = "cifs"
@@ -5076,6 +5086,8 @@ class LogConfigFilterSource(Word):
     COMMON_FPDD = "common-fpdd"
     CONFIG_DB = "config-db"
     CONNAPI = "connapi"
+    CONNECTOR = "connector"
+    CRYPTOD = "cryptod"
     CS = "cs"
     CSSD = "cssd"
     CSYNCD = "csyncd"
@@ -5086,9 +5098,11 @@ class LogConfigFilterSource(Word):
     DIAMETER = "diameter"
     DMON = "dmon"
     DOSPROTECT = "dosprotect"
+    DPI = "dpi"
     DUMMY = "dummy"
     DWBLD = "dwbld"
     DYNAD = "dynad"
+    DYNCONFD = "dynconfd"
     ECA = "eca"
     EM_ADMIN = "em-admin"
     EM_ALERT = "em-alert"
@@ -5104,13 +5118,16 @@ class LogConfigFilterSource(Word):
     ERRDEFSD = "errdefsd"
     EVENTD = "eventd"
     EVROUTED = "evrouted"
+    F5_API_COM = "f5-api-com"
     FFLAG = "fflag"
     FIPS = "fips"
     FIREWALL_FQDN = "firewall-FQDN"
     FIREWALL_NAT = "firewall-nat"
     FIX = "fix"
+    FLOWSPECD = "flowspecd"
     FTP = "ftp"
     GET_DOSSIER = "get-dossier"
+    GPA = "gpa"
     GTMD = "gtmd"
     GTP = "gtp"
     GUESTAGENTD = "guestagentd"
@@ -5121,25 +5138,32 @@ class LogConfigFilterSource(Word):
     HORNET_LIB = "hornet-lib"
     HORNET_NEST = "hornet-nest"
     HORNET_NEST_FLOW_MANAGER = "hornet-nest-flow-manager"
+    HORNET_NEST_FLOW_MGR = "hornet-nest-flow-mgr"
     HORNET_NEST_UPDATER = "hornet-nest-updater"
     HORNET_NEURON_UPDATER = "hornet-neuron-updater"
     HORNET_SERVER = "hornet-server"
     HORNET_TEXT_CLIENT = "hornet-text-client"
     HOSTAGENTD = "hostagentd"
-    HTTP = "http"
     HTCONNECTOR = "htconnector"
+    HTTP = "http"
     HWCTL = "hwctl"
     HWPD = "hwpd"
+    ICAP = "icap"
+    ICR_EVENTD = "icr-eventd"
     ICRD = "icrd"
     IMAP = "imap"
+    IP = "ip"
     IPFIX = "ipfix"
     IPFIX_PROXY = "ipfix-proxy"
     IPFIXIRULES = "ipfixirules"
     IPREPD = "iprepd"
+    IPS = "ips"
     IPSEC = "ipsec"
+    IPSECALG = "ipsecalg"
     ISESSION = "isession"
     ISTATSD = "istatsd"
     IVS = "ivs"
+    KEYMGMTD = "keymgmtd"
     LACPD = "lacpd"
     LAYER4 = "layer4"
     LIBHAL = "libhal"
@@ -5173,20 +5197,29 @@ class LogConfigFilterSource(Word):
     MDM = "mdm"
     MGMT_ACLD = "mgmt-acld"
     MR = "mr"
+    MRFTRAP = "mrftrap"
+    MRMQTT = "mrmqtt"
     MRSIP = "mrsip"
     MSGBUSD = "msgbusd"
     MYSQLHAD = "mysqlhad"
     NATSTATSD = "natstatsd"
     NET = "net"
+    NETFLOW = "netflow"
+    NETWORK = "network"
     NO_SOURCE = "no-source"
+    OAUTH = "oauth"
+    OCSP_RESPONDER = "ocsp-responder"
+    PAA = "paa"
     PACKET_FILTER = "packet-filter"
     PCCD = "pccd"
     PCP = "pcp"
     PEM = "pem"
     PFMAND = "pfmand"
     PGADMIND = "pgadmind"
+    PHONEHOME = "phonehome"
     PKCS11D = "pkcs11d"
     PKTCLASS = "pktclass"
+    PKTFILTER = "pktfilter"
     PLUGIN = "plugin"
     POLICY = "policy"
     POP3 = "pop3"
@@ -5210,6 +5243,7 @@ class LogConfigFilterSource(Word):
     SCRIPTD = "scriptd"
     SCTP = "sctp"
     SDMD = "sdmd"
+    SERVICE = "service"
     SFLOW = "sflow"
     SHELL = "shell"
     SHMMAPD = "shmmapd"
@@ -5238,6 +5272,7 @@ class LogConfigFilterSource(Word):
     TCL_CHECKER = "tcl-checker"
     TCPDUMP = "tcpdump"
     TFTP = "tftp"
+    TMA = "tma"
     TMM = "tmm"
     TMM_TCP = "tmm-tcp"
     TMROUTED = "tmrouted"
@@ -5258,11 +5293,6 @@ class LogConfigFilterSource(Word):
     XDB = "xdb"
     ZFD = "zfd"
     ZXFRD = "zxfrd"
-    GPA = "gpa"
-    CRYPTOD = "cryptod"
-    ICR_EVENTD = "icr-eventd"
-    IPS = "ips"
-    DPI = "dpi"
 
 class LogConfigFilterLinks(ObjectLinks):
     """The state of each link of a ``sys/log-config/filter``."""
@@ -5344,8 +5374,8 @@ class LogRotate(Object):
     def ilx_include(self) -> str | None:
         """ilx-include."""
     @property
-    def ilx_rotations(self) -> str | None:
-        """ilx-rotations."""
+    def ilx_rotations(self) -> int | None:
+        """ilx-rotations. Default: ``10``."""
     @property
     def ilx_schedule(self) -> str | None:
         """ilx-schedule."""
@@ -7638,6 +7668,7 @@ __all__ = [
     "ApplicationServiceLinks",
     "ApplicationTemplate",
     "ApplicationTemplateAction",
+    "ApplicationTemplateIgnoreVerification",
     "ApplicationTemplateLinks",
     "AutoscaleGroup",
     "Availability",

@@ -397,6 +397,25 @@ func (o SysApplicationService) TrafficGroup() (LinkOrWord[CmTrafficGroup], error
 // State returns state. state.
 func (o SysApplicationService) State() (string, error) { return text(o.node, "state") }
 
+// SysApplicationTemplateIgnoreVerification is a word of the method IgnoreVerification of [SysApplicationTemplate]. A device of a later version
+// can give another word.
+type SysApplicationTemplateIgnoreVerification string
+
+// The words that the catalogue has.
+const (
+	SysApplicationTemplateIgnoreVerificationFalse SysApplicationTemplateIgnoreVerification = "false"
+	SysApplicationTemplateIgnoreVerificationTrue  SysApplicationTemplateIgnoreVerification = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysApplicationTemplateIgnoreVerification) Known() bool {
+	switch word {
+	case SysApplicationTemplateIgnoreVerificationFalse, SysApplicationTemplateIgnoreVerificationTrue:
+		return true
+	}
+	return false
+}
+
 // SysApplicationTemplate is an object of the kind sys/application/template.
 //
 // sys/application/template.
@@ -419,8 +438,8 @@ func (o SysApplicationTemplate) Ref() Ref[SysApplicationTemplate] {
 func (o SysApplicationTemplate) Description() (string, error) { return text(o.node, "description") }
 
 // IgnoreVerification returns ignore-verification. ignore-verification. Default: false.
-func (o SysApplicationTemplate) IgnoreVerification() (string, error) {
-	return text(o.node, "ignore-verification")
+func (o SysApplicationTemplate) IgnoreVerification() (SysApplicationTemplateIgnoreVerification, error) {
+	return word[SysApplicationTemplateIgnoreVerification](o.node, "ignore-verification")
 }
 
 // TmPartitionLink returns the link of [SysApplicationTemplate.TmPartition] with its state.
@@ -7388,9 +7407,14 @@ func (o SysLogConfigDestinationIpfix) TemplateRetransmitInterval() (int64, error
 	return integer(o.node, "template-retransmit-interval")
 }
 
-// TransportProfile returns transport-profile. transport-profile. Default: udp.
-func (o SysLogConfigDestinationIpfix) TransportProfile() (string, error) {
-	return text(o.node, "transport-profile")
+// TransportProfileLink returns the link of [SysLogConfigDestinationIpfix.TransportProfile] with its state.
+func (o SysLogConfigDestinationIpfix) TransportProfileLink() Link[LTMProfileUDP] {
+	return linkOf[LTMProfileUDP](o.node, "transport-profile")
+}
+
+// TransportProfile follows the link transport-profile. transport-profile. Default: udp.
+func (o SysLogConfigDestinationIpfix) TransportProfile() (LTMProfileUDP, error) {
+	return o.TransportProfileLink().Get()
 }
 
 // SysLogConfigDestinationLocalDatabase is an object of the kind sys/log-config/destination/local-database.
@@ -7873,6 +7897,7 @@ const (
 	SysLogConfigFilterSourceAlertd                SysLogConfigFilterSource = "alertd"
 	SysLogConfigFilterSourceAll                   SysLogConfigFilterSource = "all"
 	SysLogConfigFilterSourceAPIProtection         SysLogConfigFilterSource = "api-protection"
+	SysLogConfigFilterSourceAPMWebsso             SysLogConfigFilterSource = "apm-websso"
 	SysLogConfigFilterSourceApmacl                SysLogConfigFilterSource = "apmacl"
 	SysLogConfigFilterSourceARP                   SysLogConfigFilterSource = "arp"
 	SysLogConfigFilterSourceAuthz                 SysLogConfigFilterSource = "authz"
@@ -7890,7 +7915,6 @@ const (
 	SysLogConfigFilterSourceBigpipe               SysLogConfigFilterSource = "bigpipe"
 	SysLogConfigFilterSourceBigstart              SysLogConfigFilterSource = "bigstart"
 	SysLogConfigFilterSourceBp                    SysLogConfigFilterSource = "bp"
-	SysLogConfigFilterSourceKeymgmtd              SysLogConfigFilterSource = "keymgmtd"
 	SysLogConfigFilterSourceCheckcert             SysLogConfigFilterSource = "checkcert"
 	SysLogConfigFilterSourceChmand                SysLogConfigFilterSource = "chmand"
 	SysLogConfigFilterSourceCifs                  SysLogConfigFilterSource = "cifs"
@@ -7901,6 +7925,8 @@ const (
 	SysLogConfigFilterSourceCommonFpdd            SysLogConfigFilterSource = "common-fpdd"
 	SysLogConfigFilterSourceConfigDB              SysLogConfigFilterSource = "config-db"
 	SysLogConfigFilterSourceConnapi               SysLogConfigFilterSource = "connapi"
+	SysLogConfigFilterSourceConnector             SysLogConfigFilterSource = "connector"
+	SysLogConfigFilterSourceCryptod               SysLogConfigFilterSource = "cryptod"
 	SysLogConfigFilterSourceCs                    SysLogConfigFilterSource = "cs"
 	SysLogConfigFilterSourceCssd                  SysLogConfigFilterSource = "cssd"
 	SysLogConfigFilterSourceCsyncd                SysLogConfigFilterSource = "csyncd"
@@ -7911,9 +7937,11 @@ const (
 	SysLogConfigFilterSourceDiameter              SysLogConfigFilterSource = "diameter"
 	SysLogConfigFilterSourceDmon                  SysLogConfigFilterSource = "dmon"
 	SysLogConfigFilterSourceDosprotect            SysLogConfigFilterSource = "dosprotect"
+	SysLogConfigFilterSourceDpi                   SysLogConfigFilterSource = "dpi"
 	SysLogConfigFilterSourceDummy                 SysLogConfigFilterSource = "dummy"
 	SysLogConfigFilterSourceDwbld                 SysLogConfigFilterSource = "dwbld"
 	SysLogConfigFilterSourceDynad                 SysLogConfigFilterSource = "dynad"
+	SysLogConfigFilterSourceDynconfd              SysLogConfigFilterSource = "dynconfd"
 	SysLogConfigFilterSourceEca                   SysLogConfigFilterSource = "eca"
 	SysLogConfigFilterSourceEmAdmin               SysLogConfigFilterSource = "em-admin"
 	SysLogConfigFilterSourceEmAlert               SysLogConfigFilterSource = "em-alert"
@@ -7929,13 +7957,16 @@ const (
 	SysLogConfigFilterSourceErrdefsd              SysLogConfigFilterSource = "errdefsd"
 	SysLogConfigFilterSourceEventd                SysLogConfigFilterSource = "eventd"
 	SysLogConfigFilterSourceEvrouted              SysLogConfigFilterSource = "evrouted"
+	SysLogConfigFilterSourceF5APICom              SysLogConfigFilterSource = "f5-api-com"
 	SysLogConfigFilterSourceFflag                 SysLogConfigFilterSource = "fflag"
 	SysLogConfigFilterSourceFIPS                  SysLogConfigFilterSource = "fips"
 	SysLogConfigFilterSourceFirewallFqdn          SysLogConfigFilterSource = "firewall-FQDN"
 	SysLogConfigFilterSourceFirewallNAT           SysLogConfigFilterSource = "firewall-nat"
 	SysLogConfigFilterSourceFix                   SysLogConfigFilterSource = "fix"
+	SysLogConfigFilterSourceFlowspecd             SysLogConfigFilterSource = "flowspecd"
 	SysLogConfigFilterSourceFTP                   SysLogConfigFilterSource = "ftp"
 	SysLogConfigFilterSourceGetDossier            SysLogConfigFilterSource = "get-dossier"
+	SysLogConfigFilterSourceGpa                   SysLogConfigFilterSource = "gpa"
 	SysLogConfigFilterSourceGtmd                  SysLogConfigFilterSource = "gtmd"
 	SysLogConfigFilterSourceGtp                   SysLogConfigFilterSource = "gtp"
 	SysLogConfigFilterSourceGuestagentd           SysLogConfigFilterSource = "guestagentd"
@@ -7946,25 +7977,32 @@ const (
 	SysLogConfigFilterSourceHornetLib             SysLogConfigFilterSource = "hornet-lib"
 	SysLogConfigFilterSourceHornetNest            SysLogConfigFilterSource = "hornet-nest"
 	SysLogConfigFilterSourceHornetNestFlowManager SysLogConfigFilterSource = "hornet-nest-flow-manager"
+	SysLogConfigFilterSourceHornetNestFlowMgr     SysLogConfigFilterSource = "hornet-nest-flow-mgr"
 	SysLogConfigFilterSourceHornetNestUpdater     SysLogConfigFilterSource = "hornet-nest-updater"
 	SysLogConfigFilterSourceHornetNeuronUpdater   SysLogConfigFilterSource = "hornet-neuron-updater"
 	SysLogConfigFilterSourceHornetServer          SysLogConfigFilterSource = "hornet-server"
 	SysLogConfigFilterSourceHornetTextClient      SysLogConfigFilterSource = "hornet-text-client"
 	SysLogConfigFilterSourceHostagentd            SysLogConfigFilterSource = "hostagentd"
-	SysLogConfigFilterSourceHTTP                  SysLogConfigFilterSource = "http"
 	SysLogConfigFilterSourceHtconnector           SysLogConfigFilterSource = "htconnector"
+	SysLogConfigFilterSourceHTTP                  SysLogConfigFilterSource = "http"
 	SysLogConfigFilterSourceHwctl                 SysLogConfigFilterSource = "hwctl"
 	SysLogConfigFilterSourceHwpd                  SysLogConfigFilterSource = "hwpd"
+	SysLogConfigFilterSourceICAP                  SysLogConfigFilterSource = "icap"
+	SysLogConfigFilterSourceIcrEventd             SysLogConfigFilterSource = "icr-eventd"
 	SysLogConfigFilterSourceIcrd                  SysLogConfigFilterSource = "icrd"
 	SysLogConfigFilterSourceIMAP                  SysLogConfigFilterSource = "imap"
+	SysLogConfigFilterSourceIP                    SysLogConfigFilterSource = "ip"
 	SysLogConfigFilterSourceIpfix                 SysLogConfigFilterSource = "ipfix"
 	SysLogConfigFilterSourceIpfixProxy            SysLogConfigFilterSource = "ipfix-proxy"
 	SysLogConfigFilterSourceIpfixirules           SysLogConfigFilterSource = "ipfixirules"
 	SysLogConfigFilterSourceIprepd                SysLogConfigFilterSource = "iprepd"
+	SysLogConfigFilterSourceIPs                   SysLogConfigFilterSource = "ips"
 	SysLogConfigFilterSourceIpsec                 SysLogConfigFilterSource = "ipsec"
+	SysLogConfigFilterSourceIpsecalg              SysLogConfigFilterSource = "ipsecalg"
 	SysLogConfigFilterSourceIsession              SysLogConfigFilterSource = "isession"
 	SysLogConfigFilterSourceIstatsd               SysLogConfigFilterSource = "istatsd"
 	SysLogConfigFilterSourceIvs                   SysLogConfigFilterSource = "ivs"
+	SysLogConfigFilterSourceKeymgmtd              SysLogConfigFilterSource = "keymgmtd"
 	SysLogConfigFilterSourceLacpd                 SysLogConfigFilterSource = "lacpd"
 	SysLogConfigFilterSourceLayer4                SysLogConfigFilterSource = "layer4"
 	SysLogConfigFilterSourceLibhal                SysLogConfigFilterSource = "libhal"
@@ -7998,20 +8036,29 @@ const (
 	SysLogConfigFilterSourceMdm                   SysLogConfigFilterSource = "mdm"
 	SysLogConfigFilterSourceMgmtAcld              SysLogConfigFilterSource = "mgmt-acld"
 	SysLogConfigFilterSourceMr                    SysLogConfigFilterSource = "mr"
+	SysLogConfigFilterSourceMrftrap               SysLogConfigFilterSource = "mrftrap"
+	SysLogConfigFilterSourceMrmqtt                SysLogConfigFilterSource = "mrmqtt"
 	SysLogConfigFilterSourceMrsip                 SysLogConfigFilterSource = "mrsip"
 	SysLogConfigFilterSourceMsgbusd               SysLogConfigFilterSource = "msgbusd"
 	SysLogConfigFilterSourceMysqlhad              SysLogConfigFilterSource = "mysqlhad"
 	SysLogConfigFilterSourceNatstatsd             SysLogConfigFilterSource = "natstatsd"
 	SysLogConfigFilterSourceNet                   SysLogConfigFilterSource = "net"
+	SysLogConfigFilterSourceNetflow               SysLogConfigFilterSource = "netflow"
+	SysLogConfigFilterSourceNetwork               SysLogConfigFilterSource = "network"
 	SysLogConfigFilterSourceNoSource              SysLogConfigFilterSource = "no-source"
+	SysLogConfigFilterSourceOauth                 SysLogConfigFilterSource = "oauth"
+	SysLogConfigFilterSourceOCSPResponder         SysLogConfigFilterSource = "ocsp-responder"
+	SysLogConfigFilterSourcePaa                   SysLogConfigFilterSource = "paa"
 	SysLogConfigFilterSourcePacketFilter          SysLogConfigFilterSource = "packet-filter"
 	SysLogConfigFilterSourcePccd                  SysLogConfigFilterSource = "pccd"
 	SysLogConfigFilterSourcePcp                   SysLogConfigFilterSource = "pcp"
 	SysLogConfigFilterSourcePEM                   SysLogConfigFilterSource = "pem"
 	SysLogConfigFilterSourcePfmand                SysLogConfigFilterSource = "pfmand"
 	SysLogConfigFilterSourcePgadmind              SysLogConfigFilterSource = "pgadmind"
+	SysLogConfigFilterSourcePhonehome             SysLogConfigFilterSource = "phonehome"
 	SysLogConfigFilterSourcePkcs11d               SysLogConfigFilterSource = "pkcs11d"
 	SysLogConfigFilterSourcePktclass              SysLogConfigFilterSource = "pktclass"
+	SysLogConfigFilterSourcePktfilter             SysLogConfigFilterSource = "pktfilter"
 	SysLogConfigFilterSourcePlugin                SysLogConfigFilterSource = "plugin"
 	SysLogConfigFilterSourcePolicy                SysLogConfigFilterSource = "policy"
 	SysLogConfigFilterSourcePop3                  SysLogConfigFilterSource = "pop3"
@@ -8035,6 +8082,7 @@ const (
 	SysLogConfigFilterSourceScriptd               SysLogConfigFilterSource = "scriptd"
 	SysLogConfigFilterSourceSCTP                  SysLogConfigFilterSource = "sctp"
 	SysLogConfigFilterSourceSdmd                  SysLogConfigFilterSource = "sdmd"
+	SysLogConfigFilterSourceService               SysLogConfigFilterSource = "service"
 	SysLogConfigFilterSourceSflow                 SysLogConfigFilterSource = "sflow"
 	SysLogConfigFilterSourceShell                 SysLogConfigFilterSource = "shell"
 	SysLogConfigFilterSourceShmmapd               SysLogConfigFilterSource = "shmmapd"
@@ -8063,6 +8111,7 @@ const (
 	SysLogConfigFilterSourceTclChecker            SysLogConfigFilterSource = "tcl-checker"
 	SysLogConfigFilterSourceTcpdump               SysLogConfigFilterSource = "tcpdump"
 	SysLogConfigFilterSourceTFTP                  SysLogConfigFilterSource = "tftp"
+	SysLogConfigFilterSourceTma                   SysLogConfigFilterSource = "tma"
 	SysLogConfigFilterSourceTMM                   SysLogConfigFilterSource = "tmm"
 	SysLogConfigFilterSourceTMMTCP                SysLogConfigFilterSource = "tmm-tcp"
 	SysLogConfigFilterSourceTmrouted              SysLogConfigFilterSource = "tmrouted"
@@ -8083,17 +8132,12 @@ const (
 	SysLogConfigFilterSourceXdb                   SysLogConfigFilterSource = "xdb"
 	SysLogConfigFilterSourceZfd                   SysLogConfigFilterSource = "zfd"
 	SysLogConfigFilterSourceZxfrd                 SysLogConfigFilterSource = "zxfrd"
-	SysLogConfigFilterSourceGpa                   SysLogConfigFilterSource = "gpa"
-	SysLogConfigFilterSourceCryptod               SysLogConfigFilterSource = "cryptod"
-	SysLogConfigFilterSourceIcrEventd             SysLogConfigFilterSource = "icr-eventd"
-	SysLogConfigFilterSourceIPs                   SysLogConfigFilterSource = "ips"
-	SysLogConfigFilterSourceDpi                   SysLogConfigFilterSource = "dpi"
 )
 
 // Known is true for a word that the catalogue has.
 func (word SysLogConfigFilterSource) Known() bool {
 	switch word {
-	case SysLogConfigFilterSourceAccesscontrol, SysLogConfigFilterSourceAccessperrequest, SysLogConfigFilterSourceAdapt, SysLogConfigFilterSourceAdfsProxy, SysLogConfigFilterSourceAlertd, SysLogConfigFilterSourceAll, SysLogConfigFilterSourceAPIProtection, SysLogConfigFilterSourceApmacl, SysLogConfigFilterSourceARP, SysLogConfigFilterSourceAuthz, SysLogConfigFilterSourceAutodiscd, SysLogConfigFilterSourceAutodosd, SysLogConfigFilterSourceAvr, SysLogConfigFilterSourceBased, SysLogConfigFilterSourceBcm56xxd, SysLogConfigFilterSourceBdosd, SysLogConfigFilterSourceBig3d, SysLogConfigFilterSourceBig3dshim, SysLogConfigFilterSourceBigd, SysLogConfigFilterSourceBigdb, SysLogConfigFilterSourceBigdbd, SysLogConfigFilterSourceBigpipe, SysLogConfigFilterSourceBigstart, SysLogConfigFilterSourceBp, SysLogConfigFilterSourceKeymgmtd, SysLogConfigFilterSourceCheckcert, SysLogConfigFilterSourceChmand, SysLogConfigFilterSourceCifs, SysLogConfigFilterSourceClusterd, SysLogConfigFilterSourceCoapi, SysLogConfigFilterSourceCommon, SysLogConfigFilterSourceCommonF5logging, SysLogConfigFilterSourceCommonFpdd, SysLogConfigFilterSourceConfigDB, SysLogConfigFilterSourceConnapi, SysLogConfigFilterSourceCs, SysLogConfigFilterSourceCssd, SysLogConfigFilterSourceCsyncd, SysLogConfigFilterSourceDaemon, SysLogConfigFilterSourceDebugd, SysLogConfigFilterSourceDeflate, SysLogConfigFilterSourceDevmgmtd, SysLogConfigFilterSourceDiameter, SysLogConfigFilterSourceDmon, SysLogConfigFilterSourceDosprotect, SysLogConfigFilterSourceDummy, SysLogConfigFilterSourceDwbld, SysLogConfigFilterSourceDynad, SysLogConfigFilterSourceEca, SysLogConfigFilterSourceEmAdmin, SysLogConfigFilterSourceEmAlert, SysLogConfigFilterSourceEmClientlib, SysLogConfigFilterSourceEmCommon, SysLogConfigFilterSourceEmDevice, SysLogConfigFilterSourceEmDiscovery, SysLogConfigFilterSourceEmFile, SysLogConfigFilterSourceEmLib, SysLogConfigFilterSourceEmReport, SysLogConfigFilterSourceEmStats, SysLogConfigFilterSourceEmSwim, SysLogConfigFilterSourceErrdefsd, SysLogConfigFilterSourceEventd, SysLogConfigFilterSourceEvrouted, SysLogConfigFilterSourceFflag, SysLogConfigFilterSourceFIPS, SysLogConfigFilterSourceFirewallFqdn, SysLogConfigFilterSourceFirewallNAT, SysLogConfigFilterSourceFix, SysLogConfigFilterSourceFTP, SysLogConfigFilterSourceGetDossier, SysLogConfigFilterSourceGtmd, SysLogConfigFilterSourceGtp, SysLogConfigFilterSourceGuestagentd, SysLogConfigFilterSourceHa, SysLogConfigFilterSourceHaTable, SysLogConfigFilterSourceHalmsg, SysLogConfigFilterSourceHclientd, SysLogConfigFilterSourceHornetLib, SysLogConfigFilterSourceHornetNest, SysLogConfigFilterSourceHornetNestFlowManager, SysLogConfigFilterSourceHornetNestUpdater, SysLogConfigFilterSourceHornetNeuronUpdater, SysLogConfigFilterSourceHornetServer, SysLogConfigFilterSourceHornetTextClient, SysLogConfigFilterSourceHostagentd, SysLogConfigFilterSourceHTTP, SysLogConfigFilterSourceHtconnector, SysLogConfigFilterSourceHwctl, SysLogConfigFilterSourceHwpd, SysLogConfigFilterSourceIcrd, SysLogConfigFilterSourceIMAP, SysLogConfigFilterSourceIpfix, SysLogConfigFilterSourceIpfixProxy, SysLogConfigFilterSourceIpfixirules, SysLogConfigFilterSourceIprepd, SysLogConfigFilterSourceIpsec, SysLogConfigFilterSourceIsession, SysLogConfigFilterSourceIstatsd, SysLogConfigFilterSourceIvs, SysLogConfigFilterSourceLacpd, SysLogConfigFilterSourceLayer4, SysLogConfigFilterSourceLibhal, SysLogConfigFilterSourceLind, SysLogConfigFilterSourceLldpd, SysLogConfigFilterSourceLocaldb, SysLogConfigFilterSourceLopd, SysLogConfigFilterSourceLSN, SysLogConfigFilterSourceLsnapi, SysLogConfigFilterSourceMamidbridged, SysLogConfigFilterSourceMap, SysLogConfigFilterSourceMapi, SysLogConfigFilterSourceMcp, SysLogConfigFilterSourceMcpd, SysLogConfigFilterSourceMcpdAPM, SysLogConfigFilterSourceMcpdASM, SysLogConfigFilterSourceMcpdCentmgmt, SysLogConfigFilterSourceMcpdClustering, SysLogConfigFilterSourceMcpdDev, SysLogConfigFilterSourceMcpdDpi, SysLogConfigFilterSourceMcpdFirewall, SysLogConfigFilterSourceMcpdFramework, SysLogConfigFilterSourceMcpdGTM, SysLogConfigFilterSourceMcpdIPs, SysLogConfigFilterSourceMcpdLTM, SysLogConfigFilterSourceMcpdNet, SysLogConfigFilterSourceMcpdPEM, SysLogConfigFilterSourceMcpdSys, SysLogConfigFilterSourceMcpdWam, SysLogConfigFilterSourceMcpdWoc, SysLogConfigFilterSourceMdm, SysLogConfigFilterSourceMgmtAcld, SysLogConfigFilterSourceMr, SysLogConfigFilterSourceMrsip, SysLogConfigFilterSourceMsgbusd, SysLogConfigFilterSourceMysqlhad, SysLogConfigFilterSourceNatstatsd, SysLogConfigFilterSourceNet, SysLogConfigFilterSourceNoSource, SysLogConfigFilterSourcePacketFilter, SysLogConfigFilterSourcePccd, SysLogConfigFilterSourcePcp, SysLogConfigFilterSourcePEM, SysLogConfigFilterSourcePfmand, SysLogConfigFilterSourcePgadmind, SysLogConfigFilterSourcePkcs11d, SysLogConfigFilterSourcePktclass, SysLogConfigFilterSourcePlugin, SysLogConfigFilterSourcePolicy, SysLogConfigFilterSourcePop3, SysLogConfigFilterSourcePortalAccess, SysLogConfigFilterSourcePPTP, SysLogConfigFilterSourceProbePlusplus, SysLogConfigFilterSourcePromptstatusd, SysLogConfigFilterSourceProvisioning, SysLogConfigFilterSourcePva, SysLogConfigFilterSourcePvad, SysLogConfigFilterSourceQkcloud, SysLogConfigFilterSourceRadius, SysLogConfigFilterSourceRamcache, SysLogConfigFilterSourceRba, SysLogConfigFilterSourceRewrite, SysLogConfigFilterSourceRTSP, SysLogConfigFilterSourceRules, SysLogConfigFilterSourceSaas, SysLogConfigFilterSourceSaspd, SysLogConfigFilterSourceScim, SysLogConfigFilterSourceScriptd, SysLogConfigFilterSourceSCTP, SysLogConfigFilterSourceSdmd, SysLogConfigFilterSourceSflow, SysLogConfigFilterSourceShell, SysLogConfigFilterSourceShmmapd, SysLogConfigFilterSourceSMTPs, SysLogConfigFilterSourceSNMP, SysLogConfigFilterSourceSod, SysLogConfigFilterSourceSpolicy, SysLogConfigFilterSourceSSL, SysLogConfigFilterSourceSSLC3d, SysLogConfigFilterSourceSSLCertificate, SysLogConfigFilterSourceSSLClientAuth, SysLogConfigFilterSourceSSLForwardProxy, SysLogConfigFilterSourceSSLHandshake, SysLogConfigFilterSourceSSLOrchestrator, SysLogConfigFilterSourceSSO, SysLogConfigFilterSourceStated, SysLogConfigFilterSourceStatsd, SysLogConfigFilterSourceStatusd, SysLogConfigFilterSourceStmm, SysLogConfigFilterSourceStpd, SysLogConfigFilterSourceSubagents, SysLogConfigFilterSourceSwg, SysLogConfigFilterSourceSyscall, SysLogConfigFilterSourceSystemCheck, SysLogConfigFilterSourceTamd, SysLogConfigFilterSourceTclChecker, SysLogConfigFilterSourceTcpdump, SysLogConfigFilterSourceTFTP, SysLogConfigFilterSourceTMM, SysLogConfigFilterSourceTMMTCP, SysLogConfigFilterSourceTmrouted, SysLogConfigFilterSourceTmsh, SysLogConfigFilterSourceTs, SysLogConfigFilterSourceTunnel, SysLogConfigFilterSourceUrlc, SysLogConfigFilterSourceUrldb, SysLogConfigFilterSourceUrldbmgrd, SysLogConfigFilterSourceVcmpd, SysLogConfigFilterSourceVdi, SysLogConfigFilterSourceVxland, SysLogConfigFilterSourceWebssh, SysLogConfigFilterSourceWebsso, SysLogConfigFilterSourceWocPlugin, SysLogConfigFilterSourceWrUrldbd, SysLogConfigFilterSourceXconfig, SysLogConfigFilterSourceXdb, SysLogConfigFilterSourceZfd, SysLogConfigFilterSourceZxfrd, SysLogConfigFilterSourceGpa, SysLogConfigFilterSourceCryptod, SysLogConfigFilterSourceIcrEventd, SysLogConfigFilterSourceIPs, SysLogConfigFilterSourceDpi:
+	case SysLogConfigFilterSourceAccesscontrol, SysLogConfigFilterSourceAccessperrequest, SysLogConfigFilterSourceAdapt, SysLogConfigFilterSourceAdfsProxy, SysLogConfigFilterSourceAlertd, SysLogConfigFilterSourceAll, SysLogConfigFilterSourceAPIProtection, SysLogConfigFilterSourceAPMWebsso, SysLogConfigFilterSourceApmacl, SysLogConfigFilterSourceARP, SysLogConfigFilterSourceAuthz, SysLogConfigFilterSourceAutodiscd, SysLogConfigFilterSourceAutodosd, SysLogConfigFilterSourceAvr, SysLogConfigFilterSourceBased, SysLogConfigFilterSourceBcm56xxd, SysLogConfigFilterSourceBdosd, SysLogConfigFilterSourceBig3d, SysLogConfigFilterSourceBig3dshim, SysLogConfigFilterSourceBigd, SysLogConfigFilterSourceBigdb, SysLogConfigFilterSourceBigdbd, SysLogConfigFilterSourceBigpipe, SysLogConfigFilterSourceBigstart, SysLogConfigFilterSourceBp, SysLogConfigFilterSourceCheckcert, SysLogConfigFilterSourceChmand, SysLogConfigFilterSourceCifs, SysLogConfigFilterSourceClusterd, SysLogConfigFilterSourceCoapi, SysLogConfigFilterSourceCommon, SysLogConfigFilterSourceCommonF5logging, SysLogConfigFilterSourceCommonFpdd, SysLogConfigFilterSourceConfigDB, SysLogConfigFilterSourceConnapi, SysLogConfigFilterSourceConnector, SysLogConfigFilterSourceCryptod, SysLogConfigFilterSourceCs, SysLogConfigFilterSourceCssd, SysLogConfigFilterSourceCsyncd, SysLogConfigFilterSourceDaemon, SysLogConfigFilterSourceDebugd, SysLogConfigFilterSourceDeflate, SysLogConfigFilterSourceDevmgmtd, SysLogConfigFilterSourceDiameter, SysLogConfigFilterSourceDmon, SysLogConfigFilterSourceDosprotect, SysLogConfigFilterSourceDpi, SysLogConfigFilterSourceDummy, SysLogConfigFilterSourceDwbld, SysLogConfigFilterSourceDynad, SysLogConfigFilterSourceDynconfd, SysLogConfigFilterSourceEca, SysLogConfigFilterSourceEmAdmin, SysLogConfigFilterSourceEmAlert, SysLogConfigFilterSourceEmClientlib, SysLogConfigFilterSourceEmCommon, SysLogConfigFilterSourceEmDevice, SysLogConfigFilterSourceEmDiscovery, SysLogConfigFilterSourceEmFile, SysLogConfigFilterSourceEmLib, SysLogConfigFilterSourceEmReport, SysLogConfigFilterSourceEmStats, SysLogConfigFilterSourceEmSwim, SysLogConfigFilterSourceErrdefsd, SysLogConfigFilterSourceEventd, SysLogConfigFilterSourceEvrouted, SysLogConfigFilterSourceF5APICom, SysLogConfigFilterSourceFflag, SysLogConfigFilterSourceFIPS, SysLogConfigFilterSourceFirewallFqdn, SysLogConfigFilterSourceFirewallNAT, SysLogConfigFilterSourceFix, SysLogConfigFilterSourceFlowspecd, SysLogConfigFilterSourceFTP, SysLogConfigFilterSourceGetDossier, SysLogConfigFilterSourceGpa, SysLogConfigFilterSourceGtmd, SysLogConfigFilterSourceGtp, SysLogConfigFilterSourceGuestagentd, SysLogConfigFilterSourceHa, SysLogConfigFilterSourceHaTable, SysLogConfigFilterSourceHalmsg, SysLogConfigFilterSourceHclientd, SysLogConfigFilterSourceHornetLib, SysLogConfigFilterSourceHornetNest, SysLogConfigFilterSourceHornetNestFlowManager, SysLogConfigFilterSourceHornetNestFlowMgr, SysLogConfigFilterSourceHornetNestUpdater, SysLogConfigFilterSourceHornetNeuronUpdater, SysLogConfigFilterSourceHornetServer, SysLogConfigFilterSourceHornetTextClient, SysLogConfigFilterSourceHostagentd, SysLogConfigFilterSourceHtconnector, SysLogConfigFilterSourceHTTP, SysLogConfigFilterSourceHwctl, SysLogConfigFilterSourceHwpd, SysLogConfigFilterSourceICAP, SysLogConfigFilterSourceIcrEventd, SysLogConfigFilterSourceIcrd, SysLogConfigFilterSourceIMAP, SysLogConfigFilterSourceIP, SysLogConfigFilterSourceIpfix, SysLogConfigFilterSourceIpfixProxy, SysLogConfigFilterSourceIpfixirules, SysLogConfigFilterSourceIprepd, SysLogConfigFilterSourceIPs, SysLogConfigFilterSourceIpsec, SysLogConfigFilterSourceIpsecalg, SysLogConfigFilterSourceIsession, SysLogConfigFilterSourceIstatsd, SysLogConfigFilterSourceIvs, SysLogConfigFilterSourceKeymgmtd, SysLogConfigFilterSourceLacpd, SysLogConfigFilterSourceLayer4, SysLogConfigFilterSourceLibhal, SysLogConfigFilterSourceLind, SysLogConfigFilterSourceLldpd, SysLogConfigFilterSourceLocaldb, SysLogConfigFilterSourceLopd, SysLogConfigFilterSourceLSN, SysLogConfigFilterSourceLsnapi, SysLogConfigFilterSourceMamidbridged, SysLogConfigFilterSourceMap, SysLogConfigFilterSourceMapi, SysLogConfigFilterSourceMcp, SysLogConfigFilterSourceMcpd, SysLogConfigFilterSourceMcpdAPM, SysLogConfigFilterSourceMcpdASM, SysLogConfigFilterSourceMcpdCentmgmt, SysLogConfigFilterSourceMcpdClustering, SysLogConfigFilterSourceMcpdDev, SysLogConfigFilterSourceMcpdDpi, SysLogConfigFilterSourceMcpdFirewall, SysLogConfigFilterSourceMcpdFramework, SysLogConfigFilterSourceMcpdGTM, SysLogConfigFilterSourceMcpdIPs, SysLogConfigFilterSourceMcpdLTM, SysLogConfigFilterSourceMcpdNet, SysLogConfigFilterSourceMcpdPEM, SysLogConfigFilterSourceMcpdSys, SysLogConfigFilterSourceMcpdWam, SysLogConfigFilterSourceMcpdWoc, SysLogConfigFilterSourceMdm, SysLogConfigFilterSourceMgmtAcld, SysLogConfigFilterSourceMr, SysLogConfigFilterSourceMrftrap, SysLogConfigFilterSourceMrmqtt, SysLogConfigFilterSourceMrsip, SysLogConfigFilterSourceMsgbusd, SysLogConfigFilterSourceMysqlhad, SysLogConfigFilterSourceNatstatsd, SysLogConfigFilterSourceNet, SysLogConfigFilterSourceNetflow, SysLogConfigFilterSourceNetwork, SysLogConfigFilterSourceNoSource, SysLogConfigFilterSourceOauth, SysLogConfigFilterSourceOCSPResponder, SysLogConfigFilterSourcePaa, SysLogConfigFilterSourcePacketFilter, SysLogConfigFilterSourcePccd, SysLogConfigFilterSourcePcp, SysLogConfigFilterSourcePEM, SysLogConfigFilterSourcePfmand, SysLogConfigFilterSourcePgadmind, SysLogConfigFilterSourcePhonehome, SysLogConfigFilterSourcePkcs11d, SysLogConfigFilterSourcePktclass, SysLogConfigFilterSourcePktfilter, SysLogConfigFilterSourcePlugin, SysLogConfigFilterSourcePolicy, SysLogConfigFilterSourcePop3, SysLogConfigFilterSourcePortalAccess, SysLogConfigFilterSourcePPTP, SysLogConfigFilterSourceProbePlusplus, SysLogConfigFilterSourcePromptstatusd, SysLogConfigFilterSourceProvisioning, SysLogConfigFilterSourcePva, SysLogConfigFilterSourcePvad, SysLogConfigFilterSourceQkcloud, SysLogConfigFilterSourceRadius, SysLogConfigFilterSourceRamcache, SysLogConfigFilterSourceRba, SysLogConfigFilterSourceRewrite, SysLogConfigFilterSourceRTSP, SysLogConfigFilterSourceRules, SysLogConfigFilterSourceSaas, SysLogConfigFilterSourceSaspd, SysLogConfigFilterSourceScim, SysLogConfigFilterSourceScriptd, SysLogConfigFilterSourceSCTP, SysLogConfigFilterSourceSdmd, SysLogConfigFilterSourceService, SysLogConfigFilterSourceSflow, SysLogConfigFilterSourceShell, SysLogConfigFilterSourceShmmapd, SysLogConfigFilterSourceSMTPs, SysLogConfigFilterSourceSNMP, SysLogConfigFilterSourceSod, SysLogConfigFilterSourceSpolicy, SysLogConfigFilterSourceSSL, SysLogConfigFilterSourceSSLC3d, SysLogConfigFilterSourceSSLCertificate, SysLogConfigFilterSourceSSLClientAuth, SysLogConfigFilterSourceSSLForwardProxy, SysLogConfigFilterSourceSSLHandshake, SysLogConfigFilterSourceSSLOrchestrator, SysLogConfigFilterSourceSSO, SysLogConfigFilterSourceStated, SysLogConfigFilterSourceStatsd, SysLogConfigFilterSourceStatusd, SysLogConfigFilterSourceStmm, SysLogConfigFilterSourceStpd, SysLogConfigFilterSourceSubagents, SysLogConfigFilterSourceSwg, SysLogConfigFilterSourceSyscall, SysLogConfigFilterSourceSystemCheck, SysLogConfigFilterSourceTamd, SysLogConfigFilterSourceTclChecker, SysLogConfigFilterSourceTcpdump, SysLogConfigFilterSourceTFTP, SysLogConfigFilterSourceTma, SysLogConfigFilterSourceTMM, SysLogConfigFilterSourceTMMTCP, SysLogConfigFilterSourceTmrouted, SysLogConfigFilterSourceTmsh, SysLogConfigFilterSourceTs, SysLogConfigFilterSourceTunnel, SysLogConfigFilterSourceUrlc, SysLogConfigFilterSourceUrldb, SysLogConfigFilterSourceUrldbmgrd, SysLogConfigFilterSourceVcmpd, SysLogConfigFilterSourceVdi, SysLogConfigFilterSourceVxland, SysLogConfigFilterSourceWebssh, SysLogConfigFilterSourceWebsso, SysLogConfigFilterSourceWocPlugin, SysLogConfigFilterSourceWrUrldbd, SysLogConfigFilterSourceXconfig, SysLogConfigFilterSourceXdb, SysLogConfigFilterSourceZfd, SysLogConfigFilterSourceZxfrd:
 		return true
 	}
 	return false
@@ -8212,8 +8256,8 @@ func (o SysLogRotate) Description() (string, error) { return text(o.node, "descr
 // IlxInclude returns ilx-include. ilx-include.
 func (o SysLogRotate) IlxInclude() (string, error) { return text(o.node, "ilx-include") }
 
-// IlxRotations returns ilx-rotations. ilx-rotations.
-func (o SysLogRotate) IlxRotations() (string, error) { return text(o.node, "ilx-rotations") }
+// IlxRotations returns ilx-rotations. ilx-rotations. Default: 10.
+func (o SysLogRotate) IlxRotations() (int64, error) { return integer(o.node, "ilx-rotations") }
 
 // IlxSchedule returns ilx-schedule. ilx-schedule.
 func (o SysLogRotate) IlxSchedule() (string, error) { return text(o.node, "ilx-schedule") }

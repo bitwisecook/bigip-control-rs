@@ -131,7 +131,7 @@ class ApAiProfile : public ::bigip::model::Typed<ApAiProfile> {
     /** encryption-key. */
     ::std::optional<::std::string> encryption_key() const { return text_("encryption-key"); }
     /** gui-advanced. */
-    ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    ::std::optional<bool> gui_advanced() const { return flag_("gui-advanced"); }
     /** hostname. */
     ::std::optional<::std::string> hostname() const { return text_("hostname"); }
     /** irules. */
@@ -350,7 +350,7 @@ class AtiProfile : public ::bigip::model::Typed<AtiProfile> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** gui-advanced. */
-    ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    ::std::optional<bool> gui_advanced() const { return flag_("gui-advanced"); }
     /** irules. */
     ::bigip::model::Links<::bigip::model::ltm::Rule> irules() const {
         return links_<::bigip::model::ltm::Rule>("irules");
@@ -765,6 +765,36 @@ catalogue_words(BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier) no
     return {{"body", "header", "skip"}};
 }
 
+/** The words of `flow-label` of `saas/bd/profile/mobile-protected-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class BdProfileMobileProtectedEndpointFlowLabel {
+    account_creation,     /**< `account-creation` */
+    add_to_cart,          /**< `add-to-cart` */
+    checkout,             /**< `checkout` */
+    flight_search,        /**< `flight-search` */
+    gift_card_validation, /**< `gift-card-validation` */
+    login,                /**< `login` */
+    login_mfa,            /**< `login-MFA` */
+    logout,               /**< `logout` */
+    money_transfer,       /**< `money-transfer` */
+    order_submit,         /**< `order-submit` */
+    password_reset,       /**< `password-reset` */
+    payment_billing,      /**< `payment-billing` */
+    product_search,       /**< `product-search` */
+    profile_update,       /**< `profile-update` */
+    profile_view,         /**< `profile-view` */
+    room_search,          /**< `room-search` */
+    token_refresh,        /**< `token-refresh` */
+    undefined,            /**< `undefined` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(BdProfileMobileProtectedEndpointFlowLabel) noexcept {
+    return {{"account-creation", "add-to-cart", "checkout", "flight-search", "gift-card-validation", "login",
+             "login-MFA", "logout", "money-transfer", "order-submit", "password-reset", "payment-billing",
+             "product-search", "profile-update", "profile-view", "room-search", "token-refresh", "undefined"}};
+}
+
 /** The words of `mitigation-action` of `saas/bd/profile/mobile-protected-endpoints`. A field gives them as a
  * bigip::model::Word. */
 enum class BdProfileMobileProtectedEndpointMitigationAction {
@@ -807,6 +837,10 @@ class BdProfileMobileProtectedEndpoint : public ::bigip::model::Typed<BdProfileM
     }
     /** endpoint. */
     ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    /** flow-label. */
+    ::std::optional<::bigip::model::Word<BdProfileMobileProtectedEndpointFlowLabel>> flow_label() const {
+        return word_<BdProfileMobileProtectedEndpointFlowLabel>("flow-label");
+    }
     /** get. */
     ::std::optional<bool> get() const { return flag_("get"); }
     /** host. */
@@ -817,7 +851,38 @@ class BdProfileMobileProtectedEndpoint : public ::bigip::model::Typed<BdProfileM
     }
     /** post. */
     ::std::optional<bool> post() const { return flag_("post"); }
+    /** put. */
+    ::std::optional<bool> put() const { return flag_("put"); }
 };
+
+/** The words of `flow-label` of `saas/bd/profile/protected-endpoints`. A field gives them as a bigip::model::Word. */
+enum class BdProfileProtectedEndpointFlowLabel {
+    account_creation,     /**< `account-creation` */
+    add_to_cart,          /**< `add-to-cart` */
+    checkout,             /**< `checkout` */
+    flight_search,        /**< `flight-search` */
+    gift_card_validation, /**< `gift-card-validation` */
+    login,                /**< `login` */
+    login_mfa,            /**< `login-MFA` */
+    logout,               /**< `logout` */
+    money_transfer,       /**< `money-transfer` */
+    order_submit,         /**< `order-submit` */
+    password_reset,       /**< `password-reset` */
+    payment_billing,      /**< `payment-billing` */
+    product_search,       /**< `product-search` */
+    profile_update,       /**< `profile-update` */
+    profile_view,         /**< `profile-view` */
+    room_search,          /**< `room-search` */
+    token_refresh,        /**< `token-refresh` */
+    undefined,            /**< `undefined` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(BdProfileProtectedEndpointFlowLabel) noexcept {
+    return {{"account-creation", "add-to-cart", "checkout", "flight-search", "gift-card-validation", "login",
+             "login-MFA", "logout", "money-transfer", "order-submit", "password-reset", "payment-billing",
+             "product-search", "profile-update", "profile-view", "room-search", "token-refresh", "undefined"}};
+}
 
 /** The words of `mitigation-action` of `saas/bd/profile/protected-endpoints`. A field gives them as a
  * bigip::model::Word. */
@@ -857,6 +922,10 @@ class BdProfileProtectedEndpoint : public ::bigip::model::Typed<BdProfileProtect
     ::std::optional<::std::string> block_response_name() const { return text_("block-response-name"); }
     /** endpoint. */
     ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    /** flow-label. */
+    ::std::optional<::bigip::model::Word<BdProfileProtectedEndpointFlowLabel>> flow_label() const {
+        return word_<BdProfileProtectedEndpointFlowLabel>("flow-label");
+    }
     /** get-document. */
     ::std::optional<bool> get_document() const { return flag_("get-document"); }
     /** get-xhr-or-fetch. */
@@ -970,7 +1039,7 @@ class CsdProfile : public ::bigip::model::Typed<CsdProfile> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** gui-advanced. */
-    ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    ::std::optional<bool> gui_advanced() const { return flag_("gui-advanced"); }
     /** irules. */
     ::bigip::model::Links<::bigip::model::ltm::Rule> irules() const {
         return links_<::bigip::model::ltm::Rule>("irules");

@@ -14,6 +14,7 @@
 #define TCL_THREADS 1
 #endif
 #include <tcl.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -188,6 +189,7 @@ int cmd_object_links(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_users(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_parts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_pair(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_variable(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Connections and drivers, in connection.c. */
 int cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

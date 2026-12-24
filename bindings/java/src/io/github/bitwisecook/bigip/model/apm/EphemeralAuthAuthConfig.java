@@ -81,8 +81,8 @@ public final class EphemeralAuthAuthConfig extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enforceLdapAuth() {
-        return readText("enforce-ldap-auth");
+    public Optional<Boolean> enforceLdapAuth() {
+        return readFlag("enforce-ldap-auth");
     }
 
     /**
@@ -92,8 +92,8 @@ public final class EphemeralAuthAuthConfig extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enforceRadiusAuth() {
-        return readText("enforce-radius-auth");
+    public Optional<Boolean> enforceRadiusAuth() {
+        return readFlag("enforce-radius-auth");
     }
 
     /**
@@ -114,7 +114,7 @@ public final class EphemeralAuthAuthConfig extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> oneTimeUsage() {
-        return readText("one-time-usage");
+    public Optional<Boolean> oneTimeUsage() {
+        return readFlag("one-time-usage");
     }
 }
