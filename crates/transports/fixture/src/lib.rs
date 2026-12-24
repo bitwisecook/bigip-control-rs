@@ -208,7 +208,8 @@ pub enum Point {
     /// delay. If the deadline of the call comes first, no reply comes.
     Delay(std::time::Duration),
     /// The device answers with this HTTP status and message, and applies
-    /// nothing. tmsh has no status, so it gives the message as an error.
+    /// nothing. tmsh has no status, so it gives the message as an error. Without
+    /// a message the body is empty, as for a REST service that starts.
     Reply(u16, &'static str),
     /// The device applies the request, and answers with this HTTP status and
     /// message. For tmsh, this is a failure of the REST utility that runs it.
@@ -2290,6 +2291,13 @@ impl HttpExchange for Device {
             Some(Point::BeforeSend) => return Err(not_sent("connection refused")),
             Some(Point::AfterSend) => {
                 return Err(lost_reply("the connection closed after the request"));
+            }
+            Some(Point::Reply(status, "")) => {
+                return Ok(HttpReply {
+                    status,
+                    headers: vec![],
+                    body: vec![],
+                });
             }
             Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}

@@ -716,12 +716,18 @@ impl Appliance {
         }
     }
 
-    /// The parent of each deleted object that a revert would give back without
-    /// some of its fields.
+    /// The parent of each object that has other values from it, or no longer
+    /// follows it, after a revert.
     fn parents_of(&self, call: &Call, baseline: &View, preview: &Preview) -> Vec<Observation> {
-        let keys: BTreeSet<_> = given_back(baseline, preview)
-            .into_iter()
-            .filter_map(|(object, _)| parents::parent(object))
+        let deleted = given_back(baseline, preview).into_iter();
+        let written = written_back(baseline, preview);
+        let followers = written.values().filter(|(object, _, fields)| {
+            !parents::followed(object, None, fields.iter().copied()).is_empty()
+        });
+        let keys: BTreeSet<_> = deleted
+            .map(|(object, _)| object)
+            .chain(followers.map(|(object, ..)| *object))
+            .filter_map(parents::parent)
             .filter(|key| baseline.observation(key).is_none())
             .collect();
         if keys.is_empty() {
@@ -770,6 +776,8 @@ impl Appliance {
             preview.irreversible.extend(lost);
             let inherited = inherited(baseline, &facts.parents, &preview);
             preview.warnings.extend(inherited);
+            let unfollowed = unfollowed(baseline, &facts.parents, &preview);
+            preview.warnings.extend(unfollowed);
         }
         preview
     }
@@ -1267,6 +1275,74 @@ fn given_back<'v>(
     deleted.collect()
 }
 
+/// Each object that exists now and that a revert writes: whether the change
+/// deletes it, and the fields that get their old values.
+fn written_back<'v>(
+    baseline: &'v View,
+    preview: &'v Preview,
+) -> BTreeMap<&'v ObjectRef, (&'v Observation, bool, Vec<&'v str>)> {
+    use bigip_planner::Change;
+    let mut out = BTreeMap::new();
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    for op in units.flat_map(|unit| &unit.operations) {
+        let Some(object) = baseline.observation(&op.target) else {
+            continue;
+        };
+        let fields: Vec<&str> = match (&op.inverse, op.field.as_deref()) {
+            (Change::Irreversible, _) => continue,
+            (Change::Create(fields), None) => fields.keys().map(AsRef::as_ref).collect(),
+            (_, Some(field)) => vec![field],
+            _ => continue,
+        };
+        let one = out.entry(&op.target).or_insert((object, false, vec![]));
+        one.1 |= op.change == Change::Delete;
+        one.2.extend(fields);
+    }
+    out
+}
+
+/// One warning for each profile that no longer follows its parent after a revert.
+fn unfollowed(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Problem> {
+    let mut out = Vec::new();
+    for (key, (object, is_deleted, fields)) in written_back(baseline, preview) {
+        let lost = Some(key.to_string().into_boxed_str());
+        if is_deleted && preview.irreversible.iter().any(|one| one.target == lost) {
+            continue;
+        }
+        let name = parents::parent(object);
+        let parent = known_parent(baseline, read, name.as_ref());
+        let fields = parents::followed(object, parent, fields);
+        if fields.is_empty() {
+            continue;
+        }
+        let what = if is_deleted {
+            format!("a revert of the delete of {key} makes each value an own one")
+        } else {
+            format!(
+                "a revert of the change of {key} makes the old value of {} an own one",
+                fields.join(", ")
+            )
+        };
+        let text =
+            format!("{what}, so the profile does not get a later change of its parent there");
+        let problem = Problem::new(Class::Unsupported, "bigip.preview.inherited", text);
+        out.push(problem.target(key.to_string()).operation("adaptor.preview"));
+    }
+    out
+}
+
+/// The parent with this name, if a read found it.
+fn known_parent<'v>(
+    baseline: &'v View,
+    read: &'v [Observation],
+    name: Option<&ObjectRef>,
+) -> Option<&'v Observation> {
+    let name = name?;
+    let own = baseline.observation(name);
+    own.or_else(|| read.iter().find(|one| one.key == *name))
+        .filter(|one| one.presence == bigip_object::Presence::Present)
+}
+
 /// One warning for each field that has the value of the parent after a revert, and
 /// one for each object whose parent is not known.
 fn inherited(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Problem> {
@@ -1284,11 +1360,7 @@ fn inherited(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Pr
             out.push(problem.target(key.to_string()).operation("adaptor.preview"));
         };
         let name = parents::parent(object);
-        let parent = name.as_ref().and_then(|name| {
-            let own = baseline.observation(name);
-            own.or_else(|| read.iter().find(|one| one.key == *name))
-        });
-        match parent.filter(|one| one.presence == bigip_object::Presence::Present) {
+        match known_parent(baseline, read, name.as_ref()) {
             Some(parent) => {
                 for (field, value) in
                     parents::inherited(object, parent, fields, Some(crate::schema()))

@@ -85,7 +85,7 @@ pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) 
             old.extend(new.clone());
         }
         _ => {
-            if field == ENTRIES {
+            if matches!(field, ENTRIES | "cert" | "key" | "chain") {
                 object.insert("inheritCertkeychain".into(), json!("false"));
             }
             object.insert(field.into(), new.clone());
@@ -135,13 +135,14 @@ fn complete_entries(profile: &mut Map<String, Value>) {
     }
 }
 
-/// Shows the list of options as a text, and ends the inheritance of the CA for a
+/// Shows the list of options as a sorted text, and ends the inheritance of the CA for a
 /// new profile with a CA of its own, also with the value `none`.
 fn complete_options(profile: &mut Map<String, Value>) {
     let text = match profile.get("tmOptions") {
         None => "{ dont-insert-empty-fragments no-tlsv1.3 }".to_owned(),
         Some(Value::Array(names)) => {
-            let names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            let mut names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            names.sort_unstable();
             format!("{{ {} }}", names.join(" "))
         }
         Some(_) => return,

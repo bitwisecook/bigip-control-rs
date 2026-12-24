@@ -36,7 +36,13 @@ const TASK: &str = "/mgmt/shared/declarative-onboarding/task";
 
 impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
     fn extension(&self, call: &Call) -> Result<Extension, Problem> {
-        let reply = self.onboarding_get(call, INFO)?;
+        let reply = self.onboarding_get(call, INFO).map_err(|mut problem| {
+            if problem.class == Class::NotFound {
+                problem.message =
+                    "Declarative Onboarding is not installed, or it still starts".into();
+            }
+            problem
+        })?;
         let parsed = || {
             let info = singleton(&reply)?;
             Some(Extension {

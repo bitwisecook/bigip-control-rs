@@ -547,11 +547,12 @@ fn a_refusal_of_the_next_driver_does_not_hide_the_policy() -> Result<(), Error> 
 /// and only that list is unread.
 #[test]
 fn a_missing_kind_of_part_does_not_make_the_policy_absent() -> Result<(), Error> {
-    for (route, device, adaptor) in carriers() {
+    let texts = ["", "Public URI path not registered"];
+    let cases = texts.map(|text| carriers().into_iter().map(move |carrier| (carrier, text)));
+    for ((route, device, adaptor), text) in cases.into_iter().flatten() {
         let east = adaptor.device("east-a")?;
         for _ in 0..2 {
-            let reply = Point::Reply(404, "Public URI path not registered");
-            device.fault_at("GET", "/wpid/host-names", reply);
+            device.fault_at("GET", "/wpid/host-names", Point::Reply(404, text));
         }
         let view = east.load(&Call::new(), Read::key(policy()))?;
         let found = view.observation(&policy()).unwrap();
