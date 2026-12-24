@@ -7,8 +7,9 @@
 use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
-use bigip_control::transport::Connection;
+use bigip_control::transport::{Connection, HttpRequest};
 use bigip_control::{Call, Error, ObjectRef, Value};
+use bigip_transport::HttpExchange as _;
 use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
 
@@ -1166,5 +1167,92 @@ fn a_waf_synchronisation_that_starts_after_the_preview_stops_the_commit() -> Res
         assert_eq!(error.problem().code, "bigip.copy.synchronised");
         assert_eq!(writes_of(&device), []);
     }
+    Ok(())
+}
+
+/// The request that makes the copy.
+const ACCESS_STAGE: (&str, &str) = ("PATCH", "/mgmt/tm/transaction/5");
+const WAF_STAGE: (&str, &str) = ("POST", "/mgmt/tm/asm/tasks/import-policy");
+
+/// Starts a change through a copy of an Access profile or of a WAF policy, and loses the
+/// reply to the request that makes the copy.
+fn lose_the_stage(
+    waf: bool,
+    point: Point,
+) -> Result<(Device, blocking::Adaptor, bigip_control::RunRef), Error> {
+    let device = Device::default();
+    let adaptor = open(&device)?;
+    let mut tx = adaptor.device("east-a")?.transaction(Some("copy"));
+    let (method, path) = if waf {
+        let fields = json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]});
+        device.add_waf_policy_at("wpid", WAF, &fields);
+        device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+        let policy = ObjectRef::new("asm/policy", WAF);
+        let mode = Value::Text("transparent".into());
+        tx.set(&policy, &["enforcement-mode"], mode);
+        tx.activation(&policy, bigip_control::Activation::Copy);
+        WAF_STAGE
+    } else {
+        device.add_access_profile(PROFILE, 4);
+        device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+        device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+        let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+        tx.set(&item, &["caption"], Value::Text("Begin".into()));
+        let profile = ObjectRef::new("apm/profile/access", PROFILE);
+        tx.activation(&profile, bigip_control::Activation::Copy);
+        ACCESS_STAGE
+    };
+    device.fault_at(method, path, point);
+    let Error::InDoubt(doubt) = tx.commit(&Call::new()).unwrap_err() else {
+        panic!("waf {waf} {point:?}: the reply was lost");
+    };
+    Ok((device, adaptor, doubt.run))
+}
+
+fn has_copy(device: &Device, waf: bool) -> bool {
+    let state = device.state();
+    if waf {
+        state.waf.by_id.len() > 1
+    } else {
+        state.access.len() > 1
+    }
+}
+
+/// An absent copy is proof only when the request that makes it can no longer take
+/// effect.
+#[test]
+fn an_absent_copy_stays_in_doubt_while_it_can_still_appear() -> Result<(), Error> {
+    let call = Call::new();
+    for waf in [false, true] {
+        let (device, adaptor, run) = lose_the_stage(waf, Point::AfterSend)?;
+        // The device forgets the transaction, as after a restart of its REST service.
+        let forget = HttpRequest::new("DELETE", ACCESS_STAGE.1);
+        device.exchange(&call, &forget)?;
+        adaptor.recover(&call)?;
+        let state = adaptor.run(&run.to_string())?.status()?.state;
+        assert_eq!(state, "in-doubt", "waf {waf}");
+        assert!(!has_copy(&device, waf), "waf {waf}");
+
+        let (device, adaptor, run) = lose_the_stage(waf, Point::AfterApply)?;
+        adaptor.recover(&call)?;
+        let state = adaptor.run(&run.to_string())?.status()?.state;
+        assert_ne!(state, "in-doubt", "waf {waf}");
+        assert_ne!(state, "not-committed", "waf {waf}");
+        assert!(has_copy(&device, waf), "waf {waf}");
+    }
+    Ok(())
+}
+
+/// The recovery deletes the open transaction before it makes the copy again, so the
+/// first request cannot take effect later.
+#[test]
+fn the_recovery_closes_the_open_transaction_of_an_access_copy() -> Result<(), Error> {
+    let (device, adaptor, run) = lose_the_stage(false, Point::AfterSend)?;
+    adaptor.recover(&Call::new())?;
+    let deleted = ("DELETE".to_owned(), ACCESS_STAGE.1.to_owned());
+    assert!(device.state().log.contains(&deleted));
+    let state = adaptor.run(&run.to_string())?.status()?.state;
+    assert_eq!(state, "committed");
+    assert_eq!(device.state().access.len(), 2, "the profile and one copy");
     Ok(())
 }

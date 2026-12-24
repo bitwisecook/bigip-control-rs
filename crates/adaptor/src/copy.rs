@@ -24,7 +24,9 @@ use serde_json::{Value as Json, json};
 
 use crate::codec::asm::AsmCodec;
 use crate::lock::GroupChange;
-use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
+use crate::port::{
+    Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit, epoch_now, next_check,
+};
 
 pub mod access;
 pub mod successor;
@@ -572,7 +574,13 @@ impl<X: HttpExchange> AsmCodec<X> {
     /// the source, then an import under the name of the copy. A copy that
     /// exists is the same content, so the stage is done.
     #[must_use]
-    pub fn stage_copy(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    pub fn stage_copy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
         let not_sent = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause,
@@ -627,29 +635,44 @@ impl<X: HttpExchange> AsmCodec<X> {
         };
         let renamed = rename(&document, &copy);
         let import = json!({"file": renamed, "fullPath": copy});
+        let receipt = Receipt::Apply {
+            owner: unit.key.clone(),
+            task: None,
+            active_before: None,
+            sent: true,
+            at: Some(epoch_now()),
+        };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return not_sent(cause);
+        }
+        let in_doubt = |cause| Outcome::InDoubt {
+            receipt: Some(receipt.clone()),
+            next_check: next_check(),
+            cause,
+        };
         match self.task(call, IMPORT_PATH, &import) {
             Ok(_) => match self.settle(call, &copy) {
-                Ok(()) => self.copy_outcome(call, &copy, attempt),
-                Err(cause) => Outcome::InDoubt {
-                    receipt: None,
-                    next_check: next_check(),
-                    cause,
-                },
+                Ok(()) => self.resolve_copy(call, &copy, attempt, None),
+                Err(cause) => in_doubt(cause),
             },
             Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
-            Err(cause) => Outcome::InDoubt {
-                receipt: None,
-                next_check: next_check(),
-                cause,
-            },
+            Err(cause) => in_doubt(cause),
         }
     }
 
-    /// The outcome of a stage from the policies that the service lists.
+    /// The outcome of a stage from the policies and the imports that the service
+    /// lists. With the receipt of an import that the service does not list, an
+    /// absent copy is no proof until the request can no longer arrive.
     #[must_use]
-    pub fn copy_outcome(&self, call: &Call, copy: &str, attempt: &str) -> Outcome {
+    pub fn resolve_copy(
+        &self,
+        call: &Call,
+        copy: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
         let in_doubt = |cause: Problem| Outcome::InDoubt {
-            receipt: None,
+            receipt: receipt.cloned(),
             next_check: next_check(),
             cause,
         };
@@ -658,15 +681,18 @@ impl<X: HttpExchange> AsmCodec<X> {
         let imports = self
             .driver()
             .get(call, &format!("{IMPORT_PATH}?%24select=id,fullPath,status"));
-        let running =
-            match &imports {
-                Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
-                    t["fullPath"].as_str() == Some(copy) && !crate::codec::asm::is_final(t)
-                }),
-                Err(cause) if bigip_driver_rest::is_absent(cause) => false,
-                Err(cause) => return in_doubt(cause.clone()),
-            };
-        if running {
+        let imports: Vec<bool> = match &imports {
+            Ok(tasks) => tasks["items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|task| task["fullPath"].as_str() == Some(copy))
+                .map(crate::codec::asm::is_final)
+                .collect(),
+            Err(cause) if bigip_driver_rest::is_absent(cause) => vec![],
+            Err(cause) => return in_doubt(cause.clone()),
+        };
+        if imports.contains(&false) {
             return in_doubt(
                 Problem::new(
                     Class::Unavailable,
@@ -681,19 +707,22 @@ impl<X: HttpExchange> AsmCodec<X> {
                 attempt: attempt.into(),
                 readback: bare(),
             },
-            Ok(None) => Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause: Problem::new(
-                    Class::Refused,
-                    "bigip.waf.copy",
-                    format!("the import ended, and {copy} does not exist"),
-                ),
+            Ok(None) => match receipt {
+                Some(Receipt::Apply { sent: true, at, .. })
+                    if imports.is_empty() && !crate::port::expired(*at) =>
+                {
+                    in_doubt(crate::port::possibly_delivered())
+                }
+                _ => Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause: Problem::new(
+                        Class::Refused,
+                        "bigip.waf.copy",
+                        format!("no import of {copy} runs, and the copy does not exist"),
+                    ),
+                },
             },
-            Err(cause) => Outcome::InDoubt {
-                receipt: None,
-                next_check: next_check(),
-                cause,
-            },
+            Err(cause) => in_doubt(cause),
         }
     }
 

@@ -1522,6 +1522,24 @@ pub(crate) fn commit_error(cause: Problem) -> Problem {
 /// limit of a path, after which no late commit of it can start.
 pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
 
+/// The time after the send of a commit when no transaction can still take
+/// effect: the idle limit of 120 s and then the execution limit of 300 s.
+pub(crate) const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
+
+/// Whether a request that was sent at this time can no longer take effect.
+pub(crate) fn expired(at: Option<u64>) -> bool {
+    at.is_some_and(|at| epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs()))
+}
+
+pub(crate) fn possibly_delivered() -> Problem {
+    Problem::new(
+        Class::Unavailable,
+        "bigip.commit.unknown",
+        "the commit was possibly delivered",
+    )
+    .delivered(bigip_call::Delivery::MaybeDelivered)
+}
+
 /// The wall-clock time in seconds since the epoch.
 pub(crate) fn epoch_now() -> u64 {
     SystemTime::now()
