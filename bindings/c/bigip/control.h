@@ -734,6 +734,14 @@ bigip_result bigip_transaction_forbid_irreversible(bigip_transaction *transactio
 /** Reads the footprint again and checks it. No effect. */
 bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const bigip_call *call,
                                        bigip_preview **preview, bigip_error **error);
+/**
+ * Finds the run that the request ID already has for the same change, such as one of an earlier
+ * process. It reads only the journal, so call it before bigip_transaction_load(). `run` is NULL if
+ * the journal has none. A found run is then also the run of the transaction. It fails with
+ * `bigip.request.reused` if the run has another device, owner or edits.
+ */
+bigip_result bigip_transaction_find_run(bigip_transaction *transaction, const bigip_call *call,
+                                        bigip_run **run, bigip_error **error);
 /** Qualifies, admits with the request ID, and gives the run without a wait. */
 bigip_result bigip_transaction_submit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_run **run, bigip_error **error);
