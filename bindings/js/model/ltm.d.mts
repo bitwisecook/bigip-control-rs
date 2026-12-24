@@ -6086,7 +6086,7 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Generic alert. Default: `enabled`. */
   get genericAlert(): boolean | null;
   /** Handshake timeout. */
-  get handshakeTimeout(): string | null;
+  get handshakeTimeout(): $kinds.Word<"indefinite"> | null;
   /** CA key chain comes from the parent. The device sets it. */
   get inheritCaCertkeychain(): string | null;
   /** Key chain comes from the parent. Default: `false`. The device sets it. */
@@ -6104,9 +6104,9 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Log level of handshake events. */
   get logSslHandshakeEvents(): string | null;
   /** Maximum active handshakes. Default: `0`. */
-  get maxActiveHandshakes(): string | null;
+  get maxActiveHandshakes(): $kinds.Word<"indefinite"> | null;
   /** Maximum renegotiations of the profile each minute. Default: `0`. */
-  get maxAggregateRenegotiationPerMinute(): string | null;
+  get maxAggregateRenegotiationPerMinute(): $kinds.Word<"indefinite"> | null;
   /** Maximum renegotiations of a connection each minute. Default: `5`. */
   get maxRenegotiationsPerMinute(): number | null;
   /** Maximum record size. */
@@ -6122,17 +6122,17 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Client certificate. Default: `ignore`. */
   get peerCertMode(): $kinds.Word<"ignore" | "request" | "require"> | null;
   /** Timeout when the peer does not renegotiate. Default: `10`. */
-  get peerNoRenegotiateTimeout(): string | null;
+  get peerNoRenegotiateTimeout(): $kinds.Word<"indefinite"> | null;
   /** Proxy SSL. Default: `disabled`. */
   get proxySsl(): boolean | null;
   /** Proxy SSL passthrough. Default: `disabled`. */
   get proxySslPassthrough(): boolean | null;
   /** Maximum record delay of a renegotiation. */
-  get renegotiateMaxRecordDelay(): string | null;
+  get renegotiateMaxRecordDelay(): $kinds.Word<"indefinite"> | null;
   /** Renegotiation period. */
-  get renegotiatePeriod(): string | null;
+  get renegotiatePeriod(): $kinds.Word<"indefinite"> | null;
   /** Renegotiation size in megabytes. */
-  get renegotiateSize(): string | null;
+  get renegotiateSize(): $kinds.Word<"indefinite"> | null;
   /** Renegotiation. */
   get renegotiation(): boolean | null;
   /** Client certificate stays in the session. Default: `true`. */
@@ -6262,7 +6262,7 @@ export interface ProfileClientSslFields {
   /** Generic alert. Default: `enabled`. */
   genericAlert?: boolean;
   /** Handshake timeout. */
-  handshakeTimeout?: string;
+  handshakeTimeout?: $kinds.Word<"indefinite">;
   /** Log publisher. */
   logPublisher?: $kinds.LinkInput<"sys/log-config/publisher">;
   /** Log level of delegation events. */
@@ -6274,9 +6274,9 @@ export interface ProfileClientSslFields {
   /** Log level of handshake events. */
   logSslHandshakeEvents?: string;
   /** Maximum active handshakes. Default: `0`. */
-  maxActiveHandshakes?: string;
+  maxActiveHandshakes?: $kinds.Word<"indefinite">;
   /** Maximum renegotiations of the profile each minute. Default: `0`. */
-  maxAggregateRenegotiationPerMinute?: string;
+  maxAggregateRenegotiationPerMinute?: $kinds.Word<"indefinite">;
   /** Maximum renegotiations of a connection each minute. Default: `5`. */
   maxRenegotiationsPerMinute?: number | bigint;
   /** Maximum record size. */
@@ -6292,17 +6292,17 @@ export interface ProfileClientSslFields {
   /** Client certificate. Default: `ignore`. */
   peerCertMode?: "ignore" | "request" | "require";
   /** Timeout when the peer does not renegotiate. Default: `10`. */
-  peerNoRenegotiateTimeout?: string;
+  peerNoRenegotiateTimeout?: $kinds.Word<"indefinite">;
   /** Proxy SSL. Default: `disabled`. */
   proxySsl?: boolean;
   /** Proxy SSL passthrough. Default: `disabled`. */
   proxySslPassthrough?: boolean;
   /** Maximum record delay of a renegotiation. */
-  renegotiateMaxRecordDelay?: string;
+  renegotiateMaxRecordDelay?: $kinds.Word<"indefinite">;
   /** Renegotiation period. */
-  renegotiatePeriod?: string;
+  renegotiatePeriod?: $kinds.Word<"indefinite">;
   /** Renegotiation size in megabytes. */
-  renegotiateSize?: string;
+  renegotiateSize?: $kinds.Word<"indefinite">;
   /** Renegotiation. */
   renegotiation?: boolean;
   /** Client certificate stays in the session. Default: `true`. */
@@ -10334,7 +10334,7 @@ export class Virtual extends $kinds.KindObject<
   /** The full path that `lastHopPool` gives, also if the load did not read the object. */
   get lastHopPoolName(): string | null;
   /** Mask. Address mask for matching a network virtual destination. */
-  get mask(): string | null;
+  get mask(): $kinds.Word<"any" | "any6"> | null;
   /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
   get mirror(): boolean | null;
   /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
@@ -10514,7 +10514,7 @@ export interface VirtualFields {
   /** Last hop pool. Pool of last-hop routers used for reply traffic. */
   lastHopPool?: $kinds.LinkInput<"ltm/pool">;
   /** Mask. Address mask for matching a network virtual destination. */
-  mask?: string;
+  mask?: $kinds.Word<"any" | "any6">;
   /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
   mirror?: boolean;
   /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */

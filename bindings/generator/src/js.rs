@@ -276,11 +276,19 @@ struct Types<'i> {
     unions: BTreeMap<String, String>,
 }
 
-/// The words of a field as a union of texts, if an edit accepts no other.
+/// The words of a text field as a union of texts. A field that accepts other
+/// values can have `none` beside them, and that word helps nobody.
 fn words(field: &Field) -> Option<String> {
-    let words = &field.words;
-    let known = words.closed && words.switch().is_none();
-    known.then(|| union(words.known.iter().map(|word| quote(word))))
+    let known = field.words.known.iter().map(|word| &**word);
+    let words = known.filter(|word| field.words.closed || *word != "none");
+    let words = union(words.map(quote));
+    (!words.is_empty()).then_some(words)
+}
+
+/// The type of a text that can also be a word that the catalogue does not
+/// have. An editor still suggests the known words.
+fn open_words(field: &Field) -> String {
+    words(field).map_or_else(|| "string".into(), |words| format!("$kinds.Word<{words}>"))
 }
 
 fn union(members: impl Iterator<Item = String>) -> String {
@@ -342,8 +350,7 @@ impl Types<'_> {
             }
             Form::Monitors => format!("$kinds.MonitorRule<{}>", self.target(kind, field)),
             Form::Endpoint => "$kinds.Endpoint".into(),
-            _ => words(field)
-                .map_or_else(|| "string".into(), |words| format!("$kinds.Word<{words}>")),
+            _ => open_words(field),
         };
         format!("{value} | null")
     }
@@ -378,7 +385,8 @@ impl Types<'_> {
             Form::Links => format!("$kinds.LinksInput<{}>", kinds(self)),
             Form::Monitors => "$kinds.MonitorRule | string".into(),
             Form::Endpoint => "$kinds.Endpoint | string".into(),
-            _ => words(field).unwrap_or_else(|| "string".into()),
+            _ if field.words.closed => words(field).unwrap_or_else(|| "string".into()),
+            _ => open_words(field),
         }
     }
 
