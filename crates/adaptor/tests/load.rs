@@ -6,12 +6,14 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
+use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
+use bigip_planner::{Edit, FieldPath};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -1117,10 +1119,21 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         "ltm/persistence/persist-records",
         "ltm/profile/ramcache",
         "ltm/profile/wa-cache",
+        "sys/clock",
+        "sys/connection",
+        "sys/console",
     ] {
         let refused = kinds(&Read::kind(kind)).unwrap_err();
         assert_eq!(refused.code, "bigip.load.runtime", "{kind}");
         assert_eq!(refused.class, Class::Unsupported);
+        let key = ObjectRef::new(kind, "");
+        let edit = Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["idle-timeout"]),
+            value: 300.into(),
+        };
+        let preview = preview(&BTreeMap::new(), &[edit], None);
+        assert_eq!(preview.blockers[0].code, "bigip.load.runtime", "{kind}");
     }
     let plan = ReadPlan {
         kinds: [Kind::new("ltm profile *")].into(),

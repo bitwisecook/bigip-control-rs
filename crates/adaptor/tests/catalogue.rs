@@ -44,6 +44,12 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
     for kind in [
         "analytics/asm-cpu/report",
         "ltm/persistence/persist-records",
+        "cli/version",
+        "sys/clock",
+        "sys/connection",
+        "sys/console",
+        "sys/disk/directory",
+        "sys/fix-connection",
     ] {
         assert!(!kinds.contains_key(kind), "{kind}");
     }

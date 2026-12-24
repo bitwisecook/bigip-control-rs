@@ -429,6 +429,9 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 /// property that is read only in tmsh (WB-085). A create gives each again.
 #[must_use]
 pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    if is_read_only(kind, name) {
+        return true;
+    }
     let text = match state {
         FieldState::Opaque(text)
         | FieldState::Known {
@@ -439,23 +442,8 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     };
     match name {
         crate::iapps::OWNER => text == "none",
-        // The name of the object has it.
-        "partition" | "tm-partition" => true,
-        "creation-time"
-        | "creationTime"
-        | "last-modified-time"
-        | "lastModifiedTime"
-        | "syn-cookie-status"
-        | "synCookieStatus"
-        | "traffic-acceleration-status"
-        | "vs-index"
-        | "vsIndex" => kind.path() == "ltm/virtual",
-        "inherit-ca-certkeychain" | "inherit-certkeychain" => {
-            kind.path() == "ltm/profile/client-ssl"
-        }
-        "app-project" | "appProject" => kind.path() == "ltm/rule",
-        "status" | "last-modified" | "lastModified" | "references" | "draft-copy"
-        | "published-copy" => kind.path() == "ltm/policy",
+        // tmsh lists this word and refuses it in a create.
+        "compatibility" => kind.path() == "ltm/monitor/https" && text == "none",
         "hints" => kind.path() == "ltm/policy" && text == "none",
         "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
         // The field `snat` has the whole translation.
@@ -464,6 +452,66 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
         }
         _ => false,
     }
+}
+
+/// The value of a list or of a block that the catalogue does not describe, if a
+/// create takes it back. The lab has tested each one.
+pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
+    let words = || text.split_whitespace();
+    match (kind.path().as_str(), name) {
+        _ if text == "none" => None,
+        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
+        | ("ltm/profile/http", "encrypt-cookies" | "encryptCookies") => {
+            let names = words().filter(|word| !matches!(*word, "{" | "}"));
+            Some(Value::List(names.map(Value::from).collect()))
+        }
+        ("ltm/profile/http", "enforcement") => {
+            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        }
+        _ => None,
+    }
+}
+
+/// Whether tmsh gave a list or a block for an option of a profile. A create could
+/// need another form.
+pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+}
+
+/// Whether tmsh refuses the property in a create of this kind as read only, or
+/// the reference says that the system sets it.
+fn is_read_only(kind: &Kind, name: &str) -> bool {
+    // The name of the object has its partition.
+    if matches!(name, "partition" | "tm-partition") {
+        return true;
+    }
+    let names: &[&str] = match kind.path().as_str() {
+        "ltm/profile/client-ssl" => &["inherit-ca-certkeychain", "inherit-certkeychain"],
+        "ltm/policy" => &[
+            "status",
+            "last-modified",
+            "lastModified",
+            "references",
+            "draft-copy",
+            "published-copy",
+        ],
+        "ltm/rule" => &["app-project", "appProject"],
+        "ltm/virtual" => &[
+            "creation-time",
+            "creationTime",
+            "last-modified-time",
+            "lastModifiedTime",
+            "syn-cookie-status",
+            "synCookieStatus",
+            "traffic-acceleration-status",
+            "vs-index",
+            "vsIndex",
+        ],
+        "net/self" => &["floating", "inherited-traffic-group", "unit"],
+        "net/vlan" => &["fwd-mode", "fwdMode", "if-index"],
+        _ => &[],
+    };
+    names.contains(&name)
 }
 
 /// Whether an entry is also in a text field of its owner, so that the owner gives
@@ -521,7 +569,9 @@ pub(crate) fn needed_by_rules(
         .all(|word| match (name, word) {
             ("controls", "asm") => has(&actions, &|word| word == "asm"),
             ("controls", "forwarding") => has(&actions, &|word| word == "forward"),
-            ("requires", "http") => has(&conditions, &http) || has(&actions, &http),
+            ("requires", "http") => {
+                has(&conditions, &http) || has(&actions, &|word| http(word) || word == "forward")
+            }
             _ => false,
         });
     Some(known)

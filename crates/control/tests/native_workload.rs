@@ -3562,7 +3562,7 @@ fn an_https_application_is_made_changed_and_reverted() {
         tx.load(&call).unwrap();
         tx
     };
-    let mut made = run(HTTPS_APPLICATION, "https").commit(&call).unwrap();
+    let made = run(HTTPS_APPLICATION, "https").commit(&call).unwrap();
     assert!(made.is_committed());
     assert_eq!(
         fixture.virtual_profiles("/P/shop"),
@@ -3604,11 +3604,7 @@ fn an_https_application_is_made_changed_and_reverted() {
     assert_eq!(side("/Common/tcp").as_deref(), Some("all"));
     assert_eq!(run(HTTPS_APPLICATION, "https-reverted").preview().units, []);
 
-    // The delete also removes the profile that the device added, and no create
-    // gives that back, so the revert needs the word of the program.
-    let refused = made.revert(&call).unwrap_err().to_string();
-    assert!(refused.contains("cannot be undone"), "{refused}");
-    made.accept_irreversible();
+    // The delete also removes the profile that the device added.
     assert!(made.revert(&call).unwrap().is_committed());
     let state = fixture.state();
     assert!(

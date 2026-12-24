@@ -157,10 +157,16 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
-/// Gives the parent of a profile or a monitor its full name. The catalogue has it
-/// as text for most kinds. In the root folder, tmsh leaves `/Common` out.
+/// Gives the parent of a profile or a monitor, and the strategy of an LTM policy, its
+/// full name. The catalogue has it as text for most kinds. In the root folder, tmsh
+/// leaves `/Common` out.
 fn full_parent(input: &mut Input, folder: &str) {
-    let Some(parent) = input.words.get_mut("defaults-from") else {
+    let field = if crate::codec::ltm_policy::is_policy(&input.kind) {
+        crate::codec::ltm_policy::STRATEGY
+    } else {
+        "defaults-from"
+    };
+    let Some(parent) = input.words.get_mut(field) else {
         return;
     };
     if parent.starts_with('/') || matches!(&**parent, "" | "none") {
@@ -317,6 +323,10 @@ impl<C: TmshCarrier> crate::codec::zonerunner::Shell for ViaTmsh<'_, C> {
             exit: status.trim().parse().ok(),
         })
     }
+}
+
+fn goes_whole(op: &Operation) -> bool {
+    op.target.parent.is_none() && op.change == Change::Delete
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
@@ -1224,7 +1234,7 @@ fn flag_word(
 
 /// The setting that a change of one field of a new or an old object writes: its
 /// name and its text.
-fn tmsh_setting(
+pub(super) fn tmsh_setting(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
@@ -1236,6 +1246,9 @@ fn tmsh_setting(
     }
     if let Some(word) = flag_word(kind, key, name, change) {
         return word;
+    }
+    if let Some(setting) = crate::codec::blocks::tmsh_setting(kind, name, change) {
+        return Ok(setting);
     }
     let value = tmsh_change(kind, key, name, change)?;
     Ok(crate::codec::node::tmsh_setting(kind, name, &value)
@@ -1719,8 +1732,11 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             Some(stanza) => vec![Step::TmshMerge { stanza }],
             None => object_steps(object, &ops)?,
         };
+        // The delete of an object takes its parts with it, in one command.
+        let whole = ops.iter().any(|op| goes_whole(op));
         let mut needs: Vec<Need> = ops
             .iter()
+            .filter(|op| !whole || goes_whole(op))
             .map(|op| Need {
                 kind: crate::codec::recorded_kind(op),
                 operation: operation_name(op).into(),

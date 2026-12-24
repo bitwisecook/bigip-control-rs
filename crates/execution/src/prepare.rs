@@ -280,7 +280,8 @@ impl Executor<'_> {
     /// Removes what each committed unit of the prepare staged, the last
     /// first, when the switch has not committed. A run of one apply cycle has no
     /// switch, and only its drafts go. A removal that fails leaves a copy that no
-    /// traffic uses: the abort goes on.
+    /// traffic uses: the abort goes on, and the run records a draft that stays, so
+    /// that a recovery removes it.
     fn unstage(
         call: &Call,
         shared: &Mutex<RunRecord>,
@@ -302,10 +303,69 @@ impl Executor<'_> {
         };
         for unit in units.iter().rev() {
             for one in unit.each() {
-                let _ = tx.unstage(call, one);
+                if tx.unstage(call, one).is_err() && bigip_adaptor::copy::made_draft(one).is_some()
+                {
+                    shared.lock().map_err(store_problem)?.draft_left = true;
+                }
             }
         }
         Ok(())
+    }
+
+    /// Each committed unit that made a draft, with the unit that publishes it, which
+    /// can be a part of the switch.
+    fn draft_units(record: &RunRecord) -> Result<Vec<(Unit, Unit)>, Problem> {
+        let units: Vec<Unit> = record
+            .units
+            .iter()
+            .map(Unit::from_json)
+            .collect::<Result<_, _>>()?;
+        let (done, later) = units.split_at(record.done.min(units.len()));
+        let publishes = |unit: &Unit| unit.needs.iter().any(|need| need.operation == "publish");
+        let made = done.iter().flat_map(Unit::each);
+        Ok(made
+            .filter(|unit| bigip_adaptor::copy::made_draft(unit).is_some())
+            .filter_map(|made| {
+                let mut later = later.iter().flat_map(Unit::each);
+                let publish = later.find(|unit| unit.key == made.key && publishes(unit))?;
+                Some((made.clone(), publish.clone()))
+            })
+            .collect())
+    }
+
+    /// Removes the draft that a stopped run could not remove. A draft that another
+    /// writer changed stays, and the record says so.
+    pub(crate) fn remove_left_draft(
+        &self,
+        call: &Call,
+        run: &bigip_call::RunRef,
+    ) -> Result<Option<RunRecord>, Problem> {
+        let record = self.status(run)?;
+        let guard = self.execution_guard(call, &record)?;
+        let mut record = self.status(run)?;
+        if !record.draft_left {
+            return Ok(None);
+        }
+        self.check_unsettled(call, &record, &guard)?;
+        let Some(writes) = self.appliance.writes() else {
+            return Ok(None);
+        };
+        let source = writes.source.as_ref();
+        let mut end = "a recovery removed the draft of this run";
+        for (made, publish) in Self::draft_units(&record)? {
+            match bigip_adaptor::copy::own_draft(source, call, &made, &publish)? {
+                Some(true) => writes.transactions.unstage(call, &made)?,
+                Some(false) => end = "another writer changed the draft of this run, so it stays",
+                None => {}
+            }
+        }
+        record.draft_left = false;
+        if let Some((_, message)) = &mut record.cause {
+            let said = message.rsplit_once("; the draft of this run");
+            *message = format!("{}; {end}", said.map_or(&**message, |(said, _)| said));
+        }
+        self.store.put(&record)?;
+        Ok(Some(record))
     }
 
     /// Rechecks cleanup for a stopped preparation that never applied a unit.

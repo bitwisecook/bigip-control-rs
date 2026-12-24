@@ -1301,6 +1301,22 @@ fn restorable(
             }
             continue;
         }
+        // The catalogue describes some lists as text.
+        let text = match state {
+            FieldState::Opaque(text)
+            | FieldState::Known {
+                value: Value::Text(text),
+                origin: Origin::Explicit,
+            } => Some(&**text),
+            _ => None,
+        };
+        if let Some(value) = text.and_then(|text| parts::block(&key.kind, name, text)) {
+            fields.insert(name.clone(), value);
+            continue;
+        }
+        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, text)) {
+            return Err(format!("{name} has a list that a create cannot give back"));
+        }
         match state {
             FieldState::Known {
                 value,

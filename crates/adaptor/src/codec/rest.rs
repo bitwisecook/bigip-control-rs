@@ -676,12 +676,7 @@ fn check_page(kind: &Kind, reply: &Json) -> Result<(), Problem> {
     let fits = match reply["kind"].as_str() {
         Some(native) if native == exact => true,
         Some(native) if own && native.ends_with("stats") => {
-            return Err(Problem::new(
-                Class::Unsupported,
-                "bigip.load.runtime",
-                format!("{kind} has records of the running system, and no configuration"),
-            )
-            .operation("adaptor.load"));
+            return Err(crate::codec::no_configuration(kind).operation("adaptor.load"));
         }
         Some(native) => own && native.ends_with("collectionstate"),
         // `cloud services iapp` gives a list without a type and a link.
@@ -1085,6 +1080,9 @@ pub(crate) fn rest_field(
     }
     if let Some(property) = crate::codec::node::rest_property(kind, key, name, change) {
         return property;
+    }
+    if let Some(value) = crate::codec::blocks::rest_value(kind, name, change) {
+        return Ok((name.to_owned(), value));
     }
     Ok((
         rest_name_of(kind, name),
