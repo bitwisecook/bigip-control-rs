@@ -486,7 +486,7 @@ where
 }
 
 /// The value of an edit of a list whose items can also be words.
-#[allow(dead_code, reason = "a catalogue can have no such field to edit")]
+#[expect(dead_code, reason = "no kind has such a field to edit yet")]
 pub(crate) fn items<'s, T: ToString>(
     values: impl IntoIterator<Item = impl Into<OrKeyword<'s, T>>>,
 ) -> Value {

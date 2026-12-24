@@ -575,6 +575,7 @@ pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
         .ok_or_else(refuse)
 }
 
+#[expect(clippy::too_many_lines, reason = "one case for each form")]
 fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {
     if secret::is_secret_field(&field.name) {
         return Err(invalid(format!("{} requires a secret token", field.name)));

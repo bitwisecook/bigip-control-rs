@@ -739,6 +739,7 @@ fn partition(input: &Input) -> FieldState {
 }
 
 /// The observation of one native record and its parts.
+#[expect(clippy::too_many_lines, reason = "one step for each source of a field")]
 fn observe(
     authority: &str,
     key: &ObjectRef,

@@ -83,8 +83,7 @@ fn full(interface: &Interface, kind: &Kind) -> String {
         .modules
         .iter()
         .find(|module| module.name == kind.module)
-        .map(namespace)
-        .unwrap_or_default();
+        .map_or_default(namespace);
     format!("::bigip::model::{module}::{}", kind.class(CPP))
 }
 

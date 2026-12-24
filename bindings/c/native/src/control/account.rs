@@ -99,7 +99,7 @@ pub extern "C" fn bigip_access_read(
             for (partition, role) in &found.roles {
                 access.rows.push(PartitionRole {
                     partition: lend(&partition.to_string()),
-                    role: lend(&role.to_string()),
+                    role: lend(role.as_ref()),
                 });
             }
             access.sees_all_partitions = found.sees_all_partitions();

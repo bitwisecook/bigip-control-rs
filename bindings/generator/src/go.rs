@@ -354,6 +354,7 @@ impl<'i> Source<'i> {
         );
     }
 
+    #[expect(clippy::too_many_lines, reason = "one case for each shape")]
     fn setter(&mut self, class: &str, kind: &Kind, field: &Field) {
         let id = &*field.id;
         let shape = field.shape();
