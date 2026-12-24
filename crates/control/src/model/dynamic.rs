@@ -33,6 +33,16 @@ impl<'v> Followed<'v> {
     }
 }
 
+/// The name of a reason, the same in every binding.
+#[must_use]
+pub const fn reason_name(reason: Reason) -> &'static str {
+    match reason {
+        Reason::NotConfigured => "not-configured",
+        Reason::NotFound => "not-found",
+        Reason::NotLoaded => "not-loaded",
+    }
+}
+
 /// The value of a field, or `None` for a field that is not set.
 ///
 /// # Errors

@@ -111,6 +111,8 @@ pub fn pool(path: &str) -> ObjectRef {
 /// The transports: the interface of each one, and a module for each
 /// implementation.
 pub mod transport {
+    #[doc(hidden)]
+    pub use crate::connection::Carries;
     pub use crate::connection::Connection;
     #[doc(inline)]
     pub use bigip_transport::*;

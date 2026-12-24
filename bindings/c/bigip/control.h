@@ -239,6 +239,9 @@ bigip_result bigip_driver_archive(const bigip_connection *connection, bigip_driv
 bigip_result bigip_driver_archive_with_options(const bigip_connection *connection, const char *format,
                                                const bigip_secret_token *passphrase,
                                                bigip_driver **driver, bigip_error **error);
+/** The driver that suits a connection: iControl REST for HTTPS, tmsh for a shell and the archive
+ *  driver for a file. */
+bigip_result bigip_driver_of(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /** The tmui driver over an HTTPS connection. Give it to a driver with bigip_driver_set_tmui(). */
 bigip_result bigip_driver_tmui(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /**
@@ -391,6 +394,9 @@ typedef struct {
     size_t follow_count; /**< Number of link paths. */
     bool whole; /**< The account sees every partition, so a missing object is absent. */
     const bigip_call *call; /**< The call of the wait, or NULL. */
+    const char *const *kinds; /**< Every object of each of these kinds too. */
+    size_t kind_count; /**< Number of kinds. */
+    bool partial; /**< Keep the load if the device refuses a kind. See bigip_view_refused_at(). */
 } bigip_load_options;
 
 /**
@@ -399,6 +405,15 @@ typedef struct {
  */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
+/** Reads the version and the build as JSON. It is one small read, so it also shows if the device
+ *  answers. An archive fails. Free the result with bigip_text_free(). */
+bigip_result bigip_device_identity(const bigip_device *device, const bigip_call *call, char **json,
+                                   bigip_error **error);
+/** Reads what the account of the first connection can see, as JSON: account, shell, roles by
+ *  partition and sees_all_partitions. It is `null` for a device without an account, such as an
+ *  archive. Free the result with bigip_text_free(). */
+bigip_result bigip_device_access(const bigip_device *device, const bigip_call *call, char **json,
+                                 bigip_error **error);
 /** Probes a bootstrap password token on the REST driver's configured account.
  *  JSON contains state (active, expired or unconfirmed) and http_status.
  *  Free the result with bigip_text_free(). */
@@ -449,6 +464,11 @@ const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
 /** Object of a key, or NULL if the view does not have it. */
 const bigip_observation *bigip_view_get(const bigip_view *view, const bigip_key *key);
 
+/** Number of kinds that the device refused in a partial load. */
+size_t bigip_view_refused_count(const bigip_view *view);
+/** One kind that the device refused, or NULL. bigip_view_check_kind() gives its error. */
+const char *bigip_view_refused_at(const bigip_view *view, size_t index);
+
 /** The links of a field, or the users of an object. */
 typedef struct bigip_links bigip_links;
 /**
@@ -480,6 +500,9 @@ const bigip_key *bigip_links_key_at(const bigip_links *links, size_t index);
 const char *bigip_links_field_at(const bigip_links *links, size_t index);
 /** Why the link leads to no object, or NULL. */
 const bigip_error *bigip_links_error_at(const bigip_links *links, size_t index);
+/** Short reason of a link that leads to no object: `not-configured`, `not-found` or `not-loaded`.
+ *  NULL for a link to an object. */
+const char *bigip_links_reason_at(const bigip_links *links, size_t index);
 /** True if the load read every kind that can use the object, so the list has each user. */
 bool bigip_links_complete(const bigip_links *links);
 /** Frees the links with each name, key and error that they lent. */
@@ -893,6 +916,22 @@ bigip_result bigip_estate_open_with_rules(const bigip_adaptor *adaptor,
                                           const bigip_estate_rule *const *rules, size_t rule_count,
                                           bigip_estate **estate, bigip_error **error);
 void bigip_estate_free(bigip_estate *estate);
+
+/** The result of a load for each device of an estate. */
+typedef struct bigip_estate_views bigip_estate_views;
+/** Loads the same objects from every device, some at the same time. A device that fails has its error
+ *  in place of its view. */
+bigip_result bigip_estate_load(const bigip_estate *estate, const bigip_load_options *options,
+                               bigip_estate_views **views, bigip_error **error);
+size_t bigip_estate_views_count(const bigip_estate_views *views);
+/** Authority by index, in the order of the names, or NULL. */
+const char *bigip_estate_views_authority_at(const bigip_estate_views *views, size_t index);
+/** Takes the view of a device. The caller frees it with bigip_view_free(). It is NULL for a device
+ *  that failed, and for a view that was taken before. */
+bigip_view *bigip_estate_views_take(bigip_estate_views *views, size_t index);
+/** The error of a device that failed, or NULL. */
+const bigip_error *bigip_estate_views_error_at(const bigip_estate_views *views, size_t index);
+void bigip_estate_views_free(bigip_estate_views *views);
 
 /** Drafts a stage in authority order. NULL policy means revert. */
 bigip_result bigip_estate_transaction(const bigip_estate *estate, const char *release,

@@ -130,11 +130,7 @@ impl PyFollowed {
     fn new(link: dynamic::Followed<'_>) -> Self {
         Self {
             name: link.name.map(Into::into),
-            reason: link.reason.map(|reason| match reason {
-                Reason::NotConfigured => "not-configured",
-                Reason::NotFound => "not-found",
-                Reason::NotLoaded => "not-loaded",
-            }),
+            reason: link.reason.map(dynamic::reason_name),
             target: link.target.map(Object::shared),
         }
     }

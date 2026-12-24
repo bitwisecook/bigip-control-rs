@@ -20,6 +20,7 @@ struct LinkEntry {
     key: Option<KeyHandle>,
     field: CString,
     error: Option<ErrorHandle>,
+    reason: Option<CString>,
 }
 
 /// The links of a field, or the users of an object.
@@ -98,6 +99,7 @@ pub unsafe extern "C" fn bigip_view_links(
                 .ok()
                 .map(|object| KeyHandle::new(object.reference().clone())),
             error: link.target.err().as_ref().map(ErrorHandle::from),
+            reason: link.reason.map(|reason| text(dynamic::reason_name(reason))),
         });
         Ok(LinksHandle {
             entries: entries.collect(),
@@ -122,6 +124,7 @@ pub extern "C" fn bigip_view_users(
             key: Some(KeyHandle::new(user.object.object_ref().clone())),
             field: text(user.field),
             error: None,
+            reason: None,
         });
         Ok(LinksHandle {
             entries: entries.collect(),
@@ -165,6 +168,15 @@ pub extern "C" fn bigip_links_error_at(
     index: usize,
 ) -> Option<&ErrorHandle> {
     links?.entry(index)?.error.as_ref()
+}
+
+/// The short reason of a link that leads to no object, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_links_reason_at(
+    links: Option<&LinksHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(links.and_then(|l| l.entry(index)?.reason.as_ref()))
 }
 
 /// Whether the view has every object that can be in the list.

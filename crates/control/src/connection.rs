@@ -30,7 +30,9 @@ use bigip_transport::{
 pub struct Connection(Arc<Inner>);
 
 /// What a connection carries, from the most useful driver to the least.
-pub(crate) enum Carries {
+#[doc(hidden)]
+#[derive(Clone, Copy, Debug)]
+pub enum Carries {
     Rest,
     Tmsh,
     Archive,
@@ -441,7 +443,9 @@ impl Connection {
     }
 
     /// The driver that can use the connection.
-    pub(crate) fn carries(&self) -> Carries {
+    #[doc(hidden)]
+    #[must_use]
+    pub fn carries(&self) -> Carries {
         if self.0.http.is_some() {
             Carries::Rest
         } else if self.0.tmsh.is_some() {
