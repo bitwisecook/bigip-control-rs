@@ -443,7 +443,7 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes what committed runs left once no late commit can use it.
+    /// removes the fences of ended runs once no late commit can use them.
     ///
     /// # Errors
     /// The problem of the journal.
