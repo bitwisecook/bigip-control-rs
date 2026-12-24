@@ -621,7 +621,8 @@ a `RangeError`, and `instanceof InvalidError` matches it too. `PartialError` is
 also an `AggregateError`. Each error has the read-only fields `code`, `class`,
 `retry`, `retryAfterMs`, `delivery`, `operation`, `target`, `device`, `source`,
 `native` and `attempts`. A `RefusedError` also has `step`. `cause` has the
-error of the layer below. `retryable()` and `isRetryable(error)` are the one
+error of the layer below. For a network error of this host, that is an `Error` with the
+usual `code` of Node.js, such as `ECONNREFUSED`. `retryable()` and `isRetryable(error)` are the one
 retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
 do not send again. `console.log(error)` shows the `code`, and
 `JSON.stringify(error)` gives the fields, without a cause that is not an error of
