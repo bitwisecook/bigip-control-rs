@@ -288,4 +288,37 @@ mod tests {
             assert!(back.iter().any(|one| one == sent), "{sent}: {back:#?}");
         }
     }
+
+    /// tmsh lists a name without its first slash.
+    #[test]
+    fn a_name_goes_back_with_its_folder_or_not_at_all() {
+        for (kind, field, name) in [
+            (
+                "ltm/profile/server-ssl",
+                "log-publisher",
+                "Common/sys-ssl-publisher",
+            ),
+            ("ltm/profile/server-ssl", "ca-file", "Common/ca-bundle.crt"),
+            ("net/self", "traffic-group", "Common/traffic-group-1"),
+            ("net/self", "vlan", "Common/one"),
+            (
+                "ltm/virtual-address",
+                "traffic-group",
+                "Common/traffic-group-1",
+            ),
+            ("net/tunnels/tunnel", "profile", "Common/gre"),
+            ("apm/profile/access", "customization-group", "P/web"),
+        ] {
+            let back = way_back(kind, "/P/web", &format!("{field} {name}")).unwrap();
+            let sent = format!("{field} /{name}");
+            assert!(back.contains(&sent), "{kind}: {back:?}");
+        }
+        for name in ["Common/one", "P/one"] {
+            let body = format!("new-option {name}");
+            let why = way_back("ltm/profile/server-ssl", "/P/web", &body).unwrap_err();
+            assert!(why.contains("without its first slash"), "{why}");
+        }
+        let other = way_back("ltm/profile/server-ssl", "/P/web", "new-option text/html");
+        assert!(other.unwrap().contains(&"new-option text/html".to_owned()));
+    }
 }
