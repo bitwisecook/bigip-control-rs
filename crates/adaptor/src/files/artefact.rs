@@ -561,7 +561,7 @@ fn save_tmsh<C: TmshCarrier>(
 /// Gets an artefact back, at most `limit` bytes, and checks its digest.
 ///
 /// # Errors
-/// As [`FileTransfer::download`]; `integrity` when the content is not the
+/// As [`FileTransfer::download`](super::FileTransfer::download); `integrity` when the content is not the
 /// content of the reference.
 pub fn fetch(
     call: &Call,
