@@ -4,5 +4,7 @@
 import "../adaptor/native.mjs";
 
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./_values.mjs";
+export { OutsideRange } from "./_variables.mjs";
+export type { VariableRange, VariableValue } from "./_variables.mjs";
 export type { KindName } from "./_catalogue.mjs";
 export type { JsonValue } from "./_values.mjs";

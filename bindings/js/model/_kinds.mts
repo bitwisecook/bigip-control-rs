@@ -18,6 +18,9 @@ import type { RawKey, RawLink } from "../adaptor/host.mjs";
 import { Key, keyFrom } from "../adaptor/key.mjs";
 import type { Edits, FieldInput } from "../adaptor/transaction.mjs";
 import { ObservedObject, nativeView, placeOf } from "../adaptor/view.mjs";
+import type { Place } from "../adaptor/view.mjs";
+export type { VariableRange, VariableValue } from "./_variables.mjs";
+import { variableRange, variableValue } from "./_variables.mjs";
 import type { Field, Value, View } from "../adaptor/view.mjs";
 import { FixedMap, inspect, mark, plainOf, shown } from "../internal.mjs";
 import type { Inspect } from "../internal.mjs";
@@ -793,6 +796,18 @@ function matches(this: KindObject, key: KindObject): boolean {
   return unwrap(native().viewIsPair(certificate.view, certificate.index, other.view, other.index));
 }
 
+/** The members of `sys.Db` that give the value in its own type. */
+function variableOf(Read: KindClass): void {
+  const place = (object: KindObject, id: string): Place => {
+    const found = placeOf(object.observation);
+    if (found === null) throw unreadable(object.observation, id);
+    return found;
+  };
+  getter(Read, "typedValue", function (this: KindObject) { return variableValue(place(this, "value"), false); });
+  getter(Read, "typedDefault", function (this: KindObject) { return variableValue(place(this, "default-value"), true); });
+  getter(Read, "permits", function (this: KindObject) { return variableRange(place(this, "value-range")); });
+}
+
 /** Builds the classes of one kind: the read class, and the edit class of a kind that the library can manage. */
 function buildKind([name, kind, access, rows]: KindRow): [string, unknown][] {
   const Read = named(class extends KindObject {}, name);
@@ -802,6 +817,7 @@ function buildKind([name, kind, access, rows]: KindRow): [string, unknown][] {
   for (const [field, id, form, facts = NO_FACTS] of rows) readers(Read, field, id, form, facts);
   entriesOf(Read, rows);
   if (kind === "sys/file/ssl-cert") Object.defineProperty(Read.prototype, "matches", { value: matches });
+  if (kind === "sys/db") variableOf(Read);
   if (access !== "manage") {
     built.set(kind, { read: Read, edit: null });
     return [[name, Read]];

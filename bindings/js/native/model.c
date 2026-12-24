@@ -166,6 +166,73 @@ static napi_value view_declared(napi_env env, napi_callback_info info) {
     return pair(env, NULL, key_value(env, key));
 }
 
+/* A value of a variable: a boolean, a BigInt, a text or null. */
+static napi_value variable_value(napi_env env, const bigip_variable_value *value) {
+    napi_value out;
+    switch (value->type) {
+    case BIGIP_VARIABLE_FLAG: napi_get_boolean(env, value->flag, &out); break;
+    case BIGIP_VARIABLE_NUMBER: napi_create_bigint_int64(env, value->number, &out); break;
+    case BIGIP_VARIABLE_LARGE_NUMBER: napi_create_bigint_uint64(env, value->large_number, &out); break;
+    default: out = string_or_null(env, value->text);
+    }
+    return out;
+}
+
+/* viewVariable(view, path, isDefault) gives {type, value} of a database variable. */
+static napi_value view_variable(napi_env env, napi_callback_info info) {
+    ARGS(3)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    const bigip_observation *observed = observed_arg(env, view->ptr, args[1]);
+    bool is_default = false;
+    if (observed == NULL || napi_get_value_bool(env, args[2], &is_default) != napi_ok) return NULL;
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = (is_default ? bigip_view_variable_default : bigip_view_variable)(
+        view->ptr, bigip_observation_key(observed), &variable, &error);
+    if (result != BIGIP_SUCCEEDED) return failed(env, error);
+    const bigip_variable_value *value = bigip_variable_get(variable);
+    napi_value object, type;
+    napi_create_object(env, &object);
+    napi_create_uint32(env, value->type, &type);
+    napi_set_named_property(env, object, "type", type);
+    napi_set_named_property(env, object, "value", variable_value(env, value));
+    bigip_variable_free(variable);
+    return pair(env, NULL, object);
+}
+
+/* viewVariableRange(view, path) gives {type, min, max, words, text}. The value of a secret fails, but its default
+ * gives the range too. */
+static napi_value view_variable_range(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    const bigip_observation *observed = observed_arg(env, view->ptr, args[1]);
+    if (observed == NULL) return NULL;
+    const bigip_key *key = bigip_observation_key(observed);
+    bigip_variable *variable = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_variable_default(view->ptr, key, &variable, NULL) != BIGIP_SUCCEEDED &&
+        bigip_view_variable(view->ptr, key, &variable, &error) != BIGIP_SUCCEEDED) {
+        return failed(env, error);
+    }
+    const bigip_variable_range *range = bigip_variable_permits(variable);
+    napi_value object, type, words;
+    napi_create_object(env, &object);
+    napi_create_uint32(env, range->type, &type);
+    napi_set_named_property(env, object, "type", type);
+    napi_set_named_property(env, object, "min", variable_value(env, &range->min));
+    napi_set_named_property(env, object, "max", variable_value(env, &range->max));
+    napi_create_array_with_length(env, range->word_count, &words);
+    for (size_t i = 0; i < range->word_count; ++i) {
+        napi_set_element(env, words, (uint32_t)i, string_or_null(env, range->words[i]));
+    }
+    napi_set_named_property(env, object, "words", words);
+    set_text(env, object, "text", range->text);
+    bigip_variable_free(variable);
+    return pair(env, NULL, object);
+}
+
 /* viewIsPair(certificateView, certificatePath, keyView, keyPath) */
 static napi_value view_is_pair(napi_env env, napi_callback_info info) {
     ARGS(4)
