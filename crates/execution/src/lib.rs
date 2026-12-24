@@ -208,13 +208,21 @@ impl RunRecord {
     }
 
     /// Whether the run ended with the proof that it changed nothing, so a new run can
-    /// make the same change. A refusal of the device stays the answer.
+    /// make the same change. A refusal of a native transaction is such a proof. Steps
+    /// that go one by one can have an effect before the refusal.
     #[must_use]
     pub fn changed_nothing(&self) -> bool {
         self.done == 0
             && match self.state {
                 RunState::NotCommitted => true,
-                RunState::Refused => self.attempts.is_empty(),
+                RunState::Refused => {
+                    let whole = |unit: &Json| {
+                        Unit::from_json(unit).is_ok_and(|unit| {
+                            unit.guarantee != bigip_adaptor::port::Guarantee::PerStep
+                        })
+                    };
+                    self.attempts.is_empty() || self.units.first().is_some_and(whole)
+                }
                 _ => false,
             }
     }
