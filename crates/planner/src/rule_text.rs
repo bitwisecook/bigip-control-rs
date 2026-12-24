@@ -99,6 +99,9 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
 /// `none` is a reference that the device leaves out.
 #[must_use]
 pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool {
+    if let Some(same) = crate::parts::same_list(kind, field, state, want) {
+        return same;
+    }
     match (state.value(), want) {
         (Some(now), want) => same(kind, field, now, want),
         (None, Value::List(all)) => all.is_empty() && *state == FieldState::Unset,

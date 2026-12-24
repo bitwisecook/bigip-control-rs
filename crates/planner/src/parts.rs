@@ -561,6 +561,52 @@ fn names(text: &str) -> Vec<Value> {
     names.map(Value::from).collect()
 }
 
+/// Whether the field of a profile is a list of names, which a read gives as one
+/// text or which the catalogue does not understand.
+fn is_list(kind: &Kind, name: &str) -> bool {
+    match kind.path().as_str() {
+        "ltm/profile/client-ssl" | "ltm/profile/server-ssl" => name == "options",
+        "ltm/profile/http" => matches!(
+            name,
+            "encrypt-cookies"
+                | "fallback-status-codes"
+                | "response-headers-permitted"
+                | "xff-alternative-names"
+        ),
+        _ => false,
+    }
+}
+
+/// Whether the state of such a list has the same names as the value. BIG-IP sorts
+/// them. `None` for another field, and for a list that the read did not give.
+pub(crate) fn same_list(kind: &Kind, name: &str, state: &FieldState, want: &Value) -> Option<bool> {
+    let set = |value: &Value| -> BTreeSet<String> {
+        let all = match value {
+            Value::List(all) => all.clone(),
+            other => names(&other.to_string()),
+        };
+        let all = all.iter().map(ToString::to_string);
+        all.filter(|name| name != "none").collect()
+    };
+    let now = match state {
+        FieldState::Known { value, .. } => set(value),
+        FieldState::Opaque(text) => set(&Value::Text(text.clone())),
+        _ => return None,
+    };
+    is_list(kind, name).then(|| now == set(want))
+}
+
+/// The value in the form that a write takes: BIG-IP refuses the text that it
+/// gives for the options of an SSL profile.
+pub(crate) fn writable(kind: &Kind, name: &str, value: Value) -> Value {
+    match &value {
+        Value::Text(text) if is_list(kind, name) && text.starts_with('{') => {
+            Value::List(names(text))
+        }
+        _ => value,
+    }
+}
+
 /// The value of a list or of a block that the catalogue does not describe, if a
 /// create takes it back. The lab has tested each one.
 pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
