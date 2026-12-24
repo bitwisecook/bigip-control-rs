@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_call::{Problem, secret::is_secret_field};
+use bigip_call::{Problem, secret::is_secret};
 use bigip_driver_rest::rest_name;
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{
@@ -239,8 +239,10 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
             }
             let written = own.iter().any(|op| op.field.as_ref() == Some(field));
             match state {
-                _ if is_secret_field(field) && written => {}
-                FieldState::Opaque(_) | FieldState::Unread(_) if is_secret_field(field) => {
+                _ if is_secret(&part.key.kind.path(), field) && written => {}
+                FieldState::Opaque(_) | FieldState::Unread(_)
+                    if is_secret(&part.key.kind.path(), field) =>
+                {
                     return Err(unsupported(
                         &object.key,
                         format!(

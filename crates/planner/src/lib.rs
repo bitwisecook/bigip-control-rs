@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use bigip_call::secret::{SecretToken, is_secret_field};
+use bigip_call::secret::{SecretToken, is_secret};
 use bigip_call::{Class, Problem};
 use bigip_object::{
     FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
@@ -995,7 +995,7 @@ impl Planner<'_> {
             FieldEdit::Null => (Proposed::Null, Change::Null),
             FieldEdit::Clear => (Proposed::Default, Change::Clear),
         };
-        if matches!(edit, FieldEdit::Set(_)) && is_secret_field(&field) {
+        if matches!(edit, FieldEdit::Set(_)) && is_secret(&object.key.kind.path(), &field) {
             self.plan.blockers.push(blocker(
                 Class::Invalid,
                 "bigip.preview.secret-value",
@@ -1087,7 +1087,7 @@ impl Planner<'_> {
         if !self.plan.operations.iter().any(created) {
             return;
         }
-        if !is_secret_field(field) {
+        if !is_secret(&target.kind.path(), field) {
             self.plan.blockers.push(no_secret_field(target, path));
             return;
         }
@@ -1127,7 +1127,7 @@ impl Planner<'_> {
         let Some((object, field)) = self.target(baseline, path) else {
             return;
         };
-        if !is_secret_field(&field) {
+        if !is_secret(&object.key.kind.path(), &field) {
             self.plan.blockers.push(no_secret_field(key, path));
             return;
         }
@@ -1189,7 +1189,7 @@ impl Planner<'_> {
     /// delete gave each of its fields.
     fn make(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>, again: bool) {
         let key = &baseline.key;
-        if let Some(name) = fields.keys().find(|name| is_secret_field(name)) {
+        if let Some(name) = fields.keys().find(|name| is_secret(&key.kind.path(), name)) {
             self.plan.blockers.push(blocker(
                 Class::Invalid,
                 "bigip.preview.secret-value",
@@ -1249,7 +1249,7 @@ impl Planner<'_> {
                     .fields
                     .iter()
                     .find(|(name, state)| {
-                        is_secret_field(name) && !matches!(state, FieldState::Unset)
+                        is_secret(&key.kind.path(), name) && !matches!(state, FieldState::Unset)
                     })
                     .map(|(name, _)| {
                         format!("{key} {name} is a secret that a create cannot give back")
@@ -1340,7 +1340,7 @@ fn restorable(
     for (name, state) in &baseline.fields {
         // The entries of a covered collection come back with their own
         // creates.
-        if is_secret_field(name)
+        if is_secret(&key.kind.path(), name)
             || collections.contains(&**name)
             || parts::is_subcollection(&collections, name, state)
             || parts::is_reported(&key.kind, name, state)

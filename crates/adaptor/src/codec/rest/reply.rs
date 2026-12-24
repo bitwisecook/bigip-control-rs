@@ -409,7 +409,7 @@ mod tests {
                 for (value, seen) in values.iter().zip(&seen) {
                     let what = format!("{} {}: {value}", known.kind, field.name);
                     let state = seen.field(&field.name);
-                    if bigip_call::secret::is_secret_field(&field.name) {
+                    if bigip_call::secret::is_secret(&known.kind.path(), &field.name) {
                         assert_eq!(state, FieldState::Opaque(crate::CLEAR.into()), "{what}");
                         continue;
                     }
