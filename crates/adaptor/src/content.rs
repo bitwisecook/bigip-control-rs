@@ -443,7 +443,7 @@ mod tests {
         let content = content();
         let quoted = Value::Text("a \"b\" c".into());
         for (kind, field) in [
-            ("ltm/pool", "description"),
+            ("ltm/snatpool", "description"),
             ("ltm/monitor/http", "send"),
             ("ltm/monitor/http", "recv"),
             ("ltm/pool", "load-balancing-mode"),
