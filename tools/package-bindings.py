@@ -389,7 +389,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
-        BINDING / "java/test/model/LinksTest.java",
+        BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
             "-cp", f"{jar}{os.pathsep}{example}")
