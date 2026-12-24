@@ -138,6 +138,7 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
 
     base["fallbackHost"] = json!("http://fallback.example.test");
     base["headerInsert"] = json!("X-New: 1");
+    base["description"] = json!("only of the parent");
     fixture.add_object(kind, "/P/base", &base);
     let one = |name: &str| {
         let text = |field: &str, value: &str| {
