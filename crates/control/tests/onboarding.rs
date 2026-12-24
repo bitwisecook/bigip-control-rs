@@ -370,6 +370,30 @@ fn does_not_treat_failed_inspection_as_readback() {
         assert_eq!(preview.previous, History::Empty);
         assert_eq!(preview.possible_restores, Some(Footprint::new()));
     }
+    // DO gives an unexpected error as a text, which can have a value.
+    for (text, reason) in [
+        (
+            "01020036:3: The requested user (fixture-licence) was not found.",
+            "BIG-IP message 01020036",
+        ),
+        ("fixture-licence is not a word", "GET /mgmt/shared/"),
+    ] {
+        let failed = json!({"code": 500, "status": "ERROR", "message": "failed", "errors": [text]});
+        let mut replies = vec![
+            (LATEST, 200, json!([])),
+            (INSPECT, 200, json!([{"id": 0, "result": failed}])),
+            (CONFIG, 200, json!([])),
+        ];
+        replies.extend(empty_device());
+        let (device, _) = fixture(replies);
+        let preview = device
+            .onboarding_preview(&Call::new(), &declaration(json!({})))
+            .unwrap();
+        let failure = preview.observed.unwrap_err();
+        assert_eq!((failure.code, failure.reasons.len()), (500, 1));
+        assert!(failure.reasons[0].contains(reason), "{failure}");
+        assert!(!format!("{failure:?}").contains("fixture"));
+    }
     // The account, a busy service or another server gives no DO result.
     for (http, reply) in [
         (200, failed_inspection(403)),
