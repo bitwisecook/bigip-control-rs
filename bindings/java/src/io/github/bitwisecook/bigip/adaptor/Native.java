@@ -58,6 +58,7 @@ final class Native {
     static native void viewCheckKind(long view, byte[] kind);
     static native void viewCheckObject(long view, byte[] kind, byte[] name);
     static native boolean viewIsPair(long view, byte[][] certificate, long keyView, byte[][] key);
+    static native Object[] viewVariable(long view, byte[][] key, int part);
     static native Object[] viewRefused(long view);
 
     static native void transactionFree(long tx);

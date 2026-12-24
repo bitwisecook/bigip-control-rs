@@ -4,6 +4,7 @@
 package io.github.bitwisecook.bigip.model;
 
 
+import java.math.BigInteger;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -327,6 +328,32 @@ public abstract class TypedObject implements BigipObject {
      * @return true if both have the same public key
      */
     protected final boolean isPair(TypedObject key) { return view.links().isPair(ref(), key.view(), key.ref()); }
+
+    /**
+     * Reads this database variable in its own type.
+     *
+     * @param part the value or the default
+     * @return the value, or empty for no value
+     */
+    protected final Optional<VariableValue> readVariable(ViewLinks.VariablePart part) {
+        var found = view.links().variable(ref(), part);
+        // The numbers of BIGIP_VARIABLE_ in bigip/control.h.
+        return found.text().map(text -> switch (found.type()) {
+            case 1 -> new VariableValue.Flag(found.flag());
+            case 3, 4 -> new VariableValue.Number(new BigInteger(text));
+            case 5 -> new VariableValue.Ip(Address.parse(text));
+            case 8 -> new VariableValue.OutsideRange(text);
+            default -> new VariableValue.Text(text);
+        });
+    }
+
+    /** {@return the values that the device permits for this database variable} */
+    protected final VariableRange readRange() {
+        var found = view.links().variable(ref(), ViewLinks.VariablePart.RANGE);
+        var types = VariableRange.Type.values();
+        var type = found.range() < types.length ? types[found.range()] : VariableRange.Type.OTHER;
+        return new VariableRange(type, found.words(), found.min(), found.max(), found.shown());
+    }
 
     /** {@return the endpoint of this pool member, or empty if the source does not give its address} */
     protected final Optional<Endpoint> memberEndpoint() {

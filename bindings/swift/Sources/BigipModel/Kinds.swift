@@ -11,6 +11,7 @@
 
 import BigipAdaptor
 import BigipErrors
+import CBigip
 import Foundation
 
 /// What a program can do with the objects of a kind.
@@ -280,6 +281,14 @@ extension TypedObject {
 
     func _isPair(_ key: some TypedObject) throws(BigipError) -> Bool {
         try view.isPair(ref, key.ref, in: key.view)
+    }
+
+    func _variable(_ part: BigipAdaptor.View.VariablePart) throws(BigipError) -> VariableValue? {
+        try view.readVariable(ref, part) { VariableValue(bigip_variable_get($0).pointee) }
+    }
+
+    func _permits() throws(BigipError) -> VariableRange {
+        try view.readVariable(ref, .range) { VariableRange(bigip_variable_permits($0).pointee) }
     }
 
     func _memberEndpoint() -> Endpoint? {

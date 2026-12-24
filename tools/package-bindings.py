@@ -401,6 +401,7 @@ def java_package(package, scratch, env):
     run(*java, "AdaptorTest", env=env)
     run(*java, "KindsTest", env=env)
     run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
+    run(*java, "VariablesTest", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("java", *java, "ErrorsTest", env=env)
     check_fault_table("java", *java, "ErrorMatrix", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--typed", "--", *java, "BigipInspectRest", env=env)
@@ -488,6 +489,7 @@ def kotlin_package(package, scratch, env):
     run(*java, "AdaptorTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
     run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
+    run(*java, "VariablesTestKt", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
 

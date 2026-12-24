@@ -560,6 +560,41 @@ private:
     std::optional<Links<Object>> monitors_;
 };
 
+/** A value that a database variable has and that its range does not permit. */
+struct OutsideRange {
+    std::string text; /**< The text of the device. */
+    friend bool operator==(const OutsideRange &one, const OutsideRange &other) { return one.text == other.text; }
+    friend bool operator!=(const OutsideRange &one, const OutsideRange &other) { return !(one == other); }
+};
+
+/**
+ * The value of a database variable in its own type. It has std::monostate for no value, std::uint64_t only for a number
+ * above the largest std::int64_t, and std::string for a word, for ports and for other text.
+ */
+using VariableValue =
+    std::variant<std::monostate, bool, std::int64_t, std::uint64_t, Address, std::string, OutsideRange>;
+
+/** The values that the device permits for a database variable. */
+struct VariableRange {
+    /** The types of a range. */
+    enum class Type : bigip_variable_range_type {
+        other = BIGIP_RANGE_OTHER, /**< A range that the library does not know. */
+        words = BIGIP_RANGE_WORDS, /**< One of `words`. */
+        integer = BIGIP_RANGE_INTEGER, /**< A whole number. */
+        text = BIGIP_RANGE_TEXT, /**< Text. */
+        address = BIGIP_RANGE_ADDRESS, /**< An address. */
+        ports = BIGIP_RANGE_PORTS /**< Ports. */
+    };
+    /** A limit. It has std::uint64_t only for a number above the largest std::int64_t. */
+    using Limit = std::variant<std::int64_t, std::uint64_t>;
+
+    Type type; /**< Type. */
+    std::vector<std::string> words; /**< The words, in the order of the device. */
+    std::optional<Limit> min; /**< The smallest number, or number of characters of a text. */
+    std::optional<Limit> max; /**< The largest number, or number of characters of a text. */
+    std::string text; /**< The range as text, for a person. */
+};
+
 /** The readers of the generated functions. Their names end in `_`, which no name of a field does, except a keyword of C++. */
 class Fields : public Object {
 protected:
@@ -660,6 +695,20 @@ protected:
         });
         return pair;
     }
+    VariableValue variable_() const {
+        const auto found = variable_of_(bigip_view_variable);
+        return typed_(*bigip_variable_get(found.get()));
+    }
+    VariableValue variable_default_() const {
+        const auto found = variable_of_(bigip_view_variable_default);
+        return typed_(*bigip_variable_get(found.get()));
+    }
+    VariableRange variable_range_() const {
+        const auto found = variable_of_(bigip_view_variable_range);
+        const auto &range = *bigip_variable_permits(found.get());
+        return {static_cast<VariableRange::Type>(range.type), {range.words, range.words + range.word_count},
+                limit_(range.min), limit_(range.max), range.text};
+    }
     std::optional<Endpoint> member_endpoint_() const {
         const auto address = observation().field("address");
         if (!address || address->state != FieldState::known) return pool_member_endpoint(name());
@@ -667,6 +716,30 @@ protected:
     }
 
 private:
+    template <typename Call>
+    std::shared_ptr<const bigip_variable> variable_of_(Call call) const {
+        bigip_variable *found = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return call(detail::Handles::of(view()), detail::Handles::of(ref()), &found, error);
+        });
+        return {found, bigip_variable_free};
+    }
+    static VariableValue typed_(const bigip_variable_value &value) {
+        switch (value.type) {
+        case BIGIP_VARIABLE_UNSET: return std::monostate();
+        case BIGIP_VARIABLE_FLAG: return value.flag;
+        case BIGIP_VARIABLE_NUMBER: return value.number;
+        case BIGIP_VARIABLE_LARGE_NUMBER: return value.large_number;
+        case BIGIP_VARIABLE_ADDRESS: return parse_address(value.text);
+        case BIGIP_VARIABLE_OUTSIDE: return OutsideRange{value.text};
+        default: return std::string(value.text);
+        }
+    }
+    static std::optional<VariableRange::Limit> limit_(const bigip_variable_value &value) {
+        if (value.type == BIGIP_VARIABLE_NUMBER) return value.number;
+        if (value.type == BIGIP_VARIABLE_LARGE_NUMBER) return value.large_number;
+        return std::nullopt;
+    }
     template <typename Read>
     auto read_(const char *field, Read read) const -> decltype(read(std::string())) {
         const auto text = text_(field);

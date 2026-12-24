@@ -1925,6 +1925,10 @@ static void a_database_variable_has_its_own_type(void) {
     assert(bigip_view_variable(view, key, &found, &error) == BIGIP_FAILED && found == NULL);
     assert(strstr(bigip_error_message(error), "hunter2") == NULL);
     expect_code(error, "bigip.view.not-loaded");
+    assert(bigip_view_variable_range(view, key, &found, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_variable_get(found)->type == BIGIP_VARIABLE_UNSET);
+    assert(bigip_variable_permits(found)->type == BIGIP_RANGE_TEXT);
+    bigip_variable_free(found);
 
     bigip_key_free(key);
     bigip_view_free(view);

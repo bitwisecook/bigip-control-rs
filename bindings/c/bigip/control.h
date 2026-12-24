@@ -680,6 +680,9 @@ bigip_result bigip_view_variable(const bigip_view *view, const bigip_key *key,
 /** The default of the device in its type, as bigip_view_variable() gives the value. */
 bigip_result bigip_view_variable_default(const bigip_view *view, const bigip_key *key,
                                          bigip_variable **variable, bigip_error **error);
+/** The range alone, also for a secret. bigip_variable_get() then gives BIGIP_VARIABLE_UNSET. */
+bigip_result bigip_view_variable_range(const bigip_view *view, const bigip_key *key,
+                                       bigip_variable **variable, bigip_error **error);
 /** The value. It stays valid until bigip_variable_free(). */
 const bigip_variable_value *bigip_variable_get(const bigip_variable *variable);
 /** The values that the device permits. They stay valid until bigip_variable_free(). */
