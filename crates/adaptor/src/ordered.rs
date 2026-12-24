@@ -1008,6 +1008,16 @@ impl Transactions for Ordered {
         driver.transactions.compare_tenant(call, key, action)
     }
 
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        let driver = self.engine_driver().unwrap_or_else(|| self.first());
+        driver.transactions.render_fast(call, request)
+    }
+
     fn tidy(
         &self,
         call: &Call,

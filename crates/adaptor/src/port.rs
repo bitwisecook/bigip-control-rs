@@ -2429,6 +2429,24 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Renders a template of FAST. The device makes no application, and the
+    /// request has no secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach FAST, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        _call: &Call,
+        _request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.fast.unsupported",
+            "no driver of this device reaches FAST",
+        ))
+    }
+
     /// Stages content by digest. Idempotent.
     ///
     /// # Errors

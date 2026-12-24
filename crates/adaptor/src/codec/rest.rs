@@ -1954,6 +1954,15 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        self.fast_render(call, request)
+    }
+
+    #[cfg(feature = "document-types")]
     fn tidy(
         &self,
         call: &Call,

@@ -860,6 +860,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
+            partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
                 .as_str()
@@ -1997,6 +1998,71 @@ impl Device {
         )
     }
 
+    /// Renders a template of FAST on the device. FAST makes no application, and
+    /// gets a marker in place of each secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without FAST or without a route for writes, and
+    /// for a parameter with an address from an IPAM provider. `invalid` if the
+    /// template puts a secret in an open place, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn fast_render(
+        &self,
+        call: &Call,
+        request: &crate::application::fast::deployment::RenderRequest,
+    ) -> Result<crate::application::fast::deployment::Rendered, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.render_fast(call, request)?)
+    }
+
+    /// Plans the deployment of an application that FAST rendered. AS3 deploys it
+    /// with the other applications of the tenant. No I/O.
+    ///
+    /// Call [`Transaction::compare`] before the preview, as for
+    /// [`Self::as3_workload`]. The owner gets the whole partition of the tenant.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given.
+    #[cfg(feature = "document-types")]
+    pub fn fast_workload(
+        &self,
+        rendered: &crate::application::fast::deployment::Rendered,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let action = bigip_planner::as3::Action::Application {
+            name: rendered.application().to_owned(),
+            declaration: Some(rendered.declaration().clone()),
+        };
+        self.as3_request(rendered.tenant(), action, owner, request_id)
+    }
+
+    /// Plans the removal of one application of FAST. The other applications of
+    /// the tenant stay. No I/O. Call [`Transaction::compare`] before the preview.
+    ///
+    /// The last application of a tenant goes with [`Self::as3_retirement`].
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, or for a name that is not one of a tenant
+    /// or of an application.
+    #[cfg(feature = "document-types")]
+    pub fn fast_retirement(
+        &self,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if application.is_empty() || application.contains('/') {
+            return Err(invalid_tenant(tenant, "the application needs a name").into());
+        }
+        let action = bigip_planner::as3::Action::Application {
+            name: application.to_owned(),
+            declaration: None,
+        };
+        self.as3_request(tenant, action, owner, request_id)
+    }
+
     #[cfg(feature = "document-types")]
     fn as3_request(
         &self,
@@ -2098,6 +2164,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
         }
@@ -2581,6 +2648,8 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// What AS3 on the device means for the native changes.
+    partitions: bigip_adaptor::As3Partitions,
     /// What the last load read for the preview besides the baseline.
     facts: bigip_adaptor::Facts,
 }
@@ -2614,6 +2683,7 @@ impl Transaction {
         self.approved.clone_from(&draft.approved);
         self.baseline = None;
         self.claimed.clear();
+        self.partitions = bigip_adaptor::As3Partitions::default();
         self.irreversible = draft.irreversible;
         self.ordered = draft.ordered;
         self.hold_limit = draft.hold_limit;
@@ -2870,6 +2940,8 @@ impl Transaction {
         if let Some(baseline) = &self.baseline {
             self.facts = appliance.facts(call, baseline, &self.preview());
         }
+        self.partitions =
+            appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
         self.read_claims()
     }
 
@@ -2960,7 +3032,15 @@ impl Transaction {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
                     let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
-                    preview.blockers.extend(self.claimed.iter().cloned());
+                    preview.blockers.extend(
+                        self.claimed
+                            .iter()
+                            .chain(&self.partitions.blockers)
+                            .cloned(),
+                    );
+                    preview
+                        .warnings
+                        .extend(self.partitions.warnings.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
                         let unclaimed = bigip_execution::unclaimable(units, &self.edits);

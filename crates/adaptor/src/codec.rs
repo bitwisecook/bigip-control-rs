@@ -11,6 +11,8 @@ pub mod declared;
 pub(crate) mod dns;
 mod exact;
 pub(crate) mod extensions;
+#[cfg(feature = "document-types")]
+mod fast;
 pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;

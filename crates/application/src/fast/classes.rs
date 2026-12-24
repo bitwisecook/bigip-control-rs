@@ -2587,9 +2587,6 @@ pub struct HttpParametersTlsServerSniProfileNames {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct HttpWideipParameters {
-    /// `.`.
-    #[serde(rename = ".", skip_serializing_if = "Option::is_none")]
-    pub dot: Option<String>,
     /// `acceleration_profile_name`, the name of `ltm/profile/web-acceleration`, `"/Common/webacceleration"` by default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acceleration_profile_name: Option<String>,
@@ -2936,7 +2933,6 @@ impl HttpWideipParameters {
     #[must_use]
     pub fn new(app_name: impl Into<String>, tenant_name: impl Into<String>) -> Self {
         Self {
-            dot: None,
             acceleration_profile_name: None,
             analytics_existing_http_profile: None,
             analytics_existing_tcp_profile: None,
@@ -5800,9 +5796,6 @@ pub struct MicrosoftIisParametersTlsServerSniProfileNames {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct MicrosoftIisWideipParameters {
-    /// `.`.
-    #[serde(rename = ".", skip_serializing_if = "Option::is_none")]
-    pub dot: Option<String>,
     /// `acceleration_profile_name`, the name of `ltm/profile/web-acceleration`, `"/Common/webacceleration"` by default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acceleration_profile_name: Option<String>,
@@ -6150,7 +6143,6 @@ impl MicrosoftIisWideipParameters {
     #[must_use]
     pub fn new(app_name: impl Into<String>, tenant_name: impl Into<String>) -> Self {
         Self {
-            dot: None,
             acceleration_profile_name: None,
             analytics_existing_http_profile: None,
             analytics_existing_tcp_profile: None,

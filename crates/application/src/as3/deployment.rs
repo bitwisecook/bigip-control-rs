@@ -20,7 +20,7 @@ use crate::document::typed::escaped;
 
 mod secrets;
 
-pub use bigip_planner::as3::{Effect, ObjectChange};
+pub use bigip_planner::as3::{Effect, ObjectChange, StoredApplication};
 pub use secrets::{Form, Protected, fill};
 
 /// The tenant that all other tenants share.
@@ -380,6 +380,27 @@ impl StoredTenant {
         traced(selective(&self.declaration), &self.tenant)
     }
 
+    /// The declaration with one application put in or taken out. Each other one
+    /// stays as AS3 gave it, with its encrypted secrets.
+    #[must_use]
+    pub fn with_application(&self, name: &str, block: Option<&Value>) -> Self {
+        let mut changed = self.clone();
+        let tenant = super::map(&mut changed.declaration[&self.tenant]);
+        match block {
+            Some(block) => _ = tenant.insert(name.to_owned(), block.clone()),
+            None => _ = tenant.remove(name),
+        }
+        changed
+    }
+
+    /// The applications of the tenant, by name.
+    #[must_use]
+    pub fn applications(&self) -> BTreeMap<String, StoredApplication> {
+        bigip_planner::as3::applications(&self.tenant, &self.declaration, |one| {
+            secrets::check(one).is_err()
+        })
+    }
+
     /// Whether the declaration has a secret, also in encrypted form.
     #[must_use]
     pub fn has_secret(&self) -> bool {
@@ -563,10 +584,12 @@ impl Task {
 fn result(result: &Value) -> Result<TenantResult, UnknownReply> {
     let code = result["code"].as_u64().and_then(|c| u16::try_from(c).ok());
     let code = code.ok_or(UnknownReply("result code"))?;
+    let message_id = result["response"].as_str().and_then(message_id);
+    let has_reason = message_id.is_some();
     let outcome = match (code, result["message"].as_str()) {
         (200, Some("success")) => Outcome::Success,
         (200, Some("no change")) => Outcome::NoChange,
-        (400.., message) => Outcome::Failed(failure(code, message.unwrap_or_default())),
+        (400.., message) => Outcome::Failed(failure(code, message.unwrap_or_default(), has_reason)),
         _ => return Err(UnknownReply("result message")),
     };
     // An error before the first change gives the tenants as a list.
@@ -579,17 +602,19 @@ fn result(result: &Value) -> Result<TenantResult, UnknownReply> {
         tenant: tenant.map(str::to_owned),
         code,
         outcome,
-        message_id: result["response"].as_str().and_then(message_id),
+        message_id,
     })
 }
 
-/// The texts of AS3 3.56.0 on 21.1.0.4.
-fn failure(code: u16, message: &str) -> Failure {
+/// The texts of AS3 3.56.0 on 21.1.0.4. AS3 also passes on the status of a call
+/// of its own, which can fail in the middle, so a status alone proves nothing.
+fn failure(code: u16, message: &str, has_reason: bool) -> Failure {
     match code {
-        503 => Failure::Busy,
+        503 if message.contains("Configuration operation in progress") => Failure::Busy,
         422 if message.starts_with("The hash you submitted does not match") => Failure::Changed,
         422 if message == "declaration is invalid" => Failure::Invalid,
-        422 if message == "declaration failed" => Failure::Refused,
+        // The number is of BIG-IP, which refused the whole transaction.
+        422 if message == "declaration failed" && has_reason => Failure::Refused,
         500 if message.contains("Direct access to /mgmt/tm/util/ is not permitted") => {
             Failure::Unsupported
         }

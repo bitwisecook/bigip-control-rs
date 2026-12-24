@@ -26,8 +26,8 @@ mod journal_scope;
 mod prepare;
 
 pub use claim::{
-    Claim, Creation, claim_changed, claim_id, claimed_by_other, claims_against, claims_inside,
-    no_claims, owned_object,
+    Claim, Creation, changed_partitions, claim_changed, claim_id, claimed_by_other, claims_against,
+    claims_inside, no_claims, owned_object,
 };
 pub use closing::{InQuestion, RunClosure, RunReview};
 pub use created_claims::unclaimable;

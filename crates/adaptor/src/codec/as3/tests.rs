@@ -564,7 +564,9 @@ fn action_with_files() -> Action {
 /// The files after a deployment that the device refused, as `name: state`.
 fn tidied(device: &Device) -> Vec<String> {
     let unit = unit(device, action_with_files());
-    device.edit(|state| state.fault = Fault::Result(422, "declaration failed", ""));
+    device.edit(|state| {
+        state.fault = Fault::Result(422, "declaration failed", "01070151:3: refused");
+    });
     let (outcome, receipts) = submit(device, &unit);
     assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
     let receipts = receipts.0.into_inner().unwrap();
@@ -667,4 +669,93 @@ fn a_changed_unit_is_not_sent() {
         }
     ));
     device.edit(|state| assert_eq!(state.deployments.len(), 0));
+}
+
+/// AS3 can lose a call of its own in the middle of a deployment.
+#[test]
+fn a_failure_in_the_middle_is_in_doubt_until_a_comparison_and_is_not_sent_again() {
+    for (code, response) in [(429, "Too Many Requests"), (422, "socket hang up")] {
+        let device = Device::default();
+        let unit = unit(&device, action(80, false));
+        device.edit(|state| state.fault = Fault::Result(code, "declaration failed", response));
+        let (outcome, receipts) = submit(&device, &unit);
+        assert_eq!(cause(outcome).code, "bigip.commit.unknown");
+
+        // The device has only a part.
+        device.edit(|state| state.device = Some(json!({"A1": {}})));
+        assert_eq!(
+            cause(recover(&device, &unit, &receipts)).code,
+            "bigip.commit.unknown"
+        );
+        device.edit(|state| state.device = state.stored.clone());
+        let outcome = recover(&device, &unit, &receipts);
+        assert!(matches!(outcome, Outcome::Satisfied { .. }), "{outcome:?}");
+        device.edit(|state| assert_eq!(state.deployments.len(), 1));
+    }
+}
+
+/// An application of FAST, for a tenant that another one is in.
+fn of_fast(port: u16) -> Action {
+    let Action::Deploy(mut declaration) = action(port, true) else {
+        unreachable!();
+    };
+    declaration[TENANT]["A1"]["constants"] =
+        json!({"class": "Constants", "fast": {"template": "own/one"}});
+    Action::Application {
+        name: "A1".into(),
+        declaration: Some(declaration),
+    }
+}
+
+#[test]
+fn one_application_goes_with_the_others_as_the_device_has_them() {
+    let device = deployed(false);
+    let encrypted = json!({"class": "Application", "probe": {
+        "class": "Monitor", "monitorType": "http",
+        "passphrase": {"ciphertext": "JE0kMQ==", "protected": "ZjVzdg=="},
+    }});
+    device.edit(|state| {
+        for tenant in [&mut state.stored, &mut state.device] {
+            let tenant = tenant.as_mut().unwrap();
+            tenant["mail"] = encrypted.clone();
+            tenant["A1"]["constants"] = json!({"class": "Constants", "fast": {}});
+        }
+    });
+    let unit = unit(&device, of_fast(81));
+    assert!(unit.needs[0].operation.starts_with("deploy-application@"));
+    let shown = unit.to_json().to_string();
+    assert!(!shown.contains("JE0kMQ=="), "the plan has no other secret");
+    assert!(is_protected(&unit));
+
+    let (outcome, receipts) = submit(&device, &unit);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    device.edit(|state| {
+        let sent = &state.deployments.last().unwrap()["declaration"][TENANT];
+        assert_eq!(sent["mail"], encrypted);
+        assert_eq!(sent["A1"]["web"]["members"][0]["servicePort"], 81);
+        assert!(sent["A1"]["mon"]["passphrase"]["ciphertext"].is_string());
+        assert!(sent["A1"]["constants"]["fast"]["lastModified"].is_string());
+    });
+
+    // After a lost task, the comparison has the others too.
+    device.edit(|state| state.tasks.clear());
+    let outcome = recover(&device, &unit, &receipts);
+    assert!(matches!(outcome, Outcome::Satisfied { .. }), "{outcome:?}");
+}
+
+#[test]
+fn another_change_of_the_tenant_stops_an_application() {
+    let device = deployed(false);
+    device.edit(|state| {
+        let stored = state.stored.as_mut().unwrap();
+        stored["A1"]["constants"] = json!({"class": "Constants", "fast": {}});
+    });
+    let unit = unit(&device, of_fast(81));
+    device.edit(|state| state.key += 1);
+    let (outcome, _) = submit(&device, &unit);
+    let Outcome::NotCommitted { proof, .. } = outcome else {
+        panic!("{outcome:?}");
+    };
+    assert_eq!(proof, Proof::Stale);
+    device.edit(|state| assert_eq!(state.deployments.len(), 1));
 }

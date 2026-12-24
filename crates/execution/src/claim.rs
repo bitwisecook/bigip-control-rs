@@ -284,6 +284,23 @@ fn touches(edit: &Edit, entry: &ObjectRef) -> bool {
             && path(edit).is_some_and(|path| path.0.get(1) == entry.name.as_ref())
 }
 
+/// The tenant that each native change is in the partition of, with one object
+/// there. AS3 deletes such an object if the device has the tenant.
+#[must_use]
+pub fn changed_partitions(edits: &[Edit]) -> std::collections::BTreeMap<ObjectRef, ObjectRef> {
+    // A reset of counters does not change the configuration.
+    let counters = bigip_planner::baseline::counters::KIND;
+    let native = edits
+        .iter()
+        .filter(|edit| !edit.is_requirement() && edit.key().kind.path() != counters);
+    native
+        .filter_map(|edit| {
+            let object = owned_object(edit.key());
+            Some((as3::partition_of(object)?, object.clone()))
+        })
+        .collect()
+}
+
 /// A problem for each claim that stops the edits of an owner: a claim of
 /// another owner, a reservation of another run, or an adoption without a field
 /// that they change, on an object or on an entry in it.

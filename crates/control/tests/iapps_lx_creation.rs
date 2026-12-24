@@ -66,6 +66,9 @@ fn block() -> Json {
 
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, req: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(req) {
+            return Ok(reply);
+        }
         let mut state = self.0.lock().unwrap();
         let reply = |status, body: Json| HttpReply {
             status,
