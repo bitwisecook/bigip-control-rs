@@ -125,7 +125,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "single-logout-uri",
   "sso-uri",
 ]
-"apm/aaa/securid" = ["config-files"]
 "apm/aaa/tacacsplus" = ["secret"]
 "apm/configuration/captcha" = [
   "challenge-url",
@@ -1074,7 +1073,6 @@ reason = "The value is a secret, a key or the text of one."
 "ltm/profile/http" = ["encrypt-cookie-secret"]
 "ltm/profile/ntlm" = ["insert-cookie-passphrase"]
 "ltm/profile/sctp" = ["secret"]
-"security/ssh/profile" = ["auth-info"]
 "sys/crypto/key" = ["passphrase"]
 "sys/crypto/pkcs12" = [
   "key-passphrase",
@@ -1097,7 +1095,6 @@ reason = "The value is a URL or a part of one."
 "ilx/workspace" = ["from-uri"]
 "ltm/auth/ocsp-responder" = ["url"]
 "ltm/monitor/wmi" = ["url"]
-"ltm/profile/rewrite" = ["uri-rules"]
 "security/dos/autodos-file-object" = ["source-path"]
 "security/dos/l4bdos-file-object" = ["source-path"]
 "sys/crypto/cert" = ["from-url"]

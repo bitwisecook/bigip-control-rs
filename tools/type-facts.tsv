@@ -1887,6 +1887,7 @@ ltm/pool#load-balancing-mode	reviewed
 ltm/pool#profiles	links	net/tunnels/*
 ltm/pool#profiles	open	
 ltm/pool/members#delay-timeout	integer	
+ltm/pool/members#metadata	blocks	
 ltm/pool/members#profiles	links	net/tunnels/*
 ltm/pool/members#profiles	open	
 ltm/pool/members#rate-limit	integer	
@@ -2200,21 +2201,76 @@ ltm/virtual#source-address-translation/pool	link	ltm/lsn-pool ltm/snatpool
 ltm/virtual-address#address	address	
 ltm/virtual-address#icmp-echo	open	
 ltm/virtual-address#mask	address	
+ltm/virtual/fw-active#destination	block	
+ltm/virtual/fw-active#destination/addresses	blocks	
+ltm/virtual/fw-active#destination/fqdns	blocks	
+ltm/virtual/fw-active#destination/geo	blocks	
+ltm/virtual/fw-active#destination/ports	blocks	
+ltm/virtual/fw-active#icmp	blocks	
 ltm/virtual/fw-active#irule	link	ltm/rule
 ltm/virtual/fw-active#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-active#schedule	link	security/firewall/schedule
 ltm/virtual/fw-active#service-policy	link	net/service-policy
+ltm/virtual/fw-active#source	block	
+ltm/virtual/fw-active#source/addresses	blocks	
+ltm/virtual/fw-active#source/fqdns	blocks	
+ltm/virtual/fw-active#source/geo	blocks	
+ltm/virtual/fw-active#source/identity	block	
+ltm/virtual/fw-active#source/identity/subscriber-groups	blocks	
+ltm/virtual/fw-active#source/identity/subscribers	blocks	
+ltm/virtual/fw-active#source/identity/user-groups	blocks	
+ltm/virtual/fw-active#source/identity/users	blocks	
+ltm/virtual/fw-active#source/ports	blocks	
 ltm/virtual/fw-active#virtual-server	link	ltm/virtual
+ltm/virtual/fw-enforced-policy-rules#destination	block	
+ltm/virtual/fw-enforced-policy-rules#destination/addresses	blocks	
+ltm/virtual/fw-enforced-policy-rules#destination/fqdns	blocks	
+ltm/virtual/fw-enforced-policy-rules#destination/geo	blocks	
+ltm/virtual/fw-enforced-policy-rules#destination/ports	blocks	
+ltm/virtual/fw-enforced-policy-rules#icmp	blocks	
 ltm/virtual/fw-enforced-policy-rules#irule	link	ltm/rule
 ltm/virtual/fw-enforced-policy-rules#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-enforced-policy-rules#schedule	link	security/firewall/schedule
 ltm/virtual/fw-enforced-policy-rules#service-policy	link	net/service-policy
+ltm/virtual/fw-enforced-policy-rules#source	block	
+ltm/virtual/fw-enforced-policy-rules#source/addresses	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/fqdns	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/geo	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity	block	
+ltm/virtual/fw-enforced-policy-rules#source/identity/subscriber-groups	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity/subscribers	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity/user-groups	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/identity/users	blocks	
+ltm/virtual/fw-enforced-policy-rules#source/ports	blocks	
 ltm/virtual/fw-enforced-policy-rules#virtual-server	link	ltm/virtual
+ltm/virtual/fw-staged-policy-rules#destination	block	
+ltm/virtual/fw-staged-policy-rules#destination/addresses	blocks	
+ltm/virtual/fw-staged-policy-rules#destination/fqdns	blocks	
+ltm/virtual/fw-staged-policy-rules#destination/geo	blocks	
+ltm/virtual/fw-staged-policy-rules#destination/ports	blocks	
+ltm/virtual/fw-staged-policy-rules#icmp	blocks	
 ltm/virtual/fw-staged-policy-rules#irule	link	ltm/rule
 ltm/virtual/fw-staged-policy-rules#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-staged-policy-rules#schedule	link	security/firewall/schedule
 ltm/virtual/fw-staged-policy-rules#service-policy	link	net/service-policy
+ltm/virtual/fw-staged-policy-rules#source	block	
+ltm/virtual/fw-staged-policy-rules#source/addresses	blocks	
+ltm/virtual/fw-staged-policy-rules#source/fqdns	blocks	
+ltm/virtual/fw-staged-policy-rules#source/geo	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity	block	
+ltm/virtual/fw-staged-policy-rules#source/identity/subscriber-groups	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity/subscribers	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity/user-groups	blocks	
+ltm/virtual/fw-staged-policy-rules#source/identity/users	blocks	
+ltm/virtual/fw-staged-policy-rules#source/ports	blocks	
 ltm/virtual/fw-staged-policy-rules#virtual-server	link	ltm/virtual
+ltm/virtual/security-nat-rules#destination	block	
+ltm/virtual/security-nat-rules#destination/addresses	blocks	
+ltm/virtual/security-nat-rules#destination/ports	blocks	
+ltm/virtual/security-nat-rules#source	block	
+ltm/virtual/security-nat-rules#source/addresses	blocks	
+ltm/virtual/security-nat-rules#source/ports	blocks	
+ltm/virtual/security-nat-rules#translation	block	
 net/address-list#address-lists	blocks	
 net/address-list#address-lists/name	link	net/address-list security/firewall/address-list
 net/address-list#addresses	blocks	
@@ -2409,9 +2465,64 @@ net/route-domain#service-policy	link	net/service-policy
 net/route-domain#strict	closed	enabled disabled
 net/route-domain#vlans	links	net/tunnels/tunnel net/vlan
 net/route-domain/fw-active#app-service	link	sys/application/service
+net/route-domain/fw-active#destination	block	
+net/route-domain/fw-active#destination/addresses	blocks	
+net/route-domain/fw-active#destination/fqdns	blocks	
+net/route-domain/fw-active#destination/geo	blocks	
+net/route-domain/fw-active#destination/ports	blocks	
+net/route-domain/fw-active#icmp	blocks	
+net/route-domain/fw-active#source	block	
+net/route-domain/fw-active#source/addresses	blocks	
+net/route-domain/fw-active#source/fqdns	blocks	
+net/route-domain/fw-active#source/geo	blocks	
+net/route-domain/fw-active#source/identity	block	
+net/route-domain/fw-active#source/identity/subscriber-groups	blocks	
+net/route-domain/fw-active#source/identity/subscribers	blocks	
+net/route-domain/fw-active#source/identity/user-groups	blocks	
+net/route-domain/fw-active#source/identity/users	blocks	
+net/route-domain/fw-active#source/ports	blocks	
 net/route-domain/fw-enforced-policy-rules#app-service	link	sys/application/service
+net/route-domain/fw-enforced-policy-rules#destination	block	
+net/route-domain/fw-enforced-policy-rules#destination/addresses	blocks	
+net/route-domain/fw-enforced-policy-rules#destination/fqdns	blocks	
+net/route-domain/fw-enforced-policy-rules#destination/geo	blocks	
+net/route-domain/fw-enforced-policy-rules#destination/ports	blocks	
+net/route-domain/fw-enforced-policy-rules#icmp	blocks	
+net/route-domain/fw-enforced-policy-rules#source	block	
+net/route-domain/fw-enforced-policy-rules#source/addresses	blocks	
+net/route-domain/fw-enforced-policy-rules#source/fqdns	blocks	
+net/route-domain/fw-enforced-policy-rules#source/geo	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity	block	
+net/route-domain/fw-enforced-policy-rules#source/identity/subscriber-groups	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity/subscribers	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity/user-groups	blocks	
+net/route-domain/fw-enforced-policy-rules#source/identity/users	blocks	
+net/route-domain/fw-enforced-policy-rules#source/ports	blocks	
 net/route-domain/fw-staged-policy-rules#app-service	link	sys/application/service
+net/route-domain/fw-staged-policy-rules#destination	block	
+net/route-domain/fw-staged-policy-rules#destination/addresses	blocks	
+net/route-domain/fw-staged-policy-rules#destination/fqdns	blocks	
+net/route-domain/fw-staged-policy-rules#destination/geo	blocks	
+net/route-domain/fw-staged-policy-rules#destination/ports	blocks	
+net/route-domain/fw-staged-policy-rules#icmp	blocks	
+net/route-domain/fw-staged-policy-rules#source	block	
+net/route-domain/fw-staged-policy-rules#source/addresses	blocks	
+net/route-domain/fw-staged-policy-rules#source/fqdns	blocks	
+net/route-domain/fw-staged-policy-rules#source/geo	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity	block	
+net/route-domain/fw-staged-policy-rules#source/identity/subscriber-groups	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity/subscribers	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity/user-groups	blocks	
+net/route-domain/fw-staged-policy-rules#source/identity/users	blocks	
+net/route-domain/fw-staged-policy-rules#source/ports	blocks	
 net/route-domain/security-nat-rules#app-service	link	sys/application/service
+net/route-domain/security-nat-rules#destination	block	
+net/route-domain/security-nat-rules#destination/addresses	blocks	
+net/route-domain/security-nat-rules#destination/ports	blocks	
+net/route-domain/security-nat-rules#source	block	
+net/route-domain/security-nat-rules#source/addresses	blocks	
+net/route-domain/security-nat-rules#source/ports	blocks	
+net/route-domain/security-nat-rules#translation	block	
 net/router-advertisement#app-service	link	sys/application/service
 net/router-advertisement#vlan	link	net/vlan
 net/router-advertisement/prefixes#app-service	link	sys/application/service
@@ -2629,8 +2740,56 @@ net/self#inherited-traffic-group	open	false
 net/self#service-policy	link	net/service-policy
 net/self-allow#defaults	open	all
 net/self/fw-active#app-service	link	sys/application/service
+net/self/fw-active#destination	block	
+net/self/fw-active#destination/addresses	blocks	
+net/self/fw-active#destination/fqdns	blocks	
+net/self/fw-active#destination/geo	blocks	
+net/self/fw-active#destination/ports	blocks	
+net/self/fw-active#icmp	blocks	
+net/self/fw-active#source	block	
+net/self/fw-active#source/addresses	blocks	
+net/self/fw-active#source/fqdns	blocks	
+net/self/fw-active#source/geo	blocks	
+net/self/fw-active#source/identity	block	
+net/self/fw-active#source/identity/subscriber-groups	blocks	
+net/self/fw-active#source/identity/subscribers	blocks	
+net/self/fw-active#source/identity/user-groups	blocks	
+net/self/fw-active#source/identity/users	blocks	
+net/self/fw-active#source/ports	blocks	
 net/self/fw-enforced-policy-rules#app-service	link	sys/application/service
+net/self/fw-enforced-policy-rules#destination	block	
+net/self/fw-enforced-policy-rules#destination/addresses	blocks	
+net/self/fw-enforced-policy-rules#destination/fqdns	blocks	
+net/self/fw-enforced-policy-rules#destination/geo	blocks	
+net/self/fw-enforced-policy-rules#destination/ports	blocks	
+net/self/fw-enforced-policy-rules#icmp	blocks	
+net/self/fw-enforced-policy-rules#source	block	
+net/self/fw-enforced-policy-rules#source/addresses	blocks	
+net/self/fw-enforced-policy-rules#source/fqdns	blocks	
+net/self/fw-enforced-policy-rules#source/geo	blocks	
+net/self/fw-enforced-policy-rules#source/identity	block	
+net/self/fw-enforced-policy-rules#source/identity/subscriber-groups	blocks	
+net/self/fw-enforced-policy-rules#source/identity/subscribers	blocks	
+net/self/fw-enforced-policy-rules#source/identity/user-groups	blocks	
+net/self/fw-enforced-policy-rules#source/identity/users	blocks	
+net/self/fw-enforced-policy-rules#source/ports	blocks	
 net/self/fw-staged-policy-rules#app-service	link	sys/application/service
+net/self/fw-staged-policy-rules#destination	block	
+net/self/fw-staged-policy-rules#destination/addresses	blocks	
+net/self/fw-staged-policy-rules#destination/fqdns	blocks	
+net/self/fw-staged-policy-rules#destination/geo	blocks	
+net/self/fw-staged-policy-rules#destination/ports	blocks	
+net/self/fw-staged-policy-rules#icmp	blocks	
+net/self/fw-staged-policy-rules#source	block	
+net/self/fw-staged-policy-rules#source/addresses	blocks	
+net/self/fw-staged-policy-rules#source/fqdns	blocks	
+net/self/fw-staged-policy-rules#source/geo	blocks	
+net/self/fw-staged-policy-rules#source/identity	block	
+net/self/fw-staged-policy-rules#source/identity/subscriber-groups	blocks	
+net/self/fw-staged-policy-rules#source/identity/subscribers	blocks	
+net/self/fw-staged-policy-rules#source/identity/user-groups	blocks	
+net/self/fw-staged-policy-rules#source/identity/users	blocks	
+net/self/fw-staged-policy-rules#source/ports	blocks	
 net/service-policy#app-service	link	sys/application/service
 net/service-policy#port-misuse-policy	link	security/firewall/port-misuse-policy
 net/service-policy#timer-policy	link	net/timer-policy
@@ -2728,9 +2887,9 @@ net/tunnels/wccp#wccp-version	default	2
 net/vlan#app-service	link	sys/application/service
 net/vlan#auto-lasthop	closed	default enabled disabled
 net/vlan#cmp-hash	closed	default dst-ip src-ip ipport
+net/vlan#customer-tag	default	none
 net/vlan#customer-tag	integer	
 net/vlan#customer-tag	open	none
-net/vlan#customer-tag	default	none
 net/vlan#dag-adjustment	closed	none bit-roll xor-5mid-xor-5low nibble-roll
 net/vlan#dag-round-robin	closed	enabled disabled
 net/vlan#dag-tunnel	closed	outer inner
@@ -2850,11 +3009,18 @@ security/firewall/config-change-log#log-publisher	link	sys/log-config/publisher
 security/firewall/config-entity-id#entity-id	integer	
 security/firewall/policy#copy-from	link	security/firewall/policy
 security/firewall/policy/rules#action	open	none accept accept-decisively drop reject
+security/firewall/policy/rules#source/identity/subscriber-groups	blocks	
+security/firewall/policy/rules#source/identity/subscribers	blocks	
 security/firewall/port-list#port-lists/name	link	net/port-list security/firewall/port-list
 security/firewall/port-misuse-policy#rules/l7-protocol	open	aim bgp cstrike dc dhcp diameter
 security/firewall/port-misuse-policy#rules/port	integer	
 security/firewall/rule-list/rules#action	open	none accept accept-decisively drop reject
 security/firewall/rule-list/rules#ip-protocol	open	any igmp ospf pim tcp udp
+security/firewall/rule-list/rules#source/identity	block	
+security/firewall/rule-list/rules#source/identity/subscriber-groups	blocks	
+security/firewall/rule-list/rules#source/identity/subscribers	blocks	
+security/firewall/rule-list/rules#source/identity/user-groups	blocks	
+security/firewall/rule-list/rules#source/identity/users	blocks	
 security/firewall/schedule#days-of-week	list	
 security/firewall/schedule#days-of-week	open	monday tuesday wednesday thursday friday saturday sunday
 security/flowspec-route-injector/profile#security-log-profile	link	sys/log-config/publisher
@@ -3239,8 +3405,8 @@ sys/log-config/filter#level	closed	alert crit debug emerg err info notice warn
 sys/log-config/filter#publisher	link	sys/log-config/publisher
 sys/log-config/filter#source	open	accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apm-websso apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi connector cryptod cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dpi dummy dwbld dynad dynconfd eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted f5-api-com fflag fips firewall-FQDN firewall-fqdn firewall-nat fix flowspecd ftp get-dossier gpa gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-flow-mgr hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd htconnector http hwctl hwpd icap icr-eventd icrd imap ip ipfix ipfix-proxy ipfixirules iprepd ips ipsec ipsecalg isession istatsd ivs keymgmtd lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrftrap mrmqtt mrsip msgbusd mysqlhad natstatsd net netflow network no-source oauth ocsp-responder paa packet-filter pccd pcp pem pfmand pgadmind phonehome pkcs11d pktclass pktfilter plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd service sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tma tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd
 sys/log-config/publisher#app-service	link	sys/application/service
-sys/log-rotate#ilx-rotations	integer	
 sys/log-rotate#ilx-rotations	default	10
+sys/log-rotate#ilx-rotations	integer	
 sys/log-rotate#ilx-schedule	open	daily
 sys/ltcfg-class/fields#app-service	link	sys/application/service
 sys/ltcfg-instance/fields#app-service	link	sys/application/service

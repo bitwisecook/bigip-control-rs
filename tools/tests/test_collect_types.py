@@ -83,9 +83,13 @@ def test_the_lab_decides_the_structure_and_the_shape() -> None:
 
 def test_a_fact_of_the_catalogue_stays() -> None:
     page = {"form": "text", "keywords": ["fast", "slow"], "closed": True}
-    assert tool.changed({"form": "integer"}, page) == {}
-    assert "closed" not in tool.changed({"form": "text", "default": "medium"}, page)
-    assert tool.changed({"form": "text", "default": "fast"}, page) == {
+    assert tool.changed("ltm/thing#size", {"form": "integer"}, page) == {}
+    assert "closed" not in tool.changed(
+        "ltm/thing#size", {"form": "text", "default": "medium"}, page
+    )
+    assert tool.changed(
+        "ltm/thing#size", {"form": "text", "default": "fast"}, page
+    ) == {
         "keywords": ["fast", "slow"],
         "closed": True,
     }
@@ -248,3 +252,11 @@ def test_an_underscore_of_a_page_is_a_hyphen_or_a_placeholder(tmp_path: Path) ->
     page.joinpath("index.json").write_text(json.dumps({"tmsh": {"syntax": syntax}}))
     found = tool.reference_facts(tmp_path, tool.Links(TABLE, KINDS))
     assert found == {"ltm/thing#high-mark": {"form": "integer"}}
+
+
+def test_an_array_of_the_rest_tables_takes_the_form_of_its_entries() -> None:
+    known = {"form": "structure", "order": "01019"}
+    parts = {"form": "parts", "to": ["net/vlan/interfaces"]}
+    assert tool.changed("net/vlan#interfaces", known, parts) == parts
+    assert tool.changed("ltm/policy#rules", known, parts) == {}
+    assert tool.changed("net/vlan#interfaces", known, {"form": "text"}) == {}

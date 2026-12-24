@@ -330,6 +330,12 @@ facts = { name = "value" }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/application/template#actions"
+facts = { to = ["sys/application/template/actions"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/application/template#ignore-verification"
 facts = { keywords = ["false", "true"] }
 
@@ -1052,6 +1058,12 @@ part = "model"
 record = "field"
 id = "sys/crypto/cert#cert-validation-options"
 facts = { keywords = ["ocsp"], form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#cert-validators"
+facts = { to = ["sys/crypto/cert/cert-validators"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -3114,6 +3126,12 @@ facts = { keywords = ["active", "inactive", "suspend"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/icall/handler/perpetual#subscriptions"
+facts = { to = ["sys/icall/handler/perpetual/subscriptions"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/icall/handler/perpetual/subscriptions#event-name"
 facts = { form = "text", unstated = "unread" }
 
@@ -3188,6 +3206,12 @@ part = "model"
 record = "field"
 id = "sys/icall/handler/triggered#status"
 facts = { keywords = ["active", "inactive"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icall/handler/triggered#subscriptions"
+facts = { to = ["sys/icall/handler/triggered/subscriptions"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -3762,6 +3786,12 @@ facts = { keywords = ["interface", "blackhole", "gateway"] }
 [[record]]
 part = "model"
 record = "field"
+id = "sys/ntp#restrict"
+facts = { to = ["sys/ntp/restrict"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "sys/ntp#servers"
 facts = { form = "list" }
 
@@ -4085,6 +4115,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 
 [[record]]
 part = "model"
+record = "field"
+id = "sys/snmp#communities"
+facts = { to = ["sys/snmp/communities"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "sys/snmp#disk-monitors"
 facts = { form = "blocks", key = "name" }
@@ -4262,6 +4298,18 @@ part = "model"
 record = "field"
 id = "sys/snmp#trap-source"
 facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#traps"
+facts = { to = ["sys/snmp/traps"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#users"
+facts = { to = ["sys/snmp/users"], form = "parts" }
 
 [[record]]
 part = "model"
