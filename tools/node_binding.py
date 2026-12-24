@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BINDING = ROOT / "bindings/js"
 
 
-def build(library, output):
+def build(library, output, *extra):
     """Put the module in OUTPUT/PLATFORM-ARCH. It operates with each version of Node.js from 22."""
     prefix, platform = subprocess.check_output(
         ["node", "-p", "`${process.config.variables.node_prefix}\\n${process.platform}-${process.arch}`"],
@@ -36,7 +36,7 @@ def build(library, output):
         strip = ["strip", "--strip-unneeded"]
     subprocess.run([
         os.environ.get("CC", "cc"), "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-fvisibility=hidden",
-        *flags, "-isystem", headers, "-I", ROOT / "bindings/c", BINDING / "native/bigip.c", library,
+        *flags, *extra, "-isystem", headers, "-I", ROOT / "bindings/c", BINDING / "native/bigip.c", library,
         "-lpthread", "-ldl", "-lm", "-o", module,
     ], check=True)
     subprocess.run([*strip, module], check=True)

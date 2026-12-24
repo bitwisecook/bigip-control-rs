@@ -74,6 +74,7 @@ typedef struct {
     /* the result */
     bigip_result result;
     bigip_error *error;
+    const char *refused; /* what the library did not take, when it gave no error */
     void *out;
     /* the async form */
     way *way;
@@ -100,12 +101,20 @@ static bool job_providers(job *self, bigip_providers **providers) {
     } else {
         *providers = bigip_providers_in_memory();
     }
-    if (self->resolver != NULL) bigip_providers_set_secrets(*providers, self->resolver);
-    if (self->credentials != NULL &&
-        bigip_providers_set_credentials(*providers, program_credentials, self->credentials, library_release)) {
-        self->credentials = NULL;
+    if (self->resolver != NULL && !bigip_providers_set_secrets(*providers, self->resolver)) {
+        self->refused = "the providers refused the secret resolver";
+    } else if (self->credentials != NULL) {
+        if (bigip_providers_set_credentials(*providers, program_credentials, self->credentials, library_release)) {
+            self->credentials = NULL;
+        } else {
+            self->refused = "the providers refused the credentials function";
+        }
     }
-    return true;
+    if (self->refused == NULL) return true;
+    bigip_providers_free(*providers);
+    *providers = NULL;
+    self->result = BIGIP_FAILED;
+    return false;
 }
 
 static void execute(job *self) {
@@ -244,9 +253,8 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_error *error = self->error;
         self->error = NULL;
         if (error == NULL) {
-            napi_value nothing;
-            napi_get_null(env, &nothing);
-            return pair(env, nothing, NULL);
+            return pair(env, refusal_value(env, self->refused != NULL ? self->refused : "the library gave no error"),
+                        NULL);
         }
         return failed(env, error);
     }
