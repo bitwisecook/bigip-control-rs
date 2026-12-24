@@ -94,6 +94,10 @@ serde_json.workspace = true
 tar = "0.4"
 
 [[test]]
+name = "lists"
+required-features = ["model-ltm", "model-sys"]
+
+[[test]]
 name = "loaded_views"
 required-features = ["model-cli", "model-gtm", "model-ltm"]
 
