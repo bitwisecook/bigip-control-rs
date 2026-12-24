@@ -303,6 +303,30 @@ fn the_devices_of_a_dns_server_have_their_addresses() {
     );
 }
 
+/// From the folder `/`, tmsh writes `Common/none` for a member without a monitor.
+#[test]
+fn a_dns_member_without_a_monitor_has_none() {
+    let pool = owner("gtm/pool/a", "/P/new");
+    let edits = [add(pool.clone(), &[])];
+    for (word, monitor) in [
+        ("Common/none", "none"),
+        ("none", "none"),
+        ("default", "default"),
+        ("Common/tcp", "/Common/tcp"),
+    ] {
+        let text = format!(
+            "gtm pool a P/new {{\n    members {{\n        P/edge:P/a {{\n            monitor {word}\n        }}\n    }}\n}}\n"
+        );
+        let seen = &baselines_of(&text, &edits)[&pool];
+        let part = seen.parts.values().next().unwrap();
+        assert_eq!(
+            part.field("monitor").value(),
+            Some(&monitor.into()),
+            "{word}"
+        );
+    }
+}
+
 #[test]
 fn a_flag_with_two_keywords_is_read_from_each() {
     let pool = owner("gtm/pool/a", "/P/answers");

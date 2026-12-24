@@ -47,7 +47,11 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
                         .omitted("true"),
                 )
                 .field(Field::new("description", Form::Text).keywords(&["none"]))
-                .field(Field::new("monitor", Form::Text))
+                .field(
+                    Field::new("monitor", Form::Text)
+                        .keywords(&["none"])
+                        .omitted("default"),
+                )
         });
     let devices = KindSchema::new(DEVICE)
         .field(Field::new(ADDRESSES, Form::Text))
@@ -157,7 +161,10 @@ pub(crate) fn full_names(input: &mut Input, folder: &str) {
     for (field, text) in &mut input.words {
         let new = match &**field {
             "datacenter" | "prober-pool" | "explicit-link-name" => full(text),
-            "monitor" => rule(text),
+            "monitor" => match rule(text) {
+                rule if rule == super::NO_MONITOR => "none".to_owned(),
+                rule => rule,
+            },
             // The type of the pool goes first, such as `a /Common/last`.
             "last-resort-pool" => match text.split_once(' ') {
                 Some((kind, name)) => format!("{kind} {}", full(name.trim())),

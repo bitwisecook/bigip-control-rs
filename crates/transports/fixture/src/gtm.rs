@@ -137,6 +137,8 @@ fn entry(state: &str, body: &Value) -> Value {
                 let status = entry.entry(format!("{limit}Status"));
                 status.or_insert(json!("disabled"));
             }
+            entry.entry("monitor").or_insert(json!("default"));
+            plain::name_no_monitor(entry);
         }
         entry.insert("kind".into(), json!(state));
         entry.insert("fullPath".into(), body["name"].clone());
@@ -223,6 +225,9 @@ fn apply_entry(
         ("PATCH", Some(at)) => {
             for (field, value) in body.as_object().into_iter().flatten() {
                 items[at][field] = value.clone();
+            }
+            if let Some(item) = items[at].as_object_mut().filter(|_| kind == "gtm/pool/a") {
+                plain::name_no_monitor(item);
             }
             Ok(json!({}))
         }
