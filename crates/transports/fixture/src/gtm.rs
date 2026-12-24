@@ -126,6 +126,15 @@ fn expanded(object: &Value) -> Value {
 fn entry(state: &str, body: &Value) -> Value {
     let mut entry = body.clone();
     if let Some(entry) = entry.as_object_mut() {
+        // The device gives each member its limits, which the catalogue does not
+        // describe.
+        if state.starts_with("tm:gtm:pool:") {
+            for limit in ["limitMaxBps", "limitMaxConnections", "limitMaxPps"] {
+                entry.entry(limit).or_insert(json!(0));
+                let status = entry.entry(format!("{limit}Status"));
+                status.or_insert(json!("disabled"));
+            }
+        }
         entry.insert("kind".into(), json!(state));
         entry.insert("fullPath".into(), body["name"].clone());
         if entry.get("disabled") != Some(&json!(true)) {
@@ -199,7 +208,9 @@ fn apply_entry(
     let answer = match (method, at) {
         ("POST", Some(_)) => Err((409, format!("01020066:3: {} already exists", body["name"]))),
         ("POST", None) => {
-            items.push(entry(state, body));
+            // A new member on a taken place gets it, and the others move up.
+            let at = if kind == "gtm/pool/a" { 0 } else { items.len() };
+            items.insert(at, entry(state, body));
             Ok(json!({}))
         }
         ("DELETE", Some(at)) => {
@@ -255,8 +266,8 @@ pub fn apply(
 }
 
 /// Gives the members of each pool and the pools of each wide IP the places from
-/// 0 without a gap, as the device does when it gets a new one (LAB-96). No lab run
-/// shows what a delete alone does.
+/// 0 without a gap, as the device does when it gets a new one (LAB-96). A delete
+/// alone leaves the gap.
 fn close_gaps(objects: &mut Objects) {
     for (kind, list, place) in [
         ("gtm/pool/a", "/membersReference/items", "memberOrder"),

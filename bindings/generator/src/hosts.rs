@@ -82,6 +82,10 @@ pub(crate) fn field_text(field: &Field) -> String {
     )
 }
 
+/// The text of a field that only a new part can have.
+pub(crate) const NEW_PART_ONLY: &str =
+    "Only for a new entry. To change it, delete the entry and add it again.";
+
 /// The fields of a kind that a host offers. The catalogue has more fields than
 /// the schema that the planner reads and compares, so the schema decides. A
 /// secret stays: it goes as a token, and no read gives it back. The planner

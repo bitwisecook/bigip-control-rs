@@ -955,18 +955,16 @@ fn a_preview_refuses_an_irule_with_other_text_than_ascii() {
 }
 
 #[test]
-fn a_removed_dns_member_whose_place_goes_to_another_has_no_way_back() {
+fn removed_dns_members_get_their_places_back_from_the_first_to_the_last() {
+    // One change took `a` and `b` away and added `d`, and the device closed the gap.
     const POOL: &str = "\
 gtm pool a /P/four {
     members {
-        /P/edge:/P/a {
+        /P/edge:/P/c {
             member-order 0
         }
-        /P/edge:/P/b {
+        /P/edge:/P/d {
             member-order 1
-        }
-        /P/edge:/P/c {
-            member-order 2
         }
     }
 }
@@ -974,21 +972,26 @@ gtm pool a /P/four {
     let member = |name: &str| {
         owner("gtm/pool/a", "/P/four").part("gtm/pool/a/members", &format!("/P/edge:/P/{name}"))
     };
-    let lost = |gone: &[&str], new: Option<&[(&str, Value)]>| {
-        let mut edits: Vec<_> = gone
-            .iter()
-            .map(|name| Edit::Delete { key: member(name) })
-            .collect();
-        edits.extend(new.map(|fields| add(member("new"), fields)));
-        let preview = preview(&baselines_of(POOL, &edits), &edits, None);
-        assert_eq!(preview.blockers, []);
-        preview.irreversible.len()
+    let inverse = [
+        add(member("b"), &[("member-order", 1.into())]),
+        add(member("a"), &[("member-order", 0.into())]),
+        Edit::Delete { key: member("d") },
+    ];
+    let seen = baselines_of(POOL, &inverse);
+    let change = plan(&seen, &inverse);
+    assert_eq!((change.blockers, change.irreversible), (vec![], vec![]));
+    let change = ChangeSet {
+        baselines: seen.into_values().collect(),
+        operations: change.operations,
     };
-    assert_eq!(lost(&["a"], None), 0);
-    assert_eq!(lost(&["a"], Some(&[])), 1);
-    assert_eq!(lost(&["b"], Some(&[])), 1);
-    assert_eq!(lost(&["a", "b"], Some(&[])), 2);
-    assert_eq!(lost(&["c"], Some(&[])), 0);
-    // The new member takes the free place, so there is no gap to close.
-    assert_eq!(lost(&["a"], Some(&[("member-order", 0.into())])), 0);
+    let step = |text: &str| Step::Tmsh {
+        command: format!("modify gtm pool a /P/four members {text}"),
+    };
+    assert_eq!(
+        units(&change).unwrap().remove(0).steps,
+        [
+            step("delete { /P/edge:/P/d }"),
+            step("add { /P/edge:/P/a { member-order 0 } /P/edge:/P/b { member-order 1 } }"),
+        ]
+    );
 }

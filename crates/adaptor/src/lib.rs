@@ -97,6 +97,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Writes};
+pub use codec::dns::corrected_default;
 pub use codec::listener::has_no_fixed_default;
 pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
 
@@ -453,6 +454,9 @@ pub fn schema() -> &'static Schema {
                     for field in &mut known.fields {
                         if has_no_fixed_default(&kind, &field.name) {
                             field.omitted = None;
+                        }
+                        if let Some(default) = corrected_default(&kind, &field.name) {
+                            field.omitted = Some(default.into());
                         }
                     }
                     known
@@ -1240,7 +1244,11 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
             return Err(unknown(start.to_string()));
         }
         if codec::is_runtime(start) {
-            return Err(codec::no_configuration(start));
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.runtime",
+                format!("{start} has records of the running system, and no configuration"),
+            ));
         }
         for path in &read.follow {
             let mut at = start.clone();

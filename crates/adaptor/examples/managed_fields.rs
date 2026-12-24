@@ -12,7 +12,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use bigip_adaptor::{CODE, catalogue, schema};
 use bigip_call::secret::is_secret_field;
 use bigip_driver_rest::routes::RouteCatalogue;
-use bigip_object::catalogue::Part;
 use bigip_object::{Form, Kind, KindSchema};
 use serde_json::{Map, Value, json};
 
@@ -106,15 +105,10 @@ fn fields(kind: &KindSchema, writes: &'static str) -> Map<String, Value> {
 #[must_use]
 pub fn list() -> Value {
     let described = catalogue().schema();
-    let runtime = catalogue().records_of(Part::Model, "runtime");
-    let runtime: BTreeSet<_> = runtime.map(|record| &*record.id).collect();
     let kinds: BTreeMap<String, Value> = schema()
         .kinds()
         .filter_map(|kind| {
             let path = kind.kind.path();
-            if runtime.contains(&*path) {
-                return None;
-            }
             // The library itself describes some entries, such as the profiles
             // of a virtual server.
             let reviewed = if described.get(&kind.kind).is_some() {

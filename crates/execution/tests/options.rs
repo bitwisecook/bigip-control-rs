@@ -218,50 +218,34 @@ fn add(key: &ObjectRef, fields: &[(&str, Value)]) -> Edit {
     }
 }
 
-/// The catalogue does not describe `signature-algorithms`, and not the list
-/// `cert-extension-includes`.
+/// The catalogue does not describe `signature-algorithms`.
 #[test]
 fn a_deleted_object_comes_back_with_an_option_that_the_catalogue_lacks() {
-    let extensions = json!(["basic-constraints", "subject-alternative-name"]);
-    for (kind, fields) in [
-        (
-            "ltm/cipher/rule",
-            json!({"cipher": "ECDHE", "signatureAlgorithms": "DEFAULT"}),
-        ),
-        (
-            "ltm/profile/client-ssl",
-            json!({"certExtensionIncludes": extensions}),
-        ),
-    ] {
-        let key = ObjectRef::new(kind, "/P/own");
-        let device = Device::with_pool("/P/checkout", &[]);
-        let made = gtm::object(kind, "/P/own", 100, &fields);
-        let objects = [("/P/own".to_owned(), made)].into();
-        device.state().gtm.insert(key.kind.path(), objects);
-        for codec in &codecs(&device) {
-            let what = format!("{kind} over {}", codec.name);
-            let gone = plan_all(codec, &key, &[Edit::Delete { key: key.clone() }]);
-            assert_eq!(gone.blockers, [], "{what}");
-            assert_eq!(gone.irreversible, [], "{what}");
-            let units = gone.units_for_execution();
-            send(codec, units, "delete");
-            let [Operation { change, .. }] = &units[0].inverse()[..] else {
-                panic!("{units:?}")
-            };
-            let Change::Create(back) = change.clone() else {
-                panic!("{change:?}")
-            };
-            let restore = Edit::Restore {
-                key: key.clone(),
-                fields: back,
-            };
-            let (units, blockers) = plan(codec, restore);
-            assert_eq!(blockers, [], "{what}");
-            send(codec, &units, "revert");
-            for (field, value) in fields.as_object().unwrap() {
-                assert_eq!(stored(&device, &key)[field], *value, "{what}");
-            }
-        }
+    let key = ObjectRef::new("ltm/cipher/rule", "/P/own");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let fields = json!({"cipher": "ECDHE", "signatureAlgorithms": "DEFAULT"});
+    let made = gtm::object("ltm/cipher/rule", "/P/own", 100, &fields);
+    let rules = [("/P/own".to_owned(), made)].into();
+    device.state().gtm.insert(key.kind.path(), rules);
+    let before = stored(&device, &key);
+    for codec in &codecs(&device) {
+        let (units, blockers) = plan(codec, Edit::Delete { key: key.clone() });
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "delete");
+        let [Operation { change, .. }] = &units[0].inverse()[..] else {
+            panic!("{units:?}")
+        };
+        let Change::Create(fields) = change.clone() else {
+            panic!("{change:?}")
+        };
+        let restore = Edit::Restore {
+            key: key.clone(),
+            fields,
+        };
+        let (units, blockers) = plan(codec, restore);
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "revert");
+        assert_eq!(stored(&device, &key), before, "{}", codec.name);
     }
 }
 

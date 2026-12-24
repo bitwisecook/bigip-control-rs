@@ -1708,21 +1708,10 @@ fn is_baseline(object: &Observation, unit: &Unit) -> bool {
 /// anything else of an object is not as its unit left it, another writer can
 /// have moved the entries, so its places are not given.
 ///
-/// Also each part that an object of the run has and that no unit made, such as
-/// the profile that BIG-IP gives to a new virtual server, as present.
-///
 /// # Errors
 /// The problem of a read.
 pub fn placed(source: &dyn Source, call: &Call, units: &[Unit]) -> Result<Vec<Expect>, Problem> {
     let mut out = Vec::new();
-    for key in made_whole(units).filter(|key| has_parts(&key.kind)) {
-        let view = crate::read_once(call, "readback", source, &Read::keys([key.clone()]))?;
-        out.extend(foreign(view.observation(key), units).map(|target| Expect {
-            target,
-            field: None,
-            expected: Expected::Present,
-        }));
-    }
     for unit in units.iter().flat_map(Unit::each) {
         let created = || {
             unit.operations.iter().filter_map(|op| match &op.change {
@@ -1767,47 +1756,9 @@ pub fn placed(source: &dyn Source, call: &Call, units: &[Unit]) -> Result<Vec<Ex
     Ok(out)
 }
 
-/// The objects that the units created.
-fn made_whole(units: &[Unit]) -> impl Iterator<Item = &ObjectRef> {
-    let ops = units
-        .iter()
-        .flat_map(Unit::each)
-        .flat_map(|unit| &unit.operations);
-    ops.filter(|op| op.target.parent.is_none() && matches!(op.change, Change::Create(_)))
-        .map(|op| &op.target)
-}
-
-/// Whether the library knows a kind of entry of this kind.
-fn has_parts(kind: &bigip_object::Kind) -> bool {
-    let owner = kind.path();
-    crate::schema().kinds().any(|known| {
-        let path = known.kind.path();
-        path.rsplit_once('/')
-            .is_some_and(|(prefix, _)| prefix == owner)
-    })
-}
-
-/// The parts of the object that no unit made. A member that BIG-IP made from a
-/// domain name is not one.
-fn foreign(owner: Option<&Observation>, units: &[Unit]) -> impl Iterator<Item = ObjectRef> {
-    let made = |key: &ObjectRef| {
-        let mut ops = units
-            .iter()
-            .flat_map(Unit::each)
-            .flat_map(|unit| &unit.operations);
-        ops.any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
-    };
-    owner
-        .into_iter()
-        .flat_map(|owner| owner.parts.values())
-        .filter(move |part| !bigip_planner::parts::is_made(part) && !made(&part.key))
-        .map(|part| part.key.clone())
-}
-
 /// The targets that `inverse` writes and that no longer show what the
 /// committed `units` left there, in the order of the run. `placed` has the
-/// places and the parts that [`placed`] gave after the commit. A part that came
-/// later counts too when `inverse` deletes its object: nobody asked to remove it.
+/// places that [`placed`] gave after the commit.
 ///
 /// # Errors
 /// The problem of a read.
@@ -1859,24 +1810,10 @@ pub fn overtaken(
     }
     left.retain(|(_, entry)| covers(entry));
     let mut out = Vec::new();
-    let goes = |key: &ObjectRef| {
-        let mut ops = written.iter();
-        ops.any(|op| op.target == *key && op.change == Change::Delete)
-    };
-    let created: std::collections::BTreeSet<&ObjectRef> =
-        made_whole(units).filter(|key| goes(key)).collect();
     let keys: std::collections::BTreeSet<&ObjectRef> = left.iter().map(|(key, _)| *key).collect();
     for key in keys {
         let view = crate::read_once(call, "revert", source, &Read::keys([key.clone()]))?;
         let owner = view.observation(key);
-        if created.contains(key) {
-            let known = |part: &ObjectRef| {
-                let mut parts = placed.iter().filter(|e| e.field.is_none());
-                parts.any(|e| e.target == *part)
-            };
-            let later = foreign(owner, units).filter(|part| !known(part));
-            out.extend(later.map(|part| part.to_string()));
-        }
         out.extend(
             left.iter()
                 .filter(|(k, e)| *k == key && !shows(owner, e) && !unread(owner, e))

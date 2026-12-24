@@ -314,10 +314,6 @@ impl<C: TmshCarrier> crate::codec::zonerunner::Shell for ViaTmsh<'_, C> {
     }
 }
 
-fn goes_whole(op: &Operation) -> bool {
-    op.target.parent.is_none() && op.change == Change::Delete
-}
-
 impl<C: TmshCarrier> TmshCodec<C> {
     fn submit_merge(
         &self,
@@ -1223,7 +1219,7 @@ fn flag_word(
 
 /// The setting that a change of one field of a new or an old object writes: its
 /// name and its text.
-pub(super) fn tmsh_setting(
+fn tmsh_setting(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
@@ -1235,9 +1231,6 @@ pub(super) fn tmsh_setting(
     }
     if let Some(word) = flag_word(kind, key, name, change) {
         return word;
-    }
-    if let Some(setting) = crate::codec::blocks::tmsh_setting(kind, name, change) {
-        return Ok(setting);
     }
     let value = tmsh_change(kind, key, name, change)?;
     Ok(crate::codec::node::tmsh_setting(kind, name, &value)
@@ -1498,7 +1491,7 @@ type Clause = (String, &'static str, Vec<(String, Vec<String>)>);
 fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<String>, Problem> {
     let owner = &object.key;
     let mut clauses: Vec<Clause> = Vec::new();
-    for op in parts {
+    for op in bigip_planner::parts::by_place(parts) {
         let kind = &op.target.kind;
         let name = op.target.name.as_deref().unwrap_or_default();
         let (verb, settings) = match (&op.change, op.field.as_deref()) {
@@ -1715,11 +1708,8 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             Some(stanza) => vec![Step::TmshMerge { stanza }],
             None => object_steps(object, &ops)?,
         };
-        // The delete of an object takes its parts with it, in one command.
-        let whole = ops.iter().any(|op| goes_whole(op));
         let mut needs: Vec<Need> = ops
             .iter()
-            .filter(|op| !whole || goes_whole(op))
             .map(|op| Need {
                 kind: crate::codec::recorded_kind(op),
                 operation: operation_name(op).into(),

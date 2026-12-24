@@ -196,7 +196,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             device_default: field.default.clone(),
             replace_only: field.replace_only,
             secret: is_secret_field(&field.id),
-            description: description(field),
+            description: description(field, part),
             options,
             part: part_kind,
         });
@@ -205,7 +205,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
 }
 
 /// The paragraphs of the description of an option, in Ansible markup.
-fn description(field: &Field) -> Vec<String> {
+fn description(field: &Field, part: bool) -> Vec<String> {
     let mut text = vec![hosts::field_text(field)];
     if let Some(default) = &field.default {
         text.push(format!(
@@ -214,7 +214,11 @@ fn description(field: &Field) -> Vec<String> {
         ));
     }
     if field.replace_only {
-        text.push("Only a replacement of the object changes it.".into());
+        text.push(if part {
+            hosts::NEW_PART_ONLY.into()
+        } else {
+            "Only a replacement of the object changes it.".into()
+        });
     }
     if is_secret_field(&field.id) {
         text.push(
@@ -610,7 +614,7 @@ mod tests {
         assert!(address.replace_only);
         assert_eq!(
             address.description.last().map(String::as_str),
-            Some("Only a replacement of the object changes it.")
+            Some(hosts::NEW_PART_ONLY)
         );
         // The option `state` adds or deletes the member. The planner cannot
         // read the field of that name.

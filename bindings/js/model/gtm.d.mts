@@ -1686,7 +1686,7 @@ export class PoolA extends $kinds.KindObject {
   get dynamicRatio(): string | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** fallback-ip. Default: `0.0.0.0`. */
+  /** fallback-ip. Default: `any`. */
   get fallbackIp(): string | null;
   /** fallback-mode. Default: `return-to-dns`. */
   get fallbackMode(): string | null;
@@ -1770,7 +1770,7 @@ export class PoolAaaa extends $kinds.KindObject {
   get dynamicRatio(): string | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** fallback-ip. Default: `0.0.0.0`. */
+  /** fallback-ip. Default: `any`. */
   get fallbackIp(): string | null;
   /** fallback-mode. Default: `return-to-dns`. */
   get fallbackMode(): string | null;
