@@ -1765,14 +1765,14 @@ mod tests {
         };
         let codes = |baselines, edit: &Edit| {
             let plan = plan_with(baselines, std::slice::from_ref(edit), Some(&schema));
-            let codes = plan.blockers.iter().map(|b| b.code.to_string());
+            let codes = plan.blockers.iter().map(|b| b.code.clone());
             codes.collect::<Vec<_>>()
         };
         for (baselines, edit) in [(&there, set("new")), (&there, clear), (&absent, add)] {
             let expected = ["bigip.preview.unproven-write"];
             assert_eq!(codes(baselines, &edit), expected, "{edit:?}");
         }
-        assert!(codes(&there, &set("old")).is_empty());
+        assert_eq!(codes(&there, &set("old")), Vec::<String>::new());
 
         let delete = Edit::Delete { key: key.clone() };
         let plan = plan_with(&there, &[delete], Some(&schema));
