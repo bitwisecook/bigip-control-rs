@@ -10,27 +10,10 @@ use bigip_adaptor::catalogue;
 use bigip_application::document::{Schema, Shape};
 use bigip_object::catalogue::{Part, Record};
 
-/// The start of fields that F5 documents, and that the catalogue does not have
-/// yet. A document can give their values, but no driver reads them typed.
-const NOT_YET: [&str; 19] = [
-    "asm/advanced-settings#value",
-    "net/routing/as-path/entries#regex",
-    "net/routing/route-map/entries#match/ipv4",
-    "net/routing/route-map/entries#match/ipv6",
+/// Fields that DO sets, and that F5's tmsh reference and the catalogue do not
+/// have. A document can give their values, but no driver reads them typed.
+const NOT_YET: [&str; 2] = [
     "security/dos/device-config#dns-security",
-    "security/dos/device-config#dos-device-vector/per-dst-ip-",
-    "security/dos/device-config#dos-device-vector/scrubbing-",
-    "security/dos/device-config#dos-device-vector/state",
-    "security/dos/device-config#dos-device-vector/suspicious",
-    "security/dos/device-config#dos-device-vector/threshold-mode",
-    "security/dos/device-config#dos-device-vector/tscookie",
-    "security/dos/device-config#dos-device-vector/valid-domains",
-    "security/dos/device-config#dynamic-signatures/dns",
-    "security/dos/device-config#dynamic-signatures/network",
-    "security/dos/device-config#dns-dos-mitigation-percentage",
-    "security/dos/device-config#network-dos-mitigation-percentage",
-    "security/dos/device-config#sip-dos-mitigation-percentage",
-    "security/dos/device-config#syn-cookie-",
     "security/dos/device-config#tscookie-vlans",
 ];
 
