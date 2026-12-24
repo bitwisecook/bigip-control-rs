@@ -13,6 +13,10 @@ change which routes are available and the shapes of the fields.
 - `ltm-virtual-fields.toml` explains each row in the public property table of
   the virtual server. It also identifies the rows where the vendor does not
   specify the semantics.
+- `documents/do.json` has the type of each property of a Declarative Onboarding
+  document. `tools/collect-document-schema.py` writes it from the schema that F5
+  publishes, and from `documents/do.toml`, which has the reviewed links, units
+  and secrets.
 - `v21-routes.json` lists the iControl REST routes. The Rust build changes it
   into a compact index.
 - `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
