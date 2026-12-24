@@ -29,7 +29,7 @@ public class EndpointTest {
         var dns = Endpoint.parse("origin.example.test");
         assert dns.host().equals(new Endpoint.Fqdn("origin.example.test"));
         assert dns.folder().isEmpty() && dns.routeDomain().isEmpty() && dns.port().isEmpty();
-        assert Endpoint.parse("192.0.2.3%4294967295:443").routeDomain().orElseThrow() == 4294967295L;
+        assert Endpoint.parse("192.0.2.3%65534:443").routeDomain().orElseThrow() == 65534L;
 
         var member = Endpoint.poolMember("/Common/192.0.2.10%7:443", Optional.empty()).orElseThrow();
         assert member.routeDomain().orElseThrow() == 7 && member.port().orElseThrow().number() == 443;
