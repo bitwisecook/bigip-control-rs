@@ -2143,12 +2143,22 @@ net/dns-resolver#app-service	link	sys/application/service
 net/dns-resolver#forward-zones/nameservers/name	endpoint	
 net/dns-resolver#nameserver-ttl	unit	seconds
 net/dns-resolver#prefetch	open	no
-net/dns-resolver#qname-minimisation	open	no
+net/dns-resolver#qname-minimisation	open	no yes
 net/dns-resolver#randomize-query-name-case	closed	yes no
 net/dns-resolver#use-ipv4	closed	yes no
 net/dns-resolver#use-ipv6	closed	yes no
 net/dns-resolver#use-tcp	closed	yes no
 net/dns-resolver#use-udp	closed	yes no
+net/dns-validating-resolver#answer-default-zones	open	no yes
+net/dns-validating-resolver#prefetch	open	no yes
+net/dns-validating-resolver#prefetch-key	open	no yes
+net/dns-validating-resolver#qname-minimisation	open	no yes
+net/dns-validating-resolver#randomize-query-name-case	open	no yes
+net/dns-validating-resolver#route-domain	link	net/route-domain
+net/dns-validating-resolver#use-ipv4	open	no yes
+net/dns-validating-resolver#use-ipv6	open	no yes
+net/dns-validating-resolver#use-tcp	open	no yes
+net/dns-validating-resolver#use-udp	open	no yes
 net/f5optics#app-service	link	sys/application/service
 net/fdb/tunnel#app-service	link	sys/application/service
 net/fdb/tunnel/records#app-service	link	sys/application/service
@@ -2167,6 +2177,7 @@ net/interface#force-gigabit-fiber	closed	enabled disabled
 net/interface#forward-error-correction	open	enabled disabled not-supported
 net/interface#link-traps-enabled	closed	true false
 net/interface#lldp-admin	closed	disable rxonly txonly txrx
+net/interface#mac-address	text	
 net/interface#media	open	auto no-phy
 net/interface#media-fixed	open	auto no-phy
 net/interface#media-sfp	open	auto none no-phy
@@ -2186,10 +2197,11 @@ net/ipsec/ike-peer#ip4-dhcp	address
 net/ipsec/ike-peer#ip4-dns	address	
 net/ipsec/ike-peer#ip6-dhcp	address	
 net/ipsec/ike-peer#ip6-dns	address	
-net/ipsec/ike-peer#is-access-ipsec	open	false
+net/ipsec/ike-peer#is-access-ipsec	open	false true
 net/ipsec/ike-peer#mode	closed	main aggressive
 net/ipsec/ike-peer#my-id-type	closed	address asn1dn fqdn keyid-tag user-fqdn
 net/ipsec/ike-peer#nat-traversal	closed	on off force
+net/ipsec/ike-peer#ocsp-cert-validator	link	ltm/profile/ocsp-stapling-params sys/crypto/cert-validator/ocsp
 net/ipsec/ike-peer#ocsp-ha-reauth	unit	minutes
 net/ipsec/ike-peer#ocsp-jitter-percent	unit	percent
 net/ipsec/ike-peer#ocsp-lifetime	unit	minutes
@@ -2200,8 +2212,8 @@ net/ipsec/ike-peer#peers-cert-file	link	sys/file/ssl-cert
 net/ipsec/ike-peer#peers-cert-type	closed	certfile none
 net/ipsec/ike-peer#peers-id-type	closed	address asn1dn fqdn keyid-tag user-fqdn
 net/ipsec/ike-peer#phase1-auth-method	closed	pre-shared-key rsa-signature dss ecdsa-256 ecdsa-384 ecdsa-521
-net/ipsec/ike-peer#phase1-encrypt-algorithm	open	3des aes blowfish camellia cast128 des
-net/ipsec/ike-peer#phase1-hash-algorithm	open	md5 sha1 sha256 sha384 sha512
+net/ipsec/ike-peer#phase1-encrypt-algorithm	open	3des aes aes-gcm128 aes-gcm192 aes-gcm256 aes128 aes192 aes256 blowfish camellia cast128 des
+net/ipsec/ike-peer#phase1-hash-algorithm	open	aes-gcm128 aes-gcm192 aes-gcm256 md5 sha1 sha256 sha384 sha512
 net/ipsec/ike-peer#phase1-perfect-forward-secrecy	closed	modp768 modp1024 modp1536 modp2048 modp3072 modp4096 modp6144 modp8192 ecp256 ecp384 ecp521
 net/ipsec/ike-peer#prf	closed	sha1 sha256 sha384 sha512
 net/ipsec/ike-peer#proxy-support	closed	enabled disabled
@@ -2216,22 +2228,26 @@ net/ipsec/ipsec-policy#ike-phase2-auth-algorithm	closed	aes-gcm128 aes-gcm192 ae
 net/ipsec/ipsec-policy#ike-phase2-encrypt-algorithm	closed	3des aes128 aes192 aes256 null aes-gcm128 aes-gcm192 aes-gcm256 aes-gmac128 aes-gmac192 aes-gmac256
 net/ipsec/ipsec-policy#ike-phase2-perfect-forward-secrecy	open	modp768 modp1024 modp1536 modp2048 modp3072 modp4096 modp6144 modp8192 none
 net/ipsec/ipsec-policy#ipcomp	closed	deflate none null
-net/ipsec/ipsec-policy#is-access-ipsec	open	false
+net/ipsec/ipsec-policy#is-access-ipsec	open	false true
 net/ipsec/ipsec-policy#mode	closed	transport tunnel interface
-net/ipsec/ipsec-policy#protocol	open	esp
+net/ipsec/ipsec-policy#protocol	open	ah esp
 net/ipsec/ipsec-policy#tunnel-local-address	address	
 net/ipsec/ipsec-policy#tunnel-remote-address	address	
 net/ipsec/ipsec-sa#traffic-selector	link	net/ipsec/traffic-selector
 net/ipsec/manual-security-association#app-service	link	sys/application/service
+net/ipsec/manual-security-association#auth-algorithm	text	
+net/ipsec/manual-security-association#auth-key-encrypted	text	
 net/ipsec/manual-security-association#destination-address	address	
 net/ipsec/manual-security-association#encrypt-algorithm	closed	3des aes128 aes192 aes256 null
+net/ipsec/manual-security-association#encrypt-key-encrypted	text	
 net/ipsec/manual-security-association#ipsec-policy	link	net/ipsec/ipsec-policy
+net/ipsec/manual-security-association#protocol	open	ah
 net/ipsec/manual-security-association#source-address	address	
-net/ipsec/traffic-selector#action	open	protect
+net/ipsec/traffic-selector#action	open	discard protect
 net/ipsec/traffic-selector#app-service	link	sys/application/service
 net/ipsec/traffic-selector#destination-address	network	
 net/ipsec/traffic-selector#direction	closed	both in out
-net/ipsec/traffic-selector#is-access-ipsec	open	false
+net/ipsec/traffic-selector#is-access-ipsec	open	false true
 net/ipsec/traffic-selector#source-address	network	
 net/multicast-globals#rate-limit	closed	enabled disabled
 net/ndp#app-service	link	sys/application/service
@@ -2252,6 +2268,7 @@ net/rate-shaping/class#direction	closed	any to-client to-server
 net/rate-shaping/class#drop-policy	open	fred red tail
 net/rate-shaping/class#parent	link	net/rate-shaping/class
 net/rate-shaping/class#shaping-policy	link	net/rate-shaping/shaping-policy
+net/rate-shaping/color-policer#action	open	default
 net/rate-shaping/color-policer#app-service	link	sys/application/service
 net/rate-shaping/drop-policy#app-service	link	sys/application/service
 net/rate-shaping/drop-policy#type	closed	fred red tail
@@ -2274,6 +2291,7 @@ net/route-domain#fw-staged-policy	link	security/firewall/policy
 net/route-domain#ip-intelligence-policy	link	security/ip-intelligence/policy
 net/route-domain#parent	link	net/route-domain
 net/route-domain#security-nat-policy	link	security/nat/policy
+net/route-domain#security-packet-filter-policy	link	security/packet-filter/policy
 net/route-domain#service-policy	link	net/service-policy
 net/route-domain#strict	closed	enabled disabled
 net/route-domain#vlans	links	net/tunnels/tunnel net/vlan
@@ -2287,6 +2305,7 @@ net/router-advertisement/prefixes#app-service	link	sys/application/service
 net/routing/access-list/entries#destination	address	
 net/routing/access-list/entries#exact-match	closed	disabled enabled
 net/routing/access-list/entries#source	address	
+net/routing/as-path#route-domain	link	net/route-domain
 net/routing/as-path/entries#action	open	permit
 net/routing/as-path/entries#regex	text	
 net/routing/bfd/vlan#enabled	closed	true false
@@ -2331,6 +2350,7 @@ net/routing/bgp#graceful-shutdown	block
 net/routing/bgp#graceful-shutdown/capable	closed	disabled enabled
 net/routing/bgp#graceful-shutdown/local-preference	integer	
 net/routing/bgp#graceful-shutdown/mode	closed	disabled enabled
+net/routing/bgp#profile	link	net/routing/profile/bgp
 net/routing/bgp/distance#access-list	link	net/routing/access-list
 net/routing/bgp/distance#distance	integer	
 net/routing/bgp/neighbor#address-family	blocks	
@@ -2441,6 +2461,7 @@ net/routing/bgp/peer-group#connect-timer	integer
 net/routing/bgp/peer-group#ebgp-multihop	integer	
 net/routing/bgp/peer-group#enabled	closed	true false
 net/routing/bgp/peer-group#enforce-multihop	closed	disabled enabled
+net/routing/bgp/peer-group#fall-over	open	bfd bfd-multihop none
 net/routing/bgp/peer-group#graceful-shutdown	block	
 net/routing/bgp/peer-group#graceful-shutdown/mode	closed	disabled enabled
 net/routing/bgp/peer-group#graceful-shutdown/timer	integer	
@@ -2452,6 +2473,8 @@ net/routing/bgp/peer-group#port	integer
 net/routing/bgp/peer-group#remote-as	integer	
 net/routing/bgp/peer-group#restart-time	integer	
 net/routing/bgp/peer-group#version	integer	
+net/routing/community-list#type	open	expanded standard
+net/routing/extcommunity-list#type	open	expanded standard
 net/routing/prefix-list/entries#prefix	address	
 net/routing/profile/bgp#adj-out	closed	enabled disabled
 net/routing/profile/bgp#aggregate-nexthop-check	closed	enabled disabled
@@ -2476,7 +2499,12 @@ net/routing/route-map/entries#match/ipv6/address/prefix-list	link	net/routing/pr
 net/routing/route-map/entries#match/ipv6/next-hop/access-list	link	net/routing/access-list
 net/routing/route-map/entries#match/ipv6/next-hop/prefix-list	link	net/routing/prefix-list
 net/routing/route-map/entries#match/ipv6/peer/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/origin	open	egp igp incomplete none
+net/routing/route-map/entries#match/route-type	open	external-type-1 external-type-2 none
 net/routing/route-map/entries#set/community/value	text	
+net/routing/route-map/entries#set/level	open	level-1 level-1-2 level-2 none
+net/routing/route-map/entries#set/metric/type	open	external internal none type-1 type-2
+net/routing/route-map/entries#set/origin	open	egp igp incomplete none
 net/self#address	network	
 net/self#address-source	closed	from-management from-user
 net/self#allow-service	list	
@@ -2493,12 +2521,14 @@ net/self/fw-staged-policy-rules#app-service	link	sys/application/service
 net/service-policy#app-service	link	sys/application/service
 net/service-policy#port-misuse-policy	link	security/firewall/port-misuse-policy
 net/service-policy#timer-policy	link	net/timer-policy
+net/sfc/chain#chain-type	open	asymmetric symmetric
 net/sfc/chain/hops#app-service	link	sys/application/service
 net/sfc/chain/hops#hopkey	closed	service-index interface
 net/sfc/chain/hops#nexthop-endpoint-ip	address	
 net/sfc/chain/hops#nexthop-service	link	net/sfc/sf
 net/sfc/chain/hops#service-index	integer	
 net/sfc/chain/hops#source-interface	link	net/vlan
+net/sfc/hop#hopkey	open	interface service-index
 net/sfc/sf#virtual-name	link	ltm/virtual
 net/stp#app-service	link	sys/application/service
 net/stp#interfaces/app-service	link	sys/application/service
@@ -2532,7 +2562,7 @@ net/tunnels/geneve#app-service	link	sys/application/service
 net/tunnels/geneve#defaults-from	link	net/tunnels/geneve
 net/tunnels/geneve#flooding-type	closed	none multicast multipoint
 net/tunnels/gre#app-service	link	sys/application/service
-net/tunnels/gre#encapsulation	open	standard nvgre
+net/tunnels/gre#encapsulation	open	nvgre standard transparent-ethernet-bridging
 net/tunnels/gre#flooding-type	closed	none multipoint
 net/tunnels/gre#rx-csum	closed	enabled disabled
 net/tunnels/gre#rx-csum	default	disabled
@@ -2553,8 +2583,8 @@ net/tunnels/map#ip4-prefix	network
 net/tunnels/map#ip6-prefix	network	
 net/tunnels/ppp#app-service	link	sys/application/service
 net/tunnels/ppp#defaults-from	link	net/tunnels/ppp
-net/tunnels/ppp#ipcp	open	enabled
-net/tunnels/ppp#ipv6cp	open	enabled
+net/tunnels/ppp#ipcp	open	disabled enabled
+net/tunnels/ppp#ipv6cp	open	disabled enabled
 net/tunnels/ppp#vj	closed	enabled disabled
 net/tunnels/tcp-forward#app-service	link	sys/application/service
 net/tunnels/tcp-forward#defaults-from	link	net/tunnels/tcp-forward
@@ -2585,6 +2615,9 @@ net/tunnels/wccp#wccp-version	default	2
 net/vlan#app-service	link	sys/application/service
 net/vlan#auto-lasthop	closed	default enabled disabled
 net/vlan#cmp-hash	closed	default dst-ip src-ip ipport
+net/vlan#customer-tag	integer	
+net/vlan#customer-tag	open	none
+net/vlan#customer-tag	default	none
 net/vlan#dag-adjustment	closed	none bit-roll xor-5mid-xor-5low nibble-roll
 net/vlan#dag-round-robin	closed	enabled disabled
 net/vlan#dag-tunnel	closed	outer inner
@@ -2603,6 +2636,7 @@ net/vlan-group#bridge-multicast	closed	disabled enabled
 net/vlan-group#bridge-traffic	closed	disabled enabled
 net/vlan-group#migration-keepalive	closed	disabled enabled
 net/vlan-group#mode	closed	opaque translucent transparent virtual-wire
+net/vlan-group#vwire-propagate-linkstatus	open	disabled enabled
 net/vlan/interfaces#app-service	link	sys/application/service
 net/vlan/interfaces#tag-mode	open	customer double none
 net/wccp#app-service	link	sys/application/service
@@ -2718,9 +2752,11 @@ sys/application/service#tables/rows/row	list
 sys/application/service#template	link	sys/application/template
 sys/application/service#traffic-group	link	cm/traffic-group
 sys/application/service#variables	blocks	
-sys/application/template#ignore-verification	open	false
+sys/application/template#ignore-verification	open	false true
 sys/application/template#metadata	blocks	
 sys/application/template#metadata/persist	closed	true false
+sys/application/template#tmpl-checksum	text	
+sys/application/template#tmpl-signature	text	
 sys/application/template/actions#definition	block	
 sys/application/template/actions#definition/implementation	list	
 sys/application/template/actions#definition/presentation	list	
@@ -2734,6 +2770,7 @@ sys/cluster#min-up-members-enabled	closed	no yes
 sys/crypto/acme-provider#account-key	link	sys/file/ssl-key
 sys/crypto/acme-provider#crl-name	link	sys/file/ssl-crl
 sys/crypto/ca-bundle-manager#app-service	link	sys/application/service
+sys/crypto/ca-bundle-manager#proxy-server	text	
 sys/crypto/ca-bundle-manager#update-now	closed	yes no
 sys/crypto/cert#app-service	link	sys/application/service
 sys/crypto/cert#cert-validation-options	open	none ocsp
@@ -2792,6 +2829,8 @@ sys/daemon-log-settings/tmm#pva-log-level	closed	debug informational notice
 sys/daemon-log-settings/tmm#ssl-log-level	closed	alert critical debug emergency error informational notice warning
 sys/datastor#disk	closed	disabled enabled
 sys/diags/ihealth#no-ihealth	open	false
+sys/diags/ihealth-request#qkview-filename	text	
+sys/diags/ihealth-request#qkview-user	text	
 sys/diags/ihealth-result#app-service	link	sys/application/service
 sys/disk/logical-disk#mode	open	mixed none
 sys/dns#name-servers	list:address	
@@ -2810,6 +2849,7 @@ sys/ecm/cloud-provider#app-service	link	sys/application/service
 sys/ecm/config#dns-resolver	link	net/dns-resolver
 sys/ecm/config#nodes-dyn-disc	open	enabled
 sys/ecm/config#nodes-dyn-disc-upd	open	disabled
+sys/ecm/config#ssl-key-pair-name	text	
 sys/failover#device	link	cm/device
 sys/file/apache-ssl-cert#app-service	link	sys/application/service
 sys/file/browser-capabilities-db#app-service	link	sys/application/service
@@ -2818,16 +2858,26 @@ sys/file/data-group#app-service	link	sys/application/service
 sys/file/data-group#type	closed	integer ip string
 sys/file/device-capabilities-db#app-service	link	sys/application/service
 sys/file/external-monitor#app-service	link	sys/application/service
+sys/file/external-monitor#checksum	text	
+sys/file/external-monitor#system-path	text	
 sys/file/ifile#app-service	link	sys/application/service
 sys/file/lwtunneltbl#app-service	link	sys/application/service
 sys/file/ssl-cert#app-service	link	sys/application/service
 sys/file/ssl-cert#cert-validation-options	open	none ocsp
+sys/file/ssl-cert#fingerprint	text	
 sys/file/ssl-cert#is-bundle	open	false true
+sys/file/ssl-cert#issuer	text	
 sys/file/ssl-cert#issuer-cert	link	sys/file/ssl-cert
 sys/file/ssl-cert#key-type	open	ec-public rsa-private rsa-public
+sys/file/ssl-cert#subject	text	
+sys/file/ssl-cert#system-path	text	
+sys/file/ssl-cert/bundle-certificates#fingerprint	text	
+sys/file/ssl-cert/bundle-certificates#issuer	text	
+sys/file/ssl-cert/bundle-certificates#subject	text	
 sys/file/ssl-crl#app-service	link	sys/application/service
 sys/file/ssl-csr#app-service	link	sys/application/service
 sys/file/ssl-key#app-service	link	sys/application/service
+sys/file/ssl-key#checksum	text	
 sys/file/ssl-key#key-type	open	rsa-private
 sys/file/ssl-key/cert-order-manager#check-status	closed	no yes
 sys/file/ssl-key/cert-order-manager#order-id	text	
@@ -2846,6 +2896,7 @@ sys/fpga/firmware-config#type	open	l4-performance-fpga l7-intelligent-fpga stand
 sys/fpga/info#app-service	link	sys/application/service
 sys/global-settings#custom-addr	address	
 sys/global-settings#failsafe-action	closed	go-offline reboot restart-all go-offline-restart-tm failover-restart-tm
+sys/global-settings#file-local-path-prefix	text	
 sys/global-settings#gui-audit	closed	disabled enabled
 sys/global-settings#gui-expired-cert-alert	closed	disabled enabled
 sys/global-settings#gui-security-banner	closed	disabled enabled
@@ -2913,6 +2964,7 @@ sys/log-config/destination/ipfix#app-service	link	sys/application/service
 sys/log-config/destination/ipfix#pool-name	link	ltm/pool
 sys/log-config/destination/ipfix#protocol-version	closed	ipfix netflow-9
 sys/log-config/destination/ipfix#serverssl-profile	link	ltm/profile/server-ssl
+sys/log-config/destination/ipfix#transport-profile	link	ltm/profile/udp
 sys/log-config/destination/local-syslog#default-facility	closed	local0 local1 local2 local3 local4 local5 local6 local7
 sys/log-config/destination/local-syslog#default-severity	closed	alert crit debug emerg err info notice warn
 sys/log-config/destination/management-port#app-service	link	sys/application/service
@@ -2932,8 +2984,10 @@ sys/log-config/destination/splunk#forward-to	link	sys/log-config/destination/*
 sys/log-config/filter#app-service	link	sys/application/service
 sys/log-config/filter#level	closed	alert crit debug emerg err info notice warn
 sys/log-config/filter#publisher	link	sys/log-config/publisher
-sys/log-config/filter#source	open	accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp keymgmtd checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dummy dwbld dynad eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted fflag fips firewall-FQDN firewall-nat fix ftp get-dossier gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd http htconnector hwctl hwpd icrd imap ipfix ipfix-proxy ipfixirules iprepd ipsec isession istatsd ivs lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrsip msgbusd mysqlhad natstatsd net no-source packet-filter pccd pcp pem pfmand pgadmind pkcs11d pktclass plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd gpa cryptod icr-eventd ips dpi
+sys/log-config/filter#source	open	accesscontrol accessperrequest adapt adfs-proxy alertd all api-protection apm-websso apmacl arp authz autodiscd autodosd avr based bcm56xxd bdosd big3d big3dshim bigd bigdb bigdbd bigpipe bigstart bp checkcert chmand cifs clusterd coapi common common-f5logging common-fpdd config-db connapi connector cryptod cs cssd csyncd daemon debugd deflate devmgmtd diameter dmon dosprotect dpi dummy dwbld dynad dynconfd eca em-admin em-alert em-clientlib em-common em-device em-discovery em-file em-lib em-report em-stats em-swim errdefsd eventd evrouted f5-api-com fflag fips firewall-FQDN firewall-fqdn firewall-nat fix flowspecd ftp get-dossier gpa gtmd gtp guestagentd ha ha-table halmsg hclientd hornet-lib hornet-nest hornet-nest-flow-manager hornet-nest-flow-mgr hornet-nest-updater hornet-neuron-updater hornet-server hornet-text-client hostagentd htconnector http hwctl hwpd icap icr-eventd icrd imap ip ipfix ipfix-proxy ipfixirules iprepd ips ipsec ipsecalg isession istatsd ivs keymgmtd lacpd layer4 libhal lind lldpd localdb lopd lsn lsnapi mamidbridged map mapi mcp mcpd mcpd-apm mcpd-asm mcpd-centmgmt mcpd-clustering mcpd-dev mcpd-dpi mcpd-firewall mcpd-framework mcpd-gtm mcpd-ips mcpd-ltm mcpd-net mcpd-pem mcpd-sys mcpd-wam mcpd-woc mdm mgmt-acld mr mrftrap mrmqtt mrsip msgbusd mysqlhad natstatsd net netflow network no-source oauth ocsp-responder paa packet-filter pccd pcp pem pfmand pgadmind phonehome pkcs11d pktclass pktfilter plugin policy pop3 portal-access pptp probe-plusplus promptstatusd provisioning pva pvad qkcloud radius ramcache rba rewrite rtsp rules saas saspd scim scriptd sctp sdmd service sflow shell shmmapd smtps snmp sod spolicy ssl ssl-c3d ssl-certificate ssl-client-auth ssl-forward-proxy ssl-handshake ssl-orchestrator sso stated statsd statusd stmm stpd subagents swg syscall system-check tamd tcl-checker tcpdump tftp tma tmm tmm-tcp tmrouted tmsh ts tunnel urlc urldb urldbmgrd vcmpd vdi vxland webssh websso woc-plugin wr-urldbd xconfig xdb zfd zxfrd
 sys/log-config/publisher#app-service	link	sys/application/service
+sys/log-rotate#ilx-rotations	integer	
+sys/log-rotate#ilx-rotations	default	10
 sys/log-rotate#ilx-schedule	open	daily
 sys/ltcfg-class/fields#app-service	link	sys/application/service
 sys/ltcfg-instance/fields#app-service	link	sys/application/service
@@ -3001,7 +3055,9 @@ sys/snmp#v1-traps/port	integer
 sys/snmp#v2-traps	blocks	
 sys/snmp#v2-traps/port	integer	
 sys/snmp/communities#access	closed	ro rw
+sys/snmp/communities#community-name	text	
 sys/snmp/communities#ipv6	closed	enabled disabled
+sys/snmp/communities#source	text	
 sys/snmp/traps#auth-protocol	open	md5 sha none
 sys/snmp/traps#privacy-protocol	open	aes des none
 sys/snmp/traps#security-level	closed	auth-no-privacy auth-privacy no-auth-no-privacy
@@ -3012,12 +3068,21 @@ sys/snmp/users#privacy-protocol	open	aes des none
 sys/snmp/users#security-level	closed	auth-no-privacy auth-privacy no-auth-no-privacy
 sys/software/block-device-hotfix#app-service	link	sys/application/service
 sys/software/block-device-image#app-service	link	sys/application/service
+sys/software/image#build	text	
+sys/software/image#checksum	text	
+sys/software/image#file-size	text	
+sys/software/image#product	text	
 sys/software/image#verified	open	yes
+sys/software/image#version	text	
 sys/software/update#auto-check	open	disabled enabled
 sys/software/update#auto-phonehome	open	disabled enabled
 sys/software/update#frequency	open	weekly
 sys/software/update-status#app-service	link	sys/application/service
+sys/software/volume#basebuild	text	
+sys/software/volume#build	text	
+sys/software/volume#product	text	
 sys/software/volume#status	open	complete installing
+sys/software/volume#version	text	
 sys/sshd#banner	closed	disabled enabled
 sys/sshd#log-level	closed	debug debug1 debug2 debug3 error fatal info quiet verbose
 sys/sshd#login	closed	disabled enabled
