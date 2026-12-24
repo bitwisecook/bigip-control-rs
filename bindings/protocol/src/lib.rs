@@ -535,7 +535,7 @@ fn endpoint_fields(source: &str) -> Result<Value, Failure> {
             Some(if ip.addr.is_ipv4() { 4 } else { 6 }),
             ip.route_domain,
         ),
-        Address::Fqdn(name) => (name.to_string(), None, None),
+        name => (name.to_string(), None, None),
     };
     let route_domain = value.route_domain.map(|domain| domain.id).or(scoped_domain);
     let explicit_port = !value.port.spelling.is_empty();

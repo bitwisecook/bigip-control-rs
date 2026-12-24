@@ -11,6 +11,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match endpoint.address {
         Address::Ip(value) => println!("IP address {}", value.addr),
         Address::Fqdn(value) => println!("FQDN {value}"),
+        Address::Wildcard(value) => println!("wildcard {value}"),
+        Address::Named(value) => println!("virtual address {value}"),
     }
     if let Some(domain) = endpoint.route_domain {
         println!("Route domain {}", domain.id);
