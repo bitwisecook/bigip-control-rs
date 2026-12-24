@@ -7,7 +7,30 @@
 SUBJECT_CALL(run_status, OP_STATUS, H_RUN)
 SUBJECT_CALL(run_outcome, OP_OUTCOME, H_RUN)
 SUBJECT_CALL(run_stop, OP_STOP, H_RUN)
+SUBJECT_CALL(run_review, OP_REVIEW, H_RUN)
 SUBJECT_CALL(outcome_revert, OP_REVERT, H_OUTCOME)
+
+/* runClose(sync, call, run, digest, actor, reason) */
+static napi_value run_close(napi_env env, napi_callback_info info) {
+    size_t count = 6;
+    napi_value args[6];
+    bool sync;
+    wait_call *call;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 6 ||
+        !form_of(env, args, &sync, &call)) {
+        return NULL;
+    }
+    job *self = new_job(env, OP_CLOSE, args[2], H_RUN);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    if ((self->digest = text_arg(env, args[3], &self->texts)) == NULL ||
+        (self->actor = text_arg(env, args[4], &self->texts)) == NULL ||
+        (self->reason = text_arg(env, args[5], &self->texts)) == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
 
 /* outcomeRun(outcome) gives [handle, id]. */
 static napi_value outcome_run(napi_env env, napi_callback_info info) {

@@ -5,7 +5,8 @@
 """Checks each relative link in the Markdown files of the repository.
 
 A link must name a file that exists, and an anchor must name a heading of that
-file, with the slugs that GitHub makes. Links to other hosts are not checked.
+file, with the slugs that GitHub makes. Links to other hosts are not checked, and
+text in code is not a link.
 
 Usage: python3 tools/check-links.py [paths...]
 """
@@ -19,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LINK = re.compile(r"(?<!!)\[(?:[^\]\[]|\[[^\]]*\])*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+CODE = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 ANCHOR_TAG = re.compile(r"<a\s+(?:name|id)=\"([^\"]+)\"")
@@ -80,7 +82,7 @@ def main() -> int:
                 continue
             if fenced:
                 continue
-            for target in LINK.findall(line):
+            for target in LINK.findall(CODE.sub("`code`", line)):
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("//"):
                     continue
                 path_part, _, anchor = target.partition("#")

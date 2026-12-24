@@ -95,12 +95,18 @@ impl Schema {
     /// the document, and none of them has a value of the document.
     #[must_use]
     pub fn check(&self, document: &Value) -> Vec<Finding> {
+        self.check_as(&self.root, document)
+    }
+
+    /// The same for a document of another type, such as [`Schema::root_of`].
+    #[must_use]
+    pub fn check_as(&self, root: &Shape, document: &Value) -> Vec<Finding> {
         let mut found = Vec::new();
-        self.value(&self.root, document, "", &mut found);
+        self.value(root, document, "", &mut found);
         found
     }
 
-    pub(super) fn value(&self, shape: &Shape, value: &Value, path: &str, found: &mut Vec<Finding>) {
+    pub(crate) fn value(&self, shape: &Shape, value: &Value, path: &str, found: &mut Vec<Finding>) {
         let at = |rule| Finding {
             path: path.to_owned(),
             rule,
@@ -290,7 +296,8 @@ impl Schema {
 
 /// The type of a property, by its name or its older name. The type of a variant
 /// goes before the one of the block, except when it has no form.
-pub(super) fn property<'a>(blocks: &[&'a Shape], name: &str) -> Option<&'a Shape> {
+#[must_use]
+pub fn property<'a>(blocks: &[&'a Shape], name: &str) -> Option<&'a Shape> {
     let known = blocks.iter().rev().filter_map(|block| {
         let old = block.aliases.iter().find(|(_, old)| *old == name);
         block.properties.get(old.map_or(name, |(new, _)| new))
@@ -320,7 +327,7 @@ fn wrong(shape: &Shape) -> Rule {
     Rule::Type { expected }
 }
 
-const fn is_text(sort: Type) -> bool {
+pub(super) const fn is_text(sort: Type) -> bool {
     matches!(
         sort,
         Type::Text
@@ -335,7 +342,7 @@ const fn is_text(sort: Type) -> bool {
     )
 }
 
-fn coerced(sort: Type, text: &str) -> bool {
+pub(super) fn coerced(sort: Type, text: &str) -> bool {
     match sort {
         Type::Flag => matches!(text, "true" | "false"),
         Type::Integer => text.parse::<i64>().is_ok(),

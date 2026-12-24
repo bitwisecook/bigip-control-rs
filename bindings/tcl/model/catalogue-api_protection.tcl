@@ -13,36 +13,48 @@
         }
     }
     ProfileApiprotection {
-        kind api-protection/profile/apiprotection access refer
+        kind api-protection/profile/apiprotection access read
         fields {
+            black_white_lists {black-white-lists parts 1 clear_black_white_lists ::bigip::model::api_protection::ProfileApiprotectionBlackWhiteList {}}
+            create_security_policy {create-security-policy text 1 clear_create_security_policy {} {}}
+            dns_mode {dns-mode text 1 clear_dns_mode {} {}}
+            last_generated_path_id {last-generated-path-id integer 1 clear_last_generated_path_id {} {}}
+            max_concurrent_subsessions {max-concurrent-subsessions integer 1 clear_max_concurrent_subsessions {} {}}
+            paths {paths parts 1 clear_paths ::bigip::model::api_protection::ProfileApiprotectionPath {}}
+            rate_limiting_configs {rate-limiting-configs parts 1 clear_rate_limiting_configs ::bigip::model::api_protection::ProfileApiprotectionRateLimitingConfig {}}
+            rate_limiting_keys {rate-limiting-keys parts 1 clear_rate_limiting_keys ::bigip::model::api_protection::ProfileApiprotectionRateLimitingKey {}}
+            responses {responses parts 1 clear_responses ::bigip::model::api_protection::ProfileApiprotectionResponse {}}
+            security_policy_created {security-policy-created text 1 clear_security_policy_created {} {}}
+            servers {servers parts 1 clear_servers ::bigip::model::api_protection::ProfileApiprotectionServer {}}
+            use_pool {use-pool text 1 clear_use_pool {} {}}
         }
     }
-    ProfileApiprotectionBlackWhiteLists {
+    ProfileApiprotectionBlackWhiteList {
         kind api-protection/profile/apiprotection/black-white-lists access refer
         fields {
         }
     }
-    ProfileApiprotectionPaths {
+    ProfileApiprotectionPath {
         kind api-protection/profile/apiprotection/paths access refer
         fields {
         }
     }
-    ProfileApiprotectionRateLimitingConfigs {
+    ProfileApiprotectionRateLimitingConfig {
         kind api-protection/profile/apiprotection/rate-limiting-configs access refer
         fields {
         }
     }
-    ProfileApiprotectionRateLimitingKeys {
+    ProfileApiprotectionRateLimitingKey {
         kind api-protection/profile/apiprotection/rate-limiting-keys access refer
         fields {
         }
     }
-    ProfileApiprotectionResponses {
+    ProfileApiprotectionResponse {
         kind api-protection/profile/apiprotection/responses access refer
         fields {
         }
     }
-    ProfileApiprotectionServers {
+    ProfileApiprotectionServer {
         kind api-protection/profile/apiprotection/servers access refer
         fields {
         }
@@ -52,7 +64,7 @@
         fields {
         }
     }
-    RateLimitingConfigKeys {
+    RateLimitingConfigKey {
         kind api-protection/rate-limiting-config/keys access refer
         fields {
         }
@@ -67,7 +79,7 @@
         fields {
         }
     }
-    ResponseHeaders {
+    ResponseHeader {
         kind api-protection/response/headers access refer
         fields {
         }

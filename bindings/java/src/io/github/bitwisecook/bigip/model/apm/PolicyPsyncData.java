@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>apm/policy/psync-data</code>. Access: read.
  */
-public final class PolicyPsyncData extends TypedObject {
+public final class PolicyPsyncData extends TypedObject implements Named<PolicyPsyncData> {
     /** The kind. */
     public static final String KIND = "apm/policy/psync-data";
 
@@ -26,30 +26,22 @@ public final class PolicyPsyncData extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyPsyncData(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyPsyncData> allIn(View view) {
-        return all(view, KIND, PolicyPsyncData::new);
+    public PolicyPsyncData(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * access-profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> accessProfile() {
         return readText("access-profile");
@@ -58,8 +50,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * created-by-psync-mgr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> createdByPsyncMgr() {
         return readText("created-by-psync-mgr");
@@ -68,8 +61,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * device-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deviceGroup() {
         return readText("device-group");
@@ -78,8 +72,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * has-location-specific.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hasLocationSpecific() {
         return readText("has-location-specific");
@@ -88,8 +83,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -98,8 +94,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * psync-data-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> psyncDataFile() {
         return readText("psync-data-file");
@@ -108,8 +105,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * psync-objdef-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> psyncObjdefFile() {
         return readText("psync-objdef-file");
@@ -118,8 +116,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * psync-objlist-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> psyncObjlistFile() {
         return readText("psync-objlist-file");
@@ -128,8 +127,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * source-device.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sourceDevice() {
         return readText("source-device");
@@ -138,8 +138,9 @@ public final class PolicyPsyncData extends TypedObject {
     /**
      * sync-start-time.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> syncStartTime() {
         return readText("sync-start-time");

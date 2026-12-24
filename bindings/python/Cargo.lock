@@ -303,10 +303,12 @@ name = "bigip-control-generator"
 version = "0.1.0"
 dependencies = [
  "bigip-adaptor",
+ "bigip-application",
  "bigip-call",
  "bigip-object",
  "html-escape",
  "serde",
+ "serde_json",
  "serde_yaml_ng",
  "toml",
 ]

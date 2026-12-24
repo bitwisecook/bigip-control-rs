@@ -29,6 +29,7 @@ mod cpp;
 mod go;
 mod java;
 mod js;
+mod js_documents;
 mod kotlin;
 mod python;
 mod ruby;
@@ -78,6 +79,8 @@ fn run(args: &[String]) -> Result<String, String> {
         ("ansible", ansible::files(&interface)?)
     } else if language == "terraform" {
         ("terraform", terraform::files(&interface)?)
+    } else if language == "js-documents" {
+        ("js-documents", js_documents::files(&interface))
     } else {
         let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
         (language.as_str(), files(language, &interface))

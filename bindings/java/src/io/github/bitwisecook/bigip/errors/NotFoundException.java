@@ -8,4 +8,17 @@ public final class NotFoundException extends BigipException {
     private static final long serialVersionUID = 1L;
 
     NotFoundException(Details details) { super(details); }
+
+    /**
+     * Makes the exception for an object that a view does not have. Only the packages of this binding
+     * use it.
+     *
+     * @param code stable code
+     * @param message line for a person
+     * @param target the object
+     * @return the exception
+     */
+    public static NotFoundException of(String code, String message, String target) {
+        return new NotFoundException(local("not-found", code, message, target));
+    }
 }

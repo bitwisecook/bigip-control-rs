@@ -61,7 +61,7 @@ export const {
     ["listAllProperties", "list-all-properties", "text"],
     ["pager", "pager", "text"],
     ["tmPartition", "tm-partition", "text"],
-    ["prompt", "prompt", "text"],
+    ["prompt", "prompt", "list"],
     ["showAliases", "show-aliases", "text"],
     ["showImportedVersions", "show-imported-versions", "text"],
     ["statUnits", "stat-units", "text"],
@@ -85,7 +85,7 @@ export const {
     ["scriptChecksum", "script-checksum", "text"],
     ["scriptSignature", "script-signature", "text"],
     ["signingAction", "signing-action", "text"],
-    ["signingKey", "signing-key", "text"],
+    ["signingKey", "signing-key", "link", { to: ["sys/file/ssl-key"] }],
   ]],
   ["TransactionObject", "cli/transaction", "refer", []],
   ["Version", "cli/version", "read", [

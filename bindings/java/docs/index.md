@@ -20,6 +20,7 @@ import io.github.bitwisecook.bigip.Client;
 
 public class Monitor {
     public static void main(String[] args) throws Exception {
+        // Send one request to the bridge, and show its reply. This step does not connect to a device.
         var client = new Client("bigip-control-bridge");
         System.out.println(client.invoke(
             "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}"));
@@ -37,8 +38,8 @@ folders with the same names.
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
 | `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `RestMethod`, `Tmsh`, `TmshWriter` and `Declared` |
-| `io.github.bitwisecook.bigip.model` | `Endpoint`, `MonitorPolicy`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
-| `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
+| `io.github.bitwisecook.bigip.model` | `Endpoint`, `MonitorPolicy`, `ObjectIdentity` and `ObjectPath`, the types of the values and of the links, such as `Address`, `Network`, `Link`, `Links` and `Ref`, and the base of the classes of the objects |
+| `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | A class for each kind of object, such as `Virtual`, `Pool` and `PoolEdit` |
 | `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `Estate` |
 | `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
@@ -54,20 +55,31 @@ and the `Providers`. A driver takes a `Connection`. Then
 outcome.
 
 ```java
+// Make a connection. It opens at the first read. It has the account, and never the password.
 var https = Connection.https("bigip.example:443", "admin");
+
+// Give the function that finds the password. The library calls it at each login.
 var providers = Providers.inMemory()
     .credentials((authority, account) -> Optional.of(SecretValue.of(vault.password(authority, account))))
     .secrets(resolver);
+
 try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), providers);
+     // A second submit with the same request ID finds the same run, and does not change the device again.
      var tx = adaptor.device("east-a").transaction("change-1")) {
-    var device = adaptor.device("east-a");
-    var pool = device.key("ltm/pool", "/Common/web");
-    var view = device.load(pool);                       // records; no I/O after the load
-    tx.set(pool, List.of("members", "/Common/web1:80", "ratio"), 5);
-    tx.load();                                          // reads the baseline
-    var preview = tx.preview();                         // no I/O
+    // Read one pool with its members. The steps after this one use the view.
+    var view = adaptor.device("east-a").load(Ref.to(Pool.class, "/Common/web"));
+    var pool = view.get(Pool.class, "/Common/web");
+
+    // Change the ratio of one member. The edit does not send the change.
+    new PoolEdit(tx, pool).members().get("web1:80").setRatio(5);
+
+    // Read the pool again as the baseline, and show the change before the write.
+    tx.load();
+    System.out.println(tx.preview().changes());
+
+    // Send the change, and wait for its result. The outcome can write the old value back.
     var outcome = tx.commit();
-    outcome.revert();                                   // a new transaction
+    outcome.revert();
 }
 ```
 
@@ -92,9 +104,10 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   that device. `AsyncDevice.statistics` returns a `BigipFuture<String>`. Both give JSON with
   the full object keys, exact numeric values, and diagnostics for unmatched rows and refused
   fields. Unknown time or counter epoch is `null`. Use a JSON parser that keeps integer precision.
-- **Records.** A `View` holds `Observation` records. A `Field` has a `FieldState` and
-  an optional `Value`, which is a sealed interface. A view does no I/O, and more
-  than one thread can use it.
+- **Views.** A `View` has the objects of one load, as [typed objects](#objects-and-links).
+  `view.observation(key)` gives the facts below them: an `Observation` record, whose
+  fields have a `FieldState` and an optional `Value`. A view does no I/O, and more than one
+  thread can use it.
 - **Edits.** `set`, `clear`, `pending`, `add`, `delete`, `converge` and `secret` do
   no I/O. `stored` gives the preview as JSON, and `device.restore` reads it, also in
   another adaptor.
@@ -166,52 +179,128 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
 The test `bindings/java/test/adaptor/AdaptorTest.java` shows each call.
 [Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.
 
-## Generated classes
+## Objects and links
 
-Each module of the catalogue has a package, such as
-`io.github.bitwisecook.bigip.model.ltm`. Each kind has a read class, such as `Pool`,
-and each kind that the library can manage also has an edit class, such as
-`PoolEdit`. `bigip-control-generate java` writes them from the compiled catalogue.
-Do not edit them.
+Each kind of object has a class, such as `Virtual`, `Pool` and `FileSslCert`. Each field is a
+method with the type of its value, and each link is a method that gives the other object. A
+call here does no I/O: only `device.load` reads.
+
+This program goes from a virtual server to the certificate and the key of its client SSL
+profiles. It shows the serial number, and compares the two.
+
+<!-- example: source bindings/java/examples/adaptor/BigipCertificatePath.java -->
+
+| Method | Result |
+|---|---|
+| `view.get(Virtual.class, name)` | The object of a name. `NotFoundException` if the device does not have it |
+| `view.find(Virtual.class, name)` | The same, as an `Optional` |
+| `view.all(Virtual.class)` | Each object of a class. An empty list is a proof that the device has none |
+| `view.object(key)` | The object of a key of any kind, as a `BigipObject` |
+| `Ref.to(Virtual.class, name)` | The name of an object. It needs no view, and the object does not have to exist |
+
+`device.load` takes classes, names from `Ref.to`, or `LoadOptions`. The paths of
+`LoadOptions.follow` have the catalogue names of the fields, such as
+`profiles.cert-key-chain.cert`. A followed link reads every object of the target's kind.
+
+### Values
+
+| Value on the BIG-IP | Java type |
+|---|---|
+| Text | `Optional<String>` |
+| Integer | `OptionalLong` |
+| `enabled` or `disabled`, `yes` or `no` | `Optional<Boolean>` |
+| One word of a list | An enum of the class, such as `Pool.ServiceDownAction`. `UNRECOGNISED` is a word of a later version |
+| An integer or a word, such as `indefinite` | `NumberOrWord`, a sealed interface |
+| Date and time | `Optional<Instant>` |
+| Address, address with port, network | `Address`, `Endpoint` and `Network`, each with its route domain |
+| Monitor rule | `MonitorRule` |
+
+An empty value means that the field is not set on the device. A value that the view does not
+have is always an exception, thus a program cannot mistake it for an empty one:
 
 ```java
-import io.github.bitwisecook.bigip.model.ltm.Pool;
-import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
+try {
+    // An empty value is an answer: the pool has no description.
+    System.out.println(pool.description().orElse("no description"));
+} catch (NotLoadedException unread) {
+    // The load did not read the field. The device can have a description.
+    System.err.println(unread.text());
+}
+```
 
-var key = device.key(Pool.KIND, "/Common/web");
-var pool = new Pool(device.load(key).get(key).orElseThrow());
-pool.loadBalancingMode();                           // Optional<String>
-pool.members().get("/Common/web1:80").ratio();      // OptionalLong
+A field that the driver cannot give has the code `bigip.view.not-provided` in place of
+`bigip.view.not-loaded`. `fieldState(name)` gives the state without an exception.
 
+### Links and parts
+
+A field with one link has two methods. `server.defaultPool()` follows the link, and
+`server.defaultPoolLink()` gives the link itself, which has the name also if the load did not
+read the pool. A field with many links is a `Links`, which is a `List`:
+
+```java
+// The compiler knows the class of each target. An iRule list has only iRules.
+for (var rule : server.rules()) {
+    System.out.println(rule.name());
+}
+
+// A virtual server can have profiles of many kinds. Select one class, or use a switch.
+for (var profile : server.profiles().ofType(ProfileClientSsl.class)) {
+    System.out.println(profile.name());
+}
+
+// The loops above throw an exception at a link to an object that the load did not read.
+// links() gives each link with its state, and names() gives only the names.
+for (var link : server.profiles().links()) {
+    System.out.println(link.name() + " " + link.isLoaded());
+}
+
+// Find the objects that use this certificate. If complete() is false, the load did not read
+// every kind that can use it, thus an empty list is no proof.
+var users = certificate.usedBy();
+users.users().forEach(user -> System.out.println(user.owner() + " " + user.field()));
+```
+
+The parts of an object, such as the members of a pool, are a `Map` by name. A part has the
+class of its kind, and `parent()` gives its object. A profile of a virtual server has settings
+of its own, thus `server.profilesEntries()` gives these parts, and `server.profiles()` the
+profiles.
+
+Each object implements `BigipObject`, thus a `switch` with `case Pool p` selects a kind. It
+must have a default case, because a later version can have more kinds. Two objects are equal if
+their class, their key and their facts are equal.
+
+### Changes
+
+Each kind that the library can manage also has an edit class, such as `PoolEdit`:
+
+```java
 try (var tx = device.transaction()) {
-    var edit = new PoolEdit(tx, pool.key());
-    edit.setDescription("checkout");
-    edit.members().get("/Common/web1:80").setRatio(5);
-    edit.clearSlowRampTime();
+    // Set some fields, and give one field its default. The compiler makes sure that each value
+    // has the correct type. The edit does not send the change.
+    new PoolEdit(tx, pool)
+        .setDescription("checkout")
+        .setServiceDownAction(Pool.ServiceDownAction.RESET)
+        .clearSlowRampTime();
+
+    // Change one member. A name without a partition is in the partition of the pool.
+    new PoolEdit(tx, pool).members().get("web1:80").setRatio(5);
+
+    // Set the pool of a virtual server. A name is sufficient, and an object is also correct.
+    new VirtualEdit(tx, server).setDefaultPool(Ref.to(Pool.class, "/Common/web"));
+
+    // Send all the changes in one transaction of the device.
     tx.commit();
 }
 ```
 
-- **Keys.** `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a
-  part, for `tx.add` and `tx.delete`, and `parent()` the key of its object.
-- **Read.** A getter gives an empty `Optional` when the field is not set or is
-  null. A field that the load did not read throws `NotLoadedException`, with the
-  code `bigip.view.not-loaded`, so an absent value never looks empty. Parts, such
-  as the members of a pool, are a `Map` by name. `Pool.allIn(view)` gives each pool
-  of a view.
-- **Types.** Text, links and structures are `String`, an integer is `OptionalLong`,
-  a flag is `Optional<Boolean>`, an address or an endpoint is `Optional<Endpoint>`,
-  and a list of links is `Optional<List<String>>`.
-- **Edit.** A setter sets a field in the transaction, sync or async, and a `clear`
-  method gives it back its default. A setter refuses null. A field that the device
-  sets has no setter. An edit holds only changes, so it has no getters.
-- **Select by kind.** Each read class implements `BigipObject`. A `switch` with
-  `case Pool p` selects a kind, and must have a default case, because kinds are
-  open. Two objects with the same class and key are equal.
-- **Catalogue.** `Catalogue.DIGEST` is the digest of the catalogue, and
-  `Catalogue.CLASSES` names the read class of each kind without loading it.
+A setter refuses null: use the `clear` method. A field that the device sets has no setter, and
+a secret field takes a `SecretToken`. An edit has no getters, because the values are in the
+object. `tx.add(Ref.to(Pool.class, name), fields)` creates an object, and `tx.delete(pool)`
+deletes one.
 
-The test `bindings/java/test/model/KindsTest.java` shows each call.
+`bigip-control-generate java` writes the classes from the catalogue. Do not edit them.
+`Catalogue.DIGEST` is the digest of the catalogue. The test
+`bindings/java/test/model/LinksTest.java` shows each call.
 
 ## API reference
 
@@ -245,9 +334,9 @@ share one helper, which makes the driver and the `Providers`:
 Give an `ArchiveDriver` the path of an SCF, UCS or QKView, and open the adaptor with
 it. `device.load` then gives a view, as from a device. The view stays valid after the
 adaptor closes. A field that the file does not contain is not read, so its getter
-throws `NotLoadedException`.
+throws an exception.
 
-Run `BigipArchive PATH` with the path of the file.
+Run `BigipArchive FORMAT PATH` with the path of the file.
 
 <!-- example: source bindings/java/examples/adaptor/BigipArchive.java -->
 
@@ -362,10 +451,13 @@ empty `Optional` if the store does not have the secret. This one reads Vault wit
 Spring Vault:
 
 ```java
+/** Reads a secret from Vault, immediately before the library writes it to the device. */
 record VaultSecretResolver(VaultVersionedKeyValueOperations vault) implements SecretResolver {
     public Optional<SecretValue> resolve(SecretLookup lookup) {
+        // The location has the path and the field, such as kv/shop/probe#password.
         var parts = lookup.location().split("#", 2);
         var version = lookup.version().map(Integer::valueOf).map(Version::from).orElse(Version.unversioned());
+        // An empty result means that Vault does not have the secret. Then the change stops.
         return Optional.ofNullable(vault.get(parts[0], version))
             .map(Versioned::getData)
             .map(fields -> (String) fields.get(parts[1]))
@@ -373,6 +465,7 @@ record VaultSecretResolver(VaultVersionedKeyValueOperations vault) implements Se
     }
 }
 
+// Give the resolver to the adaptor. The journal keeps a record of each change, and no secret.
 var providers = Providers.journal(journal).secrets(new VaultSecretResolver(vault));
 ```
 

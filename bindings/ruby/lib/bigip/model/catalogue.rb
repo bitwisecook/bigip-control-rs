@@ -7,39 +7,67 @@ module BigIP
   module Model
     module Kinds # :nodoc:
       # The digest of the compiled catalogue of the generated signatures.
-      CATALOGUE = "sha256:16bf96335f155d193ae92753a693593318cad608b66d78c64b931e8d931a6b33"
-      # Each generated module: its name in the catalogue, and the name of its file in
-      # lib/bigip/model.
+      CATALOGUE = "sha256:a912a2aae63d43e43dfcbf6b669da1be44caeefe0c87b44bf913070bafa02802"
+      # Each generated module: its name in the catalogue, and its constant.
       MODULES = {
-        "access" => "access",
-        "adc" => "adc",
-        "analytics" => "analytics",
-        "api-protection" => "api_protection",
-        "apm" => "apm",
-        "asm" => "asm",
-        "auth" => "auth",
-        "cli" => "cli",
-        "cloud" => "cloud",
-        "cm" => "cm",
-        "file" => "file",
-        "gtm" => "gtm",
-        "ilx" => "ilx",
-        "live-update" => "live_update",
-        "ltm" => "ltm",
-        "mgmt" => "mgmt",
-        "net" => "net",
-        "pem" => "pem",
-        "saas" => "saas",
-        "security" => "security",
-        "sys" => "sys",
-        "task" => "task",
-        "transaction" => "transaction",
-        "util" => "util",
-        "vcmp" => "vcmp",
-        "wam" => "wam",
-        "wom" => "wom",
-        "zonerunner" => "zonerunner"
+        "access" => :Access,
+        "adc" => :Adc,
+        "analytics" => :Analytics,
+        "api-protection" => :ApiProtection,
+        "apm" => :Apm,
+        "asm" => :Asm,
+        "auth" => :Auth,
+        "cli" => :Cli,
+        "cloud" => :Cloud,
+        "cm" => :Cm,
+        "file" => :File,
+        "gtm" => :Gtm,
+        "ilx" => :Ilx,
+        "live-update" => :LiveUpdate,
+        "ltm" => :Ltm,
+        "mgmt" => :Mgmt,
+        "net" => :Net,
+        "pem" => :Pem,
+        "saas" => :Saas,
+        "security" => :Security,
+        "sys" => :Sys,
+        "task" => :Task,
+        "transaction" => :Transaction,
+        "util" => :Util,
+        "vcmp" => :Vcmp,
+        "wam" => :Wam,
+        "wom" => :Wom,
+        "zonerunner" => :Zonerunner
       }.freeze
     end
+
+    autoload :Access, "#{__dir__}/access"
+    autoload :Adc, "#{__dir__}/adc"
+    autoload :Analytics, "#{__dir__}/analytics"
+    autoload :ApiProtection, "#{__dir__}/api_protection"
+    autoload :Apm, "#{__dir__}/apm"
+    autoload :Asm, "#{__dir__}/asm"
+    autoload :Auth, "#{__dir__}/auth"
+    autoload :Cli, "#{__dir__}/cli"
+    autoload :Cloud, "#{__dir__}/cloud"
+    autoload :Cm, "#{__dir__}/cm"
+    autoload :File, "#{__dir__}/file"
+    autoload :Gtm, "#{__dir__}/gtm"
+    autoload :Ilx, "#{__dir__}/ilx"
+    autoload :LiveUpdate, "#{__dir__}/live_update"
+    autoload :Ltm, "#{__dir__}/ltm"
+    autoload :Mgmt, "#{__dir__}/mgmt"
+    autoload :Net, "#{__dir__}/net"
+    autoload :Pem, "#{__dir__}/pem"
+    autoload :Saas, "#{__dir__}/saas"
+    autoload :Security, "#{__dir__}/security"
+    autoload :Sys, "#{__dir__}/sys"
+    autoload :Task, "#{__dir__}/task"
+    autoload :Transaction, "#{__dir__}/transaction"
+    autoload :Util, "#{__dir__}/util"
+    autoload :Vcmp, "#{__dir__}/vcmp"
+    autoload :Wam, "#{__dir__}/wam"
+    autoload :Wom, "#{__dir__}/wom"
+    autoload :Zonerunner, "#{__dir__}/zonerunner"
   end
 end

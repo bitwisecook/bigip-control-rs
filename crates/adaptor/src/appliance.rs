@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
@@ -12,7 +13,7 @@ use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
 use crate::files::{
-    FileSession, Transfer,
+    FileSession, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
@@ -340,10 +341,10 @@ impl Appliance {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
-        session.make(call, request, access, permit_save)
+        session.make(call, request, access, permit.into())
     }
 
     /// Saves the running configuration of the named partitions.
@@ -694,6 +695,36 @@ impl Appliance {
             .collect()
     }
 
+    /// The objects that a request of a workload engine without a known result
+    /// can have made or changed, as the device shows them now. For a new iApps
+    /// LX block these are the blocks with its name and its template, because
+    /// only the lost answer had its ID.
+    ///
+    /// # Errors
+    /// The problem of the codec, or an incomplete observation.
+    pub fn engine_objects(&self, call: &Call, unit: &Unit) -> Result<Vec<Observation>, Problem> {
+        use bigip_application::iapps_lx as model;
+        if let Some((name, template)) = crate::codec::iapps_lx::new_block(unit) {
+            let view = self.engine_load(call, &Read::kind(model::KIND))?;
+            let mut found = Vec::new();
+            for observation in view.observations().values() {
+                let block: model::Block = engine_evidence(observation, model::STATE)?;
+                if block.name == name && block.base.as_ref() == Some(&template) {
+                    found.push(observation.clone());
+                }
+            }
+            return Ok(found);
+        }
+        let view = self.engine_load(call, &Read::key(unit.key.clone()))?;
+        match view.observation(&unit.key) {
+            Some(seen) if seen.presence == bigip_object::Presence::Present => {
+                Ok(vec![seen.clone()])
+            }
+            Some(seen) if seen.presence == bigip_object::Presence::Absent => Ok(vec![]),
+            _ => Err(missing_engine_evidence(&unit.key)),
+        }
+    }
+
     fn engine_evidence<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call,
@@ -708,6 +739,28 @@ impl Appliance {
             return Ok(None);
         }
         engine_evidence(observation, field).map(Some)
+    }
+
+    /// How long after its send a request of a workload engine can still take
+    /// effect. For an iApp service, the device gives the limit of a template
+    /// that runs, and the time in the queue comes before it.
+    ///
+    /// # Errors
+    /// The problem of the codec, or a device that does not give its limit.
+    pub fn late_engine_request(&self, call: &Call, unit: &Unit) -> Result<Duration, Problem> {
+        if unit.route != crate::codec::iapps::ROUTE {
+            return Ok(LATE_BLOCK_REQUEST);
+        }
+        let kind = "sys/scriptd";
+        let view = self.engine_load(call, &Read::kind(kind))?;
+        let limit = view.observations().values().find_map(|scriptd| {
+            match scriptd.field("max-script-run-time").value()? {
+                bigip_object::Value::Integer(seconds) => u64::try_from(*seconds).ok(),
+                _ => None,
+            }
+        });
+        let limit = limit.ok_or_else(|| missing_engine_evidence(&ObjectRef::new(kind, "")))?;
+        Ok(Duration::from_secs(limit).saturating_add(TEMPLATE_QUEUE))
     }
 
     fn engine_load(&self, call: &Call, read: &Read) -> Result<View, Problem> {
@@ -727,7 +780,57 @@ impl Appliance {
         )
     }
 
-    /// Loads a read into an immutable view.
+    /// The key of each object of a kind, sorted. The device answers.
+    ///
+    /// # Errors
+    /// The problem of the driver. `unsupported` for a source of the customer,
+    /// which observes keys only.
+    pub fn names(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.fresh(), kind)
+    }
+
+    /// As [`Self::names`], and a cache can give an answer that is less than
+    /// `max_age` old.
+    ///
+    /// # Errors
+    /// As [`Self::names`].
+    pub fn names_kept(
+        &self,
+        call: &Call,
+        kind: &Kind,
+        max_age: std::time::Duration,
+    ) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.accept_kept(max_age), kind)
+    }
+
+    fn names_with(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => crate::names(call, source.as_ref(), kind),
+            Bound::Observations(_) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.observations",
+                "a source of the customer observes keys, not whole kinds",
+            )),
+        }
+    }
+
+    /// As [`Self::load`], and a cache can give an answer that is less than
+    /// `max_age` old. With zero, the device answers and the caches keep the
+    /// answer. Never use it for a read that protects a write.
+    ///
+    /// # Errors
+    /// As [`crate::load`].
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: std::time::Duration,
+    ) -> Result<View, Problem> {
+        crate::load_kept(call, &self.authority, &self.reads, &read.into(), max_age)
+    }
+
+    /// Loads a read into an immutable view. The device answers, also if the call
+    /// has [`Call::accept_kept`].
     ///
     /// # Errors
     /// As [`crate::load`].
@@ -1294,6 +1397,14 @@ fn waf_sync(preview: &Preview) -> Option<&Problem> {
     let mut blockers = preview.blockers.iter();
     blockers.find(|one| codes.contains(&&*one.code))
 }
+
+/// How long a template can wait before it runs, with a margin of 30 s. On
+/// 21.1.0.4 a template still ran after a wait of 55 s, and never after 62 s or more.
+const TEMPLATE_QUEUE: Duration = Duration::from_secs(90);
+
+/// How long a request of an iApps LX block can still take effect. This value is
+/// provisional: no test has a processor that is slow.
+const LATE_BLOCK_REQUEST: Duration = Duration::from_secs(300);
 
 fn missing_engine_evidence(key: &ObjectRef) -> Problem {
     Problem::new(

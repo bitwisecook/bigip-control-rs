@@ -76,7 +76,7 @@ static void a_struct_reads_typed_fields_of_an_observation(void) {
 
     size_t cursor = 0;
     const char *names[2] = {NULL, NULL};
-    bigip_ltm_pool_members member;
+    bigip_ltm_pool_member member;
     size_t count = 0;
     while (bigip_ltm_pool_next_members(checkout, &cursor, &names[count], &member)) {
         assert(++count <= 2);
@@ -84,12 +84,12 @@ static void a_struct_reads_typed_fields_of_an_observation(void) {
     assert(count == 2 && strcmp(names[0], WEB1) == 0 && strcmp(names[1], WEB2) == 0);
     assert(bigip_ltm_pool_get_members(checkout, WEB1, &member) == BIGIP_GOT_VALUE);
     int64_t ratio = 0;
-    assert(bigip_ltm_pool_members_get_ratio(member, &ratio) == BIGIP_GOT_VALUE && ratio == 2);
+    assert(bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE && ratio == 2);
     const char *node = NULL;
-    assert(bigip_ltm_pool_members_get_node(member, &node) == BIGIP_GOT_VALUE);
+    assert(bigip_ltm_pool_member_get_node(member, &node) == BIGIP_GOT_VALUE);
     assert(strcmp(node, "/P/web1") == 0);
     assert(bigip_ltm_pool_get_members(checkout, WEB2, &member) == BIGIP_GOT_VALUE);
-    assert(bigip_ltm_pool_members_get_ratio(member, &ratio) == BIGIP_GOT_VALUE && ratio == 3);
+    assert(bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE && ratio == 3);
     assert(bigip_ltm_pool_get_members(checkout, "/P/none:80", &member) == BIGIP_GOT_EMPTY);
     close_fixture(&o);
 }
@@ -126,8 +126,8 @@ static void an_edit_struct_sets_and_clears_through_the_transaction(void) {
     assert(bigip_device_transaction(o.device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
     bigip_ltm_pool_edit edit;
     assert(bigip_ltm_pool_edit_of(tx, o.key, &edit));
-    assert(bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, WEB1), 7, NULL) == BIGIP_SUCCEEDED);
-    assert(bigip_ltm_pool_members_clear_ratio(bigip_ltm_pool_edit_members(edit, WEB2), NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_edit_members(edit, WEB1), 7, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_ltm_pool_member_clear_ratio(bigip_ltm_pool_edit_members(edit, WEB2), NULL) == BIGIP_SUCCEEDED);
     bigip_error *error = NULL;
     assert(bigip_ltm_pool_set_description(edit, NULL, &error) == BIGIP_FAILED);
     assert(error != NULL && strcmp(bigip_error_class(error), "invalid") == 0);

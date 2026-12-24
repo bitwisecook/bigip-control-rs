@@ -5,8 +5,10 @@
 
 use std::ffi::{CString, c_char};
 
+use bigip_control::baseline::onboarding::TaskId;
 use bigip_control::blocking::{self};
 use bigip_control::{Kind, Read};
+use bigip_control_protocol::onboarding;
 
 use crate::ffi::{Out, array};
 
@@ -40,7 +42,50 @@ pub struct LoadOptions {
     follow: *const *const c_char,
     follow_count: usize,
     whole: bool,
-    call: Option<&'static CallHandle>,
+    pub(super) call: Option<&'static CallHandle>,
+    kinds: *const *const c_char,
+    kind_count: usize,
+    partial: bool,
+}
+
+impl LoadOptions {
+    /// The read of the options.
+    ///
+    /// # Safety
+    /// Each text, key and array of the options is readable.
+    pub(super) unsafe fn read(&self) -> Outcome<Read> {
+        // SAFETY: the caller promises readable arrays and texts.
+        let (keys, follow, kinds) = unsafe {
+            (
+                array(self.keys, self.key_count, "invalid keys")
+                    .map_err(|e| invalid(e.to_string()))?,
+                texts_in(self.follow, self.follow_count)?,
+                texts_in(self.kinds, self.kind_count)?,
+            )
+        };
+        let mut read = Read {
+            names: keys
+                .iter()
+                .map(|k| {
+                    k.map(|k| k.key.clone())
+                        .ok_or_else(|| invalid("missing key"))
+                })
+                .collect::<Outcome<_>>()?,
+            kinds: kinds.iter().map(|kind| Kind::new(kind)).collect(),
+            follow,
+            whole: self.whole,
+            partial: self.partial,
+        };
+        if !self.kind.is_null() {
+            // SAFETY: a non-null kind is readable.
+            let kind = unsafe { text_in(self.kind, "kind") }?;
+            read.kinds.insert(Kind::new(kind));
+        }
+        if read.kinds.is_empty() && read.names.is_empty() {
+            return Err(invalid("give a kind or keys"));
+        }
+        Ok(read)
+    }
 }
 
 /// Loads objects into an immutable view: every object of `kind`, or the
@@ -58,36 +103,54 @@ pub unsafe extern "C" fn bigip_device_load(
     status(out, error, || {
         let device = device.ok_or_else(|| invalid("missing device"))?;
         let options = options.ok_or_else(|| invalid("missing options"))?;
-        // SAFETY: the caller promises readable arrays and texts.
-        let (keys, follow) = unsafe {
-            (
-                array(options.keys, options.key_count, "invalid keys")
-                    .map_err(|e| invalid(e.to_string()))?,
-                texts_in(options.follow, options.follow_count)?,
-            )
-        };
-        let mut read = Read {
-            names: keys
-                .iter()
-                .map(|k| {
-                    k.map(|k| k.key.clone())
-                        .ok_or_else(|| invalid("missing key"))
-                })
-                .collect::<Outcome<_>>()?,
-            follow,
-            whole: options.whole,
-            ..Read::default()
-        };
-        if !options.kind.is_null() {
-            // SAFETY: a non-null kind is readable.
-            let kind = unsafe { text_in(options.kind, "kind") }?;
-            read.kinds.insert(Kind::new(kind));
-        } else if read.names.is_empty() {
-            return Err(invalid("give a kind or keys"));
-        }
+        // SAFETY: the caller promises readable options.
+        let read = unsafe { options.read() }?;
         let device = device.device.clone();
         let view = wait(options.call, || None, move |call| device.load(call, read))?;
         Ok(ViewHandle::new(&view))
+    })
+}
+
+/// The version and the build of the device as JSON.
+/// Free the result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_identity(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let device = device.device.clone();
+        let found = wait(call, || None, move |call| device.identity(call))?;
+        Ok(serde_json::json!({"version": found.version, "build": found.build}))
+    })
+}
+
+/// What the account of the device can see as JSON, or `null` for a device
+/// without an account. Free the result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_access(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let device = device.device.clone();
+        let found = wait(call, || None, move |call| device.access(call))?;
+        Ok(found.map_or(serde_json::Value::Null, |access| {
+            let roles = access.roles.iter();
+            let roles = roles.map(|(partition, role)| (partition.to_string(), role.to_string()));
+            serde_json::json!({
+                "account": access.account.name,
+                "shell": access.shell.as_str(),
+                "roles": roles.collect::<std::collections::BTreeMap<_, _>>(),
+                "sees_all_partitions": access.sees_all_partitions(),
+            })
+        }))
     })
 }
 
@@ -189,6 +252,83 @@ pub unsafe extern "C" fn bigip_device_config_sync_group(
             move |call| device.config_sync_group(call, &group),
         )?;
         Ok(serde_json::json!(report))
+    })
+}
+
+/// Reads the installed Declarative Onboarding extension as JSON. Free the text
+/// with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_onboarding_extension(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let extension = wait(call, || None, move |call| device.onboarding_extension(call))?;
+        Ok(onboarding::extension(&extension))
+    })
+}
+
+/// Shows what a deployment of the document would change, as JSON without the
+/// values of the document. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The document is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_preview(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable document.
+    let document = unsafe { text_in(document, "DO declaration") };
+    json_out(out, error, || {
+        // The error of the parser can show a part of a secret.
+        let document: serde_json::Value = serde_json::from_str(document?)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let preview = wait(
+            call,
+            || None,
+            move |call| device.onboarding_preview(call, &document),
+        )?;
+        Ok(onboarding::preview(&preview))
+    })
+}
+
+/// Reads the result of one Declarative Onboarding task as JSON. Free the text
+/// with `bigip_text_free`.
+///
+/// # Safety
+/// The ID is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_task(
+    device: Option<&DeviceHandle>,
+    id: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable ID.
+    let id = unsafe { text_in(id, "DO task ID") };
+    json_out(out, error, || {
+        let id = TaskId::parse(id?)?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let task = wait(call, || None, move |call| device.onboarding_task(call, &id))?;
+        Ok(onboarding::task(&task))
     })
 }
 

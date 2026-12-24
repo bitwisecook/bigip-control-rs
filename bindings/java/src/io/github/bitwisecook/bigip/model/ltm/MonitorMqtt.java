@@ -8,39 +8,120 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/mqtt.
  *
- * <p>Kind <code>ltm/monitor/mqtt</code>. Access: refer.
+ * <p>Kind <code>ltm/monitor/mqtt</code>. Access: read.
  */
-public final class MonitorMqtt extends TypedObject {
+public final class MonitorMqtt extends TypedObject implements Named<MonitorMqtt> {
     /** The kind. */
     public static final String KIND = "ltm/monitor/mqtt";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorMqtt(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public MonitorMqtt(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * debug.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, MonitorMqtt> allIn(View view) {
-        return all(view, KIND, MonitorMqtt::new);
+    public Optional<String> debug() {
+        return readText("debug");
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> destination() {
+        return readText("destination");
+    }
+
+    /**
+     * interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
+
+    /**
+     * manual-resume.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> manualResume() {
+        return readText("manual-resume");
+    }
+
+    /**
+     * mqtt-version.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mqttVersion() {
+        return readText("mqtt-version");
+    }
+
+    /**
+     * time-until-up.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
+
+    /**
+     * timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
+
+    /**
+     * up-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong upInterval() {
+        return readInteger("up-interval");
     }
 }

@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.MonitorRule;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -20,7 +24,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/pool</code>. Access: manage.
  */
-public final class Pool extends TypedObject {
+public final class Pool extends TypedObject implements Named<Pool> {
     /** The kind. */
     public static final String KIND = "ltm/pool";
 
@@ -28,40 +32,33 @@ public final class Pool extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Pool(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Pool> allIn(View view) {
-        return all(view, KIND, Pool::new);
+    public Pool(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Allow NAT. Default: <code>yes</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> allowNat() {
-        return readText("allow-nat");
+    public Optional<Boolean> allowNat() {
+        return readFlag("allow-nat");
     }
 
     /**
      * Description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -70,8 +67,9 @@ public final class Pool extends TypedObject {
     /**
      * Load balancing method. Default: <code>round-robin</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> loadBalancingMode() {
         return readText("load-balancing-mode");
@@ -80,8 +78,9 @@ public final class Pool extends TypedObject {
     /**
      * Priority group activation. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minActiveMembers() {
         return readInteger("min-active-members");
@@ -90,28 +89,31 @@ public final class Pool extends TypedObject {
     /**
      * Allow SNAT. Default: <code>yes</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> allowSnat() {
-        return readText("allow-snat");
+    public Optional<Boolean> allowSnat() {
+        return readFlag("allow-snat");
     }
 
     /**
      * Health monitors.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> monitor() {
-        return readText("monitor");
+    public Optional<MonitorRule> monitor() {
+        return readMonitors("monitor");
     }
 
     /**
      * Autoscale group ID.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoscaleGroupId() {
         return readText("autoscale-group-id");
@@ -121,36 +123,55 @@ public final class Pool extends TypedObject {
      * Members.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Map<String, PoolMembers> members() {
-        return readParts(PoolMembers.KIND, PoolMembers::new);
+    public Map<String, PoolMember> members() {
+        return readParts("members", PoolMember.class);
     }
 
     /**
      * Gateway failsafe device.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> gatewayFailsafeDevice() {
-        return readText("gateway-failsafe-device");
+    public Optional<io.github.bitwisecook.bigip.model.cm.DeviceObject> gatewayFailsafeDevice() {
+        return gatewayFailsafeDeviceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #gatewayFailsafeDevice}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.DeviceObject>>
+            gatewayFailsafeDeviceLink() {
+        return readLink(
+                "gateway-failsafe-device", io.github.bitwisecook.bigip.model.cm.DeviceObject.class);
     }
 
     /**
      * Ignore persisted weight. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ignorePersistedWeight() {
-        return readText("ignore-persisted-weight");
+    public Optional<Boolean> ignorePersistedWeight() {
+        return readFlag("ignore-persisted-weight");
     }
 
     /**
      * IP ToS to client. Default: <code>pass-through</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipTosToClient() {
         return readText("ip-tos-to-client");
@@ -159,8 +180,9 @@ public final class Pool extends TypedObject {
     /**
      * IP ToS to server. Default: <code>pass-through</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipTosToServer() {
         return readText("ip-tos-to-server");
@@ -169,8 +191,9 @@ public final class Pool extends TypedObject {
     /**
      * Link QoS to client. Default: <code>pass-through</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> linkQosToClient() {
         return readText("link-qos-to-client");
@@ -179,8 +202,9 @@ public final class Pool extends TypedObject {
     /**
      * Link QoS to server. Default: <code>pass-through</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> linkQosToServer() {
         return readText("link-qos-to-server");
@@ -189,8 +213,9 @@ public final class Pool extends TypedObject {
     /**
      * Minimum up members. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minUpMembers() {
         return readInteger("min-up-members");
@@ -199,28 +224,31 @@ public final class Pool extends TypedObject {
     /**
      * Minimum up members action. Default: <code>failover</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> minUpMembersAction() {
-        return readText("min-up-members-action");
+    public Optional<MinUpMembersAction> minUpMembersAction() {
+        return readWord("min-up-members-action", MinUpMembersAction.values());
     }
 
     /**
      * Minimum up members checking. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> minUpMembersChecking() {
-        return readText("min-up-members-checking");
+    public Optional<Boolean> minUpMembersChecking() {
+        return readFlag("min-up-members-checking");
     }
 
     /**
      * Queue depth limit. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong queueDepthLimit() {
         return readInteger("queue-depth-limit");
@@ -229,18 +257,20 @@ public final class Pool extends TypedObject {
     /**
      * Queue on connection limit. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> queueOnConnectionLimit() {
-        return readText("queue-on-connection-limit");
+    public Optional<Boolean> queueOnConnectionLimit() {
+        return readFlag("queue-on-connection-limit");
     }
 
     /**
      * Queue time limit. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong queueTimeLimit() {
         return readInteger("queue-time-limit");
@@ -249,8 +279,9 @@ public final class Pool extends TypedObject {
     /**
      * Reselect tries. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong reselectTries() {
         return readInteger("reselect-tries");
@@ -259,18 +290,20 @@ public final class Pool extends TypedObject {
     /**
      * Service down action. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> serviceDownAction() {
-        return readText("service-down-action");
+    public Optional<ServiceDownAction> serviceDownAction() {
+        return readWord("service-down-action", ServiceDownAction.values());
     }
 
     /**
      * Slow ramp time. Default: <code>10</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong slowRampTime() {
         return readInteger("slow-ramp-time");
@@ -279,8 +312,9 @@ public final class Pool extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -289,8 +323,9 @@ public final class Pool extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -299,8 +334,9 @@ public final class Pool extends TypedObject {
     /**
      * traffic-acceleration-status. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> trafficAccelerationStatus() {
         return readText("traffic-acceleration-status");
@@ -309,10 +345,59 @@ public final class Pool extends TypedObject {
     /**
      * profiles.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> profiles() {
-        return readNames("profiles");
+    public Links<io.github.bitwisecook.bigip.model.net.TunnelsGre> profiles() {
+        return readLinks("profiles", null, io.github.bitwisecook.bigip.model.net.TunnelsGre.class);
+    }
+
+    /** The words of <code>min-up-members-action</code>. */
+    public enum MinUpMembersAction implements Word {
+        /** <code>failover</code>. */
+        FAILOVER("failover"),
+        /** <code>reboot</code>. */
+        REBOOT("reboot"),
+        /** <code>restart-all</code>. */
+        RESTART_ALL("restart-all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MinUpMembersAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>service-down-action</code>. */
+    public enum ServiceDownAction implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>reselect</code>. */
+        RESELECT("reselect"),
+        /** <code>reset</code>. */
+        RESET("reset"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ServiceDownAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

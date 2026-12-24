@@ -11,8 +11,14 @@
 package io.github.bitwisecook.bigip.kotlin.model.apm
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.BigipObject
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.apm.AaaActiveDirectory
 import io.github.bitwisecook.bigip.model.apm.AaaActiveDirectoryTrustedDomains
 import io.github.bitwisecook.bigip.model.apm.AaaCrldp
@@ -41,8 +47,11 @@ import io.github.bitwisecook.bigip.model.apm.ApmAvrConfig
 import io.github.bitwisecook.bigip.model.apm.Application
 import io.github.bitwisecook.bigip.model.apm.ApplicationFamily
 import io.github.bitwisecook.bigip.model.apm.ApplicationFilter
+import io.github.bitwisecook.bigip.model.apm.ClientImage
 import io.github.bitwisecook.bigip.model.apm.ClientPackaging
 import io.github.bitwisecook.bigip.model.apm.ConfigurationCaptcha
+import io.github.bitwisecook.bigip.model.apm.EphemeralAuthRadiusAuthProfile
+import io.github.bitwisecook.bigip.model.apm.EphemeralAuthRadiusAuthProfileClient
 import io.github.bitwisecook.bigip.model.apm.EpsecEpsecPackage
 import io.github.bitwisecook.bigip.model.apm.EpsecSoftwareStatus
 import io.github.bitwisecook.bigip.model.apm.LogSetting
@@ -123,6 +132,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyAgentUrlFilterLookup
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentVariableAssign
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationGroup
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationLanguages
+import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationSource
 import io.github.bitwisecook.bigip.model.apm.PolicyImageFile
 import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItem
 import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemEdit
@@ -134,9 +144,16 @@ import io.github.bitwisecook.bigip.model.apm.PolicyPsyncStatus
 import io.github.bitwisecook.bigip.model.apm.ProfileAccess
 import io.github.bitwisecook.bigip.model.apm.ProfileAccessEdit
 import io.github.bitwisecook.bigip.model.apm.ProfileConnectivity
+import io.github.bitwisecook.bigip.model.apm.ProfileConnectivityClientPolicy
 import io.github.bitwisecook.bigip.model.apm.ProfileEca
 import io.github.bitwisecook.bigip.model.apm.ProfileExchange
 import io.github.bitwisecook.bigip.model.apm.ProfileOauth
+import io.github.bitwisecook.bigip.model.apm.ProfileOauthDynamicClientScope
+import io.github.bitwisecook.bigip.model.apm.ProfileOauthIatClientApp
+import io.github.bitwisecook.bigip.model.apm.ProfileOauthIdTokenClaim
+import io.github.bitwisecook.bigip.model.apm.ProfileOauthJwtAccessTokenClaim
+import io.github.bitwisecook.bigip.model.apm.ProfileOauthRotationKey
+import io.github.bitwisecook.bigip.model.apm.ProfileOauthUserinfoClaim
 import io.github.bitwisecook.bigip.model.apm.ProfileOauthplugin
 import io.github.bitwisecook.bigip.model.apm.ProfilePingAccess
 import io.github.bitwisecook.bigip.model.apm.ProfileRemoteDesktop
@@ -146,6 +163,7 @@ import io.github.bitwisecook.bigip.model.apm.ReportCustomReport
 import io.github.bitwisecook.bigip.model.apm.ReportCustomReportField
 import io.github.bitwisecook.bigip.model.apm.ReportDefaultReport
 import io.github.bitwisecook.bigip.model.apm.ReportFavoriteReport
+import io.github.bitwisecook.bigip.model.apm.ResourceAddressSpace
 import io.github.bitwisecook.bigip.model.apm.ResourceAppTunnel
 import io.github.bitwisecook.bigip.model.apm.ResourceClientRateClass
 import io.github.bitwisecook.bigip.model.apm.ResourceClientTrafficClassifier
@@ -259,8 +277,8 @@ val AaaActiveDirectoryTrustedDomains.rootDomain: String?
     get() = rootDomain().orElse(null)
 
 /** trusted-domains. */
-val AaaActiveDirectoryTrustedDomains.trustedDomains: List<String>?
-    get() = trustedDomains().orElse(null)
+val AaaActiveDirectoryTrustedDomains.trustedDomains: Links<AaaActiveDirectory>
+    get() = trustedDomains()
 
 /** address. */
 val AaaCrldp.address: String?
@@ -726,6 +744,50 @@ val AaaOauthProvider.tokenValidationScopeUri: String?
 val AaaOauthProvider.type: String?
     get() = type().orElse(null)
 
+/** allow-self-signed-jwk-cert. */
+val AaaOauthProvider.allowSelfSignedJwkCert: String?
+    get() = allowSelfSignedJwkCert().orElse(null)
+
+/** discovery-interval. */
+val AaaOauthProvider.discoveryInterval: Long?
+    get() = discoveryInterval().orNull()
+
+/** ignore-expired-cert. */
+val AaaOauthProvider.ignoreExpiredCert: String?
+    get() = ignoreExpiredCert().orElse(null)
+
+/** introspect. */
+val AaaOauthProvider.introspect: String?
+    get() = introspect().orElse(null)
+
+/** last-discovery-time. */
+val AaaOauthProvider.lastDiscoveryTime: String?
+    get() = lastDiscoveryTime().orElse(null)
+
+/** max-json-nesting-layers. */
+val AaaOauthProvider.maxJsonNestingLayers: Long?
+    get() = maxJsonNestingLayers().orNull()
+
+/** max-response-size. */
+val AaaOauthProvider.maxResponseSize: Long?
+    get() = maxResponseSize().orNull()
+
+/** openid-cfg-uri. */
+val AaaOauthProvider.openidCfgUri: String?
+    get() = openidCfgUri().orElse(null)
+
+/** save-json-payload. */
+val AaaOauthProvider.saveJsonPayload: String?
+    get() = saveJsonPayload().orElse(null)
+
+/** use-auto-jwt-config. */
+val AaaOauthProvider.useAutoJwtConfig: String?
+    get() = useAutoJwtConfig().orElse(null)
+
+/** userinfo-request-uri. */
+val AaaOauthProvider.userinfoRequestUri: String?
+    get() = userinfoRequestUri().orElse(null)
+
 /** app-service. */
 val AaaOauthRequest.appService: String?
     get() = appService().orElse(null)
@@ -799,8 +861,8 @@ val AaaOauthServer.tokenValidationInterval: Long?
     get() = tokenValidationInterval().orNull()
 
 /** rules. */
-val AaaOauthServer.rules: List<String>?
-    get() = rules().orElse(null)
+val AaaOauthServer.rules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
+    get() = rules()
 
 /** allow-certs. Default: `true`. */
 val AaaOcsp.allowCerts: String?
@@ -1471,8 +1533,12 @@ val ApmAvrConfig.tmPartition: String?
     get() = tmPartition().orElse(null)
 
 /** app-family. */
-val Application.appFamily: String?
+val Application.appFamily: ApplicationFamily?
     get() = appFamily().orElse(null)
+
+/** The link of [appFamily], with the name of its target. It does not follow the link. */
+val Application.appFamilyLink: Link<ApplicationFamily>?
+    get() = appFamilyLink().orElse(null)
 
 /** app-family-id. */
 val Application.appFamilyId: Long?
@@ -1550,6 +1616,22 @@ val ClientPackaging.appService: String?
 val ClientPackaging.tmPartition: String?
     get() = tmPartition().orElse(null)
 
+/** checksum. */
+val ClientImage.checksum: String?
+    get() = checksum().orElse(null)
+
+/** config-source. */
+val ClientImage.configSource: String?
+    get() = configSource().orElse(null)
+
+/** file-size. */
+val ClientImage.fileSize: String?
+    get() = fileSize().orElse(null)
+
+/** last-modified. */
+val ClientImage.lastModified: String?
+    get() = lastModified().orElse(null)
+
 /** app-service. */
 val ConfigurationCaptcha.appService: String?
     get() = appService().orElse(null)
@@ -1621,6 +1703,18 @@ val ConfigurationCaptcha.trackByUsername: String?
 /** verification-url. Default: `www.google.com/recaptcha/api/siteverify`. */
 val ConfigurationCaptcha.verificationUrl: String?
     get() = verificationUrl().orElse(null)
+
+/** clients. */
+val EphemeralAuthRadiusAuthProfile.clients: Map<String, EphemeralAuthRadiusAuthProfileClient>
+    get() = clients()
+
+/** enable-radius-attributes. */
+val EphemeralAuthRadiusAuthProfile.enableRadiusAttributes: String?
+    get() = enableRadiusAttributes().orElse(null)
+
+/** radius-user-groups-sess-var. */
+val EphemeralAuthRadiusAuthProfile.radiusUserGroupsSessVar: String?
+    get() = radiusUserGroupsSessVar().orElse(null)
 
 /** app-service. */
 val EpsecEpsecPackage.appService: String?
@@ -1899,8 +1993,8 @@ val OauthOauthClientApp.websiteUrl: String?
     get() = websiteUrl().orElse(null)
 
 /** scopes. */
-val OauthOauthClientApp.scopes: List<String>?
-    get() = scopes().orElse(null)
+val OauthOauthClientApp.scopes: Links<OauthOauthScope>
+    get() = scopes()
 
 /** app-service. */
 val OauthOauthResourceServer.appService: String?
@@ -2023,16 +2117,24 @@ val OauthTokenDetails.userId: String?
     get() = userId().orElse(null)
 
 /** Items. */
-val PolicyAccessPolicy.items: List<String>?
-    get() = items().orElse(null)
+val PolicyAccessPolicy.items: Links<PolicyPolicyItem>
+    get() = items()
 
 /** Start item. */
-val PolicyAccessPolicy.startItem: String?
+val PolicyAccessPolicy.startItem: PolicyPolicyItem?
     get() = startItem().orElse(null)
 
+/** The link of [startItem], with the name of its target. It does not follow the link. */
+val PolicyAccessPolicy.startItemLink: Link<PolicyPolicyItem>?
+    get() = startItemLink().orElse(null)
+
 /** Default ending. */
-val PolicyAccessPolicy.defaultEnding: String?
+val PolicyAccessPolicy.defaultEnding: PolicyPolicyItem?
     get() = defaultEnding().orElse(null)
+
+/** The link of [defaultEnding], with the name of its target. It does not follow the link. */
+val PolicyAccessPolicy.defaultEndingLink: Link<PolicyPolicyItem>?
+    get() = defaultEndingLink().orElse(null)
 
 /** Caption. */
 val PolicyAccessPolicy.caption: String?
@@ -2058,54 +2160,78 @@ val PolicyAccessPolicy.tmPartition: String?
 val PolicyAccessPolicy.type: String?
     get() = type().orElse(null)
 
-/** Returns the edit of a `apm/policy/access-policy` in this transaction. No I/O. */
-fun Transaction.edit(target: PolicyAccessPolicy): PolicyAccessPolicyEdit =
-    edit(target.key(), ::PolicyAccessPolicyEdit)
+/**
+ * Edits a `apm/policy/access-policy` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<PolicyAccessPolicy>,
+    block: PolicyAccessPolicyEdit.() -> Unit = {},
+): PolicyAccessPolicyEdit = PolicyAccessPolicyEdit(draft, target).apply(block)
 
 /** Items. */
-var PolicyAccessPolicyEdit.items: List<String>
-    get() = writeOnly("items")
-    set(value) = setItems(value)
+var PolicyAccessPolicyEdit.items: List<Named<PolicyPolicyItem>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("items")
+    set(value) {
+        setItems(value)
+    }
 
 /** Start item. */
-var PolicyAccessPolicyEdit.startItem: String
-    get() = writeOnly("start-item")
-    set(value) = setStartItem(value)
+var PolicyAccessPolicyEdit.startItem: Named<PolicyPolicyItem>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("start-item")
+    set(value) {
+        setStartItem(value)
+    }
 
 /** Default ending. */
-var PolicyAccessPolicyEdit.defaultEnding: String
-    get() = writeOnly("default-ending")
-    set(value) = setDefaultEnding(value)
+var PolicyAccessPolicyEdit.defaultEnding: Named<PolicyPolicyItem>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("default-ending")
+    set(value) {
+        setDefaultEnding(value)
+    }
 
 /** Caption. */
 var PolicyAccessPolicyEdit.caption: String
-    get() = writeOnly("caption")
-    set(value) = setCaption(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("caption")
+    set(value) {
+        setCaption(value)
+    }
 
 /** app-service. */
 var PolicyAccessPolicyEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** macros. */
 var PolicyAccessPolicyEdit.macros: String
-    get() = writeOnly("macros")
-    set(value) = setMacros(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("macros")
+    set(value) {
+        setMacros(value)
+    }
 
 /** max-macro-loop-count. Default: `1`. */
 var PolicyAccessPolicyEdit.maxMacroLoopCount: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-macro-loop-count")
-    set(value) = setMaxMacroLoopCount(value)
+    set(value) {
+        setMaxMacroLoopCount(value)
+    }
 
 /** tm-partition. */
 var PolicyAccessPolicyEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** type. Default: `access-policy`. */
 var PolicyAccessPolicyEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** app-service. */
 val PolicyAgentAaaActiveDirectory.appService: String?
@@ -2728,8 +2854,12 @@ val PolicyAgentEndingDeny.appService: String?
     get() = appService().orElse(null)
 
 /** customization-group. */
-val PolicyAgentEndingDeny.customizationGroup: String?
+val PolicyAgentEndingDeny.customizationGroup: PolicyCustomizationGroup?
     get() = customizationGroup().orElse(null)
+
+/** The link of [customizationGroup], with the name of its target. It does not follow the link. */
+val PolicyAgentEndingDeny.customizationGroupLink: Link<PolicyCustomizationGroup>?
+    get() = customizationGroupLink().orElse(null)
 
 /** tm-partition. */
 val PolicyAgentEndingDeny.tmPartition: String?
@@ -3110,6 +3240,14 @@ val PolicyAgentKerberos.requestBasedAuth: String?
 /** server. */
 val PolicyAgentKerberos.server: String?
     get() = server().orElse(null)
+
+/** extract-group-sids. */
+val PolicyAgentKerberos.extractGroupSids: String?
+    get() = extractGroupSids().orElse(null)
+
+/** group-sids-sess-var. */
+val PolicyAgentKerberos.groupSidsSessVar: String?
+    get() = groupSidsSessVar().orElse(null)
 
 /** allow-create-user. Default: `false`. */
 val PolicyAgentLocaldb.allowCreateUser: String?
@@ -3631,6 +3769,14 @@ val PolicyCustomizationGroup.updatedBy: String?
 val PolicyCustomizationGroup.templates: String?
     get() = templates().orElse(null)
 
+/** source. */
+val PolicyCustomizationGroup.source: PolicyCustomizationSource?
+    get() = source().orElse(null)
+
+/** The link of [source], with the name of its target. It does not follow the link. */
+val PolicyCustomizationGroup.sourceLink: Link<PolicyCustomizationSource>?
+    get() = sourceLink().orElse(null)
+
 /** available. */
 val PolicyCustomizationLanguages.available: String?
     get() = available().orElse(null)
@@ -3712,8 +3858,8 @@ val PolicyPolicyItem.itemType: String?
     get() = itemType().orElse(null)
 
 /** Agents. */
-val PolicyPolicyItem.agents: List<String>?
-    get() = agents().orElse(null)
+val PolicyPolicyItem.agents: Links<BigipObject>
+    get() = agents()
 
 /** app-service. */
 val PolicyPolicyItem.appService: String?
@@ -3735,54 +3881,77 @@ val PolicyPolicyItem.tmPartition: String?
 val PolicyPolicyItem.rules: String?
     get() = rules().orElse(null)
 
-/** Returns the edit of a `apm/policy/policy-item` in this transaction. No I/O. */
-fun Transaction.edit(target: PolicyPolicyItem): PolicyPolicyItemEdit =
-    edit(target.key(), ::PolicyPolicyItemEdit)
+/**
+ * Edits a `apm/policy/policy-item` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<PolicyPolicyItem>,
+    block: PolicyPolicyItemEdit.() -> Unit = {},
+): PolicyPolicyItemEdit = PolicyPolicyItemEdit(draft, target).apply(block)
 
 /** Caption. */
 var PolicyPolicyItemEdit.caption: String
-    get() = writeOnly("caption")
-    set(value) = setCaption(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("caption")
+    set(value) {
+        setCaption(value)
+    }
 
 /** Colour. Default: `1`. */
 var PolicyPolicyItemEdit.color: Long
-    get() = writeOnly("color")
-    set(value) = setColor(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("color")
+    set(value) {
+        setColor(value)
+    }
 
 /** Item type. Default: `action`. */
 var PolicyPolicyItemEdit.itemType: String
-    get() = writeOnly("item-type")
-    set(value) = setItemType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("item-type")
+    set(value) {
+        setItemType(value)
+    }
 
 /** Agents. */
-var PolicyPolicyItemEdit.agents: List<String>
-    get() = writeOnly("agents")
-    set(value) = setAgents(value)
+var PolicyPolicyItemEdit.agents: List<Target>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("agents")
+    set(value) {
+        setAgents(value)
+    }
 
 /** app-service. */
 var PolicyPolicyItemEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** loop. Default: `false`. */
 var PolicyPolicyItemEdit.loop: String
-    get() = writeOnly("loop")
-    set(value) = setLoop(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("loop")
+    set(value) {
+        setLoop(value)
+    }
 
 /** macro. */
 var PolicyPolicyItemEdit.macro: String
-    get() = writeOnly("macro")
-    set(value) = setMacro(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("macro")
+    set(value) {
+        setMacro(value)
+    }
 
 /** tm-partition. */
 var PolicyPolicyItemEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** rules. */
 var PolicyPolicyItemEdit.rules: String
-    get() = writeOnly("rules")
-    set(value) = setRules(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rules")
+    set(value) {
+        setRules(value)
+    }
 
 /** access-profile. */
 val PolicyPsyncData.accessProfile: String?
@@ -3973,8 +4142,12 @@ val PolicyPsyncStatus.updateTime: String?
     get() = updateTime().orElse(null)
 
 /** Access policy. */
-val ProfileAccess.accessPolicy: String?
+val ProfileAccess.accessPolicy: PolicyAccessPolicy?
     get() = accessPolicy().orElse(null)
+
+/** The link of [accessPolicy], with the name of its target. It does not follow the link. */
+val ProfileAccess.accessPolicyLink: Link<PolicyAccessPolicy>?
+    get() = accessPolicyLink().orElse(null)
 
 /** Active generation. Default: `0`. The device sets it. */
 val ProfileAccess.tmGeneration: Long?
@@ -4001,16 +4174,24 @@ val ProfileAccess.appService: String?
     get() = appService().orElse(null)
 
 /** customization-group. */
-val ProfileAccess.customizationGroup: String?
+val ProfileAccess.customizationGroup: PolicyCustomizationGroup?
     get() = customizationGroup().orElse(null)
+
+/** The link of [customizationGroup], with the name of its target. It does not follow the link. */
+val ProfileAccess.customizationGroupLink: Link<PolicyCustomizationGroup>?
+    get() = customizationGroupLink().orElse(null)
 
 /** default-language. */
 val ProfileAccess.defaultLanguage: String?
     get() = defaultLanguage().orElse(null)
 
 /** defaults-from. */
-val ProfileAccess.defaultsFrom: String?
+val ProfileAccess.defaultsFrom: ProfileAccess?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProfileAccess.defaultsFromLink: Link<ProfileAccess>?
+    get() = defaultsFromLink().orElse(null)
 
 /** domain-cookie. */
 val ProfileAccess.domainCookie: String?
@@ -4021,24 +4202,43 @@ val ProfileAccess.domainMode: String?
     get() = domainMode().orElse(null)
 
 /** eps-group. */
-val ProfileAccess.epsGroup: String?
+val ProfileAccess.epsGroup: PolicyCustomizationGroup?
     get() = epsGroup().orElse(null)
 
+/** The link of [epsGroup], with the name of its target. It does not follow the link. */
+val ProfileAccess.epsGroupLink: Link<PolicyCustomizationGroup>?
+    get() = epsGroupLink().orElse(null)
+
 /** errormap-group. */
-val ProfileAccess.errormapGroup: String?
+val ProfileAccess.errormapGroup: PolicyCustomizationGroup?
     get() = errormapGroup().orElse(null)
+
+/** The link of [errormapGroup], with the name of its target. It does not follow the link. */
+val ProfileAccess.errormapGroupLink: Link<PolicyCustomizationGroup>?
+    get() = errormapGroupLink().orElse(null)
 
 /** exchange-profile. */
 val ProfileAccess.exchangeProfile: String?
     get() = exchangeProfile().orElse(null)
 
 /** framework-installation-group. */
-val ProfileAccess.frameworkInstallationGroup: String?
+val ProfileAccess.frameworkInstallationGroup: PolicyCustomizationGroup?
     get() = frameworkInstallationGroup().orElse(null)
 
+/**
+ * The link of [frameworkInstallationGroup], with the name of its target. It does not follow the
+ * link.
+ */
+val ProfileAccess.frameworkInstallationGroupLink: Link<PolicyCustomizationGroup>?
+    get() = frameworkInstallationGroupLink().orElse(null)
+
 /** general-ui-group. */
-val ProfileAccess.generalUiGroup: String?
+val ProfileAccess.generalUiGroup: PolicyCustomizationGroup?
     get() = generalUiGroup().orElse(null)
+
+/** The link of [generalUiGroup], with the name of its target. It does not follow the link. */
+val ProfileAccess.generalUiGroupLink: Link<PolicyCustomizationGroup>?
+    get() = generalUiGroupLink().orElse(null)
 
 /** generation-action. Default: `noop`. */
 val ProfileAccess.generationAction: String?
@@ -4133,212 +4333,307 @@ val ProfileAccess.domainGroups: String?
     get() = domainGroups().orElse(null)
 
 /** log-settings. */
-val ProfileAccess.logSettings: List<String>?
-    get() = logSettings().orElse(null)
+val ProfileAccess.logSettings: Links<LogSetting>
+    get() = logSettings()
 
-/** Returns the edit of a `apm/profile/access` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileAccess): ProfileAccessEdit =
-    edit(target.key(), ::ProfileAccessEdit)
+/**
+ * Edits a `apm/profile/access` in this transaction, in a block or with the edit that it returns. No
+ * I/O.
+ */
+fun Transaction.edit(
+    target: Named<ProfileAccess>,
+    block: ProfileAccessEdit.() -> Unit = {},
+): ProfileAccessEdit = ProfileAccessEdit(draft, target).apply(block)
 
 /** Access policy. */
-var ProfileAccessEdit.accessPolicy: String
-    get() = writeOnly("access-policy")
-    set(value) = setAccessPolicy(value)
+var ProfileAccessEdit.accessPolicy: Named<PolicyAccessPolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("access-policy")
+    set(value) {
+        setAccessPolicy(value)
+    }
 
 /** Inactivity timeout. Default: `900`. */
 var ProfileAccessEdit.inactivityTimeout: Long
-    get() = writeOnly("inactivity-timeout")
-    set(value) = setInactivityTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("inactivity-timeout")
+    set(value) {
+        setInactivityTimeout(value)
+    }
 
 /** Access policy timeout. Default: `300`. */
 var ProfileAccessEdit.accessPolicyTimeout: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("access-policy-timeout")
-    set(value) = setAccessPolicyTimeout(value)
+    set(value) {
+        setAccessPolicyTimeout(value)
+    }
 
 /** Maximum session timeout. Default: `604800`. */
 var ProfileAccessEdit.maxSessionTimeout: Long
-    get() = writeOnly("max-session-timeout")
-    set(value) = setMaxSessionTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-session-timeout")
+    set(value) {
+        setMaxSessionTimeout(value)
+    }
 
 /** accept-languages. */
 var ProfileAccessEdit.acceptLanguages: String
-    get() = writeOnly("accept-languages")
-    set(value) = setAcceptLanguages(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("accept-languages")
+    set(value) {
+        setAcceptLanguages(value)
+    }
 
 /** app-service. */
 var ProfileAccessEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** customization-group. */
-var ProfileAccessEdit.customizationGroup: String
-    get() = writeOnly("customization-group")
-    set(value) = setCustomizationGroup(value)
+var ProfileAccessEdit.customizationGroup: Named<PolicyCustomizationGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("customization-group")
+    set(value) {
+        setCustomizationGroup(value)
+    }
 
 /** default-language. */
 var ProfileAccessEdit.defaultLanguage: String
-    get() = writeOnly("default-language")
-    set(value) = setDefaultLanguage(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("default-language")
+    set(value) {
+        setDefaultLanguage(value)
+    }
 
 /** defaults-from. */
-var ProfileAccessEdit.defaultsFrom: String
-    get() = writeOnly("defaults-from")
-    set(value) = setDefaultsFrom(value)
+var ProfileAccessEdit.defaultsFrom: Named<ProfileAccess>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("defaults-from")
+    set(value) {
+        setDefaultsFrom(value)
+    }
 
 /** domain-cookie. */
 var ProfileAccessEdit.domainCookie: String
-    get() = writeOnly("domain-cookie")
-    set(value) = setDomainCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("domain-cookie")
+    set(value) {
+        setDomainCookie(value)
+    }
 
 /** domain-mode. Default: `single-domain`. */
 var ProfileAccessEdit.domainMode: String
-    get() = writeOnly("domain-mode")
-    set(value) = setDomainMode(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("domain-mode")
+    set(value) {
+        setDomainMode(value)
+    }
 
 /** eps-group. */
-var ProfileAccessEdit.epsGroup: String
-    get() = writeOnly("eps-group")
-    set(value) = setEpsGroup(value)
+var ProfileAccessEdit.epsGroup: Named<PolicyCustomizationGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("eps-group")
+    set(value) {
+        setEpsGroup(value)
+    }
 
 /** errormap-group. */
-var ProfileAccessEdit.errormapGroup: String
-    get() = writeOnly("errormap-group")
-    set(value) = setErrormapGroup(value)
+var ProfileAccessEdit.errormapGroup: Named<PolicyCustomizationGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("errormap-group")
+    set(value) {
+        setErrormapGroup(value)
+    }
 
 /** exchange-profile. */
 var ProfileAccessEdit.exchangeProfile: String
-    get() = writeOnly("exchange-profile")
-    set(value) = setExchangeProfile(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("exchange-profile")
+    set(value) {
+        setExchangeProfile(value)
+    }
 
 /** framework-installation-group. */
-var ProfileAccessEdit.frameworkInstallationGroup: String
+var ProfileAccessEdit.frameworkInstallationGroup: Named<PolicyCustomizationGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("framework-installation-group")
-    set(value) = setFrameworkInstallationGroup(value)
+    set(value) {
+        setFrameworkInstallationGroup(value)
+    }
 
 /** general-ui-group. */
-var ProfileAccessEdit.generalUiGroup: String
-    get() = writeOnly("general-ui-group")
-    set(value) = setGeneralUiGroup(value)
+var ProfileAccessEdit.generalUiGroup: Named<PolicyCustomizationGroup>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("general-ui-group")
+    set(value) {
+        setGeneralUiGroup(value)
+    }
 
 /** generation-action. Default: `noop`. */
 var ProfileAccessEdit.generationAction: String
-    get() = writeOnly("generation-action")
-    set(value) = setGenerationAction(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("generation-action")
+    set(value) {
+        setGenerationAction(value)
+    }
 
 /** httponly-cookie. Default: `false`. */
 var ProfileAccessEdit.httponlyCookie: String
-    get() = writeOnly("httponly-cookie")
-    set(value) = setHttponlyCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("httponly-cookie")
+    set(value) {
+        setHttponlyCookie(value)
+    }
 
 /** logout-uri-include. */
 var ProfileAccessEdit.logoutUriInclude: String
-    get() = writeOnly("logout-uri-include")
-    set(value) = setLogoutUriInclude(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("logout-uri-include")
+    set(value) {
+        setLogoutUriInclude(value)
+    }
 
 /** logout-uri-timeout. Default: `5`. */
 var ProfileAccessEdit.logoutUriTimeout: Long
-    get() = writeOnly("logout-uri-timeout")
-    set(value) = setLogoutUriTimeout(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("logout-uri-timeout")
+    set(value) {
+        setLogoutUriTimeout(value)
+    }
 
 /** max-concurrent-sessions. Default: `0`. */
 var ProfileAccessEdit.maxConcurrentSessions: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-concurrent-sessions")
-    set(value) = setMaxConcurrentSessions(value)
+    set(value) {
+        setMaxConcurrentSessions(value)
+    }
 
 /** max-concurrent-users. Default: `0`. */
 var ProfileAccessEdit.maxConcurrentUsers: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-concurrent-users")
-    set(value) = setMaxConcurrentUsers(value)
+    set(value) {
+        setMaxConcurrentUsers(value)
+    }
 
 /** max-failure-delay. Default: `5`. */
 var ProfileAccessEdit.maxFailureDelay: Long
-    get() = writeOnly("max-failure-delay")
-    set(value) = setMaxFailureDelay(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("max-failure-delay")
+    set(value) {
+        setMaxFailureDelay(value)
+    }
 
 /** max-in-progress-sessions. Default: `128`. */
 var ProfileAccessEdit.maxInProgressSessions: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("max-in-progress-sessions")
-    set(value) = setMaxInProgressSessions(value)
+    set(value) {
+        setMaxInProgressSessions(value)
+    }
 
 /** min-failure-delay. Default: `2`. */
 var ProfileAccessEdit.minFailureDelay: Long
-    get() = writeOnly("min-failure-delay")
-    set(value) = setMinFailureDelay(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("min-failure-delay")
+    set(value) {
+        setMinFailureDelay(value)
+    }
 
 /** modified-since-last-policy-sync. Default: `true`. */
 var ProfileAccessEdit.modifiedSinceLastPolicySync: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("modified-since-last-policy-sync")
-    set(value) = setModifiedSinceLastPolicySync(value)
+    set(value) {
+        setModifiedSinceLastPolicySync(value)
+    }
 
 /** ntlm-auth-name. */
 var ProfileAccessEdit.ntlmAuthName: String
-    get() = writeOnly("ntlm-auth-name")
-    set(value) = setNtlmAuthName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ntlm-auth-name")
+    set(value) {
+        setNtlmAuthName(value)
+    }
 
 /** oauth-profile. */
 var ProfileAccessEdit.oauthProfile: String
-    get() = writeOnly("oauth-profile")
-    set(value) = setOauthProfile(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("oauth-profile")
+    set(value) {
+        setOauthProfile(value)
+    }
 
 /** tm-partition. */
 var ProfileAccessEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
 
 /** persistent-cookie. Default: `false`. */
 var ProfileAccessEdit.persistentCookie: String
-    get() = writeOnly("persistent-cookie")
-    set(value) = setPersistentCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("persistent-cookie")
+    set(value) {
+        setPersistentCookie(value)
+    }
 
 /** primary-auth-service. */
 var ProfileAccessEdit.primaryAuthService: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("primary-auth-service")
-    set(value) = setPrimaryAuthService(value)
+    set(value) {
+        setPrimaryAuthService(value)
+    }
 
 /** restrict-to-single-client-ip. Default: `false`. */
 var ProfileAccessEdit.restrictToSingleClientIp: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("restrict-to-single-client-ip")
-    set(value) = setRestrictToSingleClientIp(value)
+    set(value) {
+        setRestrictToSingleClientIp(value)
+    }
 
 /** scope. Default: `profile`. */
 var ProfileAccessEdit.scope: String
-    get() = writeOnly("scope")
-    set(value) = setScope(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("scope")
+    set(value) {
+        setScope(value)
+    }
 
 /** secure-cookie. Default: `true`. */
 var ProfileAccessEdit.secureCookie: String
-    get() = writeOnly("secure-cookie")
-    set(value) = setSecureCookie(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("secure-cookie")
+    set(value) {
+        setSecureCookie(value)
+    }
 
 /** sso-name. */
 var ProfileAccessEdit.ssoName: String
-    get() = writeOnly("sso-name")
-    set(value) = setSsoName(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("sso-name")
+    set(value) {
+        setSsoName(value)
+    }
 
 /** type. Default: `all`. */
 var ProfileAccessEdit.type: String
-    get() = writeOnly("type")
-    set(value) = setType(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("type")
+    set(value) {
+        setType(value)
+    }
 
 /** use-http-503-on-error. Default: `false`. */
 var ProfileAccessEdit.useHttp503OnError: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("use-http-503-on-error")
-    set(value) = setUseHttp503OnError(value)
+    set(value) {
+        setUseHttp503OnError(value)
+    }
 
 /** user-identity-method. Default: `http`. */
 var ProfileAccessEdit.userIdentityMethod: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("user-identity-method")
-    set(value) = setUserIdentityMethod(value)
+    set(value) {
+        setUserIdentityMethod(value)
+    }
 
 /** domain-groups. */
 var ProfileAccessEdit.domainGroups: String
-    get() = writeOnly("domain-groups")
-    set(value) = setDomainGroups(value)
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("domain-groups")
+    set(value) {
+        setDomainGroups(value)
+    }
 
 /** log-settings. */
-var ProfileAccessEdit.logSettings: List<String>
-    get() = writeOnly("log-settings")
-    set(value) = setLogSettings(value)
+var ProfileAccessEdit.logSettings: List<Named<LogSetting>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log-settings")
+    set(value) {
+        setLogSettings(value)
+    }
 
 /** adaptive-compression. Default: `enabled`. */
 val ProfileConnectivity.adaptiveCompression: String?
@@ -4349,8 +4644,12 @@ val ProfileConnectivity.appService: String?
     get() = appService().orElse(null)
 
 /** citrix-client-bundle. Default: `default-citrix-client-bundle`. */
-val ProfileConnectivity.citrixClientBundle: String?
+val ProfileConnectivity.citrixClientBundle: ResourceRemoteDesktopCitrixClientBundle?
     get() = citrixClientBundle().orElse(null)
+
+/** The link of [citrixClientBundle], with the name of its target. It does not follow the link. */
+val ProfileConnectivity.citrixClientBundleLink: Link<ResourceRemoteDesktopCitrixClientBundle>?
+    get() = citrixClientBundleLink().orElse(null)
 
 /** compress-buffer-size. Default: `4096`. */
 val ProfileConnectivity.compressBufferSize: Long?
@@ -4393,7 +4692,7 @@ val ProfileConnectivity.compression: String?
     get() = compression().orElse(null)
 
 /** compression-codecs. */
-val ProfileConnectivity.compressionCodecs: String?
+val ProfileConnectivity.compressionCodecs: List<String>?
     get() = compressionCodecs().orElse(null)
 
 /** customization-group. */
@@ -4431,6 +4730,22 @@ val ProfileConnectivity.tunnelName: String?
 /** client-policy. */
 val ProfileConnectivity.clientPolicy: String?
     get() = clientPolicy().orElse(null)
+
+/** allow-tls-fallback. */
+val ProfileConnectivity.allowTlsFallback: String?
+    get() = allowTlsFallback().orElse(null)
+
+/** apm-clients-log-level. */
+val ProfileConnectivity.apmClientsLogLevel: String?
+    get() = apmClientsLogLevel().orElse(null)
+
+/** vpn-profile-type. */
+val ProfileConnectivity.vpnProfileType: String?
+    get() = vpnProfileType().orElse(null)
+
+/** location-specific. */
+val ProfileConnectivityClientPolicy.locationSpecific: String?
+    get() = locationSpecific().orElse(null)
 
 /** app-service. */
 val ProfileEca.appService: String?
@@ -4541,8 +4856,12 @@ val ProfileOauth.authUrl: String?
     get() = authUrl().orElse(null)
 
 /** db-instance. */
-val ProfileOauth.dbInstance: String?
+val ProfileOauth.dbInstance: OauthDbInstance?
     get() = dbInstance().orElse(null)
+
+/** The link of [dbInstance], with the name of its target. It does not follow the link. */
+val ProfileOauth.dbInstanceLink: Link<OauthDbInstance>?
+    get() = dbInstanceLink().orElse(null)
 
 /** defaults-from. */
 val ProfileOauth.defaultsFrom: String?
@@ -4589,12 +4908,116 @@ val ProfileOauth.tokenRevocationUrl: String?
     get() = tokenRevocationUrl().orElse(null)
 
 /** client-apps. */
-val ProfileOauth.clientApps: List<String>?
-    get() = clientApps().orElse(null)
+val ProfileOauth.clientApps: Links<OauthOauthClientApp>
+    get() = clientApps()
 
 /** resource-servers. */
-val ProfileOauth.resourceServers: List<String>?
-    get() = resourceServers().orElse(null)
+val ProfileOauth.resourceServers: Links<OauthOauthResourceServer>
+    get() = resourceServers()
+
+/** allow-plain-code-challenge. */
+val ProfileOauth.allowPlainCodeChallenge: String?
+    get() = allowPlainCodeChallenge().orElse(null)
+
+/** client-registration-url. */
+val ProfileOauth.clientRegistrationUrl: String?
+    get() = clientRegistrationUrl().orElse(null)
+
+/** dynamic-client-auth-type-cert. */
+val ProfileOauth.dynamicClientAuthTypeCert: String?
+    get() = dynamicClientAuthTypeCert().orElse(null)
+
+/** dynamic-client-auth-type-none. */
+val ProfileOauth.dynamicClientAuthTypeNone: String?
+    get() = dynamicClientAuthTypeNone().orElse(null)
+
+/** dynamic-client-grant-code. */
+val ProfileOauth.dynamicClientGrantCode: String?
+    get() = dynamicClientGrantCode().orElse(null)
+
+/** dynamic-client-openid-connect. */
+val ProfileOauth.dynamicClientOpenidConnect: String?
+    get() = dynamicClientOpenidConnect().orElse(null)
+
+/** dynamic-client-registration. */
+val ProfileOauth.dynamicClientRegistration: String?
+    get() = dynamicClientRegistration().orElse(null)
+
+/** dynamic-client-scopes. */
+val ProfileOauth.dynamicClientScopes: Map<String, ProfileOauthDynamicClientScope>
+    get() = dynamicClientScopes()
+
+/** dynamic-client-secret-expires-in. */
+val ProfileOauth.dynamicClientSecretExpiresIn: Long?
+    get() = dynamicClientSecretExpiresIn().orNull()
+
+/** iat-client-apps. */
+val ProfileOauth.iatClientApps: Map<String, ProfileOauthIatClientApp>
+    get() = iatClientApps()
+
+/** id-token-claims. */
+val ProfileOauth.idTokenClaims: Map<String, ProfileOauthIdTokenClaim>
+    get() = idTokenClaims()
+
+/** id-token-lifetime. */
+val ProfileOauth.idTokenLifetime: Long?
+    get() = idTokenLifetime().orNull()
+
+/** ignore-expired-cert. */
+val ProfileOauth.ignoreExpiredCert: String?
+    get() = ignoreExpiredCert().orElse(null)
+
+/** jwks-url. */
+val ProfileOauth.jwksUrl: String?
+    get() = jwksUrl().orElse(null)
+
+/** jwt-access-token-claims. */
+val ProfileOauth.jwtAccessTokenClaims: Map<String, ProfileOauthJwtAccessTokenClaim>
+    get() = jwtAccessTokenClaims()
+
+/** jwt-access-token-lifetime. */
+val ProfileOauth.jwtAccessTokenLifetime: Long?
+    get() = jwtAccessTokenLifetime().orNull()
+
+/** jwt-ec-signature-format. */
+val ProfileOauth.jwtEcSignatureFormat: String?
+    get() = jwtEcSignatureFormat().orElse(null)
+
+/** jwt-refresh-token-lifetime. */
+val ProfileOauth.jwtRefreshTokenLifetime: Long?
+    get() = jwtRefreshTokenLifetime().orNull()
+
+/** jwt-type. */
+val ProfileOauth.jwtType: String?
+    get() = jwtType().orElse(null)
+
+/** openid-cfg-url. */
+val ProfileOauth.openidCfgUrl: String?
+    get() = openidCfgUrl().orElse(null)
+
+/** openid-connect. */
+val ProfileOauth.openidConnect: String?
+    get() = openidConnect().orElse(null)
+
+/** require-pkce. */
+val ProfileOauth.requirePkce: String?
+    get() = requirePkce().orElse(null)
+
+/** rotation-keys. */
+val ProfileOauth.rotationKeys: Map<String, ProfileOauthRotationKey>
+    get() = rotationKeys()
+
+/** subject. */
+val ProfileOauth.subject: String?
+    get() = subject().orElse(null)
+
+/** userinfo-claims. */
+val ProfileOauth.userinfoClaims: Map<String, ProfileOauthUserinfoClaim>
+    get() = userinfoClaims()
+
+/** userinfo-url. */
+val ProfileOauth.userinfoUrl: String?
+    get() = userinfoUrl().orElse(null)
 
 /** app-service. */
 val ProfileOauthplugin.appService: String?
@@ -4667,6 +5090,10 @@ val ProfileVdi.msrdpNtlmAuthName: String?
 /** tm-partition. */
 val ProfileVdi.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** vmware-view-udp-transport. */
+val ProfileVdi.vmwareViewUdpTransport: String?
+    get() = vmwareViewUdpTransport().orElse(null)
 
 /** app-service. */
 val ProfileVmwareView.appService: String?
@@ -4763,6 +5190,38 @@ val ReportFavoriteReport.source: String?
 /** user. */
 val ReportFavoriteReport.user: String?
     get() = user().orElse(null)
+
+/** description. */
+val ResourceAddressSpace.description: String?
+    get() = description().orElse(null)
+
+/** discovery-interval. */
+val ResourceAddressSpace.discoveryInterval: Long?
+    get() = discoveryInterval().orNull()
+
+/** dns. */
+val ResourceAddressSpace.dns: List<String>?
+    get() = dns().orElse(null)
+
+/** ipv4. */
+val ResourceAddressSpace.ipv4: List<String>?
+    get() = ipv4().orElse(null)
+
+/** ipv6. */
+val ResourceAddressSpace.ipv6: List<String>?
+    get() = ipv6().orElse(null)
+
+/** last-discovery-time. */
+val ResourceAddressSpace.lastDiscoveryTime: String?
+    get() = lastDiscoveryTime().orElse(null)
+
+/** max-response-size. */
+val ResourceAddressSpace.maxResponseSize: Long?
+    get() = maxResponseSize().orNull()
+
+/** type. */
+val ResourceAddressSpace.type: String?
+    get() = type().orElse(null)
 
 /** acl-order. Default: `0`. */
 val ResourceAppTunnel.aclOrder: Long?
@@ -6236,8 +6695,8 @@ val SsoSaml.subjectValue: String?
     get() = subjectValue().orElse(null)
 
 /** sp-connectors. */
-val SsoSaml.spConnectors: List<String>?
-    get() = spConnectors().orElse(null)
+val SsoSaml.spConnectors: Links<SsoSamlSpConnector>
+    get() = spConnectors()
 
 /** app-service. */
 val SsoSamlResource.appService: String?
@@ -6386,6 +6845,14 @@ val SsoSamlSpConnector.wantAssertionSigned: String?
 /** want-response-signed. Default: `false`. */
 val SsoSamlSpConnector.wantResponseSigned: String?
     get() = wantResponseSigned().orElse(null)
+
+/** single-logout-uri-path. */
+val SsoSamlSpConnector.singleLogoutUriPath: String?
+    get() = singleLogoutUriPath().orElse(null)
+
+/** sp-location. */
+val SsoSamlSpConnector.spLocation: String?
+    get() = spLocation().orElse(null)
 
 /** app-service. */
 val SwgContentType.appService: String?

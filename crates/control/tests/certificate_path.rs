@@ -84,7 +84,7 @@ fn each_link_has_its_own_result() -> Result<(), Error> {
     assert!(tcp.expect("it can only be a TCP profile").is_err());
     let links = server.profiles_links();
     let context = links["/Shop/shop-tls"].context()?;
-    assert_eq!(context, Some(ltm::VirtualProfilesContext::Clientside));
+    assert_eq!(context, Some(ltm::VirtualProfileContext::Clientside));
     Ok(())
 }
 

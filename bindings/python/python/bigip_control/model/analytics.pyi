@@ -1798,6 +1798,21 @@ class GlobalSettings(Object):
     @property
     def use_offbox(self) -> str | None:
         """use-offbox. Default: ``disabled``."""
+    @property
+    def enable_bigiq_configuration(self) -> str | None:
+        """enable-bigiq-configuration."""
+    @property
+    def offbox_protocol(self) -> str | None:
+        """offbox-protocol."""
+    @property
+    def offbox_tcp_port(self) -> int | None:
+        """offbox-tcp-port."""
+    @property
+    def tenant_id(self) -> str | None:
+        """tenant-id."""
+    @property
+    def trigger_configuration_update(self) -> str | None:
+        """trigger-configuration-update."""
 
 class GtmWideipReport(Object):
     """analytics/gtm-wideip/report.
@@ -2743,7 +2758,7 @@ class PredefinedReport(Object):
     def limit(self) -> int | None:
         """limit. Default: ``10``."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[str, ...] | None:
         """measures."""
     @property
     def module(self) -> str | None:

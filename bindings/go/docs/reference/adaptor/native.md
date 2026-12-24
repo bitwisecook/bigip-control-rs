@@ -28,16 +28,22 @@ so a program that calls `Open` does not compile.
 ## Open an adaptor
 
 ```go
+// Make a connection to a device. It opens at the first read.
 https, err := native.HTTPS("bigip.example:443", "deploy", native.TLSOptions{})
 if err != nil {
 	return err
 }
 defer https.Close()
+
+// Use the content of an archive as a second device.
 lab, err := native.Bytes("lab.ucs", content)
 if err != nil {
 	return err
 }
 defer lab.Close()
+
+// Give each device a name, and tell which driver reads it. The journal keeps the state of
+// each change, for a recovery after a crash.
 adaptor, err := native.Open(ctx, native.Drivers{
 	"east-a": {native.RestDriver{Connection: https}},
 	"lab":    {native.ArchiveDriver{Connection: lab}},
@@ -46,6 +52,8 @@ if err != nil {
 	return err
 }
 defer adaptor.Close()
+
+// Select one device by its name. This step does not connect.
 device, err := adaptor.Device("east-a")
 ```
 
@@ -72,7 +80,8 @@ A `Connection` is the transport to one authority. It holds no password.
   do not permit.
 - A driver keeps a copy of its connection, so you can close yours after `Open`.
 
-A driver takes a connection. It is a Go value:
+A driver takes a connection. It is a Go value. A `*Connection` is also a driver: the
+library then selects the driver of the transport.
 
 - `RestDriver{Connection, Tmui}`: iControl REST, for reads and writes.
 - `TmshDriver{Connection, Tmui, ASM, Shell}`: tmsh, for reads and writes. `ASM`
@@ -107,15 +116,37 @@ error `bigip.adaptor.drivers`.
 ## Load a view
 
 ```go
+// Read one pool, and follow its links to the monitors. Only this step reads the device.
 pool, err := device.Key("ltm/pool", "/P/checkout")
 view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}, Follow: []string{"monitor"}})
+
+// Get a field by its catalogue name. Examine its state before you use the value.
 observed, ok := view.Get(pool)
 mode, ok := observed.Field("load-balancing-mode")
-for _, part := range observed.Parts() { // the members
+
+// The parts of a pool are its members.
+for _, part := range observed.Parts() {
 	ratio, _ := part.Observation.Field("ratio")
 	fmt.Println(part.Name, ratio.Value)
 }
 ```
+
+The [typed objects](objects.md) are the usual way to read a view. Use the names of the
+catalogue, as here, only for a program that gets the kind or the field at run time.
+
+| Option of a load | Effect |
+| --- | --- |
+| `Kinds` | Reads every object of each kind, such as `ltm/pool`. |
+| `Keys` | Reads these objects. It sends less than a load of the kind. |
+| `Follow` | Also reads the objects at the end of each path of links. |
+| `Whole` | Says that the account sees every partition. |
+| `Partial` | Keeps the load if the device refuses a kind. `View.Refused` gives the error of each such kind. |
+
+`Estate.Load` reads the same objects from every device of the adaptor, some at the same time. A
+device that fails has its error in place of its view.
+
+`Device.Identity` reads the version and the build. `Device.Access` reads the shell, the roles and
+the partitions of the account.
 
 `Device.Key` checks the catalogue kind, and does no I/O. `Key.Part` gives the key
 of a part, such as `pool.Part("ltm/pool/members", "/Common/web1:80")`, for
@@ -277,13 +308,20 @@ or submitting through the transaction methods below.
 ## Change a device
 
 ```go
+// Start a change, and set the ratio of one member. These steps do not use the device.
 tx, err := device.Transaction("change-1")
 defer tx.Close()
 err = tx.Set(pool, []string{"members", "/P/web1:8443", "ratio"}, native.Integer(5))
+
+// Read the pool as it is now, and show what changes.
 err = tx.Load(ctx)
 preview, err := tx.Preview()
+
+// Write to the device, and wait for the result.
 outcome, err := tx.Commit(ctx)
 defer outcome.Close()
+
+// Give the member its old ratio again.
 reverted, err := outcome.Revert(ctx)
 ```
 
@@ -300,6 +338,7 @@ reverted, err := outcome.Revert(ctx)
 | `SetOwner` | No | Changes objects for an owner. A claim of another owner is a blocker. |
 | `SetAudit` | No | Audits on recovery by default, or after every commit with `always`. |
 | `Run` | No | The run, from admission |
+| `Fail`, `Err` | No | Stops the transaction with an error of the program, and returns it. A wrong edit of a [typed object](objects.md#change-an-object) does this. |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
 | `AcceptOrdered` | No | Accepts a plan that runs as ordered groups |
 | `Activation` | No | Sets how the change of an owner that traffic uses goes into effect |
@@ -338,12 +377,22 @@ reverted, err := outcome.Revert(ctx)
 ## Adopt objects for an owner
 
 ```go
+// Read the pool, and let a person examine it.
 review, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}})
+
+// Record that the application shop owns the pool. The call fails if the pool changed after the
+// review. It writes to the journal, and not to the device.
 claims, err := device.Adopt(ctx, []native.Key{pool}, native.Adoption{
 	Owner: "shop", Managed: []string{"members"}, Actor: "ops", Approval: "CHG-1", Expected: review,
 })
+
+// A change of the pool must now name its owner.
 err = tx.SetOwner("shop")
-found, err := device.Claims([]native.Key{pool}) // nil for a key without a claim
+
+// Show the claims. A key without a claim gives nil.
+found, err := device.Claims([]native.Key{pool})
+
+// End the claim. The pool stays on the device.
 gone, err := device.Relinquish(ctx, []native.Key{pool}, "shop", "ops", "CHG-2")
 ```
 
@@ -363,11 +412,16 @@ gone, err := device.Relinquish(ctx, []native.Key{pool}, "shop", "ops", "CHG-2")
 ## Prepare, then switch
 
 ```go
+// Do each step before the switch, and wait. Nothing changes for the traffic yet. If the
+// program does not continue in two minutes, the library stops the change.
 tx.SetHoldLimit(2 * time.Minute)
 prepared, err := tx.Prepare(ctx)
 defer prepared.Close()
-// Do the other work of the change. The locks stay.
-outcome, err := prepared.Commit(ctx) // or prepared.Stop(ctx)
+
+// Do the other work of the change here. The library keeps the locks.
+
+// Switch the traffic to the new configuration. To stop, call prepared.Stop instead.
+outcome, err := prepared.Commit(ctx)
 ```
 
 - `Prepare` locks the footprint, runs each step before the switch, and stops
@@ -414,10 +468,13 @@ Go has no async form. Each call that does I/O blocks, and takes a
 ## Your exchange
 
 ```go
+// The library calls this function for each request.
 exchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
 	// Add the credentials and a time limit. Do not follow a redirect.
 	return &transport.Response{Status: 200, Header: header, Body: body}, nil
 })
+
+// The value true says that the function verifies the certificate of the device.
 connection, err := native.Exchange(exchange, true)
 driver := native.RestDriver{Connection: connection}
 ```
@@ -452,16 +509,22 @@ discarded. A run continues after `Close` of its handle.
 Each failure is an error of the taxonomy in the package `bigip`.
 
 ```go
+// Write to the device, and select what to do after a failure.
 _, err := tx.Commit(ctx)
 var doubt *bigip.InDoubtError
 switch {
 case errors.As(err, &doubt):
-	keep(doubt.Run) // the run ID; never send again
+	// The device possibly has the change. Keep the identifier of the run, and do not send
+	// the change again.
+	keep(doubt.Run)
 case errors.Is(err, bigip.ErrLostRace):
+	// Another program changed the object first.
 	planAgain()
 case errors.Is(err, bigip.ErrStale):
+	// The object changed after the load.
 	loadAndPlanAgain()
 case bigip.Retryable(err):
+	// The device got no change, for example because it was busy.
 	retryLater()
 }
 ```

@@ -167,20 +167,20 @@ class WaitTest < AdaptorCase
     failing = true
     device = device_of(rest_over(Forward.new(lab) { |_request| raise offline if failing }))
     pool = device.key("ltm/pool", POOL)
-    error = assert_raises(BigIP::Error) { device.load(keys: [pool]) }
+    error = assert_raises(BigIP::Error) { device.load(pool) }
     assert_same offline, error.cause
     refute_includes error.message, "offline"
 
     stopped = catch(:stop) do
-      device_of(rest_over { |_request| throw :stop, :stopped }).load(keys: [pool])
+      device_of(rest_over { |_request| throw :stop, :stopped }).load(pool)
     end
     assert_equal :stopped, stopped
 
     failing = false
-    assert_equal 1, device.load(keys: [pool]).size
+    assert_equal 1, device.load(pool).size
     GC.stress = true
     begin
-      assert_equal 2, device.load(keys: [pool]).get(pool).parts.size
+      assert_equal 2, device.load(pool).observation(pool).parts.size
     ensure
       GC.stress = false
     end
@@ -197,8 +197,8 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(exchange))
     keys = [device.key("ltm/pool", POOL)]
     nested = 0
-    hook = -> { nested = device.load(keys: keys).size }
-    assert_equal 1, device.load(keys: keys, timeout: 20).size
+    hook = -> { nested = device.load(keys).size }
+    assert_equal 1, device.load(keys, timeout: 20).size
     assert_equal 1, nested
   end
 end

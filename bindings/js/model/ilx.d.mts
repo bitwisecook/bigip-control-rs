@@ -91,7 +91,7 @@ export class Plugin extends $kinds.KindObject<
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-export class PluginExtensions extends $kinds.KindObject<
+export class PluginExtension extends $kinds.KindObject<
   "ilx/plugin/extensions"
 > {
   static readonly KIND: "ilx/plugin/extensions";

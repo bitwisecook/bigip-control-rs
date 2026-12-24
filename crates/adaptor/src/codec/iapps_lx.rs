@@ -6,6 +6,8 @@
 mod creation;
 mod inputs;
 
+pub(crate) use creation::new_block;
+
 use std::collections::BTreeSet;
 
 use bigip_application::iapps_lx::{self as model, Block, BlockId, Lifecycle, State};

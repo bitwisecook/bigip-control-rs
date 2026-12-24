@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // The generated classes in Kotlin: a `val` for each field of a read class, a `var` for each field
-// of an edit class, and `edit(target)` in a transaction block, over the fixture device. Run it with
-// -ea and -Xcheck:jni.
+// of an edit class, and `edit(target)` in a transaction block, over the fixture device. The compiler
+// refuses to read a field of an edit. Run it with -ea and -Xcheck:jni.
 
 import io.github.bitwisecook.bigip.adaptor.FieldState
 import io.github.bitwisecook.bigip.errors.NotLoadedException
@@ -17,13 +17,15 @@ import io.github.bitwisecook.bigip.kotlin.model.ltm.loadBalancingMode
 import io.github.bitwisecook.bigip.kotlin.model.ltm.description
 import io.github.bitwisecook.bigip.kotlin.model.ltm.trafficAccelerationStatus
 import io.github.bitwisecook.bigip.kotlin.model.ltm.members
-import io.github.bitwisecook.bigip.kotlin.model.ltm.node
+import io.github.bitwisecook.bigip.kotlin.model.ltm.nodeLink
 import io.github.bitwisecook.bigip.kotlin.model.ltm.ratio
+import io.github.bitwisecook.bigip.kotlin.model.get
 import io.github.bitwisecook.bigip.kotlin.model.name
+import io.github.bitwisecook.bigip.kotlin.model.ref
 import io.github.bitwisecook.bigip.model.BigipObject
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
-import io.github.bitwisecook.bigip.model.ltm.PoolMembers
+import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import kotlinx.coroutines.runBlocking
 
@@ -53,8 +55,8 @@ suspend fun <T> withDevice(block: suspend (FixtureDevice, Device) -> T): T =
     }
 
 suspend fun checkout(device: Device): Pool {
-    val key = device.key(Pool.KIND, POOL)
-    return Pool(device.load(key).get(key).orElseThrow())
+    val pool = ref<Pool>(POOL)
+    return device.load(pool).get<Pool>(POOL)
 }
 
 suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
@@ -63,10 +65,10 @@ suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
     check(pool.loadBalancingMode == "round-robin") { "${pool.loadBalancingMode}" }
     check(pool.description == null)
     check(pool.members.keys.toList() == listOf(WEB1, WEB2)) { "${pool.members}" }
-    val web1: PoolMembers = pool.members.getValue(WEB1)
+    val web1: PoolMember = pool.members.getValue(WEB1)
     val ratio: Long? = web1.ratio
     check(ratio == 2L && pool.members.getValue(WEB2).ratio == 3L)
-    check(web1.node == "/P/web1") { "${web1.node}" }
+    check(web1.nodeLink?.name == "/P/web1") { "${web1.nodeLink}" }
     val any: BigipObject = pool
     check(when (any) { is Pool -> any.loadBalancingMode; else -> null } == "round-robin")
 }
@@ -84,7 +86,6 @@ suspend fun anEditSetsAndClearsInATransactionBlock() = withDevice { lab, device 
         val edit: PoolEdit = edit(pool)
         edit.members[WEB1].ratio = 7
         edit.members[WEB2].clearRatio()
-        expect<UnsupportedOperationException> { edit.description }
         commit()
     }
     check(outcome.committed)
@@ -93,7 +94,7 @@ suspend fun anEditSetsAndClearsInATransactionBlock() = withDevice { lab, device 
 
 suspend fun anEditOfAPoolFieldIsInThePreview() = withDevice { _, device ->
     device.transaction {
-        edit(device.key(Pool.KIND, POOL), ::PoolEdit).description = "checkout"
+        edit(ref<Pool>(POOL)) { description = "checkout" }
         load()
         check(preview().changes().map { it.path() } == listOf(listOf("description")))
     }

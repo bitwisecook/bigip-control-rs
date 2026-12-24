@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * cli.
@@ -141,7 +142,7 @@ export class Preference extends $kinds.KindObject<
   /** tm-partition. */
   get tmPartition(): string | null;
   /** prompt. */
-  get prompt(): string | null;
+  get prompt(): readonly string[] | null;
   /** show-aliases. Default: `enabled`. */
   get showAliases(): string | null;
   /** show-imported-versions. Default: `disabled`. */
@@ -197,7 +198,9 @@ export class Script extends $kinds.KindObject<
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
   /** signing-key. */
-  get signingKey(): string | null;
+  get signingKey(): $sys.FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
 }
 
 /** The fields of `cli/script` that an edit can set. */
@@ -223,7 +226,7 @@ export interface ScriptFields {
   /** signing-action. Default: `none`. */
   signingAction?: string;
   /** signing-key. */
-  signingKey?: string;
+  signingKey?: $kinds.LinkInput<"sys/file/ssl-key">;
 }
 
 /** The changes to one `cli/script` in a transaction. */

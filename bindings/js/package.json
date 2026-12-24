@@ -36,6 +36,16 @@
       "types": "./dist/model/*.d.mts",
       "default": "./dist/model/*.mjs"
     },
+    "./document": {
+      "types": "./dist/document/index.d.mts",
+      "default": "./dist/document/index.mjs"
+    },
+    "./document/index": null,
+    "./document/_*": null,
+    "./document/*": {
+      "types": "./dist/document/*.d.mts",
+      "default": "./dist/document/*.mjs"
+    },
     "./adaptor": {
       "types": "./dist/adaptor/index.d.mts",
       "default": "./dist/adaptor/index.mjs"

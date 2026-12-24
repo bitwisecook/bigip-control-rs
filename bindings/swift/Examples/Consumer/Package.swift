@@ -6,6 +6,15 @@
 
 import PackageDescription
 
+// The libraries of the binding that the programs import.
+let layers: [Target.Dependency] = [
+    .product(name: "BigipAdaptor", package: "BigipControl"),
+    .product(name: "BigipDriver", package: "BigipControl"),
+    .product(name: "BigipErrors", package: "BigipControl"),
+    .product(name: "BigipModel", package: "BigipControl"),
+    .product(name: "BigipTransport", package: "BigipControl"),
+]
+
 let package = Package(
     name: "Consumer",
     platforms: [.macOS(.v15)],
@@ -13,15 +22,10 @@ let package = Package(
         .package(name: "BigipControl", path: "../.."),
     ],
     targets: [
-        .executableTarget(
-            name: "Consumer",
-            dependencies: [
-                .product(name: "BigipAdaptor", package: "BigipControl"),
-                .product(name: "BigipDriver", package: "BigipControl"),
-                .product(name: "BigipErrors", package: "BigipControl"),
-                .product(name: "BigipTransport", package: "BigipControl"),
-            ]
-        ),
+        // Sets the ratio of a pool member on a device in memory.
+        .executableTarget(name: "Consumer", dependencies: layers),
+        // Goes from a virtual server in an archive to its certificate and key.
+        .executableTarget(name: "CertificatePath", dependencies: layers),
     ],
     swiftLanguageModes: [.v6]
 )

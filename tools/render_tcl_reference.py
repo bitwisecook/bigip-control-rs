@@ -253,7 +253,7 @@ def render_rest(root, page, language):
                     api = ("Java API for RestDriver.inspect", "io/github/bitwisecook/bigip/driver/RestDriver",
                            "inspect(io.github.bitwisecook.bigip.driver.RestMethod,java.lang.String,java.util.List,java.util.Map)")
                 elif language == "JavaScript":
-                    api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
+                    api = (f"JavaScript API for Route.{method.lower()}", "classes/Route", method.lower())
                 elif language == "TypeScript":
                     api = (f"TypeScript API for Route.{method.lower()}", "classes/Route", method.lower())
                 elif language == "Ruby":
@@ -329,7 +329,7 @@ def tmsh_topology_api(language):
         return ("Ruby API for Device#load", "BigIP/Device", "method-i-load")
     if language == "TypeScript":
         return ("TypeScript API for Device.load", "classes/Device", "load")
-    return ("JavaScript API for Device.load", "Device", "load")
+    return ("JavaScript API for Device.load", "classes/Device", "load")
 
 
 def render_tmsh(root, page, language):

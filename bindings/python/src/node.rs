@@ -7,7 +7,7 @@
 use std::hash::{Hash, Hasher};
 
 use bigip_control::{Error, model::dynamic};
-use bigip_object::{Object, Reason, Shared};
+use bigip_object::{Object, Shared};
 use pyo3::prelude::*;
 
 use crate::error::{core, raise};
@@ -81,13 +81,12 @@ impl PyNode {
         Ok(links.into_iter().map(PyFollowed::new).collect())
     }
 
-    /// The parts of a kind, in the order of their names.
-    fn parts(&self, kind: &str) -> Vec<(String, Self)> {
-        let parts = self.get().parts();
-        parts
-            .filter(|part| part.kind().path() == kind)
+    /// The parts of a field, in the order of their names.
+    fn parts(&self, py: Python<'_>, field: &str, kind: &str) -> PyResult<Vec<(String, Self)>> {
+        let parts = core(py, dynamic::parts(self.get(), field, kind))?.into_iter();
+        Ok(parts
             .filter_map(|part| Some((part.name()?.to_owned(), Self(part.shared()))))
-            .collect()
+            .collect())
     }
 
     /// Each user with the field of its link, and whether the load read every
@@ -130,11 +129,7 @@ impl PyFollowed {
     fn new(link: dynamic::Followed<'_>) -> Self {
         Self {
             name: link.name.map(Into::into),
-            reason: link.reason.map(|reason| match reason {
-                Reason::NotConfigured => "not-configured",
-                Reason::NotFound => "not-found",
-                Reason::NotLoaded => "not-loaded",
-            }),
+            reason: link.reason.map(dynamic::reason_name),
             target: link.target.map(Object::shared),
         }
     }

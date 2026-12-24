@@ -135,7 +135,7 @@ module BigIP
         def tm_partition: () -> String?
 
         # prompt.
-        def prompt: () -> String?
+        def prompt: () -> Array[String]?
 
         # show-aliases. Default: <tt>enabled</tt>.
         def show_aliases: () -> String?
@@ -172,6 +172,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ScriptLinks
+
+        def _edit: (::BigIP::Transaction tx) -> ScriptEdit
+
         # Definition.
         def definition: () -> String?
 
@@ -179,7 +184,8 @@ module BigIP
         def description: () -> String?
 
         # Signature is not checked. Default: <tt>false</tt>.
-        def ignore_verification: () -> String?
+        def ignore_verification: () -> bool?
+        def ignore_verification?: () -> bool
 
         # Signing status. Default: <tt>init</tt>. The device sets it.
         def total_signing_status: () -> String?
@@ -209,67 +215,72 @@ module BigIP
         def signing_action: () -> String?
 
         # signing-key.
-        def signing_key: () -> String?
+        def signing_key: () -> (::BigIP::Model::Sys::FileSslKey)?
+      end
+
+      # The state of each link of a <tt>cli/script</tt>.
+      class ScriptLinks < ::BigIP::Model::ObjectLinks
+        def signing_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
       end
 
       # The changes to one <tt>cli/script</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class ScriptEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Definition.
-        def definition=: (String value) -> String
-        # Clears <tt>definition</tt>.
+        def definition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>definition</tt> its default.
         def clear_definition: () -> self
 
         # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
+        def description=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>description</tt> its default.
         def clear_description: () -> self
 
         # Signature is not checked. Default: <tt>false</tt>.
-        def ignore_verification=: (String value) -> String
-        # Clears <tt>ignore-verification</tt>.
+        def ignore_verification=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>ignore-verification</tt> its default.
         def clear_ignore_verification: () -> self
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # proc.
-        def proc=: (String value) -> String
-        # Clears <tt>proc</tt>.
+        def proc=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>proc</tt> its default.
         def clear_proc: () -> self
 
         # public-cert.
-        def public_cert=: (String value) -> String
-        # Clears <tt>public-cert</tt>.
+        def public_cert=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>public-cert</tt> its default.
         def clear_public_cert: () -> self
 
         # script-checksum.
-        def script_checksum=: (String value) -> String
-        # Clears <tt>script-checksum</tt>.
+        def script_checksum=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>script-checksum</tt> its default.
         def clear_script_checksum: () -> self
 
         # script-signature.
-        def script_signature=: (String value) -> String
-        # Clears <tt>script-signature</tt>.
+        def script_signature=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>script-signature</tt> its default.
         def clear_script_signature: () -> self
 
         # signing-action. Default: <tt>none</tt>.
-        def signing_action=: (String value) -> String
-        # Clears <tt>signing-action</tt>.
+        def signing_action=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>signing-action</tt> its default.
         def clear_signing_action: () -> self
 
         # signing-key.
-        def signing_key=: (String value) -> String
-        # Clears <tt>signing-key</tt>.
+        def signing_key=: ((::BigIP::Model::Sys::FileSslKey | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>signing-key</tt> its default.
         def clear_signing_key: () -> self
       end
 

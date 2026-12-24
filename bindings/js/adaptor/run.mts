@@ -3,12 +3,14 @@
 
 // A durable run, its status and its outcome, and the options of each call.
 
-import { made, onlyLibrary } from "../internal.mjs";
+import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import { native, wait } from "./call.mjs";
 import type { DriverSettings } from "./drivers.mjs";
-import { makeError } from "./errors.mjs";
+import { argumentError, makeError } from "./errors.mjs";
 import type { AnyBigipError } from "./errors.mjs";
-import type { OutcomeHandle, RawOutcome, RawRun, RawStatus, RunHandle } from "./host.mjs";
+import type { OutcomeHandle, RawKey, RawOutcome, RawRun, RawStatus, RunHandle } from "./host.mjs";
+import { keyFrom } from "./key.mjs";
+import type { Key } from "./key.mjs";
 
 /** The states of a run. The set is closed: the native module and these types are one package. */
 export type RunState =
@@ -22,6 +24,39 @@ export interface RunStatus {
   readonly attempts: number;
   /** Why the run did not commit or is in doubt, or what a revert did not find, or null. */
   readonly cause: AnyBigipError | null;
+  /** The decision of `run.close`, or null. */
+  readonly closed: RunClosure | null;
+}
+
+/** Who ended a run in doubt, why and when, with the digest of the review that they decided on. */
+export interface RunClosure {
+  readonly actor: string;
+  readonly reason: string;
+  readonly at: Date;
+  readonly digest: string;
+}
+
+/** What the device shows for a run in doubt, for `run.close`. */
+export interface RunReview {
+  /** The run ID. */
+  readonly run: string;
+  /** The target of the change without a known result. */
+  readonly target: Key;
+  /**
+   * The objects on the device now, or an empty list if the target is absent. For a new iApps LX block, each block with
+   * its name and template. Another program can have made them.
+   */
+  readonly present: readonly { readonly key: Key; readonly generation: number | null }[];
+  /** The earliest time for a close. Before it, the device can still work on the request. */
+  readonly closeAfter: Date;
+  /** The digest of the run and of the objects. */
+  readonly digest: string;
+}
+
+/** Who ends a run in doubt, and why. */
+export interface RunDecision {
+  actor: string;
+  reason: string;
 }
 
 /**
@@ -43,7 +78,36 @@ export interface SyncOptions {
 /** The status of a run, from the journal. */
 export function statusOf(raw: RawStatus): RunStatus {
   const cause = raw.cause === null ? null : makeError(raw.cause);
-  return Object.freeze({ id: raw.id, state: raw.state, attempts: raw.attempts, cause });
+  return Object.freeze({ id: raw.id, state: raw.state, attempts: raw.attempts, cause, closed: closureOf(raw.closed) });
+}
+
+const dateOf = (seconds: number): Date => new Date(seconds * 1000);
+
+function closureOf(json: string | null): RunClosure | null {
+  if (json === null) return null;
+  const { actor, reason, at, digest } = JSON.parse(json);
+  return Object.freeze({ actor, reason, at: dateOf(at), digest });
+}
+
+/** What the device shows for a run in doubt, from the JSON of the library. */
+export function reviewOf(json: string): RunReview {
+  const { run, target, present, close_after: closeAfter, digest } = JSON.parse(json);
+  const objects = present.map(({ object, generation }: { object: RawKey; generation: number | null }) =>
+    Object.freeze({ key: keyFrom(object), generation }));
+  return Object.freeze({
+    run, target: keyFrom(target), present: Object.freeze(objects), closeAfter: dateOf(closeAfter), digest,
+  });
+}
+
+/** The options of `run.close` that are not about the wait. */
+export const DECISION: readonly string[] = ["actor", "reason"];
+
+export function decisionOf(
+  review: Pick<RunReview, "digest">, options: RunDecision,
+): [digest: string, actor: string, reason: string] {
+  const { actor, reason } = optionsOf(options, [...DECISION, "signal", "timeout"], DECISION);
+  if (typeof review?.digest !== "string") throw argumentError("close needs the result of review()");
+  return [review.digest, String(actor), String(reason)];
 }
 
 export const statusesOf = (raw: readonly RawStatus[]): readonly RunStatus[] => Object.freeze(raw.map(statusOf));
@@ -77,6 +141,26 @@ export class Run {
   /** Asks the core to stop the run at the next safe point. */
   async stop(options?: WaitOptions): Promise<RunStatus> {
     return wait(options, (sync, call) => native().runStop(sync, call, this.#handle), statusOf);
+  }
+
+  /**
+   * Reads what the device shows for a run in doubt that no later read can settle: a change of an iApp service or an
+   * iApps LX block whose answer was lost. It changes nothing on the device. Another run is refused with
+   * `bigip.run.not-closable`: call `outcome`.
+   */
+  async review(options?: WaitOptions): Promise<RunReview> {
+    return wait(options, (sync, call) => native().runReview(sync, call, this.#handle), reviewOf);
+  }
+
+  /**
+   * Ends a run in doubt after a review. The run no longer holds the device and is never sent again. Its state stays
+   * `in-doubt`, because the result is still not known. The device stays as it is, and an object that the run made gets
+   * no owner: `device.adopt` gives it one. It is refused with `bigip.preview.changed` if the device shows something
+   * else than the review, and with `bigip.lock.held` before `closeAfter`.
+   */
+  async close(review: Pick<RunReview, "digest">, options: RunDecision & WaitOptions): Promise<RunStatus> {
+    const decision = decisionOf(review, options);
+    return wait(options, (sync, call) => native().runClose(sync, call, this.#handle, ...decision), statusOf, DECISION);
   }
 }
 

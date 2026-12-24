@@ -5,27 +5,45 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `auth`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Auth {}
+/// The kinds of the module `auth`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Auth {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Auth.self,
+        ApmAuth.self,
+        CertLdap.self,
+        Ldap.self,
+        LoginFailures.self,
+        Partition.self,
+        Password.self,
+        PasswordPolicy.self,
+        Radius.self,
+        RadiusServer.self,
+        RemoteRole.self,
+        RemoteRoleRoleInfo.self,
+        RemoteUser.self,
+        Source.self,
+        Tacacs.self,
+        User.self,
+    ]
+}
 
 extension Auth {
     /// auth.
     ///
     /// Kind `auth`. Access: refer.
-    public struct Auth: BigipModel.ModelObject {
+    public struct Auth: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Auth")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,998 +51,915 @@ extension Auth {
     /// auth/apm-auth.
     ///
     /// Kind `auth/apm-auth`. Access: read.
-    public struct ApmAuth: BigipModel.ModelObject {
+    public struct ApmAuth: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/apm-auth"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.ApmAuth")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// debug. Default: `disabled`.
         public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "debug") }
+            get throws(BigipErrors.BigipError) { try _text("debug") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// profile-access.
         public var profileAccess: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "profile-access") }
+            get throws(BigipErrors.BigipError) { try _text("profile-access") }
         }
     }
 
     /// auth/cert-ldap.
     ///
     /// Kind `auth/cert-ldap`. Access: read.
-    public struct CertLdap: BigipModel.ModelObject {
+    public struct CertLdap: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/cert-ldap"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.CertLdap")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// bind-dn.
         public var bindDn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bind-dn") }
+            get throws(BigipErrors.BigipError) { try _text("bind-dn") }
         }
 
         /// bind-pw.
         public var bindPw: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bind-pw") }
+            get throws(BigipErrors.BigipError) { try _text("bind-pw") }
         }
 
         /// bind-timeout. Default: `30`.
-        public var bindTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "bind-timeout") }
+        public var bindTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("bind-timeout") }
         }
 
         /// check-host-attr. Default: `disabled`.
         public var checkHostAttr: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "check-host-attr") }
+            get throws(BigipErrors.BigipError) { try _text("check-host-attr") }
         }
 
         /// check-roles-group. Default: `disabled`.
         public var checkRolesGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "check-roles-group")
-            }
+            get throws(BigipErrors.BigipError) { try _text("check-roles-group") }
         }
 
         /// debug. Default: `disabled`.
         public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "debug") }
+            get throws(BigipErrors.BigipError) { try _text("debug") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// filter.
         public var filter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "filter") }
+            get throws(BigipErrors.BigipError) { try _text("filter") }
         }
 
         /// idle-timeout. Default: `3600`.
-        public var idleTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout") }
+        public var idleTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("idle-timeout") }
         }
 
         /// ignore-auth-info-unavail. Default: `no`.
         public var ignoreAuthInfoUnavail: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "ignore-auth-info-unavail")
-            }
+            get throws(BigipErrors.BigipError) { try _text("ignore-auth-info-unavail") }
         }
 
         /// ignore-unknown-user. Default: `disabled`.
         public var ignoreUnknownUser: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "ignore-unknown-user")
-            }
+            get throws(BigipErrors.BigipError) { try _text("ignore-unknown-user") }
         }
 
         /// login-attribute.
         public var loginAttribute: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "login-attribute") }
+            get throws(BigipErrors.BigipError) { try _text("login-attribute") }
         }
 
         /// login-filter.
         public var loginFilter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "login-filter") }
+            get throws(BigipErrors.BigipError) { try _text("login-filter") }
         }
 
         /// login-name.
         public var loginName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "login-name") }
+            get throws(BigipErrors.BigipError) { try _text("login-name") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// port. Default: `389`.
-        public var port: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "port") }
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
         }
 
         /// scope. Default: `sub`.
         public var scope: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "scope") }
+            get throws(BigipErrors.BigipError) { try _text("scope") }
         }
 
         /// search-base-dn.
         public var searchBaseDn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "search-base-dn") }
+            get throws(BigipErrors.BigipError) { try _text("search-base-dn") }
         }
 
         /// search-timeout. Default: `30`.
-        public var searchTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "search-timeout")
-            }
+        public var searchTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("search-timeout") }
         }
 
         /// servers.
         public var servers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "servers") }
+            get throws(BigipErrors.BigipError) { try _text("servers") }
         }
 
         /// ssl. Default: `disabled`.
         public var ssl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl") }
+            get throws(BigipErrors.BigipError) { try _text("ssl") }
         }
 
         /// ssl-ca-cert-file.
         public var sslCaCertFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-ca-cert-file") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-ca-cert-file") }
         }
 
         /// ssl-check-peer. Default: `disabled`.
         public var sslCheckPeer: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-check-peer") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-check-peer") }
         }
 
         /// ssl-ciphers.
         public var sslCiphers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-ciphers") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-ciphers") }
         }
 
         /// ssl-client-cert.
         public var sslClientCert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-client-cert") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-client-cert") }
         }
 
         /// ssl-client-key.
         public var sslClientKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-client-key") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-client-key") }
         }
 
         /// ssl-cname-field. Default: `subjectname-cn`.
         public var sslCnameField: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-cname-field") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-cname-field") }
         }
 
         /// ssl-cname-otheroid.
         public var sslCnameOtheroid: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "ssl-cname-otheroid")
-            }
+            get throws(BigipErrors.BigipError) { try _text("ssl-cname-otheroid") }
         }
 
         /// sso. Default: `off`.
         public var sso: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sso") }
+            get throws(BigipErrors.BigipError) { try _text("sso") }
         }
 
         /// version. Default: `3`.
-        public var version: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "version") }
+        public var version: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("version") }
         }
 
         /// warnings. Default: `enabled`.
         public var warnings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "warnings") }
+            get throws(BigipErrors.BigipError) { try _text("warnings") }
         }
     }
 
     /// auth/ldap.
     ///
     /// Kind `auth/ldap`. Access: read.
-    public struct Ldap: BigipModel.ModelObject {
+    public struct Ldap: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/ldap"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Ldap")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// bind-dn.
         public var bindDn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bind-dn") }
+            get throws(BigipErrors.BigipError) { try _text("bind-dn") }
         }
 
         /// bind-pw.
         public var bindPw: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bind-pw") }
+            get throws(BigipErrors.BigipError) { try _text("bind-pw") }
         }
 
         /// bind-timeout. Default: `30`.
-        public var bindTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "bind-timeout") }
+        public var bindTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("bind-timeout") }
         }
 
         /// check-host-attr. Default: `disabled`.
         public var checkHostAttr: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "check-host-attr") }
+            get throws(BigipErrors.BigipError) { try _text("check-host-attr") }
         }
 
         /// check-roles-group. Default: `disabled`.
         public var checkRolesGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "check-roles-group")
-            }
+            get throws(BigipErrors.BigipError) { try _text("check-roles-group") }
         }
 
         /// debug. Default: `disabled`.
         public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "debug") }
+            get throws(BigipErrors.BigipError) { try _text("debug") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// filter.
         public var filter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "filter") }
+            get throws(BigipErrors.BigipError) { try _text("filter") }
         }
 
         /// group-dn.
         public var groupDn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "group-dn") }
+            get throws(BigipErrors.BigipError) { try _text("group-dn") }
         }
 
         /// group-member-attribute.
         public var groupMemberAttribute: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "group-member-attribute")
-            }
+            get throws(BigipErrors.BigipError) { try _text("group-member-attribute") }
         }
 
         /// idle-timeout. Default: `3600`.
-        public var idleTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout") }
+        public var idleTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("idle-timeout") }
         }
 
         /// ignore-auth-info-unavail. Default: `no`.
         public var ignoreAuthInfoUnavail: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "ignore-auth-info-unavail")
-            }
+            get throws(BigipErrors.BigipError) { try _text("ignore-auth-info-unavail") }
         }
 
         /// ignore-unknown-user. Default: `disabled`.
         public var ignoreUnknownUser: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "ignore-unknown-user")
-            }
+            get throws(BigipErrors.BigipError) { try _text("ignore-unknown-user") }
         }
 
         /// login-attribute.
         public var loginAttribute: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "login-attribute") }
+            get throws(BigipErrors.BigipError) { try _text("login-attribute") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// port. Default: `389`.
-        public var port: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "port") }
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
         }
 
         /// scope. Default: `sub`.
         public var scope: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "scope") }
+            get throws(BigipErrors.BigipError) { try _text("scope") }
         }
 
         /// search-base-dn.
         public var searchBaseDn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "search-base-dn") }
+            get throws(BigipErrors.BigipError) { try _text("search-base-dn") }
         }
 
         /// search-timeout. Default: `30`.
-        public var searchTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "search-timeout")
-            }
+        public var searchTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("search-timeout") }
         }
 
         /// servers.
         public var servers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "servers") }
+            get throws(BigipErrors.BigipError) { try _text("servers") }
         }
 
         /// ssl. Default: `disabled`.
         public var ssl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl") }
+            get throws(BigipErrors.BigipError) { try _text("ssl") }
         }
 
         /// ssl-ca-cert-file.
         public var sslCaCertFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-ca-cert-file") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-ca-cert-file") }
         }
 
         /// ssl-check-peer. Default: `disabled`.
         public var sslCheckPeer: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-check-peer") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-check-peer") }
         }
 
         /// ssl-ciphers.
         public var sslCiphers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-ciphers") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-ciphers") }
         }
 
         /// ssl-client-cert.
         public var sslClientCert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-client-cert") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-client-cert") }
         }
 
         /// ssl-client-key.
         public var sslClientKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-client-key") }
+            get throws(BigipErrors.BigipError) { try _text("ssl-client-key") }
         }
 
         /// user-template.
         public var userTemplate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "user-template") }
+            get throws(BigipErrors.BigipError) { try _text("user-template") }
         }
 
         /// version. Default: `3`.
-        public var version: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "version") }
+        public var version: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("version") }
         }
 
         /// warnings. Default: `enabled`.
         public var warnings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "warnings") }
+            get throws(BigipErrors.BigipError) { try _text("warnings") }
         }
     }
 
     /// auth/login-failures.
     ///
     /// Kind `auth/login-failures`. Access: read.
-    public struct LoginFailures: BigipModel.ModelObject {
+    public struct LoginFailures: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/login-failures"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.LoginFailures")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
     }
 
     /// auth/partition.
     ///
     /// Kind `auth/partition`. Access: read.
-    public struct Partition: BigipModel.ModelObject {
+    public struct Partition: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/partition"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Partition")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// default-route-domain. Default: `0`.
-        public var defaultRouteDomain: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "default-route-domain")
-            }
+        public var defaultRouteDomain: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("default-route-domain") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
     }
 
     /// auth/password.
     ///
     /// Kind `auth/password`. Access: read.
-    public struct Password: BigipModel.ModelObject {
+    public struct Password: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/password"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Password")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
     }
 
     /// auth/password-policy.
     ///
     /// Kind `auth/password-policy`. Access: read.
-    public struct PasswordPolicy: BigipModel.ModelObject {
+    public struct PasswordPolicy: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/password-policy"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.PasswordPolicy")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// expiration-warning.
-        public var expirationWarning: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "expiration-warning")
-            }
+        public var expirationWarning: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("expiration-warning") }
         }
 
         /// max-duration.
-        public var maxDuration: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-duration") }
+        public var maxDuration: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-duration") }
         }
 
         /// max-login-failures.
-        public var maxLoginFailures: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "max-login-failures")
-            }
+        public var maxLoginFailures: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-login-failures") }
         }
 
         /// min-duration.
-        public var minDuration: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-duration") }
+        public var minDuration: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-duration") }
         }
 
         /// minimum-length.
-        public var minimumLength: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "minimum-length")
-            }
+        public var minimumLength: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("minimum-length") }
         }
 
         /// password-memory.
-        public var passwordMemory: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "password-memory")
-            }
+        public var passwordMemory: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("password-memory") }
         }
 
         /// policy-enforcement.
         public var policyEnforcement: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "policy-enforcement")
-            }
+            get throws(BigipErrors.BigipError) { try _text("policy-enforcement") }
         }
 
         /// required-lowercase.
-        public var requiredLowercase: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "required-lowercase")
-            }
+        public var requiredLowercase: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("required-lowercase") }
         }
 
         /// required-numeric.
-        public var requiredNumeric: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "required-numeric")
-            }
+        public var requiredNumeric: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("required-numeric") }
         }
 
         /// required-special.
-        public var requiredSpecial: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "required-special")
-            }
+        public var requiredSpecial: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("required-special") }
         }
 
         /// required-uppercase.
-        public var requiredUppercase: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "required-uppercase")
-            }
+        public var requiredUppercase: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("required-uppercase") }
+        }
+
+        /// lockout-duration.
+        public var lockoutDuration: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lockout-duration") }
         }
     }
 
     /// auth/radius.
     ///
     /// Kind `auth/radius`. Access: read.
-    public struct Radius: BigipModel.ModelObject {
+    public struct Radius: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/radius"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Radius")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// accounting-bug. Default: `disabled`.
         public var accountingBug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "accounting-bug") }
+            get throws(BigipErrors.BigipError) { try _text("accounting-bug") }
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// client-id.
         public var clientId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-id") }
+            get throws(BigipErrors.BigipError) { try _text("client-id") }
         }
 
         /// debug. Default: `disabled`.
         public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "debug") }
+            get throws(BigipErrors.BigipError) { try _text("debug") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// retries. Default: `3`.
-        public var retries: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "retries") }
+        public var retries: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("retries") }
         }
 
         /// service-type. Default: `authenticate-only`.
         public var serviceType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "service-type") }
+            get throws(BigipErrors.BigipError) { try _text("service-type") }
         }
 
         /// servers.
-        public var servers: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "servers") }
+        public var servers: BigipModel.Links<BigipModel.Auth.RadiusServer> {
+            get throws(BigipErrors.BigipError) { try _links("servers") }
         }
     }
 
     /// auth/radius-server.
     ///
     /// Kind `auth/radius-server`. Access: read.
-    public struct RadiusServer: BigipModel.ModelObject {
+    public struct RadiusServer: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/radius-server"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.RadiusServer")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// port. Default: `1812`.
-        public var port: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "port") }
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
         }
 
         /// secret.
         public var secret: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "secret") }
+            get throws(BigipErrors.BigipError) { try _text("secret") }
         }
 
         /// server.
         public var server: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "server") }
+            get throws(BigipErrors.BigipError) { try _text("server") }
         }
 
         /// timeout. Default: `3`.
-        public var timeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "timeout") }
+        public var timeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("timeout") }
         }
     }
 
     /// auth/remote-role.
     ///
     /// Kind `auth/remote-role`. Access: read.
-    public struct RemoteRole: BigipModel.ModelObject {
+    public struct RemoteRole: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/remote-role"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.RemoteRole")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// role-info.
         public var roleInfo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "role-info") }
+            get throws(BigipErrors.BigipError) { try _text("role-info") }
         }
     }
 
     /// auth/remote-role/role-info.
     ///
     /// Kind `auth/remote-role/role-info`. Access: read.
-    public struct RemoteRoleRoleInfo: BigipModel.ModelObject {
+    public struct RemoteRoleRoleInfo: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/remote-role/role-info"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.RemoteRoleRoleInfo")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// attribute.
         public var attribute: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "attribute") }
+            get throws(BigipErrors.BigipError) { try _text("attribute") }
         }
 
         /// console.
         public var console: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "console") }
+            get throws(BigipErrors.BigipError) { try _text("console") }
         }
 
         /// deny.
         public var deny: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "deny") }
+            get throws(BigipErrors.BigipError) { try _text("deny") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// line-order.
-        public var lineOrder: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "line-order") }
+        public var lineOrder: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("line-order") }
         }
 
         /// role.
         public var role: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "role") }
+            get throws(BigipErrors.BigipError) { try _text("role") }
         }
 
         /// user-partition.
         public var userPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "user-partition") }
+            get throws(BigipErrors.BigipError) { try _text("user-partition") }
         }
     }
 
     /// auth/remote-user.
     ///
     /// Kind `auth/remote-user`. Access: read.
-    public struct RemoteUser: BigipModel.ModelObject {
+    public struct RemoteUser: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/remote-user"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.RemoteUser")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// default-partition.
         public var defaultPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "default-partition")
-            }
+            get throws(BigipErrors.BigipError) { try _text("default-partition") }
         }
 
         /// default-role.
         public var defaultRole: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-role") }
+            get throws(BigipErrors.BigipError) { try _text("default-role") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// remote-console-access.
         public var remoteConsoleAccess: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "remote-console-access")
-            }
+            get throws(BigipErrors.BigipError) { try _text("remote-console-access") }
         }
     }
 
     /// auth/source.
     ///
     /// Kind `auth/source`. Access: read.
-    public struct Source: BigipModel.ModelObject {
+    public struct Source: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/source"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Source")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// fallback.
         public var fallback: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback") }
+            get throws(BigipErrors.BigipError) { try _text("fallback") }
         }
 
         /// type.
         public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
     /// auth/tacacs.
     ///
     /// Kind `auth/tacacs`. Access: read.
-    public struct Tacacs: BigipModel.ModelObject {
+    public struct Tacacs: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/tacacs"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.Tacacs")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// accounting. Default: `send-to-first-server`.
         public var accounting: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "accounting") }
+            get throws(BigipErrors.BigipError) { try _text("accounting") }
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// authentication. Default: `use-first-server`.
         public var authentication: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "authentication") }
+            get throws(BigipErrors.BigipError) { try _text("authentication") }
         }
 
         /// debug. Default: `disabled`.
         public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "debug") }
+            get throws(BigipErrors.BigipError) { try _text("debug") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// encryption. Default: `enabled`.
         public var encryption: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encryption") }
+            get throws(BigipErrors.BigipError) { try _text("encryption") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// protocol.
         public var protocol_: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "protocol") }
+            get throws(BigipErrors.BigipError) { try _text("protocol") }
         }
 
         /// secret.
         public var secret: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "secret") }
+            get throws(BigipErrors.BigipError) { try _text("secret") }
         }
 
         /// servers.
         public var servers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "servers") }
+            get throws(BigipErrors.BigipError) { try _text("servers") }
         }
 
         /// service.
         public var service: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "service") }
+            get throws(BigipErrors.BigipError) { try _text("service") }
         }
 
         /// timeout. Default: `10`.
-        public var timeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "timeout") }
+        public var timeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("timeout") }
         }
     }
 
     /// auth/user.
     ///
     /// Kind `auth/user`. Access: read.
-    public struct User: BigipModel.ModelObject {
+    public struct User: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "auth/user"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Auth.User")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// encrypted-password.
         public var encryptedPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "encrypted-password")
-            }
+            get throws(BigipErrors.BigipError) { try _text("encrypted-password") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// password.
         public var password: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "password") }
+            get throws(BigipErrors.BigipError) { try _text("password") }
         }
 
         /// prompt-for-password.
         public var promptForPassword: Swift.Bool? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.flag(observation, Self.kind, "prompt-for-password")
-            }
+            get throws(BigipErrors.BigipError) { try _flag("prompt-for-password") }
         }
 
         /// shell.
         public var shell: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "shell") }
+            get throws(BigipErrors.BigipError) { try _text("shell") }
+        }
+
+        /// session-limit.
+        public var sessionLimit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("session-limit") }
         }
     }
 }

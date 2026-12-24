@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * net/routing/bgp/peer-group.
  *
  * <p>Kind <code>net/routing/bgp/peer-group</code>. Access: refer.
  */
-public final class RoutingBgpPeerGroup extends TypedObject {
+public final class RoutingBgpPeerGroup extends TypedObject implements Named<RoutingBgpPeerGroup> {
     /** The kind. */
     public static final String KIND = "net/routing/bgp/peer-group";
 
@@ -25,22 +24,13 @@ public final class RoutingBgpPeerGroup extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RoutingBgpPeerGroup(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, RoutingBgpPeerGroup> allIn(View view) {
-        return all(view, KIND, RoutingBgpPeerGroup::new);
+    public RoutingBgpPeerGroup(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

@@ -11,6 +11,7 @@
 package io.github.bitwisecook.bigip.kotlin.model.auth
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.auth.ApmAuth
 import io.github.bitwisecook.bigip.model.auth.CertLdap
 import io.github.bitwisecook.bigip.model.auth.Ldap
@@ -359,6 +360,10 @@ val PasswordPolicy.requiredSpecial: Long?
 val PasswordPolicy.requiredUppercase: Long?
     get() = requiredUppercase().orNull()
 
+/** lockout-duration. */
+val PasswordPolicy.lockoutDuration: Long?
+    get() = lockoutDuration().orNull()
+
 /** accounting-bug. Default: `disabled`. */
 val Radius.accountingBug: String?
     get() = accountingBug().orElse(null)
@@ -392,8 +397,8 @@ val Radius.serviceType: String?
     get() = serviceType().orElse(null)
 
 /** servers. */
-val Radius.servers: List<String>?
-    get() = servers().orElse(null)
+val Radius.servers: Links<RadiusServer>
+    get() = servers()
 
 /** app-service. */
 val RadiusServer.appService: String?
@@ -558,3 +563,7 @@ val User.promptForPassword: Boolean?
 /** shell. */
 val User.shell: String?
     get() = shell().orElse(null)
+
+/** session-limit. */
+val User.sessionLimit: Long?
+    get() = sessionLimit().orNull()

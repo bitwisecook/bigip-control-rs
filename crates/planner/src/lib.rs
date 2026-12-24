@@ -24,6 +24,7 @@ pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
+pub mod waf;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -511,13 +512,19 @@ pub fn plan_with(
         }
         planner.edit(edit);
     }
-    names::check(baselines, edits, &mut planner.plan);
-    parts::check_places(baselines, &mut planner.plan);
-    parts::check_waf_rules(baselines, &mut planner.plan);
-    parts::check_web_security(baselines, &mut planner.plan);
-    parts::check_servers(&mut planner.plan);
+    waf::delete_with_url(baselines, &mut planner.plan);
+    waf::clear_details(baselines, &mut planner.plan);
+    check(baselines, edits, &mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
+}
+
+fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
+    names::check(baselines, edits, plan);
+    parts::check_places(baselines, plan);
+    parts::check_waf_rules(baselines, plan);
+    parts::check_web_security(baselines, plan);
+    parts::check_servers(plan);
 }
 
 /// The part of an object that a field path names: by the field and the name
@@ -974,13 +981,15 @@ impl Planner<'_> {
         let Some((object, field)) = self.target(baseline, path) else {
             return;
         };
+        let kind = &object.key.kind;
         let (proposed, change) = match edit {
             FieldEdit::Pending(source) => {
                 self.pending(baseline, path, source);
                 return;
             }
             FieldEdit::Set(value) => {
-                let value = parts::writable(&object.key.kind, &field, (*value).clone());
+                let value = self.list_of(kind, &field, (*value).clone());
+                let value = parts::writable(kind, &field, value);
                 (Proposed::Value(value.clone()), Change::Set(value))
             }
             FieldEdit::Null => (Proposed::Null, Change::Null),
@@ -997,14 +1006,14 @@ impl Planner<'_> {
         }
         let before = object.field(&field);
         let shown = matches!(&change, Change::Set(value)
-            if parts::same_list(&object.key.kind, &field, &before, value) == Some(true));
+            if parts::same_list(kind, &field, &before, value) == Some(true));
         if !shown && let Some(blocker) = self.without_value(baseline, path, object, &field, &before)
         {
             self.plan.blockers.push(blocker);
             return;
         }
         let same = match &change {
-            Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
+            Change::Set(value) => rule_text::shows(kind, &field, &before, value),
             Change::Null => before == FieldState::ExplicitNull,
             _ => match &before {
                 FieldState::Unset
@@ -1015,7 +1024,7 @@ impl Planner<'_> {
                 // A device can show a default as it shows a value.
                 before => self
                     .schema
-                    .and_then(|schema| schema.get(&object.key.kind)?.get(&field))
+                    .and_then(|schema| schema.get(kind)?.get(&field))
                     .is_some_and(|known| rule_text::is_cleared(known, before)),
             },
         };
@@ -1032,9 +1041,18 @@ impl Planner<'_> {
                 Change::Irreversible
             } else {
                 match restore(&before) {
-                    Change::Set(value) => {
-                        Change::Set(parts::writable(&object.key.kind, &field, value))
+                    Change::Clear if waf::stays(object, &field) => {
+                        self.plan.irreversible.push(blocker(
+                            Class::Unsupported,
+                            "bigip.preview.irreversible",
+                            format!(
+                                "{key} {path} cannot be undone: BIG-IP does not clear this value"
+                            ),
+                            key,
+                        ));
+                        Change::Irreversible
                     }
+                    Change::Set(value) => Change::Set(parts::writable(kind, &field, value)),
                     other => other,
                 }
             };
@@ -1154,6 +1172,15 @@ impl Planner<'_> {
         });
     }
 
+    /// The words of a list that an edit gives as one text.
+    fn list_of(&self, kind: &Kind, field: &str, value: Value) -> Value {
+        let known = self.schema.and_then(|schema| schema.get(kind)?.get(field));
+        match (known.map(|field| &field.form), &value) {
+            (Some(form @ Form::List(_)), Value::Text(text)) => form.read(text),
+            _ => value,
+        }
+    }
+
     fn add(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
         self.make(baseline, fields, false);
     }
@@ -1185,6 +1212,9 @@ impl Planner<'_> {
                     .collect();
                 self.plan.blockers.extend(unknown);
                 let mut fields = fields.clone();
+                for (name, value) in &mut fields {
+                    *value = self.list_of(&key.kind, name, value.clone());
+                }
                 if let Err(problem) =
                     parts::append(self.baselines, &self.plan.operations, key, &mut fields)
                 {
@@ -1353,7 +1383,7 @@ fn restorable(
             fields.insert(name.clone(), value);
             continue;
         }
-        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, name, text)) {
+        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, text)) {
             return Err(format!("{name} has a list that a create cannot give back"));
         }
         match state {
@@ -1361,6 +1391,9 @@ fn restorable(
                 value,
                 origin: Origin::Explicit,
             } => {
+                if parts::is_untested_list(&key.kind, name, value) {
+                    return Err(format!("{name} has a list that a create cannot give back"));
+                }
                 fields.insert(name.clone(), value.clone());
             }
             FieldState::Opaque(text) if parts::implied(&key.kind, name, text) => {}

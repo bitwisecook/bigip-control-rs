@@ -46,7 +46,7 @@ fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
     assert_eq!(checkout.description()?, None);
     let members = checkout.members();
     assert_eq!(members.keys().copied().collect::<Vec<_>>(), [WEB1, WEB2]);
-    let member: ltm::PoolMembers = members[WEB1];
+    let member: ltm::PoolMember = members[WEB1];
     assert_eq!(member.ratio()?, Some(2));
     assert_eq!(members[WEB2].ratio()?, Some(3));
     assert_eq!(member.node_name()?.as_deref(), Some("/P/web1"));

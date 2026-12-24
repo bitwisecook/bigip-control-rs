@@ -30,7 +30,9 @@ export type {
   StoredPreview,
 } from "./preview.mjs";
 export { Run } from "./run.mjs";
-export type { DriverOptions, Outcome, OutcomeActions, RunState, RunStatus, WaitOptions } from "./run.mjs";
+export type {
+  DriverOptions, Outcome, OutcomeActions, RunClosure, RunDecision, RunReview, RunState, RunStatus, WaitOptions,
+} from "./run.mjs";
 export type { StatisticObject, StatisticSample, StatisticValue, Statistics } from "./statistics.mjs";
 export { Draft, Pending, Prepared, Transaction } from "./transaction.mjs";
 export type {

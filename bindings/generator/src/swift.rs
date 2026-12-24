@@ -8,7 +8,9 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, class_name, field_name,
+};
 
 use crate::{
     Files,
@@ -19,14 +21,36 @@ const SWIFT: Language = Language::Swift;
 
 /// The names of the base in the target, which a module must not take.
 const OWN: &[&str] = &[
-    "Kinds",
+    "Address",
+    "BigipObject",
     "Catalogue",
+    "Changes",
+    "Editable",
+    "Endpoint",
+    "IPAddress",
+    "IPNetwork",
     "KindAccess",
-    "ModelObject",
+    "Link",
+    "LinkOrWord",
+    "Links",
     "ModelEdit",
-    "EditTarget",
+    "MonitorRule",
+    "Named",
+    "NamedOrWord",
+    "NumberOrWord",
+    "OtherObject",
+    "Parts",
     "PartsEdit",
+    "Ref",
+    "Target",
+    "TypedObject",
+    "Users",
+    "Word",
 ];
+
+/// The files of the base.
+#[cfg(test)]
+const BASE: &[&str] = &["Kinds.swift", "Links.swift", "Values.swift", "Edits.swift"];
 
 const HEADER: &str = "// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>\n\
                       // SPDX-License-Identifier: MIT\n\
@@ -61,7 +85,10 @@ pub(crate) fn files(interface: &Interface) -> Files {
     for name in &names {
         let _ = writeln!(index, "        \"{name}\",");
     }
-    index.push_str("    ]\n}\n");
+    index.push_str("    ]\n\n    /// The struct of each kind.\n    static let kinds: [any TypedObject.Type] =\n        ");
+    let lists: Vec<String> = names.iter().map(|name| format!("{name}.kinds")).collect();
+    // One sum of all the arrays makes the type checker slow.
+    let _ = writeln!(index, "[{}].flatMap {{ $0 }}\n}}", lists.join(", "));
     files.insert(PathBuf::from("Catalogue.swift"), index);
     files
 }
@@ -78,42 +105,6 @@ fn doc(text: &str) -> String {
     out
 }
 
-/// The Swift type of a value that a field reads, and the helper of the base.
-fn read_type(form: Form) -> (&'static str, &'static str) {
-    match form {
-        Form::Integer => ("Swift.Int64", "integer"),
-        Form::Flag => ("Swift.Bool", "flag"),
-        Form::Links => ("[Swift.String]", "links"),
-        Form::Address
-        | Form::Endpoint
-        | Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("Swift.String", "text"),
-    }
-}
-
-/// The Swift type of a value that an edit sets, and its `Value`.
-fn edit_type(form: Form) -> (&'static str, &'static str) {
-    match form {
-        Form::Integer => ("Swift.Int64", ".integer(value)"),
-        Form::Flag => ("Swift.Bool", ".flag(value)"),
-        Form::Links => ("[Swift.String]", ".list(value.map { .text($0) })"),
-        Form::Address
-        | Form::Endpoint
-        | Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("Swift.String", ".text(value)"),
-    }
-}
-
 /// The full name of the struct of a kind.
 fn full(kind: &Kind, suffix: &str) -> String {
     format!(
@@ -123,17 +114,86 @@ fn full(kind: &Kind, suffix: &str) -> String {
     )
 }
 
+/// The struct of the target of a link: the struct of its kind, or any object.
+fn target(interface: &Interface, field: &Field) -> Option<String> {
+    match &*field.to {
+        [id] => interface.kind(id).map(|kind| full(kind, "")),
+        _ => None,
+    }
+}
+
+const ANY: &str = "any BigipModel.BigipObject";
+
+/// The name of the nested enum with the words of a field.
+fn words_name(kind: &Kind, field: &Field) -> String {
+    let name = class_name(SWIFT, &field.id);
+    if ["Edit", "Object", "Type", "Protocol", "Self"].contains(&&*name) || name == kind.class(SWIFT)
+    {
+        format!("{name}Word")
+    } else {
+        name
+    }
+}
+
+/// The case of a word. `none` would hide the `none` of an optional.
+fn case_name(word: &str) -> String {
+    let name = field_name(SWIFT, word);
+    match &*name {
+        "none" | "unrecognised" | "text" | "isKnown" | "hashValue" => format!("{name}_"),
+        _ => name,
+    }
+}
+
+fn words(out: &mut String, kind: &Kind, field: &Field) {
+    let name = words_name(kind, field);
+    let _ = writeln!(
+        out,
+        "\n/// The words of `{}`.\npublic enum {name}: BigipModel.Word {{",
+        field.label
+    );
+    let cases: Vec<(String, &str)> = field
+        .words
+        .known
+        .iter()
+        .map(|word| (case_name(word), &**word))
+        .collect();
+    for (case, word) in &cases {
+        let _ = writeln!(out, "/// `{word}`\ncase {case}");
+    }
+    out.push_str(
+        "/// A word that this version does not know.\ncase unrecognised(Swift.String)\n\n\
+         public init(_ text: Swift.String) {\nswitch text {\n",
+    );
+    for (case, word) in &cases {
+        let _ = writeln!(out, "case \"{word}\": self = .{case}");
+    }
+    out.push_str(
+        "default: self = .unrecognised(text)\n}\n}\n\npublic var text: Swift.String {\nswitch self {\n",
+    );
+    for (case, word) in &cases {
+        let _ = writeln!(out, "case .{case}: \"{word}\"");
+    }
+    out.push_str(
+        "case .unrecognised(let text): text\n}\n}\n\npublic var isKnown: Swift.Bool {\n\
+         if case .unrecognised = self { false } else { true }\n}\n}\n",
+    );
+}
+
 fn module_file(interface: &Interface, module: &Module) -> String {
     let name = module.name(SWIFT);
     let mut out = String::from(HEADER);
     let _ = write!(
         out,
-        "import BigipAdaptor\nimport BigipErrors\n\n\
-         /// The kinds of the module `{}`: a struct that reads each kind from an observation, and an\n\
-         /// edit struct for each kind that the library can manage.\n\
-         public enum {name} {{}}\n\nextension {name} {{\n",
+        "import BigipAdaptor\nimport BigipErrors\nimport BigipSecret\nimport Foundation\n\n\
+         /// The kinds of the module `{}`: a struct for the objects of each kind, and an edit struct\n\
+         /// for each kind that the library can manage.\n\
+         public enum {name} {{\n    static let kinds: [any BigipModel.TypedObject.Type] = [\n",
         module.name
     );
+    for kind in &module.kinds {
+        let _ = writeln!(out, "{}.self,", kind.class(SWIFT));
+    }
+    let _ = write!(out, "]\n}}\n\nextension {name} {{\n");
     for (index, kind) in module.kinds.iter().enumerate() {
         if index > 0 {
             out.push('\n');
@@ -148,96 +208,274 @@ fn module_file(interface: &Interface, module: &Module) -> String {
     out
 }
 
+fn getter(out: &mut String, doc_: &str, name: &str, result: &str, body: &str) {
+    let _ = write!(
+        out,
+        "\n{}        public var {name}: {result} {{\n            \
+         get throws({ERROR}) {{ try {body} }}\n        }}\n",
+        doc(doc_)
+    );
+}
+
 fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     let class = kind.class(SWIFT);
-    let path = full(kind, "");
     out.push_str(&doc(&kind.doc()));
+    let (protocol, edit) = if kind.access == Access::Manage {
+        (
+            "Editable",
+            format!("public typealias Edit = {}\n", full(kind, "Edit")),
+        )
+    } else {
+        ("TypedObject", String::new())
+    };
     let _ = writeln!(
         out,
-        "    public struct {class}: BigipModel.ModelObject {{\n        \
+        "    public struct {class}: BigipModel.{protocol} {{\n{edit}        \
+         public typealias Object = Self\n        \
          public static let kind = \"{}\"\n        \
          public static let access = BigipModel.KindAccess.{}\n        \
+         public let view: BigipAdaptor.View\n        \
          public let observation: BigipAdaptor.Observation\n\n        \
-         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.\n        \
-         public init(_ observation: BigipAdaptor.Observation) throws({ERROR}) {{\n            \
-         try BigipModel._Read.check(observation, Self.kind, \"{path}\")\n            \
-         self.observation = observation\n        }}\n\n        \
-         init(unchecked observation: BigipAdaptor.Observation) {{\n            \
-         self.observation = observation\n        }}",
+         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {{\n            \
+         self.view = view\n            self.observation = observation\n        }}",
         kind.id,
         kind.access.as_str()
     );
     for field in &kind.fields {
-        let name = field.name(SWIFT);
-        out.push('\n');
-        out.push_str(&doc(&field.doc()));
-        if field.form == Form::Parts {
-            let Some(part) = part(interface, field) else {
-                continue;
-            };
-            let part = full(part, "");
-            let _ = writeln!(
+        property(out, interface, kind, field);
+    }
+    match &*kind.id {
+        "sys/file/ssl-cert" => {
+            let _ = write!(
                 out,
-                "        public var {name}: [Swift.String: {part}] {{\n            \
-                 BigipModel._Read.parts(observation, {part}.kind, {part}.init(unchecked:))\n        }}"
+                "\n/// Whether a key belongs to this certificate: both have the same public key. It throws if the\n\
+                 /// source does not give one of the two public keys, such as for a key with a passphrase.\n\
+                 public func matches(_ key: BigipModel.Sys.FileSslKey) throws({ERROR}) -> Swift.Bool {{\n\
+                 try _isPair(key)\n}}\n"
             );
-            continue;
         }
-        let (value, helper) = read_type(field.form);
-        let _ = writeln!(
-            out,
-            "        public var {name}: {value}? {{\n            \
-             get throws({ERROR}) {{ try BigipModel._Read.{helper}(observation, Self.kind, \"{}\") }}\n        }}",
-            field.id
-        );
+        "ltm/pool/members" => out.push_str(
+            "\n/// The address and the port of the member, or nil if the source does not give its address.\n\
+             public var endpoint: BigipModel.Endpoint? { _memberEndpoint() }\n",
+        ),
+        _ => {}
+    }
+    for field in kind.fields.iter().filter(|f| f.has_words()) {
+        words(out, kind, field);
     }
     out.push_str("    }\n");
 }
 
+fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field) {
+    let name = field.name(SWIFT);
+    let base = name.strip_suffix('_').unwrap_or(&name).to_owned();
+    let id = &field.id;
+    let text = field.doc();
+    let to = target(interface, field);
+    let any = || ANY.to_owned();
+    let parts = |out: &mut String, name: &str, text: &str| {
+        if let Some(part) = part(interface, field) {
+            let result = format!("BigipModel.Parts<{}>", full(part, ""));
+            getter(out, text, name, &result, &format!("_parts(\"{id}\")"));
+        }
+    };
+    let (value, reader) = match field.shape() {
+        Shape::Text => ("Swift.String".into(), "_text"),
+        Shape::Integer => ("Swift.Int".into(), "_integer"),
+        Shape::IntegerOrWord => ("BigipModel.NumberOrWord".into(), "_number"),
+        Shape::Flag | Shape::Switch(..) => ("Swift.Bool".into(), "_flag"),
+        Shape::Words => (words_name(kind, field), "_word"),
+        Shape::List(item) => (
+            format!("[{}]", item_type(field, item, &words_name(kind, field))),
+            match item {
+                Item::Text if field.has_words() => "_words",
+                Item::Text => "_texts",
+                Item::Integer => "_numbers",
+                Item::Address | Item::Network => "_values",
+            },
+        ),
+        Shape::Time => ("Foundation.Date".into(), "_time"),
+        Shape::Address => ("BigipModel.Address".into(), "_address"),
+        Shape::Endpoint => ("BigipModel.Endpoint".into(), "_endpoint"),
+        Shape::Network => ("BigipModel.IPNetwork".into(), "_network"),
+        Shape::Monitors => ("BigipModel.MonitorRule".into(), "_monitors"),
+        Shape::LinkOrWord => (
+            format!("BigipModel.LinkOrWord<{}>", to.unwrap_or_else(any)),
+            "_linkOrWord",
+        ),
+        Shape::Link => {
+            let to = to.unwrap_or_else(any);
+            let result = if to == ANY {
+                format!("({to})?")
+            } else {
+                format!("{to}?")
+            };
+            getter(out, &text, &name, &result, &format!("{base}Link?.target"));
+            getter(
+                out,
+                &format!(
+                    "The link of `{base}`, with the name of its target. It does not follow the link."
+                ),
+                &format!("{base}Link"),
+                &format!("BigipModel.Link<{to}>?"),
+                &format!("_link(\"{id}\")"),
+            );
+            return;
+        }
+        Shape::Links | Shape::Attachments => {
+            let (to, argument) = if let Some(through) = field.through.as_deref() {
+                // The entries are named after the targets of their link.
+                let entry = part(interface, field);
+                let link = entry.and_then(|entry| entry.fields.iter().find(|f| *f.id == *through));
+                (
+                    link.and_then(|link| target(interface, link)),
+                    format!(", through: \"{through}\""),
+                )
+            } else {
+                (to, String::new())
+            };
+            let result = format!("BigipModel.Links<{}>", to.unwrap_or_else(any));
+            getter(
+                out,
+                &text,
+                &name,
+                &result,
+                &format!("_links(\"{id}\"{argument})"),
+            );
+            if field.through.is_some() {
+                let text = format!("The links of `{base}` with the settings of each.");
+                parts(out, &format!("{base}Entries"), &text);
+            }
+            return;
+        }
+        Shape::Parts => return parts(out, &name, &text),
+    };
+    getter(
+        out,
+        &text,
+        &name,
+        &format!("{value}?"),
+        &format!("{reader}(\"{id}\")"),
+    );
+}
+
+/// The type of an item of a list. An item that does not fit stays text.
+fn item_type(field: &Field, item: Item, words: &str) -> String {
+    match item {
+        Item::Text if field.has_words() => words.to_owned(),
+        Item::Text => "Swift.String".into(),
+        Item::Integer => "BigipModel.NumberOrWord".into(),
+        Item::Address => "BigipModel.ValueOrText<BigipModel.Address>".into(),
+        Item::Network => "BigipModel.ValueOrText<BigipModel.IPNetwork>".into(),
+    }
+}
+
+/// The type that an edit takes, and the arguments of `_set`.
+fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String) {
+    let plain = |value: &str| (value.to_owned(), "newValue".to_owned());
+    if field.secret {
+        return plain("BigipSecret.SecretToken");
+    }
+    let to = target(interface, field);
+    let kinds = || {
+        let kinds: Vec<String> = field.to.iter().map(|kind| format!("\"{kind}\"")).collect();
+        format!("[{}]", kinds.join(", "))
+    };
+    match field.shape() {
+        Shape::Text | Shape::Parts | Shape::Attachments => plain("Swift.String"),
+        Shape::Integer => plain("Swift.Int"),
+        Shape::IntegerOrWord => plain("BigipModel.NumberOrWord"),
+        Shape::Flag => plain("Swift.Bool"),
+        Shape::Switch(on, off) => (
+            "Swift.Bool".into(),
+            format!("newValue, \"{on}\", \"{off}\""),
+        ),
+        Shape::Words => (
+            format!("{}.{}", full(kind, ""), words_name(kind, field)),
+            if field.words.closed {
+                "word: newValue".into()
+            } else {
+                "newValue?.text".into()
+            },
+        ),
+        Shape::List(item) => {
+            let words = format!("{}.{}", full(kind, ""), words_name(kind, field));
+            let value = match item {
+                Item::Text if field.has_words() && field.words.closed => "words: newValue",
+                Item::Text if field.has_words() => "newValue?.map(\\.text)",
+                _ => "newValue",
+            };
+            (
+                format!("[{}]", item_type(field, item, &words)),
+                value.into(),
+            )
+        }
+        Shape::Time => plain("Foundation.Date"),
+        Shape::Address => plain("BigipModel.Address"),
+        Shape::Endpoint => plain("BigipModel.Endpoint"),
+        Shape::Network => plain("BigipModel.IPNetwork"),
+        Shape::Monitors => plain("BigipModel.MonitorRule"),
+        Shape::LinkOrWord if to.is_some() => plain(&format!(
+            "BigipModel.NamedOrWord<{}>",
+            to.unwrap_or_default()
+        )),
+        Shape::Link | Shape::LinkOrWord => match to {
+            Some(to) => (
+                format!("(any BigipModel.Named<{to}>)"),
+                "link: newValue".into(),
+            ),
+            None => (
+                "(any BigipModel.Target)".into(),
+                format!("target: newValue, {}", kinds()),
+            ),
+        },
+        Shape::Links => match to {
+            Some(to) => (
+                format!("[any BigipModel.Named<{to}>]"),
+                "links: newValue".into(),
+            ),
+            None => (
+                "[any BigipModel.Target]".into(),
+                format!("targets: newValue, {}", kinds()),
+            ),
+        },
+    }
+}
+
 fn edit_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     let class = kind.class(SWIFT);
-    let path = full(kind, "Edit");
     let _ = writeln!(
         out,
-        "    /// The changes to one `{}` in a transaction. Each `set` sets a field, and each `clear`\n    \
-         /// function gives a field back its default. No I/O.\n    \
+        "    /// The changes to one `{id}`. A property sets a field, and nil gives it its default.\n    \
          public struct {class}Edit: BigipModel.ModelEdit {{\n        \
-         public static let kind = \"{}\"\n        \
-         public let _target: BigipModel.EditTarget\n\n        \
-         /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.\n        \
-         public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws({ERROR}) {{\n            \
-         _target = try BigipModel.EditTarget(transaction, key, Self.kind, \"{path}\")\n        }}\n\n        \
-         public init(_target: BigipModel.EditTarget) {{\n            self._target = _target\n        }}",
-        kind.id, kind.id
+         public static let kind = \"{id}\"\n        \
+         public let _changes: BigipModel.Changes\n\n        \
+         public init(_changes: BigipModel.Changes) {{ self._changes = _changes }}",
+        id = kind.id
     );
     for field in kind.fields.iter().filter(|f| f.editable()) {
         let name = field.name(SWIFT);
-        out.push('\n');
-        if field.form == Form::Parts {
+        if matches!(field.shape(), Shape::Parts | Shape::Attachments) {
             let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
                 continue;
             };
             let part = full(part, "Edit");
-            let _ = writeln!(
+            let _ = write!(
                 out,
-                "        /// The edits of the parts of `{}`, by name.\n        \
-                 public var {name}: BigipModel.PartsEdit<{part}> {{ BigipModel.PartsEdit(_target, \"{}\") }}",
-                field.id, field.id
+                "\n        /// The edits of the parts of `{id}`, by name.\n        \
+                 public var {name}: BigipModel.PartsEdit<{part}> {{ BigipModel.PartsEdit(owner: _changes, field: \"{id}\") }}\n",
+                id = field.id
             );
             continue;
         }
-        let (value, data) = edit_type(field.form);
-        let _ = writeln!(
+        let (value, arguments) = setting(interface, kind, field);
+        let _ = write!(
             out,
-            "        /// Sets `{}`.\n        \
-             public func set({name} value: {value}) throws({ERROR}) {{ try _target.set(\"{}\", {data}) }}\n        \
-             /// Gives `{}` back its default.\n        \
-             public func {}() throws({ERROR}) {{ try _target.clear(\"{}\") }}",
-            field.label,
-            field.id,
-            field.label,
-            field.clear_name(SWIFT),
-            field.id
+            "\n{}        public var {name}: {value}? {{\n            \
+             get {{ _get(\"{id}\") }}\n            \
+             nonmutating set {{ _set(\"{id}\", {arguments}) }}\n        }}\n",
+            doc(&field.doc()),
+            id = field.id,
         );
     }
     out.push_str("    }\n");
@@ -249,12 +487,13 @@ mod tests {
 
     use bigip_control_generator::Interface;
 
-    /// The text without what swift-format changes: spaces, line breaks and the
-    /// slashes of a comment that it wraps.
+    /// The text without what swift-format changes: spaces, line breaks, the
+    /// slashes of a comment that it wraps, and the last comma of an array.
     fn plain(text: &str) -> String {
         text.chars()
             .filter(|c| !c.is_whitespace() && *c != '/')
-            .collect()
+            .collect::<String>()
+            .replace(",]", "]")
     }
 
     /// The test `the_swift_sources_are_current` needs the swift-format of Xcode,
@@ -285,7 +524,8 @@ mod tests {
         for entry in fs::read_dir(&folder).unwrap() {
             let name = entry.unwrap().file_name();
             assert!(
-                name == "Kinds.swift" || files.contains_key(Path::new(&name)),
+                super::BASE.contains(&&*name.to_string_lossy())
+                    || files.contains_key(Path::new(&name)),
                 "{} is not a generated file",
                 name.display()
             );

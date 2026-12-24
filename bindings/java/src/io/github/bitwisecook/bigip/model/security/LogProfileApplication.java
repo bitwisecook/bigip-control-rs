@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,8 @@ import java.util.Optional;
  *
  * <p>Kind <code>security/log/profile/application</code>. Access: read.
  */
-public final class LogProfileApplication extends TypedObject {
+public final class LogProfileApplication extends TypedObject
+        implements Named<LogProfileApplication> {
     /** The kind. */
     public static final String KIND = "security/log/profile/application";
 
@@ -26,30 +27,22 @@ public final class LogProfileApplication extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogProfileApplication(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, LogProfileApplication> allIn(View view) {
-        return all(view, KIND, LogProfileApplication::new);
+    public LogProfileApplication(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -58,8 +51,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * facility. Default: <code>local0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> facility() {
         return readText("facility");
@@ -68,8 +62,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * guarantee-logging. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> guaranteeLogging() {
         return readText("guarantee-logging");
@@ -78,8 +73,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * guarantee-response-logging. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> guaranteeResponseLogging() {
         return readText("guarantee-response-logging");
@@ -88,8 +84,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * local-storage. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> localStorage() {
         return readText("local-storage");
@@ -98,8 +95,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * logic-operation. Default: <code>or</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> logicOperation() {
         return readText("logic-operation");
@@ -108,8 +106,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * maximum-entry-length. Default: <code>2k</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maximumEntryLength() {
         return readText("maximum-entry-length");
@@ -118,8 +117,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * maximum-header-size. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maximumHeaderSize() {
         return readText("maximum-header-size");
@@ -128,8 +128,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * maximum-query-size. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maximumQuerySize() {
         return readText("maximum-query-size");
@@ -138,8 +139,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * maximum-request-size. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maximumRequestSize() {
         return readText("maximum-request-size");
@@ -148,8 +150,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * protocol. Default: <code>tcp</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> protocol() {
         return readText("protocol");
@@ -158,8 +161,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * remote-storage. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> remoteStorage() {
         return readText("remote-storage");
@@ -168,8 +172,9 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * report-anomalies. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> reportAnomalies() {
         return readText("report-anomalies");
@@ -178,10 +183,55 @@ public final class LogProfileApplication extends TypedObject {
     /**
      * response-logging. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> responseLogging() {
         return readText("response-logging");
+    }
+
+    /**
+     * filter-gui-config-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterGuiConfigLevel() {
+        return readText("filter-gui-config-level");
+    }
+
+    /**
+     * gui-config-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> guiConfigLevel() {
+        return readText("gui-config-level");
+    }
+
+    /**
+     * logger-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> loggerType() {
+        return readText("logger-type");
+    }
+
+    /**
+     * report-challenge-failure-messages.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> reportChallengeFailureMessages() {
+        return readText("report-challenge-failure-messages");
     }
 }

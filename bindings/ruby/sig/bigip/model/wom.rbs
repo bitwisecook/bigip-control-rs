@@ -65,12 +65,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # disk-cache-size. Default: <tt>0</tt>.
         def disk_cache_size: () -> Integer?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # max-endpoint-count. Default: <tt>1</tt>.
         def max_endpoint_count: () -> Integer?
@@ -208,6 +210,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileIsessionLinks
+
         # adaptive-compression. Default: <tt>enabled</tt>.
         def adaptive_compression: () -> String?
 
@@ -218,7 +223,7 @@ module BigIP
         def compression: () -> String?
 
         # compression-codecs.
-        def compression_codecs: () -> String?
+        def compression_codecs: () -> Array[String]?
 
         # data-encryption. Default: <tt>disabled</tt>.
         def data_encryption: () -> String?
@@ -227,7 +232,7 @@ module BigIP
         def deduplication: () -> String?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Wom::ProfileIsession)?
 
         # deflate-compression-level. Default: <tt>1</tt>.
         def deflate_compression_level: () -> Integer?
@@ -249,6 +254,11 @@ module BigIP
 
         # target-virtual. Default: <tt>virtual-match-all</tt>.
         def target_virtual: () -> String?
+      end
+
+      # The state of each link of a <tt>wom/profile/isession</tt>.
+      class ProfileIsessionLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wom::ProfileIsession]
       end
 
       # wom/profile/mapi.

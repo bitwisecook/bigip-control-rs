@@ -32,6 +32,12 @@ wait_body(void *data)
                                               (char **) &self->out, &self->error);
         break;
     }
+    case OP_IDENTITY:
+        self->result = bigip_device_identity(self->a, call, (char **) &self->out, &self->error);
+        break;
+    case OP_ACCESS:
+        self->result = bigip_device_access(self->a, call, (char **) &self->out, &self->error);
+        break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(self->subject, call, &self->error);
         break;
@@ -99,7 +105,7 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: case OP_INVOKE: bigip_text_free(out); break;
+    case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;

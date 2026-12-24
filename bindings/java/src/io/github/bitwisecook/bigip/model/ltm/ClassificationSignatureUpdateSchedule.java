@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,8 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/classification/signature-update-schedule</code>. Access: read.
  */
-public final class ClassificationSignatureUpdateSchedule extends TypedObject {
+public final class ClassificationSignatureUpdateSchedule extends TypedObject
+        implements Named<ClassificationSignatureUpdateSchedule> {
     /** The kind. */
     public static final String KIND = "ltm/classification/signature-update-schedule";
 
@@ -26,30 +27,22 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationSignatureUpdateSchedule(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ClassificationSignatureUpdateSchedule> allIn(View view) {
-        return all(view, KIND, ClassificationSignatureUpdateSchedule::new);
+    public ClassificationSignatureUpdateSchedule(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * auto-update-disabled. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoUpdateDisabled() {
         return readFlag("auto-update-disabled");
@@ -58,8 +51,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
     /**
      * auto-update-enabled. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> autoUpdateEnabled() {
         return readFlag("auto-update-enabled");
@@ -68,8 +62,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
     /**
      * auto-update-interval. Default: <code>weekly</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoUpdateInterval() {
         return readText("auto-update-interval");
@@ -78,8 +73,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");

@@ -63,6 +63,7 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
                 "expected a local DO Device declaration with a schema version and an optional Common tenant",
             )
         })?;
+        check_types(desired)?;
         let mut previous = match self.onboarding_get(call, LATEST) {
             Ok(reply) => named_history(&reply),
             // An older or uninitialised service may not expose a last task.
@@ -694,7 +695,15 @@ fn reviewed_scope(document: &Json) -> Result<Json, Problem> {
             "a journalled DO deployment must be asynchronous and cannot use a webhook or dry run",
         ));
     }
+    check_types(document)?;
     Ok(json!({"schema": document["schemaVersion"], "entries": scope_json(&scope)}))
+}
+
+/// Refuses a known property with a value of a wrong type. A property that the
+/// types do not know stays for the check of DO.
+fn check_types(document: &Json) -> Result<(), Problem> {
+    bigip_application::onboarding::check(document)
+        .map_err(|invalid| invalid_document(&invalid.to_string()))
 }
 
 /// Makes a deployment from a reviewed declaration and a versioned secret

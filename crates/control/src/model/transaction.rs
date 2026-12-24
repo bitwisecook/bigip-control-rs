@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -29,5 +29,5 @@ read_kind! {
     /// transaction/commands.
     ///
     /// Kind `transaction/commands`. Access: refer.
-    Commands, "transaction/commands", Refer
+    Command, "transaction/commands", Refer
 }

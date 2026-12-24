@@ -5,8 +5,8 @@
 
 import { block, native } from "../adaptor/call.mjs";
 import type { OutcomeHandle, RawOutcome, RawRun, RunHandle } from "../adaptor/host.mjs";
-import { OutcomeFacts, statusOf } from "../adaptor/run.mjs";
-import type { RunStatus, SyncOptions } from "../adaptor/run.mjs";
+import { DECISION, OutcomeFacts, decisionOf, reviewOf, statusOf } from "../adaptor/run.mjs";
+import type { RunDecision, RunReview, RunStatus, SyncOptions } from "../adaptor/run.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 
 export let runOf: (raw: RawRun) => Run;
@@ -38,6 +38,26 @@ export class Run {
   /** Asks the core to stop the run at the next safe point. */
   stop(options?: SyncOptions): RunStatus {
     return block(options, (sync, call) => native().runStop(sync, call, this.#handle), statusOf);
+  }
+
+  /**
+   * Reads what the device shows for a run in doubt that no later read can settle: a change of an iApp service or an
+   * iApps LX block whose answer was lost. It changes nothing on the device. Another run is refused with
+   * `bigip.run.not-closable`: call `outcome`.
+   */
+  review(options?: SyncOptions): RunReview {
+    return block(options, (sync, call) => native().runReview(sync, call, this.#handle), reviewOf);
+  }
+
+  /**
+   * Ends a run in doubt after a review. The run no longer holds the device and is never sent again. Its state stays
+   * `in-doubt`, because the result is still not known. The device stays as it is, and an object that the run made gets
+   * no owner: `device.adopt` gives it one. It is refused with `bigip.preview.changed` if the device shows something
+   * else than the review, and with `bigip.lock.held` before `closeAfter`.
+   */
+  close(review: Pick<RunReview, "digest">, options: RunDecision & SyncOptions): RunStatus {
+    const decision = decisionOf(review, options);
+    return block(options, (sync, call) => native().runClose(sync, call, this.#handle, ...decision), statusOf, DECISION);
   }
 }
 

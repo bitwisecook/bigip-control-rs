@@ -222,24 +222,30 @@ impl Schema {
     /// Each link of a document, in the order of the document.
     #[must_use]
     pub fn links(&self, document: &Value) -> Vec<Link> {
-        self.walk(document).links
+        self.links_as(&self.root, document)
+    }
+
+    /// The same for a document of another type, such as [`Schema::root_of`].
+    #[must_use]
+    pub fn links_as(&self, root: &Shape, document: &Value) -> Vec<Link> {
+        self.walk(root, document).links
     }
 
     /// Each native object of a document. The types and the links of its
     /// properties are those of its kind.
     #[must_use]
     pub fn natives(&self, document: &Value) -> Vec<Native> {
-        self.walk(document).natives
+        self.walk(&self.root, document).natives
     }
 
-    fn walk(&self, document: &Value) -> Found {
+    fn walk(&self, root: &Shape, document: &Value) -> Found {
         let mut found = Found::default();
         let mut place = Place {
             root: document,
             rules: &self.names,
             names: Vec::new(),
         };
-        self.follow(&self.root, document, &mut place, &mut found);
+        self.follow(root, document, &mut place, &mut found);
         found
     }
 

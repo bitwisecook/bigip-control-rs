@@ -144,7 +144,7 @@ export class Zone extends $kinds.KindObject<
   static readonly KIND: "zonerunner/zone";
   static readonly ACCESS: "manage";
   /** Zone type. Default: `master`. Only a replacement of the object changes it. */
-  get type(): string | null;
+  get type(): $kinds.Word<"master"> | null;
   /** Clients that can send a dynamic update. */
   get allowUpdate(): string | null;
   /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it. */
@@ -158,7 +158,7 @@ export class Zone extends $kinds.KindObject<
 /** The fields of `zonerunner/zone` that an edit can set. */
 export interface ZoneFields {
   /** Zone type. Default: `master`. Only a replacement of the object changes it. */
-  type?: string;
+  type?: $kinds.Word<"master">;
   /** Clients that can send a dynamic update. */
   allowUpdate?: string;
   /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it. */

@@ -77,9 +77,9 @@ static void print_virtual(const bigip_device *device, const char *folder) {
     bigip_ltm_pool pool;
     if (!bigip_ltm_pool_of(object(device, view, BIGIP_LTM_POOL_KIND, pool_name), &pool)) stop(pool_name);
     const char *member_name;
-    bigip_ltm_pool_members member;
+    bigip_ltm_pool_member member;
     for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, &member_name, &member);) {
-        printf("%s %s\n", member_name, text(bigip_ltm_pool_members_get_node(member, &value), &value));
+        printf("%s %s\n", member_name, text(bigip_ltm_pool_member_get_node(member, &value), &value));
     }
     char *problem = NULL;
     const bigip_monitor_policy *policy =

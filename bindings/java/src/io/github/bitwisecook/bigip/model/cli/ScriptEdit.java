@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.cli;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>cli/script</code> in a transaction. A setter sets a field, and a <code>
@@ -21,11 +21,10 @@ public final class ScriptEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ScriptEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ScriptEdit(Draft tx, Named<Script> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,154 +41,231 @@ public final class ScriptEdit extends Edit {
     /**
      * Sets: Definition.
      *
-     * @param value the value. Null is refused: call <code>clearDefinition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefinition(String value) {
-        change("code", value, "clearDefinition");
+    public ScriptEdit setDefinition(String value) {
+        change("code", value);
+        return this;
     }
 
-    /** Clears <code>definition</code>: the field takes its default. */
-    public void clearDefinition() {
+    /**
+     * Clears <code>definition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearDefinition() {
         clearField("code");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ScriptEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Signature is not checked. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIgnoreVerification(String value) {
-        change("ignore-verification", value, "clearIgnoreVerification");
+    public ScriptEdit setIgnoreVerification(boolean value) {
+        change("ignore-verification", value ? "true" : "false");
+        return this;
     }
 
-    /** Clears <code>ignore-verification</code>: the field takes its default. */
-    public void clearIgnoreVerification() {
+    /**
+     * Clears <code>ignore-verification</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearIgnoreVerification() {
         clearField("ignore-verification");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ScriptEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ScriptEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: proc.
      *
-     * @param value the value. Null is refused: call <code>clearProc</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setProc(String value) {
-        change("proc", value, "clearProc");
+    public ScriptEdit setProc(String value) {
+        change("proc", value);
+        return this;
     }
 
-    /** Clears <code>proc</code>: the field takes its default. */
-    public void clearProc() {
+    /**
+     * Clears <code>proc</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearProc() {
         clearField("proc");
+        return this;
     }
 
     /**
      * Sets: public-cert.
      *
-     * @param value the value. Null is refused: call <code>clearPublicCert</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPublicCert(String value) {
-        change("public-cert", value, "clearPublicCert");
+    public ScriptEdit setPublicCert(String value) {
+        change("public-cert", value);
+        return this;
     }
 
-    /** Clears <code>public-cert</code>: the field takes its default. */
-    public void clearPublicCert() {
+    /**
+     * Clears <code>public-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearPublicCert() {
         clearField("public-cert");
+        return this;
     }
 
     /**
      * Sets: script-checksum.
      *
-     * @param value the value. Null is refused: call <code>clearScriptChecksum</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setScriptChecksum(String value) {
-        change("script-checksum", value, "clearScriptChecksum");
+    public ScriptEdit setScriptChecksum(String value) {
+        change("script-checksum", value);
+        return this;
     }
 
-    /** Clears <code>script-checksum</code>: the field takes its default. */
-    public void clearScriptChecksum() {
+    /**
+     * Clears <code>script-checksum</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearScriptChecksum() {
         clearField("script-checksum");
+        return this;
     }
 
     /**
      * Sets: script-signature.
      *
-     * @param value the value. Null is refused: call <code>clearScriptSignature</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setScriptSignature(String value) {
-        change("script-signature", value, "clearScriptSignature");
+    public ScriptEdit setScriptSignature(String value) {
+        change("script-signature", value);
+        return this;
     }
 
-    /** Clears <code>script-signature</code>: the field takes its default. */
-    public void clearScriptSignature() {
+    /**
+     * Clears <code>script-signature</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearScriptSignature() {
         clearField("script-signature");
+        return this;
     }
 
     /**
      * Sets: signing-action. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSigningAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSigningAction(String value) {
-        change("signing-action", value, "clearSigningAction");
+    public ScriptEdit setSigningAction(String value) {
+        change("signing-action", value);
+        return this;
     }
 
-    /** Clears <code>signing-action</code>: the field takes its default. */
-    public void clearSigningAction() {
+    /**
+     * Clears <code>signing-action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearSigningAction() {
         clearField("signing-action");
+        return this;
     }
 
     /**
      * Sets: signing-key.
      *
-     * @param value the value. Null is refused: call <code>clearSigningKey</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSigningKey(String value) {
-        change("signing-key", value, "clearSigningKey");
+    public ScriptEdit setSigningKey(Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
+        change("signing-key", value);
+        return this;
     }
 
-    /** Clears <code>signing-key</code>: the field takes its default. */
-    public void clearSigningKey() {
+    /**
+     * Clears <code>signing-key</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ScriptEdit clearSigningKey() {
         clearField("signing-key");
+        return this;
     }
 }

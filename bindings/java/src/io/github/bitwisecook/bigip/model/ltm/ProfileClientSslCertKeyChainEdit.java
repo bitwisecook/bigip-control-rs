@@ -6,8 +6,9 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.secret.SecretToken;
 
 /**
  * The changes to one <code>ltm/profile/client-ssl/cert-key-chain</code> in a transaction. A setter
@@ -21,11 +22,10 @@ public final class ProfileClientSslCertKeyChainEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileClientSslCertKeyChainEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileClientSslCertKeyChainEdit(Draft tx, Named<ProfileClientSslCertKeyChain> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,70 +42,108 @@ public final class ProfileClientSslCertKeyChainEdit extends Edit {
     /**
      * Sets: cert.
      *
-     * @param value the value. Null is refused: call <code>clearCert</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCert(String value) {
-        change("cert", value, "clearCert");
+    public ProfileClientSslCertKeyChainEdit setCert(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
+        change("cert", value);
+        return this;
     }
 
-    /** Clears <code>cert</code>: the field takes its default. */
-    public void clearCert() {
+    /**
+     * Clears <code>cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslCertKeyChainEdit clearCert() {
         clearField("cert");
+        return this;
     }
 
     /**
      * Sets: key.
      *
-     * @param value the value. Null is refused: call <code>clearKey</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setKeyValue(String value) {
-        change("key", value, "clearKey");
+    public ProfileClientSslCertKeyChainEdit setKey(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
+        change("key", value);
+        return this;
     }
 
-    /** Clears <code>key</code>: the field takes its default. */
-    public void clearKey() {
+    /**
+     * Clears <code>key</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslCertKeyChainEdit clearKey() {
         clearField("key");
+        return this;
     }
 
     /**
      * Sets: chain. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearChain</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setChain(String value) {
-        change("chain", value, "clearChain");
+    public ProfileClientSslCertKeyChainEdit setChain(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
+        change("chain", value);
+        return this;
     }
 
-    /** Clears <code>chain</code>: the field takes its default. */
-    public void clearChain() {
+    /**
+     * Clears <code>chain</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslCertKeyChainEdit clearChain() {
         clearField("chain");
+        return this;
     }
 
     /**
      * Sets: passphrase.
      *
-     * @param value the value. Null is refused: call <code>clearPassphrase</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPassphrase(String value) {
-        change("passphrase", value, "clearPassphrase");
+    public ProfileClientSslCertKeyChainEdit setPassphrase(SecretToken value) {
+        change("passphrase", value);
+        return this;
     }
 
-    /** Clears <code>passphrase</code>: the field takes its default. */
-    public void clearPassphrase() {
+    /**
+     * Clears <code>passphrase</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslCertKeyChainEdit clearPassphrase() {
         clearField("passphrase");
+        return this;
     }
 
     /**
      * Sets: usage. Default: <code>SERVER</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearUsage</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUsage(String value) {
-        change("usage", value, "clearUsage");
+    public ProfileClientSslCertKeyChainEdit setUsage(String value) {
+        change("usage", value);
+        return this;
     }
 
-    /** Clears <code>usage</code>: the field takes its default. */
-    public void clearUsage() {
+    /**
+     * Clears <code>usage</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileClientSslCertKeyChainEdit clearUsage() {
         clearField("usage");
+        return this;
     }
 }

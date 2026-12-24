@@ -161,6 +161,7 @@ impl DifferenceHandle {
 
 /// A loaded view. It never changes, and access does no I/O.
 pub struct ViewHandle {
+    refused: Vec<CString>,
     authority: CString,
     observations: Vec<ObservationHandle>,
     differences: Vec<DifferenceHandle>,
@@ -187,8 +188,21 @@ impl ViewHandle {
                 .map(ObservationHandle::new)
                 .collect(),
             view: view.clone(),
+            refused: view.refused().keys().map(|k| text(&k.path())).collect(),
         }
     }
+}
+
+/// The number of kinds that the device refused in a partial load.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_refused_count(view: Option<&ViewHandle>) -> usize {
+    view.map_or(0, |view| view.refused.len())
+}
+
+/// One kind that the device refused, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_refused_at(view: Option<&ViewHandle>, index: usize) -> *const c_char {
+    borrowed(view.and_then(|view| view.refused.get(index)))
 }
 
 /// Frees a view and everything that it lent. NULL is safe.

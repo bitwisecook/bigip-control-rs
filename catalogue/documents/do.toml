@@ -1,0 +1,305 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# What the schema of Declarative Onboarding says only in words: which object a
+# name refers to, the unit of a number, and which text is a secret. The tool
+# tools/collect-document-schema.py joins it with the types of the schema. The
+# evidence is the description of each property in that schema, and for the links
+# also the example declarations of the same repository.
+
+# How a text names an object. `path` permits a full path. Each text that starts
+# with `/` can also point to another value of the document, such as
+# `/Common/internal-self/address`. The source is the declaration parser of DO.
+[names]
+partition = "Common"
+path = true
+pointer = true
+
+# `classes` are classes of the same document. `kinds` are objects of the device,
+# which the document does not make. `words` are texts that name no object.
+# `source = "description"` marks a link for which no example has the object.
+
+[[link]]
+paths = ["SelfIp.vlan", "Route.target"]
+classes = ["VLAN", "Tunnel"]
+kinds = ["net/vlan", "net/tunnels/tunnel"]
+
+[[link]]
+paths = ["RouteDomain.vlans[]", "FirewallPolicy.rules[].source.vlans[]"]
+classes = ["VLAN"]
+kinds = ["net/vlan"]
+
+[[link]]
+paths = ["SelfIp.enforcedFirewallPolicy", "SelfIp.stagedFirewallPolicy"]
+classes = ["FirewallPolicy"]
+kinds = ["security/firewall/policy"]
+
+[[link]]
+paths = ["RouteDomain.enforcedFirewallPolicy", "RouteDomain.stagedFirewallPolicy"]
+classes = ["FirewallPolicy"]
+kinds = ["security/firewall/policy"]
+source = "description"
+
+[[link]]
+paths = [
+    "FirewallPolicy.rules[].source.addressLists[]",
+    "FirewallPolicy.rules[].destination.addressLists[]",
+    "ManagementIpFirewall.rules[].source.addressLists[]",
+    "ManagementIpFirewall.rules[].destination.addressLists[]",
+]
+classes = ["FirewallAddressList", "NetAddressList"]
+kinds = ["security/firewall/address-list", "net/address-list"]
+
+[[link]]
+paths = [
+    "FirewallPolicy.rules[].source.portLists[]",
+    "FirewallPolicy.rules[].destination.portLists[]",
+    "ManagementIpFirewall.rules[].source.portLists[]",
+    "ManagementIpFirewall.rules[].destination.portLists[]",
+]
+classes = ["FirewallPortList", "NetPortList"]
+kinds = ["security/firewall/port-list", "net/port-list"]
+
+[[link]]
+paths = [
+    "RouteDomain.parent",
+    "RoutingPrefixList.routeDomain",
+    "RouteMap.routeDomain",
+    "RoutingBGP.routeDomain",
+]
+classes = ["RouteDomain"]
+kinds = ["net/route-domain"]
+
+[[link]]
+paths = ["DNS_Resolver.routeDomain"]
+classes = ["RouteDomain"]
+kinds = ["net/route-domain"]
+source = "description"
+
+[[link]]
+paths = ["RouteDomain.bandWidthControllerPolicy"]
+kinds = ["net/bwc/policy"]
+source = "description"
+
+[[link]]
+paths = ["RouteDomain.flowEvictionPolicy"]
+kinds = ["ltm/eviction-policy"]
+source = "description"
+
+[[link]]
+paths = ["RouteDomain.ipIntelligencePolicy"]
+kinds = ["security/ip-intelligence/policy"]
+source = "description"
+
+[[link]]
+paths = ["RouteDomain.securityNatPolicy"]
+kinds = ["security/nat/policy"]
+source = "description"
+
+[[link]]
+paths = ["RouteDomain.servicePolicy"]
+kinds = ["net/service-policy"]
+source = "description"
+
+[[link]]
+paths = ["SelfIp.trafficGroup", "MAC_Masquerade.trafficGroup"]
+classes = ["TrafficGroup"]
+kinds = ["cm/traffic-group"]
+source = "description"
+
+[[link]]
+paths = ["Tunnel.trafficGroup"]
+classes = ["TrafficGroup"]
+kinds = ["cm/traffic-group"]
+words = ["none"]
+source = "description"
+
+[[link]]
+paths = ["RouteMap.entries[].match.asPath"]
+classes = ["RoutingAsPath"]
+
+[[link]]
+paths = [
+    "RouteMap.entries[].match.ipv4.address.prefixList",
+    "RouteMap.entries[].match.ipv4.nextHop.prefixList",
+    "RouteMap.entries[].match.ipv6.address.prefixList",
+    "RouteMap.entries[].match.ipv6.nextHop.prefixList",
+]
+classes = ["RoutingPrefixList"]
+
+[[link]]
+paths = [
+    "RoutingBGP.addressFamilies[].redistributionList[].routeMap",
+    "RoutingBGP.peerGroups[].addressFamilies[].routeMap.in",
+    "RoutingBGP.peerGroups[].addressFamilies[].routeMap.out",
+]
+classes = ["RouteMap"]
+
+# The name of an entry in a list of the same object.
+[[link]]
+paths = ["RoutingBGP.neighbors[].peerGroup"]
+within = "RoutingBGP.peerGroups[].name"
+
+[[link]]
+paths = ["GSLBServer.dataCenter"]
+classes = ["GSLBDataCenter"]
+kinds = ["gtm/datacenter"]
+
+[[link]]
+paths = ["GSLBServer.proberPool"]
+classes = ["GSLBProberPool"]
+kinds = ["gtm/prober-pool"]
+
+[[link]]
+paths = ["GSLBDataCenter.proberPool"]
+classes = ["GSLBProberPool"]
+kinds = ["gtm/prober-pool"]
+source = "description"
+
+[[link]]
+paths = ["GSLBProberPool.members[].server"]
+classes = ["GSLBServer"]
+kinds = ["gtm/server"]
+
+[[link]]
+paths = ["GSLBServer.monitors[]"]
+classes = ["GSLBMonitor"]
+kinds = ["gtm/monitor/*"]
+
+[[link]]
+paths = ["GSLBServer.virtualServers[].monitors[]"]
+classes = ["GSLBMonitor"]
+kinds = ["gtm/monitor/*"]
+source = "description"
+
+[[link]]
+paths = ["GSLBMonitor.clientCertificate"]
+kinds = ["sys/file/ssl-cert"]
+source = "description"
+
+[[link]]
+paths = ["DeviceDOS.logPublisher"]
+kinds = ["sys/log-config/publisher"]
+source = "description"
+
+[[link]]
+paths = ["SecurityAnalytics.publisher"]
+kinds = ["sys/log-config/publisher"]
+words = ["none"]
+source = "description"
+
+[[link]]
+paths = ["SecurityAnalytics.smtpConfig"]
+kinds = ["sys/smtp-server"]
+source = "description"
+words = ["none"]
+
+# One name for the blocks that have the same properties in more than one place.
+[[block]]
+name = "FirewallRuleEnd"
+paths = [
+    "FirewallPolicy.rules[].destination",
+    "ManagementIpFirewall.rules[].source",
+    "ManagementIpFirewall.rules[].destination",
+]
+
+[[block]]
+name = "RouteMapPrefixMatch"
+paths = [
+    "RouteMap.entries[].match.ipv4.address",
+    "RouteMap.entries[].match.ipv4.nextHop",
+    "RouteMap.entries[].match.ipv6.address",
+    "RouteMap.entries[].match.ipv6.nextHop",
+]
+
+[[block]]
+name = "RouteMapFamilyMatch"
+paths = ["RouteMap.entries[].match.ipv4", "RouteMap.entries[].match.ipv6"]
+
+[[block]]
+name = "RadiusServer"
+paths = ["Authentication.radius.servers.primary", "Authentication.radius.servers.secondary"]
+
+[[block]]
+name = "CertificateSource"
+paths = ["Authentication.ldap.sslCaCert.certificate", "DeviceCertificate.certificate"]
+
+[[block]]
+name = "PrivateKeySource"
+paths = ["Authentication.ldap.sslCaCert.privateKey", "DeviceCertificate.privateKey"]
+
+[[block]]
+name = "PartitionAccess"
+paths = ["User.partitionAccess.Common", "User.partitionAccess.all-partitions"]
+
+[units]
+"seconds" = [
+    "Analytics.interval",
+    "Authentication.ldap.bindTimeout",
+    "Authentication.ldap.idleTimeout",
+    "Authentication.ldap.searchTimeout",
+    "DO.targetTimeout",
+    "DeviceDOS.dosDeviceVector[].blacklistDetectionSeconds",
+    "DeviceDOS.dosDeviceVector[].blacklistDuration",
+    "DeviceDOS.dosDeviceVector[].scrubbingDetectionSeconds",
+    "DeviceDOS.dosDeviceVector[].scrubbingDuration",
+    "DeviceDOS.dynamicSignatures.network.scrubberAdvertisementPeriod",
+    "GSLBGlobals.general.synchronizationTimeTolerance",
+    "GSLBGlobals.general.synchronizationTimeout",
+    "GSLBMonitor.interval",
+    "GSLBMonitor.probeTimeout",
+    "GSLBMonitor.timeout",
+    "HTTPD.authPamIdleTimeout",
+    "PasswordPolicy.lockoutDurationSeconds",
+    "RoutingBGP.gracefulRestart.restartTime",
+    "RoutingBGP.gracefulRestart.stalePathTime",
+    "SSHD.inactivityTimeout",
+    "SSHD.loginGraceTime",
+    "System.cliInactivityTimeout",
+    "System.consoleInactivityTimeout",
+    "TrafficControl.maxRejectRateTimeout",
+    "TrafficControl.portFindThresholdTimeout",
+    "VLAN.failsafeTimeout",
+]
+"days" = [
+    "PasswordPolicy.expirationWarningDays",
+    "PasswordPolicy.maxDurationDays",
+    "PasswordPolicy.minDurationDays",
+]
+"bytes" = ["DNS_Resolver.cacheSize"]
+"kilobytes" = ["Disk.applicationData", "GSLBServer.memoryLimit"]
+"bits per second" = ["GSLBServer.bpsLimit"]
+"packets per second" = ["GSLBServer.ppsLimit"]
+"percent" = ["GSLBServer.cpuUsageLimit"]
+
+# The name of an SNMP community is its secret, also as the name of the object.
+[secrets]
+names = ["SnmpCommunity"]
+paths = [
+    "Authentication.ldap.bindPassword",
+    "Authentication.ldap.sslCaCert.privateKey.base64",
+    "Authentication.radius.servers.primary.secret",
+    "Authentication.radius.servers.secondary.secret",
+    "Authentication.tacacs.secret",
+    "DO.targetPassphrase",
+    "DO.targetTokens.*",
+    "Device.Credentials[].password",
+    "Device.Credentials[].tokens.*",
+    "DeviceCertificate.privateKey.base64",
+    "DeviceTrust.localPassword",
+    "DeviceTrust.remotePassword",
+    "License.addOnKeys[]",
+    "License.bigIpPassword",
+    "License.bigIqPassword",
+    "License.regKey",
+    "License.revokeFrom.bigIqPassword",
+    "SnmpCommunity.name",
+    "SnmpTrapDestination.authentication.password",
+    "SnmpTrapDestination.community",
+    "SnmpTrapDestination.privacy.password",
+    "SnmpUser.authentication.password",
+    "SnmpUser.privacy.password",
+    "User.newPassword",
+    "User.oldPassword",
+    "User.password",
+]

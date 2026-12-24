@@ -12,7 +12,7 @@ import io.github.bitwisecook.bigip.adaptor.Preview
 import io.github.bitwisecook.bigip.adaptor.RunStatus
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.errors.BigipException
-import io.github.bitwisecook.bigip.model.Edit
+import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.secret.SecretToken
 import kotlinx.coroutines.future.await
 
@@ -24,11 +24,7 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** The run, from admission. It stays after a cancellation of a wait after the admission. */
     val run: Run? get() = tx.run().map(::Run).orElse(null)
 
-    /**
-     * Returns the typed edit of an object, such as `edit(pool, ::PoolEdit)`. No I/O. The generated
-     * `edit(target)` of each kind that the library can manage calls it.
-     */
-    fun <E : Edit> edit(key: Key, make: (Draft, Key) -> E): E = make(tx, key)
+    internal val draft: Draft get() = tx
 
     /** Sets a field. A path names it, such as `listOf("members", "/Common/web1:80", "ratio")`. */
     fun set(key: Key, path: List<String>, value: Value) = tx.set(key, path, value)
@@ -53,6 +49,12 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
 
     /** Deletes an object. */
     fun delete(key: Key) = tx.delete(key)
+
+    /** Creates an object, such as `add(ref<Pool>("/Common/web"), fields)`. */
+    fun add(target: Target, fields: Map<String, Desired>) = tx.add(target, fields)
+
+    /** Deletes an object. */
+    fun delete(target: Target) = tx.delete(target)
 
     /**
      * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into

@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/cipher/rule</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class CipherRuleEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public CipherRuleEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public CipherRuleEdit(Draft tx, Named<CipherRule> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,70 +41,105 @@ public final class CipherRuleEdit extends Edit {
     /**
      * Sets: Cipher suites.
      *
-     * @param value the value. Null is refused: call <code>clearCipher</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCipher(String value) {
-        change("cipher", value, "clearCipher");
+    public CipherRuleEdit setCipher(String value) {
+        change("cipher", value);
+        return this;
     }
 
-    /** Clears <code>cipher</code>: the field takes its default. */
-    public void clearCipher() {
+    /**
+     * Clears <code>cipher</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherRuleEdit clearCipher() {
         clearField("cipher");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public CipherRuleEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherRuleEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Key exchange groups. Default: <code>DEFAULT</code>.
      *
-     * @param value the value. Null is refused: call <code>clearDhGroups</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDhGroups(String value) {
-        change("dh-groups", value, "clearDhGroups");
+    public CipherRuleEdit setDhGroups(String value) {
+        change("dh-groups", value);
+        return this;
     }
 
-    /** Clears <code>dh-groups</code>: the field takes its default. */
-    public void clearDhGroups() {
+    /**
+     * Clears <code>dh-groups</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherRuleEdit clearDhGroups() {
         clearField("dh-groups");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public CipherRuleEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherRuleEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public CipherRuleEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public CipherRuleEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 }

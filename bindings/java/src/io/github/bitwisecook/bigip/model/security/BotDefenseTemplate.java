@@ -8,39 +8,64 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/bot-defense/template.
  *
- * <p>Kind <code>security/bot-defense/template</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/template</code>. Access: read.
  */
-public final class BotDefenseTemplate extends TypedObject {
+public final class BotDefenseTemplate extends TypedObject implements Named<BotDefenseTemplate> {
     /** The kind. */
     public static final String KIND = "security/bot-defense/template";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public BotDefenseTemplate(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public BotDefenseTemplate(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * api-access-strict-mitigation.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, BotDefenseTemplate> allIn(View view) {
-        return all(view, KIND, BotDefenseTemplate::new);
+    public Optional<String> apiAccessStrictMitigation() {
+        return readText("api-access-strict-mitigation");
+    }
+
+    /**
+     * deviceid-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceidMode() {
+        return readText("deviceid-mode");
+    }
+
+    /**
+     * dos-attack-strict-mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dosAttackStrictMitigation() {
+        return readText("dos-attack-strict-mitigation");
     }
 }

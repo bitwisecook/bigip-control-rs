@@ -1,0 +1,346 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-types.py. Types and links for reading.
+
+[source]
+name = "types-wom"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/advertised-route#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/advertised-route#dest"
+facts = { form = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/advertised-route#include"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/advertised-route#origin"
+facts = { keywords = ["configured", "discovered", "manually-saved", "persistable"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/deduplication#codec"
+facts = { keywords = ["sdd-v2", "sdd-v3"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/endpoint-discovery#auto-save"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/endpoint-discovery#discoverable"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/endpoint-discovery#discovered-endpoint"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/endpoint-discovery#mode"
+facts = { keywords = ["disable", "enable-all", "enable-icmp", "enable-tcp"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#addresses"
+facts = { items = "address", form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#allow-nat"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#endpoint"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#internal-forwarding"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#ip-encap-type"
+facts = { keywords = ["gre", "ipip", "ipsec", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#no-route"
+facts = { keywords = ["drop", "passthru"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#server-ssl"
+facts = { to = ["ltm/profile/server-ssl"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/local-endpoint#snat"
+facts = { keywords = ["local", "none", "remote"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#defaults-from"
+facts = { to = ["wom/profile/cifs"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#fast-close"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#fast-set-file-info"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#office-2003-extended"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#read-ahead"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#record-replay"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/cifs#write-behind"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#adaptive-compression"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#compression"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#data-encryption"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#deduplication"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#defaults-from"
+facts = { to = ["wom/profile/isession"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#mode"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#port-transparency"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#reuse-connection"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#target-virtual"
+facts = { keywords = ["none", "host-match-all", "host-match-no-isession", "virtual-match-all"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/mapi#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/mapi#defaults-from"
+facts = { to = ["wom/profile/mapi"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/mapi#discover-exchange-servers"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/mapi#native-compression"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#address"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#allow-routing"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#dedup-action"
+facts = { keywords = ["none", "cache-refresh"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#dedup-codec"
+facts = { keywords = ["sdd-v2", "sdd-v3"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#endpoint"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#internal-forwarding"
+facts = { keywords = ["default", "disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#ip-encap-type"
+facts = { keywords = ["default", "gre", "ipip", "ipsec", "none"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#origin"
+facts = { keywords = ["configured", "discovered", "manually-saved", "persistable"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#server-ssl"
+facts = { to = ["ltm/profile/server-ssl"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#snat"
+facts = { keywords = ["default", "local", "none", "remote"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/remote-endpoint#tunnel-encrypt"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/server-discovery#auto-save"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/server-discovery#filter-mode"
+facts = { keywords = ["exclude", "include"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/server-discovery#mode"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/server-discovery#subnet-filter"
+facts = { items = "network", form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/server-discovery#time-unit"
+facts = { keywords = ["days", "hours", "minutes"], closed = true }

@@ -22,6 +22,12 @@
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             publisher {publisher text 1 clear_publisher {} {}}
             smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            dns_collect_stats {dns-collect-stats text 1 clear_dns_collect_stats {} {}}
+            dosl3_collect_stats {dosl3-collect-stats text 1 clear_dosl3_collect_stats {} {}}
+            fw_acl_collect_stats {fw-acl-collect-stats text 1 clear_fw_acl_collect_stats {} {}}
+            fw_drops_collect_stats {fw-drops-collect-stats text 1 clear_fw_drops_collect_stats {} {}}
+            ip_reputation_collect_stats {ip-reputation-collect-stats text 1 clear_ip_reputation_collect_stats {} {}}
+            sip_collect_stats {sip-collect-stats text 1 clear_sip_collect_stats {} {}}
         }
     }
     AntiFraudEngineUpdate {
@@ -70,23 +76,23 @@
             users {users structure 1 clear_users {} {}}
         }
     }
-    AntiFraudProfileRules {
+    AntiFraudProfileRule {
         kind security/anti-fraud/profile/rules access refer
         fields {
         }
     }
-    AntiFraudProfileUrls {
+    AntiFraudProfileUrl {
         kind security/anti-fraud/profile/urls access refer
         fields {
         }
     }
-    AntiFraudProfileUsers {
+    AntiFraudProfileUser {
         kind security/anti-fraud/profile/users access read
         fields {
             modes {modes structure 1 clear_modes {} {}}
         }
     }
-    AntiFraudProfileUsersModes {
+    AntiFraudProfileUserMode {
         kind security/anti-fraud/profile/users/modes access read
         fields {
             duration {duration integer 1 clear_duration {} {}}
@@ -153,13 +159,18 @@
         }
     }
     BotDefenseAnomaly {
-        kind security/bot-defense/anomaly access refer
+        kind security/bot-defense/anomaly access read
         fields {
+            category {category link 1 clear_category {} {}}
+            description {description text 1 clear_description {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     BotDefenseAnomalyCategory {
-        kind security/bot-defense/anomaly-category access refer
+        kind security/bot-defense/anomaly-category access read
         fields {
+            description {description text 1 clear_description {} {}}
+            tm_class {tm-class link 1 clear_tm_class {} {}}
         }
     }
     BotDefenseAsmProfile {
@@ -173,111 +184,164 @@
             send_javascript_challenge {send-javascript-challenge text 1 clear_send_javascript_challenge {} {}}
             send_javascript_efoxy {send-javascript-efoxy text 1 clear_send_javascript_efoxy {} {}}
             send_javascript_fingerprint {send-javascript-fingerprint text 1 clear_send_javascript_fingerprint {} {}}
+            clientside_in_use {clientside-in-use text 1 clear_clientside_in_use {} {}}
+            persistent_data_validity_period {persistent-data-validity-period integer 1 clear_persistent_data_validity_period {} {}}
         }
     }
     BotDefenseClass {
-        kind security/bot-defense/class access refer
+        kind security/bot-defense/class access read
         fields {
+            description {description text 1 clear_description {} {}}
+            templates {templates parts 1 clear_templates ::bigip::model::security::BotDefenseClassTemplate {}}
+            type {type text 1 clear_type {} {}}
         }
     }
-    BotDefenseClassTemplates {
+    BotDefenseClassTemplate {
         kind security/bot-defense/class/templates access refer
         fields {
         }
     }
     BotDefenseMicroService {
-        kind security/bot-defense/micro-service access refer
+        kind security/bot-defense/micro-service access read
         fields {
+            action {action text 1 clear_action {} {}}
+            anomaly {anomaly link 1 clear_anomaly {} {}}
+            classes {classes parts 1 clear_classes ::bigip::model::security::BotDefenseMicroServiceClass {}}
+            description {description text 1 clear_description {} {}}
+            detection_threshold {detection-threshold integer 1 clear_detection_threshold {} {}}
+            detection_time {detection-time integer 1 clear_detection_time {} {}}
+            intent {intent text 1 clear_intent {} {}}
+            mitigation_time {mitigation-time integer 1 clear_mitigation_time {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
-    BotDefenseMicroServiceClasses {
+    BotDefenseMicroServiceClass {
         kind security/bot-defense/micro-service/classes access refer
         fields {
         }
     }
     BotDefenseProfile {
-        kind security/bot-defense/profile access refer
+        kind security/bot-defense/profile access read
         fields {
+            allow_browser_access {allow-browser-access text 1 clear_allow_browser_access {} {}}
+            anomaly_category_overrides {anomaly-category-overrides parts 1 clear_anomaly_category_overrides ::bigip::model::security::BotDefenseProfileAnomalyCategoryOverride {}}
+            anomaly_overrides {anomaly-overrides parts 1 clear_anomaly_overrides ::bigip::model::security::BotDefenseProfileAnomalyOverride {}}
+            api_access_strict_mitigation {api-access-strict-mitigation text 1 clear_api_access_strict_mitigation {} {}}
+            browser_mitigation_action {browser-mitigation-action text 1 clear_browser_mitigation_action {} {}}
+            class_overrides {class-overrides parts 1 clear_class_overrides ::bigip::model::security::BotDefenseProfileClassOverride {}}
+            cross_domain_requests {cross-domain-requests text 1 clear_cross_domain_requests {} {}}
+            deviceid_mode {deviceid-mode text 1 clear_deviceid_mode {} {}}
+            dos_attack_strict_mitigation {dos-attack-strict-mitigation text 1 clear_dos_attack_strict_mitigation {} {}}
+            enforcement_mode {enforcement-mode text 1 clear_enforcement_mode {} {}}
+            enforcement_readiness_period {enforcement-readiness-period integer 1 clear_enforcement_readiness_period {} {}}
+            external_domains {external-domains parts 1 clear_external_domains ::bigip::model::security::BotDefenseProfileExternalDomain {}}
+            grace_period {grace-period integer 1 clear_grace_period {} {}}
+            micro_services {micro-services parts 1 clear_micro_services ::bigip::model::security::BotDefenseProfileMicroService {}}
+            perform_challenge_in_transparent {perform-challenge-in-transparent text 1 clear_perform_challenge_in_transparent {} {}}
+            signature_category_overrides {signature-category-overrides parts 1 clear_signature_category_overrides ::bigip::model::security::BotDefenseProfileSignatureCategoryOverride {}}
+            signature_overrides {signature-overrides parts 1 clear_signature_overrides ::bigip::model::security::BotDefenseProfileSignatureOverride {}}
+            signature_staging_upon_update {signature-staging-upon-update text 1 clear_signature_staging_upon_update {} {}}
+            single_page_application {single-page-application text 1 clear_single_page_application {} {}}
+            site_domains {site-domains parts 1 clear_site_domains ::bigip::model::security::BotDefenseProfileSiteDomain {}}
+            staged_signatures {staged-signatures parts 1 clear_staged_signatures ::bigip::model::security::BotDefenseProfileStagedSignature {}}
+            template {template text 1 clear_template {} {}}
+            whitelist {whitelist parts 1 clear_whitelist ::bigip::model::security::BotDefenseProfileWhitelist {}}
         }
     }
-    BotDefenseProfileAnomalyCategoryOverrides {
+    BotDefenseProfileAnomalyCategoryOverride {
         kind security/bot-defense/profile/anomaly-category-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileAnomalyOverrides {
-        kind security/bot-defense/profile/anomaly-overrides access refer
+    BotDefenseProfileAnomalyOverride {
+        kind security/bot-defense/profile/anomaly-overrides access read
         fields {
+            action {action text 1 clear_action {} {}}
         }
     }
-    BotDefenseProfileClassOverrides {
+    BotDefenseProfileClassOverride {
         kind security/bot-defense/profile/class-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileExternalDomains {
+    BotDefenseProfileExternalDomain {
         kind security/bot-defense/profile/external-domains access refer
         fields {
         }
     }
-    BotDefenseProfileMicroServices {
+    BotDefenseProfileMicroService {
         kind security/bot-defense/profile/micro-services access refer
         fields {
         }
     }
-    BotDefenseProfileMicroServicesClassOverrides {
+    BotDefenseProfileMicroServiceClassOverride {
         kind security/bot-defense/profile/micro-services/class-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileMicroServicesUrls {
+    BotDefenseProfileMicroServiceUrl {
         kind security/bot-defense/profile/micro-services/urls access refer
         fields {
         }
     }
-    BotDefenseProfileSignatureCategoryOverrides {
+    BotDefenseProfileSignatureCategoryOverride {
         kind security/bot-defense/profile/signature-category-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileSignatureOverrides {
+    BotDefenseProfileSignatureOverride {
         kind security/bot-defense/profile/signature-overrides access refer
         fields {
         }
     }
-    BotDefenseProfileSiteDomains {
+    BotDefenseProfileSiteDomain {
         kind security/bot-defense/profile/site-domains access refer
         fields {
         }
     }
-    BotDefenseProfileStagedSignatures {
+    BotDefenseProfileStagedSignature {
         kind security/bot-defense/profile/staged-signatures access refer
         fields {
         }
     }
     BotDefenseProfileWhitelist {
-        kind security/bot-defense/profile/whitelist access refer
+        kind security/bot-defense/profile/whitelist access read
         fields {
+            disable_mitigation {disable-mitigation text 1 clear_disable_mitigation {} {}}
+            disable_verification {disable-verification text 1 clear_disable_verification {} {}}
+            match_order {match-order integer 1 clear_match_order {} {}}
+            source_address {source-address text 1 clear_source_address {} {}}
+            url {url text 1 clear_url {} {}}
         }
     }
     BotDefenseSignature {
-        kind security/bot-defense/signature access refer
+        kind security/bot-defense/signature access read
         fields {
+            category {category link 1 clear_category {} {}}
+            risk {risk text 1 clear_risk {} {}}
+            user_defined {user-defined text 1 clear_user_defined {} {}}
         }
     }
     BotDefenseSignatureCategory {
-        kind security/bot-defense/signature-category access refer
+        kind security/bot-defense/signature-category access read
         fields {
+            tm_class {tm-class link 1 clear_tm_class {} {}}
+            user_defined {user-defined text 1 clear_user_defined {} {}}
         }
     }
     BotDefenseTemplate {
-        kind security/bot-defense/template access refer
+        kind security/bot-defense/template access read
         fields {
+            api_access_strict_mitigation {api-access-strict-mitigation text 1 clear_api_access_strict_mitigation {} {}}
+            deviceid_mode {deviceid-mode text 1 clear_deviceid_mode {} {}}
+            dos_attack_strict_mitigation {dos-attack-strict-mitigation text 1 clear_dos_attack_strict_mitigation {} {}}
         }
     }
     CloudServicesApplication {
-        kind security/cloud-services/application access refer
+        kind security/cloud-services/application access read
         fields {
+            parameters {parameters parts 1 clear_parameters ::bigip::model::security::CloudServicesApplicationParameter {}}
+            service_class {service-class text 1 clear_service_class {} {}}
         }
     }
     CloudServicesApplicationStats {
@@ -285,9 +349,11 @@
         fields {
         }
     }
-    CloudServicesApplicationParameters {
-        kind security/cloud-services/application/parameters access refer
+    CloudServicesApplicationParameter {
+        kind security/cloud-services/application/parameters access read
         fields {
+            status {status text 1 clear_status {} {}}
+            value {value text 1 clear_value {} {}}
         }
     }
     CloudServicesAsmCloudServices {
@@ -321,8 +387,11 @@
         }
     }
     DatasyncBackgroundTasks {
-        kind security/datasync/background-tasks access refer
+        kind security/datasync/background-tasks access read
         fields {
+            daily_start_time {daily-start-time text 1 clear_daily_start_time {} {}}
+            daily_start_time_must_be_after {daily-start-time-must-be-after text 1 clear_daily_start_time_must_be_after {} {}}
+            daily_start_time_must_be_before {daily-start-time-must-be-before text 1 clear_daily_start_time_must_be_before {} {}}
         }
     }
     DatasyncDeviceStats {
@@ -376,6 +445,7 @@
             min_mem_mb {min-mem-mb integer 1 clear_min_mem_mb {} {}}
             offline_until_gen {offline-until-gen text 1 clear_offline_until_gen {} {}}
             rows_bulk {rows-bulk integer 1 clear_rows_bulk {} {}}
+            max_iowait_percent {max-iowait-percent integer 1 clear_max_iowait_percent {} {}}
         }
     }
     DatasyncUpdateFile {
@@ -413,8 +483,10 @@
         }
     }
     DeviceIdAttribute {
-        kind security/device-id/attribute access refer
+        kind security/device-id/attribute access read
         fields {
+            collect {collect text 1 clear_collect {} {}}
+            id {id integer 1 clear_id {} {}}
         }
     }
     DeviceDeviceContext {
@@ -534,13 +606,16 @@
         }
     }
     DosIpUncommonProtolist {
-        kind security/dos/ip-uncommon-protolist access refer
+        kind security/dos/ip-uncommon-protolist access read
         fields {
+            description {description text 1 clear_description {} {}}
+            entries {entries list 1 clear_entries {} {}}
         }
     }
     DosIpv6ExtHdr {
-        kind security/dos/ipv6-ext-hdr access refer
+        kind security/dos/ipv6-ext-hdr access read
         fields {
+            frame_types {frame-types list 1 clear_frame_types {} {}}
         }
     }
     DosL4bdosFileObject {
@@ -568,6 +643,10 @@
             dos_network {dos-network structure 1 clear_dos_network {} {}}
             protocol_dns {protocol-dns structure 1 clear_protocol_dns {} {}}
             protocol_sip {protocol-sip structure 1 clear_protocol_sip {} {}}
+            creation_time {creation-time text 1 clear_creation_time {} {}}
+            creation_user {creation-user text 1 clear_creation_user {} {}}
+            last_modified_time {last-modified-time text 1 clear_last_modified_time {} {}}
+            modify_user {modify-user text 1 clear_modify_user {} {}}
         }
     }
     DosProfileApplication {
@@ -579,7 +658,7 @@
             url_patterns {url-patterns text 1 clear_url_patterns {} {}}
         }
     }
-    DosProfileCustomSignatures {
+    DosProfileCustomSignature {
         kind security/dos/profile/custom-signatures access refer
         fields {
         }
@@ -776,14 +855,14 @@
     FirewallPolicy {
         kind security/firewall/policy access manage
         fields {
-            rules {rules parts 1 clear_rules ::bigip::model::security::FirewallPolicyRules ::bigip::model::security::FirewallPolicyRulesEdit}
+            rules {rules parts 1 clear_rules ::bigip::model::security::FirewallPolicyRule ::bigip::model::security::FirewallPolicyRuleEdit}
             app_service {app-service text 1 clear_app_service {} {}}
             copy_from {copy-from text 1 clear_copy_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
         }
     }
-    FirewallPolicyRules {
+    FirewallPolicyRule {
         kind security/firewall/policy/rules access manage
         fields {
             source_address_lists {source-address-lists links 1 clear_source_address_lists {} {}}
@@ -830,7 +909,7 @@
             rules {rules structure 1 clear_rules {} {}}
         }
     }
-    FirewallRuleListRules {
+    FirewallRuleListRule {
         kind security/firewall/rule-list/rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -911,7 +990,7 @@
         fields {
         }
     }
-    FlowspecRouteInjectorProfileRules {
+    FlowspecRouteInjectorProfileRule {
         kind security/flowspec-route-injector/profile/rules access refer
         fields {
         }
@@ -1052,6 +1131,7 @@
             network {network structure 1 clear_network {} {}}
             protocol_dns {protocol-dns structure 1 clear_protocol_dns {} {}}
             protocol_sip {protocol-sip structure 1 clear_protocol_sip {} {}}
+            hidden {hidden text 1 clear_hidden {} {}}
         }
     }
     LogProfileAntifraud {
@@ -1059,7 +1139,7 @@
         fields {
         }
     }
-    LogProfileAntifraudEvents {
+    LogProfileAntifraudEvent {
         kind security/log/profile/antifraud/events access refer
         fields {
         }
@@ -1081,6 +1161,10 @@
             remote_storage {remote-storage text 1 clear_remote_storage {} {}}
             report_anomalies {report-anomalies text 1 clear_report_anomalies {} {}}
             response_logging {response-logging text 1 clear_response_logging {} {}}
+            filter_gui_config_level {filter-gui-config-level text 1 clear_filter_gui_config_level {} {}}
+            gui_config_level {gui-config-level text 1 clear_gui_config_level {} {}}
+            logger_type {logger-type text 1 clear_logger_type {} {}}
+            report_challenge_failure_messages {report-challenge-failure-messages text 1 clear_report_challenge_failure_messages {} {}}
         }
     }
     LogProfileNetwork {
@@ -1165,7 +1249,7 @@
             rules {rules structure 1 clear_rules {} {}}
         }
     }
-    NatPolicyRules {
+    NatPolicyRule {
         kind security/nat/policy/rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1205,7 +1289,7 @@
         fields {
         }
     }
-    PacketFilterPolicyRules {
+    PacketFilterPolicyRule {
         kind security/packet-filter/policy/rules access refer
         fields {
         }
@@ -1415,7 +1499,7 @@
         fields {
         }
     }
-    ScrubberProfileScrubberCategories {
+    ScrubberProfileScrubberCategory {
         kind security/scrubber/profile/scrubber-categories access refer
         fields {
         }
@@ -1477,7 +1561,7 @@
             app_service {app-service text 1 clear_app_service {} {}}
         }
     }
-    SshProfileRules {
+    SshProfileRule {
         kind security/ssh/profile/rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}

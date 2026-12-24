@@ -4,47 +4,140 @@
 # The base of the generated classes of the model. Each file of sig/bigip/model, such as ltm.rbs,
 # has classes that extend these.
 module BigIP
+  # An IP address with an optional route domain.
+  class Address
+    attr_reader ip: IPAddr
+    attr_reader route_domain: Integer?
+
+    def self.parse: (String text) -> Address
+    def initialize: (IPAddr | String ip, ?Integer? route_domain) -> void
+    def to_s: () -> String
+  end
+
+  # An address and the number of its fixed bits.
+  class Network
+    attr_reader address: Address
+    attr_reader prefix: Integer
+
+    def self.parse: (String text) -> Network
+    def initialize: (Address | String address, Integer prefix) -> void
+    def to_ipaddr: () -> IPAddr
+    def include?: (IPAddr | Address | String other) -> bool
+    def to_s: () -> String
+  end
+
   module Model
-    interface _KeySource
-      def key: (String kind, String path) -> Key
+    # A value that a later step gives: from another resource, or from the resolver of the secrets.
+    type later = Pending | SecretToken
+
+    # What a call takes for an object.
+    type target = Key | KindObject
+
+    # A class of a kind.
+    interface _Kind[T]
+      def new: (View view, Observation observation) -> T
+      def ref: (?String name) -> Key
     end
 
-    interface _EditTarget
-      def set: (Key key, Array[String] path, field_value value) -> untyped
-      def clear: (Key key, Array[String] path) -> untyped
+    # An object of a kind that the library can manage.
+    interface _Editable[E]
+      def _edit: (Transaction tx) -> E
     end
 
-    # An object of one kind, read from an Observation of a View. A field gives nil when it is not
-    # set or is null, and raises NotLoadedError when the load did not read it.
+    # An object of a View. A field gives nil when it is not set, and raises a BigIP::Error when the
+    # view does not have it.
     class KindObject
       KIND: String
       ACCESS: String
 
-      def self.key_of: (_KeySource device, String path) -> Key
-      def self.all_in: (View view) -> Hash[String, instance]
+      def self.ref: (?String name) -> Key
 
-      def initialize: (Observation observation) -> void
+      def initialize: (View view, Observation observation) -> void
+      attr_reader view: View
       attr_reader observation: Observation
-      def key: () -> Key
+      def ref: () -> Key
+      def kind: () -> String
       def name: () -> String
-      def field_state: (String field) -> Field
+      def parent: () -> KindObject?
+      def used_by: () -> Users
+      def field_state: (String | Symbol field) -> Field
       def ==: (untyped other) -> bool
       def eql?: (untyped other) -> bool
       def hash: () -> Integer
     end
 
+    class ObjectLinks
+    end
+
+    module Certificate
+      def matches?: (::BigIP::Model::Sys::FileSslKey key) -> bool
+    end
+
+    class Link[out T]
+      attr_reader name: String?
+      attr_reader reason: (:not_configured | :not_found | :not_loaded)?
+      attr_reader error: Error?
+      def found?: () -> bool
+      def object: () -> T
+    end
+
+    class Links[out T]
+      include Enumerable[T]
+
+      def of: [K] (_Kind[K] type) -> Links[K]
+      def each: () { (T object) -> void } -> self
+              | () -> Enumerator[T, self]
+      def names: () -> Array[String]
+      def size: () -> Integer
+      def length: () -> Integer
+      def empty?: () -> bool
+      def []: (Integer | String index) -> T?
+      def last: () -> T?
+    end
+
+    class MonitorRule
+      attr_reader monitors: Links[KindObject]?
+
+      def self.inherited_rule: () -> MonitorRule
+      def self.all: (*(target | String | Array[target | String]) monitors) -> MonitorRule
+      def self.at_least: (Integer minimum, *(target | String | Array[target | String]) monitors) -> MonitorRule
+
+      def initialize: (String text, ?Links[KindObject]? monitors) -> void
+      def mode: () -> (:inherit | :disabled | :all_of | :at_least)
+      def minimum: () -> Integer?
+      def to_s: () -> String
+    end
+
+    class User
+      attr_reader object: KindObject
+      attr_reader field: String
+      def owner: () -> KindObject
+    end
+
+    class Users
+      include Enumerable[User]
+
+      def complete?: () -> bool
+      def each: () { (User user) -> void } -> self
+              | () -> Enumerator[User, self]
+      def size: () -> Integer
+      def length: () -> Integer
+      def empty?: () -> bool
+    end
+
     # The changes to one object, held in a Transaction. Assign a field to set it, and call its
-    # <tt>clear_</tt> method to clear it.
+    # <tt>clear_</tt> method to give it its default.
     class KindEdit
       KIND: String
 
-      def initialize: (_EditTarget tx, Key key) -> void
-      attr_reader key: Key
+      def initialize: (Transaction tx, target target) -> void
+      attr_reader ref: Key
     end
 
     # The parts of an edited object, such as the members of a pool, by name.
     class PartsEdit[E < KindEdit]
-      def []: (String name) -> E
+      def []: (String | target name) ?{ (E edit) -> void } -> E
+      def delete: (String | target name) -> self
     end
   end
 end
