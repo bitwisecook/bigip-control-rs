@@ -89,6 +89,10 @@ impl From<Plain> for Value {
 
 /// A link to a position, or to a name that has no object.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each one is a key of the message"
+)]
 struct LinkRecord {
     field: Box<str>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -106,6 +110,10 @@ struct LinkRecord {
     /// True if a command in code gives the name. The field is the command.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     in_code: bool,
+    /// True if the field names the object and does not hold it, such as the
+    /// account that made a file.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    mention: bool,
     /// True if a nested block of the object has the link. The field is then the
     /// path in the object, such as `explicit-proxy.tunnel-name`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -223,6 +231,7 @@ impl Record {
                 reason: to.is_none().then(|| reason(view.reason(kinds)).into()),
                 in_text: link.via == Via::Text,
                 in_code: link.via == Via::Code,
+                mention: link.via == Via::Mention,
                 in_block,
             }
         };
@@ -267,6 +276,7 @@ impl Record {
                 },
             },
             via: match (link.in_code, link.in_text) {
+                _ if link.mention => Via::Mention,
                 (true, _) => Via::Code,
                 (false, true) => Via::Text,
                 (false, false) => Via::Field,
