@@ -157,7 +157,11 @@ fn complete_options(profile: &mut Map<String, Value>) {
 /// only a list.
 pub(crate) fn refused_options<'b>(kind: &str, body: &'b Value) -> Option<&'b str> {
     let text = body["tmOptions"].as_str()?;
-    (kind == "ltm/profile/client-ssl" && text != "none").then_some(text)
+    (is_ssl(kind) && text != "none").then_some(text)
+}
+
+fn is_ssl(kind: &str) -> bool {
+    matches!(kind, "ltm/profile/client-ssl" | "ltm/profile/server-ssl")
 }
 
 /// Changes the entries of a profile as `cert-key-chain VERB { NAME { … } }`.
@@ -262,7 +266,12 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
     };
     if kind == "ltm/profile/client-ssl" {
         complete_entries(object);
+    }
+    if is_ssl(kind) {
         complete_options(object);
+    }
+    if kind.starts_with("ltm/profile/") {
+        object.entry("appService").or_insert_with(|| json!("none"));
     }
     for choice in options(kind) {
         let (object, name) = place(object, choice.rest);
@@ -446,6 +455,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
         let text = match value(object, choice.rest) {
             None if kind == "ltm/rule" => continue,
             None => "none".to_owned(),
+            Some(Value::Array(items)) if items.is_empty() => "none".to_owned(),
             Some(Value::Array(items)) => {
                 let items: Vec<_> = items.iter().filter_map(Value::as_str).collect();
                 format!("{{ {} }}", items.join(" "))

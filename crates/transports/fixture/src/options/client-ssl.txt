@@ -77,5 +77,5 @@ ssl-sign-hash sslSignHash any
 strict-resume strictResume disabled
 unclean-shutdown uncleanShutdown enabled
 cert-extension-includes certExtensionIncludes -
-options tmOptions -
+options tmOptions none
 app-service appService none

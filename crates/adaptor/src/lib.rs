@@ -723,6 +723,9 @@ fn observe(
             }
             Form::Links(_) if input.lists.contains_key(name) => links(field, &input.lists[name]),
             _ => match input.words.get(name) {
+                Some(text) if codec::blocks::keeps_none(&input.kind, name, text) => {
+                    FieldState::explicit(Value::from(&**text))
+                }
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
                 None if known.named_after.as_deref() == Some(name) => named(field, input),
