@@ -1,0 +1,18 @@
+{
+ "classes": {
+  "IpamAddress": {"properties": {"address": {"type": "address"}, "ref": {"type": "text"}}},
+  "Error": {"properties": {"summary": {"type": "text"}, "details": {"type": "text"}}, "required": ["summary"]},
+  "Rendered": {"properties": {"appDef": {"type": "map", "of": {"type": "any"}}, "metaData": {"type": "block", "class": "FastAs3App_constants_fast"}}},
+  "As3Info": {"properties": {"version": {"type": "text"}, "release": {"type": "text"}, "schemaCurrent": {"type": "text"}, "schemaMinimum": {"type": "text"}}}
+ },
+ "properties": {
+  "FastApplication.ipamAddrs": {"why": "lib/ipam.js makes a list of addresses for each provider, each one with its reference. An older application has only the address.", "type": {"type": "map", "of": {"type": "list", "of": {"type": "choice", "of": [{"type": "address"}, {"type": "block", "class": "IpamAddress"}]}}}},
+  "FastAs3App_constants_fast.ipamAddrs": {"why": "lib/ipam.js makes a list of addresses for each provider, each one with its reference. An older application has only the address.", "type": {"type": "map", "of": {"type": "list", "of": {"type": "choice", "of": [{"type": "address"}, {"type": "block", "class": "IpamAddress"}]}}}},
+  "Task.errors": {"why": "The replies in the same API give errors in this form.", "type": {"type": "list", "of": {"type": "block", "class": "Error"}}},
+  "FastApplicationRenderedResponse.message": {"why": "The example in the API has these two properties. appDef is an AS3 declaration.", "type": {"type": "list", "of": {"type": "block", "class": "Rendered"}}},
+  "IpamInfoblox.authHeaderValue": {"why": "The value of an authorization header is a credential.", "type": {"type": "text"}, "secret": true},
+  "IpamGeneric.authHeaderValue": {"why": "The value of an authorization header is a credential.", "type": {"type": "text"}, "secret": true},
+  "FastTemplateSetRequest.gitToken": {"why": "An API token is a credential.", "type": {"type": "text"}, "secret": true},
+  "Info.as3Info": {"why": "AS3 gives these four in its reply to /info.", "type": {"type": "block", "class": "As3Info"}}
+ }
+}
