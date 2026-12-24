@@ -135,11 +135,7 @@ impl TenantDocument {
     /// tenant. AS3 still makes and removes objects of its own.
     #[must_use]
     pub fn dry_run(&self) -> Value {
-        let mut declaration = self.selective();
-        let tenant = &mut declaration[self.tenant.as_str()];
-        let controls = super::entry(tenant, "controls", "Controls");
-        controls["traceResponse"] = true.into();
-        request("dry-run", &declaration)
+        traced(self.selective(), &self.tenant)
     }
 
     /// The request that deploys the tenant.
@@ -157,10 +153,20 @@ impl TenantDocument {
     }
 
     fn selective(&self) -> Value {
-        let mut declaration = self.declaration.clone();
-        declaration["updateMode"] = "selective".into();
-        declaration
+        selective(&self.declaration)
     }
+}
+
+fn selective(declaration: &Value) -> Value {
+    let mut declaration = declaration.clone();
+    declaration["updateMode"] = "selective".into();
+    declaration
+}
+
+fn traced(mut declaration: Value, tenant: &str) -> Value {
+    let controls = super::entry(&mut declaration[tenant], "controls", "Controls");
+    controls["traceResponse"] = true.into();
+    request("dry-run", &declaration)
 }
 
 fn addressed(mut declaration: Value, tenant: &str, attempt: &str, lock_key: Option<&str>) -> Value {
@@ -360,9 +366,40 @@ impl StoredTenant {
     /// declaration that the device has now.
     #[must_use]
     pub fn restore(&self, attempt: &str, lock_key: Option<&str>) -> Value {
-        let mut declaration = self.declaration.clone();
-        declaration["updateMode"] = "selective".into();
-        addressed(declaration, &self.tenant, attempt, lock_key)
+        addressed(
+            selective(&self.declaration),
+            &self.tenant,
+            attempt,
+            lock_key,
+        )
+    }
+
+    /// The request that shows how the device differs from this declaration.
+    #[must_use]
+    pub fn dry_run(&self) -> Value {
+        traced(selective(&self.declaration), &self.tenant)
+    }
+
+    /// Whether the declaration has a secret, also in encrypted form.
+    #[must_use]
+    pub fn has_secret(&self) -> bool {
+        secrets::check(&self.declaration).is_err()
+    }
+
+    /// A stored declaration that [`Self::declaration`] gave earlier. The key is
+    /// of that time.
+    ///
+    /// # Errors
+    /// The document is not the declaration of this tenant.
+    pub fn from_declaration(tenant: &str, declaration: Value) -> Result<Self, UnknownReply> {
+        if declaration["class"] != "ADC" || declaration[tenant]["class"] != "Tenant" {
+            return Err(UnknownReply("tenant"));
+        }
+        Ok(Self {
+            tenant: tenant.into(),
+            lock_key: String::new(),
+            declaration,
+        })
     }
 }
 
@@ -428,6 +465,35 @@ pub struct Task {
     pub results: Vec<TenantResult>,
     /// What the task changes, if the request asked for a trace.
     pub changes: Option<Vec<ObjectChange>>,
+}
+
+/// The answer to a request that was not asynchronous.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Answer {
+    pub results: Vec<TenantResult>,
+    /// What a dry run would change.
+    pub changes: Option<Vec<ObjectChange>>,
+}
+
+impl Answer {
+    /// # Errors
+    /// The reply is not an answer of AS3.
+    pub fn from_reply(reply: &Value) -> Result<Self, UnknownReply> {
+        // An error before AS3 came to the tenant has no list.
+        let alone = std::slice::from_ref(reply);
+        let results = reply["results"].as_array().map_or(alone, Vec::as_slice);
+        Ok(Self {
+            results: results.iter().map(result).collect::<Result<_, _>>()?,
+            changes: changes(&reply["traces"])?,
+        })
+    }
+
+    /// The failure of the request, if it has one.
+    #[must_use]
+    pub fn failure(&self) -> Option<&TenantResult> {
+        let failed = |one: &&TenantResult| matches!(one.outcome, Outcome::Failed(_));
+        self.results.iter().find(failed)
+    }
 }
 
 /// The ID of the task in the reply to an asynchronous request.

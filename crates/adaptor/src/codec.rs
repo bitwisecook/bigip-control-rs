@@ -3,6 +3,8 @@
 //! change for its driver and decodes what the driver reads.
 
 pub mod archive;
+#[cfg(feature = "document-types")]
+pub(crate) mod as3;
 pub mod asm;
 pub(crate) mod blocks;
 pub mod declared;
@@ -57,10 +59,23 @@ const NO_FOLDER: [&str; 14] = [
     "sys/software/volume",
 ];
 
+/// The route of one AS3 tenant.
+pub(crate) const AS3_ROUTE: &str = "route:rest-as3-tenant:1";
+
+/// Whether the document of a unit has a token in place of a secret.
+pub(crate) fn is_protected(unit: &crate::port::Unit) -> bool {
+    #[cfg(feature = "document-types")]
+    if as3::is_protected(unit) {
+        return true;
+    }
+    declared::is_protected(unit)
+}
+
 /// True for a kind that only a service of the REST interface has.
 pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
     [
         declared::KIND,
+        bigip_planner::as3::KIND,
         bigip_planner::iapps_lx::KIND,
         bigip_planner::baseline::extensions::KIND,
         bigip_planner::baseline::onboarding::KIND,
@@ -123,6 +138,7 @@ fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
     if bigip_planner::baseline::step::is_step(&root.kind)
         || zonerunner::is_zonerunner(&root.kind)
         || root.kind.path() == bigip_planner::iapps_lx::KIND
+        || root.kind.path() == bigip_planner::as3::KIND
         || in_no_folder(std::slice::from_ref(&root.kind))
     {
         return None;

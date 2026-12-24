@@ -13,6 +13,8 @@ repository.workspace = true
 authors.workspace = true
 
 [features]
+# The deployment of AS3 declarations, with the types of their documents.
+document-types = ["bigip-application/document-types"]
 default = ["certificates"]
 # The archive codec reads the certificate files of an archive.
 certificates = ["bigip-driver-archive/certificates"]

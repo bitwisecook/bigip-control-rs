@@ -322,6 +322,7 @@ impl Content {
                     field,
                     Some(bigip_planner::iapps::REVIEW | bigip_planner::iapps::RECONFIGURE)
                 ))
+            || bigip_planner::as3::of_operation(op).is_some()
             || (field == Some(bigip_planner::iapps_lx::REVIEW)
                 && bigip_planner::iapps_lx::creation_name(&op.target).is_some())
             || (kind == bigip_planner::baseline::software_boot::KIND
