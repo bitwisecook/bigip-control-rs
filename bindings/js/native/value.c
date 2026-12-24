@@ -287,6 +287,7 @@ static napi_value status_value(napi_env env, const bigip_run_status *status) {
     if (problem != NULL) cause = error_value(env, problem);
     else napi_get_null(env, &cause);
     napi_set_named_property(env, object, "cause", cause);
+    napi_set_named_property(env, object, "closed", string_or_null(env, bigip_run_status_closed(status)));
     return object;
 }
 

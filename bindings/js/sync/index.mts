@@ -50,7 +50,8 @@ export type {
   Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
   FixtureAnswer, InPlaceOwner, IrreversibleStep, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
-  RunRef, RunState, RunStatus, Scalar, SourceDifference, SourceValue, StatisticObject, StatisticSample,
+  RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,
+  StatisticObject, StatisticSample,
   StatisticValue, Statistics, StoredPreview, TransactionOptions, Value, ValueRecord, ViewRecord,
 } from "../adaptor/index.mjs";
 export type {

@@ -82,6 +82,8 @@ export interface RawStatus {
   readonly state: RunState;
   readonly attempts: number;
   readonly cause: NativeError | null;
+  /** The JSON of the closure, or null. */
+  readonly closed: string | null;
 }
 
 export interface RawPreview {
@@ -189,6 +191,8 @@ export interface Native {
   runStatus: Io<[RunHandle], RawStatus>;
   runOutcome: Io<[RunHandle], RawOutcome>;
   runStop: Io<[RunHandle], RawStatus>;
+  runReview: Io<[RunHandle], string>;
+  runClose: Io<[RunHandle, digest: string, actor: string, reason: string], RawStatus>;
   outcomeRevert: Io<[OutcomeHandle], RawOutcome>;
   outcomeRun(outcome: OutcomeHandle): RawRun;
   outcomeAcceptIrreversible(outcome: OutcomeHandle): void;

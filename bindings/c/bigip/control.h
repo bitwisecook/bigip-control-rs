@@ -1044,6 +1044,22 @@ bigip_result bigip_run_outcome(const bigip_run *run, const bigip_call *call,
 /** Asks the core to stop the run at the next safe point. */
 bigip_result bigip_run_stop(const bigip_run *run, const bigip_call *call, bigip_run_status **status,
                             bigip_error **error);
+/** Reads what the device shows for a run in doubt that no later read can settle: a change of an iApp
+ *  service or an iApps LX block whose answer was lost. It changes nothing on the device. The JSON has
+ *  run, target, present, close_after and digest. "present" lists the object and the generation, or
+ *  null, of each object that the change can have made. Another program can have made it too.
+ *  "close_after" is in seconds since 1970. Another run gives `bigip.run.not-closable`: call
+ *  bigip_run_outcome(). Free the result with bigip_text_free(). */
+bigip_result bigip_run_review(const bigip_run *run, const bigip_call *call, char **json,
+                              bigip_error **error);
+/** Ends a run in doubt with the digest of its review. The run no longer holds the device and is never
+ *  sent again. Its state stays `in-doubt`, because the result is still not known. It changes nothing
+ *  on the device, and gives no owner to an object that the run made: bigip_device_adopt() does.
+ *  It fails with `bigip.preview.changed` if the device shows something else than the review, with
+ *  `bigip.lock.held` before "close_after", and with `bigip.run.closure` without an actor or a reason. */
+bigip_result bigip_run_close(const bigip_run *run, const char *digest, const char *actor,
+                             const char *reason, const bigip_call *call, bigip_run_status **status,
+                             bigip_error **error);
 const char *bigip_run_status_id(const bigip_run_status *status);
 /** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
 const char *bigip_run_status_state(const bigip_run_status *status);
@@ -1051,6 +1067,9 @@ uint32_t bigip_run_status_attempts(const bigip_run_status *status);
 /** Why the run did not commit or is in doubt, or what a revert did not find. It is lent until the
  * status is freed, or NULL. */
 const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
+/** The actor, the reason, the time "at" in seconds since 1970 and the digest of bigip_run_close() as
+ *  JSON, or NULL for a run that nobody closed. The status owns the text. */
+const char *bigip_run_status_closed(const bigip_run_status *status);
 void bigip_run_status_free(bigip_run_status *status);
 
 void bigip_outcome_free(bigip_outcome *outcome);

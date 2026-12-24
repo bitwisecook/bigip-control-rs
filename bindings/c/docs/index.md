@@ -100,6 +100,10 @@ bigip_call_free(call);
   run: the class is `cancelled`, with the code `bigip.wait.timeout` or
   `bigip.wait.cancelled`. `bigip_transaction_run` then gives the run, and
   `bigip_run_outcome` waits again.
+- A run can stay in doubt after a change of an iApp service or an iApps LX block
+  whose answer was lost. It then holds the device. `bigip_run_review` reads what
+  the device has, and `bigip_run_close` ends the run with the digest of that
+  review, an actor and a reason. Neither changes the device.
 - Free each handle with the function of its type. A text that a handle lends
   stays valid until you free that handle.
 - A secret field takes a `bigip_secret_token`. The providers have the resolver,

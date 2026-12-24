@@ -184,6 +184,22 @@ static void a_workload_status_names_the_unknown_and_the_absent(void) {
     bigip_fixture_device_free(lab);
 }
 
+/* The close itself is in the tests of the core and of Node.js. */
+static void expect_not_closable(const bigip_run *run) {
+    char *json = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_run_review(run, NULL, &json, &error) == BIGIP_FAILED && json == NULL);
+    expect_code(error, "bigip.run.not-closable");
+    bigip_run_status *status = NULL;
+    assert(bigip_run_close(run, "0", "engineer", " ", NULL, &status, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.run.closure");
+    assert(bigip_run_close(run, "0", "engineer", "done", NULL, &status, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.run.not-closable");
+    assert(bigip_run_status_of(run, NULL, &status, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_run_status_closed(status) == NULL && bigip_run_status_closed(NULL) == NULL);
+    bigip_run_status_free(status);
+}
+
 static void a_transaction_commits_and_reverts(void) {
     bigip_fixture_device *lab = fixture();
     bigip_adaptor *adaptor = open_fixture(lab);
@@ -245,6 +261,7 @@ static void a_transaction_commits_and_reverts(void) {
 
     bigip_run *run = NULL;
     assert(bigip_transaction_run(tx, &run));
+    expect_not_closable(run);
     bigip_run *found = NULL;
     assert(bigip_adaptor_run(adaptor, bigip_run_id(run), NULL, &found, NULL) == BIGIP_SUCCEEDED);
     bigip_run_status *status = NULL;

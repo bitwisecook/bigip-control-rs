@@ -361,12 +361,46 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
   sent it.
 - A run can stay in doubt: `earlier.outcome()` then rejects with an
   `InDoubtError` each time. This can occur if the answer to a change of an iApp
-  service or an iApps LX block was lost. No call ends such a run yet. Until then, each
-  change of that device through the same journal is refused with
-  `bigip.lock.held`. The run is never sent again.
+  service or an iApps LX block was lost. Each change of that device through the
+  same journal is then refused with `bigip.lock.held`, until a person
+  [ends the run](#end-a-run-in-doubt).
   `(await run.status()).cause` gives the same error without a throw.
 - `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
   run or null, and compares nothing.
+
+### End a run in doubt
+
+BIG-IP does not show who made an iApp service or an iApps LX block. If the
+answer to such a change was lost, no later read settles the run. A person reads
+what the device has, and decides:
+
+```js
+// Find the run, and read what the device has now. This changes nothing.
+const run = await adaptor.runForRequest("create-shop");
+if (!run) throw new Error("the journal has no such run");
+const review = await run.review();
+console.log(review.target.name, review.present, review.closeAfter);
+
+// A person looks at the device, and waits until review.closeAfter. Then end the run, with the reason.
+const status = await run.close(review, { actor: "engineer", reason: "the service is there" });
+
+// The state stays "in-doubt", because the result of the change is still not known.
+console.log(status.state, status.closed?.at);
+```
+
+- `close` changes nothing on the device. It reads the device again, and rejects
+  with `bigip.preview.changed` if it shows something else than the review.
+- Before `closeAfter`, the device can still work on the request, and `close`
+  rejects with `bigip.lock.held`. For an iApp service, the time comes from the limit
+  `max-script-run-time` of `sys scriptd` on the device, so the account must be
+  able to read it.
+- The run no longer holds the device, and is never sent again. `outcome()` still
+  rejects with an `InDoubtError`.
+- An object that the run made has no owner. Use `device.adopt` before you change
+  or retire it. For an iApps LX block, `review.present` has each block with the
+  same name and template, and another program can have made one of them.
+- To close from another process, keep `review.digest` and give `{ digest }`.
+- Any other run is refused with `bigip.run.not-closable`. Call its `outcome()`.
 
 ### Set up a device
 
