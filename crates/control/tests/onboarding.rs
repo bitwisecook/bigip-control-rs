@@ -376,7 +376,7 @@ fn does_not_treat_failed_inspection_as_readback() {
             "01020036:3: The requested user (fixture-licence) was not found.",
             "BIG-IP message 01020036",
         ),
-        ("fixture-licence is not a word", "GET /mgmt/shared/"),
+        ("tryUntil: max tries reached: fixture-licence", "try again"),
     ] {
         let failed = json!({"code": 500, "status": "ERROR", "message": "failed", "errors": [text]});
         let mut replies = vec![

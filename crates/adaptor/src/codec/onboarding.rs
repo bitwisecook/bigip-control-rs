@@ -868,8 +868,15 @@ fn refused_inspection(reply: &Json) -> Option<InspectionFailure> {
     reasons.sort_unstable();
     reasons.dedup();
     if reasons.is_empty() {
+        // DO reads the device through many requests, and one lost connection is
+        // code 500. Code 408 is its own time limit.
+        let again = if matches!(code, 408 | 500) {
+            "try again, because this can pass; "
+        } else {
+            ""
+        };
         reasons.push(format!(
-            "DO gives only a text, which can have a secret and is not shown here; GET {INSPECT} shows it"
+            "{again}DO gives only a text, which can have a secret and is not shown here; GET {INSPECT} shows it"
         ));
     }
     Some(InspectionFailure { code, reasons })
