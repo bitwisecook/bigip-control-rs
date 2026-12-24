@@ -161,6 +161,23 @@ fn a_kept_handle_logs_in_again_after_the_close() {
 }
 
 #[test]
+fn an_account_in_each_request_makes_no_login() {
+    let device = device();
+    let connection = device.connect().with_account_in_each_request();
+    let connection = connection.with_account("reader");
+    let shell = Connection::shell_over_rest(&connection).unwrap();
+    let adaptor = Adaptor::open(Device::drivers(&connection), providers()).unwrap();
+    read(&connection);
+    shell
+        .shell_rest_origin()
+        .unwrap()
+        .exchange(&Call::new(), &HttpRequest::new("GET", "/mgmt/tm/sys"))
+        .unwrap();
+    adaptor.close();
+    assert_eq!(device.count(), (0, 0));
+}
+
+#[test]
 fn the_shell_over_rest_shares_the_login() {
     let device = device();
     let connection = device.connect();
