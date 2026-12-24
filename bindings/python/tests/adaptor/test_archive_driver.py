@@ -17,7 +17,7 @@ POOL = "/Common/web_pool"
 
 
 class ArchiveDriverTest(unittest.TestCase):
-    def test_encrypted_ucs_resolves_the_passphrase_at_each_read(self):
+    def test_encrypted_ucs_resolves_the_passphrase_at_its_first_read(self):
         lookups = []
 
         def resolver(lookup):
@@ -48,7 +48,7 @@ class ArchiveDriverTest(unittest.TestCase):
                     {name: state.value for name, state in observations.fields.items()},
                     {name: state.value for name, state in fields.items()},
                 )
-            self.assertEqual(lookups, ["archive-passphrase", "archive-passphrase"])
+            self.assertEqual(lookups, ["archive-passphrase"])
 
         async def open_async():
             async def async_resolver(lookup):
@@ -62,7 +62,7 @@ class ArchiveDriverTest(unittest.TestCase):
                 self.assertEqual(view.observation(key).presence, "present")
 
         asyncio.run(open_async())
-        self.assertEqual(lookups, ["archive-passphrase"] * 3)
+        self.assertEqual(lookups, ["archive-passphrase"] * 2)
 
     def test_encrypted_ucs_in_a_connected_estate(self):
         manifest_path = Path(__file__).resolve().parents[4] / "fixtures/estate/checkout-rehearsal.json"

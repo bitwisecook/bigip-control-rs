@@ -318,7 +318,7 @@ try {
   when other calls run at the same time. It can repeat a secret, so do not log it. The message does not have its text.
 - `new ArchiveDriver(Connection.bytes(name, bytes), { format, passphrase })` reads an archive.
   Without a `format` it infers one. The `passphrase` is the `SecretToken` of an encrypted UCS, and
-  the resolver in `secrets` gives its value for each read that needs it.
+  the resolver in `secrets` gives its value when the first read opens the file.
   `new TmshDriver(Connection.fixture(fixture))` reaches a `FixtureDevice`
   through tmsh, for tests.
 - `await using adaptor = await Adaptor.open(…)` closes an adaptor or a transaction at the end
