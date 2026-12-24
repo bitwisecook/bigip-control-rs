@@ -692,6 +692,8 @@ impl Appliance {
             preview.blockers.extend(unproven);
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
+            let lost = self.lost_objects(baseline, &preview);
+            preview.irreversible.extend(lost);
         }
         preview
     }
@@ -720,6 +722,52 @@ impl Appliance {
                 .operation("adaptor.preview")
             })
             .collect()
+    }
+
+    /// One problem for each deleted object that a revert would give back through
+    /// an operation without a record, such as a virtual server with a policy.
+    fn lost_objects(&self, baseline: &View, preview: &Preview) -> Vec<Problem> {
+        use bigip_planner::{Change, Operation};
+        let Some(writes) = &self.writes else {
+            return Vec::new();
+        };
+        let proven = |need: &Need| self.capabilities.iter().any(|one| one.covers(need));
+        let units = preview.units_for_execution().iter();
+        let lost = units.flat_map(Unit::each).filter_map(|unit| {
+            let deleted = |op: &Operation| op.target == unit.key && op.change == Change::Delete;
+            let back = unit.inverse();
+            // A delete without a record is a blocker already.
+            if !unit.operations.iter().any(deleted)
+                || !unit.needs.iter().all(proven)
+                || back.iter().any(|op| op.change == Change::Irreversible)
+            {
+                return None;
+            }
+            let mut absent = baseline.observation(&unit.key)?.clone();
+            absent.presence = bigip_object::Presence::Absent;
+            absent.fields.clear();
+            absent.parts.clear();
+            let change = ChangeSet {
+                operations: back,
+                baselines: vec![absent],
+            };
+            let why = match writes.transactions.units(&change) {
+                Err(problem) => problem.message,
+                Ok(units) => {
+                    let mut needs = units.iter().flat_map(|unit| &unit.needs);
+                    let need =
+                        needs.find(|need| !self.capabilities.iter().any(|one| one.covers(need)))?;
+                    format!(
+                        "there is no capability record for {} of {} through {}",
+                        need.operation, need.kind, need.route
+                    )
+                }
+            };
+            let what = format!("the delete of {} cannot be undone: {why}", unit.key);
+            let problem = Problem::new(Class::Unsupported, "bigip.preview.irreversible", what);
+            Some(problem.target(unit.key.to_string()))
+        });
+        lost.collect()
     }
 
     /// One warning for each operation that a revert needs and that has no
@@ -1124,6 +1172,7 @@ fn planned(
 ) -> (bigip_planner::Plan, Vec<Problem>, crate::cycle::Choices) {
     let edits = crate::full_names::complete(edits);
     let edits = crate::codec::listener::one_translation(&edits, baselines);
+    let edits = crate::codec::node::with_parts(&edits, baselines);
     let edits = crate::codec::node::without_made(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     crate::codec::listener::leave_out(&mut plan);

@@ -6,11 +6,13 @@
 //! DNS for the name and makes nodes and members from the answer. Those belong to
 //! the device.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::tmsh;
-use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Observation, Schema};
+use bigip_object::{
+    Field, Form, Input, Kind, KindSchema, ObjectRef, Observation, Presence, Schema,
+};
 use bigip_planner::{Change, Edit, parts::is_made};
 use serde_json::{Map, Value as Json, json};
 
@@ -235,6 +237,29 @@ fn made<'b>(
         _ => object,
     };
     is_made(object).then_some(object)
+}
+
+/// The edits with the delete of each part of an object that goes, before that of
+/// the object. The preview thus shows each part, and its inverse gives it back
+/// (WB-086).
+pub(crate) fn with_parts(
+    edits: &[Edit],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Edit> {
+    let named: BTreeSet<&ObjectRef> = edits.iter().map(Edit::key).collect();
+    let mut all = Vec::new();
+    for edit in edits {
+        if let Edit::Delete { key } = edit
+            && let Some(object) = baselines.get(key)
+            && object.presence == Presence::Present
+        {
+            let parts = object.parts.values().map(|part| part.key.clone());
+            let parts = parts.filter(|key| !named.contains(key));
+            all.extend(parts.map(|key| Edit::Delete { key }));
+        }
+        all.push(edit.clone());
+    }
+    all
 }
 
 /// The edits without the delete of each member that BIG-IP made, if the pool
