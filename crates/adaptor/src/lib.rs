@@ -403,12 +403,13 @@ pub fn classify(problem: &mut Problem) {
 }
 
 /// The kinds whose one field is the state of a device step.
-const STEPS: [&str; 7] = [
+const STEPS: [&str; 8] = [
     bigip_planner::baseline::network_objects::KIND,
     bigip_planner::baseline::license::KIND,
     bigip_planner::baseline::trust::KIND,
     bigip_planner::baseline::device_groups::KIND,
     bigip_planner::baseline::failover::KIND,
+    bigip_planner::baseline::traffic_groups::KIND,
     bigip_planner::baseline::counters::KIND,
     bigip_planner::baseline::file_objects::KIND,
 ];

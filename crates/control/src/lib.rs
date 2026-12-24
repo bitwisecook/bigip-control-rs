@@ -59,7 +59,7 @@ pub mod baseline {
     pub use bigip_adaptor::baseline::{file_objects, first_contact, ha, license, services};
     pub use bigip_planner::baseline::ProvisionLevel;
     pub use bigip_planner::baseline::{
-        counters, device_groups, failover, network, network_objects, trust,
+        counters, device_groups, failover, network, network_objects, traffic_groups, trust,
     };
     pub use bigip_planner::baseline::{software, software_boot};
 }

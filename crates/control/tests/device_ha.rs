@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Trust removal, device-group and failover steps against one fixture device.
+//! Trust removal, device-group, failover and traffic-group steps against one fixture device.
 
 mod unproven;
 
@@ -14,6 +14,7 @@ use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions as _, 
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_control::baseline::device_groups::{EnsureGroup, GroupKind, GroupStep};
 use bigip_control::baseline::failover::{FailoverStep, Mode};
+use bigip_control::baseline::traffic_groups::{EnsureTrafficGroup, TrafficGroupStep};
 use bigip_control::baseline::trust::{Authority, RemovePeer};
 use bigip_control::blocking::{Adaptor, Device, Drivers, Providers, Transaction};
 use bigip_control::driver::tmsh::TmshDriver;
@@ -26,6 +27,7 @@ const A: &str = "/Common/a.example";
 const B: &str = "/Common/b.example";
 const PAIR: &str = "/Common/pair";
 const TG: &str = "/Common/traffic-group-1";
+const APP: &str = "/Common/tg-app";
 const LOCAL: &str = "02:00:00:00:00:01";
 const REMOVE: &str = "run /cm remove-from-trust ca-device device-name b.example";
 /// The error output of a removal that worked on 21.1.0.4 (LAB-70).
@@ -55,12 +57,37 @@ struct Group {
     extra: &'static str,
 }
 
+/// A floating traffic group, in the words of the device.
+#[derive(Clone)]
+struct Floating {
+    order: String,
+    method: &'static str,
+    failback: String,
+    time: String,
+    load: String,
+    owner: &'static str,
+}
+
+impl Default for Floating {
+    fn default() -> Self {
+        Self {
+            order: "none".into(),
+            method: "ha-order",
+            failback: "false".into(),
+            time: "60".into(),
+            load: "1".into(),
+            owner: "none",
+        }
+    }
+}
+
 struct State {
     /// The management address of each trusted peer.
     peers: BTreeMap<String, String>,
     groups: BTreeMap<String, Group>,
     mode: &'static str,
     traffic: BTreeMap<String, &'static str>,
+    floating: BTreeMap<String, Floating>,
     /// Text that replaces the reply to one read.
     replace: Option<(&'static str, String)>,
     member: &'static str,
@@ -152,7 +179,46 @@ impl State {
                 }
             }
             ["run", "/sys", "failover", "online"] => self.mode = "standby",
-            _ => panic!("unexpected command {command}"),
+            _ => self.apply_floating(&words),
+        }
+    }
+
+    fn apply_floating(&mut self, words: &[&str]) {
+        match words {
+            ["delete", "/cm", "traffic-group", name] => {
+                self.floating.remove(*name);
+            }
+            [
+                verb @ ("create" | "modify"),
+                "/cm",
+                "traffic-group",
+                name,
+                rest @ ..,
+            ] => {
+                let mut group = match *verb {
+                    "create" => Floating::default(),
+                    _ => self.floating[*name].clone(),
+                };
+                let mut rest = rest.iter();
+                while let Some(field) = rest.next() {
+                    let mut value = (*rest.next().unwrap()).to_owned();
+                    if value == "{" {
+                        for word in rest.by_ref().take_while(|word| **word != "}") {
+                            value = format!("{value} {}", &word[1..]);
+                        }
+                        value.push_str(" }");
+                    }
+                    match *field {
+                        "ha-order" => group.order = value,
+                        "auto-failback-enabled" => group.failback = value,
+                        "auto-failback-time" => group.time = value,
+                        "ha-load-factor" => group.load = value,
+                        other => panic!("unexpected setting {other}"),
+                    }
+                }
+                self.floating.insert((*name).into(), group);
+            }
+            _ => panic!("unexpected command {words:?}"),
         }
     }
 
@@ -224,6 +290,16 @@ impl State {
                 }
                 out
             }
+            FLOATING => {
+                let local = "cm traffic-group Common/traffic-group-local-only {\n app-service none\n ha-order none\n is-floating false\n}\n";
+                let each = self.floating.iter().map(|(name, group)| {
+                    format!(
+                        "cm traffic-group {} {{\n app-service {}\n auto-failback-enabled {}\n auto-failback-time {}\n failover-method {}\n ha-group none\n ha-load-factor {}\n ha-order {}\n is-floating true\n mac none\n monitor {{\n  ha-group none\n }}\n unit-id 1\n}}\n",
+                        &name[1..], group.owner, group.failback, group.time, group.method, group.load, group.order,
+                    )
+                });
+                each.collect::<String>() + local
+            }
             "show /sys failover" => format!("Failover {} for 1d 02:03:04\n", self.mode),
             TRAFFIC => {
                 let rows: Vec<_> = self
@@ -248,6 +324,7 @@ impl State {
 const DEVICES: &str = "cd / ; list /cm device recursive self-device management-ip";
 const DOMAIN: &str = "cd / ; list /cm trust-domain Common/Root ca-devices non-ca-devices";
 const GROUPS: &str = "cd / ; list /cm device-group recursive all-properties";
+const FLOATING: &str = "cd / ; list /cm traffic-group recursive all-properties";
 const TRAFFIC: &str = "cd / ; show cm traffic-group recursive field-fmt";
 
 impl TmshCarrier for Fixture {
@@ -318,6 +395,7 @@ fn fixture(reply: Reply) -> Arc<Fixture> {
             groups: BTreeMap::new(),
             mode: "active",
             traffic: BTreeMap::from([(A.into(), "active"), (B.into(), "standby")]),
+            floating: BTreeMap::from([(TG.into(), Floating::default())]),
             replace: None,
             member: LOCAL,
             late: None,
@@ -351,6 +429,7 @@ enum Request {
     Trust(RemovePeer),
     Group(GroupStep),
     Failover(FailoverStep),
+    Traffic(TrafficGroupStep),
 }
 
 fn draft(
@@ -363,6 +442,7 @@ fn draft(
         Request::Trust(peer) => device.remove_trusted_peer(peer, id),
         Request::Group(step) => device.change_device_group(step, id),
         Request::Failover(step) => device.change_failover(step, id),
+        Request::Traffic(step) => device.change_traffic_group(step, id),
     }
 }
 
@@ -431,6 +511,31 @@ fn standby(device: &str) -> Request {
     })
 }
 
+fn floating(name: &str, order: &[&str]) -> EnsureTrafficGroup {
+    EnsureTrafficGroup {
+        name: name.into(),
+        ha_order: Some(order.iter().map(|&name| name.into()).collect()),
+        auto_failback: None,
+        auto_failback_time: None,
+        ha_load_factor: None,
+    }
+}
+
+fn traffic(group: EnsureTrafficGroup) -> Request {
+    Request::Traffic(TrafficGroupStep::Ensure(group))
+}
+
+fn remove_traffic(name: &str) -> Request {
+    Request::Traffic(TrafficGroupStep::Remove { name: name.into() })
+}
+
+/// Puts both devices in a failover group, which a traffic group needs.
+fn paired(state: &mut State) {
+    state
+        .groups
+        .insert(PAIR.into(), group("sync-failover", &[A, B]));
+}
+
 /// A request, the change to the state it needs, its command and its operation.
 type Case = (Request, fn(&mut State), &'static str, &'static str);
 
@@ -476,6 +581,40 @@ fn cases() -> Vec<Case> {
             |state| state.mode = "forced_offline",
             "run /sys failover online",
             "online",
+        ),
+        (
+            traffic(EnsureTrafficGroup {
+                auto_failback: Some(true),
+                auto_failback_time: Some(30),
+                ha_load_factor: Some(2),
+                ..floating(APP, &[B, A])
+            }),
+            paired,
+            "create /cm traffic-group /Common/tg-app ha-order { /Common/b.example /Common/a.example } auto-failback-enabled true auto-failback-time 30 ha-load-factor 2",
+            "ensure-traffic-group",
+        ),
+        (
+            traffic(floating(APP, &[A, B])),
+            |state| {
+                paired(state);
+                let order = "{ Common/b.example Common/a.example }".into();
+                let group = Floating {
+                    order,
+                    ..Floating::default()
+                };
+                state.floating.insert(APP.into(), group);
+            },
+            "modify /cm traffic-group /Common/tg-app ha-order { /Common/a.example /Common/b.example }",
+            "ensure-traffic-group",
+        ),
+        (
+            remove_traffic(APP),
+            |state| {
+                paired(state);
+                state.floating.insert(APP.into(), Floating::default());
+            },
+            "delete /cm traffic-group /Common/tg-app",
+            "remove-traffic-group",
         ),
     ]
 }
@@ -556,7 +695,7 @@ fn a_role_without_rights_is_refused_only_while_the_state_remains() {
 
 #[test]
 fn a_second_writer_after_the_preview_stops_the_send() {
-    let second: [fn(&mut State); 7] = [
+    let second: [fn(&mut State); 10] = [
         |state| {
             state
                 .groups
@@ -576,6 +715,11 @@ fn a_second_writer_after_the_preview_stops_the_send() {
             state.traffic.insert(B.into(), "offline");
         },
         |state| state.mode = "standby",
+        |state| {
+            state.floating.insert(APP.into(), Floating::default());
+        },
+        |state| state.floating.get_mut(APP).unwrap().order = "{ Common/a.example }".into(),
+        |state| state.floating.get_mut(TG).unwrap().load = "5".into(),
     ];
     for ((request, prepare, _, _), change) in cases().into_iter().zip(second) {
         let fixture = fixture(Reply::Acknowledge);
@@ -775,6 +919,78 @@ fn a_failover_needs_a_standby_device_that_can_serve() {
 }
 
 #[test]
+fn a_traffic_group_needs_a_failover_group_with_each_device_of_its_order() {
+    let with = |change: fn(&mut State)| {
+        let fixture = fixture(Reply::Acknowledge);
+        fixture.edit(paired).edit(change);
+        fixture
+    };
+    let code = |fixture: &Arc<Fixture>, request: &Request| blocker(fixture, request).code;
+    let exists = "bigip.preview.exists";
+    let incomplete = "bigip.preview.incomplete-baseline";
+    let wanted = traffic(floating(TG, &[A]));
+
+    // No failover group, or only a group that synchronises.
+    assert_eq!(code(&fixture(Reply::Acknowledge), &wanted), exists);
+    let sync_only = with(|state| {
+        state
+            .groups
+            .insert(PAIR.into(), group("sync-only", &[A, B]));
+    });
+    assert_eq!(code(&sync_only, &wanted), exists);
+    let stranger = traffic(floating(TG, &[A, "/Common/c.example"]));
+    assert_eq!(code(&with(|_| {}), &stranger), exists);
+
+    // A failback goes to the first device, so there must be one.
+    let failback = |order: &[&str]| {
+        traffic(EnsureTrafficGroup {
+            auto_failback: Some(true),
+            ..floating(TG, order)
+        })
+    };
+    assert_eq!(code(&with(|_| {}), &failback(&[])), exists);
+    unit(&with(|_| {}), &failback(&[A]));
+    let emptied = with(|state| {
+        let group = state.floating.get_mut(TG).unwrap();
+        group.order = "{ Common/a.example }".into();
+        group.failback = "true".into();
+    });
+    assert_eq!(code(&emptied, &traffic(floating(TG, &[]))), exists);
+
+    let score = with(|state| state.floating.get_mut(TG).unwrap().method = "ha-score");
+    assert_eq!(code(&score, &wanted), "bigip.preview.opaque");
+    let owned = with(|state| state.floating.get_mut(TG).unwrap().owner = "/Common/app.app/app");
+    assert_eq!(code(&owned, &wanted), "bigip.ownership.other");
+
+    // The preview shows a new order, and the same one needs no command.
+    let ordered = with(|state| {
+        state.floating.get_mut(TG).unwrap().order = "{ Common/a.example Common/b.example }".into();
+    });
+    assert!(satisfied(&ordered, &traffic(floating(TG, &[A, B]))));
+    unit(&ordered, &traffic(floating(TG, &[B, A])));
+    assert!(satisfied(&ordered, &remove_traffic(APP)));
+
+    // A cut list, and a value that the reader does not know.
+    let cut = with(|state| {
+        let text = "cm traffic-group Common/tg {\n is-floating true\n}\n";
+        state.replace = Some((FLOATING, text.into()));
+    });
+    let read = device(&cut).traffic_groups(&Call::new());
+    assert_eq!(read.unwrap_err().problem().code, incomplete);
+    let odd = with(|state| state.floating.get_mut(TG).unwrap().load = "many".into());
+    let load = EnsureTrafficGroup {
+        ha_order: None,
+        ha_load_factor: Some(2),
+        ..floating(TG, &[])
+    };
+    assert_eq!(code(&odd, &traffic(load)), incomplete);
+
+    let state = device(&ordered).traffic_groups(&Call::new()).unwrap();
+    assert_eq!(state.members, names(&[A, B]));
+    assert_eq!(state.groups.keys().collect::<Vec<_>>(), [TG]);
+}
+
+#[test]
 fn invalid_requests_never_reach_the_device() {
     let named = |name: &str| EnsureGroup {
         name: name.into(),
@@ -808,6 +1024,23 @@ fn invalid_requests_never_reach_the_device() {
         requests.push(ensure(named(name)));
         requests.push(Request::Group(GroupStep::Remove { name: name.into() }));
     }
+    let local_only = "/Common/traffic-group-local-only";
+    requests.extend([
+        traffic(floating("tg", &[])),
+        traffic(floating(local_only, &[A])),
+        traffic(floating(APP, &[A, A])),
+        traffic(floating(APP, &["/Common/b } quit"])),
+        traffic(EnsureTrafficGroup {
+            auto_failback_time: Some(301),
+            ..floating(APP, &[A])
+        }),
+        traffic(EnsureTrafficGroup {
+            ha_load_factor: Some(0),
+            ..floating(APP, &[A])
+        }),
+        remove_traffic(local_only),
+        remove_traffic(TG),
+    ]);
     let fixture = fixture(Reply::Acknowledge);
     for request in requests {
         let error = draft(&fixture, &request, None).err();
