@@ -100,7 +100,6 @@ pub struct VariableHandle {
 impl VariableHandle {
     fn new(value: &VariableValue, range: &ValueRange) -> Self {
         let shown = match value {
-            VariableValue::Unset => None,
             VariableValue::Flag(on) => range.word(*on).map(str::to_owned),
             VariableValue::Number(number) => Some(number.to_string()),
             VariableValue::Address(address) => Some(address.to_string()),

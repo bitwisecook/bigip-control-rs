@@ -821,25 +821,7 @@ fn observe(
         provenance,
         &mut observation,
     );
-    let secret: Vec<Box<str>> = observation
-        .fields
-        .keys()
-        .filter(|name| bigip_planner::variables::is_secret(&observation, name))
-        .cloned()
-        .collect();
-    for name in secret {
-        let state = &observation.fields[&name];
-        // The default of a variable shows this text for no value. In another
-        // field it can be a secret.
-        let unset = bigip_planner::variables::is_variable(&observation.key.kind)
-            && matches!(state.value(), Some(Value::Text(text)) if **text == *"<null>");
-        let state = if unset {
-            FieldState::Unset
-        } else {
-            sealed(state)
-        };
-        observation.fields.insert(name, state);
-    }
+    seal(&mut observation);
     observation
 }
 
@@ -866,6 +848,28 @@ fn named(known: &KindSchema, field: &Field, input: &Input) -> FieldState {
             value: Value::Text(target.into()),
             origin: Origin::Calculated,
         },
+    }
+}
+
+/// Seals each secret field of an object.
+fn seal(object: &mut Observation) {
+    use bigip_planner::variables::{is_secret, is_variable};
+    let variable = is_variable(&object.key.kind);
+    let secret = object.fields.keys().filter(|name| is_secret(object, name));
+    let secret: Vec<Box<str>> = secret.cloned().collect();
+    for name in secret {
+        let Some(state) = object.fields.get_mut(&name) else {
+            continue;
+        };
+        // A variable shows this text for no value. In another object it can be
+        // a secret.
+        let unset =
+            variable && matches!(state.value(), Some(Value::Text(text)) if **text == *"<null>");
+        *state = if unset {
+            FieldState::Unset
+        } else {
+            sealed(state)
+        };
     }
 }
 

@@ -84,14 +84,17 @@ pub(crate) fn digest(key: &ObjectRef) -> String {
 /// The partition of a key: the first folder of its name.
 #[must_use]
 pub fn partition(key: &ObjectRef) -> String {
+    first_folder(key).to_owned()
+}
+
+/// The first folder of the name of a key. An object in no folder, such as a
+/// database variable, belongs to `Common`.
+pub(crate) fn first_folder(key: &ObjectRef) -> &str {
     key.name
         .as_deref()
-        .unwrap_or("/Common/x")
-        .trim_start_matches('/')
-        .split('/')
-        .next()
+        .and_then(|name| name.strip_prefix('/'))
+        .and_then(|name| name.split('/').next())
         .unwrap_or("Common")
-        .to_owned()
 }
 
 /// The name of the lock group of a key.

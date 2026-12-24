@@ -687,7 +687,12 @@ impl Device {
                 .ok_or_else(|| bigip_adaptor::no_module(&key))?;
             return Ok(ObjectRef::new(kind, module));
         }
-        if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
+        let named = if bigip_adaptor::codec::has_no_folder(&kind) {
+            !path.is_empty()
+        } else {
+            path.starts_with('/')
+        };
+        if bigip_adaptor::schema().get(&kind).is_none() || !named {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.key.invalid",
@@ -695,7 +700,9 @@ impl Device {
             )
             .into());
         }
-        Ok(ObjectRef::new(kind, path))
+        let key = ObjectRef::new(kind, path);
+        bigip_planner::variables::check_name(&key)?;
+        Ok(key)
     }
 
     /// A transaction from the stored form of its preview, made by

@@ -25,6 +25,37 @@ pub const RANGE: &str = "value-range";
 /// baseline.
 pub const RULES: [&str; 2] = [DEFAULT, RANGE];
 
+/// The variables that the running system writes. On BIG-IP 21.1.0.4 their value
+/// differs from the default and is in no file. F5 says in bug 1632925 that a
+/// daemon writes `failover.crcvalues`.
+const STATE: [&str; 6] = [
+    "failover.crcvalues",
+    "failover.linksup",
+    "failover.state",
+    "license.operational",
+    "provision.tmmcountactual",
+    "tmm.threadsactual",
+];
+
+/// The variables whose name says that they are a state, without a proof.
+const DOUBTFUL: [&str; 4] = [
+    "failover.activetime",
+    "failover.somehascores",
+    "failover.standbytime",
+    "failover.substate",
+];
+
+fn is_one_of(key: &ObjectRef, names: &[&str]) -> bool {
+    let name = key.name.as_deref().unwrap_or_default();
+    is_variable(&key.kind) && names.contains(&name)
+}
+
+/// Whether a variable is possibly a state of the running system.
+#[must_use]
+pub fn may_be_state(key: &ObjectRef) -> bool {
+    is_one_of(key, &DOUBTFUL)
+}
+
 /// Whether an object of this kind is a database variable.
 #[must_use]
 pub fn is_variable(kind: &Kind) -> bool {
@@ -68,6 +99,13 @@ pub(crate) fn change(
             Class::Invalid,
             "bigip.preview.variable-fixed",
             format!("{field} cannot change: a database variable has only a value to change"),
+        );
+    }
+    if is_one_of(key, &STATE) {
+        return refuse(
+            Class::Invalid,
+            "bigip.preview.variable-state",
+            "is a state that the running system writes, and no setting".into(),
         );
     }
     match edit {
@@ -241,6 +279,25 @@ mod tests {
         assert_eq!(plan.differences[0].proposed, Proposed::Default);
         let plan = planned(variable("lab.x", "string", "old", "old"), clear);
         assert_eq!((plan.operations, plan.blockers), (vec![], vec![]));
+    }
+
+    #[test]
+    fn a_state_of_the_system_does_not_change() {
+        for edit in [
+            planned(
+                variable("failover.state", "active standby", "active", "standby"),
+                clear,
+            ),
+            planned(
+                variable("failover.state", "active standby", "standby", "standby"),
+                set("active"),
+            ),
+        ] {
+            assert_eq!(edit.blockers[0].code, "bigip.preview.variable-state");
+            assert_eq!(edit.operations, []);
+        }
+        assert!(may_be_state(&ObjectRef::new(KIND, "failover.substate")));
+        assert!(!may_be_state(&ObjectRef::new(KIND, "failover.network")));
     }
 
     #[test]

@@ -150,6 +150,13 @@ pub(crate) fn no_configuration(kind: &Kind) -> Problem {
     )
 }
 
+/// Whether the objects of a kind are in no partition, so the name of one has no
+/// folder.
+#[must_use]
+pub fn has_no_folder(kind: &Kind) -> bool {
+    in_no_folder(std::slice::from_ref(kind))
+}
+
 fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
 }

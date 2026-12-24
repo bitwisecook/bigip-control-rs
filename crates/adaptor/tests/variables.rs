@@ -8,10 +8,11 @@ use std::sync::Arc;
 
 use bigip_adaptor::codec::{archive::ArchiveCodec, rest, rest::RestCodec, tmsh, tmsh::TmshCodec};
 use bigip_adaptor::port::{ChangeSet, Step, Unit, unchanged};
-use bigip_adaptor::{Bound, Read, Source, View, load};
+use bigip_adaptor::{Bound, Read, Source, View, load, lock, variable};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{
     FieldState, Fit, ObjectRef, Observation, Presence, UnreadReason, Value, ValueRange,
+    VariableValue,
 };
 use bigip_planner::{Edit, FieldPath, plan_with, variables};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
@@ -245,6 +246,13 @@ fn each_driver_writes_the_word_of_the_device() {
     };
     let steps = |units: Result<Vec<Unit>, Problem>| {
         let units = units.unwrap();
+        // A variable is in no folder, so its fence goes in `Common`.
+        assert!(units.iter().all(|unit| unit.partition() == "Common"));
+        assert!(
+            units
+                .iter()
+                .all(|unit| lock::partition(&unit.key) == "Common")
+        );
         let steps = units.iter().flat_map(|unit| &unit.steps);
         steps.map(Step::native).collect::<Vec<_>>()
     };
@@ -308,4 +316,26 @@ fn a_range_or_a_default_that_changed_after_the_preview_stops_the_write() {
             assert_eq!(stopped.class, Class::Stale, "{text}");
         }
     }
+}
+
+#[test]
+fn a_value_and_a_default_have_the_type_of_the_range() {
+    use VariableValue::{Flag, Number, Text, Unset, Word};
+    for view in &live() {
+        for (name, value, default) in [
+            ("lab.count", Number(4), Number(2)),
+            ("lab.mode", Word("none".into()), Word("fast".into())),
+            ("lab.switch", Flag(true), Flag(false)),
+            ("lab.text", Text(TEXT.into()), Unset),
+        ] {
+            let found = find(view, name);
+            assert_eq!(variable::value(found), Ok(value), "{name}");
+            assert_eq!(variable::default_value(found), Ok(default), "{name}");
+        }
+        let secret = variable::value(find(view, "lab.password")).unwrap_err();
+        assert!(!secret.message.contains(SECRET));
+    }
+    let saved = saved();
+    let no_range = variable::value(find(&saved, "lab.count")).unwrap_err();
+    assert_eq!(no_range.code, bigip_adaptor::field::NOT_PROVIDED);
 }

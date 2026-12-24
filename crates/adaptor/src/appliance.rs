@@ -1576,14 +1576,14 @@ fn planned(
         &plan.operations,
         baselines,
     ));
-    warnings.extend(unproven_variables(&plan.operations, baselines));
+    warnings.extend(doubtful_variables(&plan.operations, baselines));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
 }
 
 /// A warning for each value of a database variable that only the device can
-/// check, such as a list of ports.
-fn unproven_variables(
+/// check, such as a list of ports, and for each variable that can be a state.
+fn doubtful_variables(
     operations: &[bigip_planner::Operation],
     baselines: &BTreeMap<ObjectRef, Observation>,
 ) -> Vec<Problem> {
@@ -1607,7 +1607,22 @@ fn unproven_variables(
             .target(op.target.to_string())
         })
     });
-    unproven.collect()
+    let state = operations
+        .iter()
+        .filter(|op| bigip_planner::variables::may_be_state(&op.target))
+        .map(|op| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-state",
+                format!(
+                    "{} is possibly a state that the device writes, so a change can have no \
+                     effect or a wrong one",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        });
+    unproven.chain(state).collect()
 }
 
 /// A warning for the protected inputs of an iApp. The plan has only their token,
