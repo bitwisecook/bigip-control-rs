@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). It is a proposal for chunk 9, and no code of it exists. [Decisions for the review](#decisions-for-the-review) lists what the steward must settle.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. Only the `requirements` of a preview exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -13,13 +13,13 @@ These results are from control `ead95b3b`, with a debug build of the native modu
 | Test | Result | Answer in this design |
 |---|---|---|
 | Look for onboarding and native workloads | Node.js has neither. The C ABI has both. | [`device.baseline` and `device.workloads`](#two-boundaries) |
-| `adaptor.run("change-1")` with the request ID of the program | `bigip.run.not-found`. A run has a different ID. C and Python have a lookup by request ID, and Node.js does not. | [`adaptor.runForRequest`](#request-ids-and-recovery) |
+| `adaptor.run("change-1")` with the request ID of the program | `bigip.run.not-found`. A run has a different ID. C and Python have a lookup by request ID, and Node.js does not. | [`draft.findRun` and `adaptor.runForRequest`](#request-ids-and-recovery) |
 | A new process makes the same draft with the same request ID after a commit | `bigip.request.reused`, a `ConflictError`, because the preview has a new baseline. The same transaction object does find its run. | The lookup comes before the draft is sent |
 | `device.transaction(settings)`, where `settings` has `requestID` | Accepted. The library makes a random ID, so the program cannot find the run. | [Checks at run time](#checks-at-run-time) |
 | `error.class` after a lost commit reply | `"unavailable"`, on an `InDoubtError`. A `switch` on `class` can thus send a change again. | [Test `kind` first](#errors) |
 | `if (error.class === "stale")` | Does not narrow, because the type also permits every other string | Closed unions |
 | `RestDriver.route(…).get()` with a failure | A `BindingError`, and `isBigipError` gives false. The same failure in `device.load` is an `UnavailableError`. | One family of errors |
-| `preview()` before `load` | `ready` is false, and `blockers` and `requirements` are both empty, so the program gets no reason. The core knows the reads that it needs. The JSON of `bigip_preview_json` leaves them out, although `control.h` promises them. | The C library adds `requirements` to the JSON |
+| `preview()` before `load` | `ready` is false, and `blockers` and `requirements` are both empty, so the program gets no reason. The core knows the reads that it needs. The JSON of `bigip_preview_json` leaves them out, although `control.h` promises them. | Corrected in the core: the JSON has `requirements` |
 | A `number` above 2⁵³ − 1 as a field value | Refused, with a plain `RangeError` | Refused, with an `InvalidRangeError` |
 | `if (outcome.committed)`, then `outcome.attempt` | Still `string \| null` | [Unions](#narrowing) |
 | `device.load({})` | Compiles, and fails at run time | A union of `kind` and `keys` |
@@ -54,10 +54,10 @@ function report(readiness: Readiness): string {
 
 /** Commits a draft one time. A new process that calls it again finds the first run. */
 export async function once(
-  adaptor: Adaptor, draft: Draft, approve: (preview: ReadyPreview) => Promise<boolean>, signal: AbortSignal,
+  draft: Draft, approve: (preview: ReadyPreview) => Promise<boolean>, signal: AbortSignal,
 ): Promise<Outcome> {
-  const earlier = await adaptor.runForRequest(draft.requestId, { signal });
-  if (earlier) return earlier.outcome({ signal });
+  const earlier = await draft.findRun({ signal });          // refuses an ID that another change used
+  if (earlier) return earlier.outcome({ signal });          // rejects if that run did not commit
 
   await draft.load({ signal });
   const preview = draft.preview();
@@ -81,16 +81,16 @@ export async function onboard(
   if (!readiness.configurationReady) return;
 
   await using dns = baseline.setNetwork({ requestId: `${change}-dns`, service: "dns", nameServers: ["192.0.2.53"] });
-  await once(adaptor, dns, approve, signal);
+  await once(dns, approve, signal);
   await using waf = baseline.provision({ requestId: `${change}-asm`, module: "asm", level: "nominal" });
-  await once(adaptor, waf, approve, signal);
+  await once(waf, approve, signal);
 }
 ```
 
 What the compiler does here:
 
 - After `if (readiness.configurationReady)`, `mcpPhase` has the type `"running"`. Before it, each flag can be `null`, which means that the device gave no evidence. The program must handle that case, because `null` is not `boolean`.
-- `preview.blockers` is an empty tuple after the test of `ready`. A preview that is not ready can have no blockers: before `load`, it has only requirements, the objects to read first. This needs the correction of the JSON in the [table](#what-the-api-of-today-does). Thus the type does not promise a blocker.
+- `preview.blockers` is an empty tuple after the test of `ready`. A preview that is not ready can have no blockers: before `load`, it has only requirements, the objects to read first. Thus the type does not promise a blocker.
 - The example uses SSH, because the core sends DNS and provisioning changes through tmsh.
 - `approve` takes a `ReadyPreview`, so nobody can approve a blocked change by mistake.
 
@@ -116,10 +116,13 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
   const placement = { edge: "east-a" };                 // `edge` comes from the document
   await using draft = device.workloads.native(checkout, { placement, requestId });
   try {
-    await draft.load({ signal });
-    const preview = draft.preview();
-    if (!preview.ready) return `blocked: ${preview.blockers.map(blocker => blocker.code).join()}`;
-    const outcome = await draft.commit({ signal });
+    const earlier = await draft.findRun({ signal });
+    if (!earlier) {
+      await draft.load({ signal });
+      const preview = draft.preview();
+      if (!preview.ready) return `blocked: ${preview.blockers.map(blocker => blocker.code).join()}`;
+    }
+    const outcome = await (earlier ? earlier.outcome({ signal }) : draft.commit({ signal }));
     if (!outcome.committed) return "the device already had this";
     console.log(`attempt ${outcome.attempt} of ${outcome.run.id}`);
   } catch (error) {
@@ -154,18 +157,31 @@ The accepts stay methods with the same names as in the other languages. A review
 
 `requestId` is **required** in both boundaries, and stays optional in `device.transaction()`. The other languages make it optional everywhere. A provisioning change can restart services, and the web server can stay down after it, so a lost reply is a normal event there. A program can recover from it only with an ID that it kept.
 
-`adaptor.runForRequest(id)` gives a `Run`, or `null` if the journal has none. It reads only the journal. It gives `null` and no error, because "not yet" is the usual answer at the first start.
+`draft.findRun()` gives the `Run` that an earlier process made for the same change, or `null` if the journal has none. It reads only the journal, so it comes before `load`. It gives `null` and no error, because "not yet" is the usual answer at the first start.
+
+**It compares the change and not only the ID.** If the run has another device, owner or edits, `findRun` rejects with a `ConflictError` and the code `bigip.request.reused`. Thus a program never gets the outcome of another document.
+
+- The core can do this without a baseline. The journal keeps the owner, the claims and the edits of a run, and `load` changes none of them. It adds only the evidence for a secret, and `intent_digest` in `crates/execution` already ignores that.
+- The run of a workload keeps this digest as `typed_intent`. For a draft without one, the core makes the digest from the edits of the run. I tested both forms on a file journal with a draft that was not loaded: the same change matched, and a changed one did not.
+- The comparison belongs in the core, as `Transaction::find_run`, with one C function. Each binding can then have it.
+- A later version of the library could write the same edit in another form. The comparison then refuses. That is the safe result, and `runForRequest` still finds the run.
+
+`adaptor.runForRequest(id)` stays for a program that has only the ID, such as a tool for an operator. It compares nothing, and its documentation says so.
 
 | Event | What the program sees | What it does |
 |---|---|---|
 | Abort before admission | `signal.reason`, and `draft.run` is `null` | Nothing was sent. Commit again. |
 | Abort after admission | `signal.reason`, and `draft.run` is a `Run` | `draft.run.outcome()` |
 | Lost reply | `InDoubtError` with `run.id` | `run.outcome()` later. Never commit again. |
-| The process ended | Nothing | `runForRequest(id)`, then `outcome()` |
+| The process ended | Nothing | The same draft again, `findRun()`, then `outcome()` |
+| The ID was used for another change | `ConflictError` with `bigip.request.reused` | Correct the program, or use a new ID |
+| The earlier run ended and did not commit | `outcome()` rejects with the error of that run, such as `RefusedError` or `StaleError` | Correct the cause, then use a **new ID** |
 
-I tested the last row with the current module, a lost commit reply and a new adaptor on the same journal. The run went from `in-doubt` to `committed`, and the device had one commit.
+I tested the row for a process that ended with the current module, a lost commit reply and a new adaptor on the same journal. The run went from `in-doubt` to `committed`, and the device had one commit.
 
-**A limit.** The lookup compares only the ID. If a program uses an ID again for another document, it gets the outcome of the first one. The manual must say this: a new change needs a new ID, and so does a new try after a refusal.
+**A run that ended stays ended.** `once` with the ID of a run that did not commit rejects with the same error each time, and sends nothing. This is correct: the ID names one approved change, and its answer does not change. A new try is a new decision, so it needs a new ID. A draft that was never submitted has no run, so its ID is still free: for example, after a blocked preview or a refused approval.
+
+**Why a run ended.** `Run` also needs the reason. WB-094 gives it one form for every binding, and this binding takes that form.
 
 ## Narrowing
 
@@ -209,7 +225,7 @@ The [rules](async-calls.md#javascript-and-typescript) are decided and stay: each
 
 For a Go programmer, an `AbortSignal` is a `context.Context` without the values, and `signal.reason` is `context.Cause`.
 
-The sync entry stays, with `{ timeout }` in milliseconds, and gets both boundaries and `runForRequest`.
+The sync entry stays, with `{ timeout }` in milliseconds, and gets both boundaries, `findRun` and `runForRequest`.
 
 ## Lifetime
 
@@ -281,19 +297,19 @@ The other subpaths of today stay. `private: true` stays until James asks for a p
 | Invalid options | `@ts-expect-error` for the compiler, and the same calls at run time for `bigip.call.option` |
 | Narrowing | Readiness, preview, outcome, status and errors, with a complete `switch` for each closed union |
 | Counters above 2⁵³ | Read, add, write as JSON and compare the digits |
-| Recovery in both boundaries | Abort after admission, and a lost commit reply. Then a new process calls `runForRequest`. The fixture counts its writes and commits, and the resolver counts its calls: one commit, and no new call for a secret. |
+| Recovery in both boundaries | Abort after admission, and a lost commit reply. Then a new process makes the same draft and calls `findRun`. The fixture counts its writes and commits, and the resolver counts its calls: one commit, and no new call for a secret. The same ID with another owner, document or device is refused. A run that was refused gives its error again. |
 | Lifetime | An error in an `await using` block, and a Worker that ends during a wait |
 | Node.js | 24 and 26 |
 
 The onboarding writes need the private capability overlay in [fixtures](../../fixtures/overlays/onboarding.toml), so that test uses a native module that is built with it.
 
-The types of this design exist as a sketch with no code behind them. Both examples and 16 lines that must fail give the expected result with the three compilers, with the options in the table. The sketch is not in the repository, because no binding code comes before the review.
+The types of this design exist as a sketch with no code behind them. Both examples and 16 lines that must fail give the expected result with the three compilers, with the options in the table. The sketch is not in the repository.
 
 ## Order of work
 
-Each step can land alone.
+The requirements in the C JSON come first, before the final release candidate of the rearchitecture. Every other step lands after that candidate, one at a time and each with its tests.
 
-1. `runForRequest`, closed unions, the unions of preview and outcome, `kind` and `class`, refusal of unknown options, and the requirements in the C JSON. This closes the cases that can send a change again.
+1. `findRun` in the core and in C, `runForRequest`, the reason why a run ended, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again.
 2. `Draft` and `device.workloads`.
 3. `device.baseline`.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
@@ -303,10 +319,14 @@ Each step can land alone.
 
 Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/bigip/control.h` already has. The readiness of one service, such as REST after a module change, is only in Rust today. It needs a C function first, so it is not in this design.
 
-## Decisions for the review
+## Decisions
 
-1. **Node.js 24 as the minimum.** The minimum is 18 today, which ended in April 2025. Version 22 ends in April 2027, and it cannot run `await using` without a compiler. 24 can, so the examples run as they are. I recommend 24. The minimum is a release decision, so James should confirm it. It also applies to JavaScript.
-2. **Breaking changes.** `BindingError`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go, with no aliases. James said on 2026-12-23 that nothing is in production use. I recommend this.
-3. **The estate coordinator.** C, Go and Python can run a stage over more than one device, and Node.js can only preview. The two boundaries do not need it. I recommend a separate item after this chunk.
-4. **A required `requestId`** in both boundaries differs from the other languages. I recommend it here, and no change there.
-5. **Changes in shared files.** Step 5 changes `bindings/generator/src/js.rs`, and step 4 changes text in [errors](errors.md). Batch 30 is under way, so I need the steward's word on when these files are free.
+The steward decided these on 2026-12-24.
+
+1. **Node.js 24 is the minimum**, also for JavaScript. It is 18 today, which ended in April 2025. Version 22 ends in April 2027, and it cannot run `await using` without a compiler. James can still change this.
+2. **Breaking changes have no aliases.** `BindingError`, `device.declaredWorkload`, `invoke` in the main entry and the names with seconds go.
+3. **The estate coordinator** is a separate item after this chunk. C, Go and Python can run a stage over more than one device, and Node.js can only preview.
+4. **`requestId` is required** in both boundaries, and stays optional in the other languages.
+5. **`bindings/generator/src/js.rs` and [errors](errors.md)** can change after batch 30 is on `main`.
+
+The review also changed the design: `findRun` compares the change, `Run` gets the reason of WB-094, and a run that did not commit needs a new ID for a new try.
