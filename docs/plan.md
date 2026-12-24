@@ -155,7 +155,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### SDKs, hosts and the remaining compatibility paths
 
-- [ ] **9. Bindings**
+- [x] **9. Bindings**
   - [x] Use the layered connection, driver, view, transaction and secret-provider APIs across native SDKs. Generate models and host schemas from the catalogue.
   - [x] Retire the legacy Rust device/model facades, public direct secret writers, and Python `transport.SCF` and `transport.QKView`. Use the canonical HTTP exchange, raw tmsh driver and archive reader.
   - [x] Retire Python `transport.SSH`, `transport.TMSH` and `transport.IControlRest`. Verify native REST and tmsh drivers through the managed, inspection, raw and connected-estate paths.
@@ -168,11 +168,11 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Retire the C++ sessions, archives, writers and old error classes. Raw operations in C and C++ run on the drivers. The old C session functions are gone too.
   - [x] Retire the Java sessions, archives, exchanges and checked exceptions. Java and Kotlin use the drivers.
   - [x] Stop a cancelled raw tmsh change over SSH before it goes out. A cancel after the send says `maybe-delivered`.
-  - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
+  - [x] Retire remaining SDK client, managed and interface names across the other binding entry points. [test_retired_names.py](../tools/tests/test_retired_names.py) keeps them out.
   - [x] Move Python encrypted UCS projections, typed views and connected-estate reads onto native protected resolution. Retire `transport.UCS`.
   - [x] Give the archive driver of every native binding an expected format and a protected passphrase.
   - [x] Retire the connection settings in protocol requests, with the archive settings, the connected estate check and deploy, and `managed_observe`. The bridge is offline only.
-  - [ ] Retire the remaining duplicate managed projections.
+  - [x] Retire the remaining duplicate managed projections. The same test finds a second one.
   - [x] Run a clean installed Node.js ARM64 consumer against the public package. Verify package-name imports, exact integers, callback classification, protected input and redaction, cancellation before send, lifecycle and durable recovery.
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
   - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
@@ -192,7 +192,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The program decides which DNS scopes to exclude (G9), as the [release guide](guides/application.md#dns-that-the-release-must-not-move) says. The reset of counters (G6) and the install of a certificate with a switch (G5) pass in the lab. The firewall rule edit passes in the lab too, and waits for a test from an estate stage and from a binding (G8).
 
-- [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution. Open: a test that a failed registration releases the context of its callback one time, as `control.h` says.
+- [x] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution. A refused registration releases the callback of the program, with a [test](../bindings/tests/test_refused_registration.py) in each binding over the C ABI.
 - [x] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
 - [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. Open: a rename through a driver.
 - [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population. Open: the firewall rule edit from an estate stage and from a binding (G8).
@@ -204,6 +204,12 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
 - [ ] Run the complete acceptance suite from published revisions. The [evidence matrix](design/acceptance-evidence.md) has the results for `bigip-control-v3`. That tag does not have the correction of WB-111, so the suite must run again on the next tag.
 - [x] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main. REST has no source for a whole configuration. The migration is on f5q-rs main, with the pin at `bigip-control-v3` (`af450302`), and its hosted Rust run passes. The test `an_archive_and_a_device_give_the_same_projection` compares the value and the state of each field for an archive, REST and tmsh, and `an_edit_keeps_the_rest_of_the_text` covers the local edits. In the lab, one application gives the same answers from an SCF, a UCS and a QKView (LAB-41), and queries over REST and tmsh pass (LAB-100, LAB-101).
+- [ ] **14. F5Q and bigip-report on live devices and estates.** James asked for this on 2026-12-24. Both read a device, an estate or an archive through the adaptor and the estate only, never through a driver. They only read for now. A gap in the SDK goes to the chunk that owns the layer. It uses the model of chunk 15, so its reads of an object start when the core part of that chunk is on main. Its connections to a device and an estate can start before. Both chunks come before chunk 10, which reviews their code too.
+- [ ] **15. A typed and linked model in every binding.** James asked for this on 2026-12-24. The design comes to the steward before the build.
+  - [ ] The adaptor and the estate give a typed object for each kind, with a type for each property. The adaptor knows what `list` and `show` give, and what each object provides. A driver that cannot provide something gives an error.
+  - [ ] A program follows links with the features of its language. From a virtual server it reaches the certificate and the key, reads the serial number, and sees that the two match. The content is parsed.
+  - [ ] A deep review shows that each binding is as a programmer of its language expects.
+  - [ ] Write the page of rules for examples, and bring each example to it. James's rule of 2026-12-24 is for every example in every repository: clear comments in British English, in the manner of ASD-STE100, take the reader through what the example does. Chunk 9 does TypeScript. An example outside the bindings gets its comments when it changes, and chunk 10 checks the rest.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
