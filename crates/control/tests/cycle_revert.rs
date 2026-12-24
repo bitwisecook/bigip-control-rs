@@ -65,7 +65,7 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
         .parts
         .insert(
             "urls".into(),
-            vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true})],
+            vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true, "performStaging": false})],
         );
     let adaptor = open(&device)?;
     let call = Call::new();
@@ -78,8 +78,8 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
     );
     tx.set(
         &policy,
-        &["urls", "http:/a", "is-allowed"],
-        Value::Flag(false),
+        &["urls", "http:/a", "perform-staging"],
+        Value::Flag(true),
     );
     tx.add(
         &policy.clone().part("asm/policy/url", "https:/new"),
@@ -122,7 +122,7 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
     let policy = &state.waf.by_id["wpid"];
     assert_eq!(policy.fields["enforcementMode"], "blocking");
     assert_eq!(policy.parts["urls"].len(), 1);
-    assert_eq!(policy.parts["urls"][0]["isAllowed"], true);
+    assert_eq!(policy.parts["urls"][0]["performStaging"], false);
     assert!(!policy.modified);
     assert_eq!(state.waf.applies, 2);
     let bulk = state

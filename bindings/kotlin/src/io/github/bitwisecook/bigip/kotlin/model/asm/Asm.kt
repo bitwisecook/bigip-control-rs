@@ -947,7 +947,7 @@ val PolicyUrl.method: String?
 val PolicyUrl.description: String?
     get() = description().orElse(null)
 
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 val PolicyUrl.isAllowed: Boolean?
     get() = isAllowed().orElse(null)
 
@@ -988,7 +988,7 @@ var PolicyUrlEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 var PolicyUrlEdit.isAllowed: Boolean
     get() = writeOnly("is-allowed")
     set(value) = setIsAllowed(value)
