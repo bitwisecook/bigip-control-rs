@@ -15,9 +15,12 @@ use serde_json::{Map, Value};
 
 mod check;
 mod links;
+mod outline;
+mod plain;
 
-pub use check::{Finding, Level, Rule};
+pub use check::{Finding, Level, Rule, property};
 pub use links::{Link, Native, Target};
+pub use outline::Block;
 
 /// The types of one document, from `catalogue/documents/`.
 #[derive(Clone, Debug, Deserialize)]
@@ -49,6 +52,16 @@ impl Schema {
     /// The text is not such a file.
     pub fn parse(text: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(text)
+    }
+
+    /// The type of a document that is only one object of a class, such as a
+    /// `Pool` or a reply of the engine.
+    #[must_use]
+    pub fn root_of(&self, class: &str) -> Option<Shape> {
+        let block = serde_json::json!({ "type": "block", "class": class });
+        self.classes
+            .contains_key(class)
+            .then(|| serde_json::from_value(block).ok())?
     }
 
     /// The path of each value that has no type, such as `Tenant.verifiers.*`.
@@ -106,13 +119,7 @@ impl Schema {
         let mut at = 0;
         while let Some(block) = found.get(at).copied() {
             if let Some(variants) = &block.variants {
-                // A word that is not there has the default of its property.
-                let word = value.get(&variants.by).and_then(Value::as_str).or_else(|| {
-                    let mut given = found
-                        .iter()
-                        .filter_map(|one| one.properties.get(&variants.by));
-                    given.find_map(|one| one.default.as_ref()?.as_str())
-                });
+                let word = Self::word(&found, &variants.by, value);
                 if let Some(variant) = word.and_then(|word| variants.of.get(word)) {
                     self.add_blocks(variant, value, &mut found);
                 }
@@ -120,6 +127,15 @@ impl Schema {
             at += 1;
         }
         found
+    }
+
+    /// The word that selects a variant. A word that is not there has the default
+    /// of its property.
+    fn word<'a>(blocks: &[&'a Shape], by: &str, value: &'a Map<String, Value>) -> Option<&'a str> {
+        value.get(by).and_then(Value::as_str).or_else(|| {
+            let mut given = blocks.iter().filter_map(|one| one.properties.get(by));
+            given.find_map(|one| one.default.as_ref()?.as_str())
+        })
     }
 
     fn add_blocks<'a>(
@@ -141,10 +157,8 @@ impl Schema {
 }
 
 /// A function that reads the types of one engine once.
-#[cfg(feature = "document-types")]
 macro_rules! engines {
     ($($(#[$text:meta])* $name:ident = $file:literal;)*) => {
-        /// The types that the catalogue has.
         impl Schema {
             $($(#[$text])*
             #[must_use]
@@ -157,6 +171,11 @@ macro_rules! engines {
             })*
         }
     };
+}
+
+engines! {
+    /// A document of Declarative Onboarding.
+    onboarding = "do.json";
 }
 
 #[cfg(feature = "document-types")]
@@ -173,6 +192,24 @@ engines! {
     /// An application of the Declarative API. The catalogue of the native kinds
     /// has the types of its resources, see [`Schema::natives`].
     declarative_api = "declarative-api.json";
+}
+
+#[cfg(feature = "document-types")]
+impl Schema {
+    /// The types of the documents of an engine: `as3`, `do`, `fast`, `iapps`,
+    /// `iapps-lx` or `declarative-api`.
+    #[must_use]
+    pub fn of(engine: &str) -> Option<&'static Self> {
+        match engine {
+            "as3" => Some(Self::as3()),
+            "do" => Some(Self::onboarding()),
+            "fast" => Some(Self::fast()),
+            "iapps" => Some(Self::iapps()),
+            "iapps-lx" => Some(Self::iapps_lx()),
+            "declarative-api" => Some(Self::declarative_api()),
+            _ => None,
+        }
+    }
 }
 
 /// How a text without `by` names an object.
@@ -388,7 +425,8 @@ pub enum By {
 
 impl By {
     /// The property of the block that has the name.
-    const fn property(self) -> Option<&'static str> {
+    #[must_use]
+    pub const fn property(self) -> Option<&'static str> {
         match self {
             Self::Use => Some("use"),
             Self::Bigip => Some("bigip"),

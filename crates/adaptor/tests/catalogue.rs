@@ -290,13 +290,17 @@ fn recorded(kind: &str, route: &str) -> Vec<String> {
 #[test]
 fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
     let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
-    for kind in ["ltm/profile/server-ssl", "net/tunnels/tunnel", "gtm/rule"] {
+    for kind in ["net/tunnels/tunnel", "gtm/rule"] {
         assert_eq!(
             recorded(kind, route),
             ["create", "delete", "set-field"],
             "{kind}"
         );
     }
+    assert_eq!(
+        recorded("ltm/profile/server-ssl", route),
+        ["clear-field", "create", "delete", "set-field"]
+    );
     assert_eq!(recorded("apm/policy/access-policy", route), ["set-field"]);
 }
 

@@ -35,6 +35,7 @@ use bigip_object::{
 /// What each word of a [`Form::List`] is.
 pub use bigip_object::Item;
 
+pub mod documents;
 pub mod format;
 mod names;
 mod shape;

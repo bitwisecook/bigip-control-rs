@@ -5481,3 +5481,19 @@ items = ["rust:driver::tmsh::query::Query::run", "rust:driver::tmsh::query::Quer
 reason = "The browser package has no connection to a device."
 manual = "wasm-api/index.html#driver-availability"
 test = "bindings/wasm/test/secret/secrets.mjs"
+
+[[proof]]
+language = "javascript"
+items = ["operation:document_read"]
+symbol = "as3.parse"
+manual = "javascript/README.html#read-an-as3-fast-or-do-document"
+example = "bindings/js/examples/document/as3.mjs"
+test = "bindings/js/test/document/document.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:document_read"]
+symbol = "as3.parse"
+manual = "typescript/README.html#types-of-a-document"
+example = "bindings/js/examples/document/as3.mts"
+test = "bindings/js/test/document/document.types.mts"

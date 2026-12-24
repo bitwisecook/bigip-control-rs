@@ -99,6 +99,8 @@ checks a document and follows the links in it.
 | `as3.review.json` | The facts that the schema leaves out. Each one has its reason | |
 | `fast.json` | The FAST 1.26.0 API, and the parameters of each template that F5 supplies | Apache-2.0 |
 | `fast.review.json` | The facts that this API leaves out | |
+| `do.json` | The Declarative Onboarding 1.47.0 schemas that F5 publishes | Apache-2.0 |
+| `do.toml` | The links, units and secrets of DO, reviewed by hand | |
 | `iapps.json` | The REST and tmsh references of F5 for the service and the template of an application | Facts only |
 | `iapps-lx.json` | The block reference of F5 for iApps LX, and our lab results | Facts only |
 | `declarative-api.json` | The quick start of F5 for the Declarative API | Facts only |
@@ -126,6 +128,14 @@ python3 tools/import-document-schema.py fast-schema.json \
     --root FastApplicationDefinition FastApplicationDefinitionList \
     --also Task Settings Info <each other reply> \
     --review catalogue/documents/fast.review.json > catalogue/documents/fast.json
+```
+
+DO has a tool of its own, because its schema has another form. The second
+command makes the Rust types of the document from the first result:
+
+```
+python3 tools/collect-document-schema.py f5-declarative-onboarding
+python3 tools/generate-document-classes.py
 ```
 
 To check your own documents:
