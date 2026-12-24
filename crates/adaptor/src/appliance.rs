@@ -780,7 +780,57 @@ impl Appliance {
         )
     }
 
-    /// Loads a read into an immutable view.
+    /// The key of each object of a kind, sorted. The device answers.
+    ///
+    /// # Errors
+    /// The problem of the driver. `unsupported` for a source of the customer,
+    /// which observes keys only.
+    pub fn names(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.fresh(), kind)
+    }
+
+    /// As [`Self::names`], and a cache can give an answer that is less than
+    /// `max_age` old.
+    ///
+    /// # Errors
+    /// As [`Self::names`].
+    pub fn names_kept(
+        &self,
+        call: &Call,
+        kind: &Kind,
+        max_age: std::time::Duration,
+    ) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.accept_kept(max_age), kind)
+    }
+
+    fn names_with(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => crate::names(call, source.as_ref(), kind),
+            Bound::Observations(_) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.observations",
+                "a source of the customer observes keys, not whole kinds",
+            )),
+        }
+    }
+
+    /// As [`Self::load`], and a cache can give an answer that is less than
+    /// `max_age` old. With zero, the device answers and the caches keep the
+    /// answer. Never use it for a read that protects a write.
+    ///
+    /// # Errors
+    /// As [`crate::load`].
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: std::time::Duration,
+    ) -> Result<View, Problem> {
+        crate::load_kept(call, &self.authority, &self.reads, &read.into(), max_age)
+    }
+
+    /// Loads a read into an immutable view. The device answers, also if the call
+    /// has [`Call::accept_kept`].
     ///
     /// # Errors
     /// As [`crate::load`].

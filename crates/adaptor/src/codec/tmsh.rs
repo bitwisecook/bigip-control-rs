@@ -813,6 +813,11 @@ fn is_folder(stanza: &tmsh::Stanza, folder: &str) -> bool {
 }
 
 impl<C: TmshCarrier> Source for TmshCodec<C> {
+    // It has no revisions to compare.
+    fn settled(&self) -> bool {
+        true
+    }
+
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
         self.reads_folder(call, &format!("/{partition}"))
     }
