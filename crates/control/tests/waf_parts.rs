@@ -1623,6 +1623,13 @@ fn a_field_of_the_create_does_not_change_later() {
         let url = policy().part("asm/policy/url", "https:/fixed");
         let handle = adaptor.device("east-a").unwrap();
         let mut tx = handle.transaction(None);
+        // The clear of a value that is the default already changes nothing.
+        let from = policy().part("asm/policy/url", "https:/from");
+        let mut same = handle.transaction(None);
+        same.clear(&from, &["is-allowed"]);
+        same.load(&Call::new()).unwrap();
+        let preview = same.preview();
+        assert!(preview.units.is_empty() && preview.blockers.is_empty());
         tx.add(&url, [("is-allowed".to_owned(), Value::Flag(false))]);
         assert!(tx.commit(&Call::new()).unwrap().is_committed(), "{carrier}");
         let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
@@ -1639,5 +1646,40 @@ fn a_field_of_the_create_does_not_change_later() {
             assert!(refused.problem().message.contains("is-allowed"));
         }
         assert_eq!(device.state().log.iter().filter(bulk).count(), sent);
+    }
+}
+
+#[test]
+fn a_new_xml_profile_comes_back_and_one_with_other_limits_needs_a_consent() {
+    let new = json!({"maximumAttributesPerElement": 16, "allowCDATA": false,
+        "maximumDocumentDepth": 32, "maximumAttributeValueLength": 1024,
+        "maximumChildrenPerElement": 1024, "maximumDocumentSize": 1_024_000,
+        "tolerateNumericNames": false, "maximumElements": 65536,
+        "tolerateLeadingWhiteSpace": false, "tolerateCloseTagShorthand": false,
+        "allowDTDs": false, "maximumNameLength": 256, "allowExternalReferences": false,
+        "maximumNSDeclarations": 64, "maximumNamespaceLength": 256,
+        "allowProcessingInstructions": true});
+    let mut other = new.clone();
+    other["maximumDocumentDepth"] = json!(8);
+    for (carrier, device, adaptor) in carriers() {
+        let profile = policy().part("asm/policy/xml-profile", "a new one");
+        let made = change(&adaptor, |tx| tx.add(&profile, [])).unwrap();
+        let hold = |limits: &serde_json::Value| {
+            let mut state = device.state();
+            let parts = &mut state.waf.by_id.get_mut(ID).unwrap().parts;
+            let all = parts.get_mut("xml-profiles").unwrap();
+            let held = all.iter_mut().find(|item| item["name"] == "a new one");
+            held.unwrap()["defenseAttributes"] = limits.clone();
+        };
+        let consent = |limits| {
+            hold(limits);
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            tx.delete(&profile);
+            tx.load(&Call::new()).unwrap();
+            !tx.preview().irreversible.is_empty()
+        };
+        assert!(consent(&other), "{carrier}");
+        assert!(!consent(&new), "{carrier}");
+        revert(&made);
     }
 }
