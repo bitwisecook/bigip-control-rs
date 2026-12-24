@@ -12,9 +12,10 @@ use std::net::IpAddr;
 use bigip_call::Class;
 use bigip_conf_tree::objects::port_number;
 use bigip_object::name::split_port;
-use bigip_object::{ObjectRef, Observation, Presence, Value};
+use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
 
 use crate::baseline::network_objects::{canonical_address, canonical_prefix, network};
+use crate::rule_text::prefix;
 use crate::{Change, Desired, Edit, Plan, blocker, root};
 
 const RECORDS: &str = "ltm/data-group/internal/records";
@@ -33,10 +34,11 @@ pub fn check_record(group_type: &str, name: &str) -> Result<(), String> {
 }
 
 fn check_address(name: &str) -> Result<(), String> {
-    // The device keeps the network of all IPv4 addresses without its prefix.
+    // The device keeps the network of all addresses without its prefix.
     match name {
-        "0.0.0.0" => return Ok(()),
+        "0.0.0.0" | "0.0.0.0/32" | "::" | "::/128" => return Ok(()),
         "0.0.0.0/0" | "default" => return Err("needs the form 0.0.0.0".into()),
+        "::/0" | "default-inet6" => return Err("needs the form ::".into()),
         _ => {}
     }
     let host = name.split(['/', '%']).next().unwrap_or_default();
@@ -80,6 +82,12 @@ fn with_plain_port(text: &str) -> Option<String> {
     (plain != text).then_some(plain)
 }
 
+/// A destination with its service as a number, such as `192.0.2.1:443`.
+#[must_use]
+pub fn with_port_number(destination: &str) -> String {
+    port_number(destination)
+}
+
 /// Checks the port in the name of a pool member. The device writes a service as
 /// its number, and keeps the address as it is written (LAB-124).
 fn check_member(name: &str) -> Result<(), String> {
@@ -112,28 +120,42 @@ fn same_member<'a>(owner: &'a Observation, name: &str) -> Option<&'a str> {
         .find(|other| *other != name && endpoint(other).as_ref() == Some(&wanted))
 }
 
-/// Refuses a destination whose port has a zero in front: the device takes
-/// another port.
-fn check_destinations(plan: &mut Plan) {
+/// The form that a new value of a field needs, if the device takes another value
+/// or refuses this one.
+fn needed_form(kind: &Kind, field: &str, text: &str) -> Option<String> {
+    match field {
+        // The device reads a port with a zero in front as octal.
+        "destination" => {
+            let (_, port) = split_port(text)?;
+            (port.len() > 1 && port.starts_with('0')).then(|| with_plain_port(text))?
+        }
+        "source" if kind.path() == "ltm/virtual" && !text.contains('/') => prefix(text),
+        _ => None,
+    }
+}
+
+/// Refuses a value of a field that the device refuses or takes as another one.
+fn check_values(plan: &mut Plan) {
     let mut blockers = Vec::new();
     for op in &plan.operations {
-        let value = match &op.change {
-            Change::Set(value) if op.field.as_deref() == Some("destination") => Some(value),
-            Change::Create(fields) => fields.get("destination"),
-            _ => None,
+        let values: Vec<(&str, &Value)> = match (&op.change, &op.field) {
+            (Change::Set(value), Some(field)) => vec![(field, value)],
+            (Change::Create(fields), _) => fields
+                .iter()
+                .map(|(name, value)| (&**name, value))
+                .collect(),
+            _ => continue,
         };
-        let Some(Value::Text(text)) = value else {
-            continue;
-        };
-        let zero =
-            split_port(text).is_some_and(|(_, port)| port.len() > 1 && port.starts_with('0'));
-        if let Some(plain) = with_plain_port(text).filter(|_| zero) {
-            blockers.push(blocker(
-                Class::Invalid,
-                "bigip.preview.path",
-                format!("{} destination {text} needs the form {plain}", op.target),
-                &op.target,
-            ));
+        for (field, value) in values {
+            let Value::Text(text) = value else { continue };
+            if let Some(form) = needed_form(&op.target.kind, field, text) {
+                blockers.push(blocker(
+                    Class::Invalid,
+                    "bigip.preview.path",
+                    format!("{} {field} {text} needs the form {form}", op.target),
+                    &op.target,
+                ));
+            }
         }
     }
     plan.blockers.extend(blockers);
@@ -167,7 +189,7 @@ fn group_type(
 /// Refuses an entry that the read does not show, if the device writes its name in
 /// another form.
 pub(crate) fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
-    check_destinations(plan);
+    check_values(plan);
     for edit in edits.iter().filter(|edit| !edit.is_requirement()) {
         let key = edit.key();
         let Some(name) = key.name.as_deref() else {
@@ -220,6 +242,9 @@ mod tests {
             "2001:db8::7/128",
             "192.0.2.7%5/32",
             "0.0.0.0",
+            "0.0.0.0/32",
+            "::",
+            "::/128",
         ] {
             assert_eq!(check_record("ip", name), Ok(()), "{name}");
         }
@@ -229,7 +254,7 @@ mod tests {
             ("ip", "2001:0DB8:0::9/128", "the form 2001:db8::9/128"),
             ("ip", "192.0.2.7/24", "bits outside"),
             ("ip", "0.0.0.0/0", "the form 0.0.0.0"),
-            ("ip", "::/0", "no device has shown"),
+            ("ip", "::/0", "the form ::"),
             ("ip", "0.0.0.0%5/0", "no device has shown"),
             ("ip", "www.example.net", "an IP address"),
             ("integer", "007", "the form 7"),

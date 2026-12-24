@@ -147,7 +147,7 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
         let before = stored(&device, &key);
         let (units, blockers) = plan(codec, set(name, second));
         // A merge has no fence, so the preview refuses it as the commit does.
-        if (codec.name, kind, name) == ("tmsh", "ltm/rule", CODE) {
+        if codec.name == "tmsh" && name == CODE {
             assert_eq!(codes(&blockers), ["bigip.content.unfenced-merge"]);
             device.state().gtm.get_mut(kind).unwrap().clear();
             continue;
@@ -200,6 +200,13 @@ fn each_option_is_made_changed_and_given_back() {
             round(kind, &field.name, &values(field));
         }
     }
+}
+
+#[test]
+fn no_monitor_on_a_node_is_set_and_given_back() {
+    let (default, none): (Value, Value) = ("default".into(), "none".into());
+    round("ltm/node", "monitor", &[default.clone(), none.clone()]);
+    round("ltm/node", "monitor", &[none, default]);
 }
 
 #[test]

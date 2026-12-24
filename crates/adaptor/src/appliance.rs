@@ -108,14 +108,21 @@ impl std::fmt::Debug for Appliance {
     }
 }
 
+/// The fields that an object has from its parent, by object.
+pub type Following = BTreeMap<ObjectRef, BTreeSet<Box<str>>>;
+
 /// What a load reads for a preview besides the baseline.
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
     /// The software of the device, if a record that the change needs is for one
     /// build.
     pub software: Option<DeviceIdentity>,
-    /// The parents of the profiles and monitors that the change deletes.
+    /// The parents of the profiles and monitors that the change deletes, and of
+    /// those with a changed field.
     pub parents: Vec<Observation>,
+    /// The fields of each deleted profile that have the value of its parent and
+    /// no own one, if the device shows them.
+    pub following: Following,
 }
 
 impl Appliance {
@@ -710,10 +717,41 @@ impl Appliance {
     /// failure is an error here: the preview then says less.
     #[must_use]
     pub fn facts(&self, call: &Call, baseline: &View, preview: &Preview) -> Facts {
+        let parents = self.parents_of(call, baseline, preview);
         Facts {
             software: self.software_of(call, preview),
-            parents: self.parents_of(call, baseline, preview),
+            following: self.following(call, baseline, &parents, preview),
+            parents,
         }
+    }
+
+    /// The fields that the revert of each delete leaves out, so that the object
+    /// follows its parent again. A value that differs from that of the parent is
+    /// always an own one.
+    fn following(
+        &self,
+        call: &Call,
+        baseline: &View,
+        parents: &[Observation],
+        preview: &Preview,
+    ) -> Following {
+        let Some(writes) = &self.writes else {
+            return Following::new();
+        };
+        let written = written_back(baseline, preview).into_iter();
+        let deleted =
+            written.filter(|(_, (object, deleted, _))| *deleted && parents::follows(object));
+        let following = deleted.filter_map(|(key, (object, _, fields))| {
+            let parent = known_parent(baseline, parents, parents::parent(object).as_ref())?;
+            let own = writes.source.own_fields(call, key).ok()??;
+            // A reply without the name of the parent is not such a list.
+            own.contains("defaults-from").then(|| {
+                let same = parents::followed(object, Some(parent), fields).into_iter();
+                let same = same.filter(|field| !own.contains(*field));
+                (key.clone(), same.map(Into::into).collect())
+            })
+        });
+        following.collect()
     }
 
     /// The parent of each object that has other values from it, or no longer
@@ -767,16 +805,18 @@ impl Appliance {
             edits,
             self.writes.as_ref().map(|w| w.transactions.as_ref()),
         );
+        leave_followed(&mut preview.raw, &facts.following);
         if self.writes.is_some() {
             let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
+            preview.warnings.extend(sealed_creates(&preview));
             let lost = self.lost_objects(baseline, &preview);
             preview.irreversible.extend(lost);
             let inherited = inherited(baseline, &facts.parents, &preview);
             preview.warnings.extend(inherited);
-            let unfollowed = unfollowed(baseline, &facts.parents, &preview);
+            let unfollowed = unfollowed(baseline, facts, &preview);
             preview.warnings.extend(unfollowed);
         }
         preview
@@ -1164,6 +1204,14 @@ impl Appliance {
         )?;
         let observations = fresh.observations();
         let mut preview = preview_with(observations, edits, writes.transactions.as_ref());
+        if written_back(&fresh, &preview)
+            .values()
+            .any(|(object, deleted, _)| *deleted && parents::follows(object))
+        {
+            let parents = self.parents_of(call, &fresh, &preview);
+            let following = self.following(call, &fresh, &parents, &preview);
+            leave_followed(&mut preview.raw, &following);
+        }
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
         let mut seen: Vec<ObjectRef> = Vec::new();
@@ -1257,6 +1305,28 @@ pub fn preview(
     }
 }
 
+/// One warning for each new secret: the revert deletes it with its object, and
+/// that delete is one that cannot be undone.
+fn sealed_creates(preview: &Preview) -> Vec<Problem> {
+    use bigip_planner::Change;
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    let sealed = units
+        .flat_map(|unit| &unit.operations)
+        .filter(|op| matches!(op.change, Change::Secret(_)) && op.inverse == Change::Delete);
+    sealed
+        .map(|op| {
+            let field = op.field.as_deref().unwrap_or_default();
+            let text = format!(
+                "a revert deletes {} with its {field}, which nothing can read back, so the revert needs accept_irreversible()",
+                op.target
+            );
+            Problem::new(Class::Invalid, "bigip.qualify.irreversible", text)
+                .target(op.target.to_string())
+                .operation("adaptor.preview")
+        })
+        .collect()
+}
+
 /// Each deleted object that a revert would give back without some of its fields,
 /// with the fields of that create.
 fn given_back<'v>(
@@ -1301,16 +1371,33 @@ fn written_back<'v>(
     out
 }
 
+/// Takes the fields that an object has from its parent out of the revert of its
+/// delete.
+fn leave_followed(units: &mut [Unit], following: &Following) {
+    use bigip_planner::Change;
+    for unit in units {
+        for op in &mut unit.operations {
+            if let (Change::Delete, Change::Create(fields)) = (&op.change, &mut op.inverse)
+                && let Some(following) = following.get(&op.target)
+            {
+                fields.retain(|name, _| !following.contains(name));
+            }
+        }
+        leave_followed(&mut unit.joined, following);
+    }
+}
+
 /// One warning for each profile that no longer follows its parent after a revert.
-fn unfollowed(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Problem> {
+fn unfollowed(baseline: &View, facts: &Facts, preview: &Preview) -> Vec<Problem> {
     let mut out = Vec::new();
     for (key, (object, is_deleted, fields)) in written_back(baseline, preview) {
         let lost = Some(key.to_string().into_boxed_str());
-        if is_deleted && preview.irreversible.iter().any(|one| one.target == lost) {
+        let is_exact = facts.following.contains_key(key);
+        if is_deleted && (is_exact || preview.irreversible.iter().any(|one| one.target == lost)) {
             continue;
         }
         let name = parents::parent(object);
-        let parent = known_parent(baseline, read, name.as_ref());
+        let parent = known_parent(baseline, &facts.parents, name.as_ref());
         let fields = parents::followed(object, parent, fields);
         if fields.is_empty() {
             continue;

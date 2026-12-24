@@ -313,6 +313,24 @@ fn a_new_policy_with_only_a_forward_action_reverts() -> Result<(), Error> {
     Ok(())
 }
 
+/// BIG-IP adds `requires { http tcp }` for a rule with only an address.
+#[test]
+fn a_new_policy_with_only_an_address_condition_reverts() -> Result<(), Error> {
+    let call = Call::new();
+    for (fixture, device) in devices()? {
+        let mut tx = device.transaction(None);
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+        let address = "tcp address matches values { 192.0.2.7 }";
+        add(&mut tx, &rule("shop"), [("conditions", text(&[address]))]);
+        let made = tx.commit(&call)?;
+        let requires = fixture.state().ltm_policies[POLICY]["requires"].clone();
+        assert_eq!(requires, serde_json::json!(["http", "tcp"]));
+        assert!(made.revert(&call)?.is_committed());
+        assert_eq!(stored(&fixture), None);
+    }
+    Ok(())
+}
+
 const DRAFT: &str = "/P/Drafts/shop";
 
 /// The publish does not go through, and the connection is away for the cleanup.

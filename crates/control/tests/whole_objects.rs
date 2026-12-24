@@ -341,6 +341,78 @@ fn a_delete_promises_only_what_the_public_records_allow() {
     }
 }
 
+/// REST writes `/Common/none` for a node or a member without a monitor. A create
+/// without the field takes `default`, which is another setting.
+#[test]
+fn no_monitor_on_a_node_or_a_member_comes_back() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1), ("/P/b:80", 1)]);
+        fixture.add_object(
+            "ltm/node",
+            "/P/none",
+            &json!({"address": "192.0.2.7", "monitor": "none"}),
+        );
+        fixture.add_object("ltm/node", "/P/own", &json!({"address": "192.0.2.8"}));
+        {
+            let mut state = fixture.state();
+            let members = &mut state.pools.get_mut("/P/shop").unwrap().members;
+            for (name, monitor) in [("/P/a:80", "/Common/none"), ("/P/b:80", "default")] {
+                let other = &mut members.get_mut(name).unwrap().other;
+                other.insert("monitor".into(), json!(monitor));
+            }
+        }
+        let device = device(&fixture, driver);
+        let pool = ObjectRef::new("ltm/pool", "/P/shop");
+        let node = |name| ObjectRef::new("ltm/node", name);
+        let member = |name| pool.clone().part("ltm/pool/members", name);
+        let shown = |key: &ObjectRef| {
+            let state = fixture.state();
+            let name = key.name.as_deref().unwrap();
+            let object = match &key.parent {
+                Some(_) => json!(state.pools["/P/shop"].members[name].other),
+                None => state.gtm["ltm/node"][name].clone(),
+            };
+            object["monitor"].as_str().unwrap_or("absent").to_owned()
+        };
+        for key in [node("/P/none"), member("/P/a:80")] {
+            let mut tx = device.transaction(None);
+            tx.delete(&key);
+            let removed = tx.commit(&call).unwrap();
+            assert!(removed.revert(&call).unwrap().is_committed());
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+        }
+        for key in [node("/P/new"), member("/P/c:80")] {
+            let mut tx = device.transaction(None);
+            let fields = [("address", "192.0.2.9"), ("monitor", "none")];
+            tx.add(&key, fields.map(|(n, v)| (n.to_owned(), v.into())));
+            let created = tx.commit(&call).unwrap();
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+            assert!(created.revert(&call).unwrap().is_committed());
+            assert_eq!(seen(&device, &key), None, "{driver}: {key}");
+        }
+        // No public record has a change of a node over tmsh.
+        let changed = [member("/P/b:80"), node("/P/own")];
+        for key in changed
+            .into_iter()
+            .take(if driver == "rest" { 2 } else { 1 })
+        {
+            let set = |monitor: &str| {
+                let mut tx = device.transaction(None);
+                tx.set(&key, &["monitor"], monitor.into());
+                tx.load(&call).unwrap();
+                tx
+            };
+            assert!(set("default").preview().units.is_empty(), "{driver}: {key}");
+            let cleared = set("none").commit(&call).unwrap();
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+            assert!(set("none").preview().units.is_empty(), "{driver}: {key}");
+            assert!(cleared.revert(&call).unwrap().is_committed());
+            assert_eq!(shown(&key), "default", "{driver}: {key}");
+        }
+    }
+}
+
 /// BIG-IP takes the options of an SSL profile as a list, gives them as one text,
 /// and sorts them.
 #[test]

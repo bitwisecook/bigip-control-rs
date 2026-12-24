@@ -129,8 +129,11 @@ private func optionalText(_ value: Any?, _ key: String) -> String? {
     @Test func theLibraryRefusesHeadersOfAnotherVersion() {
         let version = UInt32(BIGIP_ABI_VERSION)
         #expect(bigip_abi_version() == version && bigip_abi_check(version, nil) == 0)
-        let refused = #expect(throws: BigipError.self) { try attempt { bigip_abi_check(version + 1, $0) } }
-        #expect(refused?.code == "bigip.abi.version")
+        #expect {
+            try attempt { bigip_abi_check(version + 1, $0) }
+        } throws: {
+            ($0 as? BigipError)?.code == "bigip.abi.version"
+        }
     }
 
     @Test func aTextThatIsNotARecordGivesNoError() {

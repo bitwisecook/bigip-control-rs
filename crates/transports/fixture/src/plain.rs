@@ -260,6 +260,16 @@ fn rest_value(choice: &Choice, text: &str) -> Value {
     }
 }
 
+/// The name that REST has for no monitor on a node or a pool member. tmsh has
+/// it without the first `/` in the folder `/`, and `none` in `/Common`.
+pub(crate) const NO_MONITOR: &str = "/Common/none";
+
+pub(crate) fn name_no_monitor(object: &mut Map<String, Value>) {
+    if let Some(monitor) = object.get_mut("monitor").filter(|text| **text == "none") {
+        *monitor = json!(NO_MONITOR);
+    }
+}
+
 /// Gives each option that has no value the value of a new object.
 pub(crate) fn defaults(kind: &str, object: &mut Value) {
     let Some(object) = object.as_object_mut() else {
@@ -286,6 +296,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         } else if choice.default == "-" && is_none {
             object.remove(&name);
         }
+    }
+    if kind == "ltm/node" {
+        name_no_monitor(object);
     }
     for secret in ["secret", "passphrase", "proxyCaPassphrase"] {
         if object.contains_key(secret) {
@@ -440,9 +453,30 @@ pub(crate) fn line(
     Some(Ok(()))
 }
 
-/// The answer to `list … all-properties` of one object, or `None` for another
-/// command.
-pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, String>> {
+/// Takes out the options that a profile has from its parent, if a test gave the
+/// own ones.
+pub(crate) fn leave_followed(
+    own: &std::collections::BTreeMap<String, Vec<String>>,
+    object: &mut Value,
+) {
+    let own = object["fullPath"].as_str().and_then(|name| own.get(name));
+    if let (Some(own), Some(object)) = (own, object.as_object_mut()) {
+        let always = [
+            "kind",
+            "name",
+            "partition",
+            "fullPath",
+            "generation",
+            "defaultsFrom",
+        ];
+        object.retain(|name, _| always.contains(&&**name) || own.contains(name));
+    }
+}
+
+/// The answer to `list` of one object, or `None` for another command. Without
+/// `all-properties` it has only the own options.
+pub(crate) fn list(state: &crate::State, command: &str) -> Option<Result<String, String>> {
+    let objects = &state.gtm;
     let (_, command) = command.split_once("list ")?;
     let words: Vec<&str> = command.split_whitespace().collect();
     let (kind, rest) = target(&words)?;
@@ -450,9 +484,14 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
     let Some(object) = objects.get(kind).and_then(|all| all.get(&name)) else {
         return Some(Err(format!("01020036:3: {name} was not found")));
     };
+    let own = state.own.get(&name);
+    let own = own.filter(|_| !words.contains(&"all-properties"));
+    let is_shown = |rest: &str| {
+        own.is_none_or(|own| rest == "defaultsFrom" || own.iter().any(|name| name == rest))
+    };
     let mut settings = String::new();
     let mut block = "";
-    for choice in options(kind) {
+    for choice in options(kind).filter(|choice| is_shown(choice.rest)) {
         let (inside, option) = choice.tmsh.split_once('.').unwrap_or(("", choice.tmsh));
         if inside != block {
             let edge = if inside.is_empty() {
@@ -480,6 +519,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
                 format!("{text}{unit}")
             }
             Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
+            Some(Value::String(text)) if text == NO_MONITOR => text[1..].to_owned(),
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };

@@ -1371,6 +1371,29 @@ fn the_journal_records_the_secret_of_an_entry() -> Result<(), Error> {
 }
 
 #[test]
+fn the_preview_of_a_new_secret_says_that_the_revert_needs_an_acceptance() -> Result<(), Error> {
+    let device = fixture().verified();
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", RestDriver::new(Connection::exchange(device)))],
+        Providers::in_memory().secrets(resolver()),
+    )?;
+    let key = bigip_control::ObjectRef::new("ltm/auth/radius-server", "/P/aaa");
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.add(&key, [("server".to_owned(), "192.0.2.9".into())]);
+    tx.secret(&key, &["secret"], token("probe-v1"));
+    tx.load(&Call::new())?;
+    let preview = tx.preview();
+    let found = preview.warnings.iter();
+    let found: Vec<_> = found
+        .filter(|one| one.code == "bigip.qualify.irreversible")
+        .collect();
+    assert_eq!(found.len(), 1, "{preview:?}");
+    assert!(found[0].message.contains("with its secret"));
+    assert_eq!(preview.irreversible, []);
+    Ok(())
+}
+
+#[test]
 fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(), Error> {
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
     let call = Call::new();

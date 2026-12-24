@@ -338,6 +338,23 @@ impl Source for Ordered {
         failure.map_or(Ok(None), Err)
     }
 
+    fn own_fields(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.own_fields(call, key) {
+                Ok(Some(fields)) => return Ok(Some(fields)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
     fn config_sync_group(
         &self,
         call: &Call,

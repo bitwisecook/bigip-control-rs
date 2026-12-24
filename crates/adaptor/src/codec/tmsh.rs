@@ -970,6 +970,27 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         }))
     }
 
+    /// A list without `all-properties` has only these fields.
+    fn own_fields(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
+        let name = quote(key.name.as_deref().unwrap_or_default());
+        let command = format!("cd / ; list {} {name}", key.kind.as_str());
+        let listed = self.command(call, &command, crate::steps::TMSH_READ.class)?;
+        let body = listed
+            .split_once('{')
+            .and_then(|(_, body)| body.rsplit_once('}'));
+        let settings = tmsh::settings(body.map_or("", |(body, _)| body));
+        let names = settings.iter().map(|setting| &*setting.key);
+        Ok(Some(crate::codec::catalogue_names(
+            &key.kind,
+            names,
+            |field| &field.tmsh,
+        )))
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.run(
             call,

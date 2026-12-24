@@ -47,9 +47,12 @@ pub struct Member {
 fn other_properties(body: &Value) -> serde_json::Map<String, Value> {
     let own = ["name", "partition", "ratio", "session"];
     let all = body.as_object().into_iter().flatten();
-    all.filter(|(word, _)| !own.contains(&word.as_str()))
+    let mut other = all
+        .filter(|(word, _)| !own.contains(&word.as_str()))
         .map(|(word, value)| (word.clone(), value.clone()))
-        .collect()
+        .collect();
+    plain::name_no_monitor(&mut other);
+    other
 }
 
 /// The address, the state and the connections of a virtual server.
@@ -205,7 +208,8 @@ pub enum Point {
     /// delay. If the deadline of the call comes first, no reply comes.
     Delay(std::time::Duration),
     /// The device answers with this HTTP status and message, and applies
-    /// nothing. tmsh has no status, so it gives the message as an error.
+    /// nothing. tmsh has no status, so it gives the message as an error. Without
+    /// a message the body is empty, as for a REST service that starts.
     Reply(u16, &'static str),
     /// The device applies the request, and answers with this HTTP status and
     /// message. For tmsh, this is a failure of the REST utility that runs it.
@@ -313,6 +317,9 @@ pub struct State {
     pub virtual_fields: BTreeMap<String, serde_json::Map<String, Value>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
+    /// The names in REST of the own fields of a profile, by full path. A read
+    /// without the other fields shows only these.
+    pub own: BTreeMap<String, Vec<String>>,
     /// The firewall policies and their compiler.
     pub firewall: firewall::Firewall,
     /// The reply to a GET of each of these paths, without its query, in
@@ -736,7 +743,9 @@ impl Device {
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
         let options = traffic::text(&self.state().pool_json(pool)?);
         let header = format!("ltm pool {pool} {{\n");
+        // From the folder `/`, a member without a monitor has this name.
         let text = self.saved_pool(pool)?;
+        let text = text.replace("monitor none\n", "monitor Common/none\n");
         let text = text.replacen(&header, &format!("{header}{options}"), 1);
         // After `cd /`, tmsh writes the name of the object relative to `/`.
         Some(text.replacen(
@@ -2198,7 +2207,12 @@ impl State {
                 )
             }
             ("GET", r) if gtm::route(r).is_some() => match gtm::get(&self.gtm, r) {
-                Some(Ok(value)) => reply(200, &value),
+                Some(Ok(mut value)) => {
+                    if request.path.ends_with("?options=non-default-properties") {
+                        plain::leave_followed(&self.own, &mut value);
+                    }
+                    reply(200, &value)
+                }
                 Some(Err((status, text))) => error(status, &text),
                 None => error(404, "not found"),
             },
@@ -2285,6 +2299,13 @@ impl HttpExchange for Device {
             Some(Point::BeforeSend) => return Err(not_sent("connection refused")),
             Some(Point::AfterSend) => {
                 return Err(lost_reply("the connection closed after the request"));
+            }
+            Some(Point::Reply(status, "")) => {
+                return Ok(HttpReply {
+                    status,
+                    headers: vec![],
+                    body: vec![],
+                });
             }
             Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}
@@ -2826,7 +2847,7 @@ impl Device {
         if let Some(listed) = gtm::tmsh::list(&self.state().gtm, &command) {
             return tmsh_listing(listed);
         }
-        if let Some(listed) = plain::list(&self.state().gtm, &command) {
+        if let Some(listed) = plain::list(&self.state(), &command) {
             return tmsh_listing(listed);
         }
         if let Some((_, rest)) = command.split_once("list ltm virtual ") {

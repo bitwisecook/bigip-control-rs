@@ -21,11 +21,14 @@ public enum CaCertificates: Sendable {
         _ body: (UnsafePointer<bigip_tls_options>) throws(BigipError) -> Result
     ) throws(BigipError) -> Result {
         let text = switch self { case .file(let text), .pem(let text): text }
-        return try text.withCString { pointer throws(BigipError) in
-            var tls = bigip_tls_options()
-            if case .file = self { tls.ca_file = pointer } else { tls.ca_pem = pointer }
-            return try body(&tls)
-        }
+        // `withCString` of an older standard library loses the type of the error.
+        return try text.withCString { pointer in
+            Swift.Result { () throws(BigipError) in
+                var tls = bigip_tls_options()
+                if case .file = self { tls.ca_file = pointer } else { tls.ca_pem = pointer }
+                return try body(&tls)
+            }
+        }.get()
     }
 }
 
@@ -93,10 +96,12 @@ public final class Connection: Sendable {
 
     /// Bytes in memory, such as an archive, with a name for provenance. The connection keeps a copy.
     public static func bytes(name: String, content: [UInt8]) throws(BigipError) -> Connection {
-        try content.withUnsafeBufferPointer { buffer throws(BigipError) in
-            let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
-            return Connection(try make { bigip_connection_bytes(name, bytes, $0, $1) })
-        }
+        try content.withUnsafeBufferPointer { buffer in
+            Result { () throws(BigipError) in
+                let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
+                return Connection(try make { bigip_connection_bytes(name, bytes, $0, $1) })
+            }
+        }.get()
     }
 
     /// The fixture device, for tests: iControl REST and tmsh.

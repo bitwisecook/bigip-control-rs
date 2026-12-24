@@ -31,6 +31,10 @@ use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
 use bigip_object::{Field, Form, Input, Kind, Value};
 
+/// REST returns `monitor none` of a node as this name, and tmsh as
+/// `Common/none` from the folder `/`. There is no monitor with this name.
+const NO_MONITOR: &str = "/Common/none";
+
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
 /// signature sets.
@@ -164,6 +168,22 @@ pub(crate) fn is_short(field: &Field, text: &str) -> bool {
         Form::Link(kinds) | Form::Links(kinds) => !in_no_folder(kinds) && short(text),
         _ => false,
     }
+}
+
+/// The catalogue names of these native names, of the kind of an object.
+pub(crate) fn catalogue_names<'n>(
+    kind: &Kind,
+    names: impl Iterator<Item = &'n str>,
+    native: impl Fn(&Field) -> &str,
+) -> std::collections::BTreeSet<Box<str>> {
+    let known = crate::schema().get(kind);
+    names
+        .map(|name| {
+            let mut fields = known.into_iter().flat_map(|known| &known.fields);
+            let field = fields.find(|field| native(field) == name);
+            field.map_or(name, |field| &*field.name).into()
+        })
+        .collect()
 }
 
 /// Marks each field that the source of an object did not give.
