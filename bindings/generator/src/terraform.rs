@@ -29,7 +29,6 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use bigip_call::secret::is_secret_field;
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 
 use crate::hosts::{self, Scope};
@@ -221,7 +220,7 @@ fn block(
     for field in &hosts::fields(kind) {
         // These values belong to the secret resolver. Terraform persists
         // ordinary attribute values in its plan and state.
-        if is_secret_field(&field.id) {
+        if field.secret {
             continue;
         }
         let name = names.add(&field.id, hosts::field(&field.label, reserved))?;

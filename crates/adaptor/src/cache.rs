@@ -1100,7 +1100,8 @@ fn seal_batch(batch: &mut Batch) -> bool {
 }
 
 fn seal(input: &mut Input) -> bool {
-    let secret = bigip_call::secret::is_secret_field;
+    let kind = input.kind.path();
+    let secret = |name: &str| bigip_call::secret::is_secret(&kind, name);
     for (_, text) in input.words.iter_mut().filter(|(name, _)| secret(name)) {
         seal_text(text);
     }
@@ -1114,7 +1115,9 @@ fn seal(input: &mut Input) -> bool {
         .flat_map(|(name, texts)| texts.iter().map(move |text| (described(name), text)))
         .chain(input.words.values().map(|text| (true, text)))
         .chain(input.unread.iter().map(|text| (false, text)))
-        .all(|(described, text)| !text.contains("$M$") && (described || !names_a_secret(text)));
+        .all(|(described, text)| {
+            !text.contains("$M$") && (described || !names_a_secret(&kind, text))
+        });
     let parts = input.parts.iter_mut();
     parts.fold(clean, |all, part| seal(part) && all)
 }
@@ -1128,11 +1131,11 @@ fn seal_text(text: &mut Box<str>) {
 
 /// True for a text with a secret field that has a value, such as
 /// `password hunter2` or `{"password":"hunter2"}`.
-fn names_a_secret(text: &str) -> bool {
+fn names_a_secret(kind: &str, text: &str) -> bool {
     let word = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_');
     let words: Vec<&str> = text.split(|c| !word(c)).filter(|w| !w.is_empty()).collect();
     words.windows(2).any(|pair| {
-        bigip_call::secret::is_secret_field(pair[0]) && !matches!(pair[1], "none" | "null")
+        bigip_call::secret::is_secret(kind, pair[0]) && !matches!(pair[1], "none" | "null")
     })
 }
 

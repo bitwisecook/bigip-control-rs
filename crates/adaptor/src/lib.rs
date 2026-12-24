@@ -849,7 +849,7 @@ fn observe(
         &mut observation,
     );
     for (name, state) in &mut observation.fields {
-        if bigip_call::secret::is_secret_field(name) {
+        if bigip_call::secret::is_secret(&input.kind.path(), name) {
             *state = sealed(state);
         }
     }
