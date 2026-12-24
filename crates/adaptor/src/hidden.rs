@@ -6,7 +6,8 @@
 //! block, so each word after the name of a secret goes too.
 
 use bigip_call::secret::is_secret;
-use bigip_object::{FieldState, Input, Value};
+use bigip_object::{FieldState, Input, Value, ValueRange};
+use bigip_planner::variables::{RANGE, is_secret_of, is_variable};
 use serde_json::Value as Json;
 
 /// What a view shows of the value of a secret. `None` for no value.
@@ -20,8 +21,15 @@ fn shown(value: &str) -> Option<Box<str>> {
 /// Hides each secret of an object and its parts.
 pub(crate) fn hide(input: &mut Input) {
     let kind = input.kind.path();
+    let object = input.name.clone().unwrap_or_default();
+    let range = input.words.get(RANGE).map(|text| ValueRange::read(text));
+    let is_field = |name: &str| is_secret_of(&input.kind, &object, range.as_ref(), name);
     for (name, text) in &mut input.words {
-        if is_secret(&kind, name) {
+        if is_field(name) {
+            // A database variable shows this text for no value.
+            if is_variable(&input.kind) && **text == *"<null>" {
+                continue;
+            }
             if let Some(shown) = shown(bigip_conf_tree::tmsh::unquote(text)) {
                 *text = shown;
             }
@@ -31,7 +39,7 @@ pub(crate) fn hide(input: &mut Input) {
     }
     for (name, texts) in &mut input.lists {
         for text in texts {
-            if !is_secret(&kind, name) {
+            if !is_field(name) {
                 hide_text(&kind, text);
             } else if let Some(shown) = shown(bigip_conf_tree::tmsh::unquote(text)) {
                 *text = shown;
