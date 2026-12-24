@@ -1580,3 +1580,129 @@ driver = "tmsh"
 route = "route:tmsh-software-install:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# Two more kinds of one object, with a stale change refused, over REST through
+# Terraform and Ansible (LAB-27). The text of a script changes in place through
+# the route of its replacement. Over tmsh no run has a stale change.
+[[capability]]
+id = "ltm/cipher/group#create@rest-object"
+operation = "create"
+kind = "ltm/cipher/group"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/group#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/cipher/group"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/group#delete@rest-object"
+operation = "delete"
+kind = "ltm/cipher/group"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "cli/script#create@rest-object"
+operation = "create"
+kind = "cli/script"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "cli/script#set-field@rest-replace"
+operation = "set-field"
+kind = "cli/script"
+driver = "rest"
+route = "route:rest-replace:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "cli/script#delete@rest-object"
+operation = "delete"
+kind = "cli/script"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# A field that goes back to its default over REST (WB-076).
+[[capability]]
+id = "ltm/rule#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/rule#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/group#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/cipher/group"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "cli/script#clear-field@rest-replace"
+operation = "clear-field"
+kind = "cli/script"
+driver = "rest"
+route = "route:rest-replace:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A data group that comes and goes with its records (WB-086). A delete after a
+# change by hand is refused.
+[[capability]]
+id = "ltm/data-group/internal#create@rest-object"
+operation = "create"
+kind = "ltm/data-group/internal"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#delete@rest-object"
+operation = "delete"
+kind = "ltm/data-group/internal"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/data-group/internal"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/data-group/internal"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
