@@ -718,6 +718,18 @@ fn partition(input: &Input) -> FieldState {
     }
 }
 
+/// A field that the catalogue does not describe stays as the source wrote it,
+/// under its native name.
+fn undescribed_lists(input: &Input, known: &KindSchema, observation: &mut Observation) {
+    for (name, texts) in &input.lists {
+        if known.get(name).is_none() && !observation.fields.contains_key(name) {
+            let text = texts.join("\n");
+            let state = FieldState::Opaque(text.into());
+            observation.fields.insert(name.clone(), state);
+        }
+    }
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -730,6 +742,12 @@ fn observe(
     retain_application_service(input, &mut observation);
     let Some(known) = schema.get(&input.kind) else {
         return observation;
+    };
+    let add_part = |owner: &mut Observation, kind: &Kind, part_name: &str, name: &str, part| {
+        let part_key = key.clone().part(kind.clone(), part_name);
+        let part = observe(authority, &part_key, part, schema, provenance);
+        let entry = part_entry(known, name, part_name);
+        owner.parts.entry(entry.into()).or_insert(part);
     };
     for field in &known.fields {
         let name = field.name.as_ref();
@@ -753,10 +771,7 @@ fn observe(
                 let single = parts_fields(known) == 1;
                 for part in input.parts.iter().filter(|p| single || p.kind == *kind) {
                     let part_name = part.name.as_deref().unwrap_or_default();
-                    let part_key = key.clone().part(kind.clone(), part_name);
-                    let part = observe(authority, &part_key, part, schema, provenance);
-                    let entry = part_entry(known, name, part_name);
-                    observation.parts.entry(entry.into()).or_insert(part);
+                    add_part(&mut observation, kind, part_name, name, part);
                 }
                 FieldState::Unread(UnreadReason::Unsupported)
             }
@@ -783,10 +798,7 @@ fn observe(
                 for part in input.parts.iter().filter(|p| single || p.kind == *kind) {
                     let part_name = part.name.as_deref().unwrap_or_default();
                     unique &= names.insert(part_name);
-                    let part_key = key.clone().part(kind.clone(), part_name);
-                    let part = observe(authority, &part_key, part, schema, provenance);
-                    let entry = part_entry(known, name, part_name);
-                    observation.parts.entry(entry.into()).or_insert(part);
+                    add_part(&mut observation, kind, part_name, name, part);
                 }
                 collection(input.collections.get(name).copied(), &names, unique)
             }
@@ -812,20 +824,7 @@ fn observe(
         let code = FieldState::explicit(Value::Text(code.clone()));
         observation.fields.insert(CODE.into(), code);
     }
-    // A field that the catalogue does not describe stays as the source wrote
-    // it, under its native name.
-    for (name, texts) in &input.lists {
-        if known.get(name).is_none() && !observation.fields.contains_key(name) {
-            let text = texts
-                .iter()
-                .map(AsRef::as_ref)
-                .collect::<Vec<&str>>()
-                .join("\n");
-            observation
-                .fields
-                .insert(name.clone(), FieldState::Opaque(text.into()));
-        }
-    }
+    undescribed_lists(input, known, &mut observation);
     undeclared_parts(
         authority,
         key,

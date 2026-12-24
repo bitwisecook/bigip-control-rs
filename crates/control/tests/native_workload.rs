@@ -2307,7 +2307,8 @@ fn a_managed_bridge_takes_the_destination_of_its_target_and_keeps_the_order() {
         panic!("one bridge")
     };
     let [entry, member] = bridge.creates.as_ref().unwrap();
-    assert_eq!(entry["destination"], "192.0.2.10:443".into());
+    let destination = "192.0.2.10:443".parse().unwrap();
+    assert_eq!(entry["destination"], Value::Endpoint(destination));
     assert_eq!(member["ratio"], 2.into());
     let edits: Vec<_> = plan.edits().iter().map(|edit| edit.key().clone()).collect();
     let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");

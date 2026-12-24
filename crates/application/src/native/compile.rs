@@ -647,12 +647,7 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
         return Ok(Desired::Value(name.into()));
     }
     let candidate = match value {
-        Json::String(text)
-            if field
-                .keywords
-                .iter()
-                .any(|keyword| keyword.as_ref() == text) =>
-        {
+        Json::String(text) if keyword(text) => {
             return Ok(Desired::Value(Value::from(text.as_str())));
         }
         // The device writes a service, such as `https`, as its number.

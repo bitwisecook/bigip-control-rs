@@ -1,0 +1,64 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-types.py. Types and links for reading.
+
+[source]
+name = "types-vcmp"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "vcmp/guest#capabilities"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "vcmp/guest#capabilities"
+facts = { name = "capabilities" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "vcmp/guest#capabilities/value"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "vcmp/guest#capabilities/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#management-gw"
+facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#management-ip"
+facts = { keywords = ["ip-address/netmask", "ip-address/prefixlen"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#management-network"
+facts = { keywords = ["bridged", "isolated"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#state"
+facts = { keywords = ["configured", "provisioned", "deployed"], closed = true }

@@ -1,19 +1,172 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 #
-# Written by tools/collect-lab-types.py. Types and links for reading.
+# Written by tools/collect-types.py. Types and links for reading.
 
 [source]
 name = "types-cli"
-origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
 scope = "public"
 layer = "reviewed"
 
 [[record]]
 part = "model"
 record = "field"
-id = "cli/script#signing-key"
+id = "cli/alias/private#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
-[record.facts]
-form = "link"
-to = ["sys/file/ssl-key"]
+[[record]]
+part = "rest"
+record = "field"
+id = "cli/alias/private#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/alias/private#command"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cli/alias/private#command"
+facts = { name = "command" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/alias/shared#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cli/alias/shared#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/alias/shared#command"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cli/alias/shared#command"
+facts = { name = "command" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/global-settings#audit"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#alias-path"
+facts = { to = ["sys/folder"], form = "links" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "cli/preference#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#confirm-edit"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#editor"
+facts = { keywords = ["nano", "vi"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#history-date-time"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#keymap"
+facts = { keywords = ["default", "emacs", "vi"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#list-all-properties"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#pager"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#show-aliases"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#show-imported-versions"
+facts = { keywords = ["disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#stat-units"
+facts = { keywords = ["default", "exa", "gig", "kil", "meg", "peta", "raw", "tera", "yotta", "zetta"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#suppress-warnings"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#tcl-syntax-highlighting"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#video"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#warn"
+facts = { keywords = ["bell", "disabled", "visual-bell"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/script#app-service"
+facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/script#signing-key"
+facts = { to = ["sys/file/ssl-key"], form = "link" }
