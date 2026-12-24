@@ -470,7 +470,8 @@ static void a_prepared_transaction_switches_on_commit_or_stops() {
     // A stop gives up the locks and leaves traffic alone.
     auto second = switch_transaction(device, "Again", 3);
     auto held = second.prepare();
-    assert(held.stop().state == "stopped");
+    const auto stopped = held.stop();
+    assert(stopped.state == "stopped" && stopped.cause);
     assert(ratio(lab, WEB1) == 7 && lab.locks() == 0);
 }
 

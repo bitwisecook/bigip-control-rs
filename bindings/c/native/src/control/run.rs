@@ -7,12 +7,13 @@ use std::ffi::{CString, c_char};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use bigip_control::Call;
+use bigip_control::Error as CoreError;
 use bigip_control::blocking::{self};
 
 use crate::ffi::Out;
 
 use super::call::{CallHandle, wait};
-use super::error::{ErrorOut, borrowed, invalid, status, text};
+use super::error::{ErrorHandle, ErrorOut, borrowed, invalid, status, text};
 /// The statuses of the runs that a recovery continued.
 pub struct RunStatuses(pub(super) Vec<RunStatusHandle>);
 
@@ -55,6 +56,7 @@ pub struct RunStatusHandle {
     id: CString,
     state: CString,
     attempts: u32,
+    cause: Option<ErrorHandle>,
 }
 
 impl RunStatusHandle {
@@ -63,6 +65,10 @@ impl RunStatusHandle {
             id: text(&status.id),
             state: text(&status.state),
             attempts: u32::try_from(status.attempts).unwrap_or(u32::MAX),
+            cause: status
+                .cause
+                .as_ref()
+                .map(|p| ErrorHandle::from(&CoreError::from(p.clone()))),
         }
     }
 }
@@ -139,6 +145,13 @@ pub extern "C" fn bigip_run_status_state(status: Option<&RunStatusHandle>) -> *c
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_status_attempts(status: Option<&RunStatusHandle>) -> u32 {
     status.map_or(0, |s| s.attempts)
+}
+
+/// Why the run did not commit or is in doubt, lent until the status is freed,
+/// or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_cause(status: Option<&RunStatusHandle>) -> Option<&ErrorHandle> {
+    status.and_then(|s| s.cause.as_ref())
 }
 
 /// Frees a status. NULL is safe.

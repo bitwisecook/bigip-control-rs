@@ -975,6 +975,8 @@ const char *bigip_run_status_id(const bigip_run_status *status);
 /** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
 const char *bigip_run_status_state(const bigip_run_status *status);
 uint32_t bigip_run_status_attempts(const bigip_run_status *status);
+/** Why the run did not commit or is in doubt, lent until the status is freed, or NULL. */
+const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
 void bigip_run_status_free(bigip_run_status *status);
 
 void bigip_outcome_free(bigip_outcome *outcome);

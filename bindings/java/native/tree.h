@@ -132,10 +132,12 @@ static inline jobject error_tree(const jni_context *c, const bigip_error *error)
 /* Object[]{id, state, Long attempts}. */
 static inline jobject status_tree(const jni_context *c, const bigip_run_status *status) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 3);
+    jobjectArray tree = objects(c, 4);
     put(c, tree, 0, text(c, bigip_run_status_id(status)));
     put(c, tree, 1, text(c, bigip_run_status_state(status)));
     put(c, tree, 2, box(c, bigip_run_status_attempts(status)));
+    const bigip_error *cause = bigip_run_status_cause(status);
+    if (cause != NULL) put(c, tree, 3, error_tree(c, cause));
     return keep(c, tree);
 }
 

@@ -51,6 +51,7 @@ test("a transaction commits and reverts", { skip }, async () => {
   const found = await adaptor.run(run.id);
   const status = await found.status();
   assert.equal(status.state, "committed");
+  assert.equal(status.cause, null);
   assert.equal(status.id, run.id);
 
   const reverted = await outcome.revert();
@@ -158,6 +159,7 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   const held = await second.prepare();
   const status = await held.stop();
   assert.equal(status.state, "stopped");
+  assert.equal(status.cause.class, "cancelled");
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.locks, 0);
   await held[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
