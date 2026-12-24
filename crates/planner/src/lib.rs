@@ -171,6 +171,13 @@ pub enum Edit {
         /// The copy that traffic must use now.
         copy: ObjectRef,
     },
+    /// Write the names in the edits of an object as they are, also the name of
+    /// an original in the place of the copy that traffic uses. A revert needs
+    /// it. It changes no field.
+    AsNamed {
+        /// The object.
+        key: ObjectRef,
+    },
 }
 
 /// How the change of the owner of an apply cycle goes into effect.
@@ -221,6 +228,7 @@ impl Edit {
             | Self::SwitchBack { key, .. }
             | Self::Ensure { key, .. }
             | Self::RequireLink { key, .. }
+            | Self::AsNamed { key }
             | Self::RequirePresent { key } => key,
         }
     }
@@ -664,7 +672,7 @@ impl Planner<'_> {
             }
             Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
             // The adaptor reads it when it arranges the units.
-            Edit::Activation { .. } => {}
+            Edit::Activation { .. } | Edit::AsNamed { .. } => {}
         }
     }
 

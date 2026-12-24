@@ -5,13 +5,16 @@
 //! the copy, so the plan compares the change with the copy: an equal state
 //! needs no write, and another change is refused.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Classification, Difference, Edit, Operation, Plan, root};
+use bigip_planner::policy_text::{self, ACTIONS, RULE};
+use bigip_planner::{Change, Classification, Desired, Difference, Edit, Operation, Plan, root};
 
 use super::{access, logical_name, user_kinds, waf_actions};
+use crate::cycle::draft;
 
 type Baselines = BTreeMap<ObjectRef, Observation>;
 /// The copy that traffic uses, for each object that gets traffic back.
@@ -96,6 +99,120 @@ pub fn to_read(baselines: &Baselines, names: &[ObjectRef]) -> Vec<ObjectRef> {
     }
     out.retain(|key| !baselines.contains_key(key));
     out.into_iter().collect()
+}
+
+/// The rule whose actions the edit gives, and the text of them.
+fn given_actions(edit: &mut Edit) -> Option<(ObjectRef, &mut Value)> {
+    let is_rule = |key: &ObjectRef| key.kind.path() == RULE;
+    match edit {
+        Edit::Set { key, path, value } => match &*path.0 {
+            [field] if is_rule(key) && **field == *ACTIONS => Some((key.clone(), value)),
+            [rules, rule, field]
+                if key.kind.path() == "ltm/policy"
+                    && **rules == *"rules"
+                    && **field == *ACTIONS =>
+            {
+                Some((key.clone().part(RULE, rule), value))
+            }
+            _ => None,
+        },
+        Edit::Add { key, fields } | Edit::Ensure { key, fields } if is_rule(key) => {
+            Some((key.clone(), fields.get_mut(ACTIONS)?))
+        }
+        Edit::Converge { key, desired, .. } if is_rule(key) => match desired.get_mut(ACTIONS)? {
+            Desired::Value(value) => Some((key.clone(), value)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// The copies of the WAF policy `original` in the place of it: those that the
+/// rule names, or else those that its LTM policy names. Empty when the original
+/// is in use.
+fn copies_in_place(baselines: &Baselines, rule: &ObjectRef, original: &str) -> BTreeSet<Box<str>> {
+    let generations = |of_rule: bool| -> BTreeSet<Box<str>> {
+        waf_actions(baselines)
+            .filter(|(policy, one, ..)| *policy == root(rule) && (!of_rule || *one == rule))
+            .map(|(.., named)| named)
+            .filter(|named| logical_name(named) == original)
+            .collect()
+    };
+    let mut found = generations(true);
+    if found.is_empty() {
+        found = generations(false);
+    }
+    if found.contains(original) {
+        found.clear();
+    }
+    found
+}
+
+/// What a plan says about the names that the edits do not get.
+#[derive(Debug, Default)]
+pub struct Kept {
+    /// One for each name that stays that of a copy.
+    pub warnings: Vec<Problem>,
+    /// One for each name that no single copy has.
+    pub blockers: Vec<Problem>,
+}
+
+/// The edits, where the actions of a rule that name an original keep the copy
+/// that a switch put in its place. So a program can apply the same edits again.
+pub fn keep_copies<'a>(edits: &'a [Edit], baselines: &Baselines) -> (Cow<'a, [Edit]>, Kept) {
+    let exact: BTreeSet<&ObjectRef> = edits
+        .iter()
+        .filter_map(|edit| match edit {
+            Edit::AsNamed { key } => Some(root(key)),
+            _ => None,
+        })
+        .collect();
+    let mut out = Cow::Borrowed(edits);
+    let mut kept = Kept::default();
+    for (at, edit) in edits.iter().enumerate() {
+        let mut edit = edit.clone();
+        let Some((rule, value)) = given_actions(&mut edit) else {
+            continue;
+        };
+        let Value::Text(text) = &*value else { continue };
+        let Ok(terms) = policy_text::parse(ACTIONS, text) else {
+            continue;
+        };
+        if exact.contains(root(&rule)) {
+            continue;
+        }
+        let named: BTreeSet<String> = terms
+            .iter()
+            .filter_map(|term| term.settings().get("policy")?.first().cloned())
+            .collect();
+        for original in named {
+            let copies = copies_in_place(baselines, &rule, &original);
+            let copy = match copies.iter().collect::<Vec<_>>()[..] {
+                [] => continue,
+                [copy] => copy,
+                _ => {
+                    let copies: Vec<&str> = copies.iter().map(AsRef::as_ref).collect();
+                    let text = format!(
+                        "{rule} names {original}, and traffic uses more than one copy of it: name one of {}",
+                        copies.join(", ")
+                    );
+                    let unclear = Problem::new(Class::Invalid, "bigip.copy.superseded", text);
+                    kept.blockers.push(unclear.target(rule.to_string()));
+                    continue;
+                }
+            };
+            if draft::rename(value, &original, copy) {
+                let text = format!(
+                    "{rule} keeps {copy}, the copy of {original} that traffic uses: only a revert gives the original its traffic again"
+                );
+                let one = Problem::new(Class::Invalid, "bigip.copy.kept", text);
+                kept.warnings
+                    .push(one.target(rule.to_string()).operation("adaptor.preview"));
+            }
+        }
+        out.to_mut()[at] = edit;
+    }
+    (out, kept)
 }
 
 /// The switches back of the edits. One whose copy is no longer in effect is a
