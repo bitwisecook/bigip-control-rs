@@ -327,6 +327,7 @@ def go_package(package, scratch, env):
     # The headers and the library come from the module, and from no other place.
     installed_env = dict(go_env, GOENV="off", GOFLAGS="", CGO_CPPFLAGS="", CGO_CFLAGS="",
                          CGO_LDFLAGS="", CPATH="", C_INCLUDE_PATH="",
+                         BIGIP_FIXTURES=str(ROOT / "fixtures"),
                          BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"]))
     # All the tests of the module, with the fixtures at the places that they expect.
     layout = scratch / "go-module"
