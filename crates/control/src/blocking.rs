@@ -3747,7 +3747,7 @@ fn outcome_of(
             problem: Problem::new(
                 Class::Conflict,
                 "bigip.fence.lost-race",
-                "an attempt of a different run committed the fence",
+                "another run changed the object first, so this run changed nothing",
             ),
             winner: record.winner.clone(),
         }))),
