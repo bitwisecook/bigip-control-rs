@@ -619,14 +619,18 @@ for (const status of await device.workloads.status(shop, { placement })) {
 | Method | Draft |
 |---|---|
 | `native(document, { placement, requestId })` | The objects of a document: an object, or YAML or JSON text |
-| `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API |
+| `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API: text, an object, or the result of `parse` |
 | `createIapp`, `reconfigureIapp` and `retireIapp` | An iApp service |
 | `createIappLx`, `updateIappLx` and `setIappLx` | An iApps LX block |
 
 - The names in a document are those of the
   [application schema](../../docs/design/application-schema.md), such as
   `for_each`. `defineWorkload` returns its argument, and gives TypeScript the
-  roles and the names of the components.
+  fields, the links and the entries of each component. An editor then suggests
+  them, also in JavaScript. See the [TypeScript guide](typescript.md#types-of-a-workload).
+- A link takes a component in `uses`, or in `spec` as `{ ref: "name" }`. For an
+  object that the document does not make, give its full path in `spec`, such as
+  `rules: ["/Common/_sys_https_redirect"]`.
 - `status` changes nothing. A `state` is `available`, `offline`, `absent` or
   `unknown`, and `noStatus` tells why a state is unknown.
 - The parameters of an iApp and the inputs of an iApps LX block are a

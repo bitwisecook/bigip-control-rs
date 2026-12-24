@@ -220,6 +220,67 @@ fn document_rejects_wrong_slots_and_placement_and_baseline_writes() {
 }
 
 #[test]
+fn a_list_in_spec_takes_components_and_full_paths() {
+    let document = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/listener
+    spec: {rules: [/Common/_sys_https_redirect, {ref: redirect}, /P/last]}
+  redirect: {kind: ltm/rule, role: edge, name: /P/redirect, spec: {code: 'when HTTP_REQUEST {}'}}
+  last: {kind: ltm/rule, role: edge, name: /P/last, spec: {code: 'when HTTP_REQUEST {}'}}
+  service:
+    kind: ltm/pool
+    role: edge
+    name: /P/service
+    spec: {monitor: [/Common/http, /Common/tcp]}
+  egress: {kind: ltm/snatpool, role: edge, name: /P/egress, spec: {members: [192.0.2.9, /P/192.0.2.8]}}
+";
+    let plan = workload(document);
+    let value = |name: &str, field: &str| {
+        let mut edits = plan.edits().iter();
+        edits
+            .find_map(|edit| match edit {
+                Edit::Converge { key, desired, .. } if key.name.as_deref() == Some(name) => {
+                    desired.get(field).cloned()
+                }
+                _ => None,
+            })
+            .unwrap()
+    };
+    let list = |names: &[&str]| {
+        let names = names.iter().map(|&name| Value::from(name)).collect();
+        bigip_control::Desired::Value(Value::List(names))
+    };
+    assert_eq!(
+        value("/P/listener", "rules"),
+        list(&["/Common/_sys_https_redirect", "/P/redirect", "/P/last"])
+    );
+    assert_eq!(
+        value("/P/service", "monitor"),
+        bigip_control::Desired::Value("/Common/http and /Common/tcp".into())
+    );
+    assert_eq!(
+        value("/P/egress", "members"),
+        list(&["192.0.2.9", "/P/192.0.2.8"])
+    );
+    // A component that a path names goes first.
+    let listener = plan
+        .resources()
+        .iter()
+        .find(|one| one.component == "listener");
+    assert_eq!(listener.unwrap().requires, ["last", "redirect"]);
+
+    let short = document.replace("/Common/_sys_https_redirect", "redirect");
+    let problem = compile(&Document::parse(&short).unwrap(), "east-a", &placement()).unwrap_err();
+    assert!(problem.message.contains("full paths"), "{problem}");
+}
+
+#[test]
 fn literal_dimensions_align_and_collect_catalogue_links() {
     use bigip_control::{Desired, Value};
 
