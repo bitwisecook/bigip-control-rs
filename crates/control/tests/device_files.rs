@@ -11,7 +11,7 @@ use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
 use bigip_control::driver::archive::{Format, Open};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::files::{
-    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Verified, artefact::Artefact,
+    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Permit, Verified, artefact::Artefact,
 };
 use bigip_control::secret::{SecretLookup, SecretResolver, SecretToken, SecretValue};
 use bigip_control::transport::Connection;
@@ -32,9 +32,9 @@ enum UcsReply {
     PeerChanged,
 }
 
-const PASSPHRASE: &str = "fixture value; partitions {x} #1";
+const PASSPHRASE: &str = "fixture value, partitions (x) #1";
 /// The passphrase as one word of a command.
-const WORD: &str = "\"fixture value; partitions {x} #1\"";
+const WORD: &str = "\"fixture value, partitions (x) #1\"";
 const UCS: &[u8] = b"fixture saved UCS";
 
 struct Disk {
@@ -45,6 +45,7 @@ struct Disk {
     bytes: Vec<u8>,
     fail_digest: bool,
     forbids_export: bool,
+    fips: bool,
     ucs_reply: UcsReply,
     verified: bool,
 }
@@ -71,6 +72,10 @@ impl HttpExchange for Exchange {
                     "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
                 }}}}})
             }
+            ("GET", "/mgmt/tm/sys/db/security.fips140.compliance") => {
+                json!({"value": disk.fips.to_string()})
+            }
+            ("GET", "/mgmt/tm/sys/db/security.commoncriteria") => json!({"value": "false"}),
             ("GET", "/mgmt/tm/cm/device") => {
                 let peer = if disk.saves > 0 && disk.ucs_reply == UcsReply::PeerChanged {
                     "west"
@@ -176,6 +181,17 @@ impl Disk {
                 0,
             );
         }
+        if script.contains("list sys db security.") {
+            let value = if script.contains("fips140") && self.fips {
+                "true"
+            } else {
+                "false"
+            };
+            return (
+                format!("sys db security.mode {{\n    value \"{value}\"\n}}"),
+                0,
+            );
+        }
         if script.contains("[ -e ") {
             let paths = script
                 .lines()
@@ -238,6 +254,7 @@ fn fixture_with(
         bytes: vec![],
         fail_digest: false,
         forbids_export: false,
+        fips: false,
         ucs_reply,
         verified,
     })));
@@ -375,6 +392,20 @@ fn device_refuses_unqualified_artefacts_and_does_not_retry_an_unverified_save() 
     let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
     assert_eq!(error.problem().code, "bigip.artefact.passphrase");
     assert_eq!(disk.0.lock().unwrap().saves, 0);
+
+    let (device, disk) = fixture("admin");
+    disk.0.lock().unwrap().fips = true;
+    let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.artefact.unencrypted");
+    assert_eq!(disk.0.lock().unwrap().saves, 0);
+    let permit = Permit {
+        unencrypted_export: true,
+        ..Permit::default()
+    };
+    let made = device.make_artefact(&call, &snapshot(), permit).unwrap();
+    assert!(made.unencrypted_export);
+    let fetched = device.fetch_artefact(&call, &made, made.size).unwrap();
+    assert!(fetched.unencrypted_export);
 
     let (device, disk) = fixture("admin");
     disk.0.lock().unwrap().fail_digest = true;
