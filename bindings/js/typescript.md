@@ -67,8 +67,35 @@ try {
 - `device.adopt` takes `AdoptOptions` and gives `readonly Claim[]`.
   `device.claims` gives `readonly (Claim | null)[]`. `device.transaction` takes
   `TransactionOptions`, with `owner`.
-- `error.class` is a string union of the classes of the
-  [taxonomy](../../docs/design/errors.md#one-taxonomy).
+- `Preview` is a union. After `if (preview.ready)`, it is a `ReadyPreview` with
+  no blockers and no requirements. `Outcome` is a union on `committed`, and
+  `attempt` is a `string` only after a commit. Both are types only, so there is
+  no `instanceof Preview`.
+- `RunState`, `ErrorKind`, `ErrorClass`, `Delivery` and `RetryAdvice` are closed
+  unions. A `switch` on one of them can end with `satisfies never`.
+- `LoadOptions` has `kind` or `keys`, and not both.
+- Each option also accepts `undefined`, for `exactOptionalPropertyTypes`.
+
+`isBigipError` narrows an `unknown` to `AnyBigipError`, the union of all the
+classes of the [taxonomy](../../docs/design/errors.md#one-taxonomy). Test `kind`
+first. An error in doubt keeps the `class` of its last try, so
+`class === "unavailable"` alone does not say that a new try is safe:
+
+```typescript
+function advice(error: AnyBigipError): string {
+  switch (error.kind) {
+    case "in-doubt": return `ask ${error.run.id} later`;
+    case "partial": return `${error.outcomes.length} items`;
+    case "lost-race": return `lost to ${error.winner}`;
+    case "error": break;
+    default: return error satisfies never;
+  }
+  return error.class === "refused" ? `refused at ${error.step}` : error.code;
+}
+```
+
+`tx.findRun()` and `adaptor.runForRequest(id)` give `Promise<Run | null>`. The
+Node.js guide shows how to [continue after a crash](README.md#continue-after-a-crash).
 
 The sync entry is `bigip-control/sync`, with the declarations in
 [sync/index.d.mts](sync/index.d.mts). Its types accept only a sync driver and a

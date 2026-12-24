@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. Only the `requirements` of a preview exist in code.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and [step 1](#order-of-work) exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -181,7 +181,7 @@ I tested the row for a process that ended with the current module, a lost commit
 
 **A run that ended stays ended.** `once` with the ID of a run that did not commit rejects with the same error each time, and sends nothing. This is correct: the ID names one approved change, and its answer does not change. A new try is a new decision, so it needs a new ID. A draft that was never submitted has no run, so its ID is still free: for example, after a blocked preview or a refused approval.
 
-**Why a run ended.** `Run` also needs the reason. WB-094 gives it one form for every binding, and this binding takes that form.
+**Why a run ended.** `(await run.status()).cause` is the error of a run that did not commit or is in doubt, or null. It has the form of WB-094, as in every binding.
 
 ## Narrowing
 
@@ -190,6 +190,8 @@ One rule decides each type. A set that the library makes is a **closed union**, 
 - Closed: the state of a run, `delivery`, `class`, `kind`, the advice for a retry, the classification of a change, and the state of an object. The native module and the types are in one package, so they cannot disagree. A `switch` can then be complete, and `satisfies never` proves it.
 - Open: the MCP phase, the availability of an object, and messages.
 - Between them: `Word<"yes" | "no">` for a field with keywords in the catalogue. The editor offers the words, and the compiler accepts others, because the catalogue lists words that a field *also* accepts and not all of its values.
+
+The edit of a change is also closed: `set`, `clear`, `add`, `delete` or `secret`. A pending value is a `set` with the classification `pending`.
 
 `Preview`, `Outcome`, `Readiness` and `ObjectStatus` become unions with one field that tells the cases apart. `Preview` and `Outcome` are then types and not classes. No program can construct them today, so the only loss is `instanceof Preview`.
 
@@ -309,7 +311,7 @@ The types of this design exist as a sketch with no code behind them. Both exampl
 
 The requirements in the C JSON come first, before the final release candidate of the rearchitecture. Every other step lands after that candidate, one at a time and each with its tests.
 
-1. `findRun` in the core and in C, `runForRequest`, the reason why a run ended, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again.
+1. `findRun` in the core and in C, `runForRequest`, the reason why a run ended, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again. **Done.**
 2. `Draft` and `device.workloads`.
 3. `device.baseline`.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.

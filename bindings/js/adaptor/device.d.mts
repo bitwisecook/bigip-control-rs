@@ -10,15 +10,19 @@ import type { WaitOptions } from "./run.mjs";
 import type { FieldPath, Transaction, TransactionOptions } from "./transaction.mjs";
 import type { View } from "./view.mjs";
 
-/** What a load reads: every object of `kind`, or the `keys`, and each link of `follow`. */
-export interface LoadOptions {
-  kind?: string | null;
-  keys?: Iterable<Key>;
+/** What each load can have. */
+interface LoadScope {
   /** Link paths to follow, such as `pool`. */
-  follow?: FieldPath;
+  follow?: FieldPath | undefined;
   /** The account sees every partition, so a missing object is absent. */
-  whole?: boolean;
+  whole?: boolean | undefined;
 }
+
+/** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
+export type LoadOptions = LoadScope & (
+  | { kind: string; keys?: undefined }
+  | { keys: Iterable<Key>; kind?: undefined }
+);
 
 /** Catalogue identity, including the full parent identity of a part. */
 export interface StatisticObject {
@@ -68,7 +72,7 @@ export class Device {
   /** A transaction from the stored form of a preview. Qualify reads again. */
   restore(stored: StoredPreview | string): Transaction;
   /** Drafts a Declarative API workload from JSON. No I/O. */
-  declaredWorkload(document: string, options: { owner: string; requestId?: string | null }): Transaction;
+  declaredWorkload(document: string, options: { owner: string; requestId?: string | null | undefined }): Transaction;
   /**
    * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
    * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`

@@ -4,7 +4,7 @@
 // A transaction, the values of an edit, and a prepared transaction.
 
 import type { SecretToken } from "../secret/index.mjs";
-import type { BigipError } from "./errors.mjs";
+import type { AnyBigipError } from "./errors.mjs";
 import type { Key } from "./key.mjs";
 import type { Preview, StoredPreview } from "./preview.mjs";
 import type { Outcome, Run, RunStatus, WaitOptions } from "./run.mjs";
@@ -26,9 +26,9 @@ export class Pending {
 /** Options of a new transaction. */
 export interface TransactionOptions {
   /** Request ID. A second submit with it finds the same run. */
-  requestId?: string | null;
+  requestId?: string | null | undefined;
   /** Owner. A claim of another owner is a blocker. Without one, only unclaimed objects change. */
-  owner?: string | null;
+  owner?: string | null | undefined;
 }
 
 /**
@@ -56,7 +56,7 @@ export class Transaction implements AsyncDisposable {
   private constructor();
   /** The request ID. A second submit with it finds the same run. */
   readonly requestId: string;
-  /** The run, from admission, or null before it. No I/O. */
+  /** The run, from admission or from `findRun`, or null before it. No I/O. */
   readonly run: Run | null;
   /** Sets a field. Null is not a value: use `clear`. */
   set(key: Key, path: FieldPath, value: FieldInput): void;
@@ -78,7 +78,7 @@ export class Transaction implements AsyncDisposable {
    * that is not managed does not change. Without `managed`, the fields given are managed.
    */
   converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
-    options?: { managed?: readonly string[] | null }): void;
+    options?: { managed?: readonly string[] | null | undefined }): void;
   /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
   secret(key: Key, path: FieldPath, token: SecretToken): void;
   /** The stored form of the preview, with no secret. `device.restore(stored)` gives the transaction again. */
@@ -86,7 +86,7 @@ export class Transaction implements AsyncDisposable {
   /** The pure preview. It does no I/O. */
   preview(): Preview;
   /** Every reason why the end result of the edits is not valid. Pure. */
-  check(): readonly BigipError[];
+  check(): readonly AnyBigipError[];
   /**
    * Accepts the steps that have no inverse, which `preview().irreversible` lists. Without this, `submit` and `commit`
    * refuse them with `bigip.qualify.irreversible`. No I/O.
@@ -104,6 +104,12 @@ export class Transaction implements AsyncDisposable {
   load(options?: WaitOptions): Promise<void>;
   /** Reads the footprint again and checks it. No effect. */
   qualify(options?: WaitOptions): Promise<Preview>;
+  /**
+   * Finds the run that an earlier process made for the same change with this request ID, or null. It reads only the
+   * journal, so it comes before `load`. A found run is then `tx.run`, and a commit sends nothing. It rejects with
+   * `bigip.request.reused` if that run has another device, owner or edits.
+   */
+  findRun(options?: WaitOptions): Promise<Run | null>;
   /** Qualifies, admits with the request ID, and gives the run without a wait. */
   submit(options?: WaitOptions): Promise<Run>;
   /** Submits, then waits for the outcome. An abort ends the wait; the run continues in `tx.run`. */

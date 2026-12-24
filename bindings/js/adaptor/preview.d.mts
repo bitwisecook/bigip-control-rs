@@ -3,7 +3,7 @@
 
 // A preview of a transaction: the changes, the units and the blockers.
 
-import type { BigipError } from "./errors.mjs";
+import type { AnyBigipError } from "./errors.mjs";
 import type { Key } from "./key.mjs";
 import type { Value } from "./view.mjs";
 
@@ -12,11 +12,10 @@ export interface Change {
   /** The object or the part. */
   readonly key: Key;
   readonly path: readonly string[];
-  /** Such as `managed_change`, `pending` or `no_change`. */
-  readonly classification: string;
+  readonly classification: "managed_change" | "no_change" | "pending";
   readonly before: Value | null;
-  /** The edit: `set`, `clear`, `pending`, `secret` and others. */
-  readonly operation: string;
+  /** The edit. A pending value is a `set` with the classification `pending`. */
+  readonly operation: "set" | "clear" | "add" | "delete" | "secret";
   /** The value of the edit, or null. A secret has no value here. */
   readonly value: Value | null;
 }
@@ -55,15 +54,11 @@ export interface OrderedGroup {
   readonly keys: readonly Key[];
 }
 
-/** A preview: the changes, the units and the blockers. It never changes. */
-export class Preview {
-  private constructor();
+/** What each preview has. */
+interface PreviewFields {
   /** Digest that a stored preview and an approval name. */
   readonly digest: string;
-  /** True when nothing blocks the change. */
-  readonly ready: boolean;
   readonly changes: readonly Change[];
-  readonly blockers: readonly BigipError[];
   /** Each step that has no inverse. A commit refuses it until `tx.acceptIrreversible()`. */
   readonly irreversible: readonly IrreversibleStep[];
   /** Each owner that changes in place, after `tx.activation(key, "in-place")`. */
@@ -76,11 +71,27 @@ export class Preview {
    */
   readonly groups: readonly OrderedGroup[];
   readonly units: readonly unknown[];
-  /** The objects that `tx.load()` must read before the change is ready, such as `ltm pool /P/web`. */
-  readonly requirements: readonly string[];
   /** The whole preview, as the library gives it. */
   toJSON(): Record<string, unknown>;
 }
+
+/** Nothing blocks the change. */
+export interface ReadyPreview extends PreviewFields {
+  readonly ready: true;
+  readonly blockers: readonly [];
+  readonly requirements: readonly [];
+}
+
+/** Blockers stop the change, or requirements are not read yet. Either list can be empty, but not both. */
+export interface BlockedPreview extends PreviewFields {
+  readonly ready: false;
+  readonly blockers: readonly AnyBigipError[];
+  /** The objects that `tx.load()` must read before the change is ready, such as `ltm pool /P/web`. */
+  readonly requirements: readonly string[];
+}
+
+/** A preview never changes. Test `ready` first. */
+export type Preview = ReadyPreview | BlockedPreview;
 
 /** The stored form of a preview, as JSON with no secret. */
 export type StoredPreview = Record<string, unknown>;
