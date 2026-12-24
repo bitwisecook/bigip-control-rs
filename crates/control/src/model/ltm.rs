@@ -22567,12 +22567,76 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.text("ciphers")
     }
 
+    /// Frequency of server authentication.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn authenticate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authenticate")
+    }
+
     /// Options.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn options(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("options")
+    }
+
+    /// Certificate chain depth.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn authenticate_depth(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("authenticate-depth")
+    }
+
+    /// Name in the certificate of the server.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn authenticate_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authenticate-name")
+    }
+
+    /// Trusted certificate authorities.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ca_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ca-file")
+    }
+
+    /// Expired server certificate. Default: `drop`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn expire_cert_response_control(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("expire-cert-response-control")
+    }
+
+    /// Server certificate. Default: `ignore`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn peer_cert_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("peer-cert-mode")
+    }
+
+    /// Server name.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-name")
+    }
+
+    /// Untrusted server certificate. Default: `drop`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn untrusted_cert_response_control(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("untrusted-cert-response-control")
     }
 
     /// alert-timeout.
@@ -22599,30 +22663,6 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.text("app-service")
     }
 
-    /// authenticate.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn authenticate(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("authenticate")
-    }
-
-    /// authenticate-depth.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn authenticate_depth(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("authenticate-depth")
-    }
-
-    /// authenticate-name.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn authenticate_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("authenticate-name")
-    }
-
     /// bypass-on-client-cert-fail. Default: `disabled`.
     ///
     /// # Errors
@@ -22637,14 +22677,6 @@ impl<'v> ProfileServerSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn bypass_on_handshake_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("bypass-on-handshake-alert")
-    }
-
-    /// ca-file.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ca_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ca-file")
     }
 
     /// cache-size.
@@ -22677,14 +22709,6 @@ impl<'v> ProfileServerSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
-    }
-
-    /// expire-cert-response-control. Default: `drop`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn expire_cert_response_control(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("expire-cert-response-control")
     }
 
     /// generic-alert. Default: `enabled`.
@@ -22751,14 +22775,6 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.text("passphrase")
     }
 
-    /// peer-cert-mode. Default: `ignore`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn peer_cert_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("peer-cert-mode")
-    }
-
     /// proxy-ssl. Default: `disabled`.
     ///
     /// # Errors
@@ -22813,14 +22829,6 @@ impl<'v> ProfileServerSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn secure_renegotiation(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("secure-renegotiation")
-    }
-
-    /// server-name.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("server-name")
     }
 
     /// session-mirroring. Default: `disabled`.
@@ -22893,14 +22901,6 @@ impl<'v> ProfileServerSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn unclean_shutdown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("unclean-shutdown")
-    }
-
-    /// untrusted-cert-response-control. Default: `drop`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn untrusted_cert_response_control(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("untrusted-cert-response-control")
     }
 }
 
@@ -22995,6 +22995,20 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
+    /// Sets `authenticate`.
+    ///
+    /// Frequency of server authentication.
+    pub fn set_authenticate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("authenticate", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `authenticate`.
+    pub fn clear_authenticate(&mut self) -> &mut Self {
+        self.0.clear("authenticate");
+        self
+    }
+
     /// Sets `options`.
     ///
     /// Options.
@@ -23006,6 +23020,106 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `options`.
     pub fn clear_options(&mut self) -> &mut Self {
         self.0.clear("options");
+        self
+    }
+
+    /// Sets `authenticate-depth`.
+    ///
+    /// Certificate chain depth.
+    pub fn set_authenticate_depth(&mut self, value: i64) -> &mut Self {
+        self.0.set("authenticate-depth", Value::Integer(value));
+        self
+    }
+
+    /// Clears `authenticate-depth`.
+    pub fn clear_authenticate_depth(&mut self) -> &mut Self {
+        self.0.clear("authenticate-depth");
+        self
+    }
+
+    /// Sets `authenticate-name`.
+    ///
+    /// Name in the certificate of the server.
+    pub fn set_authenticate_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("authenticate-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `authenticate-name`.
+    pub fn clear_authenticate_name(&mut self) -> &mut Self {
+        self.0.clear("authenticate-name");
+        self
+    }
+
+    /// Sets `ca-file`.
+    ///
+    /// Trusted certificate authorities.
+    pub fn set_ca_file(&mut self, path: &str) -> &mut Self {
+        self.0.set("ca-file", link(path));
+        self
+    }
+
+    /// Clears `ca-file`.
+    pub fn clear_ca_file(&mut self) -> &mut Self {
+        self.0.clear("ca-file");
+        self
+    }
+
+    /// Sets `expire-cert-response-control`.
+    ///
+    /// Expired server certificate. Default: `drop`.
+    pub fn set_expire_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("expire-cert-response-control", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `expire-cert-response-control`.
+    pub fn clear_expire_cert_response_control(&mut self) -> &mut Self {
+        self.0.clear("expire-cert-response-control");
+        self
+    }
+
+    /// Sets `peer-cert-mode`.
+    ///
+    /// Server certificate. Default: `ignore`.
+    pub fn set_peer_cert_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("peer-cert-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `peer-cert-mode`.
+    pub fn clear_peer_cert_mode(&mut self) -> &mut Self {
+        self.0.clear("peer-cert-mode");
+        self
+    }
+
+    /// Sets `server-name`.
+    ///
+    /// Server name.
+    pub fn set_server_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("server-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `server-name`.
+    pub fn clear_server_name(&mut self) -> &mut Self {
+        self.0.clear("server-name");
+        self
+    }
+
+    /// Sets `untrusted-cert-response-control`.
+    ///
+    /// Untrusted server certificate. Default: `drop`.
+    pub fn set_untrusted_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("untrusted-cert-response-control", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `untrusted-cert-response-control`.
+    pub fn clear_untrusted_cert_response_control(&mut self) -> &mut Self {
+        self.0.clear("untrusted-cert-response-control");
         self
     }
 
@@ -23051,48 +23165,6 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
-    /// Sets `authenticate`.
-    ///
-    /// authenticate.
-    pub fn set_authenticate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("authenticate", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `authenticate`.
-    pub fn clear_authenticate(&mut self) -> &mut Self {
-        self.0.clear("authenticate");
-        self
-    }
-
-    /// Sets `authenticate-depth`.
-    ///
-    /// authenticate-depth.
-    pub fn set_authenticate_depth(&mut self, value: i64) -> &mut Self {
-        self.0.set("authenticate-depth", Value::Integer(value));
-        self
-    }
-
-    /// Clears `authenticate-depth`.
-    pub fn clear_authenticate_depth(&mut self) -> &mut Self {
-        self.0.clear("authenticate-depth");
-        self
-    }
-
-    /// Sets `authenticate-name`.
-    ///
-    /// authenticate-name.
-    pub fn set_authenticate_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("authenticate-name", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `authenticate-name`.
-    pub fn clear_authenticate_name(&mut self) -> &mut Self {
-        self.0.clear("authenticate-name");
-        self
-    }
-
     /// Sets `bypass-on-client-cert-fail`.
     ///
     /// bypass-on-client-cert-fail. Default: `disabled`.
@@ -23120,20 +23192,6 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `bypass-on-handshake-alert`.
     pub fn clear_bypass_on_handshake_alert(&mut self) -> &mut Self {
         self.0.clear("bypass-on-handshake-alert");
-        self
-    }
-
-    /// Sets `ca-file`.
-    ///
-    /// ca-file.
-    pub fn set_ca_file(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ca-file", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ca-file`.
-    pub fn clear_ca_file(&mut self) -> &mut Self {
-        self.0.clear("ca-file");
         self
     }
 
@@ -23190,21 +23248,6 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `description`.
     pub fn clear_description(&mut self) -> &mut Self {
         self.0.clear("description");
-        self
-    }
-
-    /// Sets `expire-cert-response-control`.
-    ///
-    /// expire-cert-response-control. Default: `drop`.
-    pub fn set_expire_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("expire-cert-response-control", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `expire-cert-response-control`.
-    pub fn clear_expire_cert_response_control(&mut self) -> &mut Self {
-        self.0.clear("expire-cert-response-control");
         self
     }
 
@@ -23321,20 +23364,6 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
-    /// Sets `peer-cert-mode`.
-    ///
-    /// peer-cert-mode. Default: `ignore`.
-    pub fn set_peer_cert_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("peer-cert-mode", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `peer-cert-mode`.
-    pub fn clear_peer_cert_mode(&mut self) -> &mut Self {
-        self.0.clear("peer-cert-mode");
-        self
-    }
-
     /// Sets `proxy-ssl`.
     ///
     /// proxy-ssl. Default: `disabled`.
@@ -23432,20 +23461,6 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `secure-renegotiation`.
     pub fn clear_secure_renegotiation(&mut self) -> &mut Self {
         self.0.clear("secure-renegotiation");
-        self
-    }
-
-    /// Sets `server-name`.
-    ///
-    /// server-name.
-    pub fn set_server_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("server-name", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `server-name`.
-    pub fn clear_server_name(&mut self) -> &mut Self {
-        self.0.clear("server-name");
         self
     }
 
@@ -23573,21 +23588,6 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `unclean-shutdown`.
     pub fn clear_unclean_shutdown(&mut self) -> &mut Self {
         self.0.clear("unclean-shutdown");
-        self
-    }
-
-    /// Sets `untrusted-cert-response-control`.
-    ///
-    /// untrusted-cert-response-control. Default: `drop`.
-    pub fn set_untrusted_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("untrusted-cert-response-control", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `untrusted-cert-response-control`.
-    pub fn clear_untrusted_cert_response_control(&mut self) -> &mut Self {
-        self.0.clear("untrusted-cert-response-control");
         self
     }
 }
