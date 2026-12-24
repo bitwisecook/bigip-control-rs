@@ -491,7 +491,7 @@ fn getters(
     };
     let shape = field.shape();
     let simple = match shape {
-        Shape::Text => Some(("String".to_owned(), "readText")),
+        Shape::Text | Shape::Target => Some(("String".to_owned(), "readText")),
         Shape::IntegerOrWord => Some((imports.model("NumberOrWord"), "readNumberOrWord")),
         Shape::Flag | Shape::Switch(..) => Some(("Boolean".into(), "readFlag")),
         Shape::Time => Some((imports.name("java.time.Instant"), "readTime")),
@@ -698,7 +698,7 @@ fn set_type(
         return simple(imports.name("io.github.bitwisecook.bigip.secret.SecretToken"));
     }
     match shape {
-        Shape::Text | Shape::Parts | Shape::Attachments => simple("String".into()),
+        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => simple("String".into()),
         Shape::Integer => simple("long".into()),
         Shape::IntegerOrWord => simple(imports.model("NumberOrWord")),
         Shape::Flag | Shape::Switch(..) => simple("boolean".into()),

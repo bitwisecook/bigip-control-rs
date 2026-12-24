@@ -314,7 +314,7 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
         }
     };
     let (value, reader) = match field.shape() {
-        Shape::Text => ("Swift.String".into(), "_text"),
+        Shape::Text | Shape::Target => ("Swift.String".into(), "_text"),
         Shape::Integer => ("Swift.Int".into(), "_integer"),
         Shape::IntegerOrWord => ("BigipModel.NumberOrWord".into(), "_number"),
         Shape::Flag | Shape::Switch(..) => ("Swift.Bool".into(), "_flag"),
@@ -416,7 +416,7 @@ fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String
         format!("[{}]", kinds.join(", "))
     };
     match field.shape() {
-        Shape::Text | Shape::Parts | Shape::Attachments => plain("Swift.String"),
+        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => plain("Swift.String"),
         Shape::Integer => plain("Swift.Int"),
         Shape::IntegerOrWord => plain("BigipModel.NumberOrWord"),
         Shape::Flag => plain("Swift.Bool"),

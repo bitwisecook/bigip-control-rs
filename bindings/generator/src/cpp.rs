@@ -300,7 +300,7 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         )
     };
     let (value, reader) = match field.shape() {
-        Shape::Text => ("::std::string".into(), "text_".into()),
+        Shape::Text | Shape::Target => ("::std::string".into(), "text_".into()),
         Shape::Integer => ("::std::int64_t".into(), "integer_".into()),
         Shape::IntegerOrWord => ("::bigip::model::NumberOrWord".into(), "number_".into()),
         Shape::Flag | Shape::Switch(..) => ("bool".into(), "flag_".into()),
@@ -410,7 +410,7 @@ fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -
         );
     }
     match field.shape() {
-        Shape::Text | Shape::Parts | Shape::Attachments => {
+        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
             ("::std::string_view value".into(), assign("value"))
         }
         Shape::Integer => ("::std::int64_t value".into(), assign("value")),

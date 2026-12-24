@@ -28,9 +28,9 @@ fn value(field: &Field) -> Option<(String, Value)> {
         Form::Time => word("2026-12-24T21:42:12Z"),
         Form::Address => word("192.0.2.1"),
         Form::Network => word("192.0.2.0/24"),
+        Form::Target => word("*:80"),
         Form::Endpoint(_) => word("192.0.2.1:80"),
-        Form::Monitors(_) => word("/Common/one"),
-        Form::Link(_) => word("/Common/one"),
+        Form::Monitors(_) | Form::Link(_) => word("/Common/one"),
         Form::Links(_) => Some((
             "{ /Common/one /Common/two }".into(),
             json!(["/Common/one", "/Common/two"]),
@@ -162,7 +162,7 @@ fn each_nested_block_is_the_same_from_each_source() {
         let views = ["/P/one", "one", ""].iter().find_map(|name| {
             let views = views(&kind, name, &text, &reply)?;
             let key = ObjectRef {
-                name: Some((*name).into()).filter(|name: &Box<str>| !name.is_empty()),
+                name: (!name.is_empty()).then(|| (*name).into()),
                 ..ObjectRef::new(kind.clone(), name)
             };
             let there = views.iter().all(|v| v.observation(&key).is_some());

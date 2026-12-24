@@ -792,24 +792,10 @@ fn observe(
     };
     for field in &known.fields {
         let name = field.name.as_ref();
-        if let Form::Block(_) | Form::Blocks(_) = &field.form {
-            if let Some(blocks) = input.blocks.get(name) {
-                let one = |block: &Input| {
-                    let key = ObjectRef {
-                        kind: block.kind.clone(),
-                        name: block.name.clone().filter(|name| !name.is_empty()),
-                        parent: Some(Box::new(key.clone())),
-                    };
-                    observe(authority, &key, block, schema, provenance)
-                };
-                let blocks = blocks.iter().map(one).collect();
-                observation.blocks.insert(name.into(), blocks);
-            }
-            // The text of the source stays too, for a comparison and a delete.
-            if let Some(texts) = input.lists.get(name) {
-                let text = FieldState::Opaque(texts.join("\n").into());
-                observation.fields.insert(name.into(), text);
-            }
+        if field.form.block().is_some() {
+            let one =
+                |key: &ObjectRef, block: &Input| observe(authority, key, block, schema, provenance);
+            observe_blocks(&mut observation, input, name, one);
             continue;
         }
         let given = input.words.contains_key(name)
@@ -897,6 +883,32 @@ fn observe(
     );
     seal(&mut observation);
     observation
+}
+
+/// Adds the nested blocks of one field.
+fn observe_blocks(
+    observation: &mut Observation,
+    input: &Input,
+    name: &str,
+    observe: impl Fn(&ObjectRef, &Input) -> Observation,
+) {
+    if let Some(blocks) = input.blocks.get(name) {
+        let one = |block: &Input| {
+            let key = ObjectRef {
+                kind: block.kind.clone(),
+                name: block.name.clone().filter(|name| !name.is_empty()),
+                parent: Some(Box::new(observation.key.clone())),
+            };
+            observe(&key, block)
+        };
+        let blocks = blocks.iter().map(one).collect();
+        observation.blocks.insert(name.into(), blocks);
+    }
+    // The text of the source stays too, for a comparison and a delete.
+    if let Some(texts) = input.lists.get(name) {
+        let text = FieldState::Opaque(texts.join("\n").into());
+        observation.fields.insert(name.into(), text);
+    }
 }
 
 /// The state of a list of references. One short name makes the list opaque.
@@ -1045,6 +1057,15 @@ fn state_of(field: &Field, text: &str) -> FieldState {
         Form::Text | Form::Network | Form::Link(_) | Form::Links(_) => {
             FieldState::explicit(Value::Text(text.into()))
         }
+        // tmsh writes the name of a port, and REST its number.
+        Form::Target => {
+            let numbered = Value::from(&*bigip_planner::names::with_port_number(text));
+            if field.form.accepts(&numbered) {
+                FieldState::explicit(numbered)
+            } else {
+                FieldState::Opaque(text.into())
+            }
+        }
         form => match form.read(text) {
             Value::Text(text) => FieldState::Opaque(text),
             value => FieldState::explicit(value),
@@ -1057,7 +1078,7 @@ fn fits(form: &Form, value: &Value) -> bool {
     matches!(
         (form, value),
         (
-            Form::Text | Form::Network | Form::Link(_) | Form::Monitors(_),
+            Form::Text | Form::Network | Form::Target | Form::Link(_) | Form::Monitors(_),
             Value::Text(_)
         ) | (Form::Integer | Form::Time, Value::Integer(_))
             | (Form::Flag, Value::Flag(_))
