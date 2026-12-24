@@ -204,10 +204,7 @@ stage then stays `decided` and keeps its devices reserved. Call
 right. Then `bigip_estate_close` ends the stage as `partial`, with the name of
 the person and the reason. It changes no value on a device. The status gives
 the person, the reason and the time in `closed`. The call fails with
-`bigip.lock.held` while a push of the stage has no known result, or a run of a
-decided stage. A stage without a decision can end while a device does not
-answer: `first_failure` then names that device, and each device that keeps a
-change, with the objects.
+`bigip.lock.held` while a run or a push of the stage has no known result.
 
 ## Adopt objects for an owner
 

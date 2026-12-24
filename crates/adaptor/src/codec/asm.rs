@@ -22,7 +22,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_driver_rest::{RestDriver, encode, page_items};
+use bigip_driver_rest::{RestDriver, encode, is_absent, page_items};
 use bigip_object::{
     Activation, Applier, Field, Form, Kind, KindSchema, ObjectRef, Observation, Unapplied, Value,
 };
@@ -455,13 +455,17 @@ impl<X: HttpExchange> AsmCodec<X> {
         }
         // The answer does not say which of the paths the service did not find.
         let mut found = paths.iter().map(|path| match self.driver.get(call, path) {
-            Ok(reply) => Ok(Some(reply)),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Ok(reply) => Ok(Ok(reply)),
+            Err(problem) if problem.class == Class::NotFound => Ok(Err(problem)),
             Err(problem) => Err(problem),
         });
-        match found.next().transpose()?.flatten() {
-            Some(policy) => Ok(Some((policy, found.collect::<Result<_, _>>()?))),
-            None => Ok(None),
+        match found.next().transpose()? {
+            Some(Ok(policy)) => {
+                let pages = found.map(|page| page.map(Result::ok));
+                Ok(Some((policy, pages.collect::<Result<_, _>>()?)))
+            }
+            Some(Err(problem)) if !is_absent(&problem) => Err(problem),
+            _ => Ok(None),
         }
     }
 
@@ -1230,7 +1234,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                 .driver
                 .send(call, &request, crate::steps::WAF_TASK_DELETE.class)
             {
-                Err(problem) if problem.class != Class::NotFound => return Err(problem),
+                Err(problem) if !is_absent(&problem) => return Err(problem),
                 _ => {}
             }
         }

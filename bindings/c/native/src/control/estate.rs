@@ -845,7 +845,7 @@ pub extern "C" fn bigip_estate_recover(
     })
 }
 
-/// Ends a stage that no recovery can finish, and returns its status as
+/// Ends a decided stage that no recovery can finish, and returns its status as
 /// JSON.
 ///
 /// # Safety

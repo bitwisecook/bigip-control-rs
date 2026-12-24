@@ -162,7 +162,7 @@ impl Estate {
         pool::run(move || estate.recover(&call)).await
     }
 
-    /// Ends a stage that no recovery can finish.
+    /// Ends a decided stage that no recovery can finish.
     ///
     /// # Errors
     /// As [`blocking::Estate::close`].

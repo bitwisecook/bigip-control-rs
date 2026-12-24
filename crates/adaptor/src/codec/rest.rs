@@ -50,7 +50,7 @@ use crate::port::{
     Transactions, Unit, commit_error, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
-use bigip_driver_rest::{is_no_kind, proves_absence};
+use bigip_driver_rest::{is_absent, is_no_kind, proves_absence};
 use bigip_planner::baseline::first_contact as bootstrap;
 use bigip_planner::baseline::onboarding as onboarding_plan;
 
@@ -237,7 +237,7 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let reply = match self.driver.get(call, &Self::fence_path(unit)) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => {
+            Err(problem) if is_absent(&problem) => {
                 return Ok(None);
             }
             Err(problem) => return Err(problem),
@@ -451,7 +451,7 @@ pub(super) fn sees_partition<E: HttpExchange>(
     );
     match driver.get(call, &path) {
         Ok(_) => Ok(true),
-        Err(problem) if matches!(problem.class, Class::NotFound | Class::Denied) => Ok(false),
+        Err(problem) if is_absent(&problem) || problem.class == Class::Denied => Ok(false),
         Err(problem) => Err(problem),
     }
 }
@@ -468,7 +468,7 @@ pub(super) fn folder_owner<E: HttpExchange>(
             .as_str()
             .filter(|owner| !matches!(*owner, "" | "none"))
             .map(Into::into)),
-        Err(problem) if problem.class == Class::NotFound => Ok(None),
+        Err(problem) if is_absent(&problem) => Ok(None),
         Err(problem) => Err(problem),
     }
 }
@@ -1464,7 +1464,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 .flatten()
                 .filter_map(|r| r["data"].as_str().map(str::to_owned))
                 .collect()),
-            Err(problem) if problem.class == Class::NotFound => Ok(vec![]),
+            Err(problem) if is_absent(&problem) => Ok(vec![]),
             Err(problem) => Err(problem),
         }
     }
@@ -1500,7 +1500,7 @@ impl<E: HttpExchange> RestCodec<E> {
             ),
         ) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
     }
@@ -1721,7 +1721,7 @@ impl<E: HttpExchange> RestCodec<E> {
             }) {
                 Ok(true) => deleted = true,
                 Ok(false) => return doubt(possibly_delivered()),
-                Err(cause) if cause.class == Class::NotFound => {}
+                Err(cause) if is_absent(&cause) => {}
                 Err(cause) => return doubt(cause),
             }
         }
@@ -1822,7 +1822,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 receipt: receipt.cloned(),
                 cause: possibly_delivered(),
             },
-            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => {
+            Err(problem) if is_absent(&problem) => {
                 self.settle_unreceived(call, unit, run, attempt, receipt, None)
             }
             Err(cause) => Outcome::InDoubt {
@@ -2074,7 +2074,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         };
         match transaction {
             Some(transaction) => match self.driver.discard(call, transaction) {
-                Err(problem) if problem.class != Class::NotFound => Err(problem),
+                Err(problem) if !is_absent(&problem) => Err(problem),
                 _ => Ok(()),
             },
             // Every other path is never sent again, so nothing stays to revoke.
@@ -2107,7 +2107,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         );
         match self.driver.get(call, &path) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
     }
@@ -2141,7 +2141,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ),
         ) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) if is_absent(&problem) => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
         // The records of the fences of roles that cannot make data groups.
@@ -2153,7 +2153,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ),
         ) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) if is_absent(&problem) => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
         let names = |reply: &Json, list: &str| {
@@ -2191,7 +2191,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                         .driver
                         .send(call, &request, crate::steps::DRAFT_DELETE.class)
                     {
-                        Err(problem) if problem.class != Class::NotFound => Err(problem),
+                        Err(problem) if !is_absent(&problem) => Err(problem),
                         _ => Ok(()),
                     }
                 }
@@ -2242,7 +2242,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             .driver
             .send(call, &request, crate::steps::FENCE_RELEASE.class)
         {
-            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            Err(problem) if !is_absent(&problem) => Err(problem),
             _ => Ok(()),
         }
     }

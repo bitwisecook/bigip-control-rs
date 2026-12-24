@@ -308,19 +308,15 @@ impl PyEstate {
         core(py, self.0.status(id)).map(PyEstateStatus)
     }
 
-    /// Ends a stage that no recovery can finish, such as one whose
+    /// Ends a decided stage that no recovery can finish, such as one whose
     /// revert stopped because another writer changed the device. The state
     /// becomes `partial`, and other work can change the devices again. It
     /// changes no value on a device. Call `recover` first, read each device and
     /// decide on its values. The journal keeps the actor and the reason. A
     /// stage that is final stays as it is.
     ///
-    /// A stage without a decision can end while a device does not answer: the
-    /// message of `first_failure` then names that device, and each device that
-    /// keeps a change, with the objects.
-    ///
-    /// Raises `ConflictError` while a push of the stage has no known result, or
-    /// a run of a decided stage.
+    /// Raises `ConflictError` while a run or a push of the stage has no known
+    /// result.
     #[pyo3(signature = (id, *, actor, reason, timeout = None))]
     fn close(
         &self,

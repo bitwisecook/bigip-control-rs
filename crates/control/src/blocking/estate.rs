@@ -930,9 +930,8 @@ impl Estate {
         Ok(())
     }
 
-    /// Ends a stage that no recovery can finish, such as one whose revert
-    /// stopped because another writer changed the device, or one whose abort is
-    /// in doubt because a device does not answer. The state
+    /// Ends a decided stage that no recovery can finish, such as one whose
+    /// revert stopped because another writer changed the device. The state
     /// becomes [`EstateState::Partial`], and other work can change the devices
     /// again. It changes no value and switches nothing: it only stops the runs
     /// that sent no change, which removes their locks and copies. So call
@@ -940,15 +939,10 @@ impl Estate {
     /// journal keeps the actor and the reason. A stage that is final stays as
     /// it is.
     ///
-    /// For a stage without a decision, the first failure of the status names
-    /// each device whose result is not known and each device that keeps a change
-    /// in place, with the objects. A run in doubt still holds its own device,
-    /// until [`Adaptor::recover`] settles it without a new change.
-    ///
     /// # Errors
     /// `invalid` without an actor or a reason; `not-found` for an ID that the
-    /// journal does not have; `conflict` while a push of the stage is not
-    /// settled, or a run of a decided stage.
+    /// journal does not have; `conflict` while a run or a push of the stage is
+    /// not settled, or for a stage without a decision.
     pub fn close(
         &self,
         call: &Call,
@@ -981,11 +975,6 @@ impl Estate {
                 reason: reason.into(),
                 at: super::now_seconds(),
             };
-            if record.decision.is_none() {
-                let errors = vec![None; record.participants.len()];
-                let left = left_changed(store.as_ref(), &record, &[], &errors)?;
-                note_left(&mut record, left.as_deref());
-            }
             bigip_execution::estate::close(store.as_ref(), &mut record, closure)?;
         }
         Ok(EstateStatus::from(&record))
@@ -2381,7 +2370,6 @@ fn left_changed(
     for (index, (participant, error)) in record.participants.iter().zip(errors).enumerate() {
         let label = participant.label();
         let is_back = participant.phase == Phase::Reverted;
-        let unknown = not_known(store, participant)?;
         if is_back {
             // It keeps nothing.
         } else if let Some((_, outcome)) = done.get(index) {
@@ -2390,20 +2378,13 @@ fn left_changed(
             }
         } else {
             let objects = changed_before_switch(store, participant)?;
-            let objects: Vec<_> = objects.difference(&unknown).cloned().collect();
             if !objects.is_empty() {
+                let objects: Vec<_> = objects.into_iter().collect();
                 before.push(format!(
                     "{label} keeps the changes from before its switch: {}",
                     objects.join(", ")
                 ));
             }
-        }
-        if !unknown.is_empty() {
-            let unknown: Vec<_> = unknown.into_iter().collect();
-            before.push(format!(
-                "the result on {label} is not known: {}",
-                unknown.join(", ")
-            ));
         }
         let problem = error.as_ref().map(Error::problem);
         if let Some(problem) = problem.filter(|problem| problem.code != STAGE_PARTIAL) {
@@ -2432,27 +2413,6 @@ fn left_changed(
         left.push(NOTHING_LEFT.into());
     }
     Ok(Some(left.join("; ") + &reasons))
-}
-
-/// The objects of a participant whose state is not known, because a change of
-/// its run or of the undo has no result yet.
-fn not_known(
-    store: &dyn bigip_execution::Store,
-    participant: &bigip_execution::estate::Participant,
-) -> Result<BTreeSet<String>, Error> {
-    let mut objects = BTreeSet::new();
-    for id in participant.run.iter().chain(&participant.retries) {
-        let inverse = bigip_execution::run_id(&format!("revert-{id}"));
-        for id in [id, &inverse] {
-            let Some(run) = store.get(id)? else { continue };
-            let Some(unit) = run.in_question()? else {
-                continue;
-            };
-            let targets = unit.each().flat_map(|unit| &unit.operations);
-            objects.extend(targets.map(|op| op.target.to_string()));
-        }
-    }
-    Ok(objects)
 }
 
 /// The objects that the runs of a participant changed and that stay changed
@@ -2512,17 +2472,7 @@ fn switch_back(
                 }
                 Err(error) => {
                     record.participants[position].revert = None;
-                    // A step without a way back stays, and its undo sent
-                    // nothing. When no device switched, the others go back.
-                    let one_way = switched == 0
-                        && matches!(
-                            error.problem().code.as_str(),
-                            "bigip.qualify.irreversible" | "bigip.revert.irreversible"
-                        );
                     errors[position] = Some(error);
-                    if one_way {
-                        continue;
-                    }
                     Some(position)
                 }
             }

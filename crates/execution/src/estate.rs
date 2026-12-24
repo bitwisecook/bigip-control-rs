@@ -342,25 +342,6 @@ impl EstateRecord {
     }
 }
 
-/// The switch of a participant, its retries and their inverses.
-fn run_ids(participant: &Participant) -> BTreeSet<String> {
-    let mut ids: BTreeSet<_> = participant.revert.iter().cloned().collect();
-    for id in participant.run.iter().chain(&participant.retries) {
-        // An interruption can leave an inverse that the stage does not name yet.
-        ids.extend([id.clone(), run_id(&format!("revert-{id}"))]);
-    }
-    ids
-}
-
-/// The stage of this run that a person ended. Such a run settles what it sent,
-/// and sends no more changes.
-pub(crate) fn closed_stage(store: &dyn Store, run: &str) -> Result<Option<String>, Problem> {
-    let closed = |record: &EstateRecord| {
-        record.closed.is_some() && record.participants.iter().any(|p| run_ids(p).contains(run))
-    };
-    Ok(store.estates()?.into_iter().find(closed).map(|r| r.id))
-}
-
 /// The runs of a stage that are not final, each with its authority: the
 /// switches, their retries and their inverses.
 ///
@@ -372,7 +353,12 @@ pub fn open_runs(
 ) -> Result<Vec<(String, crate::RunRecord)>, Problem> {
     let mut open = Vec::new();
     for participant in &record.participants {
-        for id in run_ids(participant) {
+        let mut ids: BTreeSet<_> = participant.revert.iter().cloned().collect();
+        for id in participant.run.iter().chain(&participant.retries) {
+            // An interruption can leave an inverse that the stage does not name yet.
+            ids.extend([id.clone(), run_id(&format!("revert-{id}"))]);
+        }
+        for id in ids {
             if let Some(run) = store.get(&id)?.filter(|run| !run.state.is_final()) {
                 open.push((participant.authority.clone(), run));
             }
@@ -381,18 +367,18 @@ pub fn open_runs(
     Ok(open)
 }
 
-/// Checks that a stage can end: none of its pushes has an unknown result, and
-/// after the decision none of its runs. Before the decision, a run in doubt can
-/// stay: its own footprint still holds its device.
+/// Checks that a stage can end: it has a decision, and none of its runs and
+/// pushes has an unknown result.
 ///
 /// # Errors
 /// `conflict` for a stage that cannot end; the problem of the journal.
 pub fn check_close(store: &dyn Store, record: &EstateRecord) -> Result<(), Problem> {
-    if record.decision.is_some() {
-        let open = open_runs(store, record)?;
-        if let Some((_, run)) = open.iter().find(|(_, run)| run.state == RunState::InDoubt) {
-            return Err(held(&run.id));
-        }
+    if record.decision.is_none() {
+        return Err(held(&record.id));
+    }
+    let open = open_runs(store, record)?;
+    if let Some((_, run)) = open.iter().find(|(_, run)| run.state == RunState::InDoubt) {
+        return Err(held(&run.id));
     }
     let groups = record.participants.iter().filter_map(|p| p.sync.as_ref());
     for authority in groups.flat_map(|group| group.before.peers.keys()) {
@@ -401,23 +387,19 @@ pub fn check_close(store: &dyn Store, record: &EstateRecord) -> Result<(), Probl
     Ok(())
 }
 
-/// Ends a stage that no recovery can finish, and gives up its
+/// Ends a decided stage that no recovery can finish, and gives up its
 /// reservations. Each participant keeps its phase. The caller holds the lock
 /// of the coordinator, and stopped the runs that sent nothing.
 ///
 /// # Errors
-/// As [`check_close`], and `conflict` while a run is not final, except a run
-/// with an unsettled effect in a stage without a decision.
+/// As [`check_close`], and `conflict` while a run is not final.
 pub fn close(
     store: &dyn Store,
     record: &mut EstateRecord,
     closure: Closure,
 ) -> Result<(), Problem> {
     check_close(store, record)?;
-    let open = open_runs(store, record)?;
-    let unknown =
-        |run: &crate::RunRecord| record.decision.is_none() && crate::unsettled_effect(run);
-    if let Some((_, run)) = open.iter().find(|(_, run)| !unknown(run)) {
+    if let Some((_, run)) = open_runs(store, record)?.first() {
         return Err(held(&run.id));
     }
     record.closed = Some(closure);

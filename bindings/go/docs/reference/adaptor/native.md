@@ -191,10 +191,7 @@ its devices reserved. Call `Recover` once more, read each device and decide
 which value is right. Then `estate.CloseStage(ctx, stage.ID(), "dana", "keep
 the new ratio")` ends the stage as `partial`. It changes no value on a device,
 and `Closed` of the status gives the actor, the reason and the time. It fails
-with `bigip.lock.held` while a push of the stage has no known result, or a run
-of a decided stage. A stage without a decision can end while a device does not
-answer: `FirstFailure` then names that device, and each device that keeps a
-change, with the objects.
+with `bigip.lock.held` while a run or a push of the stage has no known result.
 `Estate.Close` only frees the handle.
 
 `device.NetworkSettings(ctx, service)` reads the management DNS or NTP lists

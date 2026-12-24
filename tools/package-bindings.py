@@ -143,7 +143,9 @@ def check_c_abi(include, library):
         text = re.sub(r"/\*.*?\*/|//[^\n]*", "", header.read_text(), flags=re.DOTALL)
         text = re.sub(r"static inline.*?\n}\n", "", text, flags=re.DOTALL)
         declared |= set(re.findall(r"^(?!\s*typedef\b)[^\n(]*?\b(bigip_\w+)\(", text, re.MULTILINE))
-    symbols = run("nm", "-g", library, capture=True)
+    # The bitcode in the objects of Rust can be newer than the reader of Xcode.
+    options = ["--no-llvm-bc"] if sys.platform == "darwin" else []
+    symbols = run("nm", "-g", *options, library, capture=True)
     # macOS puts an underscore before each symbol.
     defined = set(re.findall(r" T _?(bigip_\w+)$", symbols, re.MULTILINE))
     if not declared or declared - defined:

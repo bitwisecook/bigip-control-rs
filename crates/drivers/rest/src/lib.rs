@@ -1334,13 +1334,22 @@ fn object_absence(reply: &HttpReply, path: &str, name: &str) -> bool {
 }
 
 /// Whether a failed read shows that the device has no such kind over REST: no
-/// service has the path. A module that is not provisioned gives the same reply.
+/// service has the path. A module that is not provisioned gives the same reply. For
+/// a path that every device has, the service only starts, and this gives false.
 #[must_use]
 pub fn is_no_kind(problem: &Problem) -> bool {
-    let unregistered = |text: &str| text.starts_with("Public URI path not registered");
+    let unregistered =
+        |text: &str| text.starts_with("Public URI path not registered") && !is_starting(text);
     problem.code == "bigip.rest.no-kind"
         || (problem.native.status == Some(404)
             && problem.native.text.as_deref().is_some_and(unregistered))
+}
+
+/// Whether the device says that the object is not there. A reply that no service
+/// has the path says nothing about the object.
+#[must_use]
+pub fn is_absent(problem: &Problem) -> bool {
+    problem.class == Class::NotFound && !is_no_kind(problem)
 }
 
 /// Whether a failed read of one object proves that it is absent. The device names
@@ -1348,9 +1357,7 @@ pub fn is_no_kind(problem: &Problem) -> bool {
 /// `collection` that iControl REST has.
 #[must_use]
 pub fn proves_absence(problem: &Problem, collection: &str) -> bool {
-    problem.class == Class::NotFound
-        && !is_no_kind(problem)
-        && (problem.native.message_id.is_some() || is_collection(collection))
+    is_absent(problem) && (problem.native.message_id.is_some() || is_collection(collection))
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -1389,8 +1396,8 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
-    // While a service starts, its paths give this 404 for each object.
-    let starting = status == 404 && is_starting(&text);
+    // While the REST service starts, a path gives this reply for each object.
+    let starting = matches!(status, 400 | 404) && is_starting(&text);
     let class = if starting { Class::Unavailable } else { class };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
@@ -1426,9 +1433,26 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         })
 }
 
-/// Whether the text of a 404 says that no service has the path yet. It says
-/// nothing about the object.
+/// The paths that every BIG-IP has, with any version and any modules.
+const ALWAYS: [&str; 4] = [
+    "/tm/sys",
+    "/tm/transaction",
+    "/tm/ltm/data-group/internal",
+    "/tm/util",
+];
+
+/// Whether the text of a 400 or a 404 says that the REST service does not have
+/// the path yet. Up to 14 s after a restart, 21.1.0.4 gives two texts. It gives
+/// the second one also for a module that is not provisioned, so there the path
+/// decides.
 fn is_starting(text: &str) -> bool {
+    if let Some(path) = text.strip_prefix("Public URI path not registered: ") {
+        let path = path.strip_prefix("/mgmt").unwrap_or(path);
+        return ALWAYS.iter().any(|always| {
+            path.strip_prefix(always)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '?']))
+        });
+    }
     text.starts_with("URI path ") && text.contains(" not registered")
 }
 
@@ -1600,6 +1624,24 @@ mod tests {
             &problem,
             "/mgmt/tm/ltm/data-group/internal"
         ));
+        for (path, starts) in [
+            ("/tm/sys/version", true),
+            ("/tm/sys?$top=1", true),
+            ("/tm/transaction/17", true),
+            ("/tm/ltm/data-group/internal", true),
+            ("/tm/util/bash", true),
+            ("/tm/apm/policy/access-policy", false),
+            ("/tm/ltm/data-group/external/~P~x", false),
+            ("/tm/system", false),
+            ("/shared/appsvcs/info", false),
+        ] {
+            let text = format!("Public URI path not registered: {path}");
+            let body = json!({"code": 404, "message": text}).to_string();
+            let problem = native_error(404, body.as_bytes(), steps::READ.class);
+            assert_eq!(problem.class == Class::Unavailable, starts, "{path}");
+            assert_eq!(is_no_kind(&problem), !starts, "{path}");
+            assert!(!is_absent(&problem), "{path}");
+        }
         let gone = json!({"code": 404, "message": "Task not found"}).to_string();
         let problem = native_error(404, gone.as_bytes(), steps::READ.class);
         assert_eq!(problem.class, Class::NotFound);

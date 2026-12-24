@@ -70,10 +70,7 @@ stage then stays `decided` and keeps its devices reserved. Call
 right. Then `Estate.close(id, actor="dana", reason="keep the new ratio")` ends
 the stage as `partial`. It changes no value on a device, and
 `Estate.status(id).closed` gives the actor, the reason and the time. It raises
-`ConflictError` while a push of the stage has no known result, or a run of a
-decided stage. A stage without a decision can end while a device does not
-answer: the message of `first_failure` then names that device, and each device
-that keeps a change, with the objects.
+`ConflictError` while a run or a push of the stage has no known result.
 
 `device.software_inventory()` reads staged ISO images and boot volume status
 through tmsh. Await it on an `AsyncDevice`.
