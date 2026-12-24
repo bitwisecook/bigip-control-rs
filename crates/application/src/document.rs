@@ -54,16 +54,6 @@ impl Schema {
         serde_json::from_str(text)
     }
 
-    /// The types of a Declarative Onboarding document.
-    #[must_use]
-    pub fn onboarding() -> &'static Self {
-        static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
-            Schema::parse(include_str!("../../../catalogue/documents/do.json"))
-                .expect("the catalogue has the types of DO")
-        });
-        &SCHEMA
-    }
-
     /// The path of each value that has no type, such as `Tenant.verifiers.*`.
     /// An entry of a list or a map is `*`, and a variant has its word.
     #[must_use]
@@ -157,10 +147,8 @@ impl Schema {
 }
 
 /// A function that reads the types of one engine once.
-#[cfg(feature = "document-types")]
 macro_rules! engines {
     ($($(#[$text:meta])* $name:ident = $file:literal;)*) => {
-        /// The types that the catalogue has.
         impl Schema {
             $($(#[$text])*
             #[must_use]
@@ -175,6 +163,11 @@ macro_rules! engines {
     };
 }
 
+engines! {
+    /// A document of Declarative Onboarding.
+    onboarding = "do.json";
+}
+
 #[cfg(feature = "document-types")]
 engines! {
     /// An AS3 declaration or request.
@@ -182,8 +175,6 @@ engines! {
     /// A request, a reply and the settings of FAST, with the parameters of each
     /// template that F5 supplies.
     fast = "fast.json";
-    /// A document of Declarative Onboarding.
-    onboarding = "do.json";
     /// The parameters of a classic iApp, its service and its template.
     iapps = "iapps.json";
     /// A block of iApps LX.
