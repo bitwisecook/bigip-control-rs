@@ -10,11 +10,11 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_adaptor::{
-    Bound, Read, ReadPlan, View, codec::archive::ArchiveCodec, codec::rest::RestCodec,
-    codec::tmsh::read_text, load,
+    Batch, Bound, Joined, Reach, Read, ReadPlan, View, codec::archive::ArchiveCodec,
+    codec::rest::RestCodec, codec::rest::native, codec::tmsh::read_text, load, normalise,
 };
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, Input, ObjectRef, Observation, Presence, Value};
+use bigip_object::{FieldState, Form, Input, ObjectRef, Observation, Presence, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -449,4 +449,76 @@ fn a_dns_pool_without_a_fallback_address_has_any() {
         let field = known.get("fallback-ip").unwrap();
         assert_eq!(field.omitted.as_deref(), Some("any"), "{kind}");
     }
+}
+
+/// The one object of a REST reply, or of a text of tmsh.
+fn one(batch: &Batch) -> Observation {
+    normalise("east-a", batch).remove(0)
+}
+
+fn from_rest(key: &ObjectRef, reply: &Json) -> Observation {
+    one(&Batch {
+        inputs: vec![native(&key.kind, reply).unwrap()],
+        absent: vec![],
+        epochs: BTreeMap::new(),
+        source: "rest".into(),
+        complete: true,
+        supplied: true,
+        reach: Reach::Kinds,
+        activations: BTreeMap::new(),
+        joined: Joined::default(),
+    })
+}
+
+/// One word is a list with one entry, and an empty list is not a field that the
+/// source leaves out. The order stays.
+#[test]
+fn a_list_of_words_is_the_same_from_each_source() {
+    let mut fields = 0;
+    for known in bigip_adaptor::schema().kinds() {
+        let lists = known
+            .fields
+            .iter()
+            .filter(|field| matches!(field.form, Form::List(_)));
+        for listed in lists {
+            fields += 1;
+            let key = ObjectRef::new(known.kind.as_str(), "/P/a");
+            let header = key.kind.path().replace('/', " ");
+            for (shown, reply) in [
+                ("{ beta alpha }", json!(["beta", "alpha"])),
+                ("{ alpha }", json!(["alpha"])),
+                ("alpha", json!(["alpha"])),
+                ("none", json!([])),
+            ] {
+                let what = format!("{key} {} {shown}", listed.name);
+                let want = reply.as_array().unwrap().iter();
+                let want = Value::List(want.map(|word| word.as_str().unwrap().into()).collect());
+                let want = FieldState::explicit(want);
+                let text = format!("{header} /P/a {{\n    {} {shown}\n}}\n", listed.name);
+                let plan = ReadPlan {
+                    names: vec![key.clone()],
+                    ..ReadPlan::default()
+                };
+                let tmsh = one(&read_text(&text, "/P", &plan, "tmsh"));
+                assert_eq!(tmsh.field(&listed.name), want, "tmsh: {what}");
+                let bytes = Arc::new(Bytes::new("bigip.conf", text.into_bytes()));
+                let codec = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+                let read = Read::key(key.clone());
+                let view = load(&Call::new(), "east-a", &codec, &read).unwrap();
+                assert_eq!(
+                    field(&view, &key, &[&*listed.name]),
+                    &want,
+                    "archive: {what}"
+                );
+                let mut item = json!({"fullPath": "/P/a"});
+                item[&*listed.rest] = reply;
+                let rest = from_rest(&key, &item);
+                assert_eq!(rest.field(&listed.name), want, "rest: {what}");
+            }
+            let rest = from_rest(&key, &json!({"fullPath": "/P/a"}));
+            let left_out = rest.field(&listed.name);
+            assert_ne!(left_out, FieldState::explicit(Value::List(vec![])), "{key}");
+        }
+    }
+    assert_eq!(fields, 59);
 }

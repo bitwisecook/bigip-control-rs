@@ -76,7 +76,7 @@ fn read_type(form: Form) -> (&'static str, &'static str) {
         Form::Flag => ("bool", "flag_"),
         Form::Address => ("::bigip::AddressText", "address_"),
         Form::Endpoint => ("::bigip::EndpointText", "endpoint_"),
-        Form::Links => ("::std::vector<::std::string>", "links_"),
+        Form::Links | Form::List => ("::std::vector<::std::string>", "links_"),
         Form::Link
         | Form::Parts
         | Form::Text
@@ -92,7 +92,7 @@ fn edit_type(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("::std::int64_t value", "::bigip::Value(value)"),
         Form::Flag => ("bool value", "::bigip::Value(value)"),
-        Form::Links => (
+        Form::Links | Form::List => (
             "const ::std::vector<::std::string_view> &names",
             "::bigip::model::detail::names_value(names)",
         ),

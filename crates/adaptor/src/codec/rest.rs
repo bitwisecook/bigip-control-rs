@@ -1028,6 +1028,7 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
     match (&known.form, known.omitted.as_deref()) {
         (Form::Links(_), _) => Ok(json!([])),
+        (Form::List(_), Some(text)) => rest_value(kind, key, name, &known.form.read(text)),
         (Form::Integer, Some(text)) => Ok(text
             .parse::<i64>()
             .map_or_else(|_| json!(text), |n| json!(n))),
@@ -1038,6 +1039,7 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         {
             Ok(json!("none"))
         }
+        (Form::List(_), None) => Ok(json!([])),
         _ => Err(unsupported(
             key,
             format!("the catalogue has no default for {name}"),

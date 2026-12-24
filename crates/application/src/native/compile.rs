@@ -620,6 +620,17 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
             .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
         return links.resolve(field, references);
     }
+    if let (Form::List(item), Some(items)) = (&field.form, value.as_array()) {
+        let words = items.iter().map(|value| match value {
+            serde_json::Value::String(word) => Some(item.read(word)),
+            serde_json::Value::Number(number) => Some(item.read(&number.to_string())),
+            _ => None,
+        });
+        return words
+            .collect::<Option<Vec<_>>>()
+            .map(|words| Desired::Value(Value::List(words)))
+            .ok_or_else(|| invalid(format!("{} takes a list of words", field.name)));
+    }
     let keyword = |text: &str| field.keywords.iter().any(|word| &**word == text);
     if matches!(field.form, Form::Monitors(_)) && !value.as_str().is_some_and(keyword) {
         return Err(invalid(format!(

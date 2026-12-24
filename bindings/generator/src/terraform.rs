@@ -124,6 +124,8 @@ pub(crate) enum Value {
     Int64(i64),
     /// True or false.
     Bool(bool),
+    /// The words of a list.
+    List(Vec<Box<str>>),
 }
 
 /// One attribute.
@@ -268,7 +270,7 @@ fn attribute(
     let ty = match field.form {
         Form::Integer => Type::Int64,
         Form::Flag => Type::Bool,
-        Form::Links => Type::StringList,
+        Form::Links | Form::List => Type::StringList,
         Form::Text
         | Form::Address
         | Form::Endpoint
@@ -317,7 +319,10 @@ fn value(ty: &Type, text: &str) -> Option<Value> {
             "false" => Some(Value::Bool(false)),
             _ => None,
         },
-        Type::StringList => None,
+        Type::StringList => {
+            let words = text.split_whitespace().filter(|word| *word != "none");
+            Some(Value::List(words.map(Into::into).collect()))
+        }
     }
 }
 
@@ -372,6 +377,7 @@ impl Imports {
 
 const SCHEMA: &str = "github.com/hashicorp/terraform-plugin-framework/resource/schema";
 const PLAN: &str = "github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier";
+const ATTR: &str = "github.com/hashicorp/terraform-plugin-framework/attr";
 const TYPES: &str = "github.com/hashicorp/terraform-plugin-framework/types";
 
 /// The name of the type of an attribute in the schema package, and the
@@ -434,6 +440,16 @@ fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribu
             Value::String(text) => format!("{package}.StaticString({})", quote(text)),
             Value::Int64(number) => format!("{package}.StaticInt64({number})"),
             Value::Bool(flag) => format!("{package}.StaticBool({flag})"),
+            Value::List(words) => {
+                let (attr, types) = (imports.use_(ATTR), imports.use_(TYPES));
+                let words = words
+                    .iter()
+                    .map(|word| format!("{types}.StringValue({})", quote(word)));
+                let words = words.collect::<Vec<_>>().join(", ");
+                format!(
+                    "{package}.StaticValue({types}.ListValueMust({types}.StringType, []{attr}.Value{{{words}}}))"
+                )
+            }
         };
         let _ = writeln!(out, "Default: {text},");
     }
@@ -721,6 +737,16 @@ mod tests {
             .collect();
         assert_eq!(kinds, managed);
         assert_eq!(schema.unfit, []);
+    }
+
+    #[test]
+    fn a_list_of_words_has_its_default_as_a_list() {
+        let interface = Interface::built().unwrap();
+        let files = files(&interface).unwrap();
+        let ltm = &files[std::path::Path::new("internal/schema/zz_ltm.go")];
+        assert!(ltm.contains(
+            "types.ListValueMust(types.StringType, []attr.Value{types.StringValue(\"alpn\"), types.StringValue(\"npn\")})"
+        ));
     }
 
     #[test]

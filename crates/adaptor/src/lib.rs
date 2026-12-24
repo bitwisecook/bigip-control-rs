@@ -738,6 +738,13 @@ fn observe(
             || input.collections.contains_key(name);
         let unfit = codec::rest::unfit(input, name);
         let state = match &field.form {
+            Form::List(item) if let Some(words) = input.lists.get(name) => {
+                let words = words.iter().map(|word| item.read(word));
+                FieldState::explicit(Value::List(words.collect()))
+            }
+            Form::List(_) if let Some(text) = input.words.get(name) => {
+                FieldState::Opaque(text.clone())
+            }
             _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
@@ -953,7 +960,10 @@ fn fits(form: &Form, value: &Value) -> bool {
             | (Form::Flag, Value::Flag(_))
             | (Form::Address, Value::Address(_))
             | (Form::Endpoint(_), Value::Endpoint(_))
-            | (Form::Links(_) | Form::Parts(_), Value::List(_))
+            | (
+                Form::Links(_) | Form::List(_) | Form::Parts(_),
+                Value::List(_)
+            )
     )
 }
 

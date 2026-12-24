@@ -83,7 +83,7 @@ fn read_type(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("Swift.Int64", "integer"),
         Form::Flag => ("Swift.Bool", "flag"),
-        Form::Links => ("[Swift.String]", "links"),
+        Form::Links | Form::List => ("[Swift.String]", "links"),
         Form::Address
         | Form::Endpoint
         | Form::Link
@@ -101,7 +101,7 @@ fn edit_type(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("Swift.Int64", ".integer(value)"),
         Form::Flag => ("Swift.Bool", ".flag(value)"),
-        Form::Links => ("[Swift.String]", ".list(value.map { .text($0) })"),
+        Form::Links | Form::List => ("[Swift.String]", ".list(value.map { .text($0) })"),
         Form::Address
         | Form::Endpoint
         | Form::Link

@@ -27,6 +27,7 @@ display = "Profile"
 name = "context"
 form = "text"
 keywords = ["all", "clientside", "serverside"]
+closed = true
 default = "all"
 display = "Side of the connection"
 

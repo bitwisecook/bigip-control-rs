@@ -335,6 +335,7 @@ impl Types<'_> {
             }
             Form::Flag => "boolean".into(),
             Form::Links => return format!("$kinds.Links<{}>", self.target(kind, field)),
+            Form::List => "readonly string[]".into(),
             Form::Link => {
                 let target = self.target(kind, field);
                 let words = field.words.known.iter().filter(|word| ***word != *"none");
@@ -376,6 +377,7 @@ impl Types<'_> {
             Form::Flag => "boolean".into(),
             Form::Link => format!("$kinds.LinkInput<{}>", kinds(self)),
             Form::Links => format!("$kinds.LinksInput<{}>", kinds(self)),
+            Form::List => "readonly string[]".into(),
             Form::Monitors => "$kinds.MonitorRule | string".into(),
             Form::Endpoint => "$kinds.Endpoint | string".into(),
             _ => words(field).unwrap_or_else(|| "string".into()),
