@@ -14,7 +14,7 @@ use bigip_control_protocol::{
 use crate::ffi::Out;
 
 use super::call::{CallHandle, wait, wait_for_request};
-use super::connection::{DriverHandle, Drivers, ProvidersHandle, Raw};
+use super::connection::{DriverHandle, Drivers, ProvidersHandle, Raw, connection_of};
 use super::error::{ErrorHandle, ErrorOut, FAILED, OK, invalid};
 
 /// Why a raw operation failed. Each reason becomes one error of the taxonomy.
@@ -99,10 +99,10 @@ fn providers(providers: Option<&ProvidersHandle>) -> Providers {
 pub(super) fn connected(driver: &DriverHandle) -> Result<ConnectedDriver, CoreError> {
     match driver {
         DriverHandle::Adaptor(driver, Raw::Rest) => {
-            Ok(ConnectedDriver::Rest(driver.connection().clone()))
+            Ok(ConnectedDriver::Rest(connection_of(driver)?))
         }
         DriverHandle::Adaptor(driver, Raw::Tmsh) => {
-            Ok(ConnectedDriver::Tmsh(driver.connection().clone()))
+            Ok(ConnectedDriver::Tmsh(connection_of(driver)?))
         }
         _ => Err(invalid("only a REST or tmsh driver has raw operations")),
     }

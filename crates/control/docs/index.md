@@ -83,20 +83,20 @@ let options = https::Options {
 ```
 
 A list of drivers for one authority, such as
-`Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
+`Driver::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
 reaches the device through each driver in that order.
 
-A program that does not choose a driver gives connections. `Drivers::over([https, ssh])`
+A program that does not choose a driver gives connections. `Driver::over([https, ssh])`
 takes the driver of each one, in this order:
 
 ```rust,no_run
-use bigip_control::blocking::{Adaptor, Drivers, Estate, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Estate, Providers};
 use bigip_control::model::{self, ltm};
 use bigip_control::{Call, Error, Read, transport::Connection};
 
 fn pools(https: Connection, ssh: Connection) -> Result<(), Error> {
     // HTTPS is first. SSH gives what iControl REST does not have.
-    let adaptor = Adaptor::open([("east", Drivers::over([https, ssh]))], Providers::in_memory())?;
+    let adaptor = Adaptor::open([("east", Driver::over([https, ssh]))], Providers::in_memory())?;
 
     // Read two kinds from every device. A device can refuse one of them, for
     // example because of the role of the account.

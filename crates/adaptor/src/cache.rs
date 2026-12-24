@@ -224,6 +224,19 @@ impl Changes {
         writes.remove(name);
     }
 
+    /// A write that is not in the journal, such as an upload. It ends when the
+    /// guard drops.
+    #[must_use]
+    pub fn during(&self, what: &str) -> Ongoing {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let name = format!("{what} {}", NEXT.fetch_add(1, Ordering::Relaxed));
+        self.begin(name.clone());
+        Ongoing {
+            changes: self.clone(),
+            name,
+        }
+    }
+
     /// Empties each cache, after a change that no driver of the device made.
     pub fn empty(&self) {
         self.epoch.fetch_add(1, Ordering::SeqCst);
@@ -256,6 +269,19 @@ impl Changes {
     fn quiet(&self) -> Option<u64> {
         let writes = self.writes();
         writes.is_empty().then(|| self.epoch.load(Ordering::SeqCst))
+    }
+}
+
+/// The end of [`Changes::during`].
+#[derive(Debug)]
+pub struct Ongoing {
+    changes: Changes,
+    name: String,
+}
+
+impl Drop for Ongoing {
+    fn drop(&mut self) {
+        self.changes.end(&self.name);
     }
 }
 

@@ -7,7 +7,7 @@ use std::sync::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::archive::{Format, Open};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::files::{
@@ -260,7 +260,7 @@ fn fixture_with(
     })));
     let connection = Connection::exchange(Arc::clone(&disk)).with_account("fixture-user");
     let driver = RestDriver::new(connection);
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(driver))], providers).unwrap();
     (adaptor.device("edge").unwrap(), disk)
 }
 

@@ -33,10 +33,10 @@ use std::sync::Arc;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::lock::LockOp;
-use bigip_adaptor::ordered::{Driver, Ordered};
+use bigip_adaptor::ordered::{self, Ordered};
 use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
 use bigip_adaptor::{Appliance, Batch, Bound, DeviceIdentity, ReadPlan, Source, Writes};
-use bigip_control::blocking::{self, Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::secret::SecretToken;
@@ -295,12 +295,12 @@ fn groups(
     )));
     let ordered = Arc::new(
         Ordered::new(vec![
-            Driver {
+            ordered::Driver {
                 name: "tmsh".into(),
                 source: tmsh_codec.clone(),
                 transactions: tmsh_codec,
             },
-            Driver {
+            ordered::Driver {
                 name: "rest".into(),
                 source: rest_codec.clone(),
                 transactions: rest_codec,
@@ -391,9 +391,9 @@ fn main() {
     let adaptor = Adaptor::open(
         [(
             "lab",
-            Drivers::from([
-                blocking::Driver::from(TmshDriver::new(Connection::tmsh(carrier.clone()))),
-                blocking::Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+            Driver::from([
+                Driver::from(TmshDriver::new(Connection::tmsh(carrier.clone()))),
+                Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
             ]),
         )],
         Providers::journal(&journal)

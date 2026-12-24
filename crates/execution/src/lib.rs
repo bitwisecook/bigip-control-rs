@@ -1339,6 +1339,19 @@ fn not_completed(units: &[Json]) -> String {
     format!("; not completed: {}", names.join(", "))
 }
 
+/// The runs of a device that can still change it, or whose effect nobody knows.
+/// A cache cannot trust its answers while there is one.
+///
+/// # Errors
+/// The problem of the journal.
+pub fn unsettled(store: &dyn Store, authority: &str) -> Result<Vec<RunRef>, Problem> {
+    let runs = store.all()?.into_iter();
+    Ok(runs
+        .filter(|run| run.authority == authority && unsettled_effect(run))
+        .map(|run| RunRef(run.id))
+        .collect())
+}
+
 fn unsettled_effect(run: &RunRecord) -> bool {
     !run.state.is_final()
         && (matches!(run.state, RunState::InDoubt | RunState::Prepared)

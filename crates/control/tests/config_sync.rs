@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use bigip_control::baseline::ha::{GroupAudit, GroupSync, Revision, SyncBlocker};
-use bigip_control::blocking::{Adaptor, Drivers, Estate, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Estate, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Problem};
@@ -105,11 +105,11 @@ fn open_with_providers(first: Value, second: Value, providers: Providers) -> Ada
         [
             (
                 "edge-a",
-                Drivers::from(TmshDriver::new(Connection::tmsh(Fixture(first, true)))),
+                Driver::from(TmshDriver::new(Connection::tmsh(Fixture(first, true)))),
             ),
             (
                 "edge-b",
-                Drivers::from(TmshDriver::new(Connection::tmsh(Fixture(second, true)))),
+                Driver::from(TmshDriver::new(Connection::tmsh(Fixture(second, true)))),
             ),
         ],
         providers,
@@ -276,7 +276,7 @@ fn an_unqualified_writer_has_no_journalled_send() {
 #[test]
 fn an_unprotected_connection_never_reads_group_evidence() {
     let driver = TmshDriver::new(Connection::tmsh(Fixture(Value::Null, false)));
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory()).unwrap();
     let device = adaptor.device("edge").unwrap();
     let error = device.config_sync_group(&Call::new(), GROUP).unwrap_err();
     assert_eq!(error.problem().class, Class::Integrity);

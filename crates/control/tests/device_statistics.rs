@@ -4,7 +4,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use bigip_control::blocking::{Adaptor, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Providers};
 use bigip_control::driver::{rest::RestDriver, tmctl::TmctlDriver, tmsh::TmshDriver};
 use bigip_control::stats::{Connections, StatId};
 use bigip_control::transport::Connection;
@@ -184,7 +184,7 @@ fn tmsh_uses_the_same_object_identity_and_a_rest_refusal_stops_ordered_reads() {
     let ordered = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 RestDriver::new(rest_connection).into(),
                 TmshDriver::new(tmsh_connection).into(),
             ]),
@@ -207,7 +207,7 @@ fn tmsh_uses_the_same_object_identity_and_a_rest_refusal_stops_ordered_reads() {
     let fallback = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 RestDriver::new(Connection::exchange(Arc::clone(&unavailable))).into(),
                 TmshDriver::new(Connection::tmsh(Arc::clone(&tmsh))).into(),
             ]),
@@ -298,7 +298,7 @@ fn automatic_tmctl_selection_checks_its_own_login_and_keeps_configuration_on_res
             [rest_driver.into(), shell_driver.into()]
         };
         let adaptor =
-            Adaptor::open([("east", Drivers::from(drivers))], Providers::in_memory()).unwrap();
+            Adaptor::open([("east", Driver::from(drivers))], Providers::in_memory()).unwrap();
         let device = adaptor.device("east").unwrap();
         let key = ObjectRef::new(KIND, NAME);
         let call = Call::new();
@@ -349,7 +349,7 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     let adaptor = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 TmctlDriver::new(shell_connection.clone()).into(),
                 config().into(),
             ]),
@@ -376,7 +376,7 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     let error = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 TmctlDriver::new(shell_connection.with_account("another-user")).into(),
                 config().into(),
             ]),

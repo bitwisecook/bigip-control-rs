@@ -3,7 +3,7 @@
 
 //! A device, in the async form.
 
-use crate::blocking::{self, Place};
+use crate::blocking::{self, CacheStatus, Place};
 use crate::pool;
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
@@ -15,6 +15,7 @@ use bigip_call::{Call, Error};
 use bigip_object::ObjectRef;
 use serde_json::Value as Json;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use super::Transaction;
 
@@ -323,6 +324,61 @@ impl Device {
         }
         let (device, call) = (self.0.clone(), call.clone());
         pool::run(move || device.load(&call, read)).await
+    }
+
+    /// Loads objects from the device, and the caches keep the answer.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::load_fresh`].
+    pub async fn load_fresh(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        self.load_kept(call, read, Duration::ZERO).await
+    }
+
+    /// Loads objects, with kept answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::load_kept`].
+    pub async fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: Duration,
+    ) -> Result<View, Error> {
+        let read = read.into();
+        if self.0.place() == Place::Caller {
+            return self.0.load_kept(call, read, max_age);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.load_kept(&call, read, max_age)).await
+    }
+
+    /// The key of each object of a kind, without its settings.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::names`].
+    pub async fn names(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.names(call, kind);
+        }
+        let (device, call, kind) = (self.0.clone(), call.clone(), kind.to_owned());
+        pool::run(move || device.names(&call, &kind)).await
+    }
+
+    /// What each cache in the driver holds.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::caches`].
+    pub async fn caches(&self) -> Result<Vec<CacheStatus>, Error> {
+        let device = self.0.clone();
+        pool::run(move || device.caches()).await
+    }
+
+    /// Empties each cache of the device. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::clear_caches`].
+    pub fn clear_caches(&self) -> Result<(), Error> {
+        self.0.clear_caches()
     }
 
     /// The key of a kind that the program does not know. No I/O.

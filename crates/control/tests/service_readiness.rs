@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::baseline::services::{Purpose, Service, ServiceReadiness, ServiceState};
-use bigip_control::blocking::{Adaptor, Device, Driver, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -49,7 +49,7 @@ impl TmshCarrier for Shell {
     }
 }
 
-fn device(drivers: impl Into<Drivers>) -> Device {
+fn device(drivers: impl Into<Driver>) -> Device {
     Adaptor::open([("edge", drivers.into())], Providers::in_memory())
         .unwrap()
         .device("edge")

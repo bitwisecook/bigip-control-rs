@@ -10,7 +10,7 @@ use bigip_control::driver::archive::ArchiveDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{
     Call, DraftPreview, Read,
-    blocking::{Adaptor, Drivers, Providers},
+    blocking::{Adaptor, Driver, Providers},
     driver::rest::RestDriver,
     order::{Blocked, Plan, Rules, Setting, Settings, Step},
 };
@@ -24,7 +24,7 @@ type Outcome<T = ()> = Result<T, Box<dyn Error>>;
 mod https;
 
 /// The archive at the path, or iControl REST as `support/https.rs` says.
-fn drivers(path: Option<&str>) -> Outcome<Drivers> {
+fn drivers(path: Option<&str>) -> Outcome<Driver> {
     Ok(match path {
         Some(path) => ArchiveDriver::new(Connection::file(path)).into(),
         None => RestDriver::new(https::connection()?).into(),

@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
 use bigip_control::application::iapps::{Name, ReviewedTemplate};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Change, Class, Problem, pool};
@@ -142,7 +142,7 @@ fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
         AtomicBool::new(false),
     ));
     let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory()).unwrap();
     (adaptor.device("edge").unwrap(), exchange)
 }
 
@@ -726,7 +726,7 @@ fn a_created_service_has_an_owner_until_it_is_retired() {
     let store = FileStore::open(&path).unwrap();
     let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let device = Adaptor::open(
-        [("edge", Drivers::from(driver))],
+        [("edge", Driver::from(driver))],
         Providers::journal(&path).unwrap(),
     )
     .unwrap()

@@ -24,7 +24,7 @@ use std::time::Duration;
 
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions};
-use bigip_control::blocking::{Adaptor, Device, Driver, Drivers, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers, Transaction};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -449,7 +449,7 @@ fn main() {
         [
             (
                 "lab",
-                Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+                Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
             ),
             (
                 "lab-shell",

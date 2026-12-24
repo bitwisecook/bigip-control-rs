@@ -142,7 +142,14 @@ impl Estate {
             writer: None,
         };
         let store = self.adaptor.0.store.as_ref();
-        if let Some(estate) = estate {
+        // The push writes to the receiving peers. They keep no answer until its
+        // record is settled, which can be in a later call.
+        let id = config_sync::id_for(request_id);
+        let name = format!("config-sync {id}");
+        for (appliance, _) in peers.values() {
+            appliance.changes().begin(&name);
+        }
+        let applied = if let Some(estate) = estate {
             config_sync::apply_for_estate(store, &mut backend, call, request_id, intent, estate)
         } else {
             config_sync::apply(
@@ -153,7 +160,17 @@ impl Estate {
                 intent,
                 accept_receiving_save,
             )
+        };
+        let settled = match store.get_config_sync(&id) {
+            Ok(record) => record.is_none_or(|record| !record.state.unsettled()),
+            Err(_) => false,
+        };
+        if settled {
+            for (appliance, _) in peers.values() {
+                appliance.changes().end(&name);
+            }
         }
+        applied
     }
 
     /// Reads the durable execution record for a `ConfigSync` request.

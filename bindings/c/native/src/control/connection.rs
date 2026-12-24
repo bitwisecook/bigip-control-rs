@@ -442,6 +442,12 @@ pub extern "C" fn bigip_driver_free(_: Option<Box<DriverHandle>>) {}
 #[derive(Default)]
 pub struct Drivers(pub(super) Vec<(String, Vec<(blocking::Driver, Raw)>)>);
 
+/// The connection of a real driver.
+pub(super) fn connection_of(driver: &blocking::Driver) -> Outcome<Connection> {
+    let connection = driver.connection().cloned();
+    connection.ok_or_else(|| invalid("a cache or a list has no connection of its own"))
+}
+
 impl Drivers {
     /// The driver of each authority of a connected estate.
     pub(super) fn connected(&self) -> Outcome<BTreeMap<String, ConnectedDriver>> {
@@ -449,8 +455,8 @@ impl Drivers {
             .iter()
             .map(|(authority, list)| {
                 let connected = match list.as_slice() {
-                    [(driver, Raw::Rest)] => ConnectedDriver::Rest(driver.connection().clone()),
-                    [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(driver.connection().clone()),
+                    [(driver, Raw::Rest)] => ConnectedDriver::Rest(connection_of(driver)?),
+                    [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(connection_of(driver)?),
                     [(driver, Raw::Archive)] => ConnectedDriver::Archive(driver.clone()),
                     [_] => return Err(invalid("a tmctl driver has only statistics")),
                     _ => return Err(invalid("an estate takes one driver for each authority")),

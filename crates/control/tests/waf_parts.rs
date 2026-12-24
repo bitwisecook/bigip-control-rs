@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 use base64::Engine as _;
 use bigip_adaptor::codec::asm::document_view;
-use bigip_control::blocking::{self, Driver, Drivers, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -448,7 +448,7 @@ fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result
         let missing = ObjectRef::new("asm/policy", "/P/missing");
         let read = |drivers: Vec<Driver>| {
             let adaptor = blocking::Adaptor::open(
-                [("east-a", Drivers::from(drivers))],
+                [("east-a", Driver::from(drivers))],
                 Providers::in_memory(),
             )?;
             adaptor
@@ -487,14 +487,14 @@ fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result
 
         for drivers in [vec![rest(&device), tmsh(&device)], vec![tmsh(&device)]] {
             let adaptor = blocking::Adaptor::open(
-                [("east-a", Drivers::from(drivers))],
+                [("east-a", Driver::from(drivers))],
                 Providers::in_memory(),
             )?;
             let east = adaptor.device("east-a")?;
             let all = east.load(&Call::new(), Read::kind("asm/policy"))?;
             assert!(all.observation(&key).is_some(), "{name}");
         }
-        let both = Drivers::from([rest(&device), tmsh(&device)]);
+        let both = Driver::from([rest(&device), tmsh(&device)]);
         let adaptor = blocking::Adaptor::open([("east-a", both)], Providers::in_memory())?;
         let mut tx = adaptor.device("east-a")?.transaction(None);
         tx.set(&key, &["enforcement-mode"], "blocking".into());
@@ -510,7 +510,7 @@ fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result
 fn a_part_that_tmsh_does_not_give_is_not_known() -> Result<(), Error> {
     let device = older(POLICY);
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Drivers::from(tmsh(&device)))],
+        [("east-a", Driver::from(tmsh(&device)))],
         Providers::in_memory(),
     )?;
     for (kind, _) in parts() {
@@ -540,7 +540,7 @@ fn a_part_that_tmsh_does_not_give_is_not_known() -> Result<(), Error> {
 #[test]
 fn a_refusal_of_the_next_driver_does_not_hide_the_policy() -> Result<(), Error> {
     let device = older(POLICY);
-    let open = Drivers::from([rest(&device), tmsh(&device)]);
+    let open = Driver::from([rest(&device), tmsh(&device)]);
     let adaptor = blocking::Adaptor::open([("east-a", open)], Providers::in_memory())?;
     let load = || {
         adaptor

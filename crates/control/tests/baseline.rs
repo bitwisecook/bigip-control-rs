@@ -3,7 +3,7 @@
 
 mod unproven;
 
-use bigip_control::blocking::{Adaptor, Driver, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -35,7 +35,7 @@ impl TmshCarrier for TmshFixture {
 
 fn fixture_device(mcp: &'static str, ready: &'static str) -> bigip_control::blocking::Device {
     let driver = TmshDriver::new(Connection::tmsh(TmshFixture { mcp, ready }));
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory()).unwrap();
     adaptor.device("edge").unwrap()
 }
 
@@ -122,7 +122,7 @@ mod license {
         })))
     }
 
-    fn status(drivers: impl Into<Drivers>) -> Result<LicenseStatus, bigip_control::Error> {
+    fn status(drivers: impl Into<Driver>) -> Result<LicenseStatus, bigip_control::Error> {
         Adaptor::open([("edge", drivers.into())], Providers::in_memory())
             .unwrap()
             .device("edge")
@@ -252,7 +252,7 @@ fn rest_reads_each_baseline_flag_and_the_mcp_phase() {
             ),
         ),
     ]);
-    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
     let report = adaptor
         .device("edge")
         .unwrap()
@@ -294,7 +294,7 @@ fn configuration_readiness_cannot_supply_do_service_evidence() {
             }),
         ),
     ]);
-    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
     let device = adaptor.device("edge").unwrap();
     let call = Call::new();
     let baseline = device.baseline_readiness(&call).unwrap();
@@ -332,7 +332,7 @@ fn rest_does_not_qualify_from_an_ambiguous_row_or_an_unrecognised_flag() {
             ),
         ),
     ]);
-    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
     let report = adaptor
         .device("edge")
         .unwrap()
@@ -353,7 +353,7 @@ fn rest_permission_denial_stops_fallback_to_tmsh() {
         ready: "sys bigip-ready {\n config-ready yes\n}\n",
     })));
     let adaptor = Adaptor::open(
-        [("edge", Drivers::from([rest, tmsh]))],
+        [("edge", Driver::from([rest, tmsh]))],
         Providers::in_memory(),
     )
     .unwrap();
@@ -422,8 +422,8 @@ fn selects_a_driver_that_observes_the_baseline() {
     })));
     let adaptor = Adaptor::open(
         [
-            ("rest-only", Drivers::from(rest.clone())),
-            ("combined", Drivers::from([rest, tmsh])),
+            ("rest-only", Driver::from(rest.clone())),
+            ("combined", Driver::from([rest, tmsh])),
         ],
         Providers::in_memory(),
     )
@@ -533,7 +533,7 @@ fn provisioning_device(
     fixture: std::sync::Arc<ProvisionFixture>,
 ) -> bigip_control::blocking::Device {
     let driver = TmshDriver::new(Connection::tmsh(fixture));
-    Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+    Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
         .unwrap()
         .device("edge")
         .unwrap()
@@ -797,8 +797,8 @@ fn provisioning_plans_use_the_write_carriers_baseline_in_a_mixed_adaptor() {
     )));
     let adaptor = Adaptor::open(
         [
-            ("rest-only", Drivers::from(rest.clone())),
-            ("combined", Drivers::from([rest, tmsh])),
+            ("rest-only", Driver::from(rest.clone())),
+            ("combined", Driver::from([rest, tmsh])),
         ],
         Providers::in_memory(),
     )
@@ -950,7 +950,7 @@ fn a_claim_with_the_old_module_name_still_protects_the_module() {
     let device = Adaptor::open(
         [(
             "edge",
-            Drivers::from(TmshDriver::new(Connection::tmsh(fixture.clone()))),
+            Driver::from(TmshDriver::new(Connection::tmsh(fixture.clone()))),
         )],
         Providers::journal(&path).unwrap(),
     )
