@@ -184,6 +184,25 @@ static void a_workload_status_names_the_unknown_and_the_absent(void) {
     bigip_fixture_device_free(lab);
 }
 
+/* The fixture device has no extension. The replies of one are in the tests of the core and of Node.js. */
+static void an_onboarding_error_gives_no_report_and_shows_no_document(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    char *json = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_device_onboarding_extension(device, NULL, &json, &error) == BIGIP_FAILED && json == NULL);
+    expect_code(error, "bigip.rest.400");
+    assert(bigip_device_onboarding_preview(device, "{\"password\": fixture-secret}", NULL, &json, &error) == BIGIP_FAILED);
+    assert(strstr(bigip_error_message(error), "fixture-secret") == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_device_onboarding_task(device, "../info", NULL, &json, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.key.invalid");
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 /* The close itself is in the tests of the core and of Node.js. */
 static void expect_not_closable(const bigip_run *run) {
     char *json = NULL;
@@ -1023,6 +1042,7 @@ static void an_adoption_is_a_claim_that_blocks_another_owner(void) {
     bigip_claims_free(found);
     gone = NULL;
     assert(bigip_device_relinquish(device, keys, 1, &ending, &gone, &error) == BIGIP_FAILED && gone == NULL);
+    fprintf(stderr,"%s %s %s\n",bigip_error_class(error),bigip_error_code(error),bigip_error_message(error));
     assert(strcmp(bigip_error_class(error), "not-found") == 0);
     expect_code(error, "bigip.ownership.none");
 
@@ -1780,6 +1800,7 @@ int main(void) {
     an_estate_load_has_a_result_for_each_device();
     links_go_from_a_virtual_server_to_a_certificate_and_back();
     a_workload_status_names_the_unknown_and_the_absent();
+    an_onboarding_error_gives_no_report_and_shows_no_document();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();

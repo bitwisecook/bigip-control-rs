@@ -430,6 +430,9 @@ await draft.commit();
 | `firstContact(token)` | Whether a password is `active`, `expired` or `unconfirmed` |
 | `network("dns")` and `network("ntp")` | The management lists. It needs tmsh. |
 | `software()` | The images and the boot volumes. It needs tmsh. |
+| `onboardingExtension()` | The version of Declarative Onboarding, and the schemas that it takes |
+| `onboardingPreview(document)` | What a deployment of the document would change |
+| `onboardingTask(id)` | Whether a task is `running`, `succeeded`, `failed` or `unknown` |
 
 | Method | Draft |
 |---|---|
@@ -444,6 +447,42 @@ await draft.commit();
   session that sent it, and the program then finds the run in the journal with
   [`findRun`](#continue-after-a-crash).
 - A list that `setNetwork` does not get stays as it is.
+
+### Preview Declarative Onboarding
+
+Declarative Onboarding also changes what the document does not name. If the
+document names one VLAN, the extension removes the other VLANs of `/Common`.
+Read the preview before you deploy:
+
+```js
+// Read the JSON text that you want to deploy.
+const document = await readFile("onboarding.json", "utf8");
+
+// Make sure that the device has the extension. Without it, this read rejects with a NotFoundError.
+const { baseline } = device;
+const extension = await baseline.onboardingExtension();
+console.log(`Declarative Onboarding ${extension.version}`);
+
+// Ask what the document would change. This read changes nothing.
+const preview = await baseline.onboardingPreview(document);
+
+// Show each change outside the document, for example "remove VLAN /Common/old".
+for (const effect of preview.sideEffects) console.log(effect.text);
+if (!preview.sideEffectsKnown) console.log("Other changes are possible.");
+
+// Correct the document if the device does not have one of its database variables.
+if (preview.unknownVariables.length > 0) throw new Error(`unknown: ${preview.unknownVariables.join(", ")}`);
+```
+
+- The preview has the names of entries and properties, and never a value. The
+  name of an SNMP community is a secret, so the preview hides it.
+- The preview is not complete. An empty `sideEffects` does not prove that
+  nothing else changes.
+- `previous` is the last document that the extension deployed, and `observed`
+  is what it reads now. If the extension refuses to read the device, `observed`
+  has the state `refused` with the reasons.
+- `onboardingTask` takes the ID that the extension gave to a program that sent
+  a document. For a change from `onboard`, use the outcome of its run.
 
 ### Deploy a workload
 

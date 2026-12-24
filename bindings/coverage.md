@@ -22,7 +22,7 @@ that you use.
 | [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
-| [baseline](../crates/control/src/lib.rs) | Device readiness, onboarding, package inventory and baseline plans | Rust, C, Go and Python expose checked operations. Ansible and Terraform expose onboarding entry points. |
+| [baseline](../crates/control/src/lib.rs) | Device readiness, onboarding, package inventory and baseline plans | Rust, C, Go, Node.js and Python expose checked operations. The preview of Declarative Onboarding and the result of its tasks are in Rust, C and Node.js. Ansible and Terraform expose onboarding entry points. |
 | [blocking](../crates/control/src/blocking.rs) | Synchronous devices, views and checked transactions | Native SDKs use this facade for synchronous operations. |
 | [clock](../crates/call/src/clock.rs) | Timestamps, deadlines and clock evidence | Checked plans and run records report clock evidence when available. |
 | [credential](../crates/call/src/credential.rs) | Account credential callbacks and connection slots | Native SDKs expose credentials providers for checked connections. |
