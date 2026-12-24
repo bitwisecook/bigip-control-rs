@@ -772,7 +772,8 @@ impl Appliance {
     }
 
     /// One problem for each deleted object that a revert would give back through
-    /// an operation without a record, such as a virtual server with a policy.
+    /// an operation without a record, such as a virtual server with a policy, or
+    /// with a value that a commit refuses.
     fn lost_objects(&self, baseline: &View, preview: &Preview) -> Vec<Problem> {
         use bigip_planner::{Change, Operation};
         let Some(writes) = &self.writes else {
@@ -794,11 +795,14 @@ impl Appliance {
             absent.presence = bigip_object::Presence::Absent;
             absent.fields.clear();
             absent.parts.clear();
+            let content = crate::content::content();
+            let refused = back.iter().find_map(|op| content.check_operation(op).err());
             let change = ChangeSet {
                 operations: back,
                 baselines: vec![absent],
             };
-            let why = match writes.transactions.units(&change) {
+            let units = refused.map_or_else(|| writes.transactions.units(&change), Err);
+            let why = match units {
                 Err(problem) => problem.message,
                 Ok(units) => {
                     let mut needs = units.iter().flat_map(|unit| &unit.needs);

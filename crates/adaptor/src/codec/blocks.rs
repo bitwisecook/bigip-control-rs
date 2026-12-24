@@ -12,15 +12,41 @@ fn is_http(kind: &Kind) -> bool {
     kind.path() == "ltm/profile/http"
 }
 
-/// The property of REST, which takes the block as a read gives it.
+/// The property of REST, which takes the block as a read gives it, also without
+/// the addresses of other objects.
 pub(crate) fn rest_value(kind: &Kind, name: &str, change: &Change) -> Option<Json> {
-    match change {
-        Change::Set(Value::Text(text)) if is_http(kind) && name == "enforcement" => {
-            let value: Json = serde_json::from_str(text).ok()?;
-            value.is_object().then_some(value)
-        }
-        _ => None,
+    let Change::Set(Value::Text(text)) = change else {
+        return None;
+    };
+    let mut value: Json = serde_json::from_str(text).ok()?;
+    let known = match name {
+        "enforcement" | "explicitProxy" | "hsts" | "sflow" => is_http(kind) && value.is_object(),
+        "persist" => kind.path() == "ltm/virtual" && value.is_array(),
+        _ => false,
+    };
+    let items = match &mut value {
+        Json::Array(items) => items.as_mut_slice(),
+        value => std::slice::from_mut(value),
+    };
+    for item in items.iter_mut().filter_map(Json::as_object_mut) {
+        item.retain(|name, _| !name.ends_with("Reference"));
     }
+    known.then_some(value)
+}
+
+/// Whether the value goes to REST as a JSON value, and no text in it has a double
+/// quote, which BIG-IP does not keep.
+pub(crate) fn is_json(kind: &Kind, name: &str, value: &Value) -> bool {
+    fn is_plain(value: &Json) -> bool {
+        match value {
+            Json::String(text) => !text.contains(['"', '\n', '\r']),
+            Json::Array(items) => items.iter().all(is_plain),
+            Json::Object(fields) => fields.values().all(is_plain),
+            _ => true,
+        }
+    }
+    let change = Change::Set(value.clone());
+    rest_value(kind, name, &change).is_some_and(|value| is_plain(&value))
 }
 
 /// The setting of tmsh. A list of names needs a verb that its listing does not
@@ -53,7 +79,8 @@ pub(crate) fn tmsh_setting(kind: &Kind, name: &str, change: &Change) -> Option<S
             Some(format!("{name} add {{ {} }}", words(names)))
         }
         ("explicit-proxy" | "hsts" | "sflow", Value::Text(text)) if text.starts_with('{') => {
-            Some(format!("{name} {text}"))
+            let block = text.replace("host-names {", "host-names replace-all-with {");
+            Some(format!("{name} {block}"))
         }
         ("encrypt-cookies", Value::List(names)) if !names.is_empty() => {
             Some(format!("{name} replace-all-with {{ {} }}", words(names)))
@@ -185,6 +212,16 @@ mod tests {
             ),
             (
                 "ltm/profile/http",
+                "explicit-proxy {\n    dns-resolver P/res\n    host-names { a.example b.example }\n    route-domain 0\n    tunnel-name http-tunnel\n}",
+                "explicit-proxy { dns-resolver /P/res host-names replace-all-with { a.example b.example } route-domain 0 tunnel-name /Common/http-tunnel }",
+            ),
+            (
+                "ltm/profile/http",
+                "oneconnect-status-reuse \"200 206\"",
+                "oneconnect-status-reuse \"200 206\"",
+            ),
+            (
+                "ltm/profile/http",
                 "hsts {\n    include-subdomains enabled\n    mode disabled\n}",
                 "hsts { include-subdomains enabled mode disabled }",
             ),
@@ -213,11 +250,6 @@ mod tests {
             assert!(back.iter().any(|one| one == sent), "{kind}: {back:?}");
         }
         for (kind, body) in [
-            // A list in the block could need a verb.
-            (
-                "ltm/profile/http",
-                "explicit-proxy {\n    host-names { a.example b.example }\n}",
-            ),
             (
                 "ltm/profile/http",
                 "explicit-proxy {\n    bad-request-message \"a  b\"\n}",
@@ -229,6 +261,20 @@ mod tests {
         ] {
             let why = way_back(kind, "/P/web", body).unwrap_err();
             assert!(why.contains("a create cannot give back"), "{why}");
+        }
+    }
+
+    /// What `list all-properties` gives for a new HTTP profile on 21.1.0.4.
+    #[test]
+    fn a_whole_http_profile_goes_back_over_tmsh() {
+        let body = include_str!("http-profile.txt");
+        let back = way_back("ltm/profile/http", "/P/web", body).unwrap();
+        for sent in [
+            "defaults-from /Common/http",
+            "oneconnect-status-reuse \"200 206\"",
+            "hsts { include-subdomains enabled maximum-age 16070400 mode disabled preload disabled }",
+        ] {
+            assert!(back.iter().any(|one| one == sent), "{sent}: {back:#?}");
         }
     }
 }

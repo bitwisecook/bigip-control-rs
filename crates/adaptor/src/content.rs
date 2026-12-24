@@ -221,8 +221,10 @@ impl Content {
             Value::Text(text) if verbatim => !bigip_conf_tree::objects::is_quotable(text),
             _ => quoted,
         };
-        // A declaration is a JSON document, which goes as the body.
-        let document = field == crate::codec::declared::FIELD;
+        // A declaration is a JSON document, which goes as the body. A block of a
+        // profile goes as a JSON value.
+        let document = field == crate::codec::declared::FIELD
+            || crate::codec::blocks::is_json(&Kind::new(kind), field, value);
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
             if let Some(problem) = no_field(kind, field) {
                 return Err(problem);
