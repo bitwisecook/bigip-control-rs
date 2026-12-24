@@ -1035,6 +1035,12 @@ pub(super) fn unsupported(key: &ObjectRef, message: String) -> Problem {
 fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<Json, Problem> {
     let known = field(kind, name);
     Ok(match &*crate::codec::writable(kind, name, value) {
+        Value::Integer(_) if known.is_some_and(|f| f.form == Form::Time) => {
+            return Err(unsupported(
+                key,
+                format!("{name} is a time, which cannot be written"),
+            ));
+        }
         Value::Integer(n) => json!(n),
         Value::Flag(b) => match known.and_then(|f| f.opposite.as_ref()) {
             None => json!(b),

@@ -25,6 +25,7 @@ fn value(field: &Field) -> Option<(String, Value)> {
             None => word("some-word"),
         },
         Form::Integer => Some(("7".into(), json!(7))),
+        Form::Time => word("2026-12-24T21:42:12Z"),
         Form::Address => word("192.0.2.1"),
         Form::Network => word("192.0.2.0/24"),
         Form::Endpoint(_) => word("192.0.2.1:80"),

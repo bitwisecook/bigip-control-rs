@@ -21,6 +21,7 @@ fn form(form: &Form) -> (&'static str, Vec<String>) {
     match form {
         Form::Text => ("text", vec![]),
         Form::Integer => ("integer", vec![]),
+        Form::Time => ("time", vec![]),
         Form::Flag => ("flag", vec![]),
         Form::Address => ("address", vec![]),
         Form::Endpoint(to) => ("endpoint", paths(to)),

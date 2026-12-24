@@ -9,7 +9,7 @@ use bigip_object::Item;
 use crate::{Field, Form, Kind, Language, Module, class_name};
 
 /// The unit of a field that holds a point in time.
-const SINCE_1970: &str = "seconds since 1970";
+pub(crate) const SINCE_1970: &str = "seconds since 1970";
 
 /// The shape of the value of a field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

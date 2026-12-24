@@ -41,6 +41,10 @@ path = "lists.toml"
 form = "pack"
 
 [[input]]
+path = "times.toml"
+form = "pack"
+
+[[input]]
 path = "declared.toml"
 form = "pack"
 
