@@ -12,7 +12,8 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, ObjectRef, Read};
 use bigip_object::{FieldState, Presence, Value};
-use bigip_transport_fixture::Device as Fixture;
+use bigip_transport_fixture::{Device as Fixture, gtm};
+use serde_json::json;
 
 fn device(fixture: &Fixture, driver: &str) -> Device {
     let providers = Providers::in_memory();
@@ -162,5 +163,83 @@ fn the_revert_of_a_create_stops_for_a_part_of_another_writer() {
         own.delete(&pool);
         assert!(own.commit(&call).unwrap().is_committed(), "{driver}");
         assert!(!fixture.state().pools.contains_key("/P/new"), "{driver}");
+    }
+}
+
+/// What the preview says of the delete of an object. If it promises a way back,
+/// the object goes and comes back.
+fn promise(device: &Device, key: &ObjectRef) -> String {
+    let call = Call::new();
+    let mut tx = device.transaction(None);
+    tx.delete(key);
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    if let Some(blocker) = preview.blockers.first() {
+        return blocker.message.clone();
+    }
+    if let Some(why) = preview.irreversible.first() {
+        return why.message.clone();
+    }
+    let before = seen(device, key).unwrap().len();
+    let removed = tx.commit(&call).unwrap();
+    assert_eq!(seen(device, key), None);
+    assert!(removed.revert(&call).unwrap().is_committed());
+    assert_eq!(seen(device, key).unwrap().len(), before);
+    "comes back".into()
+}
+
+/// With the public records alone, a delete is refused, or it promises a way
+/// back and keeps it, or the preview says that there is none.
+#[test]
+fn a_delete_promises_only_what_the_public_records_allow() {
+    let entry = json!([{"name": "rsa", "cert": "/P/a.crt", "key": "/P/a.key"}]);
+    let objects = [
+        ("ltm/node", "/P/own", json!({"address": "192.0.2.7"})),
+        (
+            "ltm/profile/client-ssl",
+            "/P/own",
+            json!({"inheritCertkeychain": "true"}),
+        ),
+        (
+            "ltm/profile/client-ssl",
+            "/P/entry",
+            json!({"inheritCertkeychain": "false", "certKeyChain": entry}),
+        ),
+        ("ltm/profile/http", "/P/own", json!({})),
+        ("gtm/pool/a", "/P/own", json!({})),
+        ("gtm/wideip/a", "/P/own", json!({})),
+    ];
+    let (back, none) = ("comes back", "no capability record for delete");
+    let part = "no capability record for add-part of ltm/profile/client-ssl";
+    for (kind, name, rest, tmsh) in [
+        ("ltm/pool", "/P/shop", back, Some(back)),
+        ("ltm/virtual", "/P/web", back, Some(back)),
+        ("ltm/node", "/P/own", back, Some(back)),
+        ("ltm/profile/client-ssl", "/P/own", back, Some(back)),
+        ("ltm/profile/client-ssl", "/P/entry", part, Some(part)),
+        // The fixture has no tmsh for these.
+        ("ltm/profile/http", "/P/own", back, None),
+        ("gtm/pool/a", "/P/own", none, None),
+        ("gtm/wideip/a", "/P/own", none, None),
+        ("ltm/data-group/internal", "/P/own", none, Some(none)),
+    ] {
+        for (driver, expected) in [("rest", Some(rest)), ("tmsh", tmsh)] {
+            let Some(expected) = expected else {
+                continue;
+            };
+            let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1)]);
+            fixture.add_listener("/P/web", "192.0.2.10:80");
+            let mut state = fixture.state();
+            let groups = [("/P/own".to_owned(), ([].into(), 5))];
+            state.data_groups = groups.into();
+            for (kind, name, fields) in &objects {
+                let object = gtm::object(kind, name, 100, fields);
+                let all = state.gtm.entry((*kind).into()).or_default();
+                all.insert((*name).into(), object);
+            }
+            drop(state);
+            let found = promise(&device(&fixture, driver), &ObjectRef::new(kind, name));
+            assert!(found.contains(expected), "{kind} over {driver}: {found}");
+        }
     }
 }
