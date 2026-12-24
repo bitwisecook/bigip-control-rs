@@ -45,7 +45,8 @@ struct Disk {
     bytes: Vec<u8>,
     fail_digest: bool,
     forbids_export: bool,
-    fips: bool,
+    /// The db variable of FIPS mode.
+    fips: &'static str,
     ucs_reply: UcsReply,
     verified: bool,
 }
@@ -73,7 +74,7 @@ impl HttpExchange for Exchange {
                 }}}}})
             }
             ("GET", "/mgmt/tm/sys/db/security.fips140.compliance") => {
-                json!({"value": disk.fips.to_string()})
+                json!({"value": disk.fips})
             }
             ("GET", "/mgmt/tm/sys/db/security.commoncriteria") => json!({"value": "false"}),
             ("GET", "/mgmt/tm/cm/device") => {
@@ -182,8 +183,8 @@ impl Disk {
             );
         }
         if script.contains("list sys db security.") {
-            let value = if script.contains("fips140") && self.fips {
-                "true"
+            let value = if script.contains("fips140") {
+                self.fips
             } else {
                 "false"
             };
@@ -254,7 +255,7 @@ fn fixture_with(
         bytes: vec![],
         fail_digest: false,
         forbids_export: false,
-        fips: false,
+        fips: "false",
         ucs_reply,
         verified,
     })));
@@ -394,7 +395,7 @@ fn device_refuses_unqualified_artefacts_and_does_not_retry_an_unverified_save() 
     assert_eq!(disk.0.lock().unwrap().saves, 0);
 
     let (device, disk) = fixture("admin");
-    disk.0.lock().unwrap().fips = true;
+    disk.0.lock().unwrap().fips = "true";
     let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
     assert_eq!(error.problem().code, "bigip.artefact.unencrypted");
     assert_eq!(disk.0.lock().unwrap().saves, 0);
