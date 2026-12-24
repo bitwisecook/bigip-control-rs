@@ -1,0 +1,6 @@
+# Properties that stay text, each with the reason. A property without a reason
+# here counts as open.
+
+[[exception]]
+property = "description"
+reason = "The person who configures the object writes any text."
