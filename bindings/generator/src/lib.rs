@@ -234,7 +234,7 @@ impl Field {
     }
 
     /// A field that only the schema of the core has.
-    fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Self {
+    fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Option<Self> {
         let (form, to): (_, &[bigip_object::Kind]) = match &field.form {
             Planned::Text => (Form::Text, &[]),
             Planned::Integer => (Form::Integer, &[]),
@@ -247,10 +247,12 @@ impl Field {
             Planned::List(_) => (Form::List, &[]),
             Planned::Monitors(to) => (Form::Monitors, to),
             Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
+            // No binding has a class for a nested block yet.
+            Planned::Block(_) | Planned::Blocks(_) => return None,
         };
         let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
         let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
-        Self {
+        Some(Self {
             to: family(&to, kinds),
             items: match field.form {
                 Planned::List(items) => items,
@@ -265,7 +267,7 @@ impl Field {
             unproven_write: field.unproven_write,
             replace_only: field.fixed,
             ..Self::new(&field.name, form)
-        }
+        })
     }
 
     fn of(kind: &str, entry: &FieldEntry, kinds: &BTreeSet<&str>) -> Option<Self> {
@@ -485,7 +487,9 @@ fn one_of(id: &str, parts: &BTreeSet<Box<str>>) -> Box<str> {
 /// a virtual server.
 fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&str>) {
     for planned in schema.fields.iter().filter(|f| *f.name != *NAMELESS) {
-        let planned = Field::planned(planned, kinds);
+        let Some(planned) = Field::planned(planned, kinds) else {
+            continue;
+        };
         let link = matches!(planned.form, Form::Link | Form::Links);
         match fields.iter_mut().find(|field| field.id == planned.id) {
             None => fields.push(planned),
