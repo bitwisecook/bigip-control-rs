@@ -782,6 +782,11 @@ impl<E: HttpExchange> RestCodec<E> {
                 let read = self.lx_block_into(call, key, batch);
                 return without_service(key, batch, read);
             }
+            #[cfg(feature = "document-types")]
+            bigip_planner::as3::KIND => {
+                let read = self.as3_read_into(call, key, batch);
+                return without_service(key, batch, read);
+            }
             bigip_planner::baseline::extensions::KIND => {
                 return self.extensions_read_into(call, key, batch);
             }
@@ -1967,6 +1972,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             extensions::ROUTE,
             iapps::ROUTE,
             iapps_lx::ROUTE,
+            #[cfg(feature = "document-types")]
+            crate::codec::AS3_ROUTE,
             WAF_BULK_ROUTE,
             ACCESS_APPLY_ROUTE,
             crate::codec::firewall::ROUTE,
@@ -2010,6 +2017,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         let (lx_blocks, rest) = split(&rest, |key| {
             key.kind.path() == bigip_application::iapps_lx::KIND
         });
+        #[cfg(feature = "document-types")]
+        let (tenants, rest) = split(&rest, |key| key.kind.path() == bigip_planner::as3::KIND);
         let (packages, rest) = split(&rest, |key| {
             key.kind.path() == bigip_planner::baseline::extensions::KIND
         });
@@ -2018,6 +2027,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         out.extend(onboarding::unit(&baseline)?);
         out.extend(iapps::unit(&iapp)?);
         out.extend(iapps_lx::unit(&lx_blocks)?);
+        #[cfg(feature = "document-types")]
+        out.extend(crate::codec::as3::units(&tenants)?);
         out.extend(extensions::unit(&packages)?);
         out.extend(crate::codec::declared::units(&declared)?);
         out.extend(crate::codec::asm::units(&waf)?);
@@ -2065,6 +2076,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 | extensions::ROUTE
                 | iapps::ROUTE
                 | iapps_lx::ROUTE
+                | crate::codec::AS3_ROUTE
                 | WAF_BULK_ROUTE
                 | ACCESS_APPLY_ROUTE
                 | crate::codec::firewall::ROUTE
@@ -2079,6 +2091,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             onboarding::ROUTE => self.onboarding_submit(call, unit, attempt, recorder),
             iapps::ROUTE => self.iapp_submit(call, unit, attempt, recorder),
             iapps_lx::ROUTE => self.lx_submit(call, unit, attempt, recorder),
+            #[cfg(feature = "document-types")]
+            crate::codec::AS3_ROUTE => self.as3_submit(call, unit, attempt, recorder),
             extensions::ROUTE => self.extension_submit(call, unit, attempt, recorder),
             WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder, self),
             crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt, recorder),
@@ -2121,6 +2135,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             onboarding::ROUTE => self.onboarding_resolve(call, unit, attempt, receipt),
             iapps::ROUTE => self.iapp_resolve(call, unit, attempt, receipt),
             iapps_lx::ROUTE => self.lx_resolve(call, unit, attempt, receipt),
+            #[cfg(feature = "document-types")]
+            crate::codec::AS3_ROUTE => self.as3_resolve(call, unit, attempt, receipt),
             extensions::ROUTE => self.extension_resolve(call, unit, attempt, receipt),
             WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt, self),
             crate::copy::WAF_COPY_ROUTE => self.asm().resolve_copy(

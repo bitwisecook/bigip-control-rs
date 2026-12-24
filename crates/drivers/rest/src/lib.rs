@@ -1127,6 +1127,57 @@ impl<E: HttpExchange> RestDriver<E> {
         result.map_err(|problem| hide(problem, &values))
     }
 
+    /// Sends a document to a service that has its own form for a secret, one
+    /// time. `fill` puts the values of the tokens in the copy that goes out.
+    /// `accept` selects a reply with an error status that is an answer of the
+    /// service. Such a reply can hold a secret.
+    ///
+    /// # Errors
+    /// As [`Self::send_filled`]. The problem has no native text if the document
+    /// has a secret.
+    pub fn send_document(
+        &self,
+        call: &Call,
+        request: HttpRequest,
+        mut body: Value,
+        tokens: &[bigip_call::secret::SecretToken],
+        fill: impl FnOnce(&mut Value, &[bigip_secrets::SecretValue]) -> Result<(), Problem>,
+        accept: impl Fn(&HttpReply) -> bool,
+    ) -> Result<(u16, Value), Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        let mut values = Vec::new();
+        if !tokens.is_empty() {
+            self.carries_secrets()?;
+            let resolver = self
+                .secrets
+                .as_deref()
+                .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+            for token in tokens {
+                let value = bigip_secrets::resolve(resolver, token)
+                    .map_err(|error| refuse(error.reason(), error.to_string()))?;
+                values.push(value);
+            }
+            self.sent_secret
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+        let filled = fill(&mut body, &values);
+        let mut text = zeroize::Zeroizing::new(String::new());
+        if filled.is_ok() {
+            *text = body.to_string();
+        }
+        if !values.is_empty() {
+            zeroize_strings(&mut body);
+        }
+        filled.map_err(|problem| problem.delivered(Delivery::NotSent))?;
+        let mut request = request.json(&text);
+        let result = self.send_accepting(call, &request, RetryClass::Once, accept);
+        zeroize::Zeroize::zeroize(&mut request.body);
+        let reply = result.map_err(|problem| self.redact_native_error(hide(problem, &values)))?;
+        Ok((reply.status, json_reply(&reply.body)?))
+    }
+
     /// The body as text, with the value of each secret token in its place,
     /// and the values, so a problem can hide them.
     fn filled(

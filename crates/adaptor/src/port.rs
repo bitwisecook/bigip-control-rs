@@ -398,7 +398,9 @@ impl Unit {
             || self.each().any(|unit| {
                 matches!(
                     unit.route.as_str(),
-                    crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+                    crate::codec::iapps::ROUTE
+                        | crate::codec::iapps_lx::ROUTE
+                        | crate::codec::AS3_ROUTE
                 )
             })
     }
@@ -1167,6 +1169,15 @@ pub enum Receipt {
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
+    /// A request for an AS3 tenant.
+    As3 {
+        /// The task, when the reply gave it.
+        task: Option<String>,
+        /// The member and the running build before the request.
+        device: Option<DeviceIdentity>,
+        /// The request may have been sent.
+        sent: bool,
+    },
     /// A WAF bulk task.
     WafBulk {
         /// The ID of the task, empty until the device gives it.
@@ -1256,6 +1267,7 @@ impl Receipt {
             | Self::LxInputUpdate { sent, .. }
             | Self::Provisioning { sent, .. }
             | Self::Onboarding { sent, .. }
+            | Self::As3 { sent, .. }
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
             | Self::Merge { sent, .. }
@@ -1327,6 +1339,9 @@ impl Receipt {
             } => json!({"onboarding": {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
                 "device": device, "before": before, "sent": sent,
+            }}),
+            Self::As3 { task, device, sent } => json!({"as3": {
+                "task": task, "device": device, "sent": sent,
             }}),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
@@ -1436,6 +1451,7 @@ impl Receipt {
             },
             "provisioning" => read_provisioning_receipt(body)?,
             "onboarding" => read_onboarding_receipt(body)?,
+            "as3" => read_as3_receipt(body)?,
             "waf_bulk" => Self::WafBulk {
                 task: body["task"].as_str()?.to_owned(),
                 sent: sent("sent")?,
@@ -1463,6 +1479,14 @@ impl Receipt {
             _ => return None,
         })
     }
+}
+
+fn read_as3_receipt(body: &Json) -> Option<Receipt> {
+    Some(Receipt::As3 {
+        task: body["task"].as_str().map(str::to_owned),
+        device: read_appliance_identity(&body["device"]),
+        sent: body["sent"].as_bool()?,
+    })
 }
 
 fn read_provisioning_receipt(body: &Json) -> Option<Receipt> {

@@ -15,7 +15,7 @@ authors.workspace = true
 [features]
 ssh = ["bigip-adaptor/ssh", "dep:bigip-transport-ssh"]
 # The types of the documents of AS3, FAST and Declarative Onboarding.
-document-types = ["bigip-application/document-types"]
+document-types = ["bigip-adaptor/document-types", "bigip-application/document-types"]
 # The generated types of the model: one feature for each module of the
 # catalogue, and `model` for all of them.
 # The base of the generated types, which each module turns on.
