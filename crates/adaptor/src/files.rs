@@ -120,7 +120,9 @@ impl FileSession {
         permit: Permit,
     ) -> Result<artefact::ArtefactRef, Problem> {
         let transfer = self.transfer(access);
-        let call = &call.or_within(artefact::LIMIT);
+        let call = &call
+            .or_within(artefact::LIMIT)
+            .long_exchange(artefact::EXCHANGE);
         if let Some(exchange) = &self.rest
             && let artefact::Artefact::Ucs {
                 name,
@@ -135,7 +137,9 @@ impl FileSession {
                 artefact::make_with(call, request, &transfer, access, permit, |_| {
                     driver.carries_secrets()?;
                     let identity = driver.appliance_identity(call)?;
-                    driver.save_encrypted_ucs(call, name.as_str(), token)?;
+                    driver
+                        .save_encrypted_ucs(call, name.as_str(), token)
+                        .map_err(|problem| transfer.name_agent_sockets(call, problem))?;
                     Ok((identity, Vec::new()))
                 })?;
             driver
@@ -1331,6 +1335,37 @@ impl Transfer {
         let out = Self::read_shell(&**shell, call, tests.join("; "))?;
         let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
         Ok(Some(paths.iter().filter(absent).cloned().collect()))
+    }
+
+    /// Names the sockets of `gpg-agent` on the device, if the failure of an
+    /// encrypted save over REST can come from one. It removes none: the socket
+    /// can belong to another person or program.
+    fn name_agent_sockets(&self, call: &Call, mut problem: Problem) -> Problem {
+        if problem.message != bigip_driver_rest::LEFT_SOCKET {
+            return problem;
+        }
+        let Some(shell) = self.shell() else {
+            return problem;
+        };
+        let command = "for s in /root/.gnupg/S.gpg-agent /home/*/.gnupg/S.gpg-agent; do [ ! -S \"$s\" ] || echo \"$s\"; done";
+        let Ok(found) = Self::read_shell(&**shell, call, command.into()) else {
+            return problem;
+        };
+        let found: Vec<_> = found
+            .lines()
+            .map(str::trim)
+            .filter(|line| line.starts_with('/'))
+            .collect();
+        if found.is_empty() {
+            problem.message = "the encrypted UCS save did not succeed, and the device gives no cause. There is no socket of gpg-agent in a home folder, which is the known cause".into();
+            return problem;
+        }
+        problem.code = "bigip.artefact.agent-socket".into();
+        problem.message = format!(
+            "the encrypted UCS save over REST did not succeed: an earlier encrypted save over tmsh left {}, which stops it. Remove it, and then save again",
+            found.join(" and ")
+        );
+        problem
     }
 
     /// Removes files that a command of this session made.

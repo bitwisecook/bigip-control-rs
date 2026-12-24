@@ -1053,9 +1053,17 @@ fn an_encrypted_save_removes_only_the_socket_that_it_left() {
     }
 }
 
-#[test]
-fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
-    const IGNORED: &str = "tar: home/admin/.gnupg/S.gpg-agent: socket ignored\n";
+/// Makes an SCF, or a UCS with a passphrase: the export variable, the text,
+/// whether the save makes the file, and the file before it. Gives also the
+/// files after it, and the number of saves.
+fn save_judged(
+    export: &'static str,
+    secret: bool,
+    stderr: &'static str,
+    makes: bool,
+    earlier: Option<&[u8]>,
+    permit: Permit,
+) -> (Result<artefact::ArtefactRef, Problem>, Vec<String>, usize) {
     let call = Call::default();
     let admin = admin_bash();
     let resolver = |_: &bigip_call::secret::SecretLookup| {
@@ -1075,57 +1083,46 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
         }
     };
     let archive = "/var/local/scf/a.scf";
-    // The export variable, a passphrase, the text, whether the save makes
-    // the file, and the file before it.
-    let run_with = |export, secret: bool, stderr, makes, earlier: Option<&[u8]>, permit| {
-        let disk = Arc::new(Disk::default());
-        if let Some(earlier) = earlier {
-            let mut files = disk.files.lock().unwrap();
-            files.insert(archive.into(), earlier.to_vec());
-        }
-        let saver = Arc::new(Saver {
-            disk: disk.clone(),
-            export,
-            stderr,
-            makes,
-        });
-        let transfer = every_carrier(&disk, &admin);
-        let made = artefact::make(
-            &call,
-            &artefact(secret),
-            saver,
-            &transfer,
-            &admin,
-            Some(&resolver),
-            permit,
-        );
-        let files: Vec<_> = disk.files.lock().unwrap().keys().cloned().collect();
-        (made, files, disk.inputs.lock().unwrap().len())
-    };
+    let disk = Arc::new(Disk::default());
+    if let Some(earlier) = earlier {
+        let mut files = disk.files.lock().unwrap();
+        files.insert(archive.into(), earlier.to_vec());
+    }
+    let saver = Arc::new(Saver {
+        disk: disk.clone(),
+        export,
+        stderr,
+        makes,
+    });
+    let transfer = every_carrier(&disk, &admin);
+    let made = artefact::make(
+        &call,
+        &artefact(secret),
+        saver,
+        &transfer,
+        &admin,
+        Some(&resolver),
+        permit,
+    );
+    let files: Vec<_> = disk.files.lock().unwrap().keys().cloned().collect();
+    (made, files, disk.inputs.lock().unwrap().len())
+}
 
-    let run = |export, secret, stderr, makes, earlier| {
-        run_with(export, secret, stderr, makes, earlier, true.into())
-    };
-
-    let (forbidden, files, sent) = run("false", false, "", true, None);
-    let forbidden = forbidden.unwrap_err();
-    assert!(forbidden.message.contains("security.configexport"));
-    assert_eq!(forbidden.code, "bigip.artefact.passphrase");
-    assert!(!forbidden.retryable());
-    assert!(files.is_empty() && sent == 0, "nothing is made");
-    assert!(run("true", false, "", true, None).0.is_ok());
-
-    // With the permission, the device decides.
+#[test]
+fn with_the_permission_the_device_decides_about_an_export() {
     let permit = Permit {
         save: false,
         unencrypted_export: true,
     };
-    let (made, ..) = run_with("false", false, "", true, None, permit);
+    let (made, ..) = save_judged("false", false, "", true, None, permit);
     assert!(made.unwrap().unencrypted_export);
-    let (made, ..) = run_with("true", false, "", true, None, permit);
+    let (made, ..) = save_judged("true", false, "", true, None, permit);
     assert!(!made.unwrap().unencrypted_export, "it was not necessary");
-    for (stderr, makes) in [("01071234:3: No.\n", true), ("not permitted\n", false)] {
-        let (refused, files, sent) = run_with("false", false, stderr, makes, None, permit);
+    for (stderr, makes) in [
+        ("01071234:3: This export is not permitted.\n", true),
+        ("no export\n", false),
+    ] {
+        let (refused, files, sent) = save_judged("false", false, stderr, makes, None, permit);
         let refused = refused.unwrap_err();
         assert_eq!(refused.class, Class::Refused);
         assert!(
@@ -1135,6 +1132,31 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
         );
         assert!(files.is_empty() && sent == 1);
     }
+    let (refused, ..) = save_judged(
+        "false",
+        false,
+        "6.plc does not exist\n",
+        false,
+        None,
+        permit,
+    );
+    assert!(!refused.unwrap_err().message.contains("configexport"));
+}
+
+#[test]
+fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
+    const IGNORED: &str = "tar: home/admin/.gnupg/S.gpg-agent: socket ignored\n";
+    let run = |export, secret, stderr, makes, earlier| {
+        save_judged(export, secret, stderr, makes, earlier, true.into())
+    };
+
+    let (forbidden, files, sent) = run("false", false, "", true, None);
+    let forbidden = forbidden.unwrap_err();
+    assert!(forbidden.message.contains("security.configexport"));
+    assert_eq!(forbidden.code, "bigip.artefact.passphrase");
+    assert!(!forbidden.retryable());
+    assert!(files.is_empty() && sent == 0, "nothing is made");
+    assert!(run("true", false, "", true, None).0.is_ok());
 
     let (made, files, _) = run("false", true, IGNORED, true, None);
     assert_eq!(made.unwrap().warnings, [""; 0]);
