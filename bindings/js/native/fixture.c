@@ -167,7 +167,8 @@ static napi_value fixture_counts(napi_env env, napi_callback_info info) {
     return result;
 }
 
-/* fixtureAnswer(device, slot): the fixture answers a request that the library gave to a driver. */
+/* fixtureAnswer(device, slot): the fixture answers a request that the library gave to a driver. The
+ * program can return that reply, or another one in its place. */
 static napi_value fixture_answer(napi_env env, napi_callback_info info) {
     ARGS(2)
     napi_value result;
@@ -177,7 +178,9 @@ static napi_value fixture_answer(napi_env env, napi_callback_info info) {
     bool answered = false;
     pthread_mutex_lock(&self->lock);
     if (self->state == S_WAITS && self->message != NULL && self->answer != NULL) {
-        answered = bigip_fixture_device_answer(device->ptr, self->message, self->answer);
+        bigip_rest_response_free(self->fixture);
+        self->fixture = NULL;
+        answered = bigip_fixture_device_exchange(device->ptr, self->message, &self->fixture, NULL) == BIGIP_SUCCEEDED;
     }
     pthread_mutex_unlock(&self->lock);
     napi_get_boolean(env, answered, &result);

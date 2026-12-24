@@ -93,6 +93,7 @@ struct slot {
     callback *callback;
     const bigip_rest_message *message;
     bigip_rest_answer *answer;
+    const bigip_rest_response *fixture; /* the reply of a fixture, until the program returns it */
     const bigip_secret_lookup *lookup;
     const char *authority, *account; /* CREDENTIALS */
     bigip_secret_answer *secret;
@@ -108,6 +109,7 @@ static void slot_release(slot *self) {
     const bool last = --self->refs == 0;
     pthread_mutex_unlock(&self->lock);
     if (last) {
+        bigip_rest_response_free(self->fixture);
         pthread_mutex_destroy(&self->lock);
         pthread_cond_destroy(&self->changed);
         free(self);
@@ -385,8 +387,35 @@ static slot *slot_of(napi_env env, napi_value value) {
     return data;
 }
 
+static bool copy_text(char *out, size_t size, bigip_bytes text) {
+    if (text.length >= size) return false;
+    if (text.length != 0) memcpy(out, text.data, text.length);
+    out[text.length] = '\0';
+    return true;
+}
+
+/* Gives the reply of the fixture to the library. */
+static bool give_fixture(const slot *self) {
+    if (self->fixture == NULL ||
+        !bigip_rest_answer_set_status(self->answer, bigip_rest_response_status(self->fixture))) {
+        return false;
+    }
+    const size_t count = bigip_rest_response_header_count(self->fixture);
+    for (size_t i = 0; i < count; ++i) {
+        bigip_rest_header header;
+        char name[128], value[1024];
+        if (!bigip_rest_response_header(self->fixture, i, &header) || !copy_text(name, sizeof name, header.name) ||
+            !copy_text(value, sizeof value, header.value) ||
+            !bigip_rest_answer_add_header(self->answer, name, value)) {
+            return false;
+        }
+    }
+    const bigip_bytes body = bigip_rest_response_body(self->fixture);
+    return bigip_rest_answer_add_body(self->answer, body.data, body.length);
+}
+
 /* slotAnswer(slot, status, headers, body): headers are [name, value, ...]. Without a status, the
- * fixture already gave the answer. */
+ * program returns the reply of the fixture. */
 static napi_value slot_answer(napi_env env, napi_callback_info info) {
     size_t count = 4;
     napi_value args[4], result;
@@ -396,7 +425,7 @@ static napi_value slot_answer(napi_env env, napi_callback_info info) {
     bool done = false;
     pthread_mutex_lock(&self->lock);
     if (self->state == S_WAITS && self->answer != NULL) {
-        done = count == 1 || (count >= 4 && read_answer(env, self->answer, &args[1]));
+        done = count == 1 ? give_fixture(self) : count >= 4 && read_answer(env, self->answer, &args[1]);
         self->state = done ? S_ANSWERED : S_FAILED;
         pthread_cond_signal(&self->changed);
     }

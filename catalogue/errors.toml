@@ -363,6 +363,18 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.activation.sync-unread"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.activation.synchronised"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.adaptor.authority"
 facts = { class = "not-found", advice = "never", template = "" }
 
@@ -508,7 +520,7 @@ facts = { class = "invalid", advice = "never", template = "the name of a UCS end
 part = "errors"
 record = "code"
 id = "bigip.artefact.passphrase"
-facts = { class = "denied", advice = "never", template = "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase" }
+facts = { class = "denied", advice = "never", template = "the db variable security.configexport is false, so the device permits no export of a UCS or an SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export to send the save, which the device can refuse" }
 
 [[record]]
 part = "errors"

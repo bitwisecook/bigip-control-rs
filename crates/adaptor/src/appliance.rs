@@ -726,8 +726,7 @@ impl Appliance {
             following: self.following(call, baseline, &parents, preview),
             parents,
             waf_sync: self.writes.as_ref().and_then(|writes| {
-                let units = preview.units_for_execution();
-                crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)
+                crate::copy::waf_sync_problem(call, writes.source.as_ref(), preview)
                     .ok()
                     .flatten()
             }),
@@ -818,7 +817,9 @@ impl Appliance {
         if self.writes.is_some() {
             let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
-            preview.blockers.extend(facts.waf_sync.clone());
+            let waf_sync = facts.waf_sync.iter();
+            let stops = waf_sync.filter(|one| crate::copy::waf_sync_stops(one, edits));
+            preview.blockers.extend(stops.cloned());
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
             preview.warnings.extend(sealed_creates(&preview));
@@ -1225,8 +1226,8 @@ impl Appliance {
             let following = self.following(call, &fresh, &parents, &preview);
             leave_followed(&mut preview.raw, &following);
         }
-        let units = preview.units_for_execution();
-        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)?;
+        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), &preview)?;
+        let refused = refused.filter(|one| crate::copy::waf_sync_stops(one, edits));
         preview.blockers.extend(refused);
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
@@ -1252,9 +1253,14 @@ impl Appliance {
     }
 }
 
-/// The blocker of a copy of a WAF policy on a device that synchronises them.
+/// The blocker of a change of a WAF policy on a device that synchronises them.
 fn waf_sync(preview: &Preview) -> Option<&Problem> {
-    let codes = ["bigip.copy.synchronised", "bigip.copy.sync-unread"];
+    let codes = [
+        "bigip.copy.synchronised",
+        "bigip.copy.sync-unread",
+        "bigip.activation.synchronised",
+        "bigip.activation.sync-unread",
+    ];
     let mut blockers = preview.blockers.iter();
     blockers.find(|one| codes.contains(&&*one.code))
 }

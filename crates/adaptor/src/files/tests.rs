@@ -237,8 +237,8 @@ impl Disk {
                 .unwrap();
             let file = &files[&path];
             // The start of a UCS shows if it is encrypted.
-            let part = if command.contains("bs=4 ") {
-                4
+            let part = if command.contains("bs=512 ") {
+                512
             } else {
                 self.part_size()
             };
@@ -889,7 +889,9 @@ const FIPS: &str = "security.fips140.compliance";
 #[test]
 fn a_device_in_fips_mode_gives_out_only_an_encrypted_archive() {
     const OPEN: &[u8] = b"\x1f\x8b\x08\x00 open";
-    const ENCRYPTED: &[u8] = b"\x8c\x0d\x04\x08 encrypted";
+    // As BIG-IP writes it.
+    const ENCRYPTED: &[u8] =
+        b"-----BEGIN PGP MESSAGE-----\nVersion: GnuPG v2.0.22 (GNU/Linux)\n\njA0EBwMC5F0x\n";
     let access = admin_bash();
     let call = Call::default();
     for (variable, value, refused) in [
@@ -1075,7 +1077,7 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
     let archive = "/var/local/scf/a.scf";
     // The export variable, a passphrase, the text, whether the save makes
     // the file, and the file before it.
-    let run = |export, secret: bool, stderr, makes, earlier: Option<&[u8]>| {
+    let run_with = |export, secret: bool, stderr, makes, earlier: Option<&[u8]>, permit| {
         let disk = Arc::new(Disk::default());
         if let Some(earlier) = earlier {
             let mut files = disk.files.lock().unwrap();
@@ -1095,18 +1097,40 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
             &transfer,
             &admin,
             Some(&resolver),
-            true,
+            permit,
         );
         let files: Vec<_> = disk.files.lock().unwrap().keys().cloned().collect();
         (made, files, disk.inputs.lock().unwrap().len())
     };
 
+    let run = |export, secret, stderr, makes, earlier| {
+        run_with(export, secret, stderr, makes, earlier, true.into())
+    };
+
     let (forbidden, files, sent) = run("false", false, "", true, None);
     let forbidden = forbidden.unwrap_err();
+    assert!(forbidden.message.contains("security.configexport"));
     assert_eq!(forbidden.code, "bigip.artefact.passphrase");
     assert!(!forbidden.retryable());
     assert!(files.is_empty() && sent == 0, "nothing is made");
     assert!(run("true", false, "", true, None).0.is_ok());
+
+    // With the permission, the device decides.
+    let permit = Permit {
+        save: false,
+        unencrypted_export: true,
+    };
+    let (made, ..) = run_with("false", false, "", true, None, permit);
+    assert!(made.unwrap().unencrypted_export);
+    let (made, ..) = run_with("true", false, "", true, None, permit);
+    assert!(!made.unwrap().unencrypted_export, "it was not necessary");
+    for (stderr, makes) in [("01071234:3: No.\n", true), ("not permitted\n", false)] {
+        let (refused, files, sent) = run_with("false", false, stderr, makes, None, permit);
+        let refused = refused.unwrap_err();
+        assert_eq!(refused.class, Class::Refused);
+        assert!(refused.message.contains("security.configexport is false"));
+        assert!(files.is_empty() && sent == 1);
+    }
 
     let (made, files, _) = run("false", true, IGNORED, true, None);
     assert_eq!(made.unwrap().warnings, [""; 0]);

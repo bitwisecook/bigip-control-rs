@@ -770,14 +770,14 @@ impl Transfer {
 
     /// The first bytes of a file. Empty if no carrier can read only them.
     fn start(&self, call: &Call, file: &DeviceFile) -> Result<Vec<u8>, FileError> {
-        const START: usize = 4;
         let carriers = &self.checked_area(file)?.read;
         if carriers.contains(&Carrier::Shell)
             && let Some(shell) = &self.shell
         {
             let command = format!(
-                "dd if={} bs={START} skip=0 count=1 2>/dev/null | base64 -w0",
-                quote(&file.path)
+                "dd if={} bs={} skip=0 count=1 2>/dev/null | base64 -w0",
+                quote(&file.path),
+                export::START
             );
             let text = Self::read_shell(&**shell, call, command)?;
             return base64::engine::general_purpose::STANDARD
@@ -789,7 +789,9 @@ impl Transfer {
             && let Some(route) = files().download_route(&file.area)
         {
             let name = file.name.as_str();
-            return Ok(rest.download_part(call, route, name, 0, START as u64)?.0);
+            return Ok(rest
+                .download_part(call, route, name, 0, export::START as u64)?
+                .0);
         }
         Ok(Vec::new())
     }

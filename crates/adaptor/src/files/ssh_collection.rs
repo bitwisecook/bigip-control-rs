@@ -94,16 +94,12 @@ fn ucs_save(name: &UcsName) -> Save {
     }
 }
 
-/// Reads the db variable that forbids an archive without a passphrase. A
-/// version without the variable does not have the rule.
-async fn permits_export(device: &ShellSession) -> Result<(), SshError> {
-    const READ: &str = "tmsh -q -c 'list sys db security.configexport value'";
-    let reply = device.run(&ShellRequest::new(READ)).await?;
-    let text = String::from_utf8_lossy(&reply.stdout);
-    if text.split_whitespace().any(|word| word == "\"false\"") {
-        return Err(SshError::ExportForbidden);
-    }
-    Ok(())
+/// Whether the db variable forbids an archive without a passphrase. A version
+/// without the variable does not have the rule.
+async fn forbids_export(device: &ShellSession) -> Result<bool, SshError> {
+    let command = format!("tmsh -q -c '{}'", export::list(export::EXPORT));
+    let reply = device.run(&ShellRequest::new(command)).await?;
+    Ok(export::shell_value(&reply).as_deref() == Some("false"))
 }
 
 /// Why the device does not give out a configuration without encryption, if it
@@ -286,12 +282,18 @@ pub fn fetch_with(
     run(async {
         let device = deadline.apply(ShellSession::open(from)).await?;
         let mut unencrypted_export = false;
+        let mut forbidden = false;
         if passphrase.is_none() {
-            deadline.apply(permits_export(&device)).await?;
-            let forbidden = deadline.apply(forbids_unencrypted(&device)).await?;
-            unencrypted_export = forbidden.is_some();
-            if let Some(reason) = forbidden.filter(|_| !permit_unencrypted_export) {
-                return Err(SshError::Unencrypted(reason));
+            let reason = deadline.apply(forbids_unencrypted(&device)).await?;
+            forbidden = deadline.apply(forbids_export(&device)).await?;
+            unencrypted_export = forbidden || reason.is_some();
+            if !permit_unencrypted_export {
+                if let Some(reason) = reason {
+                    return Err(SshError::Unencrypted(reason));
+                }
+                if forbidden {
+                    return Err(SshError::ExportForbidden);
+                }
             }
         }
         let socket = match super::agent_socket(&from.username) {
@@ -303,7 +305,14 @@ pub fn fetch_with(
         };
         let copy = async |save: Save| {
             let request = request(&save.command, word.as_ref().map(|word| word.as_str()));
-            collect_file(&device, &save, request, unencrypted_export, deadline).await
+            let collected =
+                collect_file(&device, &save, request, unencrypted_export, deadline).await;
+            collected.map_err(|error| match error {
+                SshError::NotSaved { .. } | SshError::Command { .. } if forbidden => {
+                    SshError::ExportRefused(Box::new(error))
+                }
+                error => error,
+            })
         };
         let scf = match collect {
             Collect::Scf | Collect::Both => Some(copy(scf_save(name)).await?),

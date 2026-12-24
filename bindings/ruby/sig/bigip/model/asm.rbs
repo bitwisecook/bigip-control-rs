@@ -1499,7 +1499,7 @@ module BigIP
         # Description.
         def description: () -> String?
 
-        # Allowed. Default: <tt>true</tt>.
+        # Allowed. Default: <tt>true</tt>. Only a replacement of the object changes it.
         def is_allowed: () -> bool?
 
         # Staging.
@@ -1542,7 +1542,7 @@ module BigIP
         # Clears <tt>description</tt>.
         def clear_description: () -> self
 
-        # Allowed. Default: <tt>true</tt>.
+        # Allowed. Default: <tt>true</tt>. Only a replacement of the object changes it.
         def is_allowed=: (bool value) -> bool
         # Clears <tt>is-allowed</tt>.
         def clear_is_allowed: () -> self

@@ -31,7 +31,7 @@ fn device() -> Device {
     let policy = state.waf.by_id.get_mut(ID).unwrap();
     policy.parts.insert(
         "urls".into(),
-        vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true})],
+        vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true, "performStaging": false})],
     );
     policy.parts.insert(
         "signature-sets".into(),
@@ -64,8 +64,8 @@ fn edits() -> Vec<Edit> {
         },
         Edit::Set {
             key: policy(),
-            path: FieldPath::new(["urls", "http:/a", "is-allowed"]),
-            value: Value::Flag(false),
+            path: FieldPath::new(["urls", "http:/a", "perform-staging"]),
+            value: Value::Flag(true),
         },
         Edit::Add {
             key: policy().part("asm/policy/url", "https:/new"),
@@ -127,7 +127,7 @@ fn every_change_and_the_apply_go_in_one_bulk_task() {
     assert!(!policy.modified, "the apply ran");
     assert_eq!(state.waf.applies, 1);
     let urls = &policy.parts["urls"];
-    assert_eq!(urls[0]["isAllowed"], false);
+    assert_eq!(urls[0]["performStaging"], true);
     assert!(
         urls.iter()
             .any(|u| u["name"] == "/new" && u["protocol"] == "https")

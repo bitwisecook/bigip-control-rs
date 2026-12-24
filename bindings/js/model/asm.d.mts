@@ -1571,7 +1571,7 @@ export class PolicyUrl extends $kinds.KindObject {
   get method(): string | null;
   /** Description. */
   get description(): string | null;
-  /** Allowed. Default: `true`. */
+  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
   get isAllowed(): boolean | null;
   /** Staging. */
   get performStaging(): boolean | null;
@@ -1612,7 +1612,7 @@ export class PolicyUrlEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
-  /** Allowed. Default: `true`. */
+  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
   get isAllowed(): never;
   set isAllowed(value: boolean);
   /** Clears `is-allowed`. */
