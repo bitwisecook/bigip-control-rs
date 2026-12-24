@@ -501,6 +501,7 @@ pub fn plan_with(
         planner.edit(edit);
     }
     parts::check_places(baselines, &mut planner.plan);
+    parts::check_waf_rules(baselines, &mut planner.plan);
     parts::check_servers(&mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan

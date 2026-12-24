@@ -2611,12 +2611,32 @@ fn a_waf_policy_needs_its_rule_the_policy_and_the_web_security_profile() {
 }
 
 #[test]
-fn a_waf_bridge_refuses_what_no_codec_can_write() {
+fn a_waf_bridge_refuses_what_it_cannot_write() {
     for (before, after, expected) in [
         (
             "entry: waf}",
+            "entry: waf, management: observe-only}",
+            "managed or borrowed",
+        ),
+        (
+            "entry: waf}",
+            "entry: waf, spec: {ordinal: 1}}",
+            "writes no fields",
+        ),
+        (
+            "entry: waf}",
             "entry: waf, management: managed}",
-            "can only be borrowed",
+            "needs its ordinal",
+        ),
+        (
+            "entry: waf}",
+            "entry: waf, management: managed, member: {ordinal: 1}}",
+            "has no fields",
+        ),
+        (
+            "entry: waf}",
+            "entry: waf, management: managed, spec: {ordinal: 1, actions: [asm disable]}}",
+            "gets its asm action from the bridge",
         ),
         (", entry: waf}", "}", "needs the rule"),
         ("kind: asm/policy", "kind: ltm/pool", "is not a WAF policy"),
@@ -2632,6 +2652,179 @@ fn a_waf_bridge_refuses_what_no_codec_can_write() {
         let problem = compile(&document, "east-a", &placement()).unwrap_err();
         assert!(problem.message.contains(expected), "{expected}: {problem}");
     }
+}
+
+fn managed_waf(spec: &str) -> Workload {
+    workload(&WAF_BRIDGE.replace(
+        "entry: waf}",
+        &format!("entry: waf, management: managed, spec: {spec}}}"),
+    ))
+}
+
+#[test]
+fn a_managed_waf_bridge_gives_the_rule_the_profile_and_the_policy() {
+    let plan = managed_waf("{ordinal: 1, actions: [forward select pool /P/web]}");
+    let ensured: Vec<_> = plan
+        .edits()
+        .iter()
+        .filter_map(|edit| match edit {
+            Edit::Ensure { key, fields } => Some((key.to_string(), fields.get("actions"))),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(ensured.len(), 3, "{ensured:?}");
+    let actions = "asm enable policy /P/protection\nforward select pool /P/web";
+    assert_eq!(ensured[0].1, Some(&actions.into()));
+    assert!(ensured[1].0.contains("/Common/websecurity"));
+    assert!(ensured[2].0.contains("/P/routing"));
+
+    // All of them are present with other fields, so only the rule is wrong.
+    let (device, _) = protected(
+        &["/P/routing"],
+        &["/Common/http", "/Common/websecurity"],
+        "/P/protection",
+    );
+    let load = |plan: &Workload| {
+        let mut tx = device.workload(plan, Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        tx.preview().blockers
+    };
+    let blockers = load(&plan);
+    assert_ne!(blockers, []);
+    assert!(
+        blockers
+            .iter()
+            .all(|one| one.code == "bigip.preview.exists"),
+        "{blockers:?}"
+    );
+    assert_eq!(load(&managed_waf("{ordinal: 0}")), []);
+
+    let (device, _) = protected(&[], &["/Common/http"], "/P/other");
+    let mut tx = device
+        .workload(
+            &workload(&WAF_BRIDGE.replace(
+                "entry: waf}",
+                "entry: shop, management: managed, spec: {ordinal: 1, conditions: ['http-uri path starts-with values { /shop }']}}",
+            )),
+            Some("waf"),
+        )
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    assert_eq!(preview.to_json()["entries"].as_array().unwrap().len(), 3);
+}
+
+/// The policy goes before the rule that the bridge puts in it.
+#[test]
+fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
+    let text = WAF_BRIDGE.replace(
+        "entry: waf}",
+        "entry: shop, management: managed, spec: {ordinal: 1}}",
+    ) + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
+    let (device, fixture) = fixture();
+    fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+    let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    unproven::check(&preview);
+    assert!(preview.units[0].footprint.contains("/P/routing"));
+    let native = &preview.units[0].native;
+    assert!(native.contains(r#""policy":"/P/protection""#), "{native}");
+}
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
+fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+    fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+    let shop = "{ordinal: 1, conditions: ['http-uri path starts-with values { /shop }']}";
+    let text = WAF_BRIDGE
+        .replace(
+            "entry: waf}",
+            &format!("entry: shop, management: managed, spec: {shop}}}"),
+        )
+        .replace(
+            "{description: protected}",
+            "{destination: '192.0.2.10:443', profiles: {/Common/http: {}}}",
+        );
+    let plan = workload(&text);
+    let rules = || {
+        let state = fixture.state();
+        assert!(!state.ltm_policies.contains_key("/P/Drafts/routing"));
+        let rules = state.ltm_policies["/P/routing"]["rulesReference"]["items"].clone();
+        let names = rules.as_array().unwrap().iter();
+        names
+            .map(|rule| rule["name"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let made = device
+        .workload(&plan, Some("waf"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(made.is_committed());
+    assert_eq!(rules(), ["rest", "shop"]);
+    let profiles = fixture.virtual_profiles("/P/listener");
+    assert!(profiles.contains(&"/Common/websecurity".to_owned()));
+    let bridge = &plan.bridges()[0];
+    let keys = [bridge.through.clone(), bridge.member.clone()];
+    for claim in device.claims(&keys).unwrap() {
+        assert_eq!(claim.unwrap().owner, "payments");
+    }
+    let again = device
+        .workload(&plan, Some("waf-again"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(!again.is_committed());
+
+    let other = workload(&text.replace("owner: payments", "owner: search"));
+    let mut other = device.workload(&other, Some("waf-other")).unwrap();
+    let refused = other.commit(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.ownership.other");
+
+    assert!(made.revert(&call).unwrap().is_committed());
+    assert_eq!(rules(), ["rest"]);
+    assert!(!fixture.state().virtuals.contains_key("/P/listener"));
+    assert_eq!(device.claims(&keys).unwrap(), [None, None]);
+}
+
+/// BIG-IP publishes a policy for a WAF policy only with an asm action in each rule
+/// and with a rule for the rest of the traffic.
+#[test]
+fn a_waf_rule_needs_the_other_rules_to_name_asm() {
+    let blockers = |rules: &str| {
+        let (device, _) = fixture();
+        let text = format!(
+            "version: 1\napplication: checkout\nowner: payments\ncomponents:\n  routing:\n    kind: ltm/policy\n    role: edge\n    name: /P/routing\n    spec:\n      strategy: /Common/first-match\n      rules: {rules}\n"
+        );
+        let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let all = tx.preview().blockers;
+        all.into_iter()
+            .filter(|one| one.message.contains("publishes it only if"))
+            .map(|one| one.message.clone())
+            .collect::<Vec<_>>()
+    };
+    let shop = "conditions: ['http-uri path starts-with values { /shop }']";
+    let waf = "asm enable policy /Common/waf";
+    let found = blockers(&format!(
+        "{{shop: {{ordinal: 1, {shop}, actions: [{waf}]}}, rest: {{ordinal: 2, actions: [forward select pool /P/web]}}}}"
+    ));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("each rule has an asm action"));
+    let found = blockers(&format!(
+        "{{shop: {{ordinal: 1, {shop}, actions: [{waf}]}}}}"
+    ));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("one rule has no conditions"));
+    let found = blockers(&format!(
+        "{{shop: {{ordinal: 1, {shop}, actions: [{waf}]}}, rest: {{ordinal: 2, actions: [asm disable]}}}}"
+    ));
+    assert_eq!(found, Vec::<String>::new());
 }
 
 const MONITORED: &str = r"
