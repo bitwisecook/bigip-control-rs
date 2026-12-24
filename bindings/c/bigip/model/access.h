@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_ACCESS_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_ACCESS_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,63 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `access`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `access`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * access/addressspace/discover.
- *
- * Kind `access/addressspace/discover`. Access: refer.
- */
-typedef struct bigip_access_addressspace_discover {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_access_addressspace_discover;
-
-/**
- * access/bundle-install-tasks.
- *
- * Kind `access/bundle-install-tasks`. Access: refer.
- */
-typedef struct bigip_access_bundle_install_tasks {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_access_bundle_install_tasks;
-
-/**
- * access/gcapi-config-status.
- *
- * Kind `access/gcapi-config-status`. Access: refer.
- */
-typedef struct bigip_access_gcapi_config_status {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_access_gcapi_config_status;
-
-/**
- * access/oidc/discover.
- *
- * Kind `access/oidc/discover`. Access: refer.
- */
-typedef struct bigip_access_oidc_discover {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_access_oidc_discover;
-
-/**
- * access/query-user-group-tasks.
- *
- * Kind `access/query-user-group-tasks`. Access: refer.
- */
-typedef struct bigip_access_query_user_group_tasks {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_access_query_user_group_tasks;
-
-/**
- * access/redeploy-iapp-tasks.
- *
- * Kind `access/redeploy-iapp-tasks`. Access: refer.
- */
-typedef struct bigip_access_redeploy_iapp_tasks {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_access_redeploy_iapp_tasks;
 
 // access/addressspace/discover
 
@@ -78,11 +24,27 @@ typedef struct bigip_access_redeploy_iapp_tasks {
 #define BIGIP_ACCESS_ADDRESSSPACE_DISCOVER_KIND "access/addressspace/discover"
 /** The access to `access/addressspace/discover`: `refer`. */
 #define BIGIP_ACCESS_ADDRESSSPACE_DISCOVER_ACCESS "refer"
-/** True, and the object, if the observation has the kind `access/addressspace/discover`. */
+/** True, and the struct, if an object has the kind `access/addressspace/discover`. */
 static inline bool
-bigip_access_addressspace_discover_of(const bigip_observation *observation,
+bigip_access_addressspace_discover_of(bigip_object any,
                                       bigip_access_addressspace_discover *object) {
-    return bigip_model_of(observation, "access/addressspace/discover", &object->observation);
+    return bigip_model_of(any, "access/addressspace/discover", &object->object);
+}
+/** The `access/addressspace/discover` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_access_addressspace_discover_find(const bigip_view *view, const char *name,
+                                        bigip_access_addressspace_discover *object,
+                                        bigip_error **error) {
+    return bigip_model_find(view, "access/addressspace/discover", name, &object->object, error);
+}
+/** The next `access/addressspace/discover` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_access_addressspace_discover_next(const bigip_view *view, size_t *cursor,
+                                        bigip_access_addressspace_discover *object,
+                                        bigip_error **error) {
+    return bigip_model_next(view, "access/addressspace/discover", cursor, &object->object, error);
 }
 
 // access/bundle-install-tasks
@@ -91,10 +53,26 @@ bigip_access_addressspace_discover_of(const bigip_observation *observation,
 #define BIGIP_ACCESS_BUNDLE_INSTALL_TASKS_KIND "access/bundle-install-tasks"
 /** The access to `access/bundle-install-tasks`: `refer`. */
 #define BIGIP_ACCESS_BUNDLE_INSTALL_TASKS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `access/bundle-install-tasks`. */
-static inline bool bigip_access_bundle_install_tasks_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `access/bundle-install-tasks`. */
+static inline bool bigip_access_bundle_install_tasks_of(bigip_object any,
                                                         bigip_access_bundle_install_tasks *object) {
-    return bigip_model_of(observation, "access/bundle-install-tasks", &object->observation);
+    return bigip_model_of(any, "access/bundle-install-tasks", &object->object);
+}
+/** The `access/bundle-install-tasks` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_access_bundle_install_tasks_find(const bigip_view *view, const char *name,
+                                       bigip_access_bundle_install_tasks *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "access/bundle-install-tasks", name, &object->object, error);
+}
+/** The next `access/bundle-install-tasks` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_access_bundle_install_tasks_next(const bigip_view *view, size_t *cursor,
+                                       bigip_access_bundle_install_tasks *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "access/bundle-install-tasks", cursor, &object->object, error);
 }
 
 // access/gcapi-config-status
@@ -103,10 +81,26 @@ static inline bool bigip_access_bundle_install_tasks_of(const bigip_observation 
 #define BIGIP_ACCESS_GCAPI_CONFIG_STATUS_KIND "access/gcapi-config-status"
 /** The access to `access/gcapi-config-status`: `refer`. */
 #define BIGIP_ACCESS_GCAPI_CONFIG_STATUS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `access/gcapi-config-status`. */
-static inline bool bigip_access_gcapi_config_status_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `access/gcapi-config-status`. */
+static inline bool bigip_access_gcapi_config_status_of(bigip_object any,
                                                        bigip_access_gcapi_config_status *object) {
-    return bigip_model_of(observation, "access/gcapi-config-status", &object->observation);
+    return bigip_model_of(any, "access/gcapi-config-status", &object->object);
+}
+/** The `access/gcapi-config-status` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_access_gcapi_config_status_find(const bigip_view *view, const char *name,
+                                      bigip_access_gcapi_config_status *object,
+                                      bigip_error **error) {
+    return bigip_model_find(view, "access/gcapi-config-status", name, &object->object, error);
+}
+/** The next `access/gcapi-config-status` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_access_gcapi_config_status_next(const bigip_view *view, size_t *cursor,
+                                      bigip_access_gcapi_config_status *object,
+                                      bigip_error **error) {
+    return bigip_model_next(view, "access/gcapi-config-status", cursor, &object->object, error);
 }
 
 // access/oidc/discover
@@ -115,10 +109,24 @@ static inline bool bigip_access_gcapi_config_status_of(const bigip_observation *
 #define BIGIP_ACCESS_OIDC_DISCOVER_KIND "access/oidc/discover"
 /** The access to `access/oidc/discover`: `refer`. */
 #define BIGIP_ACCESS_OIDC_DISCOVER_ACCESS "refer"
-/** True, and the object, if the observation has the kind `access/oidc/discover`. */
-static inline bool bigip_access_oidc_discover_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `access/oidc/discover`. */
+static inline bool bigip_access_oidc_discover_of(bigip_object any,
                                                  bigip_access_oidc_discover *object) {
-    return bigip_model_of(observation, "access/oidc/discover", &object->observation);
+    return bigip_model_of(any, "access/oidc/discover", &object->object);
+}
+/** The `access/oidc/discover` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_access_oidc_discover_find(const bigip_view *view, const char *name,
+                                                        bigip_access_oidc_discover *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "access/oidc/discover", name, &object->object, error);
+}
+/** The next `access/oidc/discover` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_access_oidc_discover_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_access_oidc_discover *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "access/oidc/discover", cursor, &object->object, error);
 }
 
 // access/query-user-group-tasks
@@ -127,11 +135,27 @@ static inline bool bigip_access_oidc_discover_of(const bigip_observation *observ
 #define BIGIP_ACCESS_QUERY_USER_GROUP_TASKS_KIND "access/query-user-group-tasks"
 /** The access to `access/query-user-group-tasks`: `refer`. */
 #define BIGIP_ACCESS_QUERY_USER_GROUP_TASKS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `access/query-user-group-tasks`. */
+/** True, and the struct, if an object has the kind `access/query-user-group-tasks`. */
 static inline bool
-bigip_access_query_user_group_tasks_of(const bigip_observation *observation,
+bigip_access_query_user_group_tasks_of(bigip_object any,
                                        bigip_access_query_user_group_tasks *object) {
-    return bigip_model_of(observation, "access/query-user-group-tasks", &object->observation);
+    return bigip_model_of(any, "access/query-user-group-tasks", &object->object);
+}
+/** The `access/query-user-group-tasks` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_access_query_user_group_tasks_find(const bigip_view *view, const char *name,
+                                         bigip_access_query_user_group_tasks *object,
+                                         bigip_error **error) {
+    return bigip_model_find(view, "access/query-user-group-tasks", name, &object->object, error);
+}
+/** The next `access/query-user-group-tasks` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_access_query_user_group_tasks_next(const bigip_view *view, size_t *cursor,
+                                         bigip_access_query_user_group_tasks *object,
+                                         bigip_error **error) {
+    return bigip_model_next(view, "access/query-user-group-tasks", cursor, &object->object, error);
 }
 
 // access/redeploy-iapp-tasks
@@ -140,10 +164,26 @@ bigip_access_query_user_group_tasks_of(const bigip_observation *observation,
 #define BIGIP_ACCESS_REDEPLOY_IAPP_TASKS_KIND "access/redeploy-iapp-tasks"
 /** The access to `access/redeploy-iapp-tasks`: `refer`. */
 #define BIGIP_ACCESS_REDEPLOY_IAPP_TASKS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `access/redeploy-iapp-tasks`. */
-static inline bool bigip_access_redeploy_iapp_tasks_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `access/redeploy-iapp-tasks`. */
+static inline bool bigip_access_redeploy_iapp_tasks_of(bigip_object any,
                                                        bigip_access_redeploy_iapp_tasks *object) {
-    return bigip_model_of(observation, "access/redeploy-iapp-tasks", &object->observation);
+    return bigip_model_of(any, "access/redeploy-iapp-tasks", &object->object);
+}
+/** The `access/redeploy-iapp-tasks` of a full name, or BIGIP_GOT_EMPTY if the device does not have
+ * it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_access_redeploy_iapp_tasks_find(const bigip_view *view, const char *name,
+                                      bigip_access_redeploy_iapp_tasks *object,
+                                      bigip_error **error) {
+    return bigip_model_find(view, "access/redeploy-iapp-tasks", name, &object->object, error);
+}
+/** The next `access/redeploy-iapp-tasks` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_access_redeploy_iapp_tasks_next(const bigip_view *view, size_t *cursor,
+                                      bigip_access_redeploy_iapp_tasks *object,
+                                      bigip_error **error) {
+    return bigip_model_next(view, "access/redeploy-iapp-tasks", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

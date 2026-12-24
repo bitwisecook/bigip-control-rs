@@ -41,7 +41,7 @@ func code(_ body: () throws -> Void) -> String? {
         let (_, device) = try await opened()
         let checkout = try await loaded(device)
         #expect(checkout.name == pool && checkout.kind == "ltm/pool")
-        #expect(try checkout.loadBalancingMode == "round-robin")
+        #expect(try checkout.loadBalancingMode == .roundRobin)
         #expect(try checkout.description == nil)
         #expect(try checkout.members.names == [web1, web2])
         let member = try #require(try checkout.members[web1])
@@ -103,7 +103,7 @@ func code(_ body: () throws -> Void) -> String? {
         let web = Ltm.Pool.named("/P/web")
         let tx = try device.transaction()
         try tx.add(web) { pool in
-            pool.loadBalancingMode = "round-robin"
+            pool.loadBalancingMode = .roundRobin
             pool.serviceDownAction = .reset
             pool.monitor = .atLeast(1, of: [Ltm.MonitorHttp.named("/Common/http")])
         }

@@ -330,6 +330,22 @@
  */
 
 /**
+ * @page cpp_certificate_path_example Go from a virtual server to its certificate and key
+ *
+ * The program reads a UCS archive, and changes nothing. From the Unix SDK folder, compile
+ * the program and run it:
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude cpp/examples/adaptor/certificate_path.cpp lib/libbigip-control.a -lpthread -ldl -lm -o cpp_certificate_path
+ * ./cpp_certificate_path backup.ucs /Shop/checkout
+ * @endcode
+ *
+ * The program shows the serial number of each certificate, and tells if the key is the key
+ * of the certificate. It never shows the key.
+ *
+ * @include certificate_path.cpp
+ */
+
+/**
  * @page cpp_virtual_configuration_example Read a virtual server's configuration
  *
  * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. From the Unix SDK folder, compile

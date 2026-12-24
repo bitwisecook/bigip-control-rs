@@ -50,7 +50,7 @@ fn an_item_has_its_type_or_stays_text() -> Result<(), Error> {
     let allow: Vec<_> = allow.iter().map(text).collect();
     assert_eq!(
         allow,
-        ["network 10.0.0.0/8", "network 192.0.2.5/32", "word ALL"]
+        ["network 10.0.0.0/8", "network 192.0.2.5", "word ALL"]
     );
     Ok(())
 }

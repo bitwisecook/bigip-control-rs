@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-// Writes a protected field through a checked transaction and durable journal.
+// Write a secret to one field of an object, and make sure that the device encrypted it.
+//
+// The program changes the device. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL and
+// SECRETS_DIRECTORY.
+//
+//   ./write_secret "ltm monitor http" /Common/probe password checkout-probe
 
 #include "checked_write.h"
 #include "../transport/curl_exchange.h"
@@ -10,9 +15,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Reads a secret that another program, such as Vault Agent, writes to a file. The context is the
+// Reads a secret that another program, for example Vault Agent, writes to a file. The context is the
 // path of the directory.
 static bool directory_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
+    // Accept only a file name, so a location cannot leave the directory.
     const char *name = lookup->location;
     if (!name || !*name || strchr(name, '/') || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) return false;
     char path[4096];
@@ -25,6 +31,7 @@ static bool directory_secret(void *context, const bigip_secret_lookup *lookup, b
     size_t length = fread(secret, 1, sizeof secret, file);
     bool complete = !ferror(file) && length < sizeof secret;
     fclose(file);
+    // Leave out the line end that many tools add.
     if (complete && length != 0 && secret[length - 1] == '\n') --length;
     bool stored = complete && bigip_secret_answer_set(answer, secret, length);
     volatile unsigned char *copy = secret;
@@ -42,6 +49,7 @@ static const bigip_secret_resolver *directory_secret_resolver(const char *direct
     return resolver;
 }
 
+// Looks in the environment first, and then in the directory.
 // The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with that name.
 static const bigip_secret_resolver *shop_secrets(const char *directory, char **error) {
     const bigip_secret_resolver *resolvers[2] = {bigip_secret_resolver_env("SHOP_", error), NULL};
@@ -87,6 +95,7 @@ int main(int argc, char **argv) {
     if (kind_size == 0 || kind_size >= sizeof kind) return fail("invalid component", NULL);
     for (size_t i = 0; i <= kind_size; ++i) kind[i] = argv[1][i] == ' ' ? '/' : argv[1][i];
 
+    // The driver uses libcurl. It verifies the certificate of the device.
     device endpoint = {
         .host = host, .port = port, .username = account, .password = required_env("BIGIP_PASSWORD"),
         .ca_file = getenv("BIGIP_CA_FILE"),
@@ -94,6 +103,7 @@ int main(int argc, char **argv) {
     const char *directory = required_env("SECRETS_DIRECTORY");
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) return fail("libcurl", NULL);
 
+    // Make the source of the secrets, and the connection.
     char *error = NULL;
     const bigip_secret_resolver *secrets = shop_secrets(directory, &error);
     const bigip_exchange *driver = secrets ? bigip_exchange_new(curl_driver, &endpoint, NULL, &error) : NULL;
@@ -104,6 +114,8 @@ int main(int argc, char **argv) {
     }
 
     bigip_exchange_set_verifies_tls(driver, true);
+    // Change the field in a transaction, and read it again.
+    // The device must give an encrypted value. If it does not, the program shows an error.
     bigip_connection *connection = NULL;
     bigip_connection *authenticated = NULL;
     bigip_error *problem = NULL;

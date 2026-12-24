@@ -6,6 +6,7 @@
 // Opens a driver for the device in the environment. A failure stops the program.
 
 #include "c/bigip.h"
+#include "c/bigip/model/kinds.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +23,13 @@ static inline void check(bigip_result result, bigip_error **error) {
     fprintf(stderr, "%s: %s\n", bigip_error_code(*error), bigip_error_message(*error));
     bigip_error_free(*error);
     exit(EXIT_FAILURE);
+}
+
+// True if a getter gave a value. It is false for a field that is not set, and after the last item of a
+// list. An error stops the program.
+static inline bool got(bigip_got found, bigip_error **error) {
+    if (found == BIGIP_GOT_FAILED) check(BIGIP_FAILED, error);
+    return found == BIGIP_GOT_VALUE;
 }
 
 static inline const char *setting(const char *name, const char *fallback) {
@@ -76,6 +84,17 @@ static inline bigip_driver *open_rest(void) {
     bigip_driver *driver = NULL;
     bigip_error *error = NULL;
     check(bigip_driver_rest(connection, &driver, &error), &error);
+    bigip_connection_free(connection);
+    return driver;
+}
+
+// An archive in a file. The format is scf, ucs or qkview.
+static inline bigip_driver *open_archive(const char *format, const char *path) {
+    bigip_connection *connection = NULL;
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    check(bigip_connection_file(path, &connection, &error), &error);
+    check(bigip_driver_archive_with_options(connection, format, NULL, &driver, &error), &error);
     bigip_connection_free(connection);
     return driver;
 }

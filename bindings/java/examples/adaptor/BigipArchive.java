@@ -74,9 +74,9 @@ public class BigipArchive {
         // Load the DNS objects of the archive. A wide IP has pools, and a DNS pool has members.
         var view = device.load(WideipA.class, PoolA.class);
         var wideIp = view.get(WideipA.class, folder + "/checkout.example.test");
-        showAnswers(wideIp.kind(), wideIp.poolLbMode().orElseThrow(), wideIp.pools().keySet());
+        showAnswers(wideIp.kind(), wideIp.poolLbMode().orElseThrow().text(), wideIp.pools().keySet());
         for (var pool : view.all(PoolA.class)) {
-            showAnswers(pool.kind(), pool.loadBalancingMode().orElseThrow(), pool.members().keySet());
+            showAnswers(pool.kind(), pool.loadBalancingMode().orElseThrow().text(), pool.members().keySet());
         }
     }
 

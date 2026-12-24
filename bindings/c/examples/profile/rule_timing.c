@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: MIT
 
+// Show how often each event of an iRule ran, and how many cycles it used.
+//
+// The program reads a saved reply of the statistics of an iRule. It does not connect to a device.
+//
+//   ./rule_timing /Common/redirect stats.json
+
 #include "c/bigip.h"
 
 #include <inttypes.h>
@@ -19,6 +25,7 @@ static uint8_t *read_document(FILE *file, size_t *length) {
     return data;
 }
 
+// The device can leave a counter out. The program then shows "-".
 static void print_counter(bigip_optional_counter counter) {
     if (counter.present) printf(" %" PRIu64, counter.value);
     else fputs(" -", stdout);
@@ -29,6 +36,7 @@ int main(int argc, char **argv) {
         fputs("usage: rule-timing RULE STATS.json\n", stderr);
         return EXIT_FAILURE;
     }
+    // Read the saved reply.
     FILE *file = fopen(argv[2], "rb");
     if (file == NULL) {
         perror(argv[2]);
@@ -41,6 +49,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Cannot read %s\n", argv[2]);
         return EXIT_FAILURE;
     }
+    // Get the counters of the iRule from the reply.
     char *error = NULL;
     const bigip_rule_timing *timing = bigip_parse_rule_timing(argv[1], (bigip_bytes){data, length}, &error);
     free(data);
@@ -49,6 +58,7 @@ int main(int argc, char **argv) {
         bigip_parse_error_free(error);
         return EXIT_FAILURE;
     }
+    // Show one line for each event: the runs, the smallest number of cycles, and the aborts.
     for (size_t i = 0; i < bigip_rule_timing_event_count(timing); ++i) {
         bigip_timing_event row;
         if (!bigip_rule_timing_event(timing, i, &row)) {

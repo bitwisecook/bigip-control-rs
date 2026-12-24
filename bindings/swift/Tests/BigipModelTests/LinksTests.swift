@@ -115,6 +115,10 @@ private func pairs(_ server: Ltm.Virtual) throws -> [(Sys.FileSslCert, Sys.FileS
         #expect(try #require(IPNetwork("10.1.2.3%5/8")).contains(inside))
         #expect(try !#require(IPNetwork("10.0.0.0/9")).contains(inside))
         #expect(try !#require(IPNetwork("::/0")).contains(inside))
+        for text in ["10.0.0.1", "10.0.0.1/32", "10.1.2.3%5/8", "::1%2", "any", "any6%2", "::/0"] {
+            #expect(IPNetwork(text)?.description == text)
+        }
+        #expect(IPNetwork("10.0.0.1") != IPNetwork("10.0.0.1/32"))
         #expect(IPNetwork("any")?.prefix == 0 && IPNetwork("::1")?.prefix == 128 && IPNetwork("10.0.0.0/33") == nil)
     }
 }

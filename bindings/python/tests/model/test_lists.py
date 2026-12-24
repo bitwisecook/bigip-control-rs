@@ -39,7 +39,11 @@ class ListTest(unittest.TestCase):
         self.assertEqual(session.array_acct_application_id, (3, 4))
         [sshd] = self.device.load(sys.Sshd).all(sys.Sshd).values()
         network = addresses.Network.parse
-        self.assertEqual(sshd.allow, (network("10.0.0.0/8"), network("192.0.2.5/32"), "ALL"))
+        for text in ("10.0.0.1", "10.0.0.1/32", "10.1.2.3%5/8", "::1%2",
+            "any", "any6%2", "::/0"):
+            self.assertEqual(str(network(text)), text)
+        self.assertNotEqual(network("10.0.0.1"), network("10.0.0.1/32"))
+        self.assertEqual(sshd.allow, (network("10.0.0.0/8"), network("192.0.2.5"), "ALL"))
 
     def test_an_edit_takes_the_items(self) -> None:
         tx = self.device.transaction()

@@ -92,6 +92,29 @@ static inline uint64_t bigip_endpoint_hash(const bigip_endpoint *endpoint) {
     return hash;
 }
 
+/** An address and the number of its fixed bits, such as `10.0.0.0%5/8`. */
+typedef struct {
+    /**
+     * The text as it was read. Write this text back: for the device, `192.0.2.5` and `192.0.2.5/32`
+     * are different entries of a list.
+     */
+    const char *text;
+    const char *address; /**< IP address in its standard form. It keeps the bits of a host. */
+    uint32_t route_domain; /**< Valid if has_route_domain is true. */
+    bool has_route_domain; /**< False if the source has no route domain. */
+    uint8_t family; /**< 4 for IPv4, 6 for IPv6. */
+    uint8_t prefix; /**< Number of fixed bits. A text without a length gives each bit, and `any` gives 0. */
+    uint8_t ip_bytes[16]; /**< IP address in network order. IPv4 uses the first 4 bytes. */
+} bigip_network;
+
+/** True if an address is in a network. It does not compare the route domains. */
+static inline bool bigip_network_contains(const bigip_network *network, const bigip_endpoint *address) {
+    if (network == NULL || address == NULL || network->family != address->family) return false;
+    const size_t bytes = network->prefix / 8, bits = network->prefix % 8;
+    if (memcmp(network->ip_bytes, address->ip_bytes, bytes) != 0) return false;
+    return bits == 0 || ((network->ip_bytes[bytes] ^ address->ip_bytes[bytes]) >> (8 - bits)) == 0;
+}
+
 /** How a monitor policy uses its monitors. */
 typedef uint32_t bigip_monitor_mode;
 enum { BIGIP_MONITOR_INHERIT = 1, BIGIP_MONITOR_DISABLED,

@@ -1735,8 +1735,9 @@ static void links_go_from_a_virtual_server_to_a_certificate_and_back(void) {
     assert(bigip_drivers_add(drivers, "saved", driver, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_device(adaptor, "saved", &device, NULL) == BIGIP_SUCCEEDED);
+    static const char *const kinds[] = {"ltm/virtual"};
     static const char *const follow[] = {"profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"};
-    const bigip_load_options options = {.kind = "ltm/virtual", .follow = follow, .follow_count = 2};
+    const bigip_load_options options = {.kinds = kinds, .kind_count = 1, .follow = follow, .follow_count = 2};
     bigip_view *view = NULL;
     assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
 
@@ -1871,7 +1872,8 @@ static void a_database_variable_has_its_own_type(void) {
     assert(bigip_drivers_add(drivers, "saved", driver, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_device(adaptor, "saved", &device, NULL) == BIGIP_SUCCEEDED);
-    const bigip_load_options options = {.kind = "sys/db"};
+    const char *const kinds[] = {"sys/db"};
+    const bigip_load_options options = {.kinds = kinds, .kind_count = 1};
     assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
 
     bigip_variable *found = variable_of(device, view, "lab.switch", false);

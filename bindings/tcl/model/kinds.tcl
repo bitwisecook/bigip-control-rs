@@ -1,44 +1,55 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The commands of the kinds of the catalogue. `bigip-control-generate tcl` writes catalogue.tcl,
-# which lists each module and its commands, and catalogue-<module>.tcl for each module. A module
-# loads on first use of one of its commands, or with ::bigip::model::require.
+# The classes of the kinds of the catalogue. `bigip-control-generate tcl` writes catalogue.tcl, which
+# lists each module and its classes, and catalogue-<module>.tcl with the fields of each module. The
+# library builds a class on its first use.
 #
-# Each kind, such as ltm/pool, has an ensemble that reads an observation of a view, such as
-# ::bigip::model::ltm::Pool. A command is a pure function on values:
+# Each kind, such as ltm/pool, has a TclOO class, such as ::bigip::model::ltm::Pool. A view gives its
+# objects, and an object has a method for each field:
 #
-#   set pool ::bigip::model::ltm::Pool
-#   $pool load_balancing_mode $observation      ;# round-robin
-#   $pool description $observation              ;# an empty string: not set, or null
-#   $pool allow_nat $observation                ;# error bigip.view.not-loaded if not read
-#   dict keys [$pool members $observation]      ;# each member, by name
+#   set pool [$view get ltm::Pool /Common/web]
+#   $pool load_balancing_mode                   ;# round-robin
+#   $pool description                           ;# an empty string: not set
+#   $pool allow_nat                             ;# 1 or 0
+#   dict for {name member} [$pool members] {}   ;# each part, by name
+#   [$server default_pool] name                 ;# a link gives the other object
+#   $server profiles ltm::ProfileClientSsl      ;# the targets of one class
 #
-# A kind that the library can manage also has an edit ensemble, such as
-# ::bigip::model::ltm::PoolEdit, that changes one object through a transaction:
+# A field that the load did not read is an error, and never an empty string. The class methods kind,
+# access, fields and words tell what the catalogue knows of a class.
 #
-#   ::bigip::model::ltm::PoolEdit description $tx $key checkout
-#   ::bigip::model::ltm::PoolEdit clear_description $tx $key
-#   ::bigip::model::ltm::PoolEdit members $tx $key /Common/web1:80 ratio 5
+# A name of a class can be short, such as ltm::Pool, or full, and the kind ltm/pool also works.
 
 namespace eval ::bigip::model {
     variable folder [file dirname [file normalize [info script]]]
     variable loaded {}
-    # Each edit command: its subcommands, as {action id form part}.
-    variable edits {}
+    # The class of each kind, and the kind of each class.
+    variable classes {}
+    variable kinds {}
+    # The access and the fields of each class of the loaded modules.
+    variable specs {}
 }
 
 source [file join $::bigip::model::folder catalogue.tcl]
 
-# The first use of a command loads its module.
-dict for {module commands} $::bigip::model::modules {
-    foreach command $commands {
-        set ::auto_index(::bigip::model::${module}::$command) [list ::bigip::model::require $module]
+apply {{} {
+    variable modules
+    variable classes
+    variable kinds
+    dict for {module members} $modules {
+        namespace eval $module {}
+        dict for {class kind} $members {
+            set command ::bigip::model::${module}::$class
+            dict set classes $kind $command
+            dict set kinds $command $kind
+            # The first use of a class builds it.
+            set ::auto_index($command) [list ::bigip::model::_define $command]
+        }
     }
-}
-unset -nocomplain module commands command
+} ::bigip::model}
 
-# The digest of the catalogue of the commands.
+# The digest of the catalogue of the classes.
 proc ::bigip::model::catalogue {} {
     variable catalogue
     return $catalogue
@@ -50,234 +61,274 @@ proc ::bigip::model::modules {} {
     return [dict keys $modules]
 }
 
-# Loads a module, and returns the full name of each of its commands.
-proc ::bigip::model::require {module} {
+# The full name of each class of a module.
+proc ::bigip::model::classes {module} {
     variable modules
-    variable loaded
-    variable folder
     if {![dict exists $modules $module]} {
         ::bigip::_invalid "the catalogue has no module $module"
     }
-    if {$module ni $loaded} {
-        uplevel #0 [list source [file join $folder catalogue-$module.tcl]]
-        lappend loaded $module
-    }
-    return [lmap command [dict get $modules $module] {string cat ::bigip::model::${module}:: $command}]
+    return [lmap class [dict keys [dict get $modules $module]] {string cat ::bigip::model::${module}:: $class}]
 }
 
-# Each object of the kind of a command in a view, as a dictionary from its full name to its
-# observation.
-proc ::bigip::model::all_in {command view} {
-    set kind [$command kind]
-    set found {}
-    dict for {key observation} [dict get $view objects] {
-        if {[lindex $key 0] eq $kind} {
-            dict set found [lindex $key 1] $observation
+# The class of a name such as ltm::Pool, or of a kind such as ltm/pool.
+proc ::bigip::model::class {name} {
+    variable classes
+    variable kinds
+    if {[dict exists $classes $name]} {
+        set command [dict get $classes $name]
+    } else {
+        set command ::bigip::model::[regsub {^(::)?(bigip::model::)?} $name {}]
+        if {![dict exists $kinds $command]} {
+            ::bigip::_invalid "the catalogue has no class $name"
         }
     }
-    return $found
+    _define $command
+    return $command
 }
 
-# Builds the ensembles of one module, from the data of catalogue-<module>.tcl.
-proc ::bigip::model::_build {module kinds} {
-    variable edits
-    namespace eval ::bigip::model::$module {}
-    dict for {class spec} $kinds {
-        set kind [dict get $spec kind]
-        set command ::bigip::model::${module}::$class
-        set fields [dict get $spec fields]
-        set map [dict create \
-            kind [list ::bigip::model::_constant $kind] \
-            access [list ::bigip::model::_constant [dict get $spec access]] \
-            fields [list ::bigip::model::_constant [dict keys $fields]] \
-            key [list ::bigip::model::_key $kind $command] \
-            name [list ::bigip::model::_name $kind $command] \
-            field_state [list ::bigip::model::_field_state $kind $command]]
-        set editable [expr {[dict get $spec access] eq "manage"}]
-        set edit ${command}Edit
-        set editMap [dict create kind [list ::bigip::model::_constant $kind]]
-        dict for {name field} $fields {
-            lassign $field id form canEdit clear part partEdit
-            if {$form eq "parts"} {
-                dict set map $name [list ::bigip::model::_parts $kind $command $part]
-                if {$editable && $canEdit && $partEdit ne {}} {
-                    dict set edits $edit $name [list parts $id $form $partEdit]
-                    dict set editMap $name [list ::bigip::model::_edit $edit $name {}]
-                }
-                continue
-            }
-            dict set map $name [list ::bigip::model::_read $kind $command $id $form]
-            if {$editable && $canEdit} {
-                dict set edits $edit $name [list set $id $form {}]
-                dict set edits $edit $clear [list clear $id $form {}]
-                dict set editMap $name [list ::bigip::model::_edit $edit $name {}]
-                dict set editMap $clear [list ::bigip::model::_edit $edit $clear {}]
-            }
-        }
-        namespace eval ::bigip::model::$module [list namespace ensemble create \
-            -command $command -map $map -prefixes 0]
-        if {$editable} {
-            dict set edits $edit {} [list kind $kind]
-            namespace eval ::bigip::model::$module [list namespace ensemble create \
-                -command $edit -map $editMap -prefixes 0]
-        }
+# The kind of a class. A kind that has no class stays as it is, and the device tells if it has it.
+proc ::bigip::model::kind {name} {
+    variable kinds
+    if {[string match */* $name]} {return $name}
+    tailcall dict get $kinds [class $name]
+}
+
+# The ref of an object, or the ref itself.
+proc ::bigip::model::_ref {object} {
+    if {[info object isa object $object] && [info object isa typeof $object ::bigip::model::Object]} {
+        return [$object ref]
     }
+    return $object
 }
 
-proc ::bigip::model::_constant {value} {
+# The text of a value of an address, a network or a monitor rule, or the text itself.
+proc ::bigip::model::_text {value} {
+    if {[info object isa object $value] && "text" in [info object methods $value -all]} {
+        return [$value text]
+    }
     return $value
 }
 
-# An error of the binding for an argument.
-proc ::bigip::model::_argument {message} {
-    return -level 2 -code error -errorcode [list BIGIP INVALID bigip.tcl.argument [dict create \
-        class invalid kind error code bigip.tcl.argument retry never delivery not-sent retryable 0]] $message
-}
-
-# Refuses an observation of another kind.
-proc ::bigip::model::_check {kind command observation} {
-    if {[catch {lindex [dict get $observation key] 0} found]} {
-        _argument "$command reads an observation of $kind, as \$device load gives"
-    }
-    if {$found ne $kind} {
-        _argument "$command reads $kind, not $found"
+# Keeps the data of one module. catalogue-<module>.tcl calls it.
+proc ::bigip::model::_module {module members} {
+    variable specs
+    dict for {class spec} $members {
+        dict set specs ::bigip::model::${module}::$class $spec
     }
 }
 
-proc ::bigip::model::_key {kind command observation} {
-    _check $kind $command $observation
-    return [dict get $observation key]
-}
-
-proc ::bigip::model::_name {kind command observation} {
-    _check $kind $command $observation
-    return [lindex [dict get $observation key] 1]
-}
-
-# The state of a field by its catalogue name, such as default-pool: known, null, unset, unread or
-# opaque.
-proc ::bigip::model::_field_state {kind command observation id} {
-    _check $kind $command $observation
-    if {![dict exists $observation fields $id state]} {
-        return unread
+proc ::bigip::model::_define {command} {
+    variable folder
+    variable loaded
+    variable kinds
+    variable specs
+    if {[info object isa object $command]} return
+    set module [namespace tail [namespace qualifiers $command]]
+    if {$module ni $loaded} {
+        source [file join $folder catalogue-$module.tcl]
+        lappend loaded $module
     }
-    return [dict get $observation fields $id state]
-}
-
-proc ::bigip::model::_not_loaded {kind id why} {
-    return -level 2 -code error -errorcode [list BIGIP INVALID bigip.view.not-loaded [dict create \
-        class invalid kind error code bigip.view.not-loaded retry refresh delivery not-sent retryable 0]] \
-        "$kind $id: $why; load it with \$device load"
-}
-
-# The value of a field of an observation, in the form of the field.
-proc ::bigip::model::_read {kind command id form observation} {
-    _check $kind $command $observation
-    if {![dict exists $observation fields $id]} {
-        _not_loaded $kind $id "the load did not read it"
-    }
-    set field [dict get $observation fields $id]
-    switch -- [dict get $field state] {
-        known {}
-        null - unset {return {}}
-        opaque {_not_loaded $kind $id "its value is opaque"}
-        default {_not_loaded $kind $id "the load did not read it"}
-    }
-    if {![dict exists $field value]} {return {}}
-    set value [dict get $field value]
-    set type [expr {[dict exists $field type] ? [dict get $field type] : "text"}]
-    switch -- $form {
-        flag {
-            if {$type eq "flag"} {return [expr {$value ? 1 : 0}]}
-            return [expr {[string tolower $value] in {true yes enabled enable}}]
+    lassign [dict get $specs $command] access fields
+    set kind [dict get $kinds $command]
+    oo::class create $command {superclass ::bigip::model::Object}
+    dict for {name field} $fields {
+        oo::define $command forward $name my Read $name
+        if {[lindex $field 1] eq "attachments"} {
+            oo::define $command forward ${name}_entries my Parts $name
         }
-        integer {
-            if {$type eq "flag"} {return [expr {$value ? 1 : 0}]}
-            if {![string is entier -strict $value]} {
-                _argument "$kind $id is not an integer: $value"
+    }
+    foreach {name value} [list kind $kind access $access fields [dict keys $fields]] {
+        oo::objdefine $command forward $name ::return -level 0 $value
+    }
+    # The words that the catalogue knows for a field. A later version can have more.
+    oo::objdefine $command forward words ::bigip::model::_words $command
+    switch -- $kind {
+        ltm/pool/members {oo::define $command forward endpoint my Endpoint}
+        sys/file/ssl-cert {oo::define $command forward matches my Matches}
+    }
+}
+
+proc ::bigip::model::_field {command name} {
+    variable specs
+    set fields [lindex [dict get $specs $command] 1]
+    if {![dict exists $fields $name]} {
+        return -level 2 -code error -errorcode [list TCL LOOKUP FIELD $name] \
+            "[string range $command 16 end] has no field $name"
+    }
+    return [dict get $fields $name]
+}
+
+proc ::bigip::model::_words {command name} {
+    return [lindex [_field $command $name] 4]
+}
+
+# An object of a view. The view owns it, and gives the same object each time.
+oo::class create ::bigip::model::Object {
+    superclass ::bigip::Owned
+    variable view handle ref values
+
+    constructor {owner name key} {
+        set view $owner
+        set handle $name
+        set ref $key
+        set values {}
+    }
+
+    # The list {kind name}, and for a part {kind name ref-of-its-object}. It names the object in a
+    # load and in a transaction.
+    method ref {} {return $ref}
+    method kind {} {return [lindex $ref 0]}
+    # The full path. The only object of its kind has an empty name.
+    method name {} {return [lindex $ref 1]}
+    method view {} {return $view}
+    # The object that has this part, or an empty string.
+    method parent {} {
+        if {[llength $ref] < 3} {return {}}
+        return [$view object [lindex $ref 2]]
+    }
+
+    # The state of a field: known, null, unset, unread or opaque.
+    method field_state {name} {
+        set id [lindex [::bigip::model::_field [info object class [self]] $name] 0]
+        set fields [dict get [my to_dict] fields]
+        return [expr {[dict exists $fields $id state] ? [dict get $fields $id state] : "unread"}]
+    }
+
+    # The full path of the target of a link, or the list of them for a field with more links. It works
+    # without the target.
+    method names {name} {
+        lassign [::bigip::model::_field [info object class [self]] $name] id shape
+        set names [lmap link [my Links $name] {dict get $link name}]
+        return [expr {$shape in {link link-or-word} ? [lindex $names 0] : $names}]
+    }
+
+    # Each link of a field as a dictionary: its name, and the object, or the errorcode and the message
+    # that tell why the view does not have it.
+    method links {name {class {}}} {
+        return [lmap link [my Links $name $class] {
+            if {[dict exists $link ref]} {
+                set link [dict create name [dict get $link name] object [$view object [dict get $link ref]]]
             }
-            return $value
-        }
-        links {
-            if {$type eq "list"} {return $value}
-            if {$value in {{} none}} {return {}}
-            return [list $value]
-        }
-        default {return $value}
+            set link
+        }]
     }
-}
 
-# The parts of an observation of the kind of a part command, as a dictionary from each name to
-# its observation.
-proc ::bigip::model::_parts {kind command part observation} {
-    _check $kind $command $observation
-    set partKind [$part kind]
-    set found {}
-    dict for {name observed} [dict get $observation parts] {
-        if {[lindex [dict get $observed key] 0] eq $partKind} {
-            dict set found $name $observed
+    # The objects with a link to this one. A certificate gives the entries of the client SSL profiles.
+    method used_by {{class {}}} {
+        set kind [expr {$class eq {} ? {} : [::bigip::model::kind $class]}]
+        set users {}
+        foreach link [::bigip::_adaptor object_users $handle $ref] {
+            if {$kind eq {} || ![dict exists $link ref] || [lindex [dict get $link ref] 0] eq $kind} {
+                lappend users [my Target $link]
+            }
         }
+        return $users
     }
-    return $found
-}
 
-# A value for a transaction, in the form of a field.
-proc ::bigip::model::_value {form value} {
-    switch -- $form {
-        integer {
-            if {![string is entier -strict $value]} {
-                _argument "expected an integer: $value"
-            }
-            return [::bigip::value number $value]
-        }
-        flag {
-            if {![string is boolean -strict $value]} {
-                _argument "expected a Boolean: $value"
-            }
-            return [::bigip::value bool $value]
-        }
-        links {return [list @bigip/value [list 5 [lmap name $value {list 1 $name}]]]}
-        default {return [::bigip::value text $value]}
-    }
-}
+    # The object as a dictionary: the key, the source, the presence, the revision if there is one, the
+    # fields with their states, the sources, the differences and the parts.
+    method to_dict {} {return [::bigip::_adaptor object_dict $handle $ref]}
 
-# One subcommand of an edit command. `path` is the path of a part, which is empty for the object
-# of the key.
-proc ::bigip::model::_edit {command sub path tx key args} {
-    variable edits
-    lassign [dict get $edits $command $sub] action id form part
-    if {$path eq {}} {
-        set kind [lindex [dict get $edits $command {}] 1]
-        if {[catch {lindex $key 0} found] || $found ne $kind} {
-            _argument "$command edits $kind, not the key $key"
+    method Links {name {class {}}} {
+        lassign [::bigip::model::_field [info object class [self]] $name] id shape - - - - through
+        if {$shape ni {link link-or-word links attachments monitors}} {
+            ::bigip::_invalid "$name is not a field with links"
+        }
+        set kind [expr {$class eq {} ? {} : [::bigip::model::kind $class]}]
+        return [::bigip::_adaptor object_links $handle $ref $id $through $kind]
+    }
+
+    # The object at the end of a link.
+    method Target {link} {
+        if {![dict exists $link ref]} {
+            return -code error -errorcode [dict get $link errorcode] [dict get $link message]
+        }
+        return [$view object [dict get $link ref]]
+    }
+
+    method Parts {name} {
+        lassign [::bigip::model::_field [info object class [self]] $name] id - - kind
+        return [dict map {part key} [::bigip::_adaptor object_parts $handle $ref $id $kind] {$view object $key}]
+    }
+
+    # The value of a field, in the form of its shape. An empty string is a field that is not set.
+    method Read {name args} {
+        lassign [::bigip::model::_field [info object class [self]] $name] id shape - - words
+        if {[llength $args] > ($shape in {links attachments})} {
+            set more [expr {$shape in {links attachments} ? " ?class?" : {}}]
+            return -code error -errorcode {TCL WRONGARGS} "wrong # args: should be \"[self] $name$more\""
+        }
+        switch -- $shape {
+            parts {return [my Parts $name]}
+            links - attachments {return [lmap link [my Links $name {*}$args] {my Target $link}]}
+            link - link-or-word {
+                foreach link [my Links $name] {return [my Target $link]}
+                if {$shape eq "link"} {return {}}
+            }
+        }
+        lassign [::bigip::_adaptor object_value $handle $ref $id] type value
+        if {$type eq {}} {return {}}
+        switch -- $shape {
+            integer - time {
+                if {$type eq "flag"} {return [expr {$value ? 1 : 0}]}
+                if {![string is entier -strict $value]} {my Misfit $id $value}
+                return $value
+            }
+            flag - switch {
+                if {$type eq "flag"} {return [expr {$value ? 1 : 0}]}
+                if {$shape eq "switch" && $value in $words} {return [expr {$value eq [lindex $words 0]}]}
+                return [expr {[string tolower $value] in {true yes enabled enable 1}}]
+            }
+            address {return [my Value $id ::bigip::IPAddress $value]}
+            endpoint {return [my Value $id ::bigip::Endpoint $value]}
+            network {return [my Value $id ::bigip::IPNetwork $value]}
+            monitors {
+                if {![dict exists $values $id] || ![info object isa object [dict get $values $id]]} {
+                    if {[catch {::bigip::_offline {} monitor_policy $value} policy]} {my Misfit $id $value}
+                    dict set values $id [my own ::bigip::MonitorPolicy $policy]
+                }
+                return [dict get $values $id]
+            }
+            texts - integers - addresses - networks {
+                if {$type eq "list"} {return $value}
+                return [expr {$value in {{} none} ? {} : [list $value]}]
+            }
+            link-or-word {return [expr {$value eq "none" ? {} : $value}]}
+            default {return $value}
         }
     }
-    switch -- $action {
-        set {
-            if {[llength $args] != 1} {
-                _argument "usage: $command $sub tx key value"
-            }
-            $tx set $key [list {*}$path $id] [_value $form [lindex $args 0]]
+
+    # An object of a value class, which this object owns.
+    method Value {id class text} {
+        if {![dict exists $values $id] || ![info object isa object [dict get $values $id]]} {
+            if {[catch {my own $class $text} value]} {my Misfit $id $text}
+            dict set values $id $value
         }
-        clear {
-            if {[llength $args]} {
-                _argument "usage: $command $sub tx key"
-            }
-            $tx clear $key [list {*}$path $id]
-        }
-        parts {
-            if {[llength $args] < 2} {
-                _argument "usage: $command $sub tx key name subcommand ?arg ...?"
-            }
-            set args [lassign $args name partSub]
-            if {![dict exists $edits $part]} {
-                auto_load $part
-            }
-            if {![dict exists $edits $part $partSub] || $partSub eq {}} {
-                _argument "$part has no subcommand $partSub"
-            }
-            tailcall ::bigip::model::_edit $part $partSub [list {*}$path $id $name] $tx $key {*}$args
-        }
+        return [dict get $values $id]
     }
-    return
+
+    method Misfit {id text} {
+        tailcall ::bigip::_adaptor object_misfit $ref $id $text
+    }
+
+    # The address and the port of a pool member, from its address or its name. It is empty if neither
+    # has an address.
+    method Endpoint {} {
+        if {![dict exists $values {}] || ![info object isa object [dict get $values {}]]} {
+            set found [::bigip::Endpoint of_member [my to_dict]]
+            if {$found eq {}} {return {}}
+            dict set values {} [my own ::bigip::Endpoint [$found text]]
+            $found destroy
+        }
+        return [dict get $values {}]
+    }
+
+    # True if a certificate and a key have the same public key. It is an error if the view cannot tell,
+    # for example because the key has a passphrase.
+    method Matches {key} {
+        if {![info object isa object $key] || ![info object isa typeof $key ::bigip::model::Object]} {
+            ::bigip::_invalid "matches takes the object of a key"
+        }
+        return [::bigip::_adaptor object_pair $handle $ref [[$key view] handle] [$key ref]]
+    }
 }

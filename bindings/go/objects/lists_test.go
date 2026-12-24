@@ -55,8 +55,13 @@ func TestAListHasTypedItems(t *testing.T) {
 	if len(allow) != 3 {
 		t.Fatalf("sshd permits %v", allow)
 	}
-	if network, ok := allow[1].Value(); !ok || network.Bits != 32 {
+	if network, ok := allow[1].Value(); !ok || network.Bits != 32 || network.String() != "192.0.2.5" {
 		t.Errorf("the second item is %v", allow[1])
+	}
+	for _, text := range []string{"10.0.0.1", "10.0.0.1/32", "10.1.2.3%5/8", "::1%2", "any", "any6%2", "::/0"} {
+		if network := must[model.Network](t)(model.ParseNetwork(text)); network.String() != text {
+			t.Errorf("%s became %s", text, network)
+		}
 	}
 	if text, ok := allow[2].Text(); !ok || text != "ALL" {
 		t.Errorf("the third item is %v", allow[2])

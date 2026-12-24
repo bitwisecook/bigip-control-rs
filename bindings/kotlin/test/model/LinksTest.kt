@@ -22,6 +22,7 @@ import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.model.Endpoint
 import io.github.bitwisecook.bigip.model.MonitorRule
 import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolMember
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl
@@ -117,7 +118,7 @@ suspend fun anEditTakesTypedValues(device: Device) {
     check(MonitorRule.atLeast(1, pool, pool).minimum == 1 && MonitorRule.all(pool).minimum == null)
     device.transaction {
         edit(pool) {
-            loadBalancingMode = "round-robin"
+            loadBalancingMode = ValueOrText.of(Pool.LoadBalancingMode.ROUND_ROBIN)
             serviceDownAction = Pool.ServiceDownAction.RESET
             members["web1:80"].ratio = 3
             members.remove("web2:80")

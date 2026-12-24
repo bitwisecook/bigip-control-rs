@@ -4,6 +4,7 @@
 //! A network with the route domain of BIG-IP.
 
 use std::fmt;
+use std::net::IpAddr;
 use std::str::FromStr;
 
 use bigip_object::{Address, Prefix};
@@ -15,6 +16,9 @@ pub struct Network {
     pub address: Address,
     /// The number of fixed bits.
     pub length: u8,
+    /// Whether the text has no length, as in `10.0.0.1` and `any`. BIG-IP keeps `10.0.0.1` and
+    /// `10.0.0.1/32` as two entries of a list, so they are not equal.
+    pub bare: bool,
 }
 
 impl Network {
@@ -50,12 +54,28 @@ impl FromStr for Network {
         Ok(Self {
             address,
             length: length.ok_or_else(bad)?,
+            bare: !text.contains('/'),
         })
     }
 }
 
 impl fmt::Display for Network {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let any = match self.address.ip {
+            IpAddr::V4(ip) if ip.is_unspecified() => "any",
+            IpAddr::V6(ip) if ip.is_unspecified() => "any6",
+            _ => "",
+        };
+        if self.bare && self.length == Prefix::single(self.address.ip).length {
+            return self.address.fmt(f);
+        }
+        if self.bare && self.length == 0 && !any.is_empty() {
+            f.write_str(any)?;
+            return self
+                .address
+                .route_domain
+                .map_or(Ok(()), |id| write!(f, "%{id}"));
+        }
         write!(f, "{}/{}", self.address, self.length)
     }
 }
@@ -65,13 +85,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_network_keeps_its_route_domain() {
-        for text in ["10.1.0.0/16", "10.1.2.3%5/8", "::/0", "2001:db8::%2/32"] {
+    fn a_network_keeps_its_text() {
+        for text in [
+            "10.1.0.0/16",
+            "10.1.2.3%5/8",
+            "::/0",
+            "2001:db8::%2/32",
+            "10.0.0.1",
+            "10.0.0.1%5",
+            "10.0.0.1/32",
+            "0.0.0.0",
+            "any",
+            "any6%2",
+        ] {
             let network: Network = text.parse().expect(text);
             assert_eq!(network.to_string(), text);
         }
-        assert_eq!("any".parse(), "0.0.0.0/0".parse::<Network>());
-        assert_eq!("10.0.0.1".parse(), "10.0.0.1/32".parse::<Network>());
+        let one: Network = "10.0.0.1".parse().expect("one address");
+        let same: Network = "10.0.0.1/32".parse().expect("the same address");
+        assert_eq!(one.prefix(), same.prefix());
+        assert_ne!(one, same);
         for text in ["", "10.0.0.0/33", "10.0.0.0/", "web/8"] {
             assert!(text.parse::<Network>().is_err(), "{text}");
         }
