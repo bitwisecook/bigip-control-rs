@@ -80,6 +80,7 @@ pub mod cycle;
 pub mod field;
 pub mod files;
 mod full_names;
+mod hidden;
 pub mod leaf;
 pub mod lock;
 mod new_secrets;
@@ -869,6 +870,8 @@ fn observe(
     for (name, state) in &mut observation.fields {
         if bigip_call::secret::is_secret(&input.kind.path(), name) {
             *state = sealed(state);
+        } else if let FieldState::Opaque(text) = state {
+            hidden::hide_text(&input.kind.path(), text);
         }
     }
     observation
@@ -1890,6 +1893,7 @@ fn assemble_with(
         .map(|native| native.input)
         .map(|mut input| {
             codec::rest::unfit_as_text(&mut input, schema());
+            hidden::hide(&mut input);
             input
         })
         .collect();
