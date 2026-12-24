@@ -3233,6 +3233,16 @@ impl CommitOutcome {
                 }
             }
         }
+        // The earlier actions of a rule can name an original.
+        let rules: std::collections::BTreeSet<_> = tx
+            .edits
+            .iter()
+            .filter(|edit| edit.key().kind.path().starts_with("ltm/policy"))
+            .map(|edit| edit.key().clone())
+            .collect();
+        for key in rules {
+            tx.push(Edit::AsNamed { key });
+        }
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }

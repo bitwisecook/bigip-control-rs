@@ -1478,6 +1478,7 @@ fn planned(
     let edits = crate::codec::listener::one_translation(&edits, baselines);
     let edits = crate::codec::node::with_parts(&edits, baselines);
     let edits = crate::codec::node::without_made(&edits, baselines);
+    let (edits, kept) = crate::copy::successor::keep_copies(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     let kinds: BTreeSet<&Kind> = edits.iter().map(|edit| &edit.key().kind).collect();
     let runtime = kinds
@@ -1504,7 +1505,9 @@ fn planned(
         crate::codec::ssl::repeat_tokens(&edits, &mut plan);
     }
     crate::new_secrets::refuse_missing(&mut plan, baselines);
-    let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    warnings.extend(kept.warnings);
+    plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
 }
 

@@ -711,6 +711,12 @@ facts = { class = "unsupported", advice = "never", template = "a copy of an acce
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.copy.kept"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.copy.shared"
 facts = { class = "invalid", advice = "never", template = "" }
 

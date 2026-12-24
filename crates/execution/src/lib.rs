@@ -1097,6 +1097,7 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::SwitchBack { key, copy } => {
             serde_json::json!({"op": "switch-back", "key": key_json(key), "copy": key_json(copy)})
         }
+        Edit::AsNamed { key } => serde_json::json!({"op": "as-named", "key": key_json(key)}),
         Edit::Activation { key, mode } => {
             serde_json::json!({"op": "activation", "key": key_json(key), "mode": mode.as_str()})
         }
@@ -1164,6 +1165,7 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
             key,
             copy: json_key(&value["copy"])?,
         },
+        "as-named" => Edit::AsNamed { key },
         "activation" => Edit::Activation {
             key,
             mode: bigip_planner::Activation::parse(value["mode"].as_str()?)?,

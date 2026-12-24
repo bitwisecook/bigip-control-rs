@@ -928,3 +928,71 @@ fn two_waf_policies_of_one_ltm_policy_go_into_one_draft() -> Result<(), Error> {
     assert_eq!(used(), [WAF, OTHER]);
     Ok(())
 }
+
+#[test]
+fn a_transaction_that_names_the_original_again_keeps_the_copy() -> Result<(), Error> {
+    let call = Call::new();
+    let rule = ObjectRef::new("ltm/policy", "/P/lp").part("ltm/policy/rules", "r1");
+    let actions = |name: &str, value: &str| {
+        format!("http-header insert name X-A value {value}\nasm enable policy {name}")
+    };
+    for (device, adaptor) in each_carrier()? {
+        let used = || device.ltm_policy_waf("/P/lp", "r1", "1").unwrap();
+        let start = |name: &str, value: &str, with_waf: bool| {
+            let mut tx = adaptor.device("east-a")?.transaction(None);
+            if with_waf {
+                tx.set(
+                    &ObjectRef::new("asm/policy", WAF),
+                    &["enforcement-mode"],
+                    Value::Text("transparent".into()),
+                );
+            }
+            tx.set(&rule, &["actions"], actions(name, value).as_str().into());
+            Ok::<_, Error>(tx)
+        };
+        assert!(start(WAF, "a", true)?.commit(&call)?.is_committed());
+        let copy = used();
+        assert_ne!(copy, WAF);
+
+        // The same transaction again, and the rule alone, write nothing.
+        for with_waf in [true, false] {
+            let commits = device.state().commits;
+            let preview = start(WAF, "a", with_waf)?.qualify(&call)?;
+            assert_eq!(preview.blockers, []);
+            let warnings: Vec<_> = preview.warnings.iter().map(|one| &*one.code).collect();
+            assert_eq!(warnings, ["bigip.copy.kept"]);
+            assert!(preview.warnings[0].message.contains(&copy));
+            assert_eq!(preview.units, []);
+            start(WAF, "a", with_waf)?.commit(&call)?;
+            assert_eq!((used(), device.state().commits), (copy.clone(), commits));
+        }
+
+        // Another change of the rule keeps the copy, and so does its revert.
+        let changed = start(WAF, "b", false)?.commit(&call)?;
+        assert_eq!(used(), copy);
+        assert!(changed.revert(&call)?.is_committed());
+        assert_eq!(used(), copy);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_revert_gives_a_rule_the_original_again() -> Result<(), Error> {
+    const COPY: &str = "/P/wp_g0123456789ab";
+    let call = Call::new();
+    let device = Device::default();
+    for (id, name) in [("wpid", WAF), ("wcid", COPY)] {
+        device.add_waf_policy_at(id, name, &json!({"enforcementMode": "blocking"}));
+    }
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let rule = ObjectRef::new("ltm/policy", "/P/lp").part("ltm/policy/rules", "r1");
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    let actions = format!("asm enable policy {COPY}");
+    tx.set(&rule, &["actions"], actions.as_str().into());
+    let outcome = tx.commit(&call)?;
+    let used = || device.ltm_policy_waf("/P/lp", "r1", "0");
+    assert_eq!(used().as_deref(), Some(COPY));
+    assert!(outcome.revert(&call)?.is_committed());
+    assert_eq!(used().as_deref(), Some(WAF));
+    Ok(())
+}
