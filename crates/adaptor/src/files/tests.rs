@@ -20,9 +20,12 @@ use super::serve::SourceUrl;
 use super::*;
 use crate::access::{Access, AccountRef, LoginShell, Partition};
 
+const SOCKET: &str = "/home/u/.gnupg/S.gpg-agent";
+
 /// The files of one fixture device, by path.
 #[derive(Default)]
 struct Disk {
+    /// Also the socket that an encrypted save leaves.
     files: Mutex<BTreeMap<String, Vec<u8>>>,
     /// The shell drops the last byte of each part it writes.
     corrupt: std::sync::atomic::AtomicBool,
@@ -207,6 +210,9 @@ impl TmshCarrier for Disk {
         match (words.next(), words.next(), words.next()) {
             (Some("save"), Some("sys"), Some("ucs")) => {
                 files.insert(words.next().unwrap().into(), b"ucs archive".to_vec());
+                if words.next() == Some("passphrase") {
+                    files.insert(SOCKET.into(), vec![]);
+                }
             }
             (Some("save"), Some("sys"), Some("config")) => {
                 let name = words.nth(1).unwrap();
@@ -542,7 +548,7 @@ fn a_partition_role_has_no_carrier() {
 
 #[test]
 fn a_file_name_never_names_a_folder() {
-    for name in ["", "../x", ".hidden", "a/b", "a b", &"x".repeat(129)] {
+    for name in ["", "../x", ".hidden", "-x", "a/b", "a b", &"x".repeat(129)] {
         assert_eq!(FileName::new(name).unwrap_err().code, "bigip.file.name");
     }
     assert!(FileName::new("ctrl-rs_1.ucs").is_ok());
@@ -591,10 +597,24 @@ fn an_artefact_states_its_command_and_its_limits() {
         capture(0, "port 443").plan().unwrap_err().code,
         "bigip.artefact.limits"
     );
-    assert_eq!(
-        capture(10, "port 443; rm -rf /").plan().unwrap_err().code,
-        "bigip.artefact.filter"
-    );
+    for filter in ["port 443; rm -rf /", "-w /shared/x", "port 1 -w /shared/x"] {
+        let refused = capture(10, filter).plan().unwrap_err();
+        assert_eq!(refused.code, "bigip.artefact.filter");
+    }
+    for interface in ["", "-w", "0.0 -w /shared/x"] {
+        let Artefact::Capture { name, .. } = capture(10, "port 443") else {
+            unreachable!()
+        };
+        let capture = Artefact::Capture {
+            name,
+            interface: interface.into(),
+            count: 10,
+            snaplen: 128,
+            seconds: 10,
+            filter: None,
+        };
+        assert_eq!(capture.plan().unwrap_err().code, "bigip.artefact.filter");
+    }
     assert_eq!(
         capture(10, "host 192.0.2.5 and port 443")
             .plan()
@@ -700,7 +720,7 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
 
     // A line break would start a second command, and the device refuses the
     // other characters.
-    for text in ["a\nb", "a'b", "a\"b", "a$b", "a\\b"] {
+    for text in ["a\nb", "a'b", "a\"b", "a$b", "a\\b", "a`b", " ab", "ab "] {
         let broken = |_: &bigip_call::secret::SecretLookup| {
             Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from(text))))
         };
@@ -715,8 +735,14 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
         )
         .unwrap_err();
         assert_eq!(refused.code, "bigip.artefact.passphrase");
+        assert!(!format!("{refused:?}").contains(text));
         assert_eq!(disk.inputs.lock().unwrap().len(), sent);
     }
+    let shell = ShellRequest::new("tmsh -q").input("dummy pass").secret();
+    assert_eq!(
+        format!("{shell:?}"),
+        "ShellRequest { command: \"tmsh -q\", secret: true, .. }"
+    );
     // A refusal that repeats the line does not show the passphrase.
     let refusing = |artefact: &Artefact| {
         let carrier = Arc::new(Echo);
@@ -735,8 +761,51 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
 }
 
 #[test]
+fn an_encrypted_save_removes_only_the_socket_that_it_left() {
+    let call = Call::default();
+    let admin = admin_tmsh();
+    let resolver = |_: &bigip_call::secret::SecretLookup| {
+        Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from("dummy pass"))))
+    };
+    let ucs = Artefact::Ucs {
+        name: FileName::new("c.ucs").unwrap(),
+        passphrase: Some(SecretToken::new("ucs-pass").unwrap()),
+    };
+    // The socket before the save, whether there is a shell, and the socket after.
+    for (before, shell, after) in [
+        (false, true, false),
+        (true, true, true),
+        (false, false, true),
+    ] {
+        let disk = Arc::new(Disk::default());
+        if before {
+            disk.files.lock().unwrap().insert(SOCKET.into(), vec![]);
+        }
+        let mut transfer = Transfer::new(&admin).with_sftp(disk.clone(), &admin);
+        transfer = if shell {
+            transfer.with_shell(disk.clone(), &admin)
+        } else {
+            transfer.with_rest(disk.clone(), &admin)
+        };
+        let tmsh = disk.clone();
+        let made =
+            artefact::make(&call, &ucs, tmsh, &transfer, &admin, Some(&resolver), true).unwrap();
+        assert_eq!(made.warnings, [""; 0]);
+        assert_eq!(disk.files.lock().unwrap().contains_key(SOCKET), after);
+    }
+    for (account, socket) in [
+        ("root", Some("/root/.gnupg/S.gpg-agent")),
+        ("ops.1", Some("/home/ops.1/.gnupg/S.gpg-agent")),
+        ("../etc", None),
+        ("", None),
+    ] {
+        assert_eq!(agent_socket(account).as_deref(), socket);
+    }
+}
+
+#[test]
 fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
-    const SOCKET: &str = "tar: home/admin/.gnupg/S.gpg-agent: socket ignored\n";
+    const IGNORED: &str = "tar: home/admin/.gnupg/S.gpg-agent: socket ignored\n";
     let call = Call::default();
     let admin = admin_bash();
     let resolver = |_: &bigip_call::secret::SecretLookup| {
@@ -791,7 +860,7 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
     assert!(files.is_empty() && sent == 0, "nothing is made");
     assert!(run("true", false, "", true, None).0.is_ok());
 
-    let (made, files, _) = run("false", true, SOCKET, true, None);
+    let (made, files, _) = run("false", true, IGNORED, true, None);
     assert_eq!(made.unwrap().warnings, [""; 0]);
     assert_eq!(files, ["/var/local/ucs/a.ucs"]);
     let (made, ..) = run("true", false, "gpg: a new line\n", true, None);

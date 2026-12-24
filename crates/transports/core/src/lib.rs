@@ -314,7 +314,7 @@ pub trait TmshReadCarrier: Send + Sync {
 }
 
 /// One command line for the shell of the device.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ShellRequest {
     /// The command line, for `bash -c`.
     pub command: String,
@@ -324,6 +324,16 @@ pub struct ShellRequest {
     /// The input holds a secret. A carrier that would put the input in a
     /// command line refuses the request before it sends it.
     pub secret: bool,
+}
+
+impl fmt::Debug for ShellRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ShellRequest")
+            .field("command", &self.command)
+            .field("secret", &self.secret)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ShellRequest {
