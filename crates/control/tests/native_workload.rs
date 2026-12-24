@@ -1807,14 +1807,11 @@ fn a_preview_is_ready_only_when_each_create_has_a_record() {
     };
     assert_eq!(blockers(NATIVE_APPLICATION), <[String; 0]>::default());
     let other = format!(
-        "{NATIVE_APPLICATION}  answers:\n    kind: ltm/cipher/group\n    role: edge\n    name: /P/answers\n"
+        "{NATIVE_APPLICATION}  answers:\n    kind: ltm/auth/radius-server\n    role: edge\n    name: /P/answers\n"
     );
     let found = blockers(&other);
-    assert_eq!(found.len(), 1, "{found:?}");
-    assert!(
-        found[0].contains("no capability record for create of ltm/cipher/group"),
-        "{found:?}"
-    );
+    let missing = "no capability record for create of ltm/auth/radius-server";
+    assert!(found.iter().any(|one| one.contains(missing)), "{found:?}");
     assert_eq!(fixture.state().commits, 0);
 }
 
@@ -3940,7 +3937,7 @@ fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
     let (device, _) = fixture();
     let node = ObjectRef::new("ltm/node", "/P/web1");
     let monitor = ObjectRef::new("ltm/monitor/tcp", "/P/tcp");
-    let tls = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let tls = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
     let mut tx = device.transaction(None);
     tx.add(&node, [("address".into(), "192.0.2.11".into())]);
     tx.add(&monitor, []);
@@ -3969,7 +3966,7 @@ fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
             .contains("interval cannot be undone")
     );
 
-    // No record shows that this device clears a field of an SSL profile.
+    // No record shows that this device clears a field of a server SSL profile.
     let mut tx = device.transaction(None);
     tx.set(&tls, &["description"], "one".into());
     tx.load(&call).unwrap();

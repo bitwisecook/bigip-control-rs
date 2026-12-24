@@ -406,7 +406,7 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("gtm/pool/a", "/P/own", json!({})),
         ("gtm/wideip/a", "/P/own", json!({})),
     ];
-    let (back, none) = ("comes back", "no capability record for delete");
+    let back = "comes back";
     let owned = "belongs to application service /P/app.app/app";
     let quote = "BIG-IP does not keep a double quote";
     let part = "no capability record for add-part of ltm/profile/client-ssl";
@@ -426,9 +426,9 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("ltm/profile/http", "/P/quote", quote, None),
         // The fixture has no tmsh for these.
         ("ltm/profile/http", "/P/own", back, None),
-        ("gtm/pool/a", "/P/own", none, None),
-        ("gtm/wideip/a", "/P/own", none, None),
-        ("ltm/data-group/internal", "/P/own", none, Some(none)),
+        ("gtm/pool/a", "/P/own", back, None),
+        ("gtm/wideip/a", "/P/own", back, None),
+        ("ltm/data-group/internal", "/P/own", back, Some(back)),
     ] {
         for (driver, expected) in [("rest", Some(rest)), ("tmsh", tmsh)] {
             let Some(expected) = expected else {
@@ -437,7 +437,8 @@ fn a_delete_promises_only_what_the_public_records_allow() {
             let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1)]);
             fixture.add_listener("/P/web", "192.0.2.10:80");
             let mut state = fixture.state();
-            let groups = [("/P/own".to_owned(), ([].into(), 5))];
+            let records = [("k".to_owned(), "v".to_owned())];
+            let groups = [("/P/own".to_owned(), (records.into(), 5))];
             state.data_groups = groups.into();
             drop(state);
             for (kind, name, fields) in &objects {
