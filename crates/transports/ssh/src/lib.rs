@@ -804,7 +804,10 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::Connect { source, .. } => format!("{error}: {source}"),
         _ => error.to_string(),
     };
-    let problem = Problem::new(class, code, message);
+    let mut problem = Problem::new(class, code, message);
+    if let SshError::Connect { source, .. } | SshError::Io(source) = error {
+        problem = problem.os_error(source.kind());
+    }
     if sent {
         problem.delivered(Delivery::MaybeDelivered)
     } else {
@@ -1323,7 +1326,8 @@ mod tests {
         let dir = TempDir::new();
         // Port 9 of this host takes no connection, and no name ends in
         // `.invalid`.
-        for authority in ["127.0.0.1:9", "bigip.invalid"] {
+        let refused = Some("ECONNREFUSED");
+        for (authority, os_error) in [("127.0.0.1:9", refused), ("bigip.invalid", None)] {
             let password = |_: &Call, _: &str, _: &str| Ok("fixture".into());
             let slot = CredentialSlot::with(Arc::new(password));
             let ssh = Ssh::new(authority, "admin", dir.known_hosts(), slot).unwrap();
@@ -1342,6 +1346,7 @@ mod tests {
                 assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
                 assert_eq!(problem.code, "bigip.transport.not-sent");
                 assert_eq!(problem.delivery, Delivery::NotSent);
+                assert_eq!(problem.native.os_error.as_deref(), os_error);
                 assert!(problem.message.starts_with("cannot connect to "));
                 let (_, reason) = problem.message.split_once(": ").unwrap();
                 assert_ne!(reason, "");
