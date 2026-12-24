@@ -30,6 +30,28 @@ pub fn has_parent(object: &Observation) -> bool {
     text(&object.field(PARENT)).is_some()
 }
 
+/// Each of these fields of a profile that can follow its parent now, because both
+/// have the same value. BIG-IP does not show which value is the own one of the
+/// profile, and it makes a value that a write gives an own one. A monitor takes
+/// the values of its parent only at its create.
+#[must_use]
+pub fn followed<'f>(
+    child: &Observation,
+    parent: Option<&Observation>,
+    fields: impl IntoIterator<Item = &'f str>,
+) -> Vec<&'f str> {
+    if !child.key.kind.path().starts_with("ltm/profile/") || !has_parent(child) {
+        return vec![];
+    }
+    let same = |name: &str| {
+        parent.is_none_or(|parent| text(&child.field(name)) == text(&parent.field(name)))
+    };
+    let fields = fields.into_iter();
+    fields
+        .filter(|name| !matches!(*name, PARENT | OWN) && same(name))
+        .collect()
+}
+
 /// The value of a field as text. `none`, an empty list and a field that is not
 /// set are no value.
 fn text(state: &FieldState) -> Option<String> {
@@ -154,6 +176,15 @@ mod tests {
             ],
         );
         assert_eq!(super::parent(&child).unwrap(), parent.key);
+        let names = [
+            "description",
+            "lws-width",
+            "server-agent-name",
+            "via-request",
+        ];
+        assert_eq!(followed(&child, Some(&parent), names), ["via-request"]);
+        assert_eq!(followed(&child, None, names), names[1..]);
+        assert_eq!(followed(&profile("/P/x", &[]), None, names), [""; 0]);
         let created = BTreeMap::from([("server-agent-name".into(), "own".into())]);
         assert!(can_inherit(&child, &created));
         let found = inherited(&child, &parent, &created, None);
