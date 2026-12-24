@@ -19,7 +19,7 @@ use super::runtime::{ReadKind, is, refused, to_kind};
 /// An object of a kind that the program finds out when it runs, such as the
 /// target of a link that can have more than one kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct Any<'v>(Object<'v>);
+pub struct Any<'v>(pub(crate) Object<'v>);
 
 impl<'v> Any<'v> {
     /// The kind, such as `ltm/profile/tcp`.
@@ -173,12 +173,7 @@ impl<'v, T: Target<'v>> Links<'v, T> {
     }
 
     fn states(&self) -> Vec<Result<Object<'v>, LinkError>> {
-        let Some(link) = self.through else {
-            return self.object.link_states(self.field).collect();
-        };
-        let kind = Kind::new(&format!("{}/{}", self.object.kind().path(), self.field));
-        let parts = self.object.parts().filter(|part| *part.kind() == kind);
-        parts.map(|part| part.link(link)).collect()
+        states(self.object, self.field, self.through)
     }
 
     /// Each target.
@@ -221,9 +216,23 @@ impl<'v, T: Target<'v>> Links<'v, T> {
     }
 }
 
+/// The links of a field, or the link `through` of each part of the field.
+pub(crate) fn states<'v>(
+    object: Object<'v>,
+    field: &str,
+    through: Option<&str>,
+) -> Vec<Result<Object<'v>, LinkError>> {
+    let Some(link) = through else {
+        return object.link_states(field).collect();
+    };
+    let kind = Kind::new(&format!("{}/{field}", object.kind().path()));
+    let parts = object.parts().filter(|part| *part.kind() == kind);
+    parts.map(|part| part.link(link)).collect()
+}
+
 /// Whether the target of a broken link can have a kind. It cannot if the load
 /// read that kind, or the object of that kind and name, and did not find it.
-fn can_be(view: &View, error: &LinkError, kind: &str) -> bool {
+pub(crate) fn can_be(view: &View, error: &LinkError, kind: &str) -> bool {
     let kind = Kind::new(kind);
     let absent = error.target.as_deref().is_some_and(|name| {
         let found = view.observation(&ObjectRef::new(kind.as_str(), name));

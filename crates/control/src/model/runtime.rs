@@ -17,10 +17,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{
-    Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, UnreadReason, Value, View,
+    Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, Value, View,
 };
 
+use super::dynamic;
 use super::link::{Links, MonitorRule, OrKeyword, Target, User, broken, users};
+use super::network::Network;
 use crate::blocking::Transaction;
 
 /// What a program can do with the objects of a kind.
@@ -83,25 +85,14 @@ pub(crate) fn is(kind: &Kind, id: &str) -> bool {
 ///
 /// # Errors
 /// The problem of the source, if it refused the kind, or
-/// `bigip.view.not-loaded` if the load did not read the kind.
+/// `bigip.view.not-loaded` if the load did not read the kind. The parts of an
+/// object, such as the members of a pool, are on the object.
 pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, Error> {
-    let kind = Kind::new(T::KIND);
-    if let Some(refusal) = view.refusal(&kind) {
-        return Err(refused(&kind, refusal).into());
-    }
-    let found: BTreeMap<_, _> = view
-        .objects()
-        .filter(|object| *object.kind() == kind)
+    let found = dynamic::objects(view, T::KIND)?;
+    Ok(found
+        .into_iter()
         .filter_map(|object| Some((object.name()?, T::of(object))))
-        .collect();
-    if found.is_empty() && !view.has_read(&kind) {
-        return Err(not_loaded(
-            T::KIND,
-            "objects",
-            "the load did not read all of them",
-        ));
-    }
-    Ok(found)
+        .collect())
 }
 
 /// The problem of the source for a kind that it refused to read.
@@ -144,7 +135,7 @@ fn wrong_kind(wanted: &str, found: &Kind) -> Error {
     Problem::new(Class::Invalid, "bigip.view.kind", text).into()
 }
 
-fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
+pub(crate) fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
     let text = format!("{kind} {field}: {why}; load it with device.load or device.extend");
     Problem::new(Class::Invalid, "bigip.view.not-loaded", text).into()
 }
@@ -168,19 +159,11 @@ pub struct Fields<'v>(pub(crate) Object<'v>);
 
 impl<'v> Fields<'v> {
     fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
-        let Some(observation) = self.0.observation() else {
-            let kind = self.0.kind().path();
-            return Err(not_loaded(&kind, field, "the load did not read it"));
-        };
-        Ok(bigip_adaptor::field::value(observation, field)?)
+        dynamic::value(self.0, field)
     }
 
     pub fn state(self, field: &str) -> FieldState {
-        self.0
-            .observation()
-            .map_or(FieldState::Unread(UnreadReason::NotRequested), |found| {
-                found.field(field)
-            })
+        dynamic::state(self.0, field)
     }
 
     pub fn users(self) -> Vec<User<'v>> {
@@ -308,6 +291,14 @@ impl<'v> Fields<'v> {
     pub fn address(self, field: &str) -> Result<Option<Address>, Error> {
         self.convert(field, |value| match value {
             Value::Address(address) => Some(*address),
+            Value::Text(text) => text.parse().ok(),
+            _ => None,
+        })
+    }
+
+    pub fn network(self, field: &str) -> Result<Option<Network>, Error> {
+        self.convert(field, |value| match value {
+            Value::Address(address) => address.to_string().parse().ok(),
             Value::Text(text) => text.parse().ok(),
             _ => None,
         })
@@ -446,7 +437,7 @@ macro_rules! read_kind {
     ($(#[$doc:meta])* $name:ident, $kind:literal, $access:ident) => {
         $(#[$doc])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-        pub struct $name<'v>($crate::model::runtime::Fields<'v>);
+        pub struct $name<'v>(pub(crate) $crate::model::runtime::Fields<'v>);
 
         impl<'v> $crate::model::runtime::ReadKind<'v> for $name<'v> {
             const KIND: &'static str = $kind;

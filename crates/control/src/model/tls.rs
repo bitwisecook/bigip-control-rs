@@ -3,9 +3,9 @@
 
 //! The comparison of a certificate with a key.
 
-use bigip_call::{Class, Error, Problem};
-use bigip_object::Observation;
+use bigip_call::Error;
 
+use super::dynamic;
 use super::sys::{FileSslCert, FileSslKey};
 
 impl FileSslCert<'_> {
@@ -16,14 +16,6 @@ impl FileSslCert<'_> {
     /// The source does not give one of the two public keys, or the key has a
     /// passphrase. The answer is never a false `no`.
     pub fn matches(&self, key: &FileSslKey<'_>) -> Result<bool, Error> {
-        let missing = |object: &dyn std::fmt::Display| {
-            let text = format!("{object}: the load did not read it");
-            Problem::new(Class::Invalid, "bigip.view.not-loaded", text)
-        };
-        let certificate: &Observation = self
-            .observation()
-            .ok_or_else(|| missing(self.object_ref()))?;
-        let key = key.observation().ok_or_else(|| missing(key.object_ref()))?;
-        Ok(bigip_adaptor::tls::is_pair(certificate, key)?)
+        dynamic::is_pair(self.0.0, key.0.0)
     }
 }

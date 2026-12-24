@@ -9,7 +9,7 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module, Shape};
 
 use crate::Files;
 
@@ -75,9 +75,11 @@ fn index_file(interface: &Interface) -> String {
          //! value never looks empty. A value that does not fit the field gives\n\
          //! `bigip.view.not-recognised`.\n\n",
     );
-    out.push_str("mod link;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n");
+    out.push_str(
+        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n\n",
+    );
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
-    out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\n");
+    out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\npub use network::Network;\n");
     out.push_str(
         "pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};\n\n",
     );
@@ -154,19 +156,6 @@ fn reference(module: &Module, kind: &Kind, suffix: &str) -> (String, Option<Stri
     }
 }
 
-/// The unit of a field that holds a point in time.
-const SINCE_1970: &str = "seconds since 1970";
-
-/// The type of the words of a field that accepts no other value.
-fn words_type(module: &Module, kind: &Kind, field: &Field) -> Option<String> {
-    if !field.words.closed || field.words.switch().is_some() {
-        return None;
-    }
-    let name = names_of(&format!("{}/{}", kind.id, field.label));
-    let taken = module.kinds.iter().any(|kind| kind.class(RS) == name);
-    Some(if taken { format!("{name}Word") } else { name })
-}
-
 /// The class name of a path, as a kind of that path has it.
 fn names_of(path: &str) -> String {
     bigip_control_generator::class_name(RS, path)
@@ -198,26 +187,29 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
         call: format!("{call}(\"{id}\")"),
         feature: None,
     };
-    let words = &field.words;
-    match field.form {
-        Form::Integer if field.unit.as_deref() == Some(SINCE_1970) => plain("SystemTime", "time"),
-        Form::Integer if !words.known.is_empty() => plain("OrKeyword<'v, i64>", "integer_or"),
-        Form::Integer => plain("i64", "integer"),
-        Form::Flag => plain("bool", "flag"),
-        Form::Address => plain("Address", "address"),
-        Form::Endpoint => plain("Endpoint", "endpoint"),
-        Form::Monitors => plain("MonitorRule<'v>", "monitors"),
-        Form::Link => {
+    match field.shape() {
+        Shape::Time => plain("SystemTime", "time"),
+        Shape::IntegerOrWord => plain("OrKeyword<'v, i64>", "integer_or"),
+        Shape::Integer => plain("i64", "integer"),
+        Shape::Flag | Shape::Switch(..) => plain("bool", "flag"),
+        Shape::Address => plain("Address", "address"),
+        Shape::Endpoint => plain("Endpoint", "endpoint"),
+        Shape::Monitors => plain("MonitorRule<'v>", "monitors"),
+        Shape::Link => {
             let (target, feature) = target(interface, module, field);
-            let other = words.known.iter().any(|word| **word != *"none");
-            let read = if other {
-                plain(&format!("OrKeyword<'v, {target}>"), "link_or")
-            } else {
-                plain(&target, "link")
-            };
-            Read { feature, ..read }
+            Read {
+                feature,
+                ..plain(&target, "link")
+            }
         }
-        Form::Links => {
+        Shape::LinkOrWord => {
+            let (target, feature) = target(interface, module, field);
+            Read {
+                feature,
+                ..plain(&format!("OrKeyword<'v, {target}>"), "link_or")
+            }
+        }
+        Shape::Links => {
             let (target, feature) = target(interface, module, field);
             Read {
                 result: format!("Links<'v, {target}>"),
@@ -225,28 +217,26 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
                 feature,
             }
         }
-        Form::Text if words.switch().is_some() => plain("bool", "flag"),
-        Form::Text if words.closed => match words_type(module, kind, field) {
+        Shape::Words => match module.words_class(RS, kind, field) {
             Some(name) => plain(&name, "word"),
             None => plain("Cow<'v, str>", "text"),
         },
-        Form::Parts | Form::Text | Form::Network | Form::Code | Form::Structure => {
-            plain("Cow<'v, str>", "text")
-        }
+        Shape::Network => plain("Network", "network"),
+        Shape::Attachments | Shape::Parts | Shape::Text => plain("Cow<'v, str>", "text"),
     }
 }
 
 /// The argument of a setter of a form, and the value that it gives.
 fn write(module: &Module, kind: &Kind, field: &Field) -> (String, String) {
-    if let Some((on, off)) = field.words.switch() {
+    if let Shape::Switch(on, off) = field.shape() {
         let value = format!("Value::Text(if value {{ \"{on}\" }} else {{ \"{off}\" }}.into())");
         return ("value: bool".into(), value);
     }
-    if let Some(name) = words_type(module, kind, field) {
+    if let Some(name) = module.words_class(RS, kind, field) {
         let argument = format!("value: impl Into<{name}>");
         return (argument, "Value::Text(value.into().as_str().into())".into());
     }
-    if field.form == Form::Integer && !field.words.known.is_empty() {
+    if field.shape() == Shape::IntegerOrWord {
         let argument = "value: impl Into<OrKeyword<'s, i64>>".into();
         return (argument, "number_or_word(value.into())".into());
     }
@@ -260,17 +250,15 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
         Form::Flag => ("value: bool", "Value::Flag(value)"),
         Form::Address => ("value: Address", "Value::Address(value)"),
         Form::Endpoint => ("value: Endpoint", "Value::Endpoint(value)"),
+        Form::Network => ("value: Network", "Value::Text(value.to_string().into())"),
         Form::Link => ("path: &str", "link(path)"),
         Form::Links => (
             "paths: impl IntoIterator<Item = impl AsRef<str>>",
             "links(paths)",
         ),
-        Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => ("value: impl Into<Box<str>>", "Value::Text(value.into())"),
+        Form::Parts | Form::Text | Form::Monitors | Form::Code | Form::Structure => {
+            ("value: impl Into<Box<str>>", "Value::Text(value.into())")
+        }
     }
 }
 
@@ -291,7 +279,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
         "use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};\n",
     );
     out.push_str(
-        "use super::{Address, Any, Endpoint, Links, MonitorRule, OrKeyword, PartsEdit};\n",
+        "use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};\n",
     );
     for kind in &module.kinds {
         out.push('\n');
@@ -394,7 +382,7 @@ fn read_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
                 field.id
             );
         }
-        if let Some(name) = words_type(module, kind, field) {
+        if let Some(name) = module.words_class(RS, kind, field) {
             words_of(&mut words, &name, kind, field);
         }
     }
