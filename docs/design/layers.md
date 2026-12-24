@@ -1184,7 +1184,7 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
   - A revert of a switch to a copy gives traffic back to the object that it used before, and `current` names that object again. The copy stays, without traffic. The fields that the run changed have their earlier values in the original, or get them again before the switch. When a later change has replaced the copy, the revert stops with `bigip.revert.copy`: revert the later run first.
   - For a WAF policy, a copy is the default, so this applies after the first change of an attached policy. A program that repeats a change by the old name gets an empty plan while the values are equal, and the blocker when it asks for a new value. It then uses the name that the blocker gives, which is also the record `current` of the generations.
   - The store and the apply run after admission, in the phase `in place` before the switch, and they have an effect on traffic.
-  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it.
+  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it. A stage of an estate with the policy `revert` runs that inverse when a participant refuses after the decision. An abort before the decision does not run it.
 
 Neither is always right, so the choice is a qualified strategy, with its costs in the preview. A copy changes the native name that the users see. Thus a copy needs:
 
@@ -1321,6 +1321,7 @@ on the caller. The draft closure runs synchronously.
 **A participant that refuses after the decision.** Its lock was stolen, or the device changed. The estate is then partly switched. The release policy decides:
 
 - `revert`, the default: the coordinator switches back each participant that committed, the last switch first. The first one that does not go back stops the rest, because a participant can need what an earlier one gives. A switch back is cheap, because the old objects are still on each device.
+  - A participant that did not switch can have a change [in place](#each-kind-in-the-switch) from before its switch. The coordinator undoes it first, with the same inverse as for a run that committed: the last participant first, and the last unit first. This includes the participants after the one that refused.
 - `hold`: the coordinator keeps the switched participants and reports the others for a decision.
 - `retry`: the coordinator prepares the refused participant again and switches it.
 

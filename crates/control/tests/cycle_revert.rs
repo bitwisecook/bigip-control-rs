@@ -728,22 +728,15 @@ fn a_stage_of_two_devices_changes_both_policies_or_switches_the_first_one_back()
         if let Err(error) = &result {
             assert_eq!(
                 error.problem().message,
-                format!(
-                    "west-a refused after the decision; policy revert; west-a keeps the changes from before its switch: {}",
-                    ObjectRef::new("apm/policy/policy-item", ENTRY)
-                )
+                "west-a refused after the decision; policy revert; no device keeps the change"
             );
         }
         for (name, device) in names.iter().zip(&devices) {
             let used = device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
             let caption = caption_of(device);
-            // The access profile changes in place, before the switch. The device
-            // that refuses its switch keeps that change.
-            let expected = if refuse && *name == "east-a" {
-                "Start"
-            } else {
-                "Begin"
-            };
+            // The access profile changes in place, before the switch, so the
+            // device that refuses its switch gets the old value again.
+            let expected = if refuse { "Start" } else { "Begin" };
             assert_eq!((used == WAF, &*caption), (refuse, expected), "{name}");
         }
     }

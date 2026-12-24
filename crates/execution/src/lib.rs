@@ -1804,8 +1804,7 @@ impl<'a> Executor<'a> {
                 .device(self.appliance.authority())
         };
         if let Some(source) = request.strip_prefix("revert-") {
-            let Some(source) = earlier(source)?.filter(|run| run.state == RunState::Committed)
-            else {
+            let Some(source) = earlier(source)?.filter(|run| run.state.is_final()) else {
                 return Ok(None);
             };
             let Some(writes) = self.appliance.writes() else {
@@ -1814,7 +1813,7 @@ impl<'a> Executor<'a> {
             let changed = bigip_adaptor::port::overtaken(
                 writes.source.as_ref(),
                 call,
-                &units(&source)?,
+                &source.in_effect()?,
                 &source.places(),
                 fresh,
             )?;
