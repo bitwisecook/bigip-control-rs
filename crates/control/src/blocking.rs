@@ -3249,7 +3249,7 @@ fn reverted_before(run: &bigip_execution::RunRecord) -> String {
             )
         }
         _ => format!(
-            "an earlier revert, {id}, was refused by the device, which is different now: change it back with a new transaction"
+            "an earlier revert, {id}, was refused by the device, and a part of it can have an effect: change back the rest with a new transaction"
         ),
     }
 }

@@ -239,6 +239,36 @@ fn a_revert_that_another_writer_stopped_can_run_again() {
     }
 }
 
+/// Another object uses the pool, so the device refuses its delete. A new revert goes
+/// to the device again.
+#[test]
+fn a_revert_that_the_device_refused_can_run_again() {
+    const IN_USE: &str = "01070265:3: The Pool (/P/new) cannot be deleted because it is in use.";
+    let call = Call::new();
+    for (driver, method, path) in [
+        ("rest", "PATCH", "/mgmt/tm/transaction/"),
+        ("tmsh", "TMSH", "submit"),
+    ] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        let pool = ObjectRef::new("ltm/pool", "/P/new");
+        let mut tx = device.transaction(None);
+        tx.add(&pool, []);
+        let made = tx.commit(&call).unwrap();
+        for _ in 0..2 {
+            fixture.fault_at(method, path, Point::Reply(400, IN_USE));
+            let refused = made.revert(&call).unwrap_err();
+            assert!(
+                matches!(refused, Error::Refused(_)),
+                "{driver}: {refused:?}"
+            );
+            assert!(fixture.state().pools.contains_key("/P/new"), "{driver}");
+        }
+        assert!(made.revert(&call).unwrap().is_committed(), "{driver}");
+        assert!(!fixture.state().pools.contains_key("/P/new"), "{driver}");
+    }
+}
+
 /// A profile of the lab as a GET gives it, and the persistence of a virtual server.
 #[test]
 fn the_lists_and_blocks_of_rest_come_back() {

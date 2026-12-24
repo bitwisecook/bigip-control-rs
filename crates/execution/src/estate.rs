@@ -121,6 +121,9 @@ pub struct RetryIntent {
     pub forbid_irreversible: bool,
     /// The maximum time the replacement may hold before its switch.
     pub hold_limit: std::time::Duration,
+    /// The digest of the reviewed settings of each object, without its revision.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub settings: BTreeMap<String, String>,
 }
 
 /// One participant: a device and its virtual transaction.
