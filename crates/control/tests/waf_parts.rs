@@ -1644,6 +1644,13 @@ fn a_field_of_the_create_does_not_change_later() {
             let refused = tx.commit(&Call::new()).unwrap_err();
             assert_eq!(refused.problem().code, "bigip.units.field", "{carrier}");
             assert!(refused.problem().message.contains("is-allowed"));
+            tx.load(&Call::new()).unwrap();
+            assert_eq!(
+                tx.preview().blockers.len(),
+                1,
+                "{:?}",
+                tx.preview().blockers
+            );
         }
         assert_eq!(device.state().log.iter().filter(bulk).count(), sent);
     }

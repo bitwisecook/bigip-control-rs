@@ -251,6 +251,16 @@ fn urls(on: &Value) -> Vec<Detail> {
             Some(json!(false)),
         ),
         (
+            "urlIsReferrer",
+            vec![("flowsToThisUrlCheck", on.clone())],
+            Some(json!(false)),
+        ),
+        (
+            "canChangeDomainCookie",
+            vec![("urlIsReferrer", on.clone())],
+            Some(json!(false)),
+        ),
+        (
             "allowRenderingInFrames",
             vec![framed.clone()],
             Some(json!("never")),

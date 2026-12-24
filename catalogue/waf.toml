@@ -885,6 +885,18 @@ rest = "isEntryPoint"
 display = "Entry point"
 
 [[kind.field]]
+name = "is-referrer"
+form = "flag"
+rest = "urlIsReferrer"
+display = "URL is a referrer"
+
+[[kind.field]]
+name = "can-change-domain-cookie"
+form = "flag"
+rest = "canChangeDomainCookie"
+display = "URL can change the domain cookie"
+
+[[kind.field]]
 name = "dynamic-flows"
 form = "text"
 rest = "dynamicFlows"

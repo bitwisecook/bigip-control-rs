@@ -178,11 +178,9 @@ controls = [
 verdict = "unclear"
 page = "pl_object_details"
 controls = [
-  "cookie_change",
   "app_id",
   "check_flow",
   "flag",
-  "is_referer",
   "override_methods_row_'+getSafeTextForHtml(method_name)+'",
 ]
 

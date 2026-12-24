@@ -219,7 +219,10 @@ fn of_url(field: &str) -> Vec<Switch> {
         "wildcard-includes-slash" | "metachars-check" | "positional-parameters" => vec![wildcard],
         "metachar-overrides" => vec![wildcard, Switch::new("metachars-check", true)],
         _ if field == flows => vec![Switch::new("type", "explicit")],
-        "is-entry-point" => vec![Switch::new(flows, true)],
+        "is-entry-point" | "is-referrer" => vec![Switch::new(flows, true)],
+        "can-change-domain-cookie" => {
+            vec![Switch::new(flows, true), Switch::new("is-referrer", true)]
+        }
         _ if field == frames => vec![protected],
         "rendering-in-frames-only-from" => vec![protected, Switch::new(frames, "only-from")],
         "method-overrides" => vec![Switch::new("override-methods", true)],

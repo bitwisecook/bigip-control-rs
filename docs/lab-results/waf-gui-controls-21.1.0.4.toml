@@ -3676,3 +3676,23 @@ build = "21.1.0.4-0.0.3"
 page = "pl_param_details"
 control = "key_input_type"
 field = "asm/policy/parameter#value-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/cookie_change"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "cookie_change"
+field = "asm/policy/url#can-change-domain-cookie"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/is_referer"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "is_referer"
+field = "asm/policy/url#is-referrer"
