@@ -420,6 +420,12 @@ facts = { to = ["pem/profile/subscriber-mgmt"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "pem/policy#rules"
+facts = { to = ["pem/policy/rules"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "pem/policy#status"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -596,6 +602,12 @@ part = "rest"
 record = "member"
 id = "pem/policy/rules#dtos-tethering/tethering-detect"
 facts = { name = "tetheringDetect" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "pem/policy/rules#flow-info-filters"
+facts = { to = ["pem/policy/rules/flow-info-filters"], form = "parts" }
 
 [[record]]
 part = "model"

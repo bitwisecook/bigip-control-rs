@@ -4596,8 +4596,20 @@ facts = { name = "type" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/anti-fraud/profile#users"
+facts = { to = ["security/anti-fraud/profile/users"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/anti-fraud/profile#whitelist-custom-alerts"
 facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/profile/users#modes"
+facts = { to = ["security/anti-fraud/profile/users/modes"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -8838,6 +8850,12 @@ facts = { name = "vlans" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/dos/profile#application"
+facts = { to = ["security/dos/profile/application"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/dos/profile#creation-time"
 facts = { form = "text", unstated = "unread" }
 
@@ -8874,6 +8892,12 @@ facts = { name = "customSignatures" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/dos/profile#dos-network"
+facts = { to = ["security/dos/profile/dos-network"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/dos/profile#http-whitelist"
 facts = { to = ["net/address-list", "security/firewall/address-list"], form = "link" }
 
@@ -8900,6 +8924,18 @@ part = "rest"
 record = "field"
 id = "security/dos/profile#modify-user"
 facts = { name = "modifyUser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#protocol-dns"
+facts = { to = ["security/dos/profile/protocol-dns"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/profile#protocol-sip"
+facts = { to = ["security/dos/profile/protocol-sip"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -12324,6 +12360,12 @@ facts = { to = ["security/firewall/policy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/firewall/management-ip-rules#rules"
+facts = { to = ["security/firewall/management-ip-rules/rules"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/firewall/management-ip-rules/rules#action"
 facts = { keywords = ["accept", "accept-decisively", "drop", "reject"] }
 
@@ -13056,6 +13098,54 @@ facts = { name = "identity" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/policy/rules#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/policy/rules#source/identity/user-groups"
 facts = { form = "blocks", key = "name" }
 
@@ -13376,6 +13466,12 @@ part = "rest"
 record = "member"
 id = "security/firewall/port-misuse-policy#rules/port"
 facts = { name = "port" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/rule-list#rules"
+facts = { to = ["security/firewall/rule-list/rules"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -13812,6 +13908,90 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/firewall/rule-list/rules#source/identity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity"
+facts = { name = "identity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups"
+facts = { name = "userGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/user-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/firewall/rule-list/rules#source/identity/user-lists"
 facts = { form = "links", to = ["security/firewall/user-list"] }
 
@@ -13820,6 +14000,30 @@ part = "rest"
 record = "member"
 id = "security/firewall/rule-list/rules#source/identity/user-lists"
 facts = { name = "userLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users"
+facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/firewall/rule-list/rules#source/identity/users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -15149,6 +15353,12 @@ facts = { name = "antifraud" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "security/log/profile#application"
+facts = { to = ["security/log/profile/application"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "security/log/profile#auto-discovery"
 facts = { form = "block" }
@@ -16433,6 +16643,12 @@ facts = { name = "logPublisher" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "security/log/profile#network"
+facts = { to = ["security/log/profile/network"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "security/log/profile#packet-filter"
 facts = { form = "block" }
@@ -16506,6 +16722,12 @@ facts = { name = "logPublisher" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/log/profile#protocol-dns"
+facts = { to = ["security/log/profile/protocol-dns"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/log/profile#protocol-dns-dos-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
 
@@ -16544,6 +16766,12 @@ part = "rest"
 record = "member"
 id = "security/log/profile#protocol-inspection/log-publisher"
 facts = { name = "logPublisher" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/log/profile#protocol-sip"
+facts = { to = ["security/log/profile/protocol-sip"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -17978,6 +18206,12 @@ part = "model"
 record = "field"
 id = "security/nat/destination-translation#type"
 facts = { keywords = ["static-nat", "static-pat"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/nat/policy#rules"
+facts = { to = ["security/nat/policy/rules"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -22338,6 +22572,12 @@ facts = { name = "log" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/ssh/profile#auth-info"
+facts = { to = ["security/ssh/profile/auth-info"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/ssh/profile#lang-env-tolerance"
 facts = { form = "text", keywords = ["any", "common", "default-value", "none"], closed = true, unstated = "unread" }
 
@@ -22346,6 +22586,12 @@ part = "rest"
 record = "field"
 id = "security/ssh/profile#lang-env-tolerance"
 facts = { name = "langEnvTolerance" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/ssh/profile#rules"
+facts = { to = ["security/ssh/profile/rules"], form = "parts" }
 
 [[record]]
 part = "model"

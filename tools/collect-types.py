@@ -372,6 +372,8 @@ def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
 PLACEHOLDER = re.compile(r"_(spec|aspect|name)$")
 # The name that a page has for a property of another name.
 RENAMED = {"dslite_tunnel": "dslite"}
+# The adaptor reads the entries of these with code of its own.
+OWN_READER = re.compile(r"ltm/policy[#/]|ltm/virtual#profiles$|gtm/(server|pool/\w+)#")
 INTEGER_OR_WORD = {"integer", "word", "switch", "any"}
 
 
@@ -758,7 +760,11 @@ def main() -> None:
         rest = ours.get("rest") or rests.get(place, camel(name))
         if known.get("reviewed") == "true":
             block = facts if facts["form"] in ("block", "blocks") else None
-            facts = changed(known, facts) if ours.get("reviewed") and not block else {}
+            facts = (
+                changed(place, known, facts)
+                if ours.get("reviewed") and not block
+                else {}
+            )
             # The form of a reviewed field is in the pack that reviews it.
             facts.pop("form", None)
             if not block and not facts:
@@ -771,7 +777,7 @@ def main() -> None:
             if not (known or block or ours.get("reviewed")) and kind in reviewed:
                 left.append(place)
                 continue
-            facts = {} if block else changed(known, facts)
+            facts = {} if block else changed(place, known, facts)
             # The kinds in type-facts.tsv win over the one in F5's REST reference.
             if known.get("to") and ours.get("to"):
                 facts["to"] = ours["to"]
@@ -828,12 +834,19 @@ def main() -> None:
     print(f"left for a review\t\t{len(left)}")
 
 
-def changed(known: dict[str, str], facts: dict) -> dict:
+def changed(place: str, known: dict[str, str], facts: dict) -> dict:
     """The facts that add to those of the catalogue. Two that disagree stop its
     build, so a fact there stays."""
     if not known:
         return dict(facts)
     form = known.get("form", "text")
+    if (
+        form == "structure"
+        and not OWN_READER.match(place)
+        and facts["form"] in {"parts", "links", "list"}
+    ):
+        # The REST tables of F5 give only that the reply is an array.
+        form = "text"
     if form not in ("text", facts["form"]):
         return {}
     new = {

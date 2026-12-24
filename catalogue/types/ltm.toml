@@ -9264,6 +9264,12 @@ facts = { to = ["ltm/policy-strategy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/policy-strategy#operands"
+facts = { to = ["ltm/policy-strategy/operands"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/policy-strategy#strategy"
 facts = { keywords = ["first-match", "all-match", "best-match"] }
 
@@ -9480,6 +9486,18 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/pool/members#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/pool/members#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/pool/members#metadata/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -9488,6 +9506,18 @@ part = "rest"
 record = "member"
 id = "ltm/pool/members#metadata/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/pool/members#metadata/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/pool/members#metadata/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -9548,6 +9578,12 @@ part = "rest"
 record = "field"
 id = "ltm/profile/aimcp#description"
 facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/analytics#alerts"
+facts = { to = ["ltm/profile/analytics/alerts"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -9806,6 +9842,12 @@ part = "rest"
 record = "field"
 id = "ltm/profile/analytics#subnets-for-stat-collection"
 facts = { name = "subnetsForStatCollection" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/analytics#traffic-capture"
+facts = { to = ["ltm/profile/analytics/traffic-capture"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -15197,6 +15239,12 @@ facts = { keywords = ["false", "true"], closed = true }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ltm/profile/rewrite#uri-rules"
+facts = { to = ["ltm/profile/rewrite/uri-rules"], form = "parts" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ltm/profile/rewrite/uri-rules#client"
 facts = { form = "block" }
@@ -18168,6 +18216,18 @@ facts = { to = ["cm/traffic-group"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#destination"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#destination/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18180,6 +18240,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#destination/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#destination/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18188,6 +18260,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-active#destination/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#destination/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#destination/fqdns"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/fqdns"
+facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
@@ -18204,6 +18300,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#destination/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#destination/geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/geo"
+facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#destination/geo/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18212,6 +18332,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-active#destination/geo/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#destination/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18228,6 +18360,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#destination/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#destination/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18240,6 +18384,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#destination/ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#icmp"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#icmp"
+facts = { name = "icmp" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#icmp/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18248,6 +18416,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-active#icmp/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#icmp/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#icmp/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18276,6 +18456,18 @@ facts = { to = ["net/service-policy"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#source"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source"
+facts = { name = "source" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#source/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18288,6 +18480,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#source/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#source/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18296,6 +18500,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-active#source/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/fqdns"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/fqdns"
+facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
@@ -18312,6 +18540,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#source/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/geo"
+facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#source/geo/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18320,6 +18572,126 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-active#source/geo/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/geo/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity"
+facts = { name = "identity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/user-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/user-groups"
+facts = { name = "userGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/user-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/user-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/users"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/users"
+facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/identity/users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18336,6 +18708,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-active#source/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-active#source/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18344,6 +18728,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-active#source/ports/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-active#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-active#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18366,6 +18762,18 @@ facts = { to = ["ltm/virtual"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#destination/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18378,6 +18786,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#destination/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18386,6 +18806,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#destination/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/fqdns"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/fqdns"
+facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
@@ -18402,6 +18846,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/geo"
+facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#destination/geo/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18410,6 +18878,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#destination/geo/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18426,6 +18906,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#destination/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18438,6 +18930,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#destination/ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#icmp"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#icmp"
+facts = { name = "icmp" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#icmp/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18446,6 +18962,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#icmp/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#icmp/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#icmp/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18474,6 +19002,18 @@ facts = { to = ["net/service-policy"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source"
+facts = { name = "source" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18486,6 +19026,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18494,6 +19046,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/fqdns"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/fqdns"
+facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
@@ -18510,6 +19086,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/geo"
+facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/geo/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18518,6 +19118,126 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/geo/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/geo/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity"
+facts = { name = "identity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/user-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/user-groups"
+facts = { name = "userGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/user-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/user-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/users"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/users"
+facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/identity/users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18534,6 +19254,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18542,6 +19274,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-enforced-policy-rules#source/ports/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-enforced-policy-rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18564,6 +19308,18 @@ facts = { to = ["ltm/virtual"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#destination/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18576,6 +19332,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#destination/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18584,6 +19352,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#destination/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/fqdns"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/fqdns"
+facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
@@ -18600,6 +19392,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/geo"
+facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#destination/geo/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18608,6 +19424,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#destination/geo/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/geo/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18624,6 +19452,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#destination/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18636,6 +19476,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#destination/ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#icmp"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#icmp"
+facts = { name = "icmp" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#icmp/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18644,6 +19508,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#icmp/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#icmp/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#icmp/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18672,6 +19548,18 @@ facts = { to = ["net/service-policy"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source"
+facts = { name = "source" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18684,6 +19572,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18692,6 +19592,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/fqdns"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/fqdns"
+facts = { name = "fqdns" }
 
 [[record]]
 part = "model"
@@ -18708,6 +19632,30 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/fqdns/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/fqdns/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/geo"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/geo"
+facts = { name = "geo" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/geo/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18716,6 +19664,126 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/geo/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/geo/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/geo/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity"
+facts = { name = "identity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscriber-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscriber-groups"
+facts = { name = "subscriberGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscriber-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscriber-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscribers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscribers"
+facts = { name = "subscribers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscribers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/subscribers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/user-groups"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/user-groups"
+facts = { name = "userGroups" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/user-groups/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/user-groups/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/users"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/users"
+facts = { name = "users" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/users/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/identity/users/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18732,6 +19800,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18740,6 +19820,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/fw-staged-policy-rules#source/ports/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/fw-staged-policy-rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18762,6 +19854,18 @@ facts = { to = ["ltm/virtual"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/security-nat-rules#destination"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination"
+facts = { name = "destination" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/security-nat-rules#destination/address-lists"
 facts = { form = "links", to = ["net/address-list", "security/firewall/address-list"] }
 
@@ -18770,6 +19874,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/security-nat-rules#destination/address-lists"
 facts = { name = "addressLists" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination/addresses"
+facts = { name = "addresses" }
 
 [[record]]
 part = "model"
@@ -18786,6 +19902,18 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/security-nat-rules#destination/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination/addresses/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/security-nat-rules#destination/port-lists"
 facts = { form = "links", to = ["net/port-list", "security/firewall/port-list"] }
 
@@ -18798,6 +19926,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/security-nat-rules#destination/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/security-nat-rules#destination/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18806,6 +19946,30 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/security-nat-rules#destination/ports/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#destination/ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source"
+facts = { name = "source" }
 
 [[record]]
 part = "model"
@@ -18822,6 +19986,18 @@ facts = { name = "addressLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/security-nat-rules#source/addresses"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source/addresses"
+facts = { name = "addresses" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/security-nat-rules#source/addresses/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18830,6 +20006,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/security-nat-rules#source/addresses/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source/addresses/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source/addresses/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18846,6 +20034,18 @@ facts = { name = "portLists" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual/security-nat-rules#source/ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source/ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual/security-nat-rules#source/ports/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -18854,6 +20054,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/security-nat-rules#source/ports/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source/ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#source/ports/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -18866,3 +20078,15 @@ part = "rest"
 record = "member"
 id = "ltm/virtual/security-nat-rules#source/vlans"
 facts = { name = "vlans" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual/security-nat-rules#translation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual/security-nat-rules#translation"
+facts = { name = "translation" }
