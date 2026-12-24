@@ -28,6 +28,7 @@ use bigip_control_generator::{Interface, Language};
 mod c;
 mod c_documents;
 mod cpp;
+mod cpp_documents;
 mod go;
 mod java;
 mod js;
@@ -71,6 +72,7 @@ fn documents(language: Language, interface: &Interface) -> Result<Files, String>
         Language::JavaScript => js_documents::files(interface),
         Language::Python => python_documents::files(interface),
         Language::C => c_documents::files(),
+        Language::Cpp => cpp_documents::files(interface),
         _ => return Err(format!("no documents for {}", language.as_str())),
     })
 }

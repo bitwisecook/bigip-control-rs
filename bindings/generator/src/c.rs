@@ -58,6 +58,8 @@ pub(crate) fn files(interface: &Interface) -> Files {
 /// Documentation in a C comment, on one line.
 pub(crate) fn line_doc(text: &str) -> String {
     text.replace("``", "`")
+        // `ltm/monitor/*` would start a comment in the comment.
+        .replace("/*`", "/<type>`")
         .replace("*/", "*\\/")
         .split_whitespace()
         .collect::<Vec<_>>()

@@ -1012,7 +1012,7 @@ mod tests {
                 let beside = match (document.others(class), document.native(class)) {
                     (Some(Sort::Object(_)), Native::None) => "objects",
                     (Some(_), Native::None) => "entries",
-                    (None, Native::Object) => "object",
+                    (None, Native::Object(_)) => "object",
                     (None, Native::View) => "view",
                     _ => "node",
                 };

@@ -268,7 +268,11 @@ public:
     /** True for a block of a class, such as `object.is<as3::Pool>()`. */
     template <typename Class>
     bool is() const noexcept {
-        return std::is_same_v<Class, Object> || bigip_document_model_is(block_, Class::class_id);
+        if constexpr (std::is_same_v<Class, Object>) {
+            return true;
+        } else {
+            return bigip_document_model_is(block_, Class::class_id);
+        }
     }
     /** The block with the type of its class, or std::nullopt if it has another class. */
     template <typename Class>
@@ -309,6 +313,12 @@ protected:
         if (!found) detail::misfit(block_, name);
         return *std::move(found);
     }
+    /** The first native object that the block sets. */
+    template <typename Kind>
+    Kind native_() const;
+    std::vector<model::Object> natives_() const;
+    View native_view_() const;
+    std::optional<model::Object> native_at_(const View &view, std::size_t index) const;
 
     detail::Shared document_;
     const bigip_block *block_;
@@ -567,27 +577,40 @@ private:
     detail::Shared document_;
 };
 
-namespace detail {
-/** The view of the native objects of a document of the Declarative API. */
-inline View native_view(const Shared &document) {
-    const auto *view = bigip_document_native_view(document.get());
-    if (!view) ::bigip::detail::throw_argument("only a whole document of the Declarative API has native objects");
-    return ::bigip::detail::Handles::view({document, view});
+inline View Object::native_view_() const {
+    const bigip_view *view = nullptr;
+    detail::control_call([&](bigip_error **error) {
+        view = bigip_document_native_view(document_.get(), error);
+        return *error ? BIGIP_FAILED : BIGIP_SUCCEEDED;
+    });
+    // The document has the view, so the view keeps the document.
+    return ::bigip::detail::Handles::view({document_, view});
 }
 
-/** The native object of a resource. */
-inline model::Object native_object(const Shared &document, const bigip_block *block) {
-    constexpr std::string_view resources = "/resources/";
-    const std::string_view path = block->path;
-    if (path.substr(0, resources.size()) != resources) native_view(nullptr);
-    const auto view = native_view(document);
-    const auto index = std::strtoul(block->path + resources.size(), nullptr, 10);
+inline std::optional<model::Object> Object::native_at_(const View &view, std::size_t index) const {
+    using ::bigip::detail::Handles;
     const bigip_key *key = nullptr;
-    control_call([&](bigip_error **error) {
-        return bigip_view_declared(bigip_document_native_view(document.get()), index, &key, error);
+    detail::control_call([&](bigip_error **error) {
+        return bigip_view_document_object(Handles::of(view), block_->native, index, &key, error);
     });
-    return model::Object(view, ::bigip::detail::Handles::at(view, key));
+    return key ? std::optional(model::Object(view, Handles::at(view, key))) : std::nullopt;
 }
+
+inline std::vector<model::Object> Object::natives_() const {
+    const auto view = native_view_();
+    std::vector<model::Object> found;
+    while (const auto one = native_at_(view, found.size())) found.push_back(*one);
+    return found;
+}
+
+template <typename Kind>
+Kind Object::native_() const {
+    const auto found = native_at_(native_view_(), 0).value();
+    if constexpr (std::is_same_v<Kind, model::Object>) {
+        return found;
+    } else {
+        return found.template as<Kind>().value();
+    }
 }
 
 }
