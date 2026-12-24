@@ -84,6 +84,28 @@ fn configured(object: &Observation) -> Observation {
     object
 }
 
+/// The stored forms are from 21.1.0.4.
+#[test]
+fn the_data_of_a_record_with_quotation_marks_is_the_same_from_each_source() {
+    let key = ObjectRef::new("ltm/data-group/internal", "/P/d");
+    let text = "ltm data-group internal /P/d {\n    records {\n        \"k \\\"1\\\"\" {\n            data \"a \\\"b\\\" c\"\n        }\n    }\n    type string\n}\n";
+    let reply = json!({
+        "fullPath": "/P/d",
+        "type": "string",
+        "records": [{"name": "k \"1\"", "data": "a \\\"b\\\" c"}],
+    });
+    let path = "/mgmt/tm/ltm/data-group/internal/~P~d".to_owned();
+    let rest = RestCodec::new(Replies(BTreeMap::from([(path, reply)])));
+    let saved = ArchiveCodec::new(Arc::new(Bytes::new("bigip.conf", text.as_bytes().to_vec())));
+    for source in [Bound::Codec(Arc::new(rest)), Bound::Codec(Arc::new(saved))] {
+        let view = load(&Call::new(), "east-a", &source, &Read::key(key.clone())).unwrap();
+        let group = view.observation(&key).unwrap();
+        let record = group.parts.values().next().unwrap();
+        assert_eq!(record.key.name.as_deref(), Some("k \"1\""));
+        assert_eq!(record.field("data").value(), Some(&"a \"b\" c".into()));
+    }
+}
+
 /// `description "a "b" c"` can be more than one value, so the pool is unread.
 /// The rest of the file is not.
 #[test]

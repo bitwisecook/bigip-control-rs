@@ -342,9 +342,15 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     if !complete {
         return;
     }
+    // Without a clear end of a value, the entries stay one text.
+    let settings: Option<Vec<_>> = blocks
+        .iter()
+        .map(|block| tmsh::clear_settings(&block.body))
+        .collect();
+    let Some(settings) = settings else { return };
     let known = crate::schema().get(kind);
-    let entries = blocks.iter().map(|block| {
-        let name = tmsh::unquote(block.header.trim());
+    let entries = blocks.iter().zip(settings).map(|(block, settings)| {
+        let name = unescape(tmsh::unquote(block.header.trim()));
         let mut part = if matches!(field, "members" | "policies" | "pools" | "profiles")
             && !name.starts_with('/')
         {
@@ -353,9 +359,9 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
                 &format!("{}/{name}", folder.trim_end_matches('/')),
             )
         } else {
-            Input::new(kind.clone(), name)
+            Input::new(kind.clone(), &name)
         };
-        for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
+        for tmsh::Setting { key, value } in settings {
             let flag = known.and_then(|known| {
                 known.fields.iter().find_map(|field| {
                     let (opposite, _) = field.opposite.as_ref()?;
