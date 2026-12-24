@@ -81,6 +81,11 @@ pub(crate) fn tmsh_setting(kind: &Kind, name: &str, change: &Change) -> Option<S
         ("persist", Value::Text(text)) if kind.path() == "ltm/virtual" && text.starts_with('{') => {
             Some(format!("{name} replace-all-with {text}"))
         }
+        ("allow" | "exclude" | "require", Value::List(names))
+            if kind.path() == "ltm/cipher/group" && !names.is_empty() =>
+        {
+            Some(format!("{name} replace-all-with {{ {} }}", words(names)))
+        }
         _ if !is_http(kind) => None,
         ("fallback-status-codes" | "response-headers-permitted", Value::List(names))
             if !names.is_empty() =>

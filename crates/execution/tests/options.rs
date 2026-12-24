@@ -204,6 +204,41 @@ fn no_monitor_on_a_node_is_set_and_given_back() {
 }
 
 #[test]
+fn a_cipher_group_is_made_changed_and_given_back_with_its_rules() {
+    let key = ObjectRef::new("ltm/cipher/group", "/P/group");
+    let rules = |names: &[&str]| Value::List(names.iter().map(|n| Value::from(*n)).collect());
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let what = codec.name;
+        let fields = [
+            ("allow", rules(&["/P/one", "/P/two"])),
+            ("exclude", rules(&["/P/three"])),
+        ];
+        let (units, blockers) = plan(codec, add(&key, &fields));
+        assert_eq!(blockers, [], "{what}");
+        send(codec, &units, "create");
+        let rules_of = || {
+            let group = stored(&device, &key);
+            [group["allow"].clone(), group["exclude"].clone()]
+        };
+        let made = rules_of();
+        for edit in [
+            set_in(&key, "allow", &rules(&["/P/three"])),
+            Edit::Delete { key: key.clone() },
+        ] {
+            let (units, blockers) = plan(codec, edit);
+            assert_eq!(blockers, [], "{what}");
+            assert!(!units.is_empty(), "{what}");
+            send(codec, &units, "change");
+            send(codec, &inverse(codec, &units, &key), "revert");
+            assert_eq!(rules_of(), made, "{what}");
+        }
+        let groups = &mut device.state().gtm;
+        groups.get_mut("ltm/cipher/group").unwrap().clear();
+    }
+}
+
+#[test]
 fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
     round(
         "ltm/rule",
