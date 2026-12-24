@@ -974,6 +974,15 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         }))
     }
 
+    fn waf_sync_groups(
+        &self,
+        call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
+        let command = device_groups::GROUPS;
+        let listed = self.command(call, command, crate::steps::TMSH_READ.class)?;
+        device_groups::waf_sync(&listed).map(Some)
+    }
+
     /// A list without `all-properties` has only these fields.
     fn own_fields(
         &self,

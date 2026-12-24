@@ -272,6 +272,9 @@ pub struct State {
     pub monitors: BTreeMap<String, Monitor>,
     /// True if the exchange says that it protects secrets.
     pub verified: bool,
+    /// The `asm-sync` of the device group of a pair. Without a pair, the device has
+    /// only its trust group.
+    pub asm_sync: Option<&'static str>,
     /// What a read shows for a password.
     pub shown: Shown,
     /// True if the device refuses a password, and repeats it in its message.
@@ -1931,6 +1934,15 @@ impl State {
         reply(200, &json!({"transId": id, "state": "COMPLETED"}))
     }
 
+    /// The device groups, each with its `asm-sync`.
+    fn device_groups(&self) -> Vec<(&'static str, &'static str)> {
+        let pair = self.asm_sync.map(|sync| ("pair", sync));
+        [("device_trust_group", "disabled")]
+            .into_iter()
+            .chain(pair)
+            .collect()
+    }
+
     /// Lists the internal data groups by name.
     fn list_data_groups(&self) -> HttpReply {
         let items: Vec<Value> = self
@@ -2170,6 +2182,13 @@ impl State {
             ("GET", r) if self.replies.contains_key(r) => reply(200, &self.replies[r]),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/snatpool/") => no_snat_pool(r),
             ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
+            ("GET", "/mgmt/tm/cm/device-group") => {
+                let groups = self.device_groups().into_iter();
+                let items: Vec<_> = groups
+                    .map(|(name, sync)| json!({"fullPath": format!("/Common/{name}"), "asmSync": sync}))
+                    .collect();
+                reply(200, &json!({ "items": items }))
+            }
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
@@ -2551,7 +2570,14 @@ fn shown(stdout: String) -> TmshReply {
 }
 
 /// The answer to a command that does not need the state of the device.
-fn fixed_answer(command: &str) -> Option<String> {
+fn fixed_answer(state: &State, command: &str) -> Option<String> {
+    if command.contains("list /cm device-group") {
+        let groups = state.device_groups().into_iter();
+        let shown = groups.map(|(name, sync)| {
+            format!("cm device-group Common/{name} {{\n    asm-sync {sync}\n    devices none\n}}\n")
+        });
+        return Some(shown.collect());
+    }
     if let Some((_, name)) = command.split_once("list sys folder /") {
         let name = name.split(' ').next().unwrap_or_default();
         return Some(format!(
@@ -2831,7 +2857,7 @@ impl Device {
         if let Some(reply) = self.state().firewall.tmsh(&command) {
             return reply;
         }
-        if let Some(text) = fixed_answer(&command) {
+        if let Some(text) = fixed_answer(&self.state(), &command) {
             return shown(text);
         }
         if let Some(name) = command.strip_prefix("delete ltm policy ") {
