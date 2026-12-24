@@ -6,6 +6,7 @@
 import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
+import type { KindName } from "../model/_catalogue.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
 import type { Workloads } from "../workload/workload.mjs";
 import { native, path, unwrap, wait } from "./call.mjs";
@@ -13,7 +14,7 @@ import type { Start } from "./call.mjs";
 import { claimsOf, heldOf } from "./claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "./claim.mjs";
 import { argumentError } from "./errors.mjs";
-import type { DeviceHandle, RawClaim, RawDraft, RawView, ViewHandle } from "./host.mjs";
+import type { DeviceHandle, RawClaim, RawDraft, RawKey, RawView, ViewHandle } from "./host.mjs";
 import { keyFrom, keysOf } from "./key.mjs";
 import type { Key } from "./key.mjs";
 import type { StoredPreview } from "./preview.mjs";
@@ -34,7 +35,7 @@ export interface LoadScope {
 
 /** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
 export type LoadOptions = LoadScope & (
-  | { kind: string; keys?: undefined }
+  | { kind: KindName; keys?: undefined }
   | { keys: Iterable<Key>; kind?: undefined }
 );
 
@@ -53,7 +54,7 @@ export const calls = {
     return (sync, call) =>
       native().deviceLoad(sync, call, device, kind ?? null, names, path(follow ?? []), whole === true);
   },
-  statistics(device: DeviceHandle, view: View, kind: string): Start<string> {
+  statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
     const handle = handleOf(view, "statistics takes");
     return (sync, call) => native().deviceStatistics(sync, call, device, handle, kind);
   },
@@ -82,8 +83,8 @@ export const names = {
   relinquish: ["owner", "actor", "approval"],
 };
 
-export const keyOn = (device: DeviceHandle, kind: string, path: string): Key =>
-  keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])));
+export const keyOn = <K extends KindName>(device: DeviceHandle, kind: K, path: string): Key<K> =>
+  keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])) as RawKey & { readonly kind: K });
 
 export function newTransaction(device: DeviceHandle, options: TransactionOptions | undefined): RawDraft {
   const { requestId, owner } = optionsOf(options, ["requestId", "owner"]);
@@ -118,7 +119,7 @@ export class Device {
   }
 
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
-  key(kind: string, path: string): Key { return keyOn(this.#handle, kind, path); }
+  key<K extends KindName>(kind: K, path: string): Key<K> { return keyOn(this.#handle, kind, path); }
 
   /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
   get baseline(): Baseline { return baselineOf(this.#handle); }
@@ -132,7 +133,7 @@ export class Device {
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
-  async statistics(view: View, kind: string, options?: WaitOptions): Promise<Statistics> {
+  async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {
     return wait(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
   }
 

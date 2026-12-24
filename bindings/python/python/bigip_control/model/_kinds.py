@@ -342,7 +342,7 @@ class MonitorRule:
 
 @dataclass(frozen=True, slots=True)
 class User:
-    """An object that uses another one."""
+    """An object that uses another one, and the field that has the link."""
 
     object: Object
     """The object with the link. The user of a certificate is an entry of a
@@ -466,7 +466,8 @@ class Object(_Holder):
     def __repr__(self) -> str:
         module = type(self).__module__.rpartition(".")[2]
         shown = f"{module}.{type(self).__name__}" if self.KIND else self._node.kind
-        return f"<{shown} {self.name}>"
+        parent = self.parent
+        return f"<{shown} {self.name}>" if parent is None else f"<{shown} {self.name} of {parent.name}>"
 
 
 class Certificate(Object):

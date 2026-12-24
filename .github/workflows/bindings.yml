@@ -308,6 +308,10 @@ jobs:
           node bindings/js/examples/adaptor/monitor_policy.mts > "$RUNNER_TEMP/ts-monitor.log"
           cmp "$RUNNER_TEMP/js-monitor.log" "$RUNNER_TEMP/ts-monitor.log"
           grep -Fxq 'at_least 1' "$RUNNER_TEMP/ts-monitor.log"
+          node bindings/js/examples/adaptor/certificate_path.mjs fixtures/tls-path/backup.ucs /Shop/checkout > "$RUNNER_TEMP/js-path.log"
+          node bindings/js/examples/adaptor/certificate_path.mts fixtures/tls-path/backup.ucs /Shop/checkout > "$RUNNER_TEMP/ts-path.log"
+          cmp "$RUNNER_TEMP/js-path.log" "$RUNNER_TEMP/ts-path.log"
+          grep -Fxq 'the pair matches' "$RUNNER_TEMP/ts-path.log"
       - name: Check estate, statistics and HTTPS requests on Node 22 and 26
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
@@ -374,16 +378,16 @@ jobs:
           python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/pool_members.mjs
           python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/adaptor/pool_members.mts
           python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/pool_members.mts
-          python bindings/tests/test_rest_monitor_timing.py -- node bindings/js/examples/adaptor/monitor_timing.mjs
+          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- node bindings/js/examples/adaptor/monitor_timing.mjs
           python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mjs
           python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/monitor_timing.mjs
+          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/monitor_timing.mjs
           python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/virtual_configuration.mjs
           python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py -- node bindings/js/examples/adaptor/monitor_timing.mts
+          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- node bindings/js/examples/adaptor/monitor_timing.mts
           python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mts
           python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mts /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/monitor_timing.mts
+          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/monitor_timing.mts
           python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/virtual_configuration.mts
           python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@22.24.0 -- node bindings/js/examples/adaptor/virtual_configuration.mts /Tenant/App/checkout --tmsh
           python bindings/tests/test_rest_manual.py --language JavaScript -- node bindings/js/examples/driver/inspect_rest.mjs

@@ -16,14 +16,14 @@ export interface KeyRecord {
 }
 
 /** The key of a record from the library. */
-export let keyFrom: (raw: RawKey) => Key;
+export let keyFrom: <K extends string>(raw: RawKey & { readonly kind: K }) => Key<K>;
 
 /**
  * The key of an object: its kind in catalogue form, such as `ltm/pool`, and its full name. The key of a part also has
- * the key of its object.
+ * the key of its object. The type has the kind, so a function can take only a `Key<"ltm/pool">`.
  */
-export class Key {
-  readonly #kind: string;
+export class Key<K extends string = string> {
+  readonly #kind: K;
   readonly #name: string;
   readonly #parent: Key | null;
 
@@ -31,7 +31,7 @@ export class Key {
     keyFrom = ({ kind, name, parent }) => new Key(made, kind, name as string, parent ? keyFrom(parent) : null);
   }
 
-  private constructor(token: typeof made, kind: string, name: string, parent: Key | null) {
+  private constructor(token: typeof made, kind: K, name: string, parent: Key | null) {
     onlyLibrary(token, "use device.key(kind, path) to make a key");
     this.#kind = kind;
     this.#name = name;
@@ -43,7 +43,7 @@ export class Key {
   static isKey(value: unknown): value is Key { return value !== null && typeof value === "object" && #kind in value; }
 
   /** Catalogue kind, such as `ltm/pool`. */
-  get kind(): string { return this.#kind; }
+  get kind(): K { return this.#kind; }
   /** Full name, such as `/Common/web`. */
   get name(): string { return this.#name; }
   /** The key of the object that has a part, or null for a key of no part. */
@@ -52,7 +52,9 @@ export class Key {
    * The key of a part, such as a member of a pool: `ltm/pool/members` and `/Common/web1:80`. `tx.add` and `tx.delete`
    * take it. No I/O.
    */
-  part(kind: string, name: string): Key { return new Key(made, String(kind), String(name), this); }
+  part<P extends `${K}/${string}`>(kind: P, name: string): Key<P> {
+    return new Key(made, String(kind) as P, String(name), this);
+  }
   /** True if the other key names the same object, or the same part of the same object. */
   equals(other: unknown): boolean { return Key.isKey(other) && lookupName(other) === lookupName(this); }
   toString(): string { return `${this.#kind} ${this.#name}`; }

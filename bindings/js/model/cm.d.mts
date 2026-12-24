@@ -15,7 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `cm`. Access: refer.
  */
-export class Cm extends $kinds.KindObject {
+export class Cm extends $kinds.KindObject<"cm"> {
   static readonly KIND: "cm";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +25,7 @@ export class Cm extends $kinds.KindObject {
  *
  * Kind `cm/add-to-trust`. Access: read.
  */
-export class AddToTrust extends $kinds.KindObject {
+export class AddToTrust extends $kinds.KindObject<"cm/add-to-trust"> {
   static readonly KIND: "cm/add-to-trust";
   static readonly ACCESS: "read";
   /** ca-device. */
@@ -38,10 +38,14 @@ export class AddToTrust extends $kinds.KindObject {
   get md5Fingerprint(): string | null;
   /** non-ca-device. */
   get nonCaDevice(): boolean | null;
-  /** password. */
-  get password(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** port. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** serial. */
   get serial(): string | null;
   /** sha1-fingerprint. */
@@ -57,7 +61,7 @@ export class AddToTrust extends $kinds.KindObject {
  *
  * Kind `cm/cert`. Access: read.
  */
-export class Cert extends $kinds.KindObject {
+export class Cert extends $kinds.KindObject<"cm/cert"> {
   static readonly KIND: "cm/cert";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -65,7 +69,7 @@ export class Cert extends $kinds.KindObject {
   /** cache-path. */
   get cachePath(): string | null;
   /** certificate-key-size. */
-  get certificateKeySize(): bigint | null;
+  get certificateKeySize(): number | null;
   /** certificate-text. */
   get certificateText(): string | null;
   /** checksum. */
@@ -77,7 +81,7 @@ export class Cert extends $kinds.KindObject {
   /** email. */
   get email(): string | null;
   /** expiration-date. */
-  get expirationDate(): bigint | null;
+  get expirationDate(): number | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */
@@ -93,15 +97,15 @@ export class Cert extends $kinds.KindObject {
   /** last-update-time. */
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** serial-number. */
   get serialNumber(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** subject. */
@@ -113,7 +117,7 @@ export class Cert extends $kinds.KindObject {
   /** updated-by. */
   get updatedBy(): string | null;
   /** version. */
-  get version(): bigint | null;
+  get version(): number | null;
 }
 
 /**
@@ -121,7 +125,7 @@ export class Cert extends $kinds.KindObject {
  *
  * Kind `cm/config-sync`. Access: refer.
  */
-export class ConfigSync extends $kinds.KindObject {
+export class ConfigSync extends $kinds.KindObject<"cm/config-sync"> {
   static readonly KIND: "cm/config-sync";
   static readonly ACCESS: "refer";
 }
@@ -131,7 +135,7 @@ export class ConfigSync extends $kinds.KindObject {
  *
  * Kind `cm/device`. Access: read.
  */
-export class DeviceObject extends $kinds.KindObject {
+export class DeviceObject extends $kinds.KindObject<"cm/device"> {
   static readonly KIND: "cm/device";
   static readonly ACCESS: "read";
   /** active-modules. */
@@ -161,13 +165,13 @@ export class DeviceObject extends $kinds.KindObject {
   /** failover-state. Default: `unknown`. */
   get failoverState(): string | null;
   /** ha-capacity. Default: `0`. */
-  get haCapacity(): bigint | null;
+  get haCapacity(): number | null;
   /** hostname. */
   get hostname(): string | null;
   /** inactive-modules. */
   get inactiveModules(): string | null;
   /** key. */
-  get keyValue(): string | null;
+  get key(): string | null;
   /** location. */
   get location(): string | null;
   /** management-ip. */
@@ -183,7 +187,7 @@ export class DeviceObject extends $kinds.KindObject {
   /** multicast-ip. */
   get multicastIp(): string | null;
   /** multicast-port. */
-  get multicastPort(): bigint | null;
+  get multicastPort(): number | null;
   /** optional-modules. */
   get optionalModules(): string | null;
   /** tm-partition. */
@@ -209,7 +213,7 @@ export class DeviceObject extends $kinds.KindObject {
  *
  * Kind `cm/device-group`. Access: read.
  */
-export class DeviceGroup extends $kinds.KindObject {
+export class DeviceGroup extends $kinds.KindObject<"cm/device-group"> {
   static readonly KIND: "cm/device-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -225,7 +229,7 @@ export class DeviceGroup extends $kinds.KindObject {
   /** hidden. Default: `false`. */
   get hidden(): string | null;
   /** incremental-config-sync-size-max. Default: `1024`. */
-  get incrementalConfigSyncSizeMax(): bigint | null;
+  get incrementalConfigSyncSizeMax(): number | null;
   /** network-failover. Default: `enabled`. */
   get networkFailover(): string | null;
   /** tm-partition. */
@@ -243,7 +247,8 @@ export class DeviceGroup extends $kinds.KindObject {
  *
  * Kind `cm/device-group/devices`. Access: read.
  */
-export class DeviceGroupDevices extends $kinds.KindObject {
+export class DeviceGroupDevices
+  extends $kinds.KindObject<"cm/device-group/devices"> {
   static readonly KIND: "cm/device-group/devices";
   static readonly ACCESS: "read";
   /** set-sync-leader. Default: `false`. */
@@ -255,7 +260,7 @@ export class DeviceGroupDevices extends $kinds.KindObject {
  *
  * Kind `cm/failover-status`. Access: refer.
  */
-export class FailoverStatus extends $kinds.KindObject {
+export class FailoverStatus extends $kinds.KindObject<"cm/failover-status"> {
   static readonly KIND: "cm/failover-status";
   static readonly ACCESS: "refer";
 }
@@ -265,7 +270,7 @@ export class FailoverStatus extends $kinds.KindObject {
  *
  * Kind `cm/key`. Access: read.
  */
-export class KeyObject extends $kinds.KindObject {
+export class KeyObject extends $kinds.KindObject<"cm/key"> {
   static readonly KIND: "cm/key";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -283,21 +288,21 @@ export class KeyObject extends $kinds.KindObject {
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
   /** key-size. */
-  get keySize(): bigint | null;
+  get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
   /** last-update-time. */
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** security-type. Default: `normal`. */
   get securityType(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
@@ -311,7 +316,7 @@ export class KeyObject extends $kinds.KindObject {
  *
  * Kind `cm/remove-from-trust`. Access: read.
  */
-export class RemoveFromTrust extends $kinds.KindObject {
+export class RemoveFromTrust extends $kinds.KindObject<"cm/remove-from-trust"> {
   static readonly KIND: "cm/remove-from-trust";
   static readonly ACCESS: "read";
   /** ca-device. */
@@ -327,7 +332,7 @@ export class RemoveFromTrust extends $kinds.KindObject {
  *
  * Kind `cm/sha1-fingerprint`. Access: refer.
  */
-export class Sha1Fingerprint extends $kinds.KindObject {
+export class Sha1Fingerprint extends $kinds.KindObject<"cm/sha1-fingerprint"> {
   static readonly KIND: "cm/sha1-fingerprint";
   static readonly ACCESS: "refer";
 }
@@ -337,7 +342,7 @@ export class Sha1Fingerprint extends $kinds.KindObject {
  *
  * Kind `cm/sniff-updates`. Access: refer.
  */
-export class SniffUpdates extends $kinds.KindObject {
+export class SniffUpdates extends $kinds.KindObject<"cm/sniff-updates"> {
   static readonly KIND: "cm/sniff-updates";
   static readonly ACCESS: "refer";
 }
@@ -347,7 +352,7 @@ export class SniffUpdates extends $kinds.KindObject {
  *
  * Kind `cm/sync-status`. Access: refer.
  */
-export class SyncStatus extends $kinds.KindObject {
+export class SyncStatus extends $kinds.KindObject<"cm/sync-status"> {
   static readonly KIND: "cm/sync-status";
   static readonly ACCESS: "refer";
 }
@@ -357,7 +362,7 @@ export class SyncStatus extends $kinds.KindObject {
  *
  * Kind `cm/traffic-group`. Access: read.
  */
-export class TrafficGroup extends $kinds.KindObject {
+export class TrafficGroup extends $kinds.KindObject<"cm/traffic-group"> {
   static readonly KIND: "cm/traffic-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -365,7 +370,7 @@ export class TrafficGroup extends $kinds.KindObject {
   /** auto-failback-enabled. */
   get autoFailbackEnabled(): string | null;
   /** auto-failback-time. Default: `60`. */
-  get autoFailbackTime(): bigint | null;
+  get autoFailbackTime(): number | null;
   /** default-device. */
   get defaultDevice(): string | null;
   /** description. */
@@ -375,7 +380,7 @@ export class TrafficGroup extends $kinds.KindObject {
   /** ha-group. */
   get haGroup(): string | null;
   /** ha-load-factor. Default: `1`. */
-  get haLoadFactor(): bigint | null;
+  get haLoadFactor(): number | null;
   /** is-floating. Default: `true`. */
   get isFloating(): string | null;
   /** mac. */
@@ -383,9 +388,9 @@ export class TrafficGroup extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** unit-id. */
-  get unitId(): bigint | null;
+  get unitId(): number | null;
   /** ha-order. */
-  get haOrder(): $kinds.Links | null;
+  get haOrder(): $kinds.Links<DeviceObject>;
 }
 
 /**
@@ -393,7 +398,7 @@ export class TrafficGroup extends $kinds.KindObject {
  *
  * Kind `cm/trust-domain`. Access: read.
  */
-export class TrustDomain extends $kinds.KindObject {
+export class TrustDomain extends $kinds.KindObject<"cm/trust-domain"> {
   static readonly KIND: "cm/trust-domain";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -418,8 +423,12 @@ export class TrustDomain extends $kinds.KindObject {
   get nonCaDevices(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
-  /** password. */
-  get password(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** remove-device. */
   get removeDevice(): string | null;
   /** serial. */
@@ -441,7 +450,8 @@ export class TrustDomain extends $kinds.KindObject {
  *
  * Kind `cm/watch-devicegroup-device`. Access: refer.
  */
-export class WatchDevicegroupDevice extends $kinds.KindObject {
+export class WatchDevicegroupDevice
+  extends $kinds.KindObject<"cm/watch-devicegroup-device"> {
   static readonly KIND: "cm/watch-devicegroup-device";
   static readonly ACCESS: "refer";
 }
@@ -451,7 +461,7 @@ export class WatchDevicegroupDevice extends $kinds.KindObject {
  *
  * Kind `cm/watch-sys-device`. Access: refer.
  */
-export class WatchSysDevice extends $kinds.KindObject {
+export class WatchSysDevice extends $kinds.KindObject<"cm/watch-sys-device"> {
   static readonly KIND: "cm/watch-sys-device";
   static readonly ACCESS: "refer";
 }
@@ -461,7 +471,8 @@ export class WatchSysDevice extends $kinds.KindObject {
  *
  * Kind `cm/watch-trafficgroup-device`. Access: refer.
  */
-export class WatchTrafficgroupDevice extends $kinds.KindObject {
+export class WatchTrafficgroupDevice
+  extends $kinds.KindObject<"cm/watch-trafficgroup-device"> {
   static readonly KIND: "cm/watch-trafficgroup-device";
   static readonly ACCESS: "refer";
 }

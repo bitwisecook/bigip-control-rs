@@ -23,6 +23,7 @@ import type {
   FirstContact, LicenseStatus, NetworkService, NetworkSettingsOf, Readiness, SoftwareInventory,
 } from "../baseline/baseline.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
+import type { KindName } from "../model/_catalogue.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import { WorkloadDrafts, statusRead, statusesOf } from "../workload/workload.mjs";
 import type { ObjectStatus, Placement, WorkloadDocument } from "../workload/workload.mjs";
@@ -102,7 +103,7 @@ export class Device {
   }
 
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
-  key(kind: string, path: string): Key { return keyOn(this.#handle, kind, path); }
+  key<K extends KindName>(kind: K, path: string): Key<K> { return keyOn(this.#handle, kind, path); }
 
   /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
   get baseline(): Baseline { return baselineOf(this.#handle); }
@@ -116,7 +117,7 @@ export class Device {
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
-  statistics(view: View, kind: string, options?: SyncOptions): Statistics {
+  statistics(view: View, kind: KindName, options?: SyncOptions): Statistics {
     return block(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
   }
 

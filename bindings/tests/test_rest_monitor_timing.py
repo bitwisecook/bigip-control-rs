@@ -50,6 +50,8 @@ def verify(command, response, expected):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full-width", action="store_true", help="require an exact signed 64-bit result")
+    parser.add_argument("--safe-integers", action="store_true",
+                        help="require an error for an integer that a JavaScript number does not hold")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command
@@ -65,4 +67,6 @@ if __name__ == "__main__":
     # The catalogue gives these fields as integers, which hold 64 bits with a sign.
     verify(command, dict(COMPLETE, interval=1 << 63), None)
     wide = (1 << 63) - 1 if args.full_width else 9_007_199_254_740_993
-    verify(command, dict(COMPLETE, interval=wide), f"{wide} 16 9\n")
+    verify(command, dict(COMPLETE, interval=wide), None if args.safe_integers else f"{wide} 16 9\n")
+    if args.safe_integers:
+        verify(command, dict(COMPLETE, interval=(1 << 53) - 1), f"{(1 << 53) - 1} 16 9\n")

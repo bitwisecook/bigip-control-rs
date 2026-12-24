@@ -9,13 +9,14 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $net from "./net.mjs";
 
 /**
  * vcmp.
  *
  * Kind `vcmp`. Access: refer.
  */
-export class Vcmp extends $kinds.KindObject {
+export class Vcmp extends $kinds.KindObject<"vcmp"> {
   static readonly KIND: "vcmp";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +26,7 @@ export class Vcmp extends $kinds.KindObject {
  *
  * Kind `vcmp/global`. Access: refer.
  */
-export class Global extends $kinds.KindObject {
+export class Global extends $kinds.KindObject<"vcmp/global"> {
   static readonly KIND: "vcmp/global";
   static readonly ACCESS: "refer";
 }
@@ -35,19 +36,19 @@ export class Global extends $kinds.KindObject {
  *
  * Kind `vcmp/guest`. Access: read.
  */
-export class Guest extends $kinds.KindObject {
+export class Guest extends $kinds.KindObject<"vcmp/guest"> {
   static readonly KIND: "vcmp/guest";
   static readonly ACCESS: "read";
   /** allowed-slots. */
-  get allowedSlots(): bigint | null;
+  get allowedSlots(): number | null;
   /** app-service. */
   get appService(): string | null;
   /** assigned-slots. */
-  get assignedSlots(): bigint | null;
+  get assignedSlots(): number | null;
   /** boot-priority. Default: `65535`. */
-  get bootPriority(): bigint | null;
+  get bootPriority(): number | null;
   /** cores-per-slot. Default: `0`. */
-  get coresPerSlot(): bigint | null;
+  get coresPerSlot(): number | null;
   /** hostname. */
   get hostname(): string | null;
   /** initial-hotfix. */
@@ -61,11 +62,11 @@ export class Guest extends $kinds.KindObject {
   /** management-network. Default: `bridged`. */
   get managementNetwork(): string | null;
   /** min-slots. Default: `1`. */
-  get minSlots(): bigint | null;
+  get minSlots(): number | null;
   /** preferred-slots. */
-  get preferredSlots(): bigint | null;
+  get preferredSlots(): number | null;
   /** slots. Default: `1`. */
-  get slots(): bigint | null;
+  get slots(): number | null;
   /** ssl-mode. Default: `shared`. */
   get sslMode(): string | null;
   /** state. Default: `configured`. */
@@ -77,7 +78,7 @@ export class Guest extends $kinds.KindObject {
   /** virtual-disk. */
   get virtualDisk(): string | null;
   /** vlans. */
-  get vlans(): $kinds.Links | null;
+  get vlans(): $kinds.Links<$net.Vlan>;
 }
 
 /**
@@ -85,7 +86,7 @@ export class Guest extends $kinds.KindObject {
  *
  * Kind `vcmp/health/ha-status`. Access: refer.
  */
-export class HealthHaStatus extends $kinds.KindObject {
+export class HealthHaStatus extends $kinds.KindObject<"vcmp/health/ha-status"> {
   static readonly KIND: "vcmp/health/ha-status";
   static readonly ACCESS: "refer";
 }
@@ -95,7 +96,8 @@ export class HealthHaStatus extends $kinds.KindObject {
  *
  * Kind `vcmp/health/module-provision`. Access: refer.
  */
-export class HealthModuleProvision extends $kinds.KindObject {
+export class HealthModuleProvision
+  extends $kinds.KindObject<"vcmp/health/module-provision"> {
   static readonly KIND: "vcmp/health/module-provision";
   static readonly ACCESS: "refer";
 }
@@ -105,7 +107,7 @@ export class HealthModuleProvision extends $kinds.KindObject {
  *
  * Kind `vcmp/health/prompt`. Access: refer.
  */
-export class HealthPrompt extends $kinds.KindObject {
+export class HealthPrompt extends $kinds.KindObject<"vcmp/health/prompt"> {
   static readonly KIND: "vcmp/health/prompt";
   static readonly ACCESS: "refer";
 }
@@ -115,7 +117,7 @@ export class HealthPrompt extends $kinds.KindObject {
  *
  * Kind `vcmp/health/software`. Access: refer.
  */
-export class HealthSoftware extends $kinds.KindObject {
+export class HealthSoftware extends $kinds.KindObject<"vcmp/health/software"> {
   static readonly KIND: "vcmp/health/software";
   static readonly ACCESS: "refer";
 }
@@ -125,7 +127,7 @@ export class HealthSoftware extends $kinds.KindObject {
  *
  * Kind `vcmp/traffic-profile`. Access: read.
  */
-export class TrafficProfile extends $kinds.KindObject {
+export class TrafficProfile extends $kinds.KindObject<"vcmp/traffic-profile"> {
   static readonly KIND: "vcmp/traffic-profile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -139,7 +141,7 @@ export class TrafficProfile extends $kinds.KindObject {
  *
  * Kind `vcmp/virtual-disk`. Access: read.
  */
-export class VirtualDisk extends $kinds.KindObject {
+export class VirtualDisk extends $kinds.KindObject<"vcmp/virtual-disk"> {
   static readonly KIND: "vcmp/virtual-disk";
   static readonly ACCESS: "read";
   /** operating-system. Default: `unknown`. */
@@ -151,7 +153,8 @@ export class VirtualDisk extends $kinds.KindObject {
  *
  * Kind `vcmp/virtual-disk-template`. Access: read.
  */
-export class VirtualDiskTemplate extends $kinds.KindObject {
+export class VirtualDiskTemplate
+  extends $kinds.KindObject<"vcmp/virtual-disk-template"> {
   static readonly KIND: "vcmp/virtual-disk-template";
   static readonly ACCESS: "read";
   /** iso-version. */

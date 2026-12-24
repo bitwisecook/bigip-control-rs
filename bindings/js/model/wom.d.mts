@@ -15,7 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `wom`. Access: refer.
  */
-export class Wom extends $kinds.KindObject {
+export class Wom extends $kinds.KindObject<"wom"> {
   static readonly KIND: "wom";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +25,7 @@ export class Wom extends $kinds.KindObject {
  *
  * Kind `wom/advertised-route`. Access: read.
  */
-export class AdvertisedRoute extends $kinds.KindObject {
+export class AdvertisedRoute extends $kinds.KindObject<"wom/advertised-route"> {
   static readonly KIND: "wom/advertised-route";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -39,7 +39,7 @@ export class AdvertisedRoute extends $kinds.KindObject {
   /** label. */
   get label(): string | null;
   /** metric. */
-  get metric(): bigint | null;
+  get metric(): number | null;
   /** origin. Default: `configured`. */
   get origin(): string | null;
 }
@@ -49,7 +49,7 @@ export class AdvertisedRoute extends $kinds.KindObject {
  *
  * Kind `wom/deduplication`. Access: read.
  */
-export class Deduplication extends $kinds.KindObject {
+export class Deduplication extends $kinds.KindObject<"wom/deduplication"> {
   static readonly KIND: "wom/deduplication";
   static readonly ACCESS: "read";
   /** active-codec. Default: `sdd-v2`. */
@@ -59,15 +59,15 @@ export class Deduplication extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** dictionary-size. Default: `128`. */
-  get dictionarySize(): bigint | null;
+  get dictionarySize(): number | null;
   /** disabled. Default: `true`. */
   get disabled(): boolean | null;
   /** disk-cache-size. Default: `0`. */
-  get diskCacheSize(): bigint | null;
+  get diskCacheSize(): number | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
   /** max-endpoint-count. Default: `1`. */
-  get maxEndpointCount(): bigint | null;
+  get maxEndpointCount(): number | null;
 }
 
 /**
@@ -75,7 +75,7 @@ export class Deduplication extends $kinds.KindObject {
  *
  * Kind `wom/diagnose-conn`. Access: refer.
  */
-export class DiagnoseConn extends $kinds.KindObject {
+export class DiagnoseConn extends $kinds.KindObject<"wom/diagnose-conn"> {
   static readonly KIND: "wom/diagnose-conn";
   static readonly ACCESS: "refer";
 }
@@ -85,7 +85,8 @@ export class DiagnoseConn extends $kinds.KindObject {
  *
  * Kind `wom/endpoint-discovery`. Access: read.
  */
-export class EndpointDiscovery extends $kinds.KindObject {
+export class EndpointDiscovery
+  extends $kinds.KindObject<"wom/endpoint-discovery"> {
   static readonly KIND: "wom/endpoint-discovery";
   static readonly ACCESS: "read";
   /** auto-save. Default: `enabled`. */
@@ -97,13 +98,13 @@ export class EndpointDiscovery extends $kinds.KindObject {
   /** discovered-endpoint. Default: `enabled`. */
   get discoveredEndpoint(): string | null;
   /** icmp-max-requests. Default: `1024`. */
-  get icmpMaxRequests(): bigint | null;
+  get icmpMaxRequests(): number | null;
   /** icmp-min-backoff. Default: `5`. */
-  get icmpMinBackoff(): bigint | null;
+  get icmpMinBackoff(): number | null;
   /** icmp-num-retries. Default: `10`. */
-  get icmpNumRetries(): bigint | null;
+  get icmpNumRetries(): number | null;
   /** max-endpoint-count. Default: `0`. */
-  get maxEndpointCount(): bigint | null;
+  get maxEndpointCount(): number | null;
   /** mode. Default: `enable-all`. */
   get mode(): string | null;
 }
@@ -113,7 +114,7 @@ export class EndpointDiscovery extends $kinds.KindObject {
  *
  * Kind `wom/local-endpoint`. Access: read.
  */
-export class LocalEndpoint extends $kinds.KindObject {
+export class LocalEndpoint extends $kinds.KindObject<"wom/local-endpoint"> {
   static readonly KIND: "wom/local-endpoint";
   static readonly ACCESS: "read";
   /** addresses. */
@@ -127,7 +128,7 @@ export class LocalEndpoint extends $kinds.KindObject {
   /** internal-forwarding. Default: `disabled`. */
   get internalForwarding(): string | null;
   /** ip-encap-mtu. */
-  get ipEncapMtu(): bigint | null;
+  get ipEncapMtu(): number | null;
   /** ip-encap-profile. */
   get ipEncapProfile(): string | null;
   /** ip-encap-type. Default: `none`. */
@@ -139,7 +140,7 @@ export class LocalEndpoint extends $kinds.KindObject {
   /** snat. Default: `none`. */
   get snat(): string | null;
   /** tunnel-port. Default: `443`. */
-  get tunnelPort(): bigint | null;
+  get tunnelPort(): number | null;
 }
 
 /**
@@ -147,7 +148,7 @@ export class LocalEndpoint extends $kinds.KindObject {
  *
  * Kind `wom/profile/cifs`. Access: read.
  */
-export class ProfileCifs extends $kinds.KindObject {
+export class ProfileCifs extends $kinds.KindObject<"wom/profile/cifs"> {
   static readonly KIND: "wom/profile/cifs";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -177,7 +178,7 @@ export class ProfileCifs extends $kinds.KindObject {
  *
  * Kind `wom/profile/isession`. Access: read.
  */
-export class ProfileIsession extends $kinds.KindObject {
+export class ProfileIsession extends $kinds.KindObject<"wom/profile/isession"> {
   static readonly KIND: "wom/profile/isession";
   static readonly ACCESS: "read";
   /** adaptive-compression. Default: `enabled`. */
@@ -195,7 +196,7 @@ export class ProfileIsession extends $kinds.KindObject {
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** deflate-compression-level. Default: `1`. */
-  get deflateCompressionLevel(): bigint | null;
+  get deflateCompressionLevel(): number | null;
   /** description. */
   get description(): string | null;
   /** mode. Default: `enabled`. */
@@ -215,7 +216,7 @@ export class ProfileIsession extends $kinds.KindObject {
  *
  * Kind `wom/profile/mapi`. Access: read.
  */
-export class ProfileMapi extends $kinds.KindObject {
+export class ProfileMapi extends $kinds.KindObject<"wom/profile/mapi"> {
   static readonly KIND: "wom/profile/mapi";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -237,7 +238,8 @@ export class ProfileMapi extends $kinds.KindObject {
  *
  * Kind `wom/profile/passthru-woc-plugin`. Access: read.
  */
-export class ProfilePassthruWocPlugin extends $kinds.KindObject {
+export class ProfilePassthruWocPlugin
+  extends $kinds.KindObject<"wom/profile/passthru-woc-plugin"> {
   static readonly KIND: "wom/profile/passthru-woc-plugin";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -249,7 +251,7 @@ export class ProfilePassthruWocPlugin extends $kinds.KindObject {
  *
  * Kind `wom/remote-endpoint`. Access: read.
  */
-export class RemoteEndpoint extends $kinds.KindObject {
+export class RemoteEndpoint extends $kinds.KindObject<"wom/remote-endpoint"> {
   static readonly KIND: "wom/remote-endpoint";
   static readonly ACCESS: "read";
   /** address. */
@@ -269,7 +271,7 @@ export class RemoteEndpoint extends $kinds.KindObject {
   /** internal-forwarding. Default: `default`. */
   get internalForwarding(): string | null;
   /** ip-encap-mtu. */
-  get ipEncapMtu(): bigint | null;
+  get ipEncapMtu(): number | null;
   /** ip-encap-profile. */
   get ipEncapProfile(): string | null;
   /** ip-encap-type. Default: `default`. */
@@ -283,7 +285,7 @@ export class RemoteEndpoint extends $kinds.KindObject {
   /** tunnel-encrypt. Default: `enabled`. */
   get tunnelEncrypt(): string | null;
   /** tunnel-port. Default: `443`. */
-  get tunnelPort(): bigint | null;
+  get tunnelPort(): number | null;
 }
 
 /**
@@ -291,7 +293,7 @@ export class RemoteEndpoint extends $kinds.KindObject {
  *
  * Kind `wom/remote-route`. Access: refer.
  */
-export class RemoteRoute extends $kinds.KindObject {
+export class RemoteRoute extends $kinds.KindObject<"wom/remote-route"> {
   static readonly KIND: "wom/remote-route";
   static readonly ACCESS: "refer";
 }
@@ -301,7 +303,7 @@ export class RemoteRoute extends $kinds.KindObject {
  *
  * Kind `wom/server-discovery`. Access: read.
  */
-export class ServerDiscovery extends $kinds.KindObject {
+export class ServerDiscovery extends $kinds.KindObject<"wom/server-discovery"> {
   static readonly KIND: "wom/server-discovery";
   static readonly ACCESS: "read";
   /** auto-save. Default: `enabled`. */
@@ -311,21 +313,21 @@ export class ServerDiscovery extends $kinds.KindObject {
   /** filter-mode. Default: `exclude`. */
   get filterMode(): string | null;
   /** idle-time-limit. Default: `0`. */
-  get idleTimeLimit(): bigint | null;
+  get idleTimeLimit(): number | null;
   /** ip-ttl-limit. Default: `5`. */
-  get ipTtlLimit(): bigint | null;
+  get ipTtlLimit(): number | null;
   /** max-server-count. Default: `50`. */
-  get maxServerCount(): bigint | null;
+  get maxServerCount(): number | null;
   /** min-idle-time. Default: `0`. */
-  get minIdleTime(): bigint | null;
+  get minIdleTime(): number | null;
   /** min-prefix-length-ipv4. Default: `32`. */
-  get minPrefixLengthIpv4(): bigint | null;
+  get minPrefixLengthIpv4(): number | null;
   /** min-prefix-length-ipv6. Default: `128`. */
-  get minPrefixLengthIpv6(): bigint | null;
+  get minPrefixLengthIpv6(): number | null;
   /** mode. Default: `enabled`. */
   get mode(): string | null;
   /** rtt-threshold. Default: `10`. */
-  get rttThreshold(): bigint | null;
+  get rttThreshold(): number | null;
   /** subnet-filter. */
   get subnetFilter(): string | null;
   /** time-unit. Default: `days`. */
@@ -337,7 +339,7 @@ export class ServerDiscovery extends $kinds.KindObject {
  *
  * Kind `wom/verify-config`. Access: refer.
  */
-export class VerifyConfig extends $kinds.KindObject {
+export class VerifyConfig extends $kinds.KindObject<"wom/verify-config"> {
   static readonly KIND: "wom/verify-config";
   static readonly ACCESS: "refer";
 }
