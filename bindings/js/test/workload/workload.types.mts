@@ -34,7 +34,7 @@ const shop = defineWorkload({
     service: {
       kind: "ltm/pool", role: "inside", name: path,
       spec: {
-        "load-balancing-mode": "ratio-member", "min-up-members": 2, monitor: [{ ref: "health" }, "/Common/http"],
+        "load-balancing-mode": "ratio-member", "min-up-members": 2, monitor: [{ ref: "health" }],
         members: { "/P/app:443": { address: "192.0.2.11", ratio: 3, monitor: "none" } },
       },
     },
@@ -114,6 +114,9 @@ wrong(defineWorkload({ ...header, components: { listener: { kind: "ltm/virtual",
 wrong(defineWorkload({ ...header, dimensions: { site: { values: ["a"] } }, components: { service: { kind: "ltm/pool",
   // @ts-expect-error The document has no dimension `rack`.
   for_each: ["rack"] } } }));
+wrong(defineWorkload({ ...header, components: { service: { kind: "ltm/pool", spec: { monitor: [
+  // @ts-expect-error A path does not tell the kind of a monitor.
+  "/Common/http"] } } } }));
 wrong(defineWorkload({ ...header, components: { service: { kind: "ltm/pool", spec: { members: {
   // @ts-expect-error A member has a full path.
   "app:443": {} } } } } }));

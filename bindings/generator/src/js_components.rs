@@ -225,7 +225,13 @@ impl Types<'_> {
                 link("Addresses")
             }
             Form::Link(_) => link("Link"),
-            Form::Links(_) | Form::Monitors(_) => link("Links"),
+            Form::Links(kinds) | Form::Monitors(kinds) => {
+                // A path tells the kind of an object only if there is one.
+                match kinds.as_slice() {
+                    [kind] if !kind.path().ends_with('*') => link("Links"),
+                    _ => link("Refs"),
+                }
+            }
             _ => format!("$.Value<S, {}>", scalar(field)),
         }
     }

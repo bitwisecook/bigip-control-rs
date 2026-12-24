@@ -43,6 +43,9 @@ export type Link<S extends Scope, Kind extends string, W extends string = never>
 /** Objects in order: components, or full paths of objects that the document does not make. */
 export type Links<S extends Scope, Kind extends string, W extends string = never> =
   readonly (Ref<S, Kind> | Path)[] | Ref<S, Kind> | W | null;
+/** Components in order. A path does not tell the kind of the object, so an object that the document does not make is a borrowed component. */
+export type Refs<S extends Scope, Kind extends string, W extends string = never> =
+  readonly Ref<S, Kind>[] | Ref<S, Kind> | W | null;
 /** The members of a SNAT pool: components, full paths or IP addresses. */
 export type Addresses<S extends Scope, Kind extends string> =
   readonly (Ref<S, Kind> | (string & {}))[] | Ref<S, Kind> | null;
