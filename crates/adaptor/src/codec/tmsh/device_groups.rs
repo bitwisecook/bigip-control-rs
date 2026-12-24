@@ -72,6 +72,16 @@ pub(super) fn groups(text: &str) -> Option<BTreeMap<String, Group>> {
         .then_some(out)
 }
 
+/// The groups that synchronise WAF policies.
+pub(super) fn waf_sync(text: &str) -> Result<BTreeSet<String>, Problem> {
+    let groups = trust::stanzas(text, "device-group").unwrap_or_default();
+    crate::copy::waf_sync_groups(
+        groups
+            .iter()
+            .map(|(name, rows)| (name.clone(), one(rows, "asm-sync"))),
+    )
+}
+
 /// Writes one managed setting. The planner validated every word.
 fn option(out: &mut String, group: &EnsureGroup, field: &str, create: bool) {
     let word = |value: Option<bool>, on, off| value.map(|value| if value { on } else { off });

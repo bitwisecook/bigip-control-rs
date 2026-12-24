@@ -96,6 +96,14 @@ virtual server whose transaction names the original Access profile. Thus the sam
 transaction can be applied again and changes nothing. To give the original its traffic again, revert
 the run that made the switch.
 
+A WAF policy cannot change through a copy while a device group of the device has
+`asm-sync` enabled. The preview then has the blocker `bigip.copy.synchronised`, and
+nothing is sent. The WAF synchronisation of BIG-IP can replace the copy on the other
+unit with a policy that has default values, which blocks other requests. Disable
+`asm-sync` in the device group first, and keep it disabled while traffic uses a
+copy. If the setting cannot be read, the blocker is `bigip.copy.sync-unread`, and
+its message has the reason.
+
 `adaptor.recover()` also removes the fences of each ended run, 300 seconds after
 its last unit committed. This includes a run that was refused or stopped after
 some of its units committed. Until then, a fence of the run stays on the device.

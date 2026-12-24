@@ -123,6 +123,9 @@ pub struct Facts {
     /// The fields of each deleted profile that have the value of its parent and
     /// no own one, if the device shows them.
     pub following: Following,
+    /// Why the device must not have a copy of a WAF policy, if the change makes
+    /// one.
+    pub waf_sync: Option<Problem>,
 }
 
 impl Appliance {
@@ -722,6 +725,12 @@ impl Appliance {
             software: self.software_of(call, preview),
             following: self.following(call, baseline, &parents, preview),
             parents,
+            waf_sync: self.writes.as_ref().and_then(|writes| {
+                let units = preview.units_for_execution();
+                crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)
+                    .ok()
+                    .flatten()
+            }),
         }
     }
 
@@ -809,6 +818,7 @@ impl Appliance {
         if self.writes.is_some() {
             let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
+            preview.blockers.extend(facts.waf_sync.clone());
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
             preview.warnings.extend(sealed_creates(&preview));
@@ -1062,6 +1072,9 @@ impl Appliance {
             }
         }
         let fresh = self.read_again(call, preview, edits)?;
+        if let Some(problem) = waf_sync(&fresh) {
+            return Err(problem.clone().operation("adaptor.qualify"));
+        }
         if !same_units(fresh.units_for_execution(), preview.units_for_execution())
             || !fresh.is_ready()
         {
@@ -1212,6 +1225,9 @@ impl Appliance {
             let following = self.following(call, &fresh, &parents, &preview);
             leave_followed(&mut preview.raw, &following);
         }
+        let units = preview.units_for_execution();
+        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)?;
+        preview.blockers.extend(refused);
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
         let mut seen: Vec<ObjectRef> = Vec::new();
@@ -1234,6 +1250,13 @@ impl Appliance {
         }
         Ok(preview)
     }
+}
+
+/// The blocker of a copy of a WAF policy on a device that synchronises them.
+fn waf_sync(preview: &Preview) -> Option<&Problem> {
+    let codes = ["bigip.copy.synchronised", "bigip.copy.sync-unread"];
+    let mut blockers = preview.blockers.iter();
+    blockers.find(|one| codes.contains(&&*one.code))
 }
 
 fn missing_engine_evidence(key: &ObjectRef) -> Problem {
