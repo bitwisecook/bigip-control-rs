@@ -10,7 +10,10 @@ use bigip_adaptor::baseline::ha::{GroupStatus, GroupSync, GroupWriter};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_execution::config_sync::{self, Backend, Record};
 
-use super::Estate;
+use super::{Estate, Gate};
+
+/// The participants of a push, by management authority.
+type Participants = BTreeMap<String, (Arc<Appliance>, Arc<Gate>)>;
 
 struct Peers<'a> {
     appliances: &'a BTreeMap<String, Arc<Appliance>>,
@@ -119,20 +122,7 @@ impl Estate {
         accept_receiving_save: bool,
         estate: Option<&str>,
     ) -> Result<Record, Error> {
-        let peers = intent
-            .target
-            .peers
-            .keys()
-            .map(|authority| {
-                self.adaptor
-                    .appliance_and_gate(authority)
-                    .map(|peer| (authority.clone(), peer))
-            })
-            .collect::<Result<BTreeMap<_, _>, _>>()?;
-        let _local = peers
-            .values()
-            .map(|(_, gate)| gate.enter_exclusive(call))
-            .collect::<Result<Vec<_>, _>>()?;
+        let peers = self.participants(intent)?;
         let appliances = peers
             .iter()
             .map(|(authority, (appliance, _))| (authority.clone(), Arc::clone(appliance)))
@@ -141,19 +131,72 @@ impl Estate {
             appliances: &appliances,
             writer: None,
         };
+        self.apply_through(
+            &peers,
+            &mut backend,
+            call,
+            request_id,
+            intent,
+            accept_receiving_save,
+            estate,
+        )
+    }
+
+    fn participants(&self, intent: &GroupSync) -> Result<Participants, Error> {
+        let authorities = intent.target.peers.keys();
+        authorities
+            .map(|authority| {
+                let peer = self.adaptor.appliance_and_gate(authority)?;
+                Ok((authority.clone(), peer))
+            })
+            .collect()
+    }
+
+    #[expect(clippy::too_many_arguments)]
+    fn apply_through(
+        &self,
+        peers: &Participants,
+        backend: &mut impl Backend,
+        call: &Call,
+        request_id: &str,
+        intent: &GroupSync,
+        accept_receiving_save: bool,
+        estate: Option<&str>,
+    ) -> Result<Record, Error> {
+        let _local = peers
+            .values()
+            .map(|(_, gate)| gate.enter_exclusive(call))
+            .collect::<Result<Vec<_>, _>>()?;
         let store = self.adaptor.0.store.as_ref();
-        if let Some(estate) = estate {
-            config_sync::apply_for_estate(store, &mut backend, call, request_id, intent, estate)
+        // The push writes to the receiving peers. They keep no answer until its
+        // record is settled, which can be in a later call.
+        let id = config_sync::id_for(request_id);
+        let name = format!("config-sync {id}");
+        for (appliance, _) in peers.values() {
+            appliance.changes().begin(&name);
+        }
+        let applied = if let Some(estate) = estate {
+            config_sync::apply_for_estate(store, backend, call, request_id, intent, estate)
         } else {
             config_sync::apply(
                 store,
-                &mut backend,
+                backend,
                 call,
                 request_id,
                 intent,
                 accept_receiving_save,
             )
+        };
+        let settled = match store.get_config_sync(&id) {
+            Ok(record) => record.is_none_or(|record| !record.state.unsettled()),
+            Err(_) => false,
+        };
+        if settled {
+            for (appliance, _) in peers.values() {
+                appliance.changes().end(&name);
+            }
         }
+        applied
     }
 
     /// Reads the durable execution record for a `ConfigSync` request.
@@ -166,5 +209,148 @@ impl Estate {
             .0
             .store
             .get_config_sync(&config_sync::id_for(request_id))?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::time::Duration;
+
+    use bigip_adaptor::baseline::ha::{GroupAudit, GroupKind, Revision};
+    use bigip_call::Delivery;
+    use bigip_transport_fixture::Device as Fixture;
+
+    use super::*;
+    use crate::blocking::{Adaptor, CacheOptions, Driver, Providers};
+    use crate::driver::rest::RestDriver;
+    use crate::transport::Connection;
+
+    const GROUP: &str = "/Common/pair";
+    const POOL: &str = "/P/checkout";
+    const PEERS: [(&str, &str); 2] = [("a", "/Common/a"), ("b", "/Common/b")];
+
+    struct Directory(PathBuf);
+
+    impl Drop for Directory {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn revision(id: u64) -> Revision {
+        Revision {
+            originator: PEERS[0].1.into(),
+            id,
+            device_data_id: 1,
+            timestamp: id,
+        }
+    }
+
+    /// A group whose push needs no capability record. `answer` is the delivery
+    /// of a push without a reply.
+    struct Group {
+        receiver: u64,
+        answer: Delivery,
+        pushes: usize,
+    }
+
+    impl Backend for Group {
+        fn observe(&mut self, _: &Call, name: &str, group: &str) -> Result<GroupStatus, Error> {
+            Ok(GroupStatus {
+                group: group.into(),
+                local: BTreeMap::from(PEERS)[name].into(),
+                auto_sync: Some(false),
+                full_load_on_sync: Some(false),
+                kind: Some(GroupKind::SyncFailover),
+                members: BTreeMap::from([
+                    (PEERS[0].1.into(), Some(revision(2))),
+                    (PEERS[1].1.into(), Some(revision(self.receiver))),
+                ]),
+            })
+        }
+
+        fn qualify(&mut self, _: &Call, _: &str) -> Result<(), Error> {
+            Ok(())
+        }
+
+        fn push(&mut self, _: &Call, _: &str) -> Result<(), Problem> {
+            self.pushes += 1;
+            let text = "the reply is lost";
+            Err(Problem::new(Class::Unavailable, "bigip.test.lost", text).delivered(self.answer))
+        }
+    }
+
+    fn open(directory: &Directory, devices: &[Fixture; 2]) -> Result<Estate, Error> {
+        let drivers = PEERS.iter().zip(devices).map(|((name, _), device)| {
+            let connection = Connection::exchange(device.clone()).with_account("admin");
+            let driver = Driver::from(RestDriver::new(connection));
+            let options = CacheOptions::new(Duration::from_mins(5));
+            (*name, driver.cached(options))
+        });
+        let adaptor = Adaptor::open(drivers, Providers::journal(&directory.0)?)?;
+        Ok(Estate::new(adaptor, vec![]))
+    }
+
+    /// For each peer: true when the second of two loads asks the device again.
+    fn asks_again(estate: &Estate, devices: &[Fixture; 2]) -> Result<[bool; 2], Error> {
+        let mut again = [false; 2];
+        for (place, (name, _)) in PEERS.iter().enumerate() {
+            let device = estate.adaptor().device(name)?;
+            let read = || device.load(&Call::new(), vec![crate::pool(POOL)]);
+            read()?;
+            let before = devices[place].state().log.len();
+            read()?;
+            again[place] = devices[place].state().log.len() > before;
+        }
+        Ok(again)
+    }
+
+    #[test]
+    fn a_push_in_doubt_keeps_the_caches_of_each_peer_empty() -> Result<(), Error> {
+        let intent = GroupSync {
+            writer: "a".into(),
+            previous: revision(1),
+            target: GroupAudit {
+                group: GROUP.into(),
+                peers: PEERS.map(|(name, path)| (name.into(), path.into())).into(),
+                expected: revision(2),
+            },
+        };
+        let name = format!("bigip-sync-caches-{}", std::process::id());
+        let directory = Directory(std::env::temp_dir().join(name));
+        let devices = [1, 2].map(|_| Fixture::with_pool(POOL, &[("/P/web1:8443", 2)]).verified());
+        let estate = open(&directory, &devices)?;
+        let call = Call::new();
+        let mut group = Group {
+            receiver: 1,
+            answer: Delivery::NotSent,
+            pushes: 0,
+        };
+        let apply = |estate: &Estate, group: &mut Group, request: &str| {
+            let peers = estate.participants(&intent)?;
+            estate.apply_through(&peers, group, &call, request, &intent, true, None)
+        };
+        assert_eq!(asks_again(&estate, &devices)?, [false, false]);
+
+        // A push that was not sent leaves no doubt.
+        assert!(apply(&estate, &mut group, "not-sent").is_err());
+        assert_eq!(asks_again(&estate, &devices)?, [false, false]);
+
+        group.answer = Delivery::MaybeDelivered;
+        assert!(apply(&estate, &mut group, "lost").is_err());
+        assert_eq!(asks_again(&estate, &devices)?, [true, true]);
+
+        // The next process learns of the doubt from the journal.
+        let next = open(&directory, &devices)?;
+        assert_eq!(asks_again(&next, &devices)?, [true, true]);
+
+        // The readback settles the push, without a second one.
+        group.receiver = 2;
+        apply(&estate, &mut group, "lost")?;
+        assert_eq!(group.pushes, 2);
+        assert_eq!(asks_again(&estate, &devices)?, [false, false]);
+        assert_eq!(asks_again(&next, &devices)?, [false, false]);
+        Ok(())
     }
 }

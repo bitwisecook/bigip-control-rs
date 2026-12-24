@@ -1043,7 +1043,18 @@ impl bigip_transport::TmshCarrier for NoTmsh {
         _: &Call,
         request: &bigip_transport::TmshRequest,
     ) -> Result<bigip_transport::TmshReply, Problem> {
-        panic!("tmsh has nothing of ZoneRunner: {request:?}")
+        assert_eq!(
+            request.command.as_deref(),
+            Some("list /cm device recursive self-device base-mac"),
+            "tmsh has nothing of ZoneRunner"
+        );
+        Ok(bigip_transport::TmshReply {
+            exit: Some(0),
+            stdout:
+                "cm device /Common/one {\n    base-mac 00:00:5e:00:53:01\n    self-device true\n}\n"
+                    .into(),
+            ..bigip_transport::TmshReply::default()
+        })
     }
 }
 
@@ -1143,7 +1154,9 @@ fn with_rest_first_the_tmsh_driver_answers_for_zonerunner() {
     }
     let family = load(&ordered, &crate::Read::kind("zonerunner/record"));
     assert_eq!(family.unwrap().observations().len(), 3);
-    assert_eq!(*exchange.2.lock().unwrap(), Vec::<String>::new());
+    // The list asks REST only one time, to prove that both reach one device.
+    let hardware = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
+    assert_eq!(*exchange.2.lock().unwrap(), [hardware]);
 }
 
 #[test]

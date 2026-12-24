@@ -813,8 +813,26 @@ facts = { class = "invalid", advice = "never", template = "invalid Declarative A
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.declared.document"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.declared.kind"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.identity-unknown"
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver cannot show which device it reaches: its account sees no device list and no base MAC of the hardware" }
 
 [[record]]
 part = "errors"
@@ -1013,6 +1031,12 @@ part = "errors"
 record = "code"
 id = "bigip.file.token"
 facts = { class = "unavailable", advice = "after-delay", template = "the system gave no random bytes for a token" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.firewall.schedule"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1349,6 +1373,12 @@ part = "errors"
 record = "code"
 id = "bigip.read.quotation-mark"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.recovery.driver"
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver carries this change, and the device does not have it" }
 
 [[record]]
 part = "errors"

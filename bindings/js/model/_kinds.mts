@@ -358,7 +358,8 @@ function valuesOf(object: KindObject): Record<string, unknown> {
       continue;
     }
     const field = observation.fields.get(id);
-    if (field?.state === "unread") {
+    // A document gives few of the properties, so the others are not worth a line.
+    if (field?.state === "unread" && observation.source !== "declaration") {
       const error = unreadable(observation, id);
       values[name] = new Unreadable(isBigipError(error) ? error.code : "bigip.view.not-loaded");
     }
@@ -458,6 +459,9 @@ export class KindObject<K extends string = string> {
   }
 }
 
+/** The object of a key in a view that has it. */
+export const objectAt = (view: View, key: Key): KindObject => objectOf(view.get(key) as ObservedObject);
+
 const objects = new WeakMap<ObservedObject, KindObject>();
 
 /** The object of an observation. The same observation always gives the same object. */
@@ -490,10 +494,16 @@ function partsOf(object: ObservedObject, { to = [] }: FieldFacts): Parts<KindObj
   return new FixedMap(parts.map(part => [part.key.name, objectOf(part)]));
 }
 
+/** Throws if the source did not give every part, so that an empty map always means that there is no part. */
+function checkParts(object: ObservedObject, id: string, { to: [part] = [] }: FieldFacts): void {
+  const place = placeOf(object);
+  if (place !== null && part !== undefined) unwrap(native().viewCheckParts(place.view, place.index, id, part));
+  else if (object.fields.get(id)?.state === "unread") throw unreadable(object, id);
+}
+
 function partsIn(object: ObservedObject, id: string, facts: FieldFacts): Parts<KindObject> {
-  const parts = partsOf(object, facts);
-  if (parts.size === 0 && object.fields.get(id)?.state === "unread") throw unreadable(object, id);
-  return parts;
+  checkParts(object, id, facts);
+  return partsOf(object, facts);
 }
 
 /** The path that a value names, after a check of its kind. */
@@ -737,7 +747,10 @@ function readers(Read: KindClass, name: string, id: string, form: Form, facts: F
     case "parts": {
       const parts = function (this: KindObject) { return partsIn(this.observation, id, facts); };
       if (facts.through === undefined) return getter(Read, name, parts);
-      getter(Read, name, function (this: KindObject) { return makeLinks(this.observation, id, facts.through); });
+      getter(Read, name, function (this: KindObject) {
+        checkParts(this.observation, id, facts);
+        return makeLinks(this.observation, id, facts.through);
+      });
       return;
     }
     case "links":

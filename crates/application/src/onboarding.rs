@@ -24,18 +24,17 @@
 
 #[expect(clippy::large_enum_variant, reason = "a program holds few objects")]
 mod classes;
-mod values;
 
 use std::fmt;
 
-use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 
+use crate::document::typed::{Typed, escaped, unescaped};
 use crate::document::{Finding, Level, Link, Rule, Schema, Target};
 
+pub use crate::document::{Address, Hidden, Invalid, Secret};
 pub use classes::*;
-pub use values::{Address, Secret};
 
 /// A class that the tenant of a declaration can hold.
 pub trait Class: Into<Object> {
@@ -45,28 +44,6 @@ pub trait Class: Into<Object> {
     /// The object, if it has this class.
     fn from_object(object: Object) -> Option<Self>;
 }
-
-/// The declaration, or an object of it, does not follow the types. The text
-/// has paths and rules, and never a value.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Invalid {
-    /// What does not follow the types. This can be empty for an object with a
-    /// value that is correct for the engine but that Rust cannot hold.
-    pub findings: Vec<Finding>,
-}
-
-impl fmt::Display for Invalid {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("the DO declaration does not follow its types")?;
-        for (at, finding) in self.findings.iter().enumerate() {
-            let sign = if at == 0 { ": " } else { "; " };
-            write!(formatter, "{sign}{finding}")?;
-        }
-        Ok(())
-    }
-}
-
-impl std::error::Error for Invalid {}
 
 /// A declaration where each known property has the type of the catalogue.
 ///
@@ -138,7 +115,7 @@ impl Declaration {
 
     /// Sets the properties of the declaration itself. The tenant stays.
     pub fn set_settings(&mut self, settings: &Device) {
-        merge(self.device_mut(), settings, &["Common", "class"]);
+        engine().merge(self.device_mut(), settings, "Device", &["Common", "class"]);
     }
 
     /// The properties of the tenant itself, such as the host name.
@@ -160,7 +137,9 @@ impl Declaration {
     /// These types cannot hold a value.
     pub fn envelope(&self) -> Result<Option<Do>, Invalid> {
         if self.document["class"] == "DO" {
-            return hold(&self.document, "", "DO", &self.document).map(Some);
+            return engine()
+                .read(&self.document, "", "DO", &self.document)
+                .map(Some);
         }
         Ok(None)
     }
@@ -208,7 +187,7 @@ impl Declaration {
 
     /// Adds an object, or replaces the one with this name.
     pub fn insert(&mut self, name: &str, object: impl Into<Object>) {
-        let object = json(&object.into());
+        let object = engine().write_object(&object.into(), "Tenant");
         self.common_mut().insert(name.to_owned(), object);
     }
 
@@ -247,7 +226,7 @@ impl Declaration {
             return Ok(None);
         };
         let name = path.strip_prefix("/Common/").unwrap_or_default();
-        let name = name.replace("~1", "/").replace("~0", "~");
+        let name = unescaped(name);
         Ok(self.get(&name)?.map(|object| (name, object)))
     }
 
@@ -274,7 +253,7 @@ impl Declaration {
     fn read<T: DeserializeOwned>(&self, path: &str, class: &str) -> Result<T, Invalid> {
         let device = self.device();
         let value = device.pointer(path).unwrap_or(&Value::Null);
-        hold(value, path, class, device)
+        engine().read(value, path, class, device)
     }
 }
 
@@ -311,47 +290,13 @@ pub fn check(document: &Value) -> Result<(), Invalid> {
     if findings.is_empty() {
         Ok(())
     } else {
-        Err(Invalid { findings })
+        Err(engine().invalid(findings))
     }
 }
 
-/// Reads a value as its class. The error of serde can show a value, so the
-/// check gives the reason in its place.
-fn hold<T: DeserializeOwned>(
-    value: &Value,
-    path: &str,
-    class: &str,
-    root: &Value,
-) -> Result<T, Invalid> {
-    let schema = Schema::onboarding();
-    let Some(shape) = schema.classes.get(class) else {
-        return Err(Invalid { findings: vec![] });
-    };
-    let plain = schema.plain(shape, value, root);
-    serde_json::from_value(plain).map_err(|_| {
-        let mut findings = Vec::new();
-        schema.value(shape, value, path, &mut findings);
-        Invalid { findings }
-    })
-}
-
-/// Writes the properties of a block over those of a document. A property that
-/// the block leaves out goes away, if the types know it.
-fn merge(document: &mut Value, block: &impl Serialize, kept: &[&str]) {
-    let known = &Schema::onboarding().classes["Device"].properties;
-    let Value::Object(map) = document else {
-        return;
-    };
-    map.retain(|name, _| kept.contains(&name.as_str()) || !known.contains_key(name));
-    if let Value::Object(own) = json(block) {
-        map.extend(own);
+fn engine() -> Typed {
+    Typed {
+        schema: Schema::onboarding(),
+        document: "DO declaration",
     }
-}
-
-fn json(value: &impl Serialize) -> Value {
-    serde_json::to_value(value).expect("the types of a document have a form in JSON")
-}
-
-fn escaped(name: &str) -> String {
-    name.replace('~', "~0").replace('/', "~1")
 }

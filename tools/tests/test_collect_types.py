@@ -68,6 +68,7 @@ def test_a_word_of_the_lab_opens_a_set() -> None:
     lab = {"form": "text"}
     assert tool.joined(lab, page, {"fast"}, set())["closed"]
     assert "closed" not in tool.joined(lab, page, {"medium"}, set())
+    assert tool.joined(lab, page, {"FAST"}, set())["keywords"] == ["slow", "FAST"]
 
 
 def test_the_lab_decides_the_structure_and_the_shape() -> None:
@@ -195,3 +196,17 @@ def test_a_list_with_members_is_a_block_with_typed_names() -> None:
     networks = {"form": "list", "items": "network"}
     assert tool.as_block(networks)[1] == {"form": "network"}
     assert tool.as_block({"form": "text"}) == ({"form": "block"}, {})
+
+
+def test_a_facts_file_marks_a_property(tmp_path: Path) -> None:
+    path = tmp_path / "facts.tsv"
+    path.write_text(
+        "property\tform\tkinds or words\n"
+        "ltm/thing#0rtt\trest\tdata_0rtt\n"
+        "ltm/thing#state\treviewed\t\n"
+        "ltm/thing#state\tdevice\t\n"
+    )
+    assert tool.stated_facts(path, {"ltm/thing"}) == {
+        "ltm/thing#0rtt": {"rest": "data_0rtt"},
+        "ltm/thing#state": {"reviewed": True, "device": True},
+    }

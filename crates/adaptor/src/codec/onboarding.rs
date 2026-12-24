@@ -774,6 +774,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
     let mut unit = Unit {
         key: plan::key(),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: baseline.provenance.revision,
         baseline_digest: baseline_digest(baseline),
@@ -854,14 +855,31 @@ fn refused_inspection(reply: &Json) -> Option<InspectionFailure> {
     if matches!(code, 401 | 403 | 404 | 429 | 503) {
         return None;
     }
-    let mut reasons: Vec<_> = [&reply["result"]["errors"], &reply["errors"]]
-        .into_iter()
+    let errors = [&reply["result"]["errors"], &reply["errors"]].into_iter();
+    let mut reasons: Vec<_> = errors
         .filter_map(Json::as_array)
         .flatten()
-        .filter_map(schema_reason)
+        .filter_map(|error| match error {
+            Json::String(text) => {
+                Native::message_id_in(text).map(|id| format!("BIG-IP message {id}"))
+            }
+            error => schema_reason(error),
+        })
         .collect();
     reasons.sort_unstable();
     reasons.dedup();
+    if reasons.is_empty() {
+        // DO reads the device through many requests, and one lost connection is
+        // code 500. Code 408 is its own time limit.
+        let again = if matches!(code, 408 | 500) {
+            "try again, because this can pass; "
+        } else {
+            ""
+        };
+        reasons.push(format!(
+            "{again}DO gives only a text, which can have a secret and is not shown here; GET {INSPECT} shows it"
+        ));
+    }
     Some(InspectionFailure { code, reasons })
 }
 

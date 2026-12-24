@@ -257,6 +257,7 @@ fn build<S: NativeStep>(change: &ChangeSet) -> Result<Unit, Problem> {
     Ok(Unit {
         key: key.clone(),
         route: S::ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: None,
         baseline_digest: baseline_digest(baseline),

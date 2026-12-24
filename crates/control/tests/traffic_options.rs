@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_control::blocking::{self, Driver, Drivers, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -124,10 +124,8 @@ impl Lab {
             Route::Rest => Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
             Route::Tmsh => Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
         };
-        let adaptor = blocking::Adaptor::open(
-            [("east-a", Drivers::from([driver]))],
-            Providers::in_memory(),
-        )?;
+        let adaptor =
+            blocking::Adaptor::open([("east-a", Driver::from([driver]))], Providers::in_memory())?;
         Ok(Self {
             device,
             adaptor,
@@ -461,6 +459,7 @@ fn no_option_of_the_catalogue_is_without_a_test() {
         let missing: Vec<_> = schema
             .fields
             .iter()
+            .filter(|field| !field.device)
             .map(|field| &*field.name)
             .filter(|name| {
                 !rows.iter().any(|row| row.0 == *name)

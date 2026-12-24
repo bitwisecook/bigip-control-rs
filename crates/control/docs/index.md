@@ -88,20 +88,20 @@ let options = https::Options {
 ```
 
 A list of drivers for one authority, such as
-`Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
+`Driver::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
 reaches the device through each driver in that order.
 
-A program that does not choose a driver gives connections. `Drivers::over([https, ssh])`
+A program that does not choose a driver gives connections. `Driver::over([https, ssh])`
 takes the driver of each one, in this order:
 
 ```rust,no_run
-use bigip_control::blocking::{Adaptor, Drivers, Estate, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Estate, Providers};
 use bigip_control::model::{self, ltm};
 use bigip_control::{Call, Error, Read, transport::Connection};
 
 fn pools(https: Connection, ssh: Connection) -> Result<(), Error> {
     // HTTPS is first. SSH gives what iControl REST does not have.
-    let adaptor = Adaptor::open([("east", Drivers::over([https, ssh]))], Providers::in_memory())?;
+    let adaptor = Adaptor::open([("east", Driver::over([https, ssh]))], Providers::in_memory())?;
 
     // Read two kinds from every device. A device can refuse one of them, for
     // example because of the role of the account.
@@ -125,6 +125,43 @@ fn pools(https: Connection, ssh: Connection) -> Result<(), Error> {
     Ok(())
 }
 ```
+
+A driver, a cache and a list of drivers are all a `Driver`, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `Driver::list([rest, tmsh])` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `driver.cached(options)` | `load` and `names` can give an answer that the cache kept. |
+| `Driver::list([rest.cached(options), tmsh])` | Only the answers of iControl REST are kept. |
+| `Driver::list([rest, tmsh]).cached(options)` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source crates/control/examples/cached_drivers.rs -->
+
+- **A cache is your choice.** Without `cached`, nothing is kept. The options give the
+  maximum age and the memory. The data is in memory only, and secret values are not in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the GUI or a ConfigSync
+  that starts on a peer. Use `load_fresh`, `load_kept` with a shorter age, or
+  `clear_caches`. With automatic ConfigSync, a peer can also get a write some seconds
+  after the caches are empty.
+- **A view can have answers of different ages.** `read_at` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed, also with `load_fresh`.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. An account of one partition
+  sees no `/cm device` over tmsh, so the base MAC then comes from `/sys hardware`. A driver
+  whose account sees neither cannot write in a list. The code is
+  `bigip.device.identity-unknown`, and the message has the name of the driver.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name
+  for each change. Give a second driver of the same type a name with `named`. A recovery
+  uses the driver with that name. If the device does not have it, the run stays in doubt with
+  the code `bigip.recovery.driver`.
 
 `device.identity(&call)?` is one small read that shows if the device answers.
 `device.access(&call)?` gives the roles of the account. Use `sees_all_partitions` before

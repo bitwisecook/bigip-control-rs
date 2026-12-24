@@ -101,6 +101,27 @@ static napi_value view_check_field(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
 }
 
+/* viewCheckParts(view, path, field, kind) gives the error of a list of parts that is not complete. */
+static napi_value view_check_parts(napi_env env, napi_callback_info info) {
+    ARGS(4)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    const bigip_observation *observed = observed_arg(env, view->ptr, args[1]);
+    if (observed == NULL) return NULL;
+    arena texts = {0};
+    const char *field = text_arg(env, args[2], &texts);
+    const char *kind = field != NULL ? text_arg(env, args[3], &texts) : NULL;
+    if (kind == NULL) {
+        arena_free(&texts);
+        return NULL;
+    }
+    bigip_error *error = NULL;
+    const bigip_result result =
+        bigip_view_check_parts(view->ptr, bigip_observation_key(observed), field, kind, &error);
+    arena_free(&texts);
+    return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
+}
+
 /* viewCheckKind(view, kind) gives the error of a kind whose objects the view cannot list. */
 static napi_value view_check_kind(napi_env env, napi_callback_info info) {
     ARGS(2)
@@ -113,6 +134,36 @@ static napi_value view_check_kind(napi_env env, napi_callback_info info) {
     const bigip_result result = bigip_view_check_kind(view->ptr, kind, &error);
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
+}
+
+/* declaredView(document) gives the view of a document of the Declarative API. No I/O. */
+static napi_value declared_view(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    arena texts = {0};
+    const char *document = text_arg(env, args[0], &texts);
+    if (document == NULL) return NULL;
+    bigip_view *view = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_declared_view(NULL, document, &view, &error);
+    arena_free(&texts);
+    if (result != BIGIP_SUCCEEDED) return failed(env, error);
+    napi_value value = view_value(env, view);
+    napi_value kept = wrap(env, H_VIEW, view);
+    if (kept == NULL) return NULL;
+    napi_set_named_property(env, value, "handle", kept);
+    return pair(env, NULL, value);
+}
+
+/* viewDeclared(view, index) gives the key of the object of a resource. */
+static napi_value view_declared(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    uint32_t index = 0;
+    if (view == NULL || napi_get_value_uint32(env, args[1], &index) != napi_ok) return NULL;
+    const bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_declared(view->ptr, index, &key, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    return pair(env, NULL, key_value(env, key));
 }
 
 /* viewIsPair(certificateView, certificatePath, keyView, keyPath) */

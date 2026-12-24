@@ -611,6 +611,7 @@ mod tests {
         Unit {
             key,
             route: "route:test:1".into(),
+            driver: None,
             guarantee: crate::port::Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: String::new(),

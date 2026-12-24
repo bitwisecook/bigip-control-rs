@@ -6,7 +6,7 @@ mod unproven;
 use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
 
 use bigip_control::baseline::onboarding::{Entry, Footprint, History, TaskId, TaskState};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -47,7 +47,7 @@ impl HttpExchange for Exchange {
 fn fixture(replies: Vec<ScriptedReply>) -> (Device, Exchange) {
     let exchange = Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect())));
     let rest = RestDriver::new(Connection::exchange(exchange.clone()));
-    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
     (adaptor.device("edge").unwrap(), exchange)
 }
 
@@ -370,6 +370,30 @@ fn does_not_treat_failed_inspection_as_readback() {
         assert_eq!(preview.previous, History::Empty);
         assert_eq!(preview.possible_restores, Some(Footprint::new()));
     }
+    // DO gives an unexpected error as a text, which can have a value.
+    for (text, reason) in [
+        (
+            "01020036:3: The requested user (fixture-licence) was not found.",
+            "BIG-IP message 01020036",
+        ),
+        ("tryUntil: max tries reached: fixture-licence", "try again"),
+    ] {
+        let failed = json!({"code": 500, "status": "ERROR", "message": "failed", "errors": [text]});
+        let mut replies = vec![
+            (LATEST, 200, json!([])),
+            (INSPECT, 200, json!([{"id": 0, "result": failed}])),
+            (CONFIG, 200, json!([])),
+        ];
+        replies.extend(empty_device());
+        let (device, _) = fixture(replies);
+        let preview = device
+            .onboarding_preview(&Call::new(), &declaration(json!({})))
+            .unwrap();
+        let failure = preview.observed.unwrap_err();
+        assert_eq!((failure.code, failure.reasons.len()), (500, 1));
+        assert!(failure.reasons[0].contains(reason), "{failure}");
+        assert!(!format!("{failure:?}").contains("fixture"));
+    }
     // The account, a busy service or another server gives no DO result.
     for (http, reply) in [
         (200, failed_inspection(403)),
@@ -654,7 +678,7 @@ fn deploy_fixture(
     let exchange = deployment_exchange(replies, lose_post_reply, document.clone());
     let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let adaptor = Adaptor::open(
-        [("edge", Drivers::from(rest))],
+        [("edge", Driver::from(rest))],
         Providers::in_memory().secrets(document_resolver(document)),
     )
     .unwrap();
@@ -727,7 +751,7 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     let exchange = deployment_exchange(replies, false, document.clone());
     let open = |providers| {
         let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
-        Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap()
+        Adaptor::open([("edge", Driver::from(driver))], providers).unwrap()
     };
     let adaptor = open(
         Providers::journal(&directory.0)

@@ -11,12 +11,18 @@
 
 import type * as $documents from "./_documents.mjs";
 import type * as $auth from "../model/auth.mjs";
+import type * as $ltm from "../model/ltm.mjs";
 
 /** The class `Application`. */
 export class Application extends $documents.DocumentObject {
   get name(): string;
   get partition(): $documents.DeviceLink<$auth.Partition>;
   get resources(): readonly Resource[];
+  /**
+   * The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.
+   * The document can have more objects than this view: one of an unknown kind is not in it.
+   */
+  get view(): $documents.View;
 }
 
 /** The JSON of a `Application`. */
@@ -32,6 +38,17 @@ export class Resource extends $documents.DocumentObject {
     "tm:ltm:node" | "tm:ltm:pool" | "tm:ltm:profile:html" | "tm:ltm:virtual"
   >;
   get properties(): $documents.JsonObject;
+  /**
+   * The native object that the properties describe, with its types and its links. It has its full name.
+   * A property that the document does not give is an `UnsupportedError`, because the device has its
+   * default. A secret, and a short name of an object outside the document, is an `InvalidError`.
+   */
+  get object():
+    | $ltm.Node
+    | $ltm.Pool
+    | $ltm.ProfileHtml
+    | $ltm.Virtual
+    | $documents.KindObject;
 }
 
 /** The JSON of a `Resource`. */

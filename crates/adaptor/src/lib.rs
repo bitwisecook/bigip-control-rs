@@ -80,6 +80,8 @@ pub mod cycle;
 pub mod field;
 pub mod files;
 mod full_names;
+mod hidden;
+pub mod leaf;
 pub mod lock;
 mod new_secrets;
 pub mod ordered;
@@ -370,6 +372,16 @@ pub trait Source: Send + Sync {
     /// The problem of the driver.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem>;
 
+    /// The mark of the hardware of the device, its base MAC. A list of drivers
+    /// compares it, so that two drivers of a list always reach one device. `None`
+    /// if the source cannot tell; a list then sends no write through it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn hardware(&self, _call: &Call) -> Result<Option<String>, Problem> {
+        Ok(None)
+    }
+
     /// The key of each object of a kind, without its settings. `None` if the
     /// source has no such read: a read of the whole kind then gives them.
     ///
@@ -591,6 +603,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
+        absent.activation = batch.activations.get(key).cloned();
         out.push(absent);
     }
     for (key, problem) in &batch.joined.unread.names {
@@ -857,6 +870,8 @@ fn observe(
     for (name, state) in &mut observation.fields {
         if bigip_call::secret::is_secret(&input.kind.path(), name) {
             *state = sealed(state);
+        } else if let FieldState::Opaque(text) = state {
+            hidden::hide_text(&input.kind.path(), text);
         }
     }
     observation
@@ -1055,6 +1070,7 @@ fn check_fields(
         let field = known.fields.iter().find(|field| *field.name == **name);
         let fits = match (field, state.value()) {
             (Some(_), None) => true,
+            (Some(field), Some(Value::Text(word))) if field.keywords.contains(word) => true,
             (Some(field), Some(value)) => fits(&field.form, value),
             (None, value) => {
                 (&**name == bigip_planner::iapps::OWNER
@@ -1417,6 +1433,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        kinds.extend(codec::firewall::reach(&key.kind));
         let mut root = key;
         while let Some(parent) = root.parent.as_deref() {
             root = parent;
@@ -1876,6 +1893,7 @@ fn assemble_with(
         .map(|native| native.input)
         .map(|mut input| {
             codec::rest::unfit_as_text(&mut input, schema());
+            hidden::hide(&mut input);
             input
         })
         .collect();
