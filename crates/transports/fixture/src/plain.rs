@@ -414,6 +414,16 @@ pub(crate) fn line(
                 "Syntax Error: \"{option}\" unexpected argument"
             )));
         };
+        // The device takes a list of cipher rules only after a verb.
+        let is_rules =
+            kind == "ltm/cipher/group" && matches!(&*option, "allow" | "exclude" | "require");
+        if is_rules {
+            match settings.as_slice().first() {
+                Some(&"replace-all-with") => _ = settings.next(),
+                Some(&"none") => {}
+                _ => return Some(Err(format!("Syntax Error: \"{option}\" needs a verb"))),
+            }
+        }
         let value = match settings.next() {
             Some(&"{") => json!(
                 settings
