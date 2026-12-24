@@ -1,81 +1,72 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The reads and the links of an object by the name of a field that the program
-//! has when it runs. The bindings for other languages use them, so each has the
-//! errors of the Rust types.
+//! The links by the catalogue name of a field, for the bindings of the other
+//! languages, which find the field out when they run.
 
 use bigip_call::{Class, Error, Problem};
-use bigip_object::{FieldState, Kind, LinkError, Object, ObjectRef, Presence, Reason, Shared, UnreadReason, Value, View};
+use bigip_object::{
+    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Reason, Value, View,
+};
 
-use super::link::{broken, can_be, states, users as users_of};
-use super::runtime::{is, not_loaded, refused};
+use super::link::{self, Any, Links, User, broken, name_of};
+use super::runtime::{self, Fields, not_loaded, refused};
 
 /// One link of a field.
-#[derive(Debug)]
-pub struct Followed {
-    /// The full path of the target, also of one that is not there.
+#[derive(Clone, Debug)]
+pub struct Followed<'v> {
+    /// The full path of the target.
     pub name: Option<Box<str>>,
-    /// The target, or the reason and the error of a link without one.
-    pub target: Result<Shared, (Reason, Error)>,
+    /// The target, or why the link leads to no object.
+    pub target: Result<Object<'v>, Error>,
+    /// The reason of a link that leads to no object.
+    pub reason: Option<Reason>,
+}
+
+impl<'v> Followed<'v> {
+    fn new(view: &View, state: Result<Object<'v>, LinkError>) -> Self {
+        Self {
+            name: name_of(&state),
+            reason: state.as_ref().err().map(|error| error.reason),
+            target: state.map_err(|error| broken(view, &error)),
+        }
+    }
 }
 
 /// The value of a field, or `None` for a field that is not set.
 ///
 /// # Errors
-/// The source or the load does not give the field.
+/// The source does not give the field, or the load did not read it.
 pub fn value<'v>(object: Object<'v>, field: &str) -> Result<Option<&'v Value>, Error> {
-    let Some(observation) = object.observation() else {
-        let kind = object.kind().path();
-        return Err(not_loaded(&kind, field, "the load did not read it"));
-    };
-    Ok(bigip_adaptor::field::value(observation, field)?)
+    Fields(object).known(field)
 }
 
 /// The state of a field. A field of an object that was not read is unread.
 #[must_use]
 pub fn state(object: Object<'_>, field: &str) -> FieldState {
-    let unread = FieldState::Unread(UnreadReason::NotRequested);
-    object.observation().map_or(unread, |found| found.field(field))
+    Fields(object).state(field)
 }
 
-/// The links of a field. `through` is the link of each part, if the links are
-/// parts with settings. `kind` gives only the targets of one kind, and a link
-/// that is broken is then there only if its target can have this kind.
+/// The links of a field. `through` is the link field of each part, if the
+/// links are parts with settings. With a kind, it gives the links of
+/// [`Links::of`].
 ///
 /// # Errors
-/// The source or the load does not give the field.
-pub fn links(
-    object: Object<'_>,
-    field: &str,
-    through: Option<&str>,
+/// The source does not give the field, or the load did not read it.
+pub fn follow<'v>(
+    object: Object<'v>,
+    field: &'v str,
+    through: Option<&'v str>,
     kind: Option<&str>,
-) -> Result<Vec<Followed>, Error> {
-    if through.is_none() && value(object, field)?.is_none() {
-        return Ok(vec![]);
+) -> Result<Vec<Followed<'v>>, Error> {
+    if through.is_none() {
+        Fields(object).known(field)?;
     }
-    let view = object.view();
-    let wanted = |state: &Result<Object<'_>, LinkError>| {
-        kind.is_none_or(|kind| match state {
-            Ok(target) => is(target.kind(), kind),
-            Err(error) => can_be(view, error, kind),
-        })
-    };
-    let found = states(object, field, through).into_iter().filter(wanted);
-    Ok(found
-        .map(|state| match state {
-            Ok(target) => Followed {
-                name: target.name().map(Into::into),
-                target: Ok(target.shared()),
-            },
-            Err(error) => {
-                let problem = broken(view, &error);
-                Followed {
-                    name: error.target,
-                    target: Err((error.reason, problem)),
-                }
-            }
-        })
+    let links = Links::<Any<'_>>::new(object, field, through);
+    let states = kind.map_or_else(|| links.states(), |kind| links.states_of(kind));
+    let states = states.into_iter();
+    Ok(states
+        .map(|state| Followed::new(object.view(), state))
         .collect())
 }
 
@@ -83,9 +74,9 @@ pub fn links(
 /// link with the reason [`Reason::NotConfigured`].
 ///
 /// # Errors
-/// The source or the load does not give the field.
-pub fn link(object: Object<'_>, field: &str) -> Result<Followed, Error> {
-    if let Some(link) = links(object, field, None, None)?.into_iter().next() {
+/// The source does not give the field, or the load did not read it.
+pub fn link<'v>(object: Object<'v>, field: &'v str) -> Result<Followed<'v>, Error> {
+    if let Some(link) = follow(object, field, None, None)?.into_iter().next() {
         return Ok(link);
     }
     let error = LinkError {
@@ -95,41 +86,36 @@ pub fn link(object: Object<'_>, field: &str) -> Result<Followed, Error> {
         kinds: vec![],
         reason: Reason::NotConfigured,
     };
-    Ok(Followed {
-        name: None,
-        target: Err((error.reason, broken(object.view(), &error))),
-    })
+    Ok(Followed::new(object.view(), Err(error)))
 }
 
-/// Each user of an object, with the field of its link.
+/// Each object of the view that links to an object.
 #[must_use]
-pub fn users(object: Object<'_>) -> Vec<(Shared, Box<str>)> {
-    let users = users_of(object).into_iter();
-    users
-        .map(|user| (user.object.0.shared(), user.field.into()))
-        .collect()
+pub fn users(object: Object<'_>) -> Vec<User<'_>> {
+    link::users(object)
 }
 
-/// Each object of a kind. The list is empty only if the load read the kind and
-/// the source has no such object.
+/// Refuses a kind if a list of its objects in the view would mislead: the
+/// source refused the kind, or the list is empty and the load did not read it.
 ///
 /// # Errors
-/// The problem of the source, if it refused the kind, `bigip.view.not-loaded` if
-/// the load did not read the kind, and `bigip.view.part` for a kind of parts,
-/// whose names are not unique in a view.
+/// The problem of the source, or `bigip.view.not-loaded`.
+pub fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
+    runtime::check_kind(view, kind)
+}
+
+/// Each object of a kind, after [`check_kind`].
+///
+/// # Errors
+/// The errors of [`check_kind`], and `bigip.view.part` for a kind of parts, whose
+/// names are not unique in a view.
 pub fn objects<'v>(view: &'v View, kind: &str) -> Result<Vec<Object<'v>>, Error> {
+    check_kind(view, kind)?;
     let wanted = Kind::new(kind);
-    if let Some(refusal) = view.refusal(&wanted) {
-        return Err(refused(&wanted, refusal).into());
-    }
     let found: Vec<_> = view.objects().filter(|o| *o.kind() == wanted).collect();
     if found.iter().any(|object| object.parent().is_some()) {
         let text = format!("{kind} is a part: read it from its object");
         return Err(Problem::new(Class::Invalid, "bigip.view.part", text).into());
-    }
-    if found.is_empty() && !view.has_read(&wanted) {
-        let why = "the load did not read all of them";
-        return Err(not_loaded(kind, "objects", why));
     }
     Ok(found)
 }
@@ -151,8 +137,11 @@ pub fn find<'v>(view: &'v View, key: &ObjectRef) -> Result<Option<Object<'v>>, E
         return Err(refused(&key.kind, refusal).into());
     }
     let name = key.name.as_deref().unwrap_or_default();
-    let why = "the load did not read it";
-    Err(not_loaded(&key.kind.path(), name, why))
+    Err(not_loaded(
+        &key.kind.path(),
+        name,
+        "the load did not read it",
+    ))
 }
 
 /// Whether a key belongs to a certificate.
@@ -160,13 +149,14 @@ pub fn find<'v>(view: &'v View, key: &ObjectRef) -> Result<Option<Object<'v>>, E
 /// # Errors
 /// The source does not give one of the two public keys, or the key has a
 /// passphrase.
-pub fn is_pair<'v>(certificate: Object<'v>, key: Object<'v>) -> Result<bool, Error> {
-    let read = |object: Object<'v>| {
-        object.observation().ok_or_else(|| {
-            let text = format!("{object}: the load did not read it");
-            Problem::new(Class::Invalid, "bigip.view.not-loaded", text)
-        })
-    };
-    let (certificate, key) = (read(certificate)?, read(key)?);
-    Ok(bigip_adaptor::tls::is_pair(certificate, key)?)
+pub fn is_pair(certificate: Object<'_>, key: Object<'_>) -> Result<bool, Error> {
+    let certificate = read(certificate)?;
+    Ok(bigip_adaptor::tls::is_pair(certificate, read(key)?)?)
+}
+
+fn read(object: Object<'_>) -> Result<&Observation, Error> {
+    object.observation().ok_or_else(|| {
+        let text = format!("{object}: the load did not read it");
+        Problem::new(Class::Invalid, "bigip.view.not-loaded", text).into()
+    })
 }

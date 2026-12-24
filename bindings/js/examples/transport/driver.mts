@@ -3,8 +3,8 @@
 // Reads a pool and writes a secret through a driver that uses `fetch`.
 
 import {
-  Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, Providers, RestDriver, SecretToken,
-} from "../../index.mjs";
+  Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken,
+} from "bigip-control";
 
 interface Account {
   origin: string;
@@ -39,9 +39,7 @@ if (secret === undefined || !host || !username || password === undefined || !jou
 const endpoint = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
 const exchange = fetchDriver({ origin: `https://${endpoint}:${port}`, username, password });
 const driver = new RestDriver(Connection.exchange(exchange).withAccount(username));
-const appliance = await Adaptor.open({ site: driver }, {
-  providers: Providers.journal(journal).secrets(new EnvSecretResolver("SHOP_")),
-});
+const appliance = await Adaptor.open({ site: driver }, { journal, secrets: new EnvSecretResolver("SHOP_") });
 try {
   const device = appliance.device("site");
   const poolKey = device.key("ltm/pool", pool);

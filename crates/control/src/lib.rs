@@ -248,7 +248,7 @@ pub mod managed {
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.
 pub use bigip_adaptor::status;
-pub use bigip_adaptor::tls;
+pub use bigip_adaptor::{field, tls};
 #[cfg(not(target_family = "wasm"))]
 pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.

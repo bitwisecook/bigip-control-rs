@@ -100,7 +100,7 @@ have an address that is not resolved.
   counters use `uint64`. [Go API](go/docs/index.md)
 - **TypeScript** has typed requests and results for all five offline operations.
   Convert a decimal counter from the profiler to `bigint` before you calculate
-  with it. [TypeScript declarations](js/index.d.mts)
+  with it. [TypeScript source](js/index.mts)
 - **Tcl** has TclOO drivers and clients, which use a C extension and the shared
   Rust library. Loaded views are typed dictionaries. Estate, release and
   profile results are TclOO records. Collections are Tcl lists of handles, and

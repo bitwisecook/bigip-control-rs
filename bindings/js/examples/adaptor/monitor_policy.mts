@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { MonitorPolicy } from "../../index.mjs";
+import { MonitorPolicy } from "bigip-control";
 
 const expression = process.argv[2] ?? "min 1 of { /Common/Checkout/tcp /Common/https }";
 const policy: MonitorPolicy = MonitorPolicy.parse(expression);

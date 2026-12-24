@@ -6,41 +6,40 @@
 
 [API and driver coverage](../coverage.md)
 
-Use a supported version of Node.js, and import `index.mjs`: 22, 24, or 26 from
-26.15.1. Earlier releases of 26 have
+Use a supported version of Node.js, and import `bigip-control`: 22 from 22.12, 24, or 26
+from 26.15.1. Earlier releases of 26 have
 [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability),
 a fault in `JSON.parse` that can run code from a malformed document. The binding
 refuses to load its native module on them.
 For TypeScript, see the [TypeScript guide](typescript.md).
 
 ```js
-import { invoke } from "./index.mjs";
+import { MonitorPolicy } from "bigip-control";
 
-const policy = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }");
-console.log(policy.mode, policy.minimum);
+const policy = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }");
+console.log(policy.mode, policy.minimum, policy.monitors.map(String));
 ```
 
-From the repository root, build the native module. Each example in this manual uses it:
+From the repository root, build the native module and compile the TypeScript source. Each
+example in this manual uses both:
 
 ```sh
 cargo build --locked -p bigip-control-c
 python3 tools/node_binding.py "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"
 ```
 
-`invoke` runs one operation that needs no device, in the process of your program.
-If the library rejects the operation, the call throws a `BindingError` with the
-protocol code.
-
-See the [operations](../README.md#requests-and-responses). For browsers, see
-the [Wasm guide](../wasm/README.md).
+Each refusal of the library is a `BigipError`: see [errors](#errors). For browsers, see
+the [Wasm guide](../wasm/README.md). A tool that speaks the
+[binding protocol](../README.md#requests-and-responses) imports
+[`bigip-control/protocol`](docs/javascript/protocol.md).
 
 ## Modules by layer
 
-`index.mjs` exports all of the binding. Each layer also has a module in a
+`bigip-control` exports all of the binding. Each layer also has a module in a
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
 `driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
-`secret`, `profile` and `sync`. Each module of the catalogue has a subpath of the model, such as
+`secret`, `profile`, `sync` and `protocol`. Each module of the catalogue has a subpath of the model, such as
 `bigip-control/model/ltm`: see [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are in folders with the same names.
 The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
@@ -50,13 +49,11 @@ The front door is `Adaptor.open`. Open an adaptor, get a device, load a view and
 change it in a transaction:
 
 ```js
-import { Adaptor, Connection, Providers, RestDriver } from "./index.mjs";
+import { Adaptor, Connection, RestDriver } from "bigip-control";
 
 const https = Connection.https("bigip.example:443", "admin");
-const providers = Providers.inMemory()
-  .credentials((authority, account) => vault.password(authority, account))
-  .secrets(resolver);
-const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+const settings = { credentials: (authority, account) => vault.password(authority, account), secrets: resolver };
+const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, settings);
 try {
   const device = adaptor.device("east-a");              // no I/O
   const pool = device.key("ltm/pool", "/Common/web");   // no I/O
@@ -97,7 +94,7 @@ try {
 - A `Connection` is the transport to one authority: `Connection.https`,
   `ssh`, `shellOverRest`, `asmShell`, `file`, `bytes`, `fixture` or
   `exchange`. It holds no password: at each login, a driver asks the
-  `credentials` function of the `Providers`. A driver takes a connection:
+  `credentials` function of the options. A driver takes a connection:
   `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only the
   `tmui` option of a REST or tmsh driver.
 - The certificate of a device must come from a public certificate authority.
@@ -135,8 +132,9 @@ try {
   device. `managed` limits the claim to these fields. `expected`, a view of the
   review, gives a `StaleError` with `bigip.adopt.changed` when an object
   changed. `device.claims(keys)` reads the claims, and
-  `device.relinquish(keys, { owner, actor, approval })` ends them. Both read
-  only the journal, so they are sync.
+  `device.relinquish(keys, { owner, actor, approval })` ends them. Both use
+  only the journal, which can be on a disk, so each gives a Promise. In the sync
+  entry they wait, and take no `timeout`.
 - `device.transaction({ owner })` changes objects for that owner. A claim of
   another owner is the blocker `bigip.ownership.other`, and a commit rejects
   with a `ConflictError`. A transaction with no owner changes only unclaimed
@@ -144,18 +142,24 @@ try {
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.
+- `console.log(view)` shows each object with its fields that are set.
+  `JSON.stringify(view)` gives every field, with each `bigint` as text. A
+  secret field shows only `<encrypted>` or `<clear>`, never its value. The
+  text of an iRule or of a monitor string is not a secret field, so do not log
+  a view that can have a secret there.
 - `await device.statistics(view, "ltm/virtual", { signal })` reads against an existing view of
   that device. It returns samples by object key, along with `unjoined` rows and `refused` fields.
-  Integer values and known `timeUnixNs` are `bigint`. Unknown time or epoch is `null`.
+  Integer values are `bigint`, and `time` is a `Date`. Unknown time or epoch is `null`.
   Add `new TmctlDriver(shell)` alongside a REST or tmsh configuration driver to put tmctl in
   the statistics driver order. The sync entry uses the same method with `{ timeout }`.
 - `Connection.exchange` takes your HTTP client: an `Exchange`, an object with
   `send(request)` and `verifiesTls`, or a function. `send`, a resolver and a
   credentials function can be sync or `async`. They run on the event loop, and the event loop does not
-  stop while the library waits.
+  stop while the library waits. If one of them throws, its error is the `cause` of the error of the call, also
+  when other calls run at the same time. It can repeat a secret, so do not log it. The message does not have its text.
 - `new ArchiveDriver(Connection.bytes(name, bytes), { format, passphrase })` reads an archive.
   Without a `format` it infers one. The `passphrase` is the `SecretToken` of an encrypted UCS, and
-  the resolver of the providers gives its value for each read that needs it.
+  the resolver in `secrets` gives its value for each read that needs it.
   `new TmshDriver(Connection.fixture(fixture))` reaches a `FixtureDevice`
   through tmsh, for tests.
 - `await using` closes an adaptor or a transaction. A close before a submit
@@ -168,8 +172,8 @@ the same transaction again, with the same `requestId` and a durable journal,
 and ask for its run before `load`:
 
 ```js
-const providers = Providers.journal("/var/lib/bigip").credentials(password);
-const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+const settings = { journal: "/var/lib/bigip", credentials: password };
+const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, settings);
 const device = adaptor.device("east-a");
 const tx = device.transaction({ requestId: "change-1" });
 tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
@@ -232,7 +236,7 @@ await draft.commit();
 | `installPackage`, `upgradePackage` and `uninstallPackage` | An extension package. An install and an upgrade need the `sha256` of the staged RPM. |
 | `installSoftware({ image, sha256, volume, requestId })` | A staged image on a volume that is not active |
 
-- These changes need `Providers.journal(directory)`. A change can end the
+- These changes need `{ journal: directory }`. A change can end the
   session that sent it, and the program then finds the run in the journal with
   [`findRun`](#continue-after-a-crash).
 - A list that `setNetwork` does not get stays as it is.
@@ -244,7 +248,7 @@ the device gives a `Draft`: the steps of a transaction, without the edits. It
 does no I/O until `load`, and its `requestId` is necessary.
 
 ```js
-import { defineWorkload } from "./index.mjs";
+import { defineWorkload } from "bigip-control";
 
 const shop = defineWorkload({
   version: 1, application: "shop", owner: "payments",
@@ -275,12 +279,12 @@ for (const status of await device.workloads.status(shop, { placement })) {
 - `status` changes nothing. A `state` is `available`, `offline`, `absent` or
   `unknown`, and `noStatus` tells why a state is unknown.
 - The parameters of an iApp and the inputs of an iApps LX block are a
-  `SecretToken`. The resolver of the providers gives the value.
+  `SecretToken`. The resolver in `secrets` gives the value.
 - `device.restore(stored)` also gives a `Draft`.
 
 ### The sync entry
 
-For a Node.js script, import `bigip-control/sync` (`sync/index.mjs`). It has
+For a Node.js script, import `bigip-control/sync`. It has
 the same names. Each call gives its result, and takes `{ timeout }` in
 milliseconds. It accepts only a sync exchange, a sync resolver and a sync
 credentials function, and runs them on the thread that waits. `Adaptor.open` refuses an `async` function with an
@@ -291,17 +295,19 @@ admission ends the request.
 
 ### Errors
 
-Each error of the front door has the class of the
-[taxonomy](../../docs/design/errors.md#one-taxonomy), such as `StaleError`
+Each error of the package, also of a raw call of a driver, a secret or a wrong
+argument, has the class of the [taxonomy](../../docs/design/errors.md#one-taxonomy), such as `StaleError`
 or `InDoubtError`. `instanceof BigipError` matches each class. `InvalidError`
 is also a `TypeError`. A value out of range is an `InvalidRangeError`, which is
 a `RangeError`, and `instanceof InvalidError` matches it too. `PartialError` is
 also an `AggregateError`. Each error has the read-only fields `code`, `class`,
-`retry`, `retryAfter`, `delivery`, `operation`, `target`, `device`, `source`,
+`retry`, `retryAfterMs`, `delivery`, `operation`, `target`, `device`, `source`,
 `native` and `attempts`. A `RefusedError` also has `step`. `cause` has the
 error of the layer below. `retryable()` and `isRetryable(error)` are the one
 retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
-do not send again.
+do not send again. `console.log(error)` shows the `code`, and
+`JSON.stringify(error)` gives the fields, without a cause that is not an error of
+the library.
 
 Test `error.kind` before `error.class`. An error in doubt keeps the class of
 its last try, so its class can be `unavailable`. A class that this version does
@@ -339,6 +345,8 @@ edit.clearDescription();
 - A field that the device sets has no edit. To clear a field, call its
   `clear` method. An assignment of `null` throws a `TypeError`. An edit holds
   only changes: read a field from the view.
+- `console.log` and `JSON.stringify` of an object give each field that has a
+  value, by property name.
 - The classes work with the main entry and with `bigip-control/sync`.
 - The first import of a module builds its classes from the compiled catalogue
   of the native module. Each module has a generated `.d.mts` with the types.
@@ -348,7 +356,7 @@ edit.clearDescription();
 ### Raw operations of a driver
 
 A `RestDriver` and a `TmshDriver` also have operations that use no adaptor. Each one
-gives a Promise, takes `{ providers, signal }` and only reads, but for the
+gives a Promise, takes `{ ...settings, signal }` and only reads, but for the
 `TmshWriter`.
 
 | Operation | Result |
@@ -359,16 +367,15 @@ gives a Promise, takes `{ providers, signal }` and only reads, but for the
 | `rest.declaredApplications()`, `rest.declaredApplication(path)` | Applications of the Declarative API |
 | `rest.checkDeclared(plan)` | What prevents a plan |
 | `tmsh.read(query)` | A `TmshOutput` |
-| `tmsh.writer({ limitSeconds, providers })` | A `TmshWriter`, which sends each change one time |
+| `tmsh.writer({ limitMs, credentials, secrets })` | A `TmshWriter`, which sends each change one time |
 
-An error is a `BindingError`, and its `record` has the fields of the taxonomy. If your
+An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
-`{ providers, timeout }`.
+`{ ...settings, timeout }`.
 
 ## API reference
 
-- [invoke](docs/javascript/invoke.md)
-- [BindingError](docs/javascript/binding-error.md)
+- [`bigip-control/protocol`](docs/javascript/protocol.md)
 - [Operations and error codes](../protocol/docs/README.md)
 
 ## Rehearse an estate
@@ -502,7 +509,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `RestDriver#sampleRuleTiming` gives the device identity, the software version, the
 event counters and the warning from the device. The driver compares the device
 identity before and after the read. If the device changes, the Promise rejects with a
-`BindingError` with the code `bigip.device.identity-changed`.
+`BigipError` with the code `bigip.device.identity-changed`.
 
 <!-- example: source bindings/js/examples/profile/sample_timing.mjs -->
 
@@ -534,7 +541,7 @@ Use a durable journal, load the baseline and review the preview before committin
 Inspect the outcome and its run after the commit.
 
 `declaration.compare` compares a declaration with a saved response. `plan.rehearse`
-runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
+runs a plan on a device in memory. The `detail` of its error has the `reason`
 or the `outcome`.
 
 <!-- example: source bindings/js/examples/driver/declared.mjs -->
@@ -543,7 +550,7 @@ or the `outcome`.
 
 ## Use secrets
 
-Give the adaptor a durable journal and a secret resolver through `Providers`.
+Give the adaptor a durable `journal` and a resolver in `secrets`.
 The transaction stores a `SecretToken` and resolves the value just before the
 checked write. The example explicitly accepts the irreversible change and
 uses a verified HTTPS exchange to write and confirm a monitor password.
@@ -583,7 +590,7 @@ class VaultSecretResolver {
   }
 }
 
-const providers = Providers.inMemory().secrets(new VaultSecretResolver(address, token));
+const settings = { secrets: new VaultSecretResolver(address, token) };
 ```
 
 An agent that serves more than one application also has a map of names and
@@ -596,9 +603,9 @@ Run `node bindings/js/examples/secret/secrets.mjs agent.toml manifest.json`.
 
 <!-- example: source bindings/js/examples/secret/secrets.mjs -->
 
-A failure is a `SecretError` with a `reason`. `console.error` also prints its
-`cause`, which can have a part of the answer from the store. Thus write only
-`reason` and `message` to a log. JavaScript cannot overwrite a string, so `clear`
+A failure is a `BigipError` with a code such as `bigip.secret.not-found`. `console.error`
+also prints its `cause`, which can have a part of the answer from the store. Thus write only
+`code` and `message` to a log. JavaScript cannot overwrite a string, so `clear`
 overwrites only the bytes of a `SecretValue`.
 
 [Rules and limits](../protocol/docs/secrets.md)
@@ -621,7 +628,7 @@ node bindings/js/examples/driver/tmsh_change.mjs /Common/web "Web service"
   for a secret, and only SSH accepts it.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
-- A `TmshError` has the `delivery`, which tells how far the change came.
+- The `delivery` of an error tells how far the change came.
 - `TmshDriver#read` and each method of a `TmshWriter` give a Promise.
 
 [Rules and limits](../protocol/docs/tmsh.md)

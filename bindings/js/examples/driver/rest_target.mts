@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Route, type Query } from "../../index.mjs";
+import { Route, type Query } from "bigip-control";
 
 declare const process: { argv: string[] };
 

@@ -5,7 +5,7 @@
 // the tests of the C binding in bindings/c/tests/adaptor.
 
 import assert from "node:assert/strict";
-import { Adaptor, BigipError, Connection, FixtureDevice, RestDriver } from "../../index.mjs";
+import { Adaptor, BigipError, Connection, FixtureDevice, RestDriver } from "bigip-control";
 
 // The adaptor needs the native module, which tools/node_binding.py builds.
 export let skip = false;

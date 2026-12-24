@@ -6,27 +6,24 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 22, 24, or 26 from 26.15.1. Build the native module as the
-[Node.js guide](README.md) describes. Import `index.mjs` from an ESM
-TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
-TypeScript finds the [API declarations](index.d.mts) next to the module.
+Use Node.js 22 from 22.12, 24, or 26 from 26.15.1, and TypeScript 5.9 or later. Build the
+package as the [Node.js guide](README.md) describes. Set `module` to `NodeNext`, and import
+`bigip-control`: its declarations come from the [TypeScript source](index.mts).
+From version 22.18, Node.js runs the `.mts` examples of this manual without a build.
 
 ```typescript
-import { invoke } from "./index.mjs";
+import { MonitorPolicy } from "bigip-control";
 
-const policy = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }");
-if (policy.mode === "at_least") {
-  console.log(policy.minimum, policy.monitors);
-}
+const policy = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }");
+console.log(policy.mode, policy.minimum, policy.monitors.map(String));
 ```
 
-The operation name selects the return type. Profiling counters are decimal
-strings. For arithmetic, convert them to `bigint`. `BindingError.code` shows why
-the library rejected an operation. For the runtime interface, see the [Node.js guide](README.md).
+`BigipError.code` shows why the library refused a call. For the runtime interface, see
+the [Node.js guide](README.md).
 
 Each layer has a module with its declarations, for example
 `bigip-control/adaptor`. The [Node.js guide](README.md#modules-by-layer) gives
-the list. `index.mjs` exports the declarations of all layers.
+the list. `bigip-control` exports the declarations of all layers.
 
 ## Open an adaptor
 
@@ -34,11 +31,11 @@ the list. `index.mjs` exports the declarations of all layers.
 tells what each call does.
 
 ```typescript
-import { Adaptor, Connection, InDoubtError, Providers, RestDriver, type View } from "./index.mjs";
+import { Adaptor, Connection, InDoubtError, RestDriver, type View } from "bigip-control";
 
 const https = Connection.https("bigip.example:443", "admin");
-const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
-await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
+const settings = { credentials: (authority: string, account: string) => vault.password(authority, account) };
+await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, settings);
 const device = adaptor.device("east-a");
 const pool = device.key("ltm/pool", "/Common/web");
 const view: View = await device.load({ keys: [pool] });
@@ -65,7 +62,7 @@ try {
   `Statistics` directly. Integer samples are `bigint`, and `StatisticObject` keeps the full
   parent key for a part. `TmctlDriver` can join the ordered list of native drivers.
 - `device.adopt` takes `AdoptOptions` and gives `readonly Claim[]`.
-  `device.claims` gives `readonly (Claim | null)[]`. `device.transaction` takes
+  `device.claims` gives a `Promise` of `readonly (Claim | null)[]`. `device.transaction` takes
   `TransactionOptions`, with `owner`.
 - `Preview` is a union. After `if (preview.ready)`, it is a `ReadyPreview` with
   no blockers and no requirements. `Outcome` is a union on `state` and
@@ -122,7 +119,7 @@ const draft: Draft = device.workloads.native(shop, { placement: { edge: "east-a"
 not null. The Node.js guide shows how to [deploy a workload](README.md#deploy-a-workload).
 
 The sync entry is `bigip-control/sync`, with the declarations in
-[sync/index.d.mts](sync/index.d.mts). Its types accept only a sync driver and a
+[sync/index.mts](sync/index.mts). Its types accept only a sync driver and a
 sync resolver, so an `async` function does not compile. `using` closes an
 adaptor or a transaction.
 
@@ -161,6 +158,10 @@ edit.clearDescription();
 - [Planning inputs and profiling types](docs/typescript/operation-types.md)
 
 - [`ObjectId`](docs/typescript/adaptor/object-id.md)
+
+For a tool that speaks the binding protocol:
+
+- [`bigip-control/protocol`](docs/typescript/protocol.md)
 - [`MonitorPolicyFields`](docs/typescript/adaptor/monitor-policy.md)
 - [`PlanStep`](docs/typescript/estate/plan-step.md)
 - [`PreviewStep`](docs/typescript/estate/preview-step.md)
@@ -168,16 +169,14 @@ edit.clearDescription();
 - [`ApplicationPlan`](docs/typescript/application/application-plan.md)
 - [`ReplayInput`](docs/typescript/profile/replay-input.md)
 - [`Replay`](docs/typescript/profile/replay.md)
-- [`BindingError`](docs/typescript/binding-error.md)
-- [`invoke`](docs/typescript/invoke.md)
 
 ## Typed estate deployment
 
-Run the checkout rehearsal with Node.js and `tsx`. The fixture contains an isolated
+Run the checkout rehearsal with Node.js. The fixture contains an isolated
 LTM writer and an isolated DNS writer.
 
 ```sh
-npx tsx bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
+node bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
 ```
 
 To deploy the fixture without a publication failure, pass `deploy`. An
@@ -204,7 +203,7 @@ The package has declarations for these parts of the library:
 
 ## Parse a destination
 
-Run `npx tsx bindings/js/examples/model/endpoint.mts`. To use your own destination,
+Run `node bindings/js/examples/model/endpoint.mts`. To use your own destination,
 pass an endpoint as the first argument. The address, route domain, wildcard spelling
 and folder each have their own type.
 
@@ -212,7 +211,7 @@ and folder each have their own type.
 
 ## Read a pool monitor policy
 
-Run `npx tsx bindings/js/examples/adaptor/monitor_policy.mts`. To use your own policy,
+Run `node bindings/js/examples/adaptor/monitor_policy.mts`. To use your own policy,
 pass a quoted tmsh monitor expression as the first argument. The policy gives each
 explicit monitor as a qualified object path.
 
@@ -221,7 +220,7 @@ explicit monitor as a qualified object path.
 ## Inspect virtual-server routes
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`npx tsx bindings/js/examples/driver/rest.mts /Common/checkout`.
+`node bindings/js/examples/driver/rest.mts /Common/checkout`.
 
 In the query of a typed route, each name can occur only once. The response has
 the HTTP status, the repeated headers in `headerEntries`, and the body as a byte
@@ -304,7 +303,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `RestDriver#sampleRuleTiming` gives the device identity, the software version, the
 event counters and the warning from the device. The counters have the type `bigint | null`. The driver compares the device
 identity before and after the read. If the device changes, the Promise rejects with a
-`BindingError` with the code `bigip.device.identity-changed`.
+`BigipError` with the code `bigip.device.identity-changed`.
 
 <!-- example: source bindings/js/examples/profile/sample_timing.mts -->
 
@@ -336,7 +335,7 @@ Use a durable journal, load the baseline and review the preview before committin
 Inspect the outcome and its run after the commit.
 
 `declaration.compare` compares a declaration with a saved response. `plan.rehearse`
-runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
+runs a plan on a device in memory. The `detail` of its error has the `reason`
 or the `outcome`.
 
 <!-- example: source bindings/js/examples/driver/declared.mts -->
@@ -345,7 +344,7 @@ or the `outcome`.
 
 ## Use secrets
 
-Give the adaptor a durable journal and a secret resolver through `Providers`.
+Give the adaptor a durable `journal` and a resolver in `secrets`.
 The transaction stores a `SecretToken` and resolves the value just before the
 checked write. The example explicitly accepts the irreversible change and
 uses a verified HTTPS exchange to write and confirm a monitor password.
@@ -386,7 +385,7 @@ class VaultSecretResolver implements SecretResolver {
   }
 }
 
-const providers = Providers.inMemory().secrets(new VaultSecretResolver(address, token));
+const settings = { secrets: new VaultSecretResolver(address, token) };
 ```
 
 An agent that serves more than one application also has a map of names and
@@ -401,8 +400,8 @@ Run `node bindings/js/examples/secret/secrets.mts agent.toml manifest.json`.
 
 A `SecretValue` is `Disposable`, so a `using` declaration clears it at the end of the
 block. JavaScript cannot overwrite a string, so this clears only the bytes. A failure
-is a `SecretError` with a `SecretReason`. `console.error` also prints its `cause`,
-which can have a part of the answer from the store. Thus write only `reason` and
+is a `BigipError` with a code such as `bigip.secret.not-found`. `console.error` also prints
+its `cause`, which can have a part of the answer from the store. Thus write only `code` and
 `message` to a log.
 
 [Rules and limits](../protocol/docs/secrets.md)
@@ -425,7 +424,7 @@ node bindings/js/examples/driver/tmsh_change.mts /Common/web "Web service"
   for a secret, and only SSH accepts it.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
-- A `TmshError` has the `delivery`, which tells how far the change came.
+- The `delivery` of an error tells how far the change came.
 - `TmshDriver#read` and each method of a `TmshWriter` give a Promise.
 
 [Rules and limits](../protocol/docs/tmsh.md)
@@ -495,7 +494,7 @@ the script with a method, a route template and the resource keys. Do not escape 
 keys.
 
 ```sh
-npx tsx bindings/js/examples/driver/inspect_rest.mts GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+node bindings/js/examples/driver/inspect_rest.mts GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
 To add query arguments, put `NAME=VALUE` pairs after `--`. The program prints

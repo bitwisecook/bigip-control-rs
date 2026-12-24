@@ -2,9 +2,9 @@
 
 // Reads a virtual server with its pool, monitors and iRules from an archive.
 
-import { Adaptor, ArchiveDriver, Connection, MonitorPolicy } from "../../index.mjs";
-import { PoolA, WideipA } from "../../model/gtm.mjs";
-import { Pool, Virtual } from "../../model/ltm.mjs";
+import { Adaptor, ArchiveDriver, Connection, MonitorPolicy } from "bigip-control";
+import { PoolA, WideipA } from "bigip-control/model/gtm";
+import { Pool, Virtual } from "bigip-control/model/ltm";
 
 const [format, path, folder = "/Tenant/App"] = process.argv.slice(2);
 if ((format !== "scf" && format !== "ucs" && format !== "qkview") || !path) {

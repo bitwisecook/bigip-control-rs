@@ -3,8 +3,8 @@
 // Reads the description of a pool through tmsh, and changes it.
 
 import {
-  Connection, Providers, TmshDriver, TmshError, type TmshCommand, type TmshQuery,
-} from "../../index.mjs";
+  Connection, TmshDriver, BigipError, type TmshCommand, type TmshQuery,
+} from "bigip-control";
 
 declare const process: { env: Record<string, string | undefined>; argv: string[]; exitCode?: number };
 
@@ -26,14 +26,14 @@ function shell(host: string, account: string): Connection {
 }
 
 const driver = new TmshDriver(shell(host, account));
-const providers = Providers.inMemory().credentials(() => password);
+const settings = { credentials: () => password };
 const query: TmshQuery = { component: "ltm pool", name: pool };
 const change: TmshCommand = {
   verb: "modify", component: "ltm pool", name: pool, arguments: ["description", description],
 };
 
 async function show(): Promise<void> {
-  const { entries } = await driver.read(query, { providers });
+  const { entries } = await driver.read(query, settings);
   for (const { settings } of entries ?? []) {
     console.log(`${pool} has description ${new Map(settings).get("description")}`);
   }
@@ -41,12 +41,12 @@ async function show(): Promise<void> {
 
 try {
   await show();
-  const writer = driver.writer({ providers });
+  const writer = driver.writer(settings);
   await writer.transaction([change], "validate"); // the device finds the errors, and changes nothing
   await writer.run(change);
   await show();
 } catch (error) {
-  if (!(error instanceof TmshError)) throw error;
+  if (!(error instanceof BigipError)) throw error;
   console.error(`${error.delivery}: ${error.message}`);
   process.exitCode = 1;
 }

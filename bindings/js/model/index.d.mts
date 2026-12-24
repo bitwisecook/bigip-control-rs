@@ -52,12 +52,6 @@ export class Endpoint {
   toJSON(): string;
 }
 
-/** Monitor policy as the binding protocol gives it. Only some modes have `minimum` and `monitors`. */
-export type MonitorPolicyFields =
-  | { mode: "inherit" | "disabled" }
-  | { mode: "all_of"; monitors: string[] }
-  | { mode: "at_least"; minimum: number; monitors: string[] };
-
 /** Monitor policy of a pool. `minimum` is null unless `mode` is `at_least`. */
 export class MonitorPolicy {
   private constructor();

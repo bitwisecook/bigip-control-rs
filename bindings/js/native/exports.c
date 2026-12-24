@@ -54,7 +54,7 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
         {"fixtureAddPortal", fixture_add_portal}, {"fixtureServe", fixture_serve},
         {"fixtureVirtualProfiles", fixture_virtual_profiles}, {"fixtureLocks", fixture_locks},
-        {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
+        {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callId", call_id}, {"callCancel", call_cancel},
         {"interfaceModule", interface_module}, {"errorFromRecord", error_from_record},
     };
     napi_value adaptor;

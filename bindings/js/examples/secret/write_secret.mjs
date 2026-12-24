@@ -4,7 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Adaptor, BigipError, ChainSecretResolver, Connection, EnvSecretResolver, Exchange, Providers, RestDriver, SecretToken } from "../../index.mjs";
+import { Adaptor, BigipError, ChainSecretResolver, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken } from "bigip-control";
 
 // A resolver for secrets that another program, such as Vault Agent, writes to files.
 class DirectorySecretResolver {
@@ -49,9 +49,7 @@ const exchange = new Exchange(({ method, target, headers, body }) => {
 const driver = new RestDriver(Connection.exchange(exchange).withAccount(username));
 // The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with that name.
 const resolver = new ChainSecretResolver(new EnvSecretResolver("SHOP_"), new DirectorySecretResolver(directory));
-const appliance = await Adaptor.open({ site: driver }, {
-  providers: Providers.journal(journal).secrets(resolver),
-});
+const appliance = await Adaptor.open({ site: driver }, { journal, secrets: resolver });
 try {
   const device = appliance.device("site");
   const key = device.key(component.trim().replace(/ +/g, "/"), path);

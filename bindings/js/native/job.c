@@ -26,7 +26,8 @@ enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
-    OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE
+    OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
+    OP_CLAIMS, OP_RELINQUISH
 };
 
 /*
@@ -217,6 +218,14 @@ static void execute(job *self) {
         self->result = bigip_device_adopt(subject, (const bigip_key *const *)self->keys, self->key_count,
                                           &self->adoption, (bigip_claims **)&self->out, error);
         break;
+    case OP_CLAIMS:
+        self->result = bigip_device_claims(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                           (bigip_claims **)&self->out, error);
+        break;
+    case OP_RELINQUISH:
+        self->result = bigip_device_relinquish(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                               &self->adoption, (bigip_claims **)&self->out, error);
+        break;
     default:
         break;
     }
@@ -276,6 +285,8 @@ static napi_value job_value(napi_env env, job *self) {
         break;
     }
     case OP_ADOPT:
+    case OP_CLAIMS:
+    case OP_RELINQUISH:
         value = claims_value(env, out);
         bigip_claims_free(out);
         break;
@@ -537,6 +548,15 @@ static napi_value call_new(napi_env env, napi_callback_info info) {
     pthread_mutex_init(&self->lock, NULL);
     self->refs = 1;
     return wrap(env, H_CALL, self);
+}
+
+/* callId(call): the number of the call, which slotFail() also gives. */
+static napi_value call_id(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    napi_value id;
+    handle *held = handle_of(env, args[0], H_CALL);
+    if (held == NULL || napi_create_double(env, (double)bigip_call_id(call_of(held->ptr)), &id) != napi_ok) return NULL;
+    return id;
 }
 
 /* callCancel(call): ends each wait that uses the call, now and later. */

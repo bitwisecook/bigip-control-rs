@@ -17,7 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{
-    Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, Value, View,
+    Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, UnreadReason, Value, View,
 };
 
 use super::dynamic;
@@ -88,11 +88,24 @@ pub(crate) fn is(kind: &Kind, id: &str) -> bool {
 /// `bigip.view.not-loaded` if the load did not read the kind. The parts of an
 /// object, such as the members of a pool, are on the object.
 pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, Error> {
-    let found = dynamic::objects(view, T::KIND)?;
+    let found = dynamic::objects(view, T::KIND)?.into_iter();
     Ok(found
-        .into_iter()
         .filter_map(|object| Some((object.name()?, T::of(object))))
         .collect())
+}
+
+/// Refuses a kind if a list of its objects in the view would mislead: the
+/// source refused the kind, or the list is empty and the load did not read it.
+pub(crate) fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
+    let known = Kind::new(kind);
+    if let Some(refusal) = view.refusal(&known) {
+        return Err(refused(&known, refusal).into());
+    }
+    if view.has_read(&known) || view.objects().any(|object| *object.kind() == known) {
+        return Ok(());
+    }
+    let why = "the load did not read all of them";
+    Err(not_loaded(kind, "objects", why))
 }
 
 /// The problem of the source for a kind that it refused to read.
@@ -158,12 +171,18 @@ const TRUE: [&str; 4] = ["true", "yes", "enabled", "enable"];
 pub struct Fields<'v>(pub(crate) Object<'v>);
 
 impl<'v> Fields<'v> {
-    fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
-        dynamic::value(self.0, field)
+    pub(crate) fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
+        let Some(observation) = self.0.observation() else {
+            let kind = self.0.kind().path();
+            return Err(not_loaded(&kind, field, "the load did not read it"));
+        };
+        Ok(bigip_adaptor::field::value(observation, field)?)
     }
 
     pub fn state(self, field: &str) -> FieldState {
-        dynamic::state(self.0, field)
+        let unread = FieldState::Unread(UnreadReason::NotRequested);
+        let observation = self.0.observation();
+        observation.map_or(unread, |found| found.field(field))
     }
 
     pub fn users(self) -> Vec<User<'v>> {

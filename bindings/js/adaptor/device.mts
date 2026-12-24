@@ -1,0 +1,175 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// A device of an adaptor.
+
+import { baselineOf } from "../baseline/baseline.mjs";
+import type { Baseline } from "../baseline/baseline.mjs";
+import { made, onlyLibrary, optionsOf } from "../internal.mjs";
+import { workloadsOf } from "../workload/workload.mjs";
+import type { Workloads } from "../workload/workload.mjs";
+import { native, path, unwrap, wait } from "./call.mjs";
+import type { Start } from "./call.mjs";
+import { claimsOf, heldOf } from "./claim.mjs";
+import type { AdoptOptions, Claim, RelinquishOptions } from "./claim.mjs";
+import { argumentError } from "./errors.mjs";
+import type { DeviceHandle, RawClaim, RawDraft, RawView, ViewHandle } from "./host.mjs";
+import { keyFrom, keysOf } from "./key.mjs";
+import type { Key } from "./key.mjs";
+import type { StoredPreview } from "./preview.mjs";
+import type { WaitOptions } from "./run.mjs";
+import { statisticsFacet } from "./statistics.mjs";
+import type { Statistics } from "./statistics.mjs";
+import { draftOf, transactionOf } from "./transaction.mjs";
+import type { Draft, FieldPath, Transaction, TransactionOptions } from "./transaction.mjs";
+import { View, nativeView, viewOf } from "./view.mjs";
+
+/** What each load can have. */
+export interface LoadScope {
+  /** Link paths to follow, such as `pool`. */
+  follow?: FieldPath | undefined;
+  /** The account sees every partition, so a missing object is absent. */
+  whole?: boolean | undefined;
+}
+
+/** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
+export type LoadOptions = LoadScope & (
+  | { kind: string; keys?: undefined }
+  | { keys: Iterable<Key>; kind?: undefined }
+);
+
+/** The handle of a View from a load. `what` names the argument for the error. */
+function handleOf(view: unknown, what: string): ViewHandle {
+  const handle = view instanceof View ? nativeView(view) : null;
+  if (handle === null) throw argumentError(`${what} a View from device.load`);
+  return handle;
+}
+
+/** The calls of a device, which each entry waits for in its form. */
+export const calls = {
+  load(device: DeviceHandle, options: LoadOptions): Start<RawView> {
+    const { kind, keys, follow, whole } = options ?? {};
+    const names = keysOf(keys ?? []);
+    return (sync, call) =>
+      native().deviceLoad(sync, call, device, kind ?? null, names, path(follow ?? []), whole === true);
+  },
+  statistics(device: DeviceHandle, view: View, kind: string): Start<string> {
+    const handle = handleOf(view, "statistics takes");
+    return (sync, call) => native().deviceStatistics(sync, call, device, handle, kind);
+  },
+  adopt(device: DeviceHandle, keys: Iterable<Key>, options: AdoptOptions): Start<readonly RawClaim[]> {
+    const { owner, actor, approval, managed, expected } = options ?? {};
+    const names = keysOf(keys);
+    const view = expected == null ? null : handleOf(expected, "expected is");
+    return (sync, call) =>
+      native().deviceAdopt(sync, call, device, names, owner, path(managed ?? []), actor, approval, view);
+  },
+  claims(device: DeviceHandle, keys: Iterable<Key>): Start<readonly (RawClaim | null)[]> {
+    const names = keysOf(keys);
+    return (sync, call) => native().deviceClaims(sync, call, device, names);
+  },
+  relinquish(device: DeviceHandle, keys: Iterable<Key>, options: RelinquishOptions): Start<readonly RawClaim[]> {
+    const { owner, actor, approval } = options ?? {};
+    const names = keysOf(keys);
+    return (sync, call) => native().deviceRelinquish(sync, call, device, names, owner, actor, approval);
+  },
+};
+
+/** The names of the options of each call. */
+export const names = {
+  load: ["kind", "keys", "follow", "whole"],
+  adopt: ["owner", "actor", "approval", "managed", "expected"],
+  relinquish: ["owner", "actor", "approval"],
+};
+
+export const keyOn = (device: DeviceHandle, kind: string, path: string): Key =>
+  keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])));
+
+export function newTransaction(device: DeviceHandle, options: TransactionOptions | undefined): RawDraft {
+  const { requestId, owner } = optionsOf(options, ["requestId", "owner"]);
+  const raw = unwrap(native().deviceTransaction(device, requestId ?? null));
+  if (owner == null) return raw;
+  try {
+    unwrap(native().txSetOwner(raw[0], String(owner)));
+  } catch (error) {
+    native().close(raw[0]);
+    throw error;
+  }
+  return raw;
+}
+
+export const restored = (device: DeviceHandle, stored: StoredPreview | string): RawDraft =>
+  unwrap(native().deviceRestore(device, typeof stored === "string" ? stored : JSON.stringify(stored)));
+
+export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
+
+/** A device of an adaptor. */
+export class Device {
+  readonly #handle: DeviceHandle;
+  readonly authority: string;
+
+  static { deviceOf = (handle, authority) => new Device(made, handle, authority); }
+
+  private constructor(token: typeof made, handle: DeviceHandle, authority: string) {
+    onlyLibrary(token, "use adaptor.device(authority)");
+    this.#handle = handle;
+    this.authority = authority;
+    Object.freeze(this);
+  }
+
+  /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+  key(kind: string, path: string): Key { return keyOn(this.#handle, kind, path); }
+
+  /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
+  get baseline(): Baseline { return baselineOf(this.#handle); }
+
+  /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
+  get workloads(): Workloads { return workloadsOf(this.#handle); }
+
+  /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
+  async load(options: LoadOptions & WaitOptions): Promise<View> {
+    return wait(options, calls.load(this.#handle, options), viewOf, names.load);
+  }
+
+  /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
+  async statistics(view: View, kind: string, options?: WaitOptions): Promise<Statistics> {
+    return wait(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
+  }
+
+  /**
+   * A transaction on the device. No I/O. With an `owner`, it changes objects for that owner: a claim of another owner
+   * is a blocker. Without one, it changes only unclaimed objects.
+   */
+  transaction(options?: TransactionOptions): Transaction {
+    return transactionOf(newTransaction(this.#handle, options), this.#handle);
+  }
+
+  /** A draft from the stored form of a preview. Qualify reads again. */
+  restore(stored: StoredPreview | string): Draft { return draftOf(restored(this.#handle, stored)); }
+
+  /**
+   * Records ownership claims of existing objects, with no change to their fields: the live revision, the `managed`
+   * fields (none is the full object), the `actor` and the `approval`. With `expected`, a view of the review, each
+   * object must be as that view read it. All claims are written, or none.
+   * @throws `NotFoundError` (`bigip.adopt.absent`) for an object that is not present, `StaleError`
+   * (`bigip.adopt.changed`) for an object that changed since `expected`, and `ConflictError`
+   * (`bigip.ownership.other`) for an object of another owner.
+   */
+  async adopt(keys: Iterable<Key>, options: AdoptOptions & WaitOptions): Promise<readonly Claim[]> {
+    return wait(options, calls.adopt(this.#handle, keys, options), claimsOf, names.adopt);
+  }
+
+  /** The claim of each key, or null. It reads the journal only. */
+  async claims(keys: Iterable<Key>, options?: WaitOptions): Promise<readonly (Claim | null)[]> {
+    return wait(options, calls.claims(this.#handle, keys), heldOf);
+  }
+
+  /**
+   * Ends the management of objects by their owner, and leaves the objects in place. It gives the claim that ended for
+   * each key. It reads and writes the journal only.
+   * @throws `NotFoundError` (`bigip.ownership.none`) for an object with no claim.
+   */
+  async relinquish(keys: Iterable<Key>, options: RelinquishOptions & WaitOptions): Promise<readonly Claim[]> {
+    return wait(options, calls.relinquish(this.#handle, keys, options), claimsOf, names.relinquish);
+  }
+}

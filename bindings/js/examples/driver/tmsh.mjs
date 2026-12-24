@@ -3,9 +3,9 @@
 // Reads a virtual server and each object that it uses with tmsh, over SSH or the REST utility.
 
 import {
-  Adaptor, Connection, Endpoint, MonitorPolicy, Providers, TmshDriver,
-} from "../../index.mjs";
-import { MonitorTcp, Pool, Virtual } from "../../model/ltm.mjs";
+  Adaptor, Connection, Endpoint, MonitorPolicy, TmshDriver,
+} from "bigip-control";
+import { MonitorTcp, Pool, Virtual } from "bigip-control/model/ltm";
 
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password } = process.env;
 if (!host || !account || password === undefined) {
@@ -40,8 +40,8 @@ function memberFields(name, member) {
   };
 }
 
-const providers = Providers.inMemory().credentials(() => password);
-const adaptor = await Adaptor.open({ site: new TmshDriver(shell(host, account)) }, { providers });
+const settings = { credentials: () => password };
+const adaptor = await Adaptor.open({ site: new TmshDriver(shell(host, account)) }, settings);
 const device = adaptor.device("site");
 const key = Virtual.keyOf(device, process.argv[2] ?? "/Common/checkout");
 const virtual = new Virtual(present(await device.load({ keys: [key] }), key));

@@ -146,9 +146,9 @@ pub(crate) fn broken(view: &View, error: &LinkError) -> Error {
 #[derive(Clone, Copy)]
 pub struct Links<'v, T> {
     object: Object<'v>,
-    field: &'static str,
+    field: &'v str,
     /// The link of each part, if the links are parts with settings.
-    through: Option<&'static str>,
+    through: Option<&'v str>,
     target: PhantomData<T>,
 }
 
@@ -159,11 +159,7 @@ impl<T> fmt::Debug for Links<'_, T> {
 }
 
 impl<'v, T: Target<'v>> Links<'v, T> {
-    pub(crate) fn new(
-        object: Object<'v>,
-        field: &'static str,
-        through: Option<&'static str>,
-    ) -> Self {
+    pub(crate) fn new(object: Object<'v>, field: &'v str, through: Option<&'v str>) -> Self {
         Self {
             object,
             field,
@@ -172,8 +168,13 @@ impl<'v, T: Target<'v>> Links<'v, T> {
         }
     }
 
-    fn states(&self) -> Vec<Result<Object<'v>, LinkError>> {
-        states(self.object, self.field, self.through)
+    pub(super) fn states(&self) -> Vec<Result<Object<'v>, LinkError>> {
+        let Some(link) = self.through else {
+            return self.object.link_states(self.field).collect();
+        };
+        let kind = Kind::new(&format!("{}/{}", self.object.kind().path(), self.field));
+        let parts = self.object.parts().filter(|part| *part.kind() == kind);
+        parts.map(|part| part.link(link)).collect()
     }
 
     /// Each target.
@@ -187,20 +188,25 @@ impl<'v, T: Target<'v>> Links<'v, T> {
     /// error here only if it can have this kind.
     pub fn of<K: ReadKind<'v>>(&self) -> impl Iterator<Item = Result<K, Error>> + use<'v, K, T> {
         let view = self.object.view();
-        self.states()
-            .into_iter()
-            .filter_map(move |state| match state {
-                Ok(object) => is(object.kind(), K::KIND).then(|| Ok(K::of(object))),
-                Err(error) => can_be(view, &error, K::KIND).then(|| Err(broken(view, &error))),
-            })
+        let states = self.states_of(K::KIND).into_iter();
+        states.map(|state| state.map(K::of).map_err(|error| broken(view, &error)))
+    }
+
+    pub(super) fn states_of(&self, kind: &str) -> Vec<Result<Object<'v>, LinkError>> {
+        let view = self.object.view();
+        let mut states = self.states();
+        states.retain(|state| match state {
+            Ok(object) => is(object.kind(), kind),
+            Err(error) => can_be(view, error, kind),
+        });
+        states
     }
 
     /// The full path of each target, also of one that the load did not read.
     pub fn names(&self) -> impl Iterator<Item = Box<str>> + use<'v, T> {
-        self.states().into_iter().filter_map(|state| match state {
-            Ok(object) => object.name().map(Into::into),
-            Err(error) => error.target,
-        })
+        self.states()
+            .into_iter()
+            .filter_map(|state| name_of(&state))
     }
 
     /// The number of links.
@@ -216,18 +222,12 @@ impl<'v, T: Target<'v>> Links<'v, T> {
     }
 }
 
-/// The links of a field, or the link `through` of each part of the field.
-pub(crate) fn states<'v>(
-    object: Object<'v>,
-    field: &str,
-    through: Option<&str>,
-) -> Vec<Result<Object<'v>, LinkError>> {
-    let Some(link) = through else {
-        return object.link_states(field).collect();
-    };
-    let kind = Kind::new(&format!("{}/{field}", object.kind().path()));
-    let parts = object.parts().filter(|part| *part.kind() == kind);
-    parts.map(|part| part.link(link)).collect()
+/// The full path that a link gives, also if it leads to no object.
+pub(super) fn name_of(state: &Result<Object<'_>, LinkError>) -> Option<Box<str>> {
+    match state {
+        Ok(object) => object.name().map(Into::into),
+        Err(error) => error.target.clone(),
+    }
 }
 
 /// Whether the target of a broken link can have a kind. It cannot if the load

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { EstateFixture } from "../../index.mjs";
+import { EstateFixture } from "bigip-control";
 
 const [path, mode] = process.argv.slice(2);
 if (!path || !["deploy", "rollback"].includes(mode)) {

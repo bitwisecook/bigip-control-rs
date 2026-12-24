@@ -1,6 +1,6 @@
 # PreviewStep
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../estate/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Source](../../../protocol/index.mts)
 
 Plan step after comparison with the observations. `reason` explains a blocked action.
 

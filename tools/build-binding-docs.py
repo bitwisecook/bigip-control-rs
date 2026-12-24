@@ -42,18 +42,6 @@ MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
-# The modules of the JavaScript binding: the main entry, then the folder of each layer. The adaptor has one module
-# for each type.
-JS_ADAPTOR_TYPES = ("errors", "key", "view", "claim", "preview", "run", "transaction", "device", "fixture", "profile",
-                    "providers")
-JS_MODULES = ("index", "errors", "internal", "transport/index", "transport/transport", "driver/index",
-              "driver/rest", "driver/tmsh", "driver/declared", "model/index", "adaptor/index", "adaptor/adaptor",
-              *(f"adaptor/{name}" for name in (*JS_ADAPTOR_TYPES, "call", "draft", "open-adaptor", "runtime")),
-              "baseline/index", "baseline/baseline", "workload/index", "workload/workload", "application/index", "application/application", "estate/index", "estate/estate", "secret/index",
-              "secret/secret", "profile/index", "profile/profile")
-JS_DECLARATIONS = ("index", "errors", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
-                   "driver/declared", "model/index", "adaptor/index", *(f"adaptor/{name}" for name in JS_ADAPTOR_TYPES),
-                   "baseline/index", "workload/index", "application/index", "estate/index", "secret/index", "profile/index")
 MANUALS = {
     "rust": ("crates/control/docs/index.html", "crates/control/docs", "reference/rust", "rustdoc"),
     "python": ("bindings/python/docs/index.html", "bindings/python/docs", "reference/python", PYTHON_MANUAL),
@@ -63,11 +51,8 @@ MANUALS = {
     "tcl": ("bindings/tcl/docs/index.html", "reference/tcl", TCL_MANUAL),
     "ruby": ("bindings/ruby/docs/index.html", "bindings/ruby/docs", "reference/ruby"),
     "java": ("bindings/java/docs/index.html", "bindings/java/docs", "reference/java"),
-    "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript",
-                   *(f"bindings/js/{name}.mjs" for name in JS_MODULES)),
-    "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript",
-                   *(f"bindings/js/{name}.mjs" for name in JS_MODULES),
-                   *(f"bindings/js/{name}.d.mts" for name in JS_DECLARATIONS)),
+    "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript"),
+    "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript"),
     "wasm": ("bindings/wasm/README.html", "bindings/wasm/docs", "reference/wasm"),
 }
 EXAMPLE_FILES = {
@@ -520,7 +505,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
             if dest == out / "index.html":
                 labels = {
                     "c": "C (Doxygen)", "cpp": "C++ (Doxygen)", "ruby": "Ruby (RDoc)",
-                    "java": "Java (Javadoc)", "javascript": "JavaScript (JSDoc)",
+                    "java": "Java (Javadoc)", "javascript": "JavaScript (TypeDoc)",
                     "typescript": "TypeScript (TypeDoc)", "wasm": "WebAssembly browser binding (TypeDoc)",
                 }
                 html += "<h2>Native API references</h2><ul>"

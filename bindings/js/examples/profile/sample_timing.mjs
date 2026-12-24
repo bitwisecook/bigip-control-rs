@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { BindingError, Connection, Providers, RestDriver } from "../../index.mjs";
+import { BigipError, Connection, RestDriver } from "bigip-control";
 
 const [rule] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",
@@ -12,9 +12,9 @@ const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
   caFile: process.env.BIGIP_CA_FILE,
 });
-const providers = Providers.inMemory().credentials(() => password);
+const settings = { credentials: () => password };
 try {
-  const { device, timing } = await new RestDriver(connection).sampleRuleTiming(rule, { providers });
+  const { device, timing } = await new RestDriver(connection).sampleRuleTiming(rule, settings);
   console.log(device.member, device.version, device.build);
   console.log(timing.warning ?? "-");
   for (const row of timing.events) {
@@ -22,7 +22,7 @@ try {
     console.log(row.event, ...counters.map(value => value?.toString(10) ?? "-"));
   }
 } catch (error) {
-  if (!(error instanceof BindingError)) throw error;
+  if (!(error instanceof BigipError)) throw error;
   console.error(`${error.code}: ${error.message}`);
   process.exitCode = 1;
 }

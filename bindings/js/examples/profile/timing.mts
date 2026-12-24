@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { RuleTiming } from "../../index.mjs";
+import { RuleTiming } from "bigip-control";
 
 const [rule, path] = process.argv.slice(2);
 if (!rule || !path) throw new Error("usage: timing.mts RULE STATS.json");
