@@ -757,7 +757,8 @@ def bundle(out, strict):
     available = [name for name, tools in missing.items() if not tools]
     if not available:
         raise RuntimeError("No packages can be built with the available tools")
-    for name in ("bridge", "python", "wasm"):
+    # The other crates take their version from the workspace.
+    for name in ("python", "wasm"):
         manifest = BINDING / name / "Cargo.toml"
         if tomllib.loads(manifest.read_text())["package"]["version"] != VERSION:
             raise RuntimeError(f"{manifest.relative_to(ROOT)} does not match the SDK version {VERSION}")
