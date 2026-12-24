@@ -3,9 +3,8 @@
 
 //! The temporary files of a deployment, and which of them are its own.
 //!
-//! AS3 writes the content of some items to a folder of the device before it
-//! changes the configuration. The name of most files is the path of the item, so
-//! it has the tenant. AS3 names the others only by the item, and a different
+//! AS3 makes them in a folder of the device. The name of most files is the path
+//! of the item, so it has the tenant. AS3 names the others only by the item, and a different
 //! tenant can have the same name. Those files are never removed.
 
 use std::collections::BTreeSet;
