@@ -7,6 +7,7 @@ import type { AdoptOptions, Claim, RelinquishOptions } from "./claim.mjs";
 import type { Key } from "./key.mjs";
 import type { StoredPreview } from "./preview.mjs";
 import type { WaitOptions } from "./run.mjs";
+import type { Baseline } from "../baseline/index.mjs";
 import type { Workloads } from "../workload/index.mjs";
 import type { Draft, FieldPath, Transaction, TransactionOptions } from "./transaction.mjs";
 import type { View } from "./view.mjs";
@@ -64,6 +65,8 @@ export class Device {
   readonly authority: string;
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
   key(kind: string, path: string): Key;
+  /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
+  readonly baseline: Baseline;
   /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
   readonly workloads: Workloads;
   /** Loads objects into an immutable view. */

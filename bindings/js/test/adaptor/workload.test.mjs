@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The drafts of device.workloads, their status, and the recovery of a lost reply in a new process.
+// The drafts of device.workloads, their status, and the recovery of a lost reply.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -137,7 +137,7 @@ test("each kind of workload gives a draft with its request ID", { skip }, async 
   await adaptor.close();
 });
 
-test("a new process finds the run of a workload after a lost reply", { skip }, async () => {
+test("a new adaptor on the same journal finds the run of a workload after a lost reply", { skip }, async () => {
   const directory = await mkdtemp(join(tmpdir(), "bigip-workload-"));
   try {
     const lab = fixture();
@@ -221,7 +221,7 @@ function losing(name) {
   return device;
 }
 
-test("a new process finds the run of each kind of workload, and sends nothing again", { skip }, async t => {
+test("a new adaptor on the same journal finds the run of each kind of workload, and sends nothing again", { skip }, async t => {
   for (const [name, args] of Object.entries(calls)) {
     await t.test(name, async () => {
       const directory = await mkdtemp(join(tmpdir(), "bigip-workload-"));

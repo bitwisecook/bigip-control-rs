@@ -32,6 +32,7 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"deviceStatistics", device_statistics},
         {"deviceTransaction", device_transaction}, {"deviceDraft", device_draft},
         {"deviceWorkloadStatus", device_workload_status},
+        {"deviceBaseline", device_baseline},
         {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},
         {"deviceClaims", device_claims}, {"deviceRelinquish", device_relinquish}, {"txSetOwner", tx_set_owner},
         {"txSet", tx_set},

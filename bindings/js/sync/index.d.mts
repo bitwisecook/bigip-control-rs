@@ -40,6 +40,9 @@ import type { Preview, StoredPreview } from "../adaptor/preview.mjs";
 import type { RunStatus } from "../adaptor/run.mjs";
 import type { FieldInput, FieldPath, Pending, TransactionOptions } from "../adaptor/transaction.mjs";
 import type { View } from "../adaptor/view.mjs";
+import type {
+  BaselineDrafts, FirstContact, LicenseStatus, NetworkService, NetworkSettings, Readiness, SoftwareInventory,
+} from "../baseline/index.mjs";
 import type { ObjectStatus, Placement, WorkloadDocument, WorkloadDrafts } from "../workload/index.mjs";
 
 export { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
@@ -63,6 +66,10 @@ export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } fro
 export { TmshError } from "../driver/index.mjs";
 export { BindingError } from "../errors.mjs";
 export { SecretError, SecretToken } from "../secret/index.mjs";
+export {
+  BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
+  ProvisionLevel, Readiness, SoftwareImage, SoftwareInventory, SoftwareRelease,
+} from "../baseline/index.mjs";
 export {
   Bridge, Component, Dimension, DocumentHeader, DocumentValue, IappChange, Management, ObjectStatus, Placement,
   WorkloadDocument, WorkloadDrafts, defineWorkload,
@@ -347,6 +354,20 @@ export class Transaction extends Draft {
   secret(key: Key, path: FieldPath, token: SecretToken): void;
 }
 
+/** The setup of a device, from `device.baseline`. */
+export interface Baseline extends BaselineDrafts<Draft> {
+  /** Reads whether the device can take configuration. */
+  readiness(options?: SyncOptions): Readiness;
+  /** Reads the licence. */
+  license(options?: SyncOptions): LicenseStatus;
+  /** Tries a password of the account of the REST driver, for example the one of the first login. */
+  firstContact(current: SecretToken, options?: SyncOptions): FirstContact;
+  /** Reads the management DNS or NTP lists. It needs a driver with tmsh. */
+  network<S extends NetworkService>(service: S, options?: SyncOptions): Extract<NetworkSettings, { service: S }>;
+  /** Reads the images on the device and its boot volumes. It needs a driver with tmsh. */
+  software(options?: SyncOptions): SoftwareInventory;
+}
+
 /** The applications on a device, from `device.workloads`. */
 export interface Workloads extends WorkloadDrafts<Draft> {
   /** Reads the state that the device gives for each object of a native document. It changes no run. */
@@ -361,6 +382,8 @@ export class Device {
   readonly authority: string;
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
   key(kind: string, path: string): Key;
+  /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
+  readonly baseline: Baseline;
   /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
   readonly workloads: Workloads;
   /** Loads objects into an immutable view. */

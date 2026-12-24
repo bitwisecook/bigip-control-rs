@@ -3,11 +3,10 @@
 
 // The applications on a device. Each draft has the request ID of the program, so that a new process can find its run.
 
-import { io, native, unwrap } from "../adaptor/call.mjs";
+import { io, native } from "../adaptor/call.mjs";
+import { draftOf, needed, tokenOf } from "../adaptor/draft.mjs";
 import { keyBrand, keyFrom } from "../adaptor/key.mjs";
-import { Draft } from "../adaptor/transaction.mjs";
 import { optionsOf, then } from "../internal.mjs";
-import { SecretToken } from "../secret/secret.mjs";
 
 /**
  * Gives a document its types in TypeScript: the compiler then knows its roles and refuses a link to a component that it
@@ -17,11 +16,6 @@ export function defineWorkload(document) { return document; }
 
 /** The text of a document. The core reads YAML and JSON. */
 const textOf = document => typeof document === "string" ? document : JSON.stringify(document);
-
-function tokenOf(value, name) {
-  if (!(value instanceof SecretToken)) throw new TypeError(`${name} is a SecretToken`);
-  return [value.secret, value.source, value.version];
-}
 
 function templateOf(template, identity) {
   const { [identity]: name, generation } = optionsOf(template, [identity, "generation"], [identity, "generation"]);
@@ -43,20 +37,14 @@ export class Workloads {
     Object.freeze(this);
   }
 
-  #draft(name, texts, generation = null, token = null) {
-    const raw = unwrap(native().deviceDraft(this.#device, name, texts.map(String), generation, token));
-    return new Draft(keyBrand, raw, this.#sync);
-  }
-
-  /** Checks the options of a draft. Each of them is necessary. */
-  #needed(options, ...names) { return optionsOf(options, [...names, "requestId"], [...names, "requestId"]); }
+  #draft(name, texts, details) { return draftOf(this.#device, this.#sync, name, texts, details); }
 
   /**
    * Drafts a native document: an object from `defineWorkload`, or YAML or JSON text. `placement` gives the authority of
    * each role.
    */
   native(document, options) {
-    const { placement, requestId } = this.#needed(options, "placement");
+    const { placement, requestId } = needed(options, "placement");
     return this.#draft("native", [textOf(document), JSON.stringify(placement), requestId]);
   }
 
@@ -71,13 +59,13 @@ export class Workloads {
 
   /** Drafts an application of the Declarative API from JSON text. */
   declared(document, options) {
-    const { owner, requestId } = this.#needed(options, "owner");
+    const { owner, requestId } = needed(options, "owner");
     return this.#draft("declared", [document, owner, requestId]);
   }
 
   /** Drafts the deletion of an application of the Declarative API, such as `/Common/shop`. It has no inverse. */
   retireDeclared(path, options) {
-    const { owner, requestId } = this.#needed(options, "owner");
+    const { owner, requestId } = needed(options, "owner");
     return this.#draft("retireDeclared", [path, owner, requestId]);
   }
 
@@ -88,33 +76,33 @@ export class Workloads {
 
   #iapp(method, change) {
     const { name, template, parameters, owner, requestId } =
-      this.#needed(change, "name", "template", "parameters", "owner");
+      needed(change, "name", "template", "parameters", "owner");
     const [path, generation] = templateOf(template, "name");
-    return this.#draft(method, [name, path, owner, requestId], generation, tokenOf(parameters, "parameters"));
+    return this.#draft(method, [name, path, owner, requestId], { generation, tokens: [tokenOf(parameters, "parameters")] });
   }
 
   /** Drafts the deletion of an iApp service. It has no inverse. */
   retireIapp(change) {
-    const { name, owner, requestId } = this.#needed(change, "name", "owner");
+    const { name, owner, requestId } = needed(change, "name", "owner");
     return this.#draft("retireIapp", [name, owner, requestId]);
   }
 
   /** Drafts an iApps LX block, not bound, from a template that a person reviewed. */
   createIappLx(change) {
-    const { name, template, inputs, owner, requestId } = this.#needed(change, "name", "template", "inputs", "owner");
+    const { name, template, inputs, owner, requestId } = needed(change, "name", "template", "inputs", "owner");
     const [id, generation] = templateOf(template, "id");
-    return this.#draft("createIappLx", [name, id, owner, requestId], generation, tokenOf(inputs, "inputs"));
+    return this.#draft("createIappLx", [name, id, owner, requestId], { generation, tokens: [tokenOf(inputs, "inputs")] });
   }
 
   /** Drafts new inputs for an iApps LX block. */
   updateIappLx(change) {
-    const { block, inputs, owner, requestId } = this.#needed(change, "block", "inputs", "owner");
-    return this.#draft("updateIappLx", [block, owner, requestId], null, tokenOf(inputs, "inputs"));
+    const { block, inputs, owner, requestId } = needed(change, "block", "inputs", "owner");
+    return this.#draft("updateIappLx", [block, owner, requestId], { tokens: [tokenOf(inputs, "inputs")] });
   }
 
   /** Drafts a step of an iApps LX block: `activate`, `deactivate` or `delete`. */
   setIappLx(change) {
-    const { block, action, owner, requestId } = this.#needed(change, "block", "action", "owner");
+    const { block, action, owner, requestId } = needed(change, "block", "action", "owner");
     return this.#draft("setIappLx", [block, action, owner, requestId]);
   }
 }

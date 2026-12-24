@@ -26,7 +26,7 @@ enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
-    OP_WORKLOAD_STATUS
+    OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE
 };
 
 /*
@@ -63,6 +63,9 @@ typedef struct {
     /* OP_WORKLOAD_STATUS */
     const char *document;
     const char *placement;
+    /* OP_FIRST_CONTACT and OP_NETWORK */
+    bigip_secret_token token;
+    const char *service;
     /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
     const char *statistics_kind;
@@ -79,6 +82,15 @@ typedef struct {
     hub *hub;
     bool done;
 } job;
+
+/* True if the output is a text of the library: JSON, or the reply of a raw operation. */
+static bool gives_text(int op) {
+    switch (op) {
+    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
+    case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE: return true;
+    default: return false;
+    }
+}
 
 /* The providers of a job: its journal, or one in memory, with its resolver and its credentials function. */
 static bool job_providers(job *self, bigip_providers **providers) {
@@ -129,6 +141,21 @@ static void execute(job *self) {
     case OP_WORKLOAD_STATUS:
         self->result = bigip_device_workload_status(subject, self->document, self->placement, call,
                                                     (char **)&self->out, error);
+        break;
+    case OP_READINESS:
+        self->result = bigip_device_baseline_readiness(subject, call, (char **)&self->out, error);
+        break;
+    case OP_LICENSE:
+        self->result = bigip_device_license_status(subject, call, (char **)&self->out, error);
+        break;
+    case OP_FIRST_CONTACT:
+        self->result = bigip_device_first_contact(subject, &self->token, call, (char **)&self->out, error);
+        break;
+    case OP_NETWORK:
+        self->result = bigip_device_network_settings(subject, self->service, call, (char **)&self->out, error);
+        break;
+    case OP_SOFTWARE:
+        self->result = bigip_device_software_inventory(subject, call, (char **)&self->out, error);
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
@@ -206,10 +233,7 @@ static void job_free(napi_env env, job *self) {
     if (self->credentials != NULL) library_release(self->credentials);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
-    if (self->op == OP_STATISTICS || self->op == OP_WORKLOAD_STATUS || self->op == OP_INVOKE ||
-        self->op == OP_INVOKE_DRIVERS) {
-        bigip_text_free(self->out);
-    }
+    if (gives_text(self->op)) bigip_text_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
@@ -229,6 +253,11 @@ static napi_value job_value(napi_env env, job *self) {
     void *out = self->out;
     self->out = NULL;
     napi_value value = NULL;
+    if (gives_text(self->op)) {
+        value = string_or_null(env, out);
+        bigip_text_free(out);
+        return pair(env, NULL, value);
+    }
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
     case OP_LOAD: {
@@ -238,13 +267,6 @@ static napi_value job_value(napi_env env, job *self) {
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
         break;
     }
-    case OP_INVOKE:
-    case OP_INVOKE_DRIVERS:
-    case OP_STATISTICS:
-    case OP_WORKLOAD_STATUS:
-        value = string_or_null(env, out);
-        bigip_text_free(out);
-        break;
     case OP_ADOPT:
         value = claims_value(env, out);
         bigip_claims_free(out);

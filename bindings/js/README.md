@@ -35,8 +35,8 @@ the [Wasm guide](../wasm/README.md).
 `index.mjs` exports all of the binding. Each layer also has a module in a
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
-`driver`, `model`, `adaptor`, `workload`, `application`, `estate`, `secret`,
-`profile` and `sync`. Each module of the catalogue has a subpath of the model, such as
+`driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
+`secret`, `profile` and `sync`. Each module of the catalogue has a subpath of the model, such as
 `bigip-control/model/ltm`: see [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are in folders with the same names.
 The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
@@ -183,6 +183,44 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
   `(await run.status()).cause` gives the same error without a throw.
 - `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
   run or null, and compares nothing.
+
+### Set up a device
+
+`device.baseline` has the setup of a device. A read gives a report. In a
+report, null means that the device gave no evidence, and it is not false:
+
+```js
+const { baseline } = device;
+const readiness = await baseline.readiness();
+if (!readiness.configurationReady) throw new Error(`not ready: ${readiness.mcpPhase}`);
+const draft = baseline.setNetwork({ requestId: "dns-1", service: "dns", nameServers: ["192.0.2.53"] });
+await draft.load();
+console.log(draft.preview().irreversible);     // review these before the next line
+draft.acceptIrreversible();
+await draft.commit();
+```
+
+| Read | Report |
+|---|---|
+| `readiness()` | The MCP phase, and whether the device can take configuration |
+| `license()` | The version and the dates of the licence |
+| `firstContact(token)` | Whether a password is `active`, `expired` or `unconfirmed` |
+| `network("dns")` and `network("ntp")` | The management lists. It needs tmsh. |
+| `software()` | The images and the boot volumes. It needs tmsh. |
+
+| Method | Draft |
+|---|---|
+| `replacePassword({ current, replacement, requestId })` | A new password in place of an expired one, from two tokens with versions |
+| `provision({ module, level, requestId })` | The level of a module |
+| `setNetwork({ service, …, requestId })` | `nameServers` and `search` of `dns`, or `servers` of `ntp` |
+| `onboard({ reviewed, document, requestId })` | Declarative Onboarding: the reviewed text, and the token of the same document |
+| `installPackage`, `upgradePackage` and `uninstallPackage` | An extension package. An install and an upgrade need the `sha256` of the staged RPM. |
+| `installSoftware({ image, sha256, volume, requestId })` | A staged image on a volume that is not active |
+
+- These changes need `Providers.journal(directory)`. A change can end the
+  session that sent it, and the program then finds the run in the journal with
+  [`findRun`](#continue-after-a-crash).
+- A list that `setNetwork` does not get stays as it is.
 
 ### Deploy a workload
 
