@@ -17,7 +17,7 @@ NAME = re.compile(r"[a-z][a-z0-9]*([-_.][a-z0-9]+)*$", re.I)
 TOKEN = re.compile(r"\.\.\.|[][{}()|]|\"[^\"]*\"|[^][{}()|\s]+")
 COMMAND = re.compile(r"^\s*(create|modify)\s+\S")
 # The start of a block that takes a list.
-VERB_BLOCK = re.compile(r"\[[^\]]*\b(add|replace-all-with)\b[^\]]*\]\s*\{\s*$")
+VERB_BLOCK = re.compile(r"\b(add|delete|modify|replace-all-with)\s*\]\s*\{\s*$")
 REPORT = re.compile(r"^\s*(show|save|send-mail)\s+report\s+(?=view-by)")
 # The text after the options of `create` and `modify`.
 END = re.compile(
@@ -222,23 +222,30 @@ def closed_blocks(text: str) -> str:
 
 
 def closed_lists(text: str) -> str:
-    """Closes a list of values that has no `}` before the next option of its block."""
+    """Closes a list that has no `}` before the next option of its block."""
     kept: list[str] = []
-    owner, content = None, []
+    # The indent of the option, and the braces and brackets open since its start.
+    owner = start = opened = braces = 0
+    is_open = has_entry = False
     for line in text.splitlines():
         indent = len(line) - len(line.lstrip())
-        if owner is not None and re.match(r"\s*[a-z][\w-]*(\s|$)", line):
-            values = "\n".join(content).strip()
-            is_list = values.startswith("[") and values.endswith("]")
-            if indent == owner and is_list and values.count("[") == values.count("]"):
-                kept.append("}")
-                owner = None
+        if (
+            is_open
+            and has_entry
+            and (opened, braces, indent) == (0, 1, owner)
+            and re.match(r"\s*[a-z][\w-]*(\s|$)", line)
+        ):
+            kept.append("}")
+            is_open = False
+        if opened <= 0:
+            opened, start = 0, indent
         if VERB_BLOCK.search(line):
-            owner, content = indent, []
-        elif "}" in line or "{" in line:
-            owner = None
-        else:
-            content.append(line)
+            is_open, has_entry, owner, braces = True, False, start, 0
+        elif "[" in line or "{" in line:
+            has_entry = True
+        opened += line.count("[") - line.count("]")
+        braces += line.count("{") - line.count("}")
+        is_open = is_open and braces > 0
         kept.append(line)
     return "\n".join(kept)
 

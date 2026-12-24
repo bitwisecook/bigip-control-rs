@@ -199,7 +199,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/afm-sweeper/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -589,7 +589,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/application-security-anomalies/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -913,7 +913,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/application-security-network/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -1135,7 +1135,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/application-security/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -1357,7 +1357,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/asm-bypass/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -1579,7 +1579,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/asm-cpu/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -1987,7 +1987,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/asm-memory/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -2509,7 +2509,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/asm-violation/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -3151,7 +3151,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/cpu/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -3475,7 +3475,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/device-traffic/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -3703,7 +3703,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/disk-info/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -4081,7 +4081,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/dns-protocol/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -4483,7 +4483,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/dns/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -4705,7 +4705,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/dos-l3/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -5431,7 +5431,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/fw-nat/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -5881,7 +5881,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/http/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -6103,7 +6103,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/ip-intelligence/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -6319,7 +6319,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/ip-layer/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -6535,7 +6535,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/lsn-pool/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -6919,7 +6919,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/memory/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -7141,7 +7141,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/network/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -7363,7 +7363,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/pem/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -7585,7 +7585,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/pool-traffic/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -7897,7 +7897,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/proc-cpu/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -8287,7 +8287,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/protocol-security-http/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -8509,7 +8509,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/protocol-security/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -8833,7 +8833,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/sip-dos/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -9055,7 +9055,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/sip/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -9379,7 +9379,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -9613,7 +9613,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -9835,7 +9835,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/swg-blocked/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -10057,7 +10057,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/swg/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -10375,7 +10375,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/tcp-analytics/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -10597,7 +10597,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/tcp/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -10915,7 +10915,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/traffic-classification/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -11137,7 +11137,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/udp/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -11383,7 +11383,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/vcmp/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"
@@ -11599,7 +11599,7 @@ facts = { name = "measures" }
 part = "model"
 record = "member"
 id = "analytics/virtual/scheduled-report#multi-leveled-report/time-diff"
-facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"], closed = true }
+facts = { form = "text", keywords = ["last-hour", "last-day", "last-week", "last-month", "last-year"] }
 
 [[record]]
 part = "rest"

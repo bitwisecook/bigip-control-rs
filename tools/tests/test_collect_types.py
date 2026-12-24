@@ -234,3 +234,17 @@ def test_a_block_with_members_stays_a_block_beside_a_kind(tmp_path: Path) -> Non
     assert "security/profile/urls#priority" in tool.reference_facts(tmp_path, links)
     found = tool.reference_facts(tmp_path, links, {"security/profile#urls"})
     assert found["security/profile#urls/priority"]["form"] == "integer"
+
+
+def test_the_word_any_can_stand_beside_a_number() -> None:
+    page = {"form": "integer", "keywords": ["any"]}
+    assert tool.joined({"form": "text"}, page, {"any"}, {"any"}) == page
+
+
+def test_an_underscore_of_a_page_is_a_hyphen_or_a_placeholder(tmp_path: Path) -> None:
+    page = tmp_path / "ltm" / "ltm_thing"
+    page.mkdir(parents=True)
+    syntax = "MODIFY\n  modify thing [name]\n    high_mark [integer]\n    action_spec\n"
+    page.joinpath("index.json").write_text(json.dumps({"tmsh": {"syntax": syntax}}))
+    found = tool.reference_facts(tmp_path, tool.Links(TABLE, KINDS))
+    assert found == {"ltm/thing#high-mark": {"form": "integer"}}
