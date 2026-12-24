@@ -11,18 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/pool/srv/members.
  *
- * <p>Kind <code>gtm/pool/srv/members</code>. Access: refer.
+ * <p>Kind <code>gtm/pool/srv/members</code>. Access: read.
  */
 public final class PoolSrvMembers extends TypedObject {
     /** The kind. */
     public static final String KIND = "gtm/pool/srv/members";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,5 +44,45 @@ public final class PoolSrvMembers extends TypedObject {
      */
     public static Map<String, PoolSrvMembers> allIn(View view) {
         return all(view, KIND, PoolSrvMembers::new);
+    }
+
+    /**
+     * member-order.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong memberOrder() {
+        return readInteger("member-order");
+    }
+
+    /**
+     * ratio. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong ratio() {
+        return readInteger("ratio");
+    }
+
+    /**
+     * enabled. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> description() {
+        return readText("description");
     }
 }

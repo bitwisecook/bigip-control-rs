@@ -688,7 +688,7 @@ static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_pu
 }
 /** static-subscriber-ids. */
 static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_static_subscriber_ids(
-    bigip_pem_global_settings_subscriber_activity_log object, bigip_links *value) {
+    bigip_pem_global_settings_subscriber_activity_log object, bigip_names *value) {
     return bigip_model_links(object.observation, "static-subscriber-ids", value);
 }
 
@@ -795,7 +795,7 @@ static inline bigip_got bigip_pem_listener_get_profile_subscriber_mgmt(bigip_pem
 }
 /** virtual-servers. */
 static inline bigip_got bigip_pem_listener_get_virtual_servers(bigip_pem_listener object,
-                                                               bigip_links *value) {
+                                                               bigip_names *value) {
     return bigip_model_links(object.observation, "virtual-servers", value);
 }
 
@@ -1192,19 +1192,19 @@ static inline bigip_got bigip_pem_profile_spm_get_tm_partition(bigip_pem_profile
 /** global-policies-high-precedence. */
 static inline bigip_got
 bigip_pem_profile_spm_get_global_policies_high_precedence(bigip_pem_profile_spm object,
-                                                          bigip_links *value) {
+                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "global-policies-high-precedence", value);
 }
 /** global-policies-low-precedence. */
 static inline bigip_got
 bigip_pem_profile_spm_get_global_policies_low_precedence(bigip_pem_profile_spm object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "global-policies-low-precedence", value);
 }
 /** unknown-subscriber-policies. */
 static inline bigip_got
 bigip_pem_profile_spm_get_unknown_subscriber_policies(bigip_pem_profile_spm object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "unknown-subscriber-policies", value);
 }
 
@@ -1930,7 +1930,7 @@ static inline bigip_got bigip_pem_subscriber_get_subscriber_id_type(bigip_pem_su
 }
 /** policies. */
 static inline bigip_got bigip_pem_subscriber_get_policies(bigip_pem_subscriber object,
-                                                          bigip_links *value) {
+                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "policies", value);
 }
 

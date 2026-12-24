@@ -9,17 +9,18 @@
 //! read it, and the areas that each reader of a file accepts. A program never
 //! gives a free path. Each transfer has a digest.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use base64::Engine as _;
-use bigip_call::{Advice, Call, Class, Delivery, Problem};
+use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_transport::{
-    FileCarrier, HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+    FileCarrier, HttpExchange, HttpRequest, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+    TmshRequest,
 };
 use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
@@ -155,6 +156,55 @@ impl FileSession {
             self.secrets.as_deref(),
             permit,
         )
+    }
+
+    /// Saves the running configuration of the named partitions, once.
+    pub(crate) fn save(
+        &self,
+        call: &Call,
+        access: &Access,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        if partitions.is_empty() || partitions.contains("Common") {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.save.partitions",
+                "name one partition or more to save, without Common",
+            ));
+        }
+        let grants = &access.grants;
+        let (Some(body), Some(command)) = (
+            grants.rest_save(partitions),
+            grants.save_command(partitions),
+        ) else {
+            let names: Vec<&str> = partitions.iter().map(AsRef::as_ref).collect();
+            return Err(never(Problem::new(
+                Class::Denied,
+                "bigip.access.partition",
+                format!(
+                    "the roles of {} do not permit a save of {}",
+                    access.account.name,
+                    names.join(", ")
+                ),
+            )));
+        };
+        let call = &call.or_within(artefact::LIMIT);
+        if let Some(exchange) = &self.rest {
+            let request = HttpRequest::new("POST", "/mgmt/tm/sys/config").json(&body.to_string());
+            return RestDriver::new(Arc::clone(exchange))
+                .with_classifier(crate::classify)
+                .send_raw(call, &request, RetryClass::Once)
+                .map(|_| ());
+        }
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        TmshDriver::new(Arc::clone(&self.tmsh))
+            .with_classifier(crate::classify)
+            .run(call, &request, RetryClass::Once)
+            .map(|_| ())
     }
 }
 

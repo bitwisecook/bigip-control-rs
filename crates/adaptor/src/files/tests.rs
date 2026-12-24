@@ -1229,3 +1229,33 @@ fn a_source_url_serves_its_content_one_time() {
     assert!(!get(&format!("/{path}")).is_some_and(|r| r.starts_with("HTTP/1.1 200")));
     assert!(!format!("{url:?}").contains(path));
 }
+
+/// Keeps each tmsh command, and gives one reply.
+struct Commands(Mutex<Vec<String>>, &'static str);
+
+impl TmshCarrier for Commands {
+    fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.clone().unwrap();
+        self.0.lock().unwrap().push(command);
+        Ok(TmshReply {
+            stdout: String::new(),
+            stderr: self.1.into(),
+            exit: Some(i32::from(!self.1.is_empty())),
+        })
+    }
+}
+
+#[test]
+fn a_save_over_tmsh_names_its_partitions() {
+    let refusal = "01070822:3: Access Denied: not permitted";
+    for reply in ["", refusal] {
+        let carrier = Arc::new(Commands(Mutex::default(), reply));
+        let session = FileSession::tmsh(carrier.clone(), None, None);
+        let saved = session.save(&Call::new(), &manager(), &["P".into()].into());
+        assert_eq!(saved.is_ok(), reply.is_empty());
+        assert_eq!(
+            *carrier.0.lock().unwrap(),
+            ["save sys config partitions { P }"]
+        );
+    }
+}

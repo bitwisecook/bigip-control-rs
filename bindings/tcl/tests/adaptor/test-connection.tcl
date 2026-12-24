@@ -280,6 +280,7 @@ proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_re
         plain [::bigip::ArchiveDriver new $plain -format ucs -passphrase $token] \
         file [::bigip::ArchiveDriver new $encrypted -format ucs -passphrase $token] \
         bytes [::bigip::ArchiveDriver new $bytes -passphrase archive-passphrase] \
+        later [::bigip::ArchiveDriver new $encrypted -passphrase $token] \
         wrong [::bigip::ArchiveDriver new $encrypted -format qkview -passphrase $token]]
     set adaptor [::bigip::Adaptor open $drivers \
         -providers [dict create secrets [list ::adaptor_test::archive_passphrase $fixtures]]]
@@ -288,9 +289,9 @@ proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_re
         refused {BIGIP INVALID bigip.archive.format} {load_archive_pool $adaptor wrong}
         same $archive_lookups {} "lookups before an encrypted read"
         foreach authority {file bytes file} {load_archive_pool $adaptor $authority}
-        same $archive_lookups [lrepeat 3 archive-passphrase] "lookups of the encrypted reads"
+        same $archive_lookups [lrepeat 2 archive-passphrase] "lookups of the encrypted reads"
         set archive_denied 1
-        if {![catch {load_archive_pool $adaptor bytes} message options]} {error "the denied read succeeded"}
+        if {![catch {load_archive_pool $adaptor later} message options]} {error "the denied read succeeded"}
         same [lindex [dict get $options -errorcode] 2] bigip.archive.decrypt "code of a denied read"
         if {[string match "*private resolver message*" "$message [dict get $options -errorcode]"]} {
             error "the error has the text of the resolver"

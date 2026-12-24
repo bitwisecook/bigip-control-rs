@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { Connection, Providers, RestDriver, type Route, type RestResponse } from "../../index.mjs";
+import { Connection, RestDriver, type Route, type RestResponse } from "bigip-control";
 
 const connection = Connection.https(`127.0.0.1:${process.env.BIGIP_REST_FIXTURE_PORT}`, "reader", { verifyTls: false });
-const options = { providers: Providers.inMemory().credentials(() => "fixture") };
+const options = { credentials: () => "fixture" };
 const driver = new RestDriver(connection);
 type Method = "GET" | "HEAD" | "OPTIONS";
 const request: Record<Method, (route: Route, query: URLSearchParams) => Promise<RestResponse>> = {

@@ -31,10 +31,6 @@ NAME = f"bigip-control-{VERSION}"
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 C_LIBRARY = TARGET / "release/libbigip_control_c.a"
 GO_MODULE = (BINDING / "go/go.mod").read_text().split()[1]
-# The folder of each layer of the JavaScript binding, as the subpath exports of its package give them.
-# A subpath in a layer, such as `./model/ltm`, is a file of the folder of its layer.
-JS_LAYERS = tuple(key.removeprefix("./") for key in json.loads((BINDING / "js/package.json").read_text())["exports"]
-                  if key != "." and "/" not in key.removeprefix("./"))
 
 REQUIREMENTS = {
     "cargo": ("git", "cargo"),
@@ -532,6 +528,26 @@ def swift_package(package, scratch, env):
                       'rm -rf "$0/.build" && swift run -q --package-path "$0"', "swift/Examples/Consumer", env=swift_env)
 
 
+def module_files(root, *entries):
+    """The entries and each file that they import, from ROOT."""
+    found, waiting = set(), [root / entry for entry in entries]
+    while waiting:
+        path = waiting.pop()
+        if path in found:
+            continue
+        found.add(path)
+        for name in re.findall(r"""(?:\bfrom|\bimport)[ (]*"(\.[^"]+)\.mjs\"""", path.read_text(encoding="utf-8")):
+            suffix = ".d.mts" if path.name.endswith(".d.mts") else ".mjs"
+            waiting.append((path.parent / f"{name}{suffix}").resolve())
+    return sorted(path.relative_to(root) for path in found)
+
+
+def js_targets(exports):
+    """Each path of the `exports` of a package, for `Path.glob`."""
+    return sorted({target.removeprefix("./") for conditions in exports.values() if conditions
+                   for target in conditions.values()})
+
+
 def npm_package(package, scratch, env, wasm=False):
     stage = scratch / ("npm-wasm" if wasm else "npm-js")
     stage.mkdir()
@@ -549,17 +565,16 @@ def npm_package(package, scratch, env, wasm=False):
                         "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},
                     }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
-        for name in ("browser.mjs", "browser.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs", "index.d.mts"):
-            shutil.copy(BINDING / "js" / name, stage)
-        for layer in JS_LAYERS:
-            shutil.copytree(BINDING / "js" / layer, stage / layer)
+        node_binding.compile_source()
+        for path in module_files(BINDING / "js/dist", "browser.mjs", "browser.d.mts"):
+            (stage / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(BINDING / "js/dist" / path, stage / path)
         shutil.copy(BINDING / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs",
-                     "README.md"):
+        for name in ("package.json", "README.md"):
             shutil.copy(BINDING / "js" / name, stage)
-        for layer in JS_LAYERS:
-            shutil.copytree(BINDING / "js" / layer, stage / layer)
+        node_binding.compile_source()
+        shutil.copytree(BINDING / "js/dist", stage / "dist")
         node_binding.build(C_LIBRARY, stage / "native")
     info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
     installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
@@ -613,17 +628,16 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         package_dir.parent.mkdir(parents=True)
         (installed / "package").rename(package_dir)
         example = consumer / "example.mjs"
-        text = (BINDING / "js/examples/layers.mjs").read_text()
-        example.write_text(text.replace("../index.mjs", "bigip-control"))
+        shutil.copy(BINDING / "js/examples/layers.mjs", example)
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
-        for declaration in ("index.d.mts", "errors.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
-            if not (package_dir / declaration).is_file():
-                raise RuntimeError(f"The npm package is missing {declaration}")
+        for target in js_targets(json.loads((package_dir / "package.json").read_text())["exports"]):
+            if not any(package_dir.glob(target)):
+                raise RuntimeError(f"The npm package is missing {target}")
         native = consumer / "native.mjs"
         shutil.copy(BINDING / "js/test/installed/native.mjs", native)
         run("node", native, cwd=consumer, env=env)
-        check_old_library(package_dir, "adaptor/native.mjs", "node", "--input-type=module", "--eval",
-                          'import { FixtureDevice } from "./adaptor/index.mjs";'
+        check_old_library(package_dir, "dist/adaptor/native.mjs", "node", "--input-type=module", "--eval",
+                          'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'
                           "catch (error) { throw `${error.code}: ${error}`; }", env=env)
         # The tests of the typed layer, beside the installed files that they import: lifecycle, secrets,
@@ -638,7 +652,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         check_error_table("js", "node", tests / "errors.fixture.mjs", env=env)
         for entry in ("async", "sync"):
             check_fault_table(f"js {entry}", "node", tests / "error-matrix.fixture.mjs", entry, env=env)
-        entry = (package_dir / "index.mjs").as_uri()
+        entry = (package_dir / "dist/index.mjs").as_uri()
         smoke = f"""import {{ Endpoint }} from {json.dumps(entry)};
 const endpoint = Endpoint.parse("/Common/App/[2001:db8::1%0]:any");
 if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.routeDomain !== 0) {{
@@ -651,15 +665,14 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("profile/sample_timing", "test_timing_sample.py", "--taxonomy-codes"),
             ("profile/sample_connections", "test_connection_sample.py", "--taxonomy-codes"),
             ("driver/declared", "test_declared.py", "--taxonomy-codes"),
-            ("secret/secrets", "test_secrets.py"),
+            ("secret/secrets", "test_secrets.py", "--taxonomy-codes"),
             ("secret/write_secret", "test_write_secret.py"),
             ("driver/tmsh_change", "test_tmsh_change.py", "--example"),
             ("transport/driver", "test_driver.py"),
             ("driver/inspect_rest", "test_private_ca.py"),
         ):
             sample = consumer / f"{Path(name).name}.mjs"
-            text = (BINDING / f"js/examples/{name}.mjs").read_text()
-            sample.write_text(text.replace("../../index.mjs", "bigip-control"))
+            shutil.copy(BINDING / f"js/examples/{name}.mjs", sample)
             run(sys.executable, ROOT / "bindings/tests" / fixture, *options, "--", "node", sample, env=env)
 
 

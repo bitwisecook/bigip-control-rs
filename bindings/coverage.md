@@ -18,6 +18,7 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
+| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust and Python. |
 | [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
@@ -26,6 +27,7 @@ that you use.
 | [clock](../crates/call/src/clock.rs) | Timestamps, deadlines and clock evidence | Checked plans and run records report clock evidence when available. |
 | [credential](../crates/call/src/credential.rs) | Account credential callbacks and connection slots | Native SDKs expose credentials providers for checked connections. |
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
+| [field](../crates/adaptor/src/field.rs) | The value of a field, or the reason that the source gives none | Rust. The native bindings give the same errors. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
 | [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. |
@@ -100,7 +102,7 @@ have an address that is not resolved.
   counters use `uint64`. [Go API](go/docs/index.md)
 - **TypeScript** has typed requests and results for all five offline operations.
   Convert a decimal counter from the profiler to `bigint` before you calculate
-  with it. [TypeScript declarations](js/index.d.mts)
+  with it. [TypeScript source](js/index.mts)
 - **Tcl** has TclOO drivers and clients, which use a C extension and the shared
   Rust library. Loaded views are typed dictionaries. Estate, release and
   profile results are TclOO records. Collections are Tcl lists of handles, and

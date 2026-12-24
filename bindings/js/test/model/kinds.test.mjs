@@ -7,11 +7,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Adaptor, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
+import {
+  Adaptor, ArchiveDriver, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver, SecretToken,
+  UnsupportedError,
+} from "bigip-control";
 import * as sync from "bigip-control/sync";
 import * as ltm from "bigip-control/model/ltm";
-import { CATALOGUE, MODULES } from "../../model/_catalogue.mjs";
-import { interfaceDigest } from "../../model/_kinds.mjs";
+import * as sys from "bigip-control/model/sys";
+import { CATALOGUE, MODULES } from "../../dist/model/_catalogue.mjs";
+import { native, unwrap } from "../../dist/adaptor/call.mjs";
 
 const POOL = "/P/checkout";
 const WEB1 = "/P/web1:8443";
@@ -27,7 +31,7 @@ async function loaded() {
   const { adaptor, device } = await opened();
   const key = device.key("ltm/pool", POOL);
   const view = await device.load({ keys: [key] });
-  return { adaptor, device, key, view, checkout: new ltm.Pool(view.get(key)) };
+  return { adaptor, device, key, view, checkout: ltm.Pool.find(view, key) };
 }
 
 test("a class reads typed fields of an observation", async () => {
@@ -38,11 +42,16 @@ test("a class reads typed fields of an observation", async () => {
   assert.deepEqual([...checkout.members.keys()].sort(), [WEB1, WEB2]);
   const member = checkout.members.get(WEB1);
   assert.ok(member instanceof ltm.PoolMembers);
-  assert.equal(member.ratio, 2n);
-  assert.equal(checkout.members.get(WEB2).ratio, 3n);
-  assert.equal(member.node, "/P/web1");
+  assert.equal(member.ratio, 2);
+  assert.equal(member.parent, checkout);
+  assert.equal(checkout.members.get(WEB2).ratio, 3);
+  assert.equal(member.nodeName, "/P/web1");
+  assert.throws(() => member.node, NotLoadedError);
   assert.deepEqual([...ltm.Pool.allIn(view).keys()], [POOL]);
-  assert.ok(ltm.Pool.allIn(view).get(POOL).key.equals(checkout.key));
+  assert.equal(ltm.Pool.find(view, POOL), checkout);
+  assert.equal(ltm.Pool.find(view, "/P/other"), undefined);
+  assert.throws(() => ltm.Virtual.allIn(view), NotLoadedError);
+  assert.ok(ltm.Pool.allIn(view).get(POOL).ref.equals(checkout.ref));
   assert.throws(() => checkout.members.set(WEB1, member), TypeError);
   await adaptor.close();
 });
@@ -63,7 +72,7 @@ test("classes have getters, no proxies and no dynamic properties", async () => {
   assert.throws(() => { checkout.loadBalancingMode = "ratio-member"; }, TypeError);
   assert.throws(() => { checkout.noSuchField = 1; }, TypeError);
   assert.ok(Object.isFrozen(checkout));
-  for (const Class of [ltm.Pool, ltm.PoolEdit, ltm.PoolMembers]) {
+  for (const Class of [ltm.Pool, ltm.PoolMembers]) {
     assert.equal(typeof Object.getOwnPropertyDescriptor(Class.prototype, "description")?.get, "function", Class.name);
   }
   assert.equal(ltm.Pool.name, "Pool");
@@ -76,29 +85,53 @@ test("a class refuses an observation of another kind", async () => {
   await adaptor.close();
 });
 
-test("an edit class sets and clears through the transaction", async () => {
+test("an edit sets and clears fields through the transaction", async () => {
   const { lab, adaptor, device } = await opened();
   const tx = device.transaction();
   const edit = new ltm.PoolEdit(tx, ltm.Pool.keyOf(device, POOL));
-  edit.members.get(WEB1).ratio = 7;
-  edit.members.get(WEB2).clearRatio();
-  assert.throws(() => { edit.description = null; }, TypeError);
-  assert.throws(() => { edit.descripton = "typo"; }, TypeError);
-  assert.throws(() => edit.description, TypeError);
+  edit.set({ members: { [WEB1]: { ratio: 7 } } });
+  edit.members.get(WEB2).clear("ratio");
+  for (const wrong of [{ description: null }, { descripton: "typo" }, { minActiveMembers: "2" }, { allowNat: "yes" },
+    { minUpMembersAction: "explode" }, { members: { [WEB1]: { ratoi: 1 } } }]) {
+    assert.throws(() => edit.set({ description: "not sent", ...wrong }), { name: "InvalidError" }, JSON.stringify(wrong));
+  }
+  assert.throws(() => edit.clear("members.ratio"), TypeError);
   assert.throws(() => new ltm.VirtualEdit(tx, device.key("ltm/pool", POOL)), TypeError);
+  assert.deepEqual(tx.preview().changes.filter(({ path }) => path[0] === "description"), []);
   assert.equal((await tx.commit()).committed, true);
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.ratio(POOL, WEB2), 1n);
   await adaptor.close();
 });
 
-test("an edit of a pool field is in the preview", async () => {
+test("an edit of a pool field is in the preview, with a boolean as the word of BIG-IP", async () => {
   // The fixture device writes only members, so this checks the preview.
   const { adaptor, device } = await opened();
   const tx = device.transaction();
-  new ltm.PoolEdit(tx, device.key("ltm/pool", POOL)).description = "checkout";
+  new ltm.PoolEdit(tx, device.key("ltm/pool", POOL)).set({ description: "checkout", allowNat: false, monitor: undefined });
   await tx.load();
-  assert.deepEqual(tx.preview().changes.map(change => change.path), [["description"]]);
+  const values = Object.fromEntries(tx.preview().changes.map(({ path, value }) => [path[0], value?.value]));
+  assert.deepEqual(values, { "description": "checkout", "allow-nat": "no" });
+  await adaptor.close();
+});
+
+test("add makes an object with its parts and its secrets", async () => {
+  const { adaptor, device } = await opened();
+  const tx = device.transaction();
+  const pool = ltm.PoolEdit.add(tx, ltm.Pool.keyOf(device, "/P/new"), {
+    loadBalancingMode: "ratio-member", members: { "/P/web3:80": { ratio: 5 } },
+  });
+  pool.members.add("/P/web4:80", { ratio: 6 });
+  ltm.ProfileClientSslEdit.add(tx, ltm.ProfileClientSsl.keyOf(device, "/P/tls"), {
+    certKeyChain: { shop: { cert: "/P/shop.crt", key: "/P/shop.key", passphrase: new SecretToken("shop-v1") } },
+  });
+  await tx.load();
+  const changes = tx.preview().changes.map(({ operation, key }) => `${operation} ${key.kind} ${key.name}`);
+  for (const line of ["ltm/pool /P/new", "ltm/pool/members /P/web3:80", "ltm/pool/members /P/web4:80",
+    "ltm/profile/client-ssl/cert-key-chain shop"]) {
+    assert.ok(changes.some(change => change.endsWith(line)), `${line} in ${changes}`);
+  }
+  assert.throws(() => ltm.PoolEdit.add(tx, device.key("ltm/node", "/P/n"), {}), TypeError);
   await adaptor.close();
 });
 
@@ -108,30 +141,67 @@ test("the sync entry gives the same observations to the classes", () => {
   const device = adaptor.device("east-a");
   const key = device.key("ltm/pool", POOL);
   const checkout = new ltm.Pool(device.load({ keys: [key] }).get(key));
-  assert.equal(checkout.members.get(WEB1).ratio, 2n);
+  assert.equal(checkout.members.get(WEB1).ratio, 2);
   const tx = device.transaction();
-  new ltm.PoolEdit(tx, key).members.get(WEB1).ratio = 4;
+  new ltm.PoolEdit(tx, key).members.get(WEB1).set({ ratio: 4 });
   assert.equal(tx.commit().committed, true);
   assert.equal(lab.ratio(POOL, WEB1), 4n);
   adaptor.close();
 });
 
-test("a field that the device sets has no edit", () => {
-  const read = name => Object.getOwnPropertyDescriptor(ltm.Virtual.prototype, name);
-  const edit = (Class, name) => Object.getOwnPropertyDescriptor(Class.prototype, name);
-  assert.ok(read("fwActive"));
-  assert.equal(edit(ltm.VirtualEdit, "fwActive"), undefined);
-  assert.ok(edit(ltm.PoolEdit, "loadBalancingMode")?.set);
-  assert.equal(typeof edit(ltm.PoolEdit, "clearLoadBalancingMode")?.value, "function");
+test("a field that the device sets has no edit", async () => {
+  const { adaptor, device } = await opened();
+  assert.ok("fwActive" in ltm.Virtual.prototype);
+  const edit = new ltm.VirtualEdit(device.transaction(), ltm.Virtual.keyOf(device, "/P/web"));
+  assert.throws(() => edit.set({ fwActive: true }), { message: "VirtualEdit has no field fwActive" });
   assert.deepEqual([ltm.Pool.KIND, ltm.PoolEdit.KIND], ["ltm/pool", "ltm/pool"]);
   assert.equal(ltm.Pool.ACCESS, "manage");
+  await adaptor.close();
+});
+
+test("a program goes from a virtual server to its certificate and key, and back", async () => {
+  const archive = new URL("../../../../fixtures/tls-path/backup.ucs", import.meta.url).pathname;
+  const adaptor = await Adaptor.open({ backup: new ArchiveDriver(Connection.file(archive), { format: "ucs" }) });
+  const device = adaptor.device("backup");
+  const view = await device.load({
+    kind: "ltm/virtual", follow: ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"],
+  });
+  const pairs = name => ltm.Virtual.find(view, name).profiles.of(ltm.ProfileClientSsl).settled()
+    .flatMap(({ value }) => [...value.certKeyChain.values()]);
+  const [entry] = pairs("/Shop/checkout");
+  const { cert: certificate, key } = entry;
+  assert.ok(certificate instanceof sys.FileSslCert && key instanceof sys.FileSslKey);
+  assert.equal(certificate.serialNumber, "4A0FC301");
+  assert.ok(certificate.notBefore instanceof Date && certificate.notAfter > certificate.notBefore);
+  assert.equal(certificate.matches(key), true);
+  assert.equal(entry.cert, certificate, "the same object each time");
+
+  const [other] = pairs("/Shop/mismatch");
+  assert.equal(other.cert.matches(other.key), false);
+  const [locked] = pairs("/Shop/locked");
+  assert.throws(() => locked.cert.matches(locked.key), error => error instanceof UnsupportedError
+    && error.code === "bigip.view.not-readable" && error.source === "archive" && /locked\.key public-key/.test(error.message));
+  assert.throws(() => certificate.matches(certificate), TypeError);
+
+  const profiles = certificate.usedBy.of(ltm.ProfileClientSsl);
+  assert.deepEqual(profiles.flatMap(({ usedBy }) => usedBy.of(ltm.Virtual)).map(String).sort(),
+    ["Virtual /Shop/checkout", "Virtual /Shop/locked"]);
+
+  // The load followed only the client SSL profiles, so the link to the TCP profile is an error and hides no other.
+  const { profiles: links } = ltm.Virtual.find(view, "/Shop/checkout");
+  assert.deepEqual(links.names, ["/Common/tcp", "/Shop/shop-tls"]);
+  assert.deepEqual(links.settled().map(({ status }) => status), ["rejected", "fulfilled"]);
+  assert.throws(() => [...links], NotLoadedError);
+  assert.equal(ltm.Virtual.find(view, "/Shop/checkout").links.profiles.get("/Shop/shop-tls").context, "clientside");
+  assert.equal(ltm.Virtual.find(view, "/Shop/checkout").defaultPool, null);
+  await adaptor.close();
 });
 
 test("every generated module imports and matches its types", async () => {
-  assert.equal(interfaceDigest("ltm"), CATALOGUE);
+  assert.equal(JSON.parse(unwrap(native().interfaceModule("ltm"))).digest, CATALOGUE);
   for (const [module, name] of Object.entries(MODULES)) {
     const found = await import(`bigip-control/model/${name}`);
-    const types = await readFile(new URL(`../../model/${name}.d.mts`, import.meta.url), "utf8");
+    const types = await readFile(new URL(`../../dist/model/${name}.d.mts`, import.meta.url), "utf8");
     assert.ok(Object.keys(found).length > 0, module);
     for (const [exported, value] of Object.entries(found)) {
       assert.equal(typeof value, "function", `${module}.${exported}`);
@@ -146,8 +216,9 @@ test("a link refuses an object of another kind", async () => {
   const { adaptor, device, key, checkout } = await loaded();
   const web = device.key("ltm/virtual", "/P/web");
   const edit = new ltm.VirtualEdit(device.transaction(), web);
-  assert.throws(() => { edit.defaultPool = web; }, { name: "TypeError", message: /default-pool takes ltm\/pool, not ltm\/virtual/ });
-  for (const right of [checkout, key, POOL]) edit.defaultPool = right;
+  assert.throws(() => edit.set({ defaultPool: web }),
+    { name: "InvalidError", message: "defaultPool takes ltm/pool, not ltm/virtual" });
+  for (const right of [checkout, key, POOL]) edit.set({ defaultPool: right });
   await adaptor.close();
 });
 

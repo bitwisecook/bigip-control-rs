@@ -895,6 +895,61 @@ form = "link"
 to = ["sys/file/ssl-cert"]
 display = "Chain"
 
+[[kind.field]]
+name = "authenticate"
+form = "text"
+keywords = ["always", "once"]
+display = "Frequency of server authentication"
+
+[[kind.field]]
+name = "authenticate-depth"
+form = "integer"
+rest = "authenticateDepth"
+display = "Certificate chain depth"
+
+[[kind.field]]
+name = "authenticate-name"
+form = "text"
+rest = "authenticateName"
+keywords = ["none"]
+display = "Name in the certificate of the server"
+
+[[kind.field]]
+name = "ca-file"
+form = "link"
+to = ["sys/file/ssl-cert"]
+rest = "caFile"
+keywords = ["none"]
+display = "Trusted certificate authorities"
+
+[[kind.field]]
+name = "expire-cert-response-control"
+form = "text"
+rest = "expireCertResponseControl"
+keywords = ["drop", "ignore", "mask"]
+display = "Expired server certificate"
+
+[[kind.field]]
+name = "peer-cert-mode"
+form = "text"
+rest = "peerCertMode"
+keywords = ["ignore", "require"]
+display = "Server certificate"
+
+[[kind.field]]
+name = "server-name"
+form = "text"
+rest = "serverName"
+keywords = ["none"]
+display = "Server name"
+
+[[kind.field]]
+name = "untrusted-cert-response-control"
+form = "text"
+rest = "untrustedCertResponseControl"
+keywords = ["drop", "ignore", "mask"]
+display = "Untrusted server certificate"
+
 [[kind]]
 id = "ltm/data-group/external"
 

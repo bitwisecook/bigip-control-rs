@@ -6,8 +6,14 @@
 
 use std::sync::OnceLock;
 
-use bigip_control_generator::{Access, Form, Interface, Kind, Language};
-use pyo3::{exceptions::PyRuntimeError, prelude::*, types::PyList};
+use bigip_control_generator::{
+    Access, Field, Interface, Kind, Language, Module, Shape, constant_name,
+};
+use pyo3::{
+    exceptions::PyRuntimeError,
+    prelude::*,
+    types::{PyDict, PyList},
+};
 
 const PY: Language = Language::Python;
 
@@ -19,24 +25,25 @@ fn interface() -> PyResult<&'static Interface> {
         .map_err(|conflict| PyRuntimeError::new_err(conflict.clone()))
 }
 
-fn class_path(kind: &Kind, suffix: &str) -> String {
-    format!(
-        "bigip_control.model.{}.{}{suffix}",
-        bigip_control_generator::module_name(PY, &kind.module),
-        kind.class(PY)
-    )
-}
-
 /// The digest of the compiled catalogue that the classes come from.
 #[pyfunction]
 pub(crate) fn interface_digest() -> PyResult<String> {
     Ok(interface()?.digest.clone())
 }
 
-/// The kinds of one module: for each, `(class, kind, access, doc, fields)`.
-/// A field is `(name, id, form, part, part_edit, editable, clear, doc, to)`,
-/// where `part` and `part_edit` are the full names of the classes of a part
-/// kind, and `to` has the kinds that a link can name.
+/// The module and the name of the class of a kind, such as `ltm` and `Pool`.
+#[pyfunction]
+pub(crate) fn interface_class(kind: &str) -> PyResult<Option<(String, String)>> {
+    let found = interface()?.kind(kind);
+    Ok(found.map(|kind| {
+        let module = bigip_control_generator::module_name(PY, &kind.module);
+        (module, kind.class(PY))
+    }))
+}
+
+/// The kinds of one module: for each, `(class, kind, access, doc, links, fields)`,
+/// where `links` is the name of the class with every link of the kind. For the
+/// keys of a field, see `Field` in `_native.pyi`.
 #[pyfunction]
 pub(crate) fn interface_module<'py>(py: Python<'py>, module: &str) -> PyResult<Bound<'py, PyList>> {
     let interface = interface()?;
@@ -49,34 +56,59 @@ pub(crate) fn interface_module<'py>(py: Python<'py>, module: &str) -> PyResult<B
     for kind in &found.kinds {
         let fields = PyList::empty(py);
         for field in &kind.fields {
-            let part = (field.form == Form::Parts)
-                .then(|| field.to.first().and_then(|id| interface.kind(id)))
-                .flatten();
-            if field.form == Form::Parts && part.is_none() {
+            let part = matches!(field.shape(), Shape::Parts | Shape::Attachments)
+                .then(|| field.to.first().and_then(|id| interface.kind(id)));
+            if matches!(part, Some(None)) {
                 continue;
             }
-            let part_edit = part
-                .filter(|p| p.access == Access::Manage)
-                .map(|p| class_path(p, "Edit"));
-            fields.append((
-                field.name(PY),
-                &*field.id,
-                field.form.as_str(),
-                part.map(|p| class_path(p, "")),
-                part_edit,
-                field.editable(),
-                field.clear_name(PY),
-                field.doc(),
-                field.to.iter().map(|kind| &**kind).collect::<Vec<_>>(),
-            ))?;
+            fields.append(described(py, found, kind, field, part.flatten())?)?;
         }
         kinds.append((
             kind.class(PY),
             &*kind.id,
             kind.access.as_str(),
             kind.doc(),
+            found.links_class(PY, kind),
             fields,
         ))?;
     }
     Ok(kinds)
+}
+
+fn described<'py>(
+    py: Python<'py>,
+    module: &Module,
+    kind: &Kind,
+    field: &Field,
+    part: Option<&Kind>,
+) -> PyResult<Bound<'py, PyDict>> {
+    let shape = field.shape();
+    let out = PyDict::new(py);
+    out.set_item("name", field.name(PY))?;
+    out.set_item("id", &*field.id)?;
+    out.set_item("shape", shape.as_str())?;
+    out.set_item("doc", field.doc())?;
+    if field.editable() {
+        out.set_item("clear", field.clear_name(PY))?;
+    }
+    if let Some(part) = part {
+        out.set_item("part", &*part.id)?;
+        out.set_item("managed", part.access == Access::Manage)?;
+    } else if !field.to.is_empty() {
+        let to = field.to.iter().map(|kind| &**kind);
+        out.set_item("to", to.collect::<Vec<_>>())?;
+    }
+    if let Some(through) = &field.through {
+        out.set_item("through", &**through)?;
+    }
+    if let Shape::Switch(on, off) = shape {
+        out.set_item("switch", (on, off))?;
+    }
+    if let Some(class) = module.words_class(PY, kind, field) {
+        out.set_item("word_class", class)?;
+        let words = field.words.known.iter();
+        let words = words.map(|word| (constant_name(word), &**word));
+        out.set_item("words", words.collect::<Vec<_>>())?;
+    }
+    Ok(out)
 }

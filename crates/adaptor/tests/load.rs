@@ -111,7 +111,7 @@ impl TmshCarrier for Shell {
 
 fn request(follow: &[&str], whole: bool) -> Read {
     Read {
-        kind: Some(Kind::new(VIRTUAL)),
+        kinds: [Kind::new(VIRTUAL)].into(),
         follow: follow.iter().map(ToString::to_string).collect(),
         whole,
         ..Read::default()
@@ -455,6 +455,55 @@ fn an_encrypted_archive_opens_with_its_passphrase() {
     assert!(plain.same_facts(&encrypted));
     let wrong = ArchiveCodec::new(bytes("sample-encrypted.ucs")).passphrase("wrong");
     assert!(read(wrong, &virtuals).is_err());
+}
+
+/// An archive that counts how often its bytes are read.
+struct Counted {
+    bytes: Bytes,
+    reads: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+impl bigip_transport::ByteSource for Counted {
+    fn read_all(&self, call: &Call, limit: u64) -> Result<Vec<u8>, bigip_call::Problem> {
+        self.reads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        self.bytes.read_all(call, limit)
+    }
+
+    fn name(&self) -> &str {
+        self.bytes.name()
+    }
+}
+
+#[test]
+fn an_archive_is_opened_one_time_for_all_its_reads() {
+    let reads = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let codec = |text: &str| {
+        reads.store(0, std::sync::atomic::Ordering::SeqCst);
+        ArchiveCodec::new(Arc::new(Counted {
+            bytes: Bytes::new("bigip.conf", text.as_bytes().to_vec()),
+            reads: reads.clone(),
+        }))
+    };
+    let count = || reads.load(std::sync::atomic::Ordering::SeqCst);
+
+    let source = Bound::Codec(Arc::new(codec("ltm pool /Common/web { }\n")));
+    let read = || bigip_adaptor::load(&Call::new(), "archive", &source, &Read::kind(POOL));
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| assert_eq!(read().unwrap().objects().count(), 1));
+        }
+    });
+    assert_eq!(count(), 1);
+    let stopped = Call::new();
+    stopped.cancel();
+    assert!(bigip_adaptor::load(&stopped, "archive", &source, &Read::kind(POOL)).is_err());
+
+    // A failure is not kept.
+    let wrong = codec("not a UCS").format(bigip_driver_archive::Format::Ucs);
+    let source = Bound::Codec(Arc::new(wrong));
+    let read = || bigip_adaptor::load(&Call::new(), "archive", &source, &Read::kind(POOL));
+    assert!(read().is_err() && read().is_err());
+    assert_eq!(count(), 2);
 }
 
 fn tar_gzip(members: &[(&str, &str)]) -> Vec<u8> {
@@ -848,7 +897,7 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
         "nameServers": ["192.0.2.53"], "numberOfDots": 2});
     let key = ObjectRef::new("sys/dns", "");
     let both = Read {
-        kind: Some(Kind::new("sys/dns")),
+        kinds: [Kind::new("sys/dns")].into(),
         ..Read::key(key.clone())
     };
     let sources = [

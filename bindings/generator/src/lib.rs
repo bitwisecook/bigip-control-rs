@@ -20,17 +20,24 @@
 //!   [`Interface::new`] fails.
 
 use std::{
-    collections::{BTreeMap, btree_map::Entry},
+    collections::{BTreeMap, BTreeSet, btree_map::Entry},
     fmt,
     fmt::Write as _,
 };
 
-use bigip_object::catalogue::{Catalogue, FieldEntry, KindEntry};
+use bigip_adaptor::codec::text_entries;
+use bigip_call::secret::is_secret_field;
+use bigip_object::{
+    Form as Planned, KindSchema,
+    catalogue::{Catalogue, FieldEntry, KindEntry},
+};
 
 pub mod format;
 mod names;
+mod shape;
 
 pub use names::Language;
+pub use shape::Shape;
 
 /// What a program can do with the objects of a kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -123,19 +130,63 @@ impl Form {
     }
 }
 
+/// The words that a field accepts.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Words {
+    /// Each word, in the order of the catalogue.
+    pub known: Vec<Box<str>>,
+    /// The field accepts no other value. A read can still give a new word of a
+    /// later version, so only an edit is limited to the known words.
+    pub closed: bool,
+}
+
+impl Words {
+    fn of(form: Form, known: Vec<Box<str>>, default: Option<&str>) -> Self {
+        // `any` and `any6` of a mask are short forms of two of its values. The
+        // default of such a field is a value and not one of the words.
+        let closed = form == Form::Text
+            && known.len() > 1
+            && default.is_none_or(|default| known.iter().any(|word| **word == *default));
+        Self { known, closed }
+    }
+
+    /// The word that means true and the word that means false, if the field is
+    /// a switch. Each language gives it as its boolean.
+    #[must_use]
+    pub fn switch(&self) -> Option<(&'static str, &'static str)> {
+        let has = |word: &str| self.known.iter().any(|known| **known == *word);
+        [("enabled", "disabled"), ("yes", "no"), ("true", "false")]
+            .into_iter()
+            .find(|(on, off)| self.closed && self.known.len() == 2 && has(on) && has(off))
+    }
+}
+
 /// One field of a kind.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is a separate fact of the catalogue about one field, not a state"
+)]
 #[derive(Clone, Debug)]
 pub struct Field {
     /// The name in an observation and in an edit, such as `default-pool`.
     pub id: Box<str>,
     /// The catalogue name, which gives the names in each language. It is the
-    /// `id`, except for source code: the kind names it, such as `definition`,
-    /// and each observation has it as `code`.
+    /// `id`, except for source code and for the end of the validity of a
+    /// certificate. The kind names its code, such as `definition`, and each
+    /// observation has it as `code`.
     pub label: Box<str>,
     /// The form.
     pub form: Form,
-    /// The kinds that a link can name, or the kind of the parts.
+    /// The kinds that a link can name, or the kind of the parts. A family,
+    /// such as `ltm/profile/*`, is here as each of its kinds.
     pub to: Vec<Box<str>>,
+    /// The link of each part to the object that it is named after, such as the
+    /// `profile` of an entry in the profiles of a virtual server. A class then
+    /// gives the profiles themselves, and has the entries with its links.
+    pub through: Option<Box<str>>,
+    /// The words that the field accepts, such as `indefinite` beside an
+    /// integer.
+    pub words: Words,
     /// The value that the device uses when nothing is set.
     pub default: Option<Box<str>>,
     /// The name to show.
@@ -150,11 +201,60 @@ pub struct Field {
     pub replace_only: bool,
     /// A pack reviewed it.
     pub reviewed: bool,
+    /// No read gives its value, and an edit sets it from a token.
+    pub secret: bool,
 }
 
 impl Field {
-    fn of(entry: &FieldEntry) -> Option<Self> {
-        if entry.name.starts_with('/') {
+    /// A field with a name and a form, and no other facts.
+    #[must_use]
+    pub fn new(name: &str, form: Form) -> Self {
+        Self {
+            id: name.into(),
+            label: name.into(),
+            form,
+            to: vec![],
+            through: None,
+            words: Words::default(),
+            default: None,
+            display: None,
+            summary: None,
+            unit: None,
+            device: false,
+            replace_only: false,
+            reviewed: true,
+            secret: is_secret_field(name),
+        }
+    }
+
+    /// A field that only the schema of the core has.
+    fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Self {
+        let (form, to): (_, &[bigip_object::Kind]) = match &field.form {
+            Planned::Text => (Form::Text, &[]),
+            Planned::Integer => (Form::Integer, &[]),
+            Planned::Flag => (Form::Flag, &[]),
+            Planned::Address => (Form::Address, &[]),
+            Planned::Endpoint(to) => (Form::Endpoint, to),
+            Planned::Network => (Form::Network, &[]),
+            Planned::Link(to) => (Form::Link, to),
+            Planned::Links(to) => (Form::Links, to),
+            Planned::Monitors(to) => (Form::Monitors, to),
+            Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
+        };
+        let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
+        let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
+        Self {
+            to: family(&to, kinds),
+            words: Words::of(form, known, field.omitted.as_deref()),
+            default: field.omitted.as_deref().map(Into::into),
+            device: field.device,
+            replace_only: field.fixed,
+            ..Self::new(&field.name, form)
+        }
+    }
+
+    fn of(kind: &str, entry: &FieldEntry, kinds: &BTreeSet<&str>) -> Option<Self> {
+        if entry.name.starts_with('/') || *entry.name == *NAMELESS {
             return None;
         }
         let form = Form::of(&entry.form)?;
@@ -164,14 +264,11 @@ impl Field {
             } else {
                 entry.name.clone()
             },
-            label: entry.name.clone(),
+            label: label(kind, &entry.name).into(),
             form,
-            to: entry
-                .to
-                .iter()
-                .filter(|kind| !kind.ends_with('*'))
-                .cloned()
-                .collect(),
+            to: family(&entry.to, kinds),
+            through: None,
+            words: Words::of(form, entry.keywords.clone(), entry.default.as_deref()),
             default: entry.default.clone(),
             display: entry.display.clone(),
             summary: entry.summary.clone(),
@@ -179,6 +276,7 @@ impl Field {
             device: entry.device,
             replace_only: entry.replace_only,
             reviewed: entry.reviewed,
+            secret: is_secret_field(&entry.name),
         })
     }
 
@@ -250,8 +348,16 @@ pub struct Kind {
 }
 
 impl Kind {
-    fn of(entry: &KindEntry) -> Self {
-        let mut fields: Vec<Field> = entry.fields.iter().filter_map(Field::of).collect();
+    fn of(entry: &KindEntry, kinds: &BTreeSet<&str>) -> Self {
+        let mut fields: Vec<Field> = entry
+            .fields
+            .iter()
+            .filter_map(|field| Field::of(&entry.id, field, kinds))
+            .collect();
+        if let Some(schema) = bigip_adaptor::schema().get(&bigip_object::Kind::new(&entry.id)) {
+            add_planned(&mut fields, schema, kinds);
+        }
+        add_entries(&mut fields, &entry.id, kinds);
         for field in &mut fields {
             if bigip_adaptor::has_no_fixed_default(&entry.id, &field.id) {
                 field.default = None;
@@ -275,6 +381,28 @@ impl Kind {
             summary: entry.summary.clone(),
             part_of: entry.part_of.clone(),
             version: entry.version,
+            fields,
+        }
+    }
+
+    /// The kind of an entry that only the core knows.
+    fn part(id: &str, managed: bool, kinds: &BTreeSet<&str>) -> Self {
+        let mut fields = vec![];
+        if let Some(schema) = bigip_adaptor::schema().get(&bigip_object::Kind::new(id)) {
+            add_planned(&mut fields, schema, kinds);
+        }
+        Self {
+            id: id.into(),
+            module: module_of(id).into(),
+            access: if managed {
+                Access::Manage
+            } else {
+                Access::Read
+            },
+            display: None,
+            summary: None,
+            part_of: id.rsplit_once('/').map(|(owner, _)| owner.into()),
+            version: 1,
             fields,
         }
     }
@@ -304,6 +432,77 @@ impl Kind {
     }
 }
 
+/// Adds the fields that the core reads and the catalogue does not have, and the
+/// links that the catalogue has only as text, such as the address translation of
+/// a virtual server.
+fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&str>) {
+    for planned in schema.fields.iter().filter(|f| *f.name != *NAMELESS) {
+        let planned = Field::planned(planned, kinds);
+        let link = matches!(planned.form, Form::Link | Form::Links);
+        match fields.iter_mut().find(|field| field.id == planned.id) {
+            None => fields.push(planned),
+            Some(field) if link && field.form == Form::Text => {
+                field.form = planned.form;
+                field.to = planned.to;
+                field.words = planned.words;
+            }
+            Some(_) => {}
+        }
+    }
+}
+
+/// Makes parts of the entries that the catalogue does not have, or has only as
+/// text, such as the profiles of a virtual server.
+fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &BTreeSet<&str>) {
+    for (name, part) in text_entries(&bigip_object::Kind::new(kind)) {
+        let part: Box<str> = part.path().into();
+        if !kinds.contains(&*part) {
+            continue;
+        }
+        let mut parts = Field::new(name, Form::Parts);
+        parts.through = bigip_adaptor::schema()
+            .get(&bigip_object::Kind::new(&part))
+            .and_then(bigip_adaptor::linked)
+            .map(|link| (*link.name).into());
+        parts.to = vec![part];
+        match fields.iter_mut().find(|field| *field.id == *name) {
+            Some(field) => {
+                parts.display = field.display.take();
+                parts.summary = field.summary.take();
+                *field = parts;
+            }
+            None => fields.push(parts),
+        }
+    }
+}
+
+/// The name that a field has in every language. The end of the validity of a
+/// certificate has the X.509 name, as its start has.
+fn label<'n>(kind: &str, name: &'n str) -> &'n str {
+    match name {
+        "expiration-date" if kind.contains("ssl-cert") => "not-after",
+        _ => name,
+    }
+}
+
+/// Each kind that a list of kinds and families names, once and in order.
+fn family(to: &[Box<str>], kinds: &BTreeSet<&str>) -> Vec<Box<str>> {
+    let mut out: Vec<Box<str>> = vec![];
+    for name in to {
+        let prefix = name.strip_suffix('*');
+        let named = kinds.iter().filter(|kind| match prefix {
+            Some(prefix) => kind.strip_prefix(prefix).is_some_and(|k| !k.contains('/')),
+            None => **kind == &**name,
+        });
+        for kind in named {
+            if !out.iter().any(|known| **known == **kind) {
+                out.push((*kind).into());
+            }
+        }
+    }
+    out
+}
+
 /// The kinds of one module.
 #[derive(Clone, Debug)]
 pub struct Module {
@@ -326,6 +525,18 @@ impl Module {
 #[must_use]
 pub fn module_name(language: Language, module: &str) -> String {
     names::module(language, module)
+}
+
+/// The name of a constant for a word of a field, such as `ROUND_ROBIN`.
+#[must_use]
+pub fn constant_name(word: &str) -> String {
+    names::constant(word)
+}
+
+/// The class name of a path in a language, as a kind of that path has it.
+#[must_use]
+pub fn class_name(language: Language, path: &str) -> String {
+    names::class(language, path)
 }
 
 /// The interface of every kind in the catalogue.
@@ -361,6 +572,9 @@ impl fmt::Display for Conflict {
 }
 
 impl std::error::Error for Conflict {}
+
+/// The name that the public reference gives to a few values that have none.
+const NAMELESS: &str = "null";
 
 fn module_of(kind: &str) -> &str {
     kind.split_once('/').map_or(kind, |(module, _)| module)
@@ -403,18 +617,40 @@ impl Interface {
     fn unchecked(catalogue: &Catalogue) -> Self {
         let entries = catalogue.kinds();
         // An alias names the objects of another kind, so it has no class.
-        let aliases: std::collections::BTreeSet<&str> = entries
+        let aliases: BTreeSet<&str> = entries
             .iter()
             .flat_map(|entry| entry.aliases.iter().map(|alias| &**alias))
             .collect();
+        let listed = entries
+            .iter()
+            .filter(|entry| !entry.id.ends_with('*') && !aliases.contains(&*entry.id));
+        // The core has the kinds of a few entries that the catalogue lacks.
+        let parts: BTreeMap<Box<str>, bool> = listed
+            .clone()
+            .flat_map(|entry| {
+                text_entries(&bigip_object::Kind::new(&entry.id))
+                    .map(|(_, part)| (part.path().into(), entry.reviewed))
+            })
+            .collect();
+        let kinds: BTreeSet<&str> = listed
+            .clone()
+            .map(|entry| &*entry.id)
+            .chain(parts.keys().map(AsRef::as_ref))
+            .collect();
         let mut modules: BTreeMap<Box<str>, Vec<Kind>> = BTreeMap::new();
-        for entry in &entries {
-            // A family, such as `ltm/monitor/*`, is not a kind of object.
-            if entry.id.ends_with('*') || aliases.contains(&*entry.id) {
-                continue;
+        for entry in listed {
+            let mut kind = Kind::of(entry, &kinds);
+            if parts.get(&kind.id) == Some(&true) {
+                kind.access = Access::Manage;
             }
-            let kind = Kind::of(entry);
             modules.entry(kind.module.clone()).or_default().push(kind);
+        }
+        for (part, managed) in &parts {
+            let known = modules.get(module_of(part)).into_iter().flatten();
+            if !known.clone().any(|kind| kind.id == *part) {
+                let kind = Kind::part(part, *managed, &kinds);
+                modules.entry(kind.module.clone()).or_default().push(kind);
+            }
         }
         Self {
             digest: format!("sha256:{}", catalogue.digest()),

@@ -2051,7 +2051,7 @@ private:
 struct ArchiveOptions {
     /** `scf`, `ucs` or `qkview`. Without one, the driver infers the format. */
     std::optional<std::string> format = std::nullopt;
-    /** The passphrase of an encrypted UCS. The resolver of the providers gives it for each read that needs it. */
+    /** The passphrase of an encrypted UCS. The resolver of the providers gives it when the first read opens the file. */
     std::optional<SecretToken> passphrase = std::nullopt;
 };
 

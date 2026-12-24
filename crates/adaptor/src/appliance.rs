@@ -187,6 +187,22 @@ impl Appliance {
         Ok(Some(self.access.get_or_init(|| access)))
     }
 
+    /// The version and the build of the device, from the source of the reads.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive or a source of the customer.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => source.identity(call),
+            Bound::Observations(source) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.archive.identity",
+                format!("the source {} has no live identity", source.name()),
+            )),
+        }
+    }
+
     /// Attaches a probe for the account of the management connection.
     #[must_use]
     pub fn with_first_contact(mut self, probe: crate::baseline::first_contact::Probe) -> Self {
@@ -328,6 +344,20 @@ impl Appliance {
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
         session.make(call, request, access, permit.into())
+    }
+
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, or a problem of the driver.
+    pub fn save_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        let (session, access) = self.file_session(call)?;
+        session.save(call, access, partitions)
     }
 
     /// The authority.
@@ -1541,8 +1571,49 @@ fn planned(
     crate::new_secrets::refuse_missing(&mut plan, baselines);
     let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     warnings.extend(kept.warnings);
+    warnings.extend(protected_inputs(&plan.operations, baselines));
+    warnings.extend(crate::codec::ssl::unchecked_names(
+        &plan.operations,
+        baselines,
+    ));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for the protected inputs of an iApp. The plan has only their token,
+/// because a driver gets the value immediately before the write. The template
+/// decides where a value goes, so the driver cannot refuse it either. An iApps LX
+/// template names its inputs, so one without a name of a secret has no warning.
+fn protected_inputs(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Option<Problem> {
+    use bigip_planner::{Change, iapps, iapps_lx};
+    operations.iter().find_map(|op| {
+        let Change::Secret(token) = &op.change else {
+            return None;
+        };
+        let engine = match op.target.kind.path().as_str() {
+            iapps::SERVICE => "iApp",
+            iapps_lx::KIND
+                if iapps_lx::may_have_secret_inputs(baselines, operations, &op.target) =>
+            {
+                "iApps LX"
+            }
+            _ => return None,
+        };
+        Some(
+            bigip_call::secret::problem(
+                "invalid_value",
+                format!(
+                    "the plan cannot read the inputs in {token}. If a secret input has a double \
+                     quote or a backslash, and the {engine} template puts it in a monitor, \
+                     BIG-IP can store a different value and report no error"
+                ),
+            )
+            .target(op.target.to_string()),
+        )
+    })
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST

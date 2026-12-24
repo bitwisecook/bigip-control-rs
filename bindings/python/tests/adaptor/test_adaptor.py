@@ -735,7 +735,7 @@ components:
         adaptor.add_source("east-a", Inventory(device), place=Place.ANY)
         view = adaptor.device("east-a").load(keys=[pool(POOL)])
         self.assertTrue(view.same_facts(expected_view))
-        observed = view.get(pool(POOL))
+        observed = view.observation(pool(POOL))
         assert observed is not None
         self.assertEqual(observed.source, "inventory")
 
@@ -782,7 +782,7 @@ components:
         drivers = [TmshDriver(Connection.fixture(device)), RestDriver(Connection.exchange(driver))]
         adaptor = Adaptor.open({"east-a": drivers})
         view = adaptor.device("east-a").load(keys=[pool(POOL)])
-        observed = view.get(pool(POOL))
+        observed = view.observation(pool(POOL))
         assert observed is not None
         # tmsh answers first and gives each field that it reads.
         self.assertEqual(observed.source, "tmsh")

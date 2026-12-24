@@ -61,20 +61,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
 /// keyword, as a field does.
 fn namespace(module: &Module) -> String {
     let name = module.name(CPP);
-    let as_field = Field {
-        id: module.name.clone(),
-        label: module.name.clone(),
-        form: Form::Text,
-        to: Vec::new(),
-        default: None,
-        display: None,
-        summary: None,
-        unit: None,
-        device: false,
-        replace_only: false,
-        reviewed: false,
-    }
-    .name(CPP);
+    let as_field = Field::new(&module.name, Form::Text).name(CPP);
     if as_field == format!("{name}_") {
         as_field
     } else {

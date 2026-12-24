@@ -56,6 +56,21 @@ struct Disk {
 
 struct Exchange(Mutex<Disk>);
 
+/// The reply to a write that takes longer than the REST service waits.
+fn slow() -> HttpReply {
+    HttpReply {
+        status: 400,
+        headers: vec![],
+        body: br#"{"code":400,"message":"remoteSender:192.0.2.1, method:POST "}"#.to_vec(),
+    }
+}
+
+fn is_whole(request: &HttpRequest) -> bool {
+    let range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
+    let mut headers = request.headers.iter();
+    headers.any(|(key, value)| key == "Content-Range" && *value == range)
+}
+
 impl HttpExchange for Exchange {
     fn protects_secrets(&self) -> bool {
         self.0.lock().unwrap().verified
@@ -129,6 +144,14 @@ impl HttpExchange for Exchange {
                 };
                 json!({"kind": "tm:sys:ucs:savestate", "command": "save", "name": name, "options": [{"passphrase": WORD}]})
             }
+            ("POST", "/mgmt/tm/sys/config") => {
+                disk.saves += 1;
+                disk.bytes.clone_from(&request.body);
+                if disk.ucs_reply == UcsReply::Refused {
+                    return Ok(slow());
+                }
+                json!({"kind": "tm:sys:config:savestate", "command": "save"})
+            }
             ("POST", "/mgmt/tm/util/bash") => {
                 disk.commands += 1;
                 let body: Json = serde_json::from_slice(&request.body).unwrap();
@@ -137,13 +160,7 @@ impl HttpExchange for Exchange {
                 json!({"kind": "tm:util:bash:runstate", "commandResult": format!("{text}\n__bigip_shell_status={exit}\n")})
             }
             ("POST", "/mgmt/shared/file-transfer/uploads/review.txt") => {
-                let content_range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
-                assert!(
-                    request
-                        .headers
-                        .iter()
-                        .any(|(key, value)| key == "Content-Range" && value == &content_range)
-                );
+                assert!(is_whole(request));
                 disk.bytes.clone_from(&request.body);
                 json!({})
             }
@@ -527,4 +544,58 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
         assert!(!error.retryable());
         assert_eq!(exchange.0.lock().unwrap().saves, 1);
     }
+}
+
+#[test]
+fn a_save_names_its_partitions_and_goes_once() {
+    let call = Call::new();
+    let (device, exchange) = fixture("admin");
+    device
+        .save_partitions(&call, &["tenant-b", "tenant-a"])
+        .unwrap();
+    {
+        let disk = exchange.0.lock().unwrap();
+        assert_eq!(disk.saves, 1);
+        assert_eq!(
+            serde_json::from_slice::<Json>(&disk.bytes).unwrap(),
+            json!({"command": "save", "options": [{"partitions": "{ tenant-a tenant-b }"}]})
+        );
+    }
+
+    // A manager of one partition, and calls that name no partition to save.
+    for (role, call, partitions, code) in [
+        ("admin", Call::new(), &[][..], "bigip.save.partitions"),
+        (
+            "admin",
+            Call::new(),
+            &["tenant-a", "Common"],
+            "bigip.save.partitions",
+        ),
+        (
+            "manager",
+            Call::new(),
+            &["tenant-a", "tenant-b"],
+            "bigip.access.partition",
+        ),
+        (
+            "admin",
+            Call::new().forbid_irreversible(),
+            &["tenant-a"],
+            "bigip.preview.irreversible",
+        ),
+    ] {
+        let (device, exchange) = fixture(role);
+        let error = device.save_partitions(&call, partitions).unwrap_err();
+        assert_eq!(error.problem().code, code);
+        assert_eq!(exchange.0.lock().unwrap().saves, 0);
+    }
+    let (device, exchange) = fixture("manager");
+    device.save_partitions(&call, &["tenant-a"]).unwrap();
+    assert_eq!(exchange.0.lock().unwrap().saves, 1);
+
+    // A slow save goes on after this reply.
+    let (device, exchange) = fixture_with("admin", true, UcsReply::Refused, Providers::in_memory());
+    let error = device.save_partitions(&call, &["tenant-a"]).unwrap_err();
+    assert_eq!(error.problem().delivery, Delivery::MaybeDelivered);
+    assert_eq!(exchange.0.lock().unwrap().saves, 1);
 }

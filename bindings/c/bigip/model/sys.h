@@ -2367,6 +2367,11 @@ bigip_sys_application_service_get_traffic_group(bigip_sys_application_service ob
                                                 const char **value) {
     return bigip_model_text(object.observation, "traffic-group", value);
 }
+/** state. */
+static inline bigip_got
+bigip_sys_application_service_get_state(bigip_sys_application_service object, const char **value) {
+    return bigip_model_text(object.observation, "state", value);
+}
 
 // sys/application/template
 
@@ -2468,6 +2473,12 @@ static inline bigip_got
 bigip_sys_application_template_get_actions(bigip_sys_application_template object,
                                            const char **value) {
     return bigip_model_text(object.observation, "actions", value);
+}
+/** state. */
+static inline bigip_got
+bigip_sys_application_template_get_state(bigip_sys_application_template object,
+                                         const char **value) {
+    return bigip_model_text(object.observation, "state", value);
 }
 
 // sys/application/template/actions
@@ -2848,13 +2859,13 @@ bigip_sys_crypto_ca_bundle_manager_get_updated_by(bigip_sys_crypto_ca_bundle_man
 /** exclude-bundle. */
 static inline bigip_got
 bigip_sys_crypto_ca_bundle_manager_get_exclude_bundle(bigip_sys_crypto_ca_bundle_manager object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "exclude-bundle", value);
 }
 /** include-bundle. */
 static inline bigip_got
 bigip_sys_crypto_ca_bundle_manager_get_include_bundle(bigip_sys_crypto_ca_bundle_manager object,
-                                                      bigip_links *value) {
+                                                      bigip_names *value) {
     return bigip_model_links(object.observation, "include-bundle", value);
 }
 
@@ -3233,7 +3244,7 @@ static inline bigip_got bigip_sys_crypto_client_get_retry_interval(bigip_sys_cry
 }
 /** profiles. */
 static inline bigip_got bigip_sys_crypto_client_get_profiles(bigip_sys_crypto_client object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 
@@ -3677,7 +3688,7 @@ static inline bigip_got bigip_sys_crypto_server_get_port(bigip_sys_crypto_server
 }
 /** profiles. */
 static inline bigip_got bigip_sys_crypto_server_get_profiles(bigip_sys_crypto_server object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
 
@@ -4682,10 +4693,10 @@ bigip_sys_file_apache_ssl_cert_get_email(bigip_sys_file_apache_ssl_cert object,
                                          const char **value) {
     return bigip_model_text(object.observation, "email", value);
 }
-/** expiration-date. */
+/** not-after. */
 static inline bigip_got
-bigip_sys_file_apache_ssl_cert_get_expiration_date(bigip_sys_file_apache_ssl_cert object,
-                                                   int64_t *value) {
+bigip_sys_file_apache_ssl_cert_get_not_after(bigip_sys_file_apache_ssl_cert object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** expiration-string. */
@@ -5480,8 +5491,8 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_issuer(bigip_sys_file_ssl_ce
     return bigip_model_text(object.observation, "issuer", value);
 }
 /** Expires. Unit: seconds since 1970. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_get_expiration_date(bigip_sys_file_ssl_cert object,
-                                                                    int64_t *value) {
+static inline bigip_got bigip_sys_file_ssl_cert_get_not_after(bigip_sys_file_ssl_cert object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** Key type. Default: `rsa-private`. The device sets it. */
@@ -5530,6 +5541,27 @@ static inline bool bigip_sys_file_ssl_cert_next_bundle_certificates(
     bigip_sys_file_ssl_cert_bundle_certificates *part) {
     return bigip_model_next_part(object.observation, "sys/file/ssl-cert/bundle-certificates",
                                  cursor, name, &part->observation);
+}
+/** Serial number. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_get_serial_number(bigip_sys_file_ssl_cert object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "serial-number", value);
+}
+/** Subject alternative names. The device sets it. */
+static inline bigip_got
+bigip_sys_file_ssl_cert_get_subject_alternative_name(bigip_sys_file_ssl_cert object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "subject-alternative-name", value);
+}
+/** Valid from. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_get_not_before(bigip_sys_file_ssl_cert object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "not-before", value);
+}
+/** Digest of the public key. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_get_public_key(bigip_sys_file_ssl_cert object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "public-key", value);
 }
 /** app-service. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_app_service(bigip_sys_file_ssl_cert object,
@@ -5602,11 +5634,6 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_revision(bigip_sys_file_ssl_
                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "revision", value);
 }
-/** serial-number. */
-static inline bigip_got bigip_sys_file_ssl_cert_get_serial_number(bigip_sys_file_ssl_cert object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "serial-number", value);
-}
 /** size. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_size(bigip_sys_file_ssl_cert object,
                                                          int64_t *value) {
@@ -5616,12 +5643,6 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_size(bigip_sys_file_ssl_cert
 static inline bigip_got bigip_sys_file_ssl_cert_get_source_path(bigip_sys_file_ssl_cert object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "source-path", value);
-}
-/** subject-alternative-name. */
-static inline bigip_got
-bigip_sys_file_ssl_cert_get_subject_alternative_name(bigip_sys_file_ssl_cert object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "subject-alternative-name", value);
 }
 /** updated-by. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_updated_by(bigip_sys_file_ssl_cert object,
@@ -5635,7 +5656,7 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_version(bigip_sys_file_ssl_c
 }
 /** cert-validators. */
 static inline bigip_got bigip_sys_file_ssl_cert_get_cert_validators(bigip_sys_file_ssl_cert object,
-                                                                    bigip_links *value) {
+                                                                    bigip_names *value) {
     return bigip_model_links(object.observation, "cert-validators", value);
 }
 
@@ -5813,18 +5834,6 @@ static inline bigip_result bigip_sys_file_ssl_cert_clear_revision(bigip_sys_file
                                                                   bigip_error **error) {
     return bigip_model_clear(&edit.edit, "revision", error);
 }
-/** Sets `serial-number`. */
-static inline bigip_result
-bigip_sys_file_ssl_cert_set_serial_number(bigip_sys_file_ssl_cert_edit edit, const char *value,
-                                          bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "serial-number", value, error);
-}
-/** Gives `serial-number` back its default. */
-static inline bigip_result
-bigip_sys_file_ssl_cert_clear_serial_number(bigip_sys_file_ssl_cert_edit edit,
-                                            bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "serial-number", error);
-}
 /** Sets `size`. */
 static inline bigip_result bigip_sys_file_ssl_cert_set_size(bigip_sys_file_ssl_cert_edit edit,
                                                             int64_t value, bigip_error **error) {
@@ -5845,18 +5854,6 @@ bigip_sys_file_ssl_cert_set_source_path(bigip_sys_file_ssl_cert_edit edit, const
 static inline bigip_result
 bigip_sys_file_ssl_cert_clear_source_path(bigip_sys_file_ssl_cert_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "source-path", error);
-}
-/** Sets `subject-alternative-name`. */
-static inline bigip_result
-bigip_sys_file_ssl_cert_set_subject_alternative_name(bigip_sys_file_ssl_cert_edit edit,
-                                                     const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "subject-alternative-name", value, error);
-}
-/** Gives `subject-alternative-name` back its default. */
-static inline bigip_result
-bigip_sys_file_ssl_cert_clear_subject_alternative_name(bigip_sys_file_ssl_cert_edit edit,
-                                                       bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "subject-alternative-name", error);
 }
 /** Sets `updated-by`. */
 static inline bigip_result bigip_sys_file_ssl_cert_set_updated_by(bigip_sys_file_ssl_cert_edit edit,
@@ -5916,8 +5913,8 @@ static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_issuer(
     bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
     return bigip_model_text(object.observation, "issuer", value);
 }
-/** expiration-date. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_expiration_date(
+/** not-after. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_not_after(
     bigip_sys_file_ssl_cert_bundle_certificates object, int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
@@ -5940,6 +5937,26 @@ static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_certific
 static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_fingerprint(
     bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
     return bigip_model_text(object.observation, "fingerprint", value);
+}
+/** Serial number. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_serial_number(
+    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+    return bigip_model_text(object.observation, "serial-number", value);
+}
+/** Subject alternative names. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_subject_alternative_name(
+    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+    return bigip_model_text(object.observation, "subject-alternative-name", value);
+}
+/** Valid from. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_not_before(
+    bigip_sys_file_ssl_cert_bundle_certificates object, int64_t *value) {
+    return bigip_model_integer(object.observation, "not-before", value);
+}
+/** Digest of the public key. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_public_key(
+    bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
+    return bigip_model_text(object.observation, "public-key", value);
 }
 
 /** True, and the edit, if the key has the kind `sys/file/ssl-cert/bundle-certificates`. The edit
@@ -6184,15 +6201,40 @@ static inline bool bigip_sys_file_ssl_key_of(const bigip_observation *observatio
                                              bigip_sys_file_ssl_key *object) {
     return bigip_model_of(observation, "sys/file/ssl-key", &object->observation);
 }
+/** Key type. Default: `rsa-private`. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_key_get_key_type(bigip_sys_file_ssl_key object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "key-type", value);
+}
+/** Key size. Unit: bits. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_key_get_key_size(bigip_sys_file_ssl_key object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "key-size", value);
+}
+/** Curve. Default: `none`. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_key_get_curve_name(bigip_sys_file_ssl_key object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "curve-name", value);
+}
+/** Cache path. */
+static inline bigip_got bigip_sys_file_ssl_key_get_cache_path(bigip_sys_file_ssl_key object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "cache-path", value);
+}
+/** System path. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_key_get_system_path(bigip_sys_file_ssl_key object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "system-path", value);
+}
+/** Digest of the public key. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_key_get_public_key(bigip_sys_file_ssl_key object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "public-key", value);
+}
 /** app-service. */
 static inline bigip_got bigip_sys_file_ssl_key_get_app_service(bigip_sys_file_ssl_key object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
-}
-/** cache-path. */
-static inline bigip_got bigip_sys_file_ssl_key_get_cache_path(bigip_sys_file_ssl_key object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "cache-path", value);
 }
 /** checksum. */
 static inline bigip_got bigip_sys_file_ssl_key_get_checksum(bigip_sys_file_ssl_key object,
@@ -6209,25 +6251,10 @@ static inline bigip_got bigip_sys_file_ssl_key_get_created_by(bigip_sys_file_ssl
                                                               const char **value) {
     return bigip_model_text(object.observation, "created-by", value);
 }
-/** curve-name. Default: `none`. */
-static inline bigip_got bigip_sys_file_ssl_key_get_curve_name(bigip_sys_file_ssl_key object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "curve-name", value);
-}
 /** is-dynamic. Default: `false`. */
 static inline bigip_got bigip_sys_file_ssl_key_get_is_dynamic(bigip_sys_file_ssl_key object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "is-dynamic", value);
-}
-/** key-size. */
-static inline bigip_got bigip_sys_file_ssl_key_get_key_size(bigip_sys_file_ssl_key object,
-                                                            int64_t *value) {
-    return bigip_model_integer(object.observation, "key-size", value);
-}
-/** key-type. Default: `rsa-private`. */
-static inline bigip_got bigip_sys_file_ssl_key_get_key_type(bigip_sys_file_ssl_key object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "key-type", value);
 }
 /** last-update-time. */
 static inline bigip_got bigip_sys_file_ssl_key_get_last_update_time(bigip_sys_file_ssl_key object,
@@ -6268,11 +6295,6 @@ static inline bigip_got bigip_sys_file_ssl_key_get_size(bigip_sys_file_ssl_key o
 static inline bigip_got bigip_sys_file_ssl_key_get_source_path(bigip_sys_file_ssl_key object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "source-path", value);
-}
-/** system-path. */
-static inline bigip_got bigip_sys_file_ssl_key_get_system_path(bigip_sys_file_ssl_key object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "system-path", value);
 }
 /** updated-by. */
 static inline bigip_got bigip_sys_file_ssl_key_get_updated_by(bigip_sys_file_ssl_key object,
@@ -6365,10 +6387,10 @@ bigip_sys_file_system_ssl_cert_get_email(bigip_sys_file_system_ssl_cert object,
                                          const char **value) {
     return bigip_model_text(object.observation, "email", value);
 }
-/** expiration-date. */
+/** not-after. */
 static inline bigip_got
-bigip_sys_file_system_ssl_cert_get_expiration_date(bigip_sys_file_system_ssl_cert object,
-                                                   int64_t *value) {
+bigip_sys_file_system_ssl_cert_get_not_after(bigip_sys_file_system_ssl_cert object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** expiration-string. */
@@ -7797,12 +7819,6 @@ static inline bigip_got
 bigip_sys_log_config_destination_ipfix_get_pool_name(bigip_sys_log_config_destination_ipfix object,
                                                      const char **value) {
     return bigip_model_text(object.observation, "pool-name", value);
-}
-/** null. The device sets it. */
-static inline bigip_got
-bigip_sys_log_config_destination_ipfix_get_null(bigip_sys_log_config_destination_ipfix object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "null", value);
 }
 /** protocol-version. Default: `ipfix`. */
 static inline bigip_got bigip_sys_log_config_destination_ipfix_get_protocol_version(

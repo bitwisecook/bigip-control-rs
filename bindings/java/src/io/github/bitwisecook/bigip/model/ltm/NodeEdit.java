@@ -211,4 +211,76 @@ public final class NodeEdit extends Edit {
     public void clearTmPartition() {
         clearField("tm-partition");
     }
+
+    /**
+     * Sets: fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value. Null is refused: call <code>clearFqdn</code>
+     */
+    public void setFqdn(String value) {
+        change("fqdn", value, "clearFqdn");
+    }
+
+    /** Clears <code>fqdn</code>: the field takes its default. */
+    public void clearFqdn() {
+        clearField("fqdn");
+    }
+
+    /**
+     * Sets: fqdn-address-family. Default: <code>ipv4</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value the value. Null is refused: call <code>clearFqdnAddressFamily</code>
+     */
+    public void setFqdnAddressFamily(String value) {
+        change("fqdn-address-family", value, "clearFqdnAddressFamily");
+    }
+
+    /** Clears <code>fqdn-address-family</code>: the field takes its default. */
+    public void clearFqdnAddressFamily() {
+        clearField("fqdn-address-family");
+    }
+
+    /**
+     * Sets: fqdn-autopopulate. Default: <code>disabled</code>. Only a replacement of the object
+     * changes it.
+     *
+     * @param value the value. Null is refused: call <code>clearFqdnAutopopulate</code>
+     */
+    public void setFqdnAutopopulate(String value) {
+        change("fqdn-autopopulate", value, "clearFqdnAutopopulate");
+    }
+
+    /** Clears <code>fqdn-autopopulate</code>: the field takes its default. */
+    public void clearFqdnAutopopulate() {
+        clearField("fqdn-autopopulate");
+    }
+
+    /**
+     * Sets: fqdn-down-interval. Default: <code>5</code>.
+     *
+     * @param value the value
+     */
+    public void setFqdnDownInterval(long value) {
+        change("fqdn-down-interval", Value.of(value));
+    }
+
+    /** Clears <code>fqdn-down-interval</code>: the field takes its default. */
+    public void clearFqdnDownInterval() {
+        clearField("fqdn-down-interval");
+    }
+
+    /**
+     * Sets: fqdn-interval. Default: <code>3600</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearFqdnInterval</code>
+     */
+    public void setFqdnInterval(String value) {
+        change("fqdn-interval", value, "clearFqdnInterval");
+    }
+
+    /** Clears <code>fqdn-interval</code>: the field takes its default. */
+    public void clearFqdnInterval() {
+        clearField("fqdn-interval");
+    }
 }

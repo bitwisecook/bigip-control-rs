@@ -168,6 +168,7 @@ public class AdaptorTest {
             "plain", plain.withFormat(ArchiveFormat.UCS).withPassphrase(token),
             "file", encrypted.withFormat(ArchiveFormat.UCS),
             "bytes", bytes.withPassphrase(token),
+            "later", encrypted.withFormat(ArchiveFormat.UCS),
             "wrong", encrypted.withFormat(ArchiveFormat.QKVIEW));
         assert drivers.get("file").passphrase().equals(Optional.of(token));
         try (var adaptor = Adaptor.open(drivers, providers)) {
@@ -178,9 +179,9 @@ public class AdaptorTest {
             for (var authority : List.of("file", "bytes", "file")) {
                 assert presence(adaptor, authority) == Presence.PRESENT;
             }
-            assert asked.get() == 3;
+            assert asked.get() == 2;
             deny.set(true);
-            var refused = expect(BigipException.class, () -> presence(adaptor, "bytes"));
+            var refused = expect(BigipException.class, () -> presence(adaptor, "later"));
             assert refused.code().equals("bigip.archive.decrypt") : refused;
             assert !refused.getMessage().contains("private resolver message") : refused;
         }
