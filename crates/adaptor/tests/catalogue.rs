@@ -8,7 +8,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_adaptor::{
-    Bound, Read, catalogue, codec::archive::ArchiveCodec, codec::rest::RestCodec, load, schema,
+    Bound, Read, appliance::Capability, catalogue, codec::archive::ArchiveCodec,
+    codec::rest::RestCodec, load, schema,
 };
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
@@ -365,6 +366,66 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
     let mut both = [&entries[..], &come_and_go].concat();
     both.sort_unstable();
     assert_eq!(recorded("ltm/data-group/internal", tmsh), both);
+}
+
+/// The deployments through AS3 that have a record, and no record of the change or
+/// the removal that must come after them on the same build.
+fn deployments_without_a_way_back(records: &[Capability]) -> Vec<String> {
+    let as3: Vec<_> = records
+        .iter()
+        .filter(|one| one.route == "route:rest-as3-tenant:1")
+        .collect();
+    let has = |deployed: &Capability, operation: String| {
+        as3.iter().any(|one| {
+            one.operation == operation
+                && one.kind == deployed.kind
+                && one.version == deployed.version
+                && one.build == deployed.build
+        })
+    };
+    as3.iter()
+        .filter_map(|one| {
+            let (action, version) = one.operation.split_once('@')?;
+            let complete = one.build.is_some()
+                && has(one, format!("restore@{version}"))
+                && has(one, format!("remove@{version}"));
+            (action.starts_with("deploy") && !complete).then(|| one.operation.clone())
+        })
+        .collect()
+}
+
+#[test]
+fn as3_deploys_only_where_it_can_also_change_and_remove() {
+    let record = |operation: &str, build: Option<&str>| Capability {
+        kind: "sys/as3-tenant".into(),
+        operation: operation.into(),
+        route: "route:rest-as3-tenant:1".into(),
+        version: "21.1.0.4".into(),
+        build: build.map(Into::into),
+    };
+    let on = |operation| record(operation, Some("0.0.3"));
+    let whole = [
+        on("deploy@3.56.0-10"),
+        on("deploy-application@3.56.0-10"),
+        on("restore@3.56.0-10"),
+        on("remove@3.56.0-10"),
+    ];
+    assert_eq!(deployments_without_a_way_back(&whole), [""; 0]);
+    assert_eq!(deployments_without_a_way_back(&whole[..3]).len(), 2);
+    for other in [
+        on("remove@3.55.0-1"),
+        record("remove@3.56.0-10", Some("0.0.4")),
+        record("remove@3.56.0-10", None),
+    ] {
+        let mut records = whole.to_vec();
+        records[3] = other;
+        assert_eq!(deployments_without_a_way_back(&records).len(), 2);
+    }
+    let every_build = whole.clone().map(|one| Capability { build: None, ..one });
+    assert_eq!(deployments_without_a_way_back(&every_build).len(), 2);
+
+    let records = bigip_adaptor::appliance::capabilities();
+    assert_eq!(deployments_without_a_way_back(&records), [""; 0]);
 }
 
 #[test]
