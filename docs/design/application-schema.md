@@ -444,6 +444,7 @@ routing:
 
 - The report gives the words of the device for the availability, the enabled state and the reason. A disabled object can be available.
 - REST and tmsh give the status of `ltm/virtual`, `ltm/pool` and `ltm/pool/members`. The other kinds are unknown.
+- An archive has no state of the running system. Each object that it has is `Unknown(Unsupported)`, and one that it does not have is `Absent`.
 - The report leaves out a borrowed object, and an entry in `preserved`.
 - Any other failure of a read, such as a lost connection, is an error.
 
